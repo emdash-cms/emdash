@@ -123,10 +123,6 @@ msgstr ""
 msgid " (default)"
 msgstr " (ডিফল্ট)"
 
-#: packages/admin/src/components/MenuEditor.tsx:754
-msgid " (opens in new window)"
-msgstr " (নতুন উইন্ডোতে খোলে)"
-
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
 msgstr "-- নির্বাচন করুন --"
@@ -136,8 +132,8 @@ msgctxt "Read aloud between a version's author and status"
 msgid ", "
 msgstr ""
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:806
+#. placeholder {0}: deleteItem.label
+#: packages/admin/src/components/MenuEditor.tsx:381
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
 msgstr ""
 
@@ -156,13 +152,13 @@ msgstr "\"{0}\" তার মিডিয়া প্রোভাইডার �
 msgid "\"{0}\" will be permanently deleted."
 msgstr "\"{0}\" স্থায়ীভাবে মুছে ফেলা হবে।"
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:807
+#. placeholder {0}: deleteItem?.label ?? ""
+#: packages/admin/src/components/MenuEditor.tsx:382
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr ""
 
 #. placeholder {0}: widget.title || t`Untitled Widget`
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
@@ -195,12 +191,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# আইটেম)} other {(# আইটেম)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5116
+#: packages/admin/src/components/ContentEditor.tsx:5130
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {# অক্ষরের মধ্যে {counted}, কমপক্ষে {min}} other {# অক্ষরের মধ্যে {counted}, কমপক্ষে {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5135
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {# অক্ষরের মধ্যে {counted}} other {# অক্ষরের মধ্যে {counted}}}"
 
@@ -280,8 +276,8 @@ msgstr "{0, plural, one {#টি ফোল্ডার লোড হয়েছ
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr ""
 
-#. placeholder {0}: menu.itemCount ?? 0
-#: packages/admin/src/components/MenuCard.tsx:46
+#. placeholder {0}: menu.itemCount
+#: packages/admin/src/components/MenuCard.tsx:85
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# আইটেম} other {# আইটেম}}"
 
@@ -374,7 +370,7 @@ msgstr ""
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4427
+#: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# সারি} other {# সারি}} × {1, plural, one {# কলাম} other {# কলাম}} নির্বাচিত"
 
@@ -423,8 +419,13 @@ msgstr "{0, plural, one {#টি ছবি যোগ করুন} other {#ট�
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr ""
 
+#. placeholder {0}: createdIds.length
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
+msgid "{0, plural, one {Added # item} other {Added # items}}"
+msgstr ""
+
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5140
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {কমপক্ষে # অক্ষর} other {কমপক্ষে # অক্ষর}}"
 
@@ -694,6 +695,14 @@ msgstr "{count, plural, one {# ফাইল} other {# ফাইল}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# আইটেম} other {# আইটেম}}"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
+msgid "{count, plural, one {Add # item} other {Add # items}}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
@@ -797,6 +806,14 @@ msgstr "{menuName}-এ {label}"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:152
 msgid "{label} is always shown"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:226
+msgid "{label} is at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:222
+msgid "{label} is inside {parent}, position {position} of {count}."
 msgstr ""
 
 #. placeholder {0}: newIndex + 1
@@ -1049,7 +1066,7 @@ msgstr "{row} × {column} টেবিল"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {সারি মুছে ফেলা হয়েছে} other {#টি সারি মুছে ফেলা হয়েছে}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "{rows} × {columns} table pasted"
 msgstr "{rows} × {columns} টেবিল পেস্ট করা হয়েছে"
 
@@ -1121,6 +1138,10 @@ msgstr ""
 #: packages/admin/src/lib/content-validation-errors.ts:57
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, আইটেম {position})"
+
+#: packages/admin/src/components/menus/menu-item-target.ts:305
+msgid "{taxonomyLabel} · {termLabel}"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1404,7 +1425,7 @@ msgstr "একটি প্যাকেজ ফাইল অনুপস্থি
 msgid "A publication time has not been selected"
 msgstr "প্রকাশের সময় নির্বাচন করা হয়নি"
 
-#: packages/admin/src/components/ContentEditor.tsx:2500
+#: packages/admin/src/components/ContentEditor.tsx:2511
 msgid "A publishing action is already in progress"
 msgstr "একটি প্রকাশনা কার্যক্রম ইতিমধ্যে চলছে"
 
@@ -1454,7 +1475,7 @@ msgstr "একটি ধাপ ব্যর্থ হয়েছে এবং �
 msgid "A value does not fit this site’s database"
 msgstr "একটি মান এই সাইটের ডেটাবেসের সাথে খাপ খায় না"
 
-#: packages/admin/src/components/Widgets.tsx:479
+#: packages/admin/src/components/Widgets.tsx:487
 msgid "A widget area is a place in your theme, such as a sidebar, that holds widgets."
 msgstr ""
 
@@ -1550,11 +1571,16 @@ msgstr "অ্যাকশন"
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
 #: packages/admin/src/components/ContentTypeList.tsx:413
+#: packages/admin/src/components/MenuCard.tsx:108
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
 #: packages/admin/src/routes/bylines.tsx:422
 msgid "Actions for {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:482
+msgid "Actions for {label}"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1646
@@ -1589,7 +1615,6 @@ msgstr "সক্রিয় v{0}"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:208
 #: packages/admin/src/components/BylineCreditsEditor.tsx:402
-#: packages/admin/src/components/MenuEditor.tsx:670
 msgid "Add"
 msgstr "যোগ করুন"
 
@@ -1637,9 +1662,21 @@ msgstr ""
 msgid "Add a person or team to credit on your content."
 msgstr ""
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
+msgid "Add a URL or pick a page to turn this heading into a link."
+msgstr ""
+
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
 msgstr "আরেকটি বাইলাইন যোগ করুন"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another heading"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another link"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1679,12 +1716,12 @@ msgstr "বাইলাইন যোগ করুন"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4440
+#: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "পরে কলাম যোগ করুন"
 
@@ -1692,18 +1729,8 @@ msgstr "পরে কলাম যোগ করুন"
 msgid "Add column before"
 msgstr "আগে কলাম যোগ করুন"
 
-#: packages/admin/src/components/MenuEditor.tsx:585
-#: packages/admin/src/components/MenuEditor.tsx:726
-msgid "Add Content"
-msgstr "কনটেন্ট যোগ করুন"
-
-#: packages/admin/src/components/MenuEditor.tsx:598
-#: packages/admin/src/components/MenuEditor.tsx:603
-#: packages/admin/src/components/MenuEditor.tsx:729
-msgid "Add Custom Link"
-msgstr "কাস্টম লিঙ্ক যোগ করুন"
-
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "ডার্ক মোড ভ্যারিয়েন্ট যোগ করুন"
@@ -1715,7 +1742,7 @@ msgstr "ডোমেইন যোগ করুন"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
 #: packages/admin/src/components/FieldEditor.tsx:1012
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Add Field"
 msgstr "ফিল্ড যোগ করুন"
 
@@ -1764,19 +1791,25 @@ msgstr ""
 msgid "Add item below"
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:494
+msgid "Add item inside"
+msgstr ""
+
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5331
+#: packages/admin/src/components/MenuEditor.tsx:233
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
+msgid "Add items"
+msgstr ""
+
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5351
 msgid "Add link"
 msgstr "লিঙ্ক যোগ করুন"
-
-#: packages/admin/src/components/MenuEditor.tsx:719
-msgid "Add links to build your navigation menu"
-msgstr "আপনার নেভিগেশন মেনু তৈরি করতে লিঙ্ক যোগ করুন"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1796,16 +1829,20 @@ msgstr "নতুন ফোল্ডার যোগ করুন"
 msgid "Add noindex meta tag"
 msgstr "noindex মেটা ট্যাগ যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2506
+#: packages/admin/src/components/PortableTextEditor.tsx:2513
 msgid "Add one or more link buttons"
+msgstr ""
+
+#: packages/admin/src/components/MenuEditor.tsx:338
+msgid "Add pages, posts, categories, or links to build this menu."
 msgstr ""
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
 msgstr "পাসকি যোগ করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5044
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Add reference"
 msgstr ""
 
@@ -1818,7 +1855,7 @@ msgid "Add row above"
 msgstr "উপরে সারি যোগ করুন"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4433
+#: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "নিচে সারি যোগ করুন"
 
@@ -1847,12 +1884,17 @@ msgstr "ট্যাগ যোগ করুন"
 msgid "Add term"
 msgstr ""
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
+msgid "Add to"
+msgstr ""
+
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
 msgid "Add to posts"
 msgstr "পোস্টে যোগ করুন"
 
-#: packages/admin/src/components/Widgets.tsx:472
+#: packages/admin/src/components/Widgets.tsx:480
 msgid "Add Widget Area"
 msgstr "উইজেট এরিয়া যোগ করুন"
 
@@ -1930,7 +1972,6 @@ msgstr ""
 msgid "Added:"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:670
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:384
 msgid "Adding..."
 msgstr "যোগ করা হচ্ছে..."
@@ -2017,31 +2058,42 @@ msgid "Agent-callable MCP tools"
 msgstr "এজেন্ট যেসব MCP টুল কল করতে পারে"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4328
+#: packages/admin/src/components/PortableTextEditor.tsx:4348
 msgid "Align"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5505
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Align center"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5497
+#: packages/admin/src/components/PortableTextEditor.tsx:5517
 msgid "Align left"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5513
+#: packages/admin/src/components/PortableTextEditor.tsx:5533
 msgid "Align right"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:598
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:840
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 msgid "Alignment"
 msgstr "সারিবদ্ধকরণ"
 
 #: packages/admin/src/components/ContentList.tsx:559
 msgid "All"
 msgstr "সব"
+
+#. placeholder {0}: collection.label
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
+msgid "All {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/menu-item-target.ts:297
+#: packages/admin/src/components/menus/use-link-suggestions.ts:168
+#: packages/admin/src/components/menus/use-link-suggestions.ts:310
+msgid "All {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2158,15 +2210,15 @@ msgid "visualEditing.altText"
 msgstr ""
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:629
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:633
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4794
-#: packages/admin/src/components/PortableTextEditor.tsx:4860
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
+#: packages/admin/src/components/PortableTextEditor.tsx:4880
 msgid "Alt text"
 msgstr "বিকল্প টেক্সট"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:746
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:860
 #: packages/admin/src/components/MediaDetailPanel.tsx:1593
 #: packages/admin/src/components/MediaDetailPanel.tsx:1597
 msgid "Alt Text"
@@ -2298,7 +2350,7 @@ msgstr ""
 msgid "Another import is already using this package."
 msgstr "অন্য একটি ইমপোর্ট ইতিমধ্যে এই প্যাকেজটি ব্যবহার করছে।"
 
-#: packages/admin/src/components/MenuList.tsx:133
+#: packages/admin/src/components/MenuList.tsx:142
 msgid "Another menu already uses this name. Enter a different one."
 msgstr ""
 
@@ -2330,7 +2382,7 @@ msgstr ""
 msgid "Another user already uses this email address. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:307
+#: packages/admin/src/components/Widgets.tsx:315
 msgid "Another widget area already uses this name. Enter a different one."
 msgstr ""
 
@@ -2355,7 +2407,7 @@ msgstr ""
 msgid "API Tokens"
 msgstr "API টোকেন"
 
-#: packages/admin/src/components/Widgets.tsx:513
+#: packages/admin/src/components/Widgets.tsx:521
 msgid "Appears on posts and pages"
 msgstr "পোস্ট এবং পেজে দেখা যায়"
 
@@ -2367,8 +2419,8 @@ msgstr "অ্যাপ্লিকেশন পাসওয়ার্ড"
 msgid "Applies to every collection. Sections a collection doesn't use are skipped."
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5596
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:724
+#: packages/admin/src/components/PortableTextEditor.tsx:5616
 msgid "Apply"
 msgstr "প্রয়োগ করুন"
 
@@ -2376,8 +2428,8 @@ msgstr "প্রয়োগ করুন"
 msgid "Apply changes"
 msgstr "পরিবর্তন প্রয়োগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4024
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
+#: packages/admin/src/components/PortableTextEditor.tsx:4044
+#: packages/admin/src/components/PortableTextEditor.tsx:4855
 msgid "Apply link"
 msgstr "লিঙ্ক প্রয়োগ করুন"
 
@@ -2450,7 +2502,7 @@ msgstr "আপনি কি নিশ্চিত যে আপনি \"{0}\" �
 msgid "Are you sure you want to delete the \"{0}\" field?"
 msgstr "আপনি কি নিশ্চিত যে আপনি \"{0}\" ফিল্ডটি মুছতে চান?"
 
-#: packages/admin/src/components/MenuList.tsx:290
+#: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
 msgstr "আপনি কি নিশ্চিত যে আপনি এই মেনুটি মুছতে চান? এতে মেনুর সব আইটেমও মুছে যাবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।"
 
@@ -2482,11 +2534,11 @@ msgstr "MCP-এর মাধ্যমে সংযুক্ত অ্যাস�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5149
+#: packages/admin/src/components/ContentEditor.tsx:5163
 msgid "At least {min}"
 msgstr "কমপক্ষে {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5146
+#: packages/admin/src/components/ContentEditor.tsx:5160
 msgid "At most {max}"
 msgstr "সর্বোচ্চ {max}"
 
@@ -2641,7 +2693,7 @@ msgstr "{0}-এ উপলব্ধ"
 msgid "Available Providers"
 msgstr "উপলব্ধ প্রোভাইডার"
 
-#: packages/admin/src/components/Widgets.tsx:542
+#: packages/admin/src/components/Widgets.tsx:550
 msgid "Available Widgets"
 msgstr "উপলব্ধ উইজেট"
 
@@ -2660,14 +2712,14 @@ msgstr ""
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1840
+#: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
 msgid "Back"
 msgstr "ফিরে যান"
 
-#: packages/admin/src/components/ContentEditor.tsx:2953
+#: packages/admin/src/components/ContentEditor.tsx:2964
 msgid "Back to {collectionLabel} list"
 msgstr "{collectionLabel} তালিকায় ফিরে যান"
 
@@ -2753,7 +2805,7 @@ msgstr "পাঠানোর আগে:"
 msgid "Before you continue:"
 msgstr "চালিয়ে যাওয়ার আগে:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5143
+#: packages/admin/src/components/ContentEditor.tsx:5157
 msgid "Between {min} and {max}"
 msgstr "{min} থেকে {max}-এর মধ্যে"
 
@@ -2805,8 +2857,8 @@ msgstr "বাধা"
 msgid "Blocks"
 msgstr "ব্লক"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3771
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3791
+#: packages/admin/src/components/PortableTextEditor.tsx:5385
 msgid "Bold"
 msgstr "বোল্ড"
 
@@ -2871,16 +2923,16 @@ msgstr "বিল্ডের উৎস-প্রমাণ যাচাই ক�
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5422
+#: packages/admin/src/components/PortableTextEditor.tsx:5442
 msgid "Bullet List"
 msgstr "বুলেট তালিকা"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2523
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2504
-#: packages/admin/src/components/PortableTextEditor.tsx:2522
+#: packages/admin/src/components/PortableTextEditor.tsx:2511
+#: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "Buttons"
 msgstr ""
 
@@ -2994,26 +3046,26 @@ msgstr ""
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
 #: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:721
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:941
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
 #: packages/admin/src/components/editorial/MarginComments.tsx:647
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1845
+#: packages/admin/src/components/FieldEditor.tsx:1849
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
-#: packages/admin/src/components/MenuEditor.tsx:565
-#: packages/admin/src/components/MenuEditor.tsx:664
-#: packages/admin/src/components/MenuEditor.tsx:895
-#: packages/admin/src/components/MenuList.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:288
+#: packages/admin/src/components/MenuList.tsx:254
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
-#: packages/admin/src/components/PortableTextEditor.tsx:4806
-#: packages/admin/src/components/PortableTextEditor.tsx:4832
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
+#: packages/admin/src/components/PortableTextEditor.tsx:5600
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3028,7 +3080,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomyManager.tsx:825
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
-#: packages/admin/src/components/Widgets.tsx:524
+#: packages/admin/src/components/Widgets.tsx:532
 #: packages/admin/src/components/WordPressImport.tsx:1986
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
@@ -3064,6 +3116,10 @@ msgstr "এই ইমপোর্ট বাতিল করবেন?"
 msgid "Cancelled. {label} is back at position {position} of {count}."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:262
+msgid "Cancelled. {label} is back where it was."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
 msgstr "বাতিল করা হচ্ছে…"
@@ -3082,9 +3138,9 @@ msgid "Capabilities"
 msgstr "সক্ষমতা"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:491
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:529
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:754
-#: packages/admin/src/components/editor/ImageNode.tsx:311
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:642
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:868
+#: packages/admin/src/components/editor/ImageNode.tsx:315
 #: packages/admin/src/components/editor/VideoNode.tsx:265
 #: packages/admin/src/components/MediaDetailPanel.tsx:1608
 msgid "Caption"
@@ -3125,13 +3181,14 @@ msgid "Cells merged"
 msgstr "সেল একত্রিত করা হয়েছে"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4332
-#: packages/admin/src/components/PortableTextEditor.tsx:4453
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:322
+#: packages/admin/src/components/PortableTextEditor.tsx:4352
+#: packages/admin/src/components/PortableTextEditor.tsx:4473
 msgid "Center"
 msgstr "মাঝখানে"
 
 #: packages/admin/src/components/FieldEditor.tsx:1070
+#: packages/admin/src/components/menus/LinkField.tsx:90
 msgid "Change"
 msgstr "পরিবর্তন করুন"
 
@@ -3155,9 +3212,17 @@ msgstr "ফেভিকন পরিবর্তন করুন"
 msgid "Change how bylines fill in this detail."
 msgstr ""
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
+msgid "Change how this item shows in the menu."
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "ছবি পরিবর্তন করুন"
+
+#: packages/admin/src/components/menus/LinkField.tsx:87
+msgid "Change link"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3179,10 +3244,6 @@ msgstr "সময়সূচি পরিবর্তন করুন"
 
 #: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
-msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:831
-msgid "Change this item's label, link and place in the menu."
 msgstr ""
 
 #: packages/admin/src/lib/api/marketplace.ts:435
@@ -3541,7 +3602,7 @@ msgstr "সম্পন্নগুলো পরিষ্কার করুন"
 msgid "Clear filters"
 msgstr "ফিল্টার পরিষ্কার করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4342
+#: packages/admin/src/components/PortableTextEditor.tsx:4362
 msgid "Clear formatting"
 msgstr ""
 
@@ -3602,8 +3663,8 @@ msgstr ""
 #: packages/admin/src/components/ContentPickerModal.tsx:229
 #: packages/admin/src/components/ContentPickerModal.tsx:235
 #: packages/admin/src/components/ContentPickerModal.tsx:239
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:628
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:630
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:741
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:743
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
@@ -3631,7 +3692,7 @@ msgstr "মন্তব্য বন্ধ হবে (দিন পরে)"
 msgid "Close gallery settings"
 msgstr "গ্যালারি সেটিংস বন্ধ করুন"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:107
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:124
 msgid "Close image settings"
 msgstr "ছবির সেটিংস বন্ধ করুন"
 
@@ -3639,7 +3700,7 @@ msgstr "ছবির সেটিংস বন্ধ করুন"
 msgid "Close panel"
 msgstr "প্যানেল বন্ধ করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:3844
+#: packages/admin/src/components/ContentEditor.tsx:3855
 msgid "Close settings"
 msgstr "সেটিংস বন্ধ করুন"
 
@@ -3655,7 +3716,7 @@ msgstr "কোড"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5464
+#: packages/admin/src/components/PortableTextEditor.tsx:5484
 msgid "Code Block"
 msgstr "কোড ব্লক"
 
@@ -3719,7 +3780,7 @@ msgid "Collections created:"
 msgstr "তৈরি হওয়া কালেকশন:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4438
+#: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "পরে কলাম যোগ করা হয়েছে"
 
@@ -3735,7 +3796,7 @@ msgstr "কলামের প্রস্থ কমানো হয়েছে
 msgid "Column width increased"
 msgstr "কলামের প্রস্থ বাড়ানো হয়েছে"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "Column width resized"
 msgstr "কলামের প্রস্থ পরিবর্তন করা হয়েছে"
 
@@ -3772,8 +3833,8 @@ msgstr "মন্তব্য"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:4001
-#: packages/admin/src/components/PortableTextEditor.tsx:4063
+#: packages/admin/src/components/PortableTextEditor.tsx:4021
+#: packages/admin/src/components/PortableTextEditor.tsx:4083
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3893,7 +3954,7 @@ msgstr "সম্পন্ন"
 msgid "Complete signup"
 msgstr "সাইন আপ সম্পন্ন করুন"
 
-#: packages/admin/src/components/Widgets.tsx:1018
+#: packages/admin/src/components/Widgets.tsx:1026
 msgid "Component"
 msgstr "কম্পোনেন্ট"
 
@@ -3981,7 +4042,7 @@ msgstr "কনটেন্ট"
 #: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
-#: packages/admin/src/components/Widgets.tsx:986
+#: packages/admin/src/components/Widgets.tsx:994
 #: packages/admin/src/router.tsx:623
 msgid "Content"
 msgstr "কনটেন্ট"
@@ -4103,7 +4164,7 @@ msgid "Continue Import"
 msgstr "ইমপোর্ট চালিয়ে যান"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:5459
 msgid "Continue numbering"
 msgstr "নম্বর চালিয়ে যান"
 
@@ -4222,7 +4283,7 @@ msgstr "স্বয়ংক্রিয়ভাবে কপি করা য
 msgid "Could not create {singularLower}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3557
+#: packages/admin/src/components/PortableTextEditor.tsx:3577
 msgid "Could not insert section"
 msgstr "সেকশন যোগ করা যায়নি"
 
@@ -4274,10 +4335,6 @@ msgstr "পোস্ট পর্যালোচনা করা যায়ন
 msgid "Could not verify that {origin} serves this site"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:306
-msgid "Couldn’t add the menu item"
-msgstr ""
-
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
 msgstr "মিডিয়া আইটেম বা নির্বাচিত ফোল্ডারটি এখনও আছে কি না নিশ্চিত করা যায়নি। আবার চেষ্টা করুন।"
@@ -4294,7 +4351,7 @@ msgstr "WordPress শনাক্ত করা যায়নি"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5007
+#: packages/admin/src/components/ContentEditor.tsx:5021
 msgid "Couldn't load all references."
 msgstr ""
 
@@ -4339,6 +4396,10 @@ msgstr "আরও ব্যবহার লোড করা যায়নি�
 msgid "Couldn’t load the import plan"
 msgstr "ইমপোর্ট পরিকল্পনা লোড করা যায়নি"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
+msgid "Couldn't load this list."
+msgstr ""
+
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
 msgstr ""
@@ -4366,6 +4427,10 @@ msgstr "ফাইল সরানো যায়নি"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
 msgstr "ইমপোর্ট পরিকল্পনা পুনরায় লোড করা যায়নি"
+
+#: packages/admin/src/components/MenuEditor.tsx:197
+msgid "Couldn’t save the new order"
+msgstr ""
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4408,10 +4473,10 @@ msgstr "সংখ্যা"
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Create"
 msgstr "তৈরি করুন"
 
@@ -4483,12 +4548,12 @@ msgstr "ক্রপ করা কপি তৈরি করুন"
 msgid "Create field"
 msgstr "ফিল্ড তৈরি করুন"
 
-#: packages/admin/src/components/MenuList.tsx:186
+#: packages/admin/src/components/MenuList.tsx:195
 msgid "Create menu"
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:181
-#: packages/admin/src/components/MenuList.tsx:266
+#: packages/admin/src/components/MenuList.tsx:190
+#: packages/admin/src/components/MenuList.tsx:283
 msgid "Create Menu"
 msgstr "মেনু তৈরি করুন"
 
@@ -4568,7 +4633,7 @@ msgstr "ট্যাক্সোনমি টার্ম তৈরি করা
 msgid "Create Token"
 msgstr "টোকেন তৈরি করুন"
 
-#: packages/admin/src/components/Widgets.tsx:477
+#: packages/admin/src/components/Widgets.tsx:485
 msgid "Create Widget Area"
 msgstr "উইজেট এরিয়া তৈরি করুন"
 
@@ -4579,10 +4644,6 @@ msgstr "আপনার অ্যাকাউন্ট তৈরি করুন
 #: packages/admin/src/components/ContentTypeList.tsx:274
 msgid "Create your first content type"
 msgstr "আপনার প্রথম কনটেন্ট টাইপ তৈরি করুন"
-
-#: packages/admin/src/components/MenuList.tsx:259
-msgid "Create your first navigation menu to get started"
-msgstr "শুরু করতে আপনার প্রথম নেভিগেশন মেনু তৈরি করুন"
 
 #: packages/admin/src/components/ContentList.tsx:876
 msgid "Create your first one"
@@ -4652,13 +4713,13 @@ msgstr "কালেকশন ও ফিল্ড তৈরি করা হচ�
 msgid "Creating cropped copy..."
 msgstr "ক্রপ করা কপি তৈরি করা হচ্ছে..."
 
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
 #: packages/admin/src/components/TaxonomyManager.tsx:1023
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Creating..."
 msgstr "তৈরি করা হচ্ছে..."
 
@@ -4690,15 +4751,9 @@ msgstr "ক্রপ করা কপি তৈরি হয়েছে।"
 msgid "CSS"
 msgstr "CSS"
 
-#: packages/admin/src/components/MenuEditor.tsx:652
-#: packages/admin/src/components/MenuEditor.tsx:655
-#: packages/admin/src/components/MenuEditor.tsx:874
-#: packages/admin/src/components/MenuEditor.tsx:877
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:166
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:169
 msgid "CSS classes"
-msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:758
-msgid "CSS classes:"
 msgstr ""
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
@@ -4730,6 +4785,10 @@ msgstr "কাস্টম"
 msgid "Custom Fields"
 msgstr "কাস্টম ফিল্ড"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
+msgid "Custom link"
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
 msgstr "কাস্টম robots.txt কনটেন্ট। ডিফল্ট ব্যবহার করতে খালি রাখুন।"
@@ -4742,7 +4801,7 @@ msgstr "কাস্টম সেকশন"
 msgid "Custom Taxonomies"
 msgstr "কাস্টম ট্যাক্সোনমি"
 
-#: packages/admin/src/components/ContentEditor.tsx:3499
+#: packages/admin/src/components/ContentEditor.tsx:3510
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr ""
@@ -4752,10 +4811,11 @@ msgid "Daily automatic backups"
 msgstr "দৈনিক স্বয়ংক্রিয় ব্যাকআপ"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:379
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
-#: packages/admin/src/components/FieldEditor.tsx:1818
-#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/FieldEditor.tsx:1822
+#: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "ডার্ক মোডের ভেরিয়েন্ট"
@@ -4817,7 +4877,7 @@ msgstr "ঘোষিত অনুমতি"
 msgid "Decrease column width"
 msgstr "কলামের প্রস্থ কমান"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2539
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4876,9 +4936,10 @@ msgstr "কোডে নির্ধারিত"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
-#: packages/admin/src/components/MenuEditor.tsx:791
-#: packages/admin/src/components/MenuEditor.tsx:809
-#: packages/admin/src/components/MenuList.tsx:291
+#: packages/admin/src/components/MenuCard.tsx:121
+#: packages/admin/src/components/MenuEditor.tsx:384
+#: packages/admin/src/components/MenuList.tsx:308
+#: packages/admin/src/components/menus/MenuTree.tsx:531
 #: packages/admin/src/components/Redirects.tsx:540
 #: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
@@ -4889,8 +4950,8 @@ msgstr "কোডে নির্ধারিত"
 #: packages/admin/src/components/TaxonomyManager.tsx:448
 #: packages/admin/src/components/TaxonomyManager.tsx:1414
 #: packages/admin/src/components/TaxonomyManager.tsx:1430
-#: packages/admin/src/components/Widgets.tsx:793
-#: packages/admin/src/components/Widgets.tsx:915
+#: packages/admin/src/components/Widgets.tsx:801
+#: packages/admin/src/components/Widgets.tsx:923
 #: packages/admin/src/routes/byline-schema.tsx:359
 #: packages/admin/src/routes/byline-schema.tsx:454
 msgid "Delete"
@@ -4916,7 +4977,7 @@ msgstr "“{0}” মুছবেন?"
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:343
 #: packages/admin/src/components/settings/BackupSettings.tsx:340
 #: packages/admin/src/components/TaxonomyManager.tsx:445
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:897
 #: packages/admin/src/routes/byline-schema.tsx:451
 msgid "Delete {0}"
 msgstr "{0} মুছুন"
@@ -4926,13 +4987,8 @@ msgstr "{0} মুছুন"
 msgid "Delete {0} field"
 msgstr "{0} ফিল্ড মুছুন"
 
-#. placeholder {0}: menu.name
-#: packages/admin/src/components/MenuCard.tsx:66
-msgid "Delete {0} menu"
-msgstr "{0} মেনু মুছুন"
-
 #. placeholder {0}: area.label
-#: packages/admin/src/components/Widgets.tsx:741
+#: packages/admin/src/components/Widgets.tsx:749
 msgid "Delete {0} widget area"
 msgstr "{0} উইজেট এরিয়া মুছুন"
 
@@ -5007,12 +5063,12 @@ msgid "Delete folder"
 msgstr "ফোল্ডার মুছুন"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
-#: packages/admin/src/components/editor/GalleryNode.tsx:233
-#: packages/admin/src/components/editor/GalleryNode.tsx:234
+#: packages/admin/src/components/editor/GalleryNode.tsx:237
+#: packages/admin/src/components/editor/GalleryNode.tsx:238
 msgid "Delete gallery"
 msgstr "গ্যালারি মুছুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4901
+#: packages/admin/src/components/PortableTextEditor.tsx:4921
 msgid "Delete image"
 msgstr "ছবি মুছুন"
 
@@ -5020,11 +5076,11 @@ msgstr "ছবি মুছুন"
 msgid "Delete media?"
 msgstr "মিডিয়া মুছবেন?"
 
-#: packages/admin/src/components/MenuList.tsx:289
+#: packages/admin/src/components/MenuList.tsx:306
 msgid "Delete menu"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:803
+#: packages/admin/src/components/MenuEditor.tsx:378
 msgid "Delete menu item?"
 msgstr ""
 
@@ -5090,11 +5146,11 @@ msgstr ""
 msgid "Delete video"
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:791
+#: packages/admin/src/components/Widgets.tsx:799
 msgid "Delete Widget Area?"
 msgstr "উইজেট এরিয়া মুছবেন?"
 
-#: packages/admin/src/components/Widgets.tsx:913
+#: packages/admin/src/components/Widgets.tsx:921
 msgid "Delete widget?"
 msgstr ""
 
@@ -5138,16 +5194,16 @@ msgstr "\"{0}\" মুছলে সব বাইলাইন থেকে {1, pl
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
-#: packages/admin/src/components/MenuEditor.tsx:810
-#: packages/admin/src/components/MenuList.tsx:292
+#: packages/admin/src/components/MenuEditor.tsx:385
+#: packages/admin/src/components/MenuList.tsx:309
 #: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:381
 #: packages/admin/src/components/TaxonomyManager.tsx:1415
 #: packages/admin/src/components/TaxonomyManager.tsx:1431
-#: packages/admin/src/components/Widgets.tsx:794
-#: packages/admin/src/components/Widgets.tsx:916
+#: packages/admin/src/components/Widgets.tsx:802
+#: packages/admin/src/components/Widgets.tsx:924
 #: packages/admin/src/routes/bylines.tsx:540
 msgid "Deleting..."
 msgstr "মোছা হচ্ছে..."
@@ -5197,8 +5253,8 @@ msgstr ""
 msgid "visualEditing.altTextPlaceholder"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:636
+#: packages/admin/src/components/PortableTextEditor.tsx:4815
 msgid "Describe the image"
 msgstr "ছবিটির বর্ণনা দিন"
 
@@ -5206,11 +5262,11 @@ msgstr "ছবিটির বর্ণনা দিন"
 msgid "Describe the image..."
 msgstr "ছবিটির বর্ণনা দিন..."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:511
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:624
 msgid "Describe the image's purpose and relevant details for people who cannot see it."
 msgstr "যাঁরা ছবিটি দেখতে পান না তাঁদের জন্য ছবিটির উদ্দেশ্য ও প্রাসঙ্গিক বিবরণ লিখুন।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:749
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:863
 #: packages/admin/src/components/MediaDetailPanel.tsx:1600
 msgid "Describe this image for accessibility"
 msgstr "অ্যাক্সেসিবিলিটির জন্য এই ছবির বর্ণনা দিন"
@@ -5223,7 +5279,7 @@ msgstr "এই সেকশনটি কীসের জন্য তা বর�
 #: packages/admin/src/components/RegistryPluginDetail.tsx:915
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
-#: packages/admin/src/components/Widgets.tsx:511
+#: packages/admin/src/components/Widgets.tsx:519
 msgid "Description"
 msgstr "বিবরণ"
 
@@ -5374,15 +5430,15 @@ msgstr "সম্পন্ন {0} সরিয়ে দিন"
 msgid "Dismiss import suggestion"
 msgstr "ইমপোর্টের পরামর্শ সরিয়ে দিন"
 
-#: packages/admin/src/components/ContentEditor.tsx:3799
+#: packages/admin/src/components/ContentEditor.tsx:3810
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3578
+#: packages/admin/src/components/PortableTextEditor.tsx:3598
 msgid "Dismiss section error"
 msgstr "সেকশনের ত্রুটি সরিয়ে দিন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3545
+#: packages/admin/src/components/PortableTextEditor.tsx:3565
 msgid "Dismiss table paste error"
 msgstr "টেবিল পেস্টের ত্রুটি সরিয়ে দিন"
 
@@ -5402,12 +5458,12 @@ msgstr "ক্যাটাগরির তালিকা দেখান"
 msgid "Display name"
 msgstr "প্রদর্শিত নাম"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:440
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:448
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:553
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:561
 msgid "Display size"
 msgstr "প্রদর্শনের আকার"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
 msgid "Display Size"
 msgstr "প্রদর্শনের আকার"
 
@@ -5415,7 +5471,7 @@ msgstr "প্রদর্শনের আকার"
 msgid "Display tag cloud"
 msgstr "ট্যাগ ক্লাউড দেখান"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:758
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:872
 msgid "Displayed below the image as a visible caption."
 msgstr "ছবির নিচে দৃশ্যমান ক্যাপশন হিসেবে দেখানো হয়।"
 
@@ -5586,7 +5642,7 @@ msgstr "ফাইল এখানে টেনে এনে ছাড়ুন"
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "টেনে এনে ছাড়ুন অথবা ব্রাউজ করতে ক্লিক করুন (.xml)"
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drag here to add"
 msgstr "যোগ করতে এখানে টেনে আনুন"
 
@@ -5597,7 +5653,7 @@ msgstr "ক্রম পরিবর্তন করতে টানুন"
 #. placeholder {0}: field.label
 #. placeholder {0}: widget.title ?? t`widget`
 #: packages/admin/src/components/ContentTypeEditor.tsx:967
-#: packages/admin/src/components/Widgets.tsx:874
+#: packages/admin/src/components/Widgets.tsx:882
 msgid "Drag to reorder {0}"
 msgstr "{0}-এর ক্রম পরিবর্তন করতে টানুন"
 
@@ -5605,11 +5661,11 @@ msgstr "{0}-এর ক্রম পরিবর্তন করতে টান�
 msgid "Drag to set the default order in the sidebar."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:781
+#: packages/admin/src/components/Widgets.tsx:789
 msgid "Drag widgets here to add them"
 msgstr "উইজেট যোগ করতে এখানে টেনে আনুন"
 
-#: packages/admin/src/components/Widgets.tsx:543
+#: packages/admin/src/components/Widgets.tsx:551
 msgid "Drag widgets into an area to add them"
 msgstr "উইজেট যোগ করতে সেগুলো কোনো এরিয়ায় টেনে আনুন"
 
@@ -5633,7 +5689,7 @@ msgstr "আপলোড করতে ফাইল ছাড়ুন"
 msgid "Drop one image at a time."
 msgstr "একবারে একটি ছবি ছাড়ুন।"
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drop to add widget"
 msgstr "উইজেট যোগ করতে ছাড়ুন"
 
@@ -5645,6 +5701,15 @@ msgstr "আপনার WordPress এক্সপোর্ট ফাইল এ�
 msgid "Dropped {label} at position {position} of {count}."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:225
+msgid "Dropped {label} at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:221
+msgid "Dropped {label} inside {parent}, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr ""
@@ -5705,8 +5770,8 @@ msgstr ""
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
-#: packages/admin/src/components/MenuCard.tsx:59
-#: packages/admin/src/components/MenuEditor.tsx:786
+#: packages/admin/src/components/MenuCard.tsx:113
+#: packages/admin/src/components/menus/MenuTree.tsx:487
 #: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
@@ -5740,12 +5805,12 @@ msgstr "{0} সম্পাদনা করুন"
 msgid "Edit {0} field"
 msgstr "{0} ফিল্ড সম্পাদনা করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2619
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2630
 msgid "Edit {itemLabel}"
 msgstr "{itemLabel} সম্পাদনা করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:2618
+#: packages/admin/src/components/ContentEditor.tsx:2629
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr ""
 
@@ -5755,7 +5820,7 @@ msgid "Edit {label}"
 msgstr "{label} সম্পাদনা করুন"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:309
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
 #: packages/admin/src/components/ImageFieldRenderer.tsx:419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
@@ -5776,7 +5841,7 @@ msgstr "বাইলাইন ফিল্ড সম্পাদনা করু
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Edit caption"
 msgstr ""
 
@@ -5821,14 +5886,14 @@ msgid "Edit image"
 msgstr "ছবি সম্পাদনা করুন"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/editor/GalleryNode.tsx:194
+#: packages/admin/src/components/editor/GalleryNode.tsx:198
 msgid "Edit image {0}"
 msgstr "ছবি {0} সম্পাদনা করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4173
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5330
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4193
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5350
 msgid "Edit link"
 msgstr "লিঙ্ক সম্পাদনা করুন"
 
@@ -5840,18 +5905,14 @@ msgstr "সম্পাদনা লক"
 msgid "Edit media alt text, captions, and focal points"
 msgstr "মিডিয়ার বিকল্প টেক্সট, ক্যাপশন এবং ফোকাল পয়েন্ট সম্পাদনা করুন"
 
-#: packages/admin/src/components/MenuEditor.tsx:186
+#: packages/admin/src/components/MenuEditor.tsx:80
 #: packages/admin/src/router.tsx:3546
 msgid "Edit menu"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:829
-msgid "Edit Menu Item"
-msgstr "মেনু আইটেম সম্পাদনা করুন"
-
-#: packages/admin/src/components/MenuEditor.tsx:577
-msgid "Edit menu items"
-msgstr "মেনু আইটেম সম্পাদনা করুন"
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
+msgid "Edit menu item"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
@@ -5977,8 +6038,12 @@ msgstr ""
 msgid "Editor sidebar sections"
 msgstr ""
 
+#: packages/admin/src/components/FieldEditor.tsx:1819
+msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1749
-#: packages/admin/src/components/FieldEditor.tsx:1816
+#: packages/admin/src/components/FieldEditor.tsx:1818
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "এডিটররা একটি দ্বিতীয় ছবি বেছে নিতে পারবেন, যা সাইট ডার্ক মোডে দেখাবে।"
 
@@ -6057,7 +6122,7 @@ msgid "Embed"
 msgstr ""
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2636
+#: packages/admin/src/components/PortableTextEditor.tsx:2643
 msgid "Embed a {0}"
 msgstr "একটি {0} এমবেড করুন"
 
@@ -6141,7 +6206,7 @@ msgstr "মিডিয়া কোথায় ব্যবহৃত হয়
 msgid "Empty"
 msgstr ""
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:176
+#: packages/admin/src/components/editor/GalleryNode.tsx:180
 msgid "Empty gallery — open settings to add images"
 msgstr "খালি গ্যালারি — ছবি যোগ করতে সেটিংস খুলুন"
 
@@ -6237,9 +6302,9 @@ msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
 #: packages/admin/src/components/FieldEditor.tsx:343
-#: packages/admin/src/components/MenuEditor.tsx:136
-#: packages/admin/src/components/MenuEditor.tsx:254
-#: packages/admin/src/components/MenuList.tsx:40
+#: packages/admin/src/components/MenuEditor.tsx:151
+#: packages/admin/src/components/MenuList.tsx:47
+#: packages/admin/src/components/menus/menu-item-form.ts:8
 #: packages/admin/src/components/TaxonomyManager.tsx:119
 #: packages/admin/src/components/Widgets.tsx:200
 msgid "Enter a label."
@@ -6249,7 +6314,7 @@ msgstr ""
 msgid "Enter a maximum that is at least the minimum."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:42
+#: packages/admin/src/components/MenuList.tsx:49
 #: packages/admin/src/components/RelationForm.tsx:189
 #: packages/admin/src/components/RelationForm.tsx:194
 #: packages/admin/src/components/TaxonomyManager.tsx:104
@@ -6278,7 +6343,7 @@ msgstr ""
 msgid "Enter a number."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:141
+#: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr ""
@@ -6308,11 +6373,11 @@ msgstr ""
 msgid "Enter a title."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:143
+#: packages/admin/src/components/menus/menu-item-form.ts:19
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:139
+#: packages/admin/src/components/menus/menu-item-form.ts:14
 msgid "Enter a URL."
 msgstr ""
 
@@ -6329,7 +6394,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5197
+#: packages/admin/src/components/ContentEditor.tsx:5211
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "একটি বৈধ URL লিখুন (যেমন https://example.com)"
 
@@ -6366,7 +6431,7 @@ msgstr "ইমেইল লিখুন"
 msgid "Enter name"
 msgstr "নাম লিখুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:4345
+#: packages/admin/src/components/ContentEditor.tsx:4359
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6374,7 +6439,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4124
+#: packages/admin/src/components/ContentEditor.tsx:4135
 msgid "Enter text..."
 msgstr ""
 
@@ -6427,19 +6492,18 @@ msgstr ""
 msgid "entry on the linking side"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:223
-#: packages/admin/src/components/MenuEditor.tsx:358
+#: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
 #: packages/admin/src/router.tsx:4192
 msgid "Error"
 msgstr "ত্রুটি"
 
-#: packages/admin/src/components/Widgets.tsx:287
+#: packages/admin/src/components/Widgets.tsx:295
 msgid "Error adding widget"
 msgstr "উইজেট যোগ করতে ত্রুটি হয়েছে"
 
-#: packages/admin/src/components/Widgets.tsx:365
+#: packages/admin/src/components/Widgets.tsx:373
 msgid "Error reordering widgets"
 msgstr "উইজেটের ক্রম পরিবর্তন করতে ত্রুটি হয়েছে"
 
@@ -6447,7 +6511,7 @@ msgstr "উইজেটের ক্রম পরিবর্তন করতে
 msgid "Error saving section"
 msgstr "সেকশন সংরক্ষণ করতে ত্রুটি হয়েছে"
 
-#: packages/admin/src/components/Widgets.tsx:856
+#: packages/admin/src/components/Widgets.tsx:864
 msgid "Error updating widget"
 msgstr "উইজেট আপডেট করতে ত্রুটি হয়েছে"
 
@@ -6729,15 +6793,15 @@ msgstr "ফিল্ড তৈরি করতে ব্যর্থ হয়�
 msgid "Failed to create media folder"
 msgstr "মিডিয়া ফোল্ডার তৈরি করতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:138
+#: packages/admin/src/lib/api/menus.ts:142
 msgid "Failed to create menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:189
+#: packages/admin/src/lib/api/menus.ts:193
 msgid "Failed to create menu item"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:277
+#: packages/admin/src/lib/api/menus.ts:281
 msgid "Failed to create menu translation"
 msgstr ""
 
@@ -6831,11 +6895,11 @@ msgstr "মিডিয়া মুছতে ব্যর্থ হয়েছ
 msgid "Failed to delete media folder"
 msgstr "মিডিয়া ফোল্ডার মুছতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:170
+#: packages/admin/src/lib/api/menus.ts:174
 msgid "Failed to delete menu"
 msgstr "মেনু মুছতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:224
+#: packages/admin/src/lib/api/menus.ts:228
 msgid "Failed to delete menu item"
 msgstr "মেনু আইটেম মুছতে ব্যর্থ হয়েছে"
 
@@ -7060,15 +7124,15 @@ msgstr "মিডিয়া প্রোভাইডার আনতে ব্
 msgid "Failed to fetch media usage details"
 msgstr "মিডিয়া ব্যবহারের বিবরণ আনতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:126
+#: packages/admin/src/lib/api/menus.ts:130
 msgid "Failed to fetch menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:256
+#: packages/admin/src/lib/api/menus.ts:260
 msgid "Failed to fetch menu translations"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:116
+#: packages/admin/src/lib/api/menus.ts:120
 msgid "Failed to fetch menus"
 msgstr ""
 
@@ -7450,7 +7514,7 @@ msgstr "কনটেন্ট টাইপের ক্রম পরিবর্
 msgid "Failed to reorder fields"
 msgstr "ফিল্ডের ক্রম পরিবর্তন করতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:243
+#: packages/admin/src/lib/api/menus.ts:247
 msgid "Failed to reorder menu items"
 msgstr ""
 
@@ -7492,8 +7556,8 @@ msgstr "API টোকেন প্রত্যাহার করতে ব্�
 msgid "Failed to rewrite URLs"
 msgstr "URL পুনর্লিখন করতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
-#: packages/admin/src/components/ContentEditor.tsx:3791
+#: packages/admin/src/components/ContentEditor.tsx:3550
+#: packages/admin/src/components/ContentEditor.tsx:3802
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7647,11 +7711,11 @@ msgstr ""
 msgid "Failed to update media"
 msgstr "মিডিয়া আপডেট করতে ব্যর্থ হয়েছে"
 
-#: packages/admin/src/lib/api/menus.ts:157
+#: packages/admin/src/lib/api/menus.ts:161
 msgid "Failed to update menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:209
+#: packages/admin/src/lib/api/menus.ts:213
 msgid "Failed to update menu item"
 msgstr ""
 
@@ -7829,7 +7893,7 @@ msgstr "আপলোডের পরে ফাইলের নাম পরি�
 msgid "Files upload as soon as you add them."
 msgstr "ফাইল যোগ করার সঙ্গে সঙ্গেই আপলোড হয়ে যায়।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2534
+#: packages/admin/src/components/PortableTextEditor.tsx:2541
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
@@ -7930,11 +7994,11 @@ msgstr "শুধু প্রথমবার মন্তব্যকারী�
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2593
+#: packages/admin/src/components/ContentEditor.tsx:2604
 msgid "Fix invalid fields before changing the publication date"
 msgstr "প্রকাশের তারিখ পরিবর্তনের আগে অবৈধ ফিল্ডগুলো ঠিক করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:2516
+#: packages/admin/src/components/ContentEditor.tsx:2527
 msgid "Fix invalid fields before changing the schedule"
 msgstr "সময়সূচি পরিবর্তনের আগে অবৈধ ফিল্ডগুলো ঠিক করুন"
 
@@ -8008,7 +8072,7 @@ msgstr "খসড়াসহ সম্পূর্ণ কনটেন্ট ই
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "সেরা ইমপোর্ট অভিজ্ঞতার জন্য আপনার WordPress সাইটে <0>EmDash Exporter</0> প্লাগইনটি ইনস্টল করুন।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Format selection"
 msgstr ""
 
@@ -8041,7 +8105,7 @@ msgstr "পোস্টের মালিকের কাছ থেকে"
 msgid "From URL"
 msgstr "URL থেকে"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
 #: packages/admin/src/components/WordPressImport.tsx:1226
 msgid "Full"
 msgstr "পূর্ণ"
@@ -8056,13 +8120,13 @@ msgstr "সম্পূর্ণ অ্যাডমিন অ্যাক্স�
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2584
+#: packages/admin/src/components/PortableTextEditor.tsx:2591
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "গ্যালারি"
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:221
-#: packages/admin/src/components/editor/GalleryNode.tsx:222
+#: packages/admin/src/components/editor/GalleryNode.tsx:225
+#: packages/admin/src/components/editor/GalleryNode.tsx:226
 msgid "Gallery settings"
 msgstr "গ্যালারি সেটিংস"
 
@@ -8088,11 +8152,11 @@ msgstr "শুরু করুন"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: packages/admin/src/components/MenuEditor.tsx:537
+#: packages/admin/src/components/MenuEditor.tsx:265
 msgid "Give this menu a new label."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:188
+#: packages/admin/src/components/MenuList.tsx:197
 msgid "Give this navigation a label and a site identifier."
 msgstr ""
 
@@ -8104,7 +8168,7 @@ msgstr "পরে সহজে চেনার জন্য এই পাসক�
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2503
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Go back to editing first."
 msgstr ""
 
@@ -8220,6 +8284,11 @@ msgstr "হেডার সারি সরানো হয়েছে"
 msgid "Headers"
 msgstr "হেডার"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
+#: packages/admin/src/components/menus/menu-item-target.ts:293
+msgid "Heading"
+msgstr ""
+
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
 #: packages/admin/src/components/PortableTextEditor.tsx:546
@@ -8261,8 +8330,8 @@ msgstr "হেডিং 6"
 msgid "Headings"
 msgstr "হেডিং"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:476
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:709
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:589
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 msgid "Height"
 msgstr "উচ্চতা"
 
@@ -8283,8 +8352,8 @@ msgstr ""
 msgid "Hidden from search engines until you go live"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 msgid "Hide comments"
 msgstr ""
 
@@ -8336,13 +8405,9 @@ msgstr "হিট"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "কেউ সম্পাদনা করার সময় এন্ট্রিটি ধরে রাখুন এবং অন্য লেখকদের পরিবর্তন প্রত্যাখ্যান করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:4581
+#: packages/admin/src/components/ContentEditor.tsx:4595
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:618
-msgid "Home"
-msgstr "হোম"
 
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:232
 msgid "Homepage"
@@ -8352,7 +8417,7 @@ msgstr "হোমপেজ"
 msgid "Hooks"
 msgstr "হুক"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2515
+#: packages/admin/src/components/PortableTextEditor.tsx:2522
 msgid "Horizontal"
 msgstr ""
 
@@ -8418,12 +8483,8 @@ msgstr ""
 msgid "https://example.com"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:630
-msgid "https://example.com or /about"
-msgstr "https://example.com অথবা /about"
-
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:550
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:777
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
 msgid "https://example.com or /page"
 msgstr "https://example.com অথবা /page"
 
@@ -8489,7 +8550,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2571
+#: packages/admin/src/components/PortableTextEditor.tsx:2578
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8511,7 +8572,7 @@ msgstr "ছবি {0}"
 msgid "Image actions"
 msgstr "ছবির অ্যাকশন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:4780
 msgid "Image controls"
 msgstr ""
 
@@ -8519,7 +8580,7 @@ msgstr ""
 msgid "Image from media library"
 msgstr "মিডিয়া লাইব্রেরি থেকে ছবি"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5328
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Image link"
 msgstr "ছবির লিঙ্ক"
 
@@ -8540,12 +8601,12 @@ msgstr ""
 msgid "Image replaced."
 msgstr "ছবি প্রতিস্থাপন করা হয়েছে।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4894
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:504
+#: packages/admin/src/components/PortableTextEditor.tsx:4914
 msgid "Image settings"
 msgstr "ছবির সেটিংস"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:626
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:739
 msgid "Image Settings"
 msgstr "ছবির সেটিংস"
 
@@ -8719,7 +8780,12 @@ msgstr ""
 msgid "Importing terms and bylines"
 msgstr "টার্ম এবং বাইলাইন ইমপোর্ট করা হচ্ছে"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
+msgid "In menu"
+msgstr ""
+
 #: packages/admin/src/components/MediaUsedIn.tsx:355
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "ট্র্যাশে আছে"
 
@@ -8748,6 +8814,10 @@ msgstr "অসামঞ্জস্যপূর্ণ"
 msgid "Increase column width"
 msgstr "কলামের প্রস্থ বাড়ান"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:516
+msgid "Indent"
+msgstr ""
+
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "বিদ্যমান কনটেন্ট ইনডেক্স করুন এবং \"যেখানে ব্যবহৃত\" ফলাফল হালনাগাদ রাখুন।"
@@ -8773,8 +8843,8 @@ msgstr ""
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3775
-#: packages/admin/src/components/PortableTextEditor.tsx:5397
+#: packages/admin/src/components/PortableTextEditor.tsx:3795
+#: packages/admin/src/components/PortableTextEditor.tsx:5417
 msgid "Inline Code"
 msgstr "ইনলাইন কোড"
 
@@ -8799,7 +8869,7 @@ msgstr "একটি কোড ব্লক যোগ করুন"
 msgid "Insert a horizontal rule"
 msgstr "একটি অনুভূমিক রেখা যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2615
+#: packages/admin/src/components/PortableTextEditor.tsx:2622
 msgid "Insert a reusable section"
 msgstr "একটি পুনঃব্যবহারযোগ্য সেকশন যোগ করুন"
 
@@ -8807,11 +8877,11 @@ msgstr "একটি পুনঃব্যবহারযোগ্য সেক�
 msgid "Insert a table"
 msgstr "একটি টেবিল যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2572
+#: packages/admin/src/components/PortableTextEditor.tsx:2579
 msgid "Insert an image"
 msgstr "একটি ছবি যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2585
+#: packages/admin/src/components/PortableTextEditor.tsx:2592
 msgid "Insert an image gallery"
 msgstr "একটি ছবির গ্যালারি যোগ করুন"
 
@@ -8819,8 +8889,8 @@ msgstr "একটি ছবির গ্যালারি যোগ করু�
 msgid "Insert block"
 msgstr "ব্লক যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5344
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:5364
+#: packages/admin/src/components/PortableTextEditor.tsx:5374
 msgid "Insert block after current block"
 msgstr "বর্তমান ব্লকের পরে ব্লক যোগ করুন"
 
@@ -8828,12 +8898,12 @@ msgstr "বর্তমান ব্লকের পরে ব্লক যো�
 msgid "Insert block below"
 msgstr "নিচে ব্লক যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5478
+#: packages/admin/src/components/PortableTextEditor.tsx:5498
 msgid "Insert HTML"
 msgstr "HTML যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3681
-#: packages/admin/src/components/PortableTextEditor.tsx:5471
+#: packages/admin/src/components/PortableTextEditor.tsx:3701
+#: packages/admin/src/components/PortableTextEditor.tsx:5491
 msgid "Insert image"
 msgstr "ছবি যোগ করুন"
 
@@ -8862,7 +8932,7 @@ msgstr "সেকশন যোগ করুন"
 msgid "Insert table"
 msgstr "টেবিল যোগ করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3695
+#: packages/admin/src/components/PortableTextEditor.tsx:3715
 msgid "Insert video"
 msgstr ""
 
@@ -8924,7 +8994,7 @@ msgstr "অবৈধ হ্যান্ডেল"
 msgid "Invalid invite link"
 msgstr "অবৈধ আমন্ত্রণ লিঙ্ক"
 
-#: packages/admin/src/components/ContentEditor.tsx:5290
+#: packages/admin/src/components/ContentEditor.tsx:5304
 msgid "Invalid JSON"
 msgstr "অবৈধ JSON"
 
@@ -8986,7 +9056,7 @@ msgstr ""
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3180
+#: packages/admin/src/components/ContentEditor.tsx:3191
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
@@ -9002,8 +9072,8 @@ msgstr "এটি অন্য কোথাও শুরু করা হয়�
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3772
-#: packages/admin/src/components/PortableTextEditor.tsx:5373
+#: packages/admin/src/components/PortableTextEditor.tsx:3792
+#: packages/admin/src/components/PortableTextEditor.tsx:5393
 msgid "Italic"
 msgstr "ইটালিক"
 
@@ -9014,16 +9084,11 @@ msgstr "ইটালিক"
 msgid "Item {0}"
 msgstr "আইটেম {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Item added"
-msgstr "আইটেম যোগ করা হয়েছে"
-
-#: packages/admin/src/components/MenuEditor.tsx:319
+#: packages/admin/src/components/MenuEditor.tsx:174
 msgid "Item deleted"
 msgstr "আইটেম মুছে ফেলা হয়েছে"
 
-#: packages/admin/src/components/MenuEditor.tsx:337
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:75
 msgid "Item updated"
 msgstr "আইটেম আপডেট হয়েছে"
 
@@ -9073,7 +9138,7 @@ msgstr ""
 msgid "Joining..."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3536
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr ""
@@ -9091,10 +9156,14 @@ msgstr "JSON"
 msgid "JSX"
 msgstr "JSX"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:576
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:577
 msgid "Keep aspect ratio"
 msgstr "অনুপাত বজায় রাখুন"
+
+#: packages/admin/src/components/menus/LinkField.tsx:289
+msgid "Keep current link"
+msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9157,14 +9226,14 @@ msgstr "Kotlin"
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
 #: packages/admin/src/components/FieldEditor.tsx:1155
 #: packages/admin/src/components/FieldEditor.tsx:1638
-#: packages/admin/src/components/MenuEditor.tsx:550
-#: packages/admin/src/components/MenuEditor.tsx:553
-#: packages/admin/src/components/MenuEditor.tsx:615
-#: packages/admin/src/components/MenuEditor.tsx:837
-#: packages/admin/src/components/MenuList.tsx:203
-#: packages/admin/src/components/MenuList.tsx:206
+#: packages/admin/src/components/MenuEditor.tsx:273
+#: packages/admin/src/components/MenuEditor.tsx:276
+#: packages/admin/src/components/MenuList.tsx:212
+#: packages/admin/src/components/MenuList.tsx:215
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
-#: packages/admin/src/components/Widgets.tsx:501
+#: packages/admin/src/components/Widgets.tsx:509
 #: packages/admin/src/routes/byline-schema.tsx:224
 msgid "Label"
 msgstr "লেবেল"
@@ -9239,7 +9308,7 @@ msgstr "সর্বশেষ ব্যবহৃত {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2512
+#: packages/admin/src/components/PortableTextEditor.tsx:2519
 msgid "Layout"
 msgstr ""
 
@@ -9269,9 +9338,9 @@ msgid "Leave without saving?"
 msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4331
-#: packages/admin/src/components/PortableTextEditor.tsx:4452
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:321
+#: packages/admin/src/components/PortableTextEditor.tsx:4351
+#: packages/admin/src/components/PortableTextEditor.tsx:4472
 msgid "Left"
 msgstr "বাম"
 
@@ -9293,7 +9362,9 @@ msgid "Limit"
 msgstr "সীমা"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5557
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
+#: packages/admin/src/components/PortableTextEditor.tsx:5577
 msgid "Link"
 msgstr "লিঙ্ক"
 
@@ -9301,7 +9372,7 @@ msgstr "লিঙ্ক"
 msgid "Link expired"
 msgstr "লিঙ্কের মেয়াদ শেষ হয়েছে"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4151
+#: packages/admin/src/components/PortableTextEditor.tsx:4171
 msgid "Link options"
 msgstr ""
 
@@ -9313,12 +9384,8 @@ msgstr ""
 msgid "Link to another content item"
 msgstr "অন্য একটি কনটেন্ট আইটেমের সাথে লিঙ্ক করুন"
 
-#: packages/admin/src/components/MenuEditor.tsx:605
-msgid "Link to any page by its address, on this site or another."
-msgstr ""
-
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:546
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:773
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
 msgid "Link URL"
 msgstr "লিঙ্ক URL"
 
@@ -9389,7 +9456,7 @@ msgstr ""
 msgid "Links to {0}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2347
+#: packages/admin/src/components/PortableTextEditor.tsx:2354
 msgid "List"
 msgstr ""
 
@@ -9401,6 +9468,11 @@ msgstr ""
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "তালিকা ভিউ"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
+#: packages/admin/src/components/menus/use-link-suggestions.ts:198
+msgid "Listing pages"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9421,6 +9493,7 @@ msgstr "লাইভ ভিউ"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:621
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
@@ -9448,7 +9521,7 @@ msgid "Load preview"
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/components/ContentEditor.tsx:3241
 #: packages/admin/src/router.tsx:4167
 msgid "Loading"
 msgstr "লোড হচ্ছে"
@@ -9493,7 +9566,7 @@ msgstr "কনফিগারেশন লোড হচ্ছে..."
 msgid "Loading content..."
 msgstr "কনটেন্ট লোড হচ্ছে..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3508
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "Loading editor..."
 msgstr "এডিটর লোড হচ্ছে..."
 
@@ -9522,11 +9595,11 @@ msgstr "মিডিয়া লোড হচ্ছে"
 msgid "Loading media usage tracking settings…"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং সেটিংস লোড হচ্ছে…"
 
-#: packages/admin/src/components/MenuEditor.tsx:495
+#: packages/admin/src/components/MenuEditor.tsx:218
 msgid "Loading menu..."
 msgstr "মেনু লোড হচ্ছে..."
 
-#: packages/admin/src/components/MenuList.tsx:150
+#: packages/admin/src/components/MenuList.tsx:159
 msgid "Loading menus..."
 msgstr "মেনু লোড হচ্ছে..."
 
@@ -9542,7 +9615,7 @@ msgstr "প্লাগইন লোড হচ্ছে..."
 msgid "Loading redirects..."
 msgstr "রিডাইরেক্ট লোড হচ্ছে..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5015
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Loading references..."
 msgstr ""
 
@@ -9579,7 +9652,7 @@ msgstr "ইমপোর্ট পরিকল্পনা লোড হচ্ছ
 msgid "Loading usage"
 msgstr "ব্যবহার লোড হচ্ছে"
 
-#: packages/admin/src/components/Widgets.tsx:440
+#: packages/admin/src/components/Widgets.tsx:448
 msgid "Loading widgets..."
 msgstr "উইজেট লোড হচ্ছে..."
 
@@ -9653,8 +9726,8 @@ msgstr "অবস্থান"
 msgid "Location unavailable"
 msgstr "অবস্থান পাওয়া যায়নি"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Lock aspect ratio"
 msgstr "অনুপাত লক করুন"
 
@@ -9703,7 +9776,7 @@ msgstr "Lua"
 msgid "Main library"
 msgstr "মূল লাইব্রেরি"
 
-#: packages/admin/src/components/Widgets.tsx:504
+#: packages/admin/src/components/Widgets.tsx:512
 msgid "Main Sidebar"
 msgstr "মূল সাইডবার"
 
@@ -9721,7 +9794,7 @@ msgstr "{1}-এর জন্য {0} পরিচালনা করুন"
 msgid "Manage bylines in {entryLocale}"
 msgstr "{entryLocale}-এ বাইলাইন পরিচালনা করুন"
 
-#: packages/admin/src/components/Widgets.tsx:458
+#: packages/admin/src/components/Widgets.tsx:466
 msgid "Manage content widgets in your widget areas"
 msgstr "আপনার উইজেট এলাকায় কনটেন্ট উইজেট পরিচালনা করুন"
 
@@ -9729,7 +9802,7 @@ msgstr "আপনার উইজেট এলাকায় কনটেন্
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "ইনস্টল করা প্লাগইন পরিচালনা করুন। প্লাগইনের কার্যকারিতা নিয়ন্ত্রণ করতে সেগুলো চালু বা বন্ধ করুন।"
 
-#: packages/admin/src/components/MenuList.tsx:161
+#: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
 msgstr "আপনার সাইটের নেভিগেশন মেনু পরিচালনা করুন"
 
@@ -9950,61 +10023,53 @@ msgid "Medium section heading"
 msgstr "মাঝারি সেকশন হেডিং"
 
 #: packages/admin/src/components/Widgets.tsx:119
-#: packages/admin/src/components/Widgets.tsx:1001
+#: packages/admin/src/components/Widgets.tsx:1009
 msgid "Menu"
 msgstr "মেনু"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
-#: packages/admin/src/components/MenuEditor.tsx:212
+#: packages/admin/src/components/MenuEditor.tsx:109
 msgid "Menu \"{0}\" ({1}) created."
 msgstr "মেনু \"{0}\" ({1}) তৈরি হয়েছে।"
 
 #. placeholder {0}: menu.label
-#: packages/admin/src/components/MenuList.tsx:89
+#: packages/admin/src/components/MenuList.tsx:97
 msgid "Menu \"{0}\" has been created."
 msgstr "মেনু \"{0}\" তৈরি করা হয়েছে।"
 
-#: packages/admin/src/components/MenuList.tsx:88
+#: packages/admin/src/components/MenuList.tsx:96
 msgid "Menu created"
 msgstr "মেনু তৈরি হয়েছে"
 
-#: packages/admin/src/components/MenuList.tsx:115
+#: packages/admin/src/components/MenuList.tsx:123
 msgid "Menu deleted"
 msgstr "মেনু মুছে ফেলা হয়েছে"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Menu item has been added."
-msgstr "মেনু আইটেম যোগ করা হয়েছে।"
-
-#: packages/admin/src/components/MenuEditor.tsx:320
+#: packages/admin/src/components/MenuEditor.tsx:175
 msgid "Menu item has been deleted."
 msgstr "মেনু আইটেম মুছে ফেলা হয়েছে।"
 
-#: packages/admin/src/components/MenuEditor.tsx:338
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:76
 msgid "Menu item has been updated."
 msgstr "মেনু আইটেম আপডেট করা হয়েছে।"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:348
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
 msgid "Menu items"
 msgstr "মেনু আইটেম"
 
-#: packages/admin/src/components/MenuEditor.tsx:503
+#: packages/admin/src/components/MenuEditor.tsx:226
 msgid "Menu not found"
 msgstr "মেনু পাওয়া যায়নি"
 
-#: packages/admin/src/components/MenuEditor.tsx:353
-msgid "Menu order has been updated."
-msgstr "মেনুর ক্রম আপডেট করা হয়েছে।"
-
-#: packages/admin/src/components/MenuEditor.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:135
 msgid "Menu renamed"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:174
-#: packages/admin/src/components/MenuList.tsx:159
+#: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
@@ -10016,6 +10081,10 @@ msgstr "মেনু"
 #: packages/admin/src/components/WordPressImport.tsx:1837
 msgid "Menus ({0})"
 msgstr "মেনু ({0})"
+
+#: packages/admin/src/components/MenuList.tsx:276
+msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
+msgstr ""
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10120,7 +10189,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "{0}-এর জন্য আরও অ্যাকশন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4298
+#: packages/admin/src/components/PortableTextEditor.tsx:4318
 msgid "More formatting"
 msgstr ""
 
@@ -10134,11 +10203,11 @@ msgstr ""
 msgid "More information about {label}"
 msgstr "{label} সম্পর্কে আরও তথ্য"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:514
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:627
 msgid "More information about Alt text"
 msgstr "বিকল্প টেক্সট (alt text) সম্পর্কে আরও তথ্য"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:438
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 msgid "More information about Display size"
 msgstr "প্রদর্শনের আকার সম্পর্কে আরও তথ্য"
 
@@ -10164,7 +10233,7 @@ msgstr "\"{title}\" ট্র্যাশে সরাবেন? আপনি �
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4996
 #: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "{0} নিচে সরান"
@@ -10181,13 +10250,17 @@ msgstr "{0} পরে সরান"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/ContentEditor.tsx:4985
 #: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "{0} উপরে সরান"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:472
+msgid "Move {label}"
+msgstr ""
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
-#: packages/admin/src/components/MenuEditor.tsx:779
+#: packages/admin/src/components/menus/MenuTree.tsx:509
 #: packages/admin/src/components/RowMenuItems.tsx:83
 #: packages/admin/src/components/TaxonomyManager.tsx:429
 #: packages/admin/src/routes/byline-schema.tsx:443
@@ -10234,7 +10307,7 @@ msgid "Move to Trash?"
 msgstr "ট্র্যাশে সরাবেন?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:232
-#: packages/admin/src/components/MenuEditor.tsx:770
+#: packages/admin/src/components/menus/MenuTree.tsx:502
 #: packages/admin/src/components/RowMenuItems.tsx:76
 #: packages/admin/src/components/TaxonomyManager.tsx:421
 #: packages/admin/src/routes/byline-schema.tsx:436
@@ -10368,8 +10441,8 @@ msgstr "আমার দারুণ ব্লগ"
 #: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
-#: packages/admin/src/components/MenuList.tsx:220
-#: packages/admin/src/components/MenuList.tsx:223
+#: packages/admin/src/components/MenuList.tsx:233
+#: packages/admin/src/components/MenuList.tsx:236
 #: packages/admin/src/components/TaxonomyManager.tsx:726
 #: packages/admin/src/components/TaxonomyManager.tsx:977
 #: packages/admin/src/components/TaxonomyManager.tsx:980
@@ -10377,7 +10450,7 @@ msgstr "আমার দারুণ ব্লগ"
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:38
 #: packages/admin/src/components/users/UserDetail.tsx:143
 #: packages/admin/src/components/users/UserDetail.tsx:150
-#: packages/admin/src/components/Widgets.tsx:491
+#: packages/admin/src/components/Widgets.tsx:499
 msgid "Name"
 msgstr "নাম"
 
@@ -10427,8 +10500,8 @@ msgstr "নতুন"
 msgid "NEW"
 msgstr "নতুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2616
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2627
 msgid "New {itemLabel}"
 msgstr "নতুন {itemLabel}"
 
@@ -10522,13 +10595,6 @@ msgstr "নতুন ট্যাক্সোনমি"
 msgid "New Taxonomy"
 msgstr "নতুন ট্যাক্সোনমি"
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:645
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:867
-msgid "New window"
-msgstr "নতুন উইন্ডো"
-
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr ""
@@ -10542,7 +10608,7 @@ msgstr "সবচেয়ে নতুন"
 msgid "News"
 msgstr "সংবাদ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1848
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "পরবর্তী"
@@ -10688,7 +10754,7 @@ msgstr "এখনও কোনো কনটেন্ট টাইপ নেই�
 msgid "No custom fields yet"
 msgstr "এখনও কোনো কাস্টম ফিল্ড নেই"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4856
+#: packages/admin/src/components/PortableTextEditor.tsx:4876
 msgid "No description yet"
 msgstr ""
 
@@ -10863,11 +10929,11 @@ msgstr "এই প্রোভাইডার থেকে কোনো মি�
 msgid "No media found"
 msgstr "কোনো মিডিয়া পাওয়া যায়নি"
 
-#: packages/admin/src/components/MenuEditor.tsx:718
+#: packages/admin/src/components/MenuEditor.tsx:336
 msgid "No menu items yet"
 msgstr "এখনও কোনো মেনু আইটেম নেই"
 
-#: packages/admin/src/components/MenuList.tsx:257
+#: packages/admin/src/components/MenuList.tsx:274
 msgid "No menus yet"
 msgstr "এখনও কোনো মেনু নেই"
 
@@ -10884,10 +10950,6 @@ msgstr "মডারেশন নেই (সব স্বয়ংক্রি�
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:482
-msgid "No parent (top level)"
-msgstr "প্যারেন্ট নেই (শীর্ষ স্তর)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -10933,7 +10995,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "এখনও কোনো রিডাইরেক্ট নেই"
 
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4939
 msgid "No references selected."
 msgstr ""
 
@@ -11006,7 +11068,7 @@ msgstr "এখনও কোনো ব্যবহারকারী নেই।
 msgid "No versions yet"
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:580
+#: packages/admin/src/components/Widgets.tsx:588
 msgid "No widget areas yet. Create one to get started."
 msgstr "এখনও কোনো উইজেট এলাকা নেই। শুরু করতে একটি তৈরি করুন।"
 
@@ -11018,8 +11080,8 @@ msgstr "কোনো Windows Hello অথেনটিকেটর পাওয�
 msgid "Non-guest"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4451
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:320
+#: packages/admin/src/components/PortableTextEditor.tsx:4471
 msgid "None"
 msgstr "কোনোটি নয়"
 
@@ -11036,6 +11098,10 @@ msgstr ""
 msgid "Not compatible with this environment"
 msgstr "এই এনভায়রনমেন্টের সাথে সামঞ্জস্যপূর্ণ নয়"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
+msgid "Not found"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
 msgstr ""
@@ -11048,13 +11114,13 @@ msgstr "মেলেনি"
 msgid "Not recorded in this version"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3552
 msgid "Not saved yet"
 msgstr ""
 
@@ -11066,6 +11132,14 @@ msgstr "নির্ধারিত নয়"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:143
 msgid "Nothing else is scheduled this month."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
+msgid "Nothing here yet."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
+msgid "Nothing matches “{debouncedSearch}”."
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
@@ -11109,7 +11183,7 @@ msgstr "তালিকা ভিউতে প্রতি পেজে কত�
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5430
+#: packages/admin/src/components/PortableTextEditor.tsx:5450
 msgid "Numbered List"
 msgstr "সংখ্যাযুক্ত তালিকা"
 
@@ -11122,7 +11196,7 @@ msgstr "OAuth অনুমোদনের জন্য HTTPS প্রয়ো�
 msgid "Off"
 msgstr "বন্ধ"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3538
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr ""
@@ -11200,12 +11274,18 @@ msgid "Oops!"
 msgstr "উফ্!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
+#: packages/admin/src/components/menus/LinkField.tsx:34
+#: packages/admin/src/components/menus/LinkField.tsx:38
 msgid "Open"
 msgstr "খুলুন"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:4974
 msgid "Open {0} in a new tab"
+msgstr ""
+
+#: packages/admin/src/components/menus/LinkField.tsx:26
+msgid "Open {name}"
 msgstr ""
 
 #. placeholder {0}: folder.name
@@ -11224,14 +11304,15 @@ msgstr "অ্যাডমিনে খুলুন"
 msgid "Open in editor"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:579
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:580
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:804
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:805
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:692
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:693
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:898
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:918
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:156
 msgid "Open in new tab"
 msgstr "নতুন ট্যাবে খুলুন"
 
@@ -11262,6 +11343,10 @@ msgstr "Windows সেটিংস খুলুন"
 msgid "Open WordPress Profile"
 msgstr "WordPress প্রোফাইল খুলুন"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:64
+msgid "Opens in a new tab"
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
@@ -11274,11 +11359,11 @@ msgstr ""
 "বিকল্প 3"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:494
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:532
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:645
 msgid "Optional caption"
 msgstr "ঐচ্ছিক ক্যাপশন"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:757
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:871
 msgid "Optional caption displayed below the image"
 msgstr "ছবির নিচে দেখানো ঐচ্ছিক ক্যাপশন"
 
@@ -11290,11 +11375,11 @@ msgstr "প্রদর্শনের জন্য ঐচ্ছিক ক্য
 msgid "Optional description"
 msgstr "ঐচ্ছিক বিবরণ"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:540
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:653
 msgid "Optional hover text"
 msgstr "ঐচ্ছিক হোভার টেক্সট"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:766
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:880
 msgid "Optional tooltip on hover"
 msgstr "হোভার করলে দেখানো ঐচ্ছিক টুলটিপ"
 
@@ -11334,10 +11419,6 @@ msgstr "অথবা সরাসরি আপলোড করুন"
 msgid "Order"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:352
-msgid "Order saved"
-msgstr "ক্রম সংরক্ষিত"
-
 #: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "ক্রমানুসারে সাজানো পেজ তৈরির ব্লক"
@@ -11351,8 +11432,8 @@ msgid "Original image cropped."
 msgstr "মূল ছবি ক্রপ করা হয়েছে।"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:658
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:533
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:772
 msgid "Original:"
 msgstr "মূল:"
 
@@ -11368,12 +11449,16 @@ msgstr ""
 msgid "Other people’s edits show here again once you’re back online."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:523
+msgid "Outdent"
+msgstr ""
+
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
 msgid "Outline"
 msgstr "রূপরেখা"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2533
+#: packages/admin/src/components/PortableTextEditor.tsx:2540
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -11453,7 +11538,6 @@ msgstr "টেবিলের পরে অনুচ্ছেদ যোগ ক�
 msgid "Paragraph inserted before table"
 msgstr "টেবিলের আগে অনুচ্ছেদ যোগ করা হয়েছে"
 
-#: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
 msgstr "প্যারেন্ট"
@@ -11660,11 +11744,16 @@ msgstr ""
 msgid "PHP"
 msgstr "PHP"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
+msgid "Pick from any source, then add them all at once."
+msgstr ""
+
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
 msgstr ""
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:143
+#: packages/admin/src/components/menus/MenuTree.tsx:268
 msgid "Picked up {label}."
 msgstr "{label} তুলে নেওয়া হয়েছে।"
 
@@ -11672,7 +11761,7 @@ msgstr "{label} তুলে নেওয়া হয়েছে।"
 msgid "Picked up {name}, position {position} of {total}"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1905
+#: packages/admin/src/components/FieldEditor.tsx:1909
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr ""
 
@@ -12011,11 +12100,11 @@ msgstr "পূর্ববর্তী পেজ"
 msgid "Previous screenshot"
 msgstr "পূর্ববর্তী স্ক্রিনশট"
 
-#: packages/admin/src/components/MenuList.tsx:227
+#: packages/admin/src/components/MenuList.tsx:240
 msgid "primary"
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:209
+#: packages/admin/src/components/MenuList.tsx:219
 msgid "Primary navigation"
 msgstr ""
 
@@ -12107,6 +12196,11 @@ msgstr "এখনই প্রকাশ করবেন?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "কনটেন্ট প্রকাশ, অপ্রকাশিত, সময় নির্ধারণ এবং নির্ধারিত সময় বাতিল করা"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12119,11 +12213,6 @@ msgstr "কনটেন্ট প্রকাশ, অপ্রকাশিত, �
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
 msgstr "প্রকাশিত"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12197,8 +12286,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5456
+#: packages/admin/src/components/PortableTextEditor.tsx:2355
+#: packages/admin/src/components/PortableTextEditor.tsx:5476
 msgid "Quote"
 msgstr "উদ্ধৃতি"
 
@@ -12373,7 +12462,7 @@ msgstr "রিডাইরেক্ট"
 msgid "Redirects that loop will be imported turned off"
 msgstr "লুপ তৈরি করা রিডাইরেক্টগুলো বন্ধ অবস্থায় ইমপোর্ট করা হবে"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5619
+#: packages/admin/src/components/PortableTextEditor.tsx:5639
 msgid "Redo"
 msgstr "পুনরায় করুন"
 
@@ -12495,17 +12584,18 @@ msgid "visualEditing.removeImage"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
-#: packages/admin/src/components/ContentEditor.tsx:5483
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5563
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5592
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12517,7 +12607,7 @@ msgstr "সরান"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12535,8 +12625,8 @@ msgid "Remove {entry}"
 msgstr "{entry} সরান"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
-#: packages/admin/src/components/ContentEditor.tsx:5481
-#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ContentEditor.tsx:5495
+#: packages/admin/src/components/ContentEditor.tsx:5561
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,6 +12637,7 @@ msgstr "{label} সরান"
 msgid "Remove assignment"
 msgstr "অ্যাসাইনমেন্ট সরান"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
 #: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "ডার্ক মোড ভ্যারিয়েন্ট সরান"
@@ -12563,7 +12654,7 @@ msgstr "ডোমেইন সরাবেন?"
 msgid "Remove from post"
 msgstr "পোস্ট থেকে সরান"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:597
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
 #: packages/admin/src/components/ImageFieldRenderer.tsx:429
 #: packages/admin/src/components/ImageFieldRenderer.tsx:477
 #: packages/admin/src/components/ImageFieldRenderer.tsx:478
@@ -12575,7 +12666,7 @@ msgstr "ছবি সরান"
 msgid "Remove image {0}"
 msgstr "ছবি {0} সরান"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:357
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:461
 msgid "Remove image?"
 msgstr "ছবি সরাবেন?"
 
@@ -12585,9 +12676,9 @@ msgstr "ছবি সরাবেন?"
 msgid "Remove item {0}"
 msgstr "আইটেম {0} সরান"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4028
-#: packages/admin/src/components/PortableTextEditor.tsx:4185
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4048
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4848
 msgid "Remove link"
 msgstr "লিঙ্ক সরান"
 
@@ -12612,7 +12703,7 @@ msgstr "সাব-ফিল্ড সরান"
 msgid "Remove the .. segments from the path."
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:358
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:462
 msgid "Remove this image from the document?"
 msgstr "ডকুমেন্ট থেকে এই ছবিটি সরাবেন?"
 
@@ -12699,7 +12790,7 @@ msgstr ""
 msgid "Removing starter content"
 msgstr "স্টার্টার কনটেন্ট সরানো হচ্ছে"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:360
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:441
 #: packages/admin/src/components/settings/PasskeyItem.tsx:183
 msgid "Removing..."
@@ -12714,8 +12805,8 @@ msgstr "নাম পরিবর্তন করুন"
 msgid "Rename {0}"
 msgstr "{0}-এর নাম পরিবর্তন করুন"
 
-#: packages/admin/src/components/MenuEditor.tsx:531
-#: packages/admin/src/components/MenuEditor.tsx:536
+#: packages/admin/src/components/MenuEditor.tsx:259
+#: packages/admin/src/components/MenuEditor.tsx:264
 msgid "Rename menu"
 msgstr ""
 
@@ -12764,13 +12855,15 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
-#: packages/admin/src/components/ContentEditor.tsx:5438
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5452
+#: packages/admin/src/components/ContentEditor.tsx:5487
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:374
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:344
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:390
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
@@ -12779,8 +12872,8 @@ msgstr ""
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:4932
+#: packages/admin/src/components/PortableTextEditor.tsx:4870
+#: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12792,7 +12885,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
-#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,19 +12893,24 @@ msgstr ""
 msgid "Replace {label}"
 msgstr "{label} প্রতিস্থাপন করুন"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
 #: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "ডার্ক মোডের ছবি প্রতিস্থাপন করুন"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Replace dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "{label}-এর ডার্ক মোড ভ্যারিয়েন্ট প্রতিস্থাপন করুন"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:505
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:477
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4931
+#: packages/admin/src/components/PortableTextEditor.tsx:4951
 msgid "Replace image"
 msgstr "ছবি প্রতিস্থাপন করুন"
 
@@ -12830,7 +12928,7 @@ msgstr "মূল ছবি প্রতিস্থাপন করবেন?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "মূল ছবি প্রতিস্থাপন শুধুমাত্র Original অনুপাতে উপলব্ধ।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Replace reference"
 msgstr ""
 
@@ -12919,7 +13017,7 @@ msgstr "আবশ্যক"
 msgid "Required fields:"
 msgstr "আবশ্যক ফিল্ড:"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:750
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:864
 msgid "Required for accessibility. Describes the image for screen readers."
 msgstr "অ্যাক্সেসিবিলিটির জন্য আবশ্যক। স্ক্রিন রিডারের জন্য ছবিটির বর্ণনা দেয়।"
 
@@ -12944,7 +13042,7 @@ msgstr "আবার ইমেইল পাঠান"
 msgid "Resend in {resendCooldown}s"
 msgstr "{resendCooldown} সেকেন্ড পরে আবার পাঠান"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:444
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
 #: packages/admin/src/components/MediaDetailPanel.tsx:1670
 #: packages/admin/src/components/MediaDetailPanel.tsx:1720
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:121
@@ -12967,7 +13065,7 @@ msgstr ""
 msgid "Reset navigation"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:678
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:792
 msgid "Reset to original"
 msgstr "মূল অবস্থায় রিসেট করুন"
 
@@ -13003,7 +13101,7 @@ msgstr "উপরের-বাম কোণ থেকে ক্রপের আ�
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "উপরের-ডান কোণ থেকে ক্রপের আকার পরিবর্তন করুন। আকার পরিবর্তনে অ্যারো কী ব্যবহার করুন।"
 
-#: packages/admin/src/components/ContentEditor.tsx:3619
+#: packages/admin/src/components/ContentEditor.tsx:3630
 msgid "Resize settings panel"
 msgstr "সেটিংস প্যানেলের আকার পরিবর্তন করুন"
 
@@ -13030,7 +13128,7 @@ msgid "Resolving publisher handle..."
 msgstr "প্রকাশকের হ্যান্ডেল খোঁজা হচ্ছে..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5466
 msgid "Restart numbering"
 msgstr "নম্বর আবার শুরু করুন"
 
@@ -13074,7 +13172,7 @@ msgid "Retired"
 msgstr "অবসরপ্রাপ্ত"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5009
+#: packages/admin/src/components/ContentEditor.tsx:5023
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13232,14 +13330,14 @@ msgid "Rich text content"
 msgstr "রিচ টেক্সট কনটেন্ট"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2851
+#: packages/admin/src/components/PortableTextEditor.tsx:2858
 msgid "Rich text editor"
 msgstr "রিচ টেক্সট এডিটর"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4333
-#: packages/admin/src/components/PortableTextEditor.tsx:4454
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:323
+#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4474
 msgid "Right"
 msgstr "ডান"
 
@@ -13294,7 +13392,7 @@ msgid "Row added above"
 msgstr "উপরে সারি যোগ করা হয়েছে"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4431
+#: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "নিচে সারি যোগ করা হয়েছে"
 
@@ -13323,31 +13421,24 @@ msgstr "Rust"
 msgid "Same as current version"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:644
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:866
-msgid "Same window"
-msgstr "একই উইন্ডো"
-
 #: packages/admin/src/components/SetupWizard.tsx:171
 #: packages/admin/src/components/SetupWizard.tsx:211
 msgid "Sample content"
 msgstr "নমুনা কনটেন্ট"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:944
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Save"
 msgstr "সংরক্ষণ করুন"
 
@@ -13355,11 +13446,11 @@ msgstr "সংরক্ষণ করুন"
 msgid "Save (Enter)"
 msgstr "সংরক্ষণ করুন (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4829
 msgid "Save alt text"
 msgstr "বিকল্প টেক্সট সংরক্ষণ করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:3214
+#: packages/admin/src/components/ContentEditor.tsx:3225
 msgid "Save anyway"
 msgstr "তবুও সংরক্ষণ করুন"
 
@@ -13384,7 +13475,7 @@ msgstr "প্রকাশের আগে কনটেন্ট খসড়া
 msgid "Save date"
 msgstr "তারিখ সংরক্ষণ করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:3429
+#: packages/admin/src/components/ContentEditor.tsx:3440
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr ""
@@ -13425,8 +13516,8 @@ msgstr "সেটিংস সংরক্ষণ করুন"
 msgid "visualEditing.saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3544
+#: packages/admin/src/components/ContentEditor.tsx:3546
+#: packages/admin/src/components/ContentEditor.tsx:3555
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "সংরক্ষিত"
@@ -13449,13 +13540,13 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3548
+#: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PluginSettings.tsx:153
 #: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
@@ -13465,7 +13556,7 @@ msgstr ""
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/users/UserDetail.tsx:321
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Saving..."
 msgstr "সংরক্ষণ করা হচ্ছে..."
 
@@ -13606,6 +13697,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:519
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:520
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
@@ -13793,6 +13886,10 @@ msgstr "ব্যবহারকারী অনুসন্ধান করু�
 msgid "Search will be turned off for some collections"
 msgstr "কিছু কালেকশনের জন্য অনুসন্ধান বন্ধ হয়ে যাবে"
 
+#: packages/admin/src/components/menus/LinkField.tsx:272
+msgid "Search your site, or enter a URL"
+msgstr ""
+
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
@@ -13808,7 +13905,7 @@ msgstr "অনুসন্ধানযোগ্য"
 msgid "Searching…"
 msgstr "অনুসন্ধান করা হচ্ছে…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2614
+#: packages/admin/src/components/PortableTextEditor.tsx:2621
 msgid "Section"
 msgstr "সেকশন"
 
@@ -13924,9 +14021,9 @@ msgid "Select {darkLabel}"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5498
-#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ContentEditor.tsx:5451
+#: packages/admin/src/components/ContentEditor.tsx:5512
+#: packages/admin/src/components/ContentEditor.tsx:5573
 #: packages/admin/src/components/ImageFieldRenderer.tsx:736
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +14038,7 @@ msgstr "{title} নির্বাচন করুন"
 msgid "Select a collection"
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:1043
+#: packages/admin/src/components/Widgets.tsx:1051
 msgid "Select a component..."
 msgstr "একটি কম্পোনেন্ট নির্বাচন করুন..."
 
@@ -13954,7 +14051,7 @@ msgstr ""
 msgid "Select a location"
 msgstr "একটি লোকেশন নির্বাচন করুন"
 
-#: packages/admin/src/components/Widgets.tsx:1006
+#: packages/admin/src/components/Widgets.tsx:1014
 msgid "Select a menu..."
 msgstr "একটি মেনু নির্বাচন করুন..."
 
@@ -13975,7 +14072,7 @@ msgstr "এই পেজের সব নির্বাচন করুন"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5033
+#: packages/admin/src/components/ContentEditor.tsx:5047
 msgid "Select at least one entry."
 msgstr ""
 
@@ -13990,6 +14087,10 @@ msgstr "{0}-এর মন্তব্য নির্বাচন করুন"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:219
 msgid "Select content"
+msgstr ""
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Select dark mode variant"
 msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
@@ -14008,13 +14109,13 @@ msgstr "ফেভিকন নির্বাচন করুন"
 msgid "Select Favicon"
 msgstr "ফেভিকন নির্বাচন করুন"
 
-#: packages/admin/src/components/ContentEditor.tsx:5500
-#: packages/admin/src/components/ContentEditor.tsx:5565
+#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5579
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "ফাইল নির্বাচন করুন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3709
+#: packages/admin/src/components/PortableTextEditor.tsx:3729
 msgid "Select gallery images"
 msgstr "গ্যালারির ছবি নির্বাচন করুন"
 
@@ -14022,7 +14123,7 @@ msgstr "গ্যালারির ছবি নির্বাচন করু
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3680
+#: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
 msgstr "ছবি নির্বাচন করুন"
 
@@ -14069,7 +14170,7 @@ msgid "Select up to 50 posts at a time."
 msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3694
+#: packages/admin/src/components/PortableTextEditor.tsx:3714
 msgid "Select video"
 msgstr ""
 
@@ -14110,7 +14211,7 @@ msgstr "নির্বাচিত পোস্ট"
 msgid "Selection"
 msgstr "নির্বাচন"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Selection actions"
 msgstr ""
 
@@ -14208,16 +14309,15 @@ msgstr "SEO সেটিংস সংরক্ষিত হয়েছে"
 msgid "SEO Title"
 msgstr "SEO শিরোনাম"
 
-#: packages/admin/src/components/MenuEditor.tsx:650
-#: packages/admin/src/components/MenuEditor.tsx:872
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:164
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:718
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:832
 msgid "Set a custom display size for this image instance."
 msgstr "এই ছবির জন্য একটি কাস্টম প্রদর্শন আকার নির্ধারণ করুন।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:435
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:548
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "ডকুমেন্টে এই ছবির জন্য একটি কাস্টম প্রস্থ ও উচ্চতা নির্ধারণ করুন। রিসেট করলে মিডিয়ার মূল মাপ ব্যবহৃত হবে। মূল মিডিয়া ফাইল অপরিবর্তিত থাকে।"
 
@@ -14270,7 +14370,7 @@ msgid "Setting up..."
 msgstr "সেট আপ করা হচ্ছে..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3396
+#: packages/admin/src/components/ContentEditor.tsx:3407
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14340,8 +14440,8 @@ msgstr ""
 msgid "Show changes"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14360,6 +14460,10 @@ msgstr "স্তরবিন্যাস দেখান"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:191
 msgid "Show older versions"
+msgstr ""
+
+#: packages/admin/src/components/menus/LinkField.tsx:274
+msgid "Show pages"
 msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:154
@@ -14390,8 +14494,8 @@ msgstr "টোকেন দেখান"
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "{0}-এর মধ্যে {pageShowingRange} দেখানো হচ্ছে"
 
-#: packages/admin/src/components/MenuEditor.tsx:548
-#: packages/admin/src/components/MenuList.tsx:201
+#: packages/admin/src/components/MenuEditor.tsx:271
+#: packages/admin/src/components/MenuList.tsx:210
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr ""
 
@@ -14399,7 +14503,7 @@ msgstr ""
 msgid "Shown to readers in this order."
 msgstr "পাঠকদের এই ক্রমে দেখানো হয়।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:767
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:881
 msgid "Shown when hovering over the image."
 msgstr "ছবির উপর মাউস রাখলে দেখানো হয়।"
 
@@ -14615,7 +14719,7 @@ msgstr "এড়িয়ে যাওয়া হয়েছে"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2922
+#: packages/admin/src/components/ContentEditor.tsx:2933
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14783,15 +14887,17 @@ msgstr "প্লাগইন সাজান"
 msgid "Sort themes"
 msgstr "থিম সাজান"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:447
 #: packages/admin/src/components/settings/LayoutList.tsx:257
 msgid "sortable"
 msgstr ""
 
 #: packages/admin/src/components/ContentTypeList.tsx:247
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:677
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:505
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
@@ -14836,7 +14942,7 @@ msgstr "বর্গাকার"
 msgid "Square (1:1)"
 msgstr "বর্গাকার (1:1)"
 
-#: packages/admin/src/components/MenuList.tsx:218
+#: packages/admin/src/components/MenuList.tsx:231
 msgid "Stable identifier for your site, such as primary or footer."
 msgstr ""
 
@@ -14870,9 +14976,9 @@ msgstr "টেমপ্লেটের উদাহরণ পোস্ট ও �
 msgid "Start writing with plain text"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4265
-#: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2336
+#: packages/admin/src/components/ContentEditor.tsx:4277
+#: packages/admin/src/components/ContentEditor.tsx:4302
+#: packages/admin/src/components/PortableTextEditor.tsx:2343
 msgid "Start writing, or type '/' for commands"
 msgstr "লেখা শুরু করুন, অথবা কমান্ডের জন্য '/' টাইপ করুন"
 
@@ -14950,8 +15056,8 @@ msgstr "সংরক্ষিত ব্যাকআপ"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "প্রতিটি লোকেলের জন্য আলাদাভাবে সংরক্ষিত — একটি বাইলাইনের প্রতিটি অনুবাদের নিজস্ব মান থাকে।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3774
-#: packages/admin/src/components/PortableTextEditor.tsx:5389
+#: packages/admin/src/components/PortableTextEditor.tsx:3794
+#: packages/admin/src/components/PortableTextEditor.tsx:5409
 msgid "Strikethrough"
 msgstr "স্ট্রাইকথ্রু"
 
@@ -14963,7 +15069,7 @@ msgstr "কাঠামো"
 msgid "Structured"
 msgstr "কাঠামোবদ্ধ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2530
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 msgid "Style"
 msgstr ""
 
@@ -14985,11 +15091,11 @@ msgstr "সাব-ফিল্ড"
 msgid "Subscriber"
 msgstr "সাবস্ক্রাইবার"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4312
+#: packages/admin/src/components/PortableTextEditor.tsx:4332
 msgid "Subscript"
 msgstr "সাবস্ক্রিপ্ট"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4318
+#: packages/admin/src/components/PortableTextEditor.tsx:4338
 msgid "Superscript"
 msgstr "সুপারস্ক্রিপ্ট"
 
@@ -15041,11 +15147,11 @@ msgstr "সিস্টেম ফিল্ড"
 msgid "Table"
 msgstr "টেবিল"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3522
+#: packages/admin/src/components/PortableTextEditor.tsx:3542
 msgid "Table cells accept text, links, and formatting only."
 msgstr "টেবিলের সেলে শুধু টেক্সট, লিঙ্ক ও ফরম্যাটিং ব্যবহার করা যায়।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4441
 msgid "Table controls"
 msgstr "টেবিল নিয়ন্ত্রণ"
 
@@ -15054,7 +15160,7 @@ msgid "Table deleted"
 msgstr "টেবিল মুছে ফেলা হয়েছে"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3410
+#: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "টেবিল যোগ করা হয়েছে"
 
@@ -15062,7 +15168,7 @@ msgstr "টেবিল যোগ করা হয়েছে"
 msgid "Table size"
 msgstr "টেবিলের আকার"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3519
+#: packages/admin/src/components/PortableTextEditor.tsx:3539
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "তালিকা বা উদ্ধৃতির ভেতরে টেবিল পেস্ট করা যায় না। টেবিলটি একটি আলাদা অনুচ্ছেদে পেস্ট করে আবার চেষ্টা করুন।"
 
@@ -15091,11 +15197,6 @@ msgstr "নিয়ন্ত্রণ নিন"
 #: packages/admin/src/components/EntryLockNotice.tsx:123
 msgid "Taking over..."
 msgstr "নিয়ন্ত্রণ নেওয়া হচ্ছে..."
-
-#: packages/admin/src/components/MenuEditor.tsx:637
-#: packages/admin/src/components/MenuEditor.tsx:859
-msgid "Target"
-msgstr "টার্গেট"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
@@ -15204,11 +15305,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2525
+#: packages/admin/src/components/PortableTextEditor.tsx:2532
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5633
+#: packages/admin/src/components/PortableTextEditor.tsx:5653
 msgid "Text formatting"
 msgstr "টেক্সট ফরম্যাটিং"
 
@@ -15428,12 +15529,12 @@ msgstr "macOS-এর পাসকি প্রম্পট"
 msgid "The marketplace is empty. Check back later for new plugins."
 msgstr "মার্কেটপ্লেস খালি। নতুন প্লাগইনের জন্য পরে আবার দেখুন।"
 
-#: packages/admin/src/components/MenuList.tsx:116
+#: packages/admin/src/components/MenuList.tsx:124
 msgid "The menu has been deleted."
 msgstr "মেনুটি মুছে ফেলা হয়েছে।"
 
 #. placeholder {0}: renamed.label
-#: packages/admin/src/components/MenuEditor.tsx:239
+#: packages/admin/src/components/MenuEditor.tsx:136
 msgid "The menu is now called \"{0}\"."
 msgstr ""
 
@@ -15541,16 +15642,16 @@ msgstr "প্লাগইনের ফিল্ড উইজেট রেন্
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "প্লাগইন এই পরিবর্তনগুলো সংরক্ষণ করেনি। এডিটর আপডেট করার আগে এগুলো পর্যালোচনা করুন।"
 
-#: packages/admin/src/components/ContentEditor.tsx:2864
+#: packages/admin/src/components/ContentEditor.tsx:2875
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2869
+#: packages/admin/src/components/ContentEditor.tsx:2880
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2858
+#: packages/admin/src/components/ContentEditor.tsx:2042
+#: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "প্লাগইনের ফলাফল পুরোনো হয়ে গেছে, কারণ এটি কাজ করার সময় এডিটরে পরিবর্তন হয়েছে।"
 
@@ -15709,6 +15810,11 @@ msgstr "থিমের দেওয়া সেকশন মুছে ফে�
 msgid "Themes"
 msgstr "থিম"
 
+#. placeholder {0}: menu.name
+#: packages/admin/src/components/MenuCard.tsx:90
+msgid "Themes load this menu with getMenu(\"{0}\")"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "ইমপোর্টের আগে লুপ পরীক্ষা করার জন্য রিডাইরেক্টের সংখ্যা অনেক বেশি"
@@ -15767,7 +15873,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3345
+#: packages/admin/src/components/PortableTextEditor.tsx:3365
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15801,7 +15907,7 @@ msgstr ""
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "এই কালেকশনটি কোডে সংজ্ঞায়িত। কিছু সেটিংস এখানে পরিবর্তন করা যাবে না। স্কিমা পরিবর্তন করতে আপনার live.config.ts ফাইলটি সম্পাদনা করুন।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3514
 msgid "This content cannot be edited safely"
 msgstr "এই কনটেন্ট নিরাপদে সম্পাদনা করা যাবে না"
 
@@ -15829,11 +15935,11 @@ msgstr "এটি একটি বৈধ মাইগ্রেশন কী ব�
 msgid "This domain is already in the list. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3204
+#: packages/admin/src/components/ContentEditor.tsx:3215
 msgid "This entry changed somewhere else after you opened it."
 msgstr "আপনি খোলার পর এই এন্ট্রিটি অন্য কোথাও পরিবর্তন করা হয়েছে।"
 
-#: packages/admin/src/components/ContentEditor.tsx:2522
+#: packages/admin/src/components/ContentEditor.tsx:2533
 #: packages/admin/src/router.tsx:1587
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "এই এন্ট্রিটি অন্য কোথাও পরিবর্তন করা হয়েছে। তবুও সংরক্ষণ করুন, অথবা নতুন সংস্করণ পেতে রিলোড করুন।"
@@ -15854,11 +15960,11 @@ msgstr "প্রকাশিত না হওয়া পর্যন্ত �
 msgid "This entry is open somewhere else"
 msgstr "এই এন্ট্রিটি অন্য কোথাও খোলা আছে"
 
-#: packages/admin/src/components/ContentEditor.tsx:3191
+#: packages/admin/src/components/ContentEditor.tsx:3202
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "এই এন্ট্রিটি শুধু-পঠনযোগ্য, কারণ এর স্কিমা এমন ফিল্ড টাইপ ব্যবহার করে যা EmDash-এর এই সংস্করণ সমর্থন করে না।"
 
-#: packages/admin/src/components/ContentEditor.tsx:2506
+#: packages/admin/src/components/ContentEditor.tsx:2517
 msgid "This entry is still loading."
 msgstr ""
 
@@ -15878,17 +15984,17 @@ msgstr ""
 msgid "This export is large"
 msgstr "এই এক্সপোর্টটি বড়"
 
-#: packages/admin/src/components/ContentEditor.tsx:4058
-#: packages/admin/src/components/ContentEditor.tsx:4066
+#: packages/admin/src/components/ContentEditor.tsx:4069
+#: packages/admin/src/components/ContentEditor.tsx:4077
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "EmDash-এর এই সংস্করণ দিয়ে এই ফিল্ডটি সম্পাদনা করা যাবে না।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3497
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "এই ফিল্ডে এমন টেবিল কনটেন্ট আছে যা এডিটর সংরক্ষণ করতে পারে না। এই কনটেন্ট সম্পাদনা বা সংরক্ষণ করার আগে API-এর মাধ্যমে এটি আপডেট করুন।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3496
+#: packages/admin/src/components/PortableTextEditor.tsx:3516
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "এই ফিল্ডে অসমর্থিত Portable Text মার্ক আছে: <0>{markList}</0>। এই কনটেন্ট সম্পাদনা বা সংরক্ষণ করার আগে API-এর মাধ্যমে সেগুলো সরান।"
 
@@ -15905,12 +16011,12 @@ msgstr "এই ফিল্ড {mimeType} ফাইল গ্রহণ করে
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "এই ফিল্ডে একটি তালিকা প্রত্যাশিত। আপনি এটিকে একটি খালি তালিকা দিয়ে প্রতিস্থাপন না করা পর্যন্ত সংরক্ষিত মান অপরিবর্তিত থাকবে, আর প্রতিস্থাপন করলে এটি মুছে যাবে। প্রয়োজনীয় কিছু থাকলে আগে কপি করে নিন।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ContentEditor.tsx:5585
 #: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "এই ফিল্ডটি আবশ্যক"
 
-#: packages/admin/src/components/FieldEditor.tsx:1875
+#: packages/admin/src/components/FieldEditor.tsx:1879
 msgid "This field lists entries that link to this one."
 msgstr ""
 
@@ -15919,16 +16025,16 @@ msgstr ""
 msgid "This field picks"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1874
+#: packages/admin/src/components/FieldEditor.tsx:1878
 msgid "This field picks entries this one links to."
 msgstr ""
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1890
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1891
+#: packages/admin/src/components/FieldEditor.tsx:1895
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr ""
 
@@ -15959,6 +16065,10 @@ msgstr "এই ইমপোর্ট ইতিমধ্যে শুরু হ�
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
 msgstr "এটি একটি কাস্টম সেকশন।"
+
+#: packages/admin/src/components/menus/LinkField.tsx:320
+msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16021,7 +16131,7 @@ msgstr "এই প্যাকেজটি EmDash-এর নতুন বা ভ
 msgid "This passkey is already registered on this device."
 msgstr "এই পাসকিটি এই ডিভাইসে ইতিমধ্যে নিবন্ধিত আছে।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3535
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "এই পেস্টটি অনেক বড়। একবারে কম সেল বা কম টেক্সট পেস্ট করুন।"
 
@@ -16098,12 +16208,12 @@ msgstr "এটি নির্ধারিত সময়সূচি সরি
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3560
+#: packages/admin/src/components/PortableTextEditor.tsx:3580
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "এই সেকশনে এমন টেবিল কনটেন্ট আছে যা এডিটর সংরক্ষণ করতে পারে না। ইনসার্ট করার আগে সেকশনটি আপডেট করুন।"
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3562
+#: packages/admin/src/components/PortableTextEditor.tsx:3582
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "এই সেকশনে অসমর্থিত Portable Text মার্ক আছে: <0>{0}</0>। ইনসার্ট করার আগে সেকশনটি আপডেট করুন।"
 
@@ -16161,15 +16271,15 @@ msgstr "এই সাইটটি স্টার্টার কনটেন্
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3517
+#: packages/admin/src/components/PortableTextEditor.tsx:3537
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "এই স্প্রেডশিট ডেটায় অবৈধ উদ্ধৃতিযুক্ত সেল আছে। উদ্ধৃতিচিহ্নগুলো ঠিক করুন বা ট্যাব বিভাজকগুলো সরিয়ে আবার চেষ্টা করুন।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3495
 msgid "This table cannot be edited safely"
 msgstr "এই টেবিলটি নিরাপদে সম্পাদনা করা যাবে না"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3521
+#: packages/admin/src/components/PortableTextEditor.tsx:3541
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "এই টেবিলে অসমর্থিত সেল ফরম্যাটিং, মার্জ করা সেল বা কলামের প্রস্থ আছে। এটি সাধারণ টেক্সট হিসেবে পেস্ট করুন অথবা টেবিলটি সরল করে আবার চেষ্টা করুন।"
 
@@ -16189,7 +16299,7 @@ msgstr "এই সংস্করণটি সাইটে দৃশ্যমা
 msgid "This video can't be played."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:792
+#: packages/admin/src/components/Widgets.tsx:800
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
 msgstr "এটি উইজেট এরিয়া এবং এর সব উইজেট মুছে ফেলবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।"
 
@@ -16249,11 +16359,11 @@ msgstr "টাইমজোন"
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
-#: packages/admin/src/components/Widgets.tsx:978
+#: packages/admin/src/components/Widgets.tsx:986
 msgid "Title"
 msgstr "শিরোনাম"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:763
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:877
 msgid "Title (Tooltip)"
 msgstr "শিরোনাম (টুলটিপ)"
 
@@ -16271,6 +16381,10 @@ msgstr "সাইটটি অন্য একটি EmDash ইনস্টল�
 
 #: packages/admin/src/components/settings/LayoutList.tsx:456
 msgid "To pick up an item, press Space or Enter. Use the up and down arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. Alt with the up or down arrow moves it one place right away."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:284
+msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
@@ -16322,12 +16436,16 @@ msgstr "TOML"
 msgid "Tomorrow"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:537
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:650
 msgid "Tooltip text"
 msgstr "টুলটিপ টেক্সট"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:138
 msgid "Top"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
+msgid "Top level"
 msgstr ""
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
@@ -16371,7 +16489,7 @@ msgstr "\"{0}\" অনুবাদ করুন"
 msgid "Translating..."
 msgstr "অনুবাদ করা হচ্ছে..."
 
-#: packages/admin/src/components/MenuEditor.tsx:211
+#: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
 #: packages/admin/src/router.tsx:2134
@@ -16499,9 +16617,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4235
-#: packages/admin/src/components/PortableTextEditor.tsx:4237
-#: packages/admin/src/components/PortableTextEditor.tsx:4254
+#: packages/admin/src/components/PortableTextEditor.tsx:4255
+#: packages/admin/src/components/PortableTextEditor.tsx:4257
+#: packages/admin/src/components/PortableTextEditor.tsx:4274
 msgid "Turn into"
 msgstr "রূপান্তর করুন"
 
@@ -16555,7 +16673,7 @@ msgstr "টাইপ"
 msgid "Type a name above to create a new {singularLabel}."
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageNode.tsx:312
+#: packages/admin/src/components/editor/ImageNode.tsx:316
 msgid "Type caption for image (optional)"
 msgstr ""
 
@@ -16572,7 +16690,7 @@ msgstr "টাইপ মেলেনি ({0})"
 msgid "Type to filter"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
+#: packages/admin/src/components/PortableTextEditor.tsx:3654
 msgid "Type to search"
 msgstr ""
 
@@ -16594,13 +16712,13 @@ msgstr "মার্কেটপ্লেসে সংযোগ করা যা
 msgid "Unassigned"
 msgstr "নির্ধারিত নয়"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3773
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3793
+#: packages/admin/src/components/PortableTextEditor.tsx:5401
 msgid "Underline"
 msgstr "আন্ডারলাইন"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5612
+#: packages/admin/src/components/PortableTextEditor.tsx:5632
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "পূর্বাবস্থায় ফেরান"
@@ -16659,8 +16777,8 @@ msgstr ""
 msgid "Unlinked"
 msgstr ""
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Unlock aspect ratio"
 msgstr "অ্যাসপেক্ট রেশিও আনলক করুন"
 
@@ -16721,8 +16839,8 @@ msgstr "অমীমাংসিত অ্যাসাইনমেন্ট"
 msgid "visualEditing.unsaved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3545
+#: packages/admin/src/components/ContentEditor.tsx:3554
 msgid "Unsaved changes"
 msgstr ""
 
@@ -16755,14 +16873,14 @@ msgstr "{0} পর্যন্ত"
 msgid "Untitled"
 msgstr "শিরোনামহীন"
 
-#: packages/admin/src/components/ContentEditor.tsx:5397
+#: packages/admin/src/components/ContentEditor.tsx:5411
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "শিরোনামহীন ফাইল"
 
-#: packages/admin/src/components/Widgets.tsx:613
-#: packages/admin/src/components/Widgets.tsx:881
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:621
+#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "Untitled Widget"
 msgstr "শিরোনামহীন উইজেট"
 
@@ -16787,7 +16905,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Update Field"
 msgstr "ফিল্ড আপডেট করুন"
 
@@ -16934,7 +17052,7 @@ msgstr "পুনরায় ব্যবহারযোগ্য অ্যা�
 msgid "Upload not finished"
 msgstr "আপলোড শেষ হয়নি"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2601
+#: packages/admin/src/components/PortableTextEditor.tsx:2608
 msgid "Upload or choose a video"
 msgstr ""
 
@@ -16991,10 +17109,8 @@ msgstr ""
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
-#: packages/admin/src/components/MenuEditor.tsx:626
-#: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgid "URL"
 msgstr "URL"
 
@@ -17103,7 +17219,7 @@ msgid "Use lowercase letters, numbers, and hyphens, starting with a letter."
 msgstr "ছোট হাতের অক্ষর, সংখ্যা এবং হাইফেন ব্যবহার করুন, শুরুতে একটি অক্ষর থাকতে হবে।"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:422
-#: packages/admin/src/components/MenuList.tsx:44
+#: packages/admin/src/components/MenuList.tsx:51
 #: packages/admin/src/components/Sections.tsx:100
 #: packages/admin/src/components/Widgets.tsx:198
 msgid "Use lowercase letters, numbers, and hyphens."
@@ -17114,6 +17230,10 @@ msgstr ""
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
+msgstr ""
+
+#: packages/admin/src/components/menus/LinkField.tsx:329
+msgid "Use the page"
 msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
@@ -17136,7 +17256,7 @@ msgstr "কোনো পেজে ছবি না থাকলে এটি ফ
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "শনাক্তকারী হিসেবে ব্যবহৃত হয়। শুধু ছোট হাতের অক্ষর, সংখ্যা এবং আন্ডারস্কোর।"
 
-#: packages/admin/src/components/ContentEditor.tsx:4481
+#: packages/admin/src/components/ContentEditor.tsx:4495
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "তালিকা পেজে এবং পোস্টের শীর্ষে এই পোস্টের প্রধান ভিজ্যুয়াল হিসেবে ব্যবহৃত হয়"
 
@@ -17292,7 +17412,7 @@ msgstr ""
 msgid "Version restored"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2516
+#: packages/admin/src/components/PortableTextEditor.tsx:2523
 msgid "Vertical"
 msgstr ""
 
@@ -17300,7 +17420,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2600
+#: packages/admin/src/components/PortableTextEditor.tsx:2607
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "ভিডিও"
@@ -17499,7 +17619,7 @@ msgstr "পাসকি কী?"
 msgid "What it leaves out"
 msgstr "যা বাদ থাকে"
 
-#: packages/admin/src/components/FieldEditor.tsx:1906
+#: packages/admin/src/components/FieldEditor.tsx:1910
 msgid "What the direction changes"
 msgstr ""
 
@@ -17515,7 +17635,7 @@ msgstr "যা ইমপোর্ট করা হবে"
 msgid "What will happen when you import"
 msgstr "ইমপোর্ট করলে যা ঘটবে"
 
-#: packages/admin/src/components/ContentEditor.tsx:3205
+#: packages/admin/src/components/ContentEditor.tsx:3216
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "আপনি যা লিখেছেন তা এখনো এখানে আছে। সংরক্ষণ করলে নতুন সংস্করণটি প্রতিস্থাপিত হবে।"
 
@@ -17523,8 +17643,8 @@ msgstr "আপনি যা লিখেছেন তা এখনো এখা�
 msgid "What’s tracked"
 msgstr "যা ট্র্যাক করা হয়"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:664
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:892
 msgid "When set, the image becomes a clickable link to this URL."
 msgstr "সেট করা থাকলে ছবিটি এই URL-এর একটি ক্লিকযোগ্য লিঙ্কে পরিণত হবে।"
 
@@ -17592,24 +17712,24 @@ msgstr "সোশ্যাল শেয়ারিংয়ের জন্য 
 msgid "Why is this important?"
 msgstr "এটি কেন গুরুত্বপূর্ণ?"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:279
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:324
 msgid "Wide"
 msgstr "প্রশস্ত"
 
-#: packages/admin/src/components/Widgets.tsx:874
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:882
+#: packages/admin/src/components/Widgets.tsx:897
 msgid "widget"
 msgstr "উইজেট"
 
-#: packages/admin/src/components/Widgets.tsx:283
+#: packages/admin/src/components/Widgets.tsx:291
 msgid "Widget added"
 msgstr "উইজেট যোগ করা হয়েছে"
 
-#: packages/admin/src/components/Widgets.tsx:264
+#: packages/admin/src/components/Widgets.tsx:272
 msgid "Widget area created"
 msgstr "উইজেট এরিয়া তৈরি হয়েছে"
 
-#: packages/admin/src/components/Widgets.tsx:722
+#: packages/admin/src/components/Widgets.tsx:730
 msgid "Widget area deleted"
 msgstr "উইজেট এরিয়া মুছে ফেলা হয়েছে"
 
@@ -17617,15 +17737,15 @@ msgstr "উইজেট এরিয়া মুছে ফেলা হয়�
 msgid "Widget areas"
 msgstr "উইজেট এরিয়া"
 
-#: packages/admin/src/components/Widgets.tsx:844
+#: packages/admin/src/components/Widgets.tsx:852
 msgid "Widget deleted"
 msgstr "উইজেট মুছে ফেলা হয়েছে"
 
-#: packages/admin/src/components/Widgets.tsx:981
+#: packages/admin/src/components/Widgets.tsx:989
 msgid "Widget title"
 msgstr "উইজেটের শিরোনাম"
 
-#: packages/admin/src/components/Widgets.tsx:852
+#: packages/admin/src/components/Widgets.tsx:860
 msgid "Widget updated"
 msgstr "উইজেট আপডেট করা হয়েছে"
 
@@ -17634,14 +17754,14 @@ msgstr "উইজেট আপডেট করা হয়েছে"
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
-#: packages/admin/src/components/Widgets.tsx:456
+#: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
 #: packages/admin/src/router.tsx:3573
 msgid "Widgets"
 msgstr "উইজেট"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:451
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:685
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:799
 msgid "Width"
 msgstr "প্রস্থ"
 
@@ -17717,7 +17837,7 @@ msgstr ""
 msgid "Write JavaScript…"
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:991
+#: packages/admin/src/components/Widgets.tsx:999
 msgid "Write widget content..."
 msgstr "উইজেটের কনটেন্ট লিখুন..."
 
@@ -17910,7 +18030,7 @@ msgstr "আপনার অ্যাকাউন্ট সফলভাবে ত
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "আপনার ব্রাউজার পাসকি সমর্থন করে না। অনুগ্রহ করে Chrome, Safari, Firefox বা Edge-এর মতো আধুনিক ব্রাউজার ব্যবহার করুন।"
 
-#: packages/admin/src/components/ContentEditor.tsx:3179
+#: packages/admin/src/components/ContentEditor.tsx:3190
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr ""
 

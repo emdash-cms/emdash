@@ -1944,41 +1944,7 @@ describe("Bridge Handler Conformance", () => {
 			await teardownTestDatabase(migrated);
 		});
 
-		it("content/update sets the entry's status from a status in data with content:publish", async () => {
-			const post = await new ContentRepository(migrated).create({
-				type: "post",
-				slug: "seeded",
-				data: { title: "Seeded" },
-			});
-			const { contentCreate, contentActions } = createSandboxTestRuntime(migrated);
-			const publisher = createBridgeHandler({
-				pluginId: "test-plugin",
-				version: "1.0.0",
-				capabilities: ["content:write", "content:publish"],
-				allowedHosts: [],
-				storageCollections: [],
-				db: migrated,
-				emailSend: () => null,
-				contentCreate,
-				contentActions: () => contentActions,
-			});
-
-			const result = await call(publisher, "content/update", {
-				collection: "post",
-				id: post.id,
-				data: { status: "published" },
-			});
-
-			expect(result.result).toMatchObject({ id: post.id, status: "published" });
-			const rows = await migrated
-				.selectFrom("ec_post")
-				.select("status")
-				.where("id", "=", post.id)
-				.execute();
-			expect(rows).toEqual([{ status: "published" }]);
-		});
-
-		it("content/update refuses a status in data without content:publish", async () => {
+		it("content/update refuses a status in data and leaves the entry unchanged", async () => {
 			const post = await new ContentRepository(migrated).create({
 				type: "post",
 				slug: "seeded",
@@ -1988,16 +1954,16 @@ describe("Bridge Handler Conformance", () => {
 			const result = await call(handler, "content/update", {
 				collection: "post",
 				id: post.id,
-				data: { status: "published" },
+				data: { title: "Changed", status: "published" },
 			});
 
-			expect(result).toMatchObject({ error: "Missing capability: content:publish" });
+			expect(result.error).toMatchObject({ code: "VALIDATION_ERROR" });
 			const rows = await migrated
 				.selectFrom("ec_post")
-				.select("status")
+				.select(["title", "status"])
 				.where("id", "=", post.id)
 				.execute();
-			expect(rows).toEqual([{ status: "draft" }]);
+			expect(rows).toEqual([{ title: "Seeded", status: "draft" }]);
 		});
 
 		it("content/create reports that creation is not configured without a runtime", async () => {

@@ -123,10 +123,6 @@ msgstr "Giá trị điều kiện"
 msgid " (default)"
 msgstr " (mặc định)"
 
-#: packages/admin/src/components/MenuEditor.tsx:754
-msgid " (opens in new window)"
-msgstr " (mở trong cửa sổ mới)"
-
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
 msgstr "-- Chọn --"
@@ -136,8 +132,8 @@ msgctxt "Read aloud between a version's author and status"
 msgid ", "
 msgstr ", "
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:806
+#. placeholder {0}: deleteItem.label
+#: packages/admin/src/components/MenuEditor.tsx:381
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
 msgstr "\"{0}\" và các mục con của nó sẽ bị xoá khỏi menu này. Hành động này không thể hoàn tác."
 
@@ -156,13 +152,13 @@ msgstr "\"{0}\" sẽ bị xoá khỏi nhà cung cấp thư viện của tệp."
 msgid "\"{0}\" will be permanently deleted."
 msgstr "\"{0}\" sẽ bị xoá vĩnh viễn."
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:807
+#. placeholder {0}: deleteItem?.label ?? ""
+#: packages/admin/src/components/MenuEditor.tsx:382
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr "\"{0}\" sẽ bị xoá khỏi menu này. Hành động này không thể hoàn tác."
 
 #. placeholder {0}: widget.title || t`Untitled Widget`
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "\"{0}\" sẽ bị gỡ khỏi khu vực tiện ích này. Không thể hoàn tác."
 
@@ -195,12 +191,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# mục)} other {(# mục)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5116
+#: packages/admin/src/components/ContentEditor.tsx:5130
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} trên # ký tự, tối thiểu {min}} other {{counted} trên # ký tự, tối thiểu {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5135
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} trên # ký tự} other {{counted} trên # ký tự}}"
 
@@ -280,8 +276,8 @@ msgstr "{0, plural, one {Đã tải # thư mục} other {Đã tải # thư mục
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr "{0, plural, one {# lượt truy cập} other {# lượt truy cập}}"
 
-#. placeholder {0}: menu.itemCount ?? 0
-#: packages/admin/src/components/MenuCard.tsx:46
+#. placeholder {0}: menu.itemCount
+#: packages/admin/src/components/MenuCard.tsx:85
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# mục} other {# mục}}"
 
@@ -374,7 +370,7 @@ msgstr "{0, plural, one {# quan hệ mà loại nội dung này tham gia} other 
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4427
+#: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# hàng} other {# hàng}} × {1, plural, one {# cột} other {# cột}} đã chọn"
 
@@ -423,8 +419,13 @@ msgstr "{0, plural, one {Thêm # ảnh} other {Thêm # ảnh}}"
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Thêm # video} other {Thêm # video}}"
 
+#. placeholder {0}: createdIds.length
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
+msgid "{0, plural, one {Added # item} other {Added # items}}"
+msgstr ""
+
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5140
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Ít nhất # ký tự} other {Ít nhất # ký tự}}"
 
@@ -694,6 +695,14 @@ msgstr "{count, plural, one {# tệp} other {# tệp}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# mục} other {# mục}}"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
+msgid "{count, plural, one {Add # item} other {Add # items}}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
@@ -798,6 +807,14 @@ msgstr "{label} trong {menuName}"
 #: packages/admin/src/components/settings/LayoutList.tsx:152
 msgid "{label} is always shown"
 msgstr "{label} luôn được hiển thị"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:226
+msgid "{label} is at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:222
+msgid "{label} is inside {parent}, position {position} of {count}."
+msgstr ""
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1049,7 +1066,7 @@ msgstr "Bảng {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Đã xoá hàng} other {Đã xoá # hàng}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "{rows} × {columns} table pasted"
 msgstr "Đã dán bảng {rows} × {columns}"
 
@@ -1121,6 +1138,10 @@ msgstr "{state}, {time}:"
 #: packages/admin/src/lib/content-validation-errors.ts:57
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, mục {position})"
+
+#: packages/admin/src/components/menus/menu-item-target.ts:305
+msgid "{taxonomyLabel} · {termLabel}"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1404,7 +1425,7 @@ msgstr "Thiếu một tệp trong gói dữ liệu"
 msgid "A publication time has not been selected"
 msgstr "Chưa chọn thời gian xuất bản"
 
-#: packages/admin/src/components/ContentEditor.tsx:2500
+#: packages/admin/src/components/ContentEditor.tsx:2511
 msgid "A publishing action is already in progress"
 msgstr "Một tác vụ xuất bản đang được thực hiện"
 
@@ -1454,7 +1475,7 @@ msgstr "Một bước đã thất bại và sẽ được thử lại ({0})."
 msgid "A value does not fit this site’s database"
 msgstr "Một giá trị vượt quá giới hạn cơ sở dữ liệu của trang web này"
 
-#: packages/admin/src/components/Widgets.tsx:479
+#: packages/admin/src/components/Widgets.tsx:487
 msgid "A widget area is a place in your theme, such as a sidebar, that holds widgets."
 msgstr "Khu vực tiện ích là vị trí trong giao diện (như thanh bên) dùng để chứa các tiện ích."
 
@@ -1550,12 +1571,17 @@ msgstr "Thao tác"
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
 #: packages/admin/src/components/ContentTypeList.tsx:413
+#: packages/admin/src/components/MenuCard.tsx:108
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
 #: packages/admin/src/routes/bylines.tsx:422
 msgid "Actions for {0}"
 msgstr "Thao tác cho {0}"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:482
+msgid "Actions for {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1646
 #: packages/admin/src/components/ContentList.tsx:1841
@@ -1589,7 +1615,6 @@ msgstr "Đang dùng v{0}"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:208
 #: packages/admin/src/components/BylineCreditsEditor.tsx:402
-#: packages/admin/src/components/MenuEditor.tsx:670
 msgid "Add"
 msgstr "Thêm"
 
@@ -1637,9 +1662,21 @@ msgstr "Thêm khoá truy cập cho {0}"
 msgid "Add a person or team to credit on your content."
 msgstr "Thêm cá nhân hoặc nhóm để ghi nhận tác quyền trong nội dung."
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
+msgid "Add a URL or pick a page to turn this heading into a link."
+msgstr ""
+
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
 msgstr "Thêm tác giả khác"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another heading"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another link"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1679,12 +1716,12 @@ msgstr "Thêm tác giả"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Add caption"
 msgstr "Thêm chú thích"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4440
+#: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Thêm cột phía sau"
 
@@ -1692,18 +1729,8 @@ msgstr "Thêm cột phía sau"
 msgid "Add column before"
 msgstr "Thêm cột phía trước"
 
-#: packages/admin/src/components/MenuEditor.tsx:585
-#: packages/admin/src/components/MenuEditor.tsx:726
-msgid "Add Content"
-msgstr "Thêm nội dung"
-
-#: packages/admin/src/components/MenuEditor.tsx:598
-#: packages/admin/src/components/MenuEditor.tsx:603
-#: packages/admin/src/components/MenuEditor.tsx:729
-msgid "Add Custom Link"
-msgstr "Thêm liên kết tuỳ chỉnh"
-
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Thêm biến thể chế độ tối"
@@ -1715,7 +1742,7 @@ msgstr "Thêm tên miền"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
 #: packages/admin/src/components/FieldEditor.tsx:1012
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Add Field"
 msgstr "Thêm trường"
 
@@ -1764,19 +1791,25 @@ msgstr "Thêm mục phía trên"
 msgid "Add item below"
 msgstr "Thêm mục bên dưới"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:494
+msgid "Add item inside"
+msgstr ""
+
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
 msgstr "Thêm mục vào {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5331
+#: packages/admin/src/components/MenuEditor.tsx:233
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
+msgid "Add items"
+msgstr ""
+
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5351
 msgid "Add link"
 msgstr "Thêm liên kết"
-
-#: packages/admin/src/components/MenuEditor.tsx:719
-msgid "Add links to build your navigation menu"
-msgstr "Thêm liên kết để xây dựng menu điều hướng của bạn"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1796,16 +1829,20 @@ msgstr "Thêm thư mục mới"
 msgid "Add noindex meta tag"
 msgstr "Thêm thẻ meta noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2506
+#: packages/admin/src/components/PortableTextEditor.tsx:2513
 msgid "Add one or more link buttons"
 msgstr "Thêm một hoặc nhiều nút liên kết"
+
+#: packages/admin/src/components/MenuEditor.tsx:338
+msgid "Add pages, posts, categories, or links to build this menu."
+msgstr ""
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
 msgstr "Thêm khoá truy cập"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5044
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Add reference"
 msgstr "Thêm tham chiếu"
 
@@ -1818,7 +1855,7 @@ msgid "Add row above"
 msgstr "Thêm hàng phía trên"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4433
+#: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Thêm hàng bên dưới"
 
@@ -1847,12 +1884,17 @@ msgstr "Thêm thẻ"
 msgid "Add term"
 msgstr "Thêm thuật ngữ"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
+msgid "Add to"
+msgstr ""
+
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
 msgid "Add to posts"
 msgstr "Thêm vào bài viết"
 
-#: packages/admin/src/components/Widgets.tsx:472
+#: packages/admin/src/components/Widgets.tsx:480
 msgid "Add Widget Area"
 msgstr "Thêm khu vực tiện ích"
 
@@ -1930,7 +1972,6 @@ msgstr "Đã thêm một ảnh"
 msgid "Added:"
 msgstr "Đã thêm:"
 
-#: packages/admin/src/components/MenuEditor.tsx:670
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:384
 msgid "Adding..."
 msgstr "Đang thêm..."
@@ -2017,31 +2058,42 @@ msgid "Agent-callable MCP tools"
 msgstr "Công cụ MCP mà tác nhân có thể gọi"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4328
+#: packages/admin/src/components/PortableTextEditor.tsx:4348
 msgid "Align"
 msgstr "Căn chỉnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5505
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Align center"
 msgstr "Căn giữa"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5497
+#: packages/admin/src/components/PortableTextEditor.tsx:5517
 msgid "Align left"
 msgstr "Căn trái"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5513
+#: packages/admin/src/components/PortableTextEditor.tsx:5533
 msgid "Align right"
 msgstr "Căn phải"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:598
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:840
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 msgid "Alignment"
 msgstr "Căn chỉnh"
 
 #: packages/admin/src/components/ContentList.tsx:559
 msgid "All"
 msgstr "Tất cả"
+
+#. placeholder {0}: collection.label
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
+msgid "All {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/menu-item-target.ts:297
+#: packages/admin/src/components/menus/use-link-suggestions.ts:168
+#: packages/admin/src/components/menus/use-link-suggestions.ts:310
+msgid "All {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2158,15 +2210,15 @@ msgid "visualEditing.altText"
 msgstr "Văn bản thay thế"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:629
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:633
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4794
-#: packages/admin/src/components/PortableTextEditor.tsx:4860
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
+#: packages/admin/src/components/PortableTextEditor.tsx:4880
 msgid "Alt text"
 msgstr "Văn bản thay thế"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:746
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:860
 #: packages/admin/src/components/MediaDetailPanel.tsx:1593
 #: packages/admin/src/components/MediaDetailPanel.tsx:1597
 msgid "Alt Text"
@@ -2298,7 +2350,7 @@ msgstr "Đã có thư mục khác dùng tên này. Hãy nhập tên khác."
 msgid "Another import is already using this package."
 msgstr "Một lần nhập khác đang dùng gói này."
 
-#: packages/admin/src/components/MenuList.tsx:133
+#: packages/admin/src/components/MenuList.tsx:142
 msgid "Another menu already uses this name. Enter a different one."
 msgstr "Đã có menu khác dùng tên này. Hãy nhập tên khác."
 
@@ -2330,7 +2382,7 @@ msgstr "Slug này đã được sử dụng bởi một mục khác. Vui lòng n
 msgid "Another user already uses this email address. Enter a different one."
 msgstr "Đã có tài khoản khác dùng địa chỉ email này. Hãy nhập địa chỉ khác."
 
-#: packages/admin/src/components/Widgets.tsx:307
+#: packages/admin/src/components/Widgets.tsx:315
 msgid "Another widget area already uses this name. Enter a different one."
 msgstr "Đã có khu vực tiện ích khác dùng tên này. Hãy nhập tên khác."
 
@@ -2355,7 +2407,7 @@ msgstr ""
 msgid "API Tokens"
 msgstr "Token API"
 
-#: packages/admin/src/components/Widgets.tsx:513
+#: packages/admin/src/components/Widgets.tsx:521
 msgid "Appears on posts and pages"
 msgstr "Hiện trên bài viết và trang"
 
@@ -2367,8 +2419,8 @@ msgstr "Mật khẩu ứng dụng"
 msgid "Applies to every collection. Sections a collection doesn't use are skipped."
 msgstr "Áp dụng cho mọi bộ sưu tập. Những phần mà bộ sưu tập không dùng sẽ được bỏ qua."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5596
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:724
+#: packages/admin/src/components/PortableTextEditor.tsx:5616
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -2376,8 +2428,8 @@ msgstr "Áp dụng"
 msgid "Apply changes"
 msgstr "Áp dụng thay đổi"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4024
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
+#: packages/admin/src/components/PortableTextEditor.tsx:4044
+#: packages/admin/src/components/PortableTextEditor.tsx:4855
 msgid "Apply link"
 msgstr "Áp dụng liên kết"
 
@@ -2450,7 +2502,7 @@ msgstr "Bạn có chắc muốn xoá \"{0}\"? Thao tác này cũng sẽ xoá to�
 msgid "Are you sure you want to delete the \"{0}\" field?"
 msgstr "Bạn có chắc muốn xoá trường \"{0}\"?"
 
-#: packages/admin/src/components/MenuList.tsx:290
+#: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
 msgstr "Bạn có chắc muốn xoá menu này? Tất cả các mục trong menu sẽ bị xoá theo và không thể hoàn tác."
 
@@ -2482,11 +2534,11 @@ msgstr "Các trợ lý ảo kết nối qua MCP cần được quản trị viê
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5149
+#: packages/admin/src/components/ContentEditor.tsx:5163
 msgid "At least {min}"
 msgstr "Tối thiểu {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5146
+#: packages/admin/src/components/ContentEditor.tsx:5160
 msgid "At most {max}"
 msgstr "Tối đa {max}"
 
@@ -2641,7 +2693,7 @@ msgstr "Có ở {0}"
 msgid "Available Providers"
 msgstr "Nhà cung cấp có sẵn"
 
-#: packages/admin/src/components/Widgets.tsx:542
+#: packages/admin/src/components/Widgets.tsx:550
 msgid "Available Widgets"
 msgstr "Tiện ích có sẵn"
 
@@ -2660,14 +2712,14 @@ msgstr "Quay lại"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1840
+#: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
 msgid "Back"
 msgstr "Quay lại"
 
-#: packages/admin/src/components/ContentEditor.tsx:2953
+#: packages/admin/src/components/ContentEditor.tsx:2964
 msgid "Back to {collectionLabel} list"
 msgstr "Quay lại danh sách {collectionLabel}"
 
@@ -2753,7 +2805,7 @@ msgstr "Trước khi gửi:"
 msgid "Before you continue:"
 msgstr "Trước khi bạn tiếp tục:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5143
+#: packages/admin/src/components/ContentEditor.tsx:5157
 msgid "Between {min} and {max}"
 msgstr "Từ {min} đến {max}"
 
@@ -2805,8 +2857,8 @@ msgstr "Vấn đề cần giải quyết"
 msgid "Blocks"
 msgstr "Khối"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3771
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3791
+#: packages/admin/src/components/PortableTextEditor.tsx:5385
 msgid "Bold"
 msgstr "Đậm"
 
@@ -2871,16 +2923,16 @@ msgstr "Đã xác minh nguồn gốc bản dựng"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5422
+#: packages/admin/src/components/PortableTextEditor.tsx:5442
 msgid "Bullet List"
 msgstr "Danh sách gạch đầu dòng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2523
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 msgid "button"
 msgstr "nút"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2504
-#: packages/admin/src/components/PortableTextEditor.tsx:2522
+#: packages/admin/src/components/PortableTextEditor.tsx:2511
+#: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "Buttons"
 msgstr "Nút"
 
@@ -2994,26 +3046,26 @@ msgstr ""
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
 #: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:721
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:941
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
 #: packages/admin/src/components/editorial/MarginComments.tsx:647
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1845
+#: packages/admin/src/components/FieldEditor.tsx:1849
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
-#: packages/admin/src/components/MenuEditor.tsx:565
-#: packages/admin/src/components/MenuEditor.tsx:664
-#: packages/admin/src/components/MenuEditor.tsx:895
-#: packages/admin/src/components/MenuList.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:288
+#: packages/admin/src/components/MenuList.tsx:254
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
-#: packages/admin/src/components/PortableTextEditor.tsx:4806
-#: packages/admin/src/components/PortableTextEditor.tsx:4832
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
+#: packages/admin/src/components/PortableTextEditor.tsx:5600
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3028,7 +3080,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomyManager.tsx:825
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
-#: packages/admin/src/components/Widgets.tsx:524
+#: packages/admin/src/components/Widgets.tsx:532
 #: packages/admin/src/components/WordPressImport.tsx:1986
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
@@ -3064,6 +3116,10 @@ msgstr "Huỷ việc nhập này?"
 msgid "Cancelled. {label} is back at position {position} of {count}."
 msgstr "Đã huỷ. {label} trở lại vị trí {position} trong {count}."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:262
+msgid "Cancelled. {label} is back where it was."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
 msgstr "Đang huỷ…"
@@ -3082,9 +3138,9 @@ msgid "Capabilities"
 msgstr "Quyền hạn"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:491
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:529
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:754
-#: packages/admin/src/components/editor/ImageNode.tsx:311
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:642
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:868
+#: packages/admin/src/components/editor/ImageNode.tsx:315
 #: packages/admin/src/components/editor/VideoNode.tsx:265
 #: packages/admin/src/components/MediaDetailPanel.tsx:1608
 msgid "Caption"
@@ -3125,13 +3181,14 @@ msgid "Cells merged"
 msgstr "Đã gộp ô"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4332
-#: packages/admin/src/components/PortableTextEditor.tsx:4453
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:322
+#: packages/admin/src/components/PortableTextEditor.tsx:4352
+#: packages/admin/src/components/PortableTextEditor.tsx:4473
 msgid "Center"
 msgstr "Chính giữa"
 
 #: packages/admin/src/components/FieldEditor.tsx:1070
+#: packages/admin/src/components/menus/LinkField.tsx:90
 msgid "Change"
 msgstr "Đổi"
 
@@ -3155,9 +3212,17 @@ msgstr "Đổi favicon"
 msgid "Change how bylines fill in this detail."
 msgstr "Thay đổi cách tác giả điền chi tiết này."
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
+msgid "Change how this item shows in the menu."
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "Đổi ảnh"
+
+#: packages/admin/src/components/menus/LinkField.tsx:87
+msgid "Change link"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3180,10 +3245,6 @@ msgstr "Đổi thời gian đặt lịch"
 #: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "Đổi nhãn của trường và loại dữ liệu nó nhận."
-
-#: packages/admin/src/components/MenuEditor.tsx:831
-msgid "Change this item's label, link and place in the menu."
-msgstr "Chỉnh sửa nhãn, liên kết và vị trí của mục này trong menu."
 
 #: packages/admin/src/lib/api/marketplace.ts:435
 msgid "Change where visitors are sent"
@@ -3541,7 +3602,7 @@ msgstr "Xoá mục đã hoàn tất"
 msgid "Clear filters"
 msgstr "Xoá bộ lọc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4342
+#: packages/admin/src/components/PortableTextEditor.tsx:4362
 msgid "Clear formatting"
 msgstr "Xoá định dạng"
 
@@ -3602,8 +3663,8 @@ msgstr ""
 #: packages/admin/src/components/ContentPickerModal.tsx:229
 #: packages/admin/src/components/ContentPickerModal.tsx:235
 #: packages/admin/src/components/ContentPickerModal.tsx:239
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:628
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:630
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:741
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:743
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
@@ -3631,7 +3692,7 @@ msgstr "Đóng bình luận sau (ngày)"
 msgid "Close gallery settings"
 msgstr "Đóng cài đặt thư viện ảnh"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:107
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:124
 msgid "Close image settings"
 msgstr "Đóng cài đặt ảnh"
 
@@ -3639,7 +3700,7 @@ msgstr "Đóng cài đặt ảnh"
 msgid "Close panel"
 msgstr "Đóng bảng"
 
-#: packages/admin/src/components/ContentEditor.tsx:3844
+#: packages/admin/src/components/ContentEditor.tsx:3855
 msgid "Close settings"
 msgstr "Đóng cài đặt"
 
@@ -3655,7 +3716,7 @@ msgstr "Mã"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5464
+#: packages/admin/src/components/PortableTextEditor.tsx:5484
 msgid "Code Block"
 msgstr "Khối mã"
 
@@ -3719,7 +3780,7 @@ msgid "Collections created:"
 msgstr "Bộ sưu tập đã tạo:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4438
+#: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Đã thêm cột phía sau"
 
@@ -3735,7 +3796,7 @@ msgstr "Đã giảm độ rộng cột"
 msgid "Column width increased"
 msgstr "Đã tăng độ rộng cột"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "Column width resized"
 msgstr "Đã đổi độ rộng cột"
 
@@ -3772,8 +3833,8 @@ msgstr "Bình luận"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:4001
-#: packages/admin/src/components/PortableTextEditor.tsx:4063
+#: packages/admin/src/components/PortableTextEditor.tsx:4021
+#: packages/admin/src/components/PortableTextEditor.tsx:4083
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3893,7 +3954,7 @@ msgstr "Hoàn tất"
 msgid "Complete signup"
 msgstr "Hoàn tất đăng ký"
 
-#: packages/admin/src/components/Widgets.tsx:1018
+#: packages/admin/src/components/Widgets.tsx:1026
 msgid "Component"
 msgstr "Thành phần"
 
@@ -3981,7 +4042,7 @@ msgstr "nội dung"
 #: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
-#: packages/admin/src/components/Widgets.tsx:986
+#: packages/admin/src/components/Widgets.tsx:994
 #: packages/admin/src/router.tsx:623
 msgid "Content"
 msgstr "Nội dung"
@@ -4103,7 +4164,7 @@ msgid "Continue Import"
 msgstr "Tiếp tục nhập"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:5459
 msgid "Continue numbering"
 msgstr "Tiếp tục đánh số"
 
@@ -4222,7 +4283,7 @@ msgstr "Không thể sao chép tự động. Vui lòng chọn URL ở trên và 
 msgid "Could not create {singularLower}"
 msgstr "Không thể tạo {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3557
+#: packages/admin/src/components/PortableTextEditor.tsx:3577
 msgid "Could not insert section"
 msgstr "Không thể chèn mẫu"
 
@@ -4274,10 +4335,6 @@ msgstr "Không thể xem lại các bài viết"
 msgid "Could not verify that {origin} serves this site"
 msgstr "Không thể xác minh {origin} đang phục vụ trang web này"
 
-#: packages/admin/src/components/MenuEditor.tsx:306
-msgid "Couldn’t add the menu item"
-msgstr "Không thể thêm mục này vào menu"
-
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
 msgstr "Không thể xác nhận tệp hoặc thư mục đã chọn còn tồn tại hay không. Vui lòng thử lại."
@@ -4294,7 +4351,7 @@ msgstr "Không thể nhận diện WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5007
+#: packages/admin/src/components/ContentEditor.tsx:5021
 msgid "Couldn't load all references."
 msgstr "Không thể tải toàn bộ tham chiếu."
 
@@ -4339,6 +4396,10 @@ msgstr "Không thể tải thêm danh sách nơi sử dụng."
 msgid "Couldn’t load the import plan"
 msgstr "Không thể tải kế hoạch nhập"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
+msgid "Couldn't load this list."
+msgstr ""
+
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
 msgstr "Không thể tải phiên bản này. Quay lại sửa."
@@ -4366,6 +4427,10 @@ msgstr "Không thể di chuyển tệp"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
 msgstr "Không thể tải lại kế hoạch nhập"
+
+#: packages/admin/src/components/MenuEditor.tsx:197
+msgid "Couldn’t save the new order"
+msgstr ""
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4408,10 +4473,10 @@ msgstr "Số lượng"
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Create"
 msgstr "Tạo"
 
@@ -4483,12 +4548,12 @@ msgstr "Tạo bản sao đã cắt"
 msgid "Create field"
 msgstr "Tạo trường"
 
-#: packages/admin/src/components/MenuList.tsx:186
+#: packages/admin/src/components/MenuList.tsx:195
 msgid "Create menu"
 msgstr "Tạo menu"
 
-#: packages/admin/src/components/MenuList.tsx:181
-#: packages/admin/src/components/MenuList.tsx:266
+#: packages/admin/src/components/MenuList.tsx:190
+#: packages/admin/src/components/MenuList.tsx:283
 msgid "Create Menu"
 msgstr "Tạo menu"
 
@@ -4568,7 +4633,7 @@ msgstr "Tạo thuật ngữ phân loại và đổi cách phân loại nội dun
 msgid "Create Token"
 msgstr "Tạo token"
 
-#: packages/admin/src/components/Widgets.tsx:477
+#: packages/admin/src/components/Widgets.tsx:485
 msgid "Create Widget Area"
 msgstr "Tạo khu vực tiện ích"
 
@@ -4579,10 +4644,6 @@ msgstr "Tạo tài khoản của bạn"
 #: packages/admin/src/components/ContentTypeList.tsx:274
 msgid "Create your first content type"
 msgstr "Tạo loại nội dung đầu tiên của bạn"
-
-#: packages/admin/src/components/MenuList.tsx:259
-msgid "Create your first navigation menu to get started"
-msgstr "Bắt đầu bằng cách tạo menu điều hướng đầu tiên"
 
 #: packages/admin/src/components/ContentList.tsx:876
 msgid "Create your first one"
@@ -4652,13 +4713,13 @@ msgstr "Đang tạo bộ sưu tập và trường..."
 msgid "Creating cropped copy..."
 msgstr "Đang tạo bản sao đã cắt..."
 
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
 #: packages/admin/src/components/TaxonomyManager.tsx:1023
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Creating..."
 msgstr "Đang tạo..."
 
@@ -4690,16 +4751,10 @@ msgstr "Đã tạo bản sao đã cắt."
 msgid "CSS"
 msgstr "CSS"
 
-#: packages/admin/src/components/MenuEditor.tsx:652
-#: packages/admin/src/components/MenuEditor.tsx:655
-#: packages/admin/src/components/MenuEditor.tsx:874
-#: packages/admin/src/components/MenuEditor.tsx:877
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:166
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:169
 msgid "CSS classes"
 msgstr "Lớp CSS"
-
-#: packages/admin/src/components/MenuEditor.tsx:758
-msgid "CSS classes:"
-msgstr "Lớp CSS:"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
 msgid "CSS code"
@@ -4730,6 +4785,10 @@ msgstr "Tuỳ chỉnh"
 msgid "Custom Fields"
 msgstr "Trường tuỳ chỉnh"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
+msgid "Custom link"
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
 msgstr "Nội dung robots.txt tuỳ chỉnh. Để trống để dùng mặc định."
@@ -4742,7 +4801,7 @@ msgstr "Mẫu tuỳ chỉnh"
 msgid "Custom Taxonomies"
 msgstr "Phân loại tuỳ chỉnh"
 
-#: packages/admin/src/components/ContentEditor.tsx:3499
+#: packages/admin/src/components/ContentEditor.tsx:3510
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Tuỳ chỉnh thanh bên"
@@ -4752,10 +4811,11 @@ msgid "Daily automatic backups"
 msgstr "Sao lưu tự động hằng ngày"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:379
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
-#: packages/admin/src/components/FieldEditor.tsx:1818
-#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/FieldEditor.tsx:1822
+#: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "Biến thể chế độ tối"
@@ -4817,7 +4877,7 @@ msgstr "Quyền đã khai báo"
 msgid "Decrease column width"
 msgstr "Giảm độ rộng cột"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2539
 msgctxt "button style"
 msgid "Default"
 msgstr "Mặc định"
@@ -4876,9 +4936,10 @@ msgstr "Khai báo trong mã"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
-#: packages/admin/src/components/MenuEditor.tsx:791
-#: packages/admin/src/components/MenuEditor.tsx:809
-#: packages/admin/src/components/MenuList.tsx:291
+#: packages/admin/src/components/MenuCard.tsx:121
+#: packages/admin/src/components/MenuEditor.tsx:384
+#: packages/admin/src/components/MenuList.tsx:308
+#: packages/admin/src/components/menus/MenuTree.tsx:531
 #: packages/admin/src/components/Redirects.tsx:540
 #: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
@@ -4889,8 +4950,8 @@ msgstr "Khai báo trong mã"
 #: packages/admin/src/components/TaxonomyManager.tsx:448
 #: packages/admin/src/components/TaxonomyManager.tsx:1414
 #: packages/admin/src/components/TaxonomyManager.tsx:1430
-#: packages/admin/src/components/Widgets.tsx:793
-#: packages/admin/src/components/Widgets.tsx:915
+#: packages/admin/src/components/Widgets.tsx:801
+#: packages/admin/src/components/Widgets.tsx:923
 #: packages/admin/src/routes/byline-schema.tsx:359
 #: packages/admin/src/routes/byline-schema.tsx:454
 msgid "Delete"
@@ -4916,7 +4977,7 @@ msgstr "Xoá “{0}”?"
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:343
 #: packages/admin/src/components/settings/BackupSettings.tsx:340
 #: packages/admin/src/components/TaxonomyManager.tsx:445
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:897
 #: packages/admin/src/routes/byline-schema.tsx:451
 msgid "Delete {0}"
 msgstr "Xoá {0}"
@@ -4926,13 +4987,8 @@ msgstr "Xoá {0}"
 msgid "Delete {0} field"
 msgstr "Xoá trường {0}"
 
-#. placeholder {0}: menu.name
-#: packages/admin/src/components/MenuCard.tsx:66
-msgid "Delete {0} menu"
-msgstr "Xoá menu {0}"
-
 #. placeholder {0}: area.label
-#: packages/admin/src/components/Widgets.tsx:741
+#: packages/admin/src/components/Widgets.tsx:749
 msgid "Delete {0} widget area"
 msgstr "Xoá khu vực tiện ích {0}"
 
@@ -5007,12 +5063,12 @@ msgid "Delete folder"
 msgstr "Xoá thư mục"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
-#: packages/admin/src/components/editor/GalleryNode.tsx:233
-#: packages/admin/src/components/editor/GalleryNode.tsx:234
+#: packages/admin/src/components/editor/GalleryNode.tsx:237
+#: packages/admin/src/components/editor/GalleryNode.tsx:238
 msgid "Delete gallery"
 msgstr "Xoá thư viện ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4901
+#: packages/admin/src/components/PortableTextEditor.tsx:4921
 msgid "Delete image"
 msgstr "Xoá ảnh"
 
@@ -5020,11 +5076,11 @@ msgstr "Xoá ảnh"
 msgid "Delete media?"
 msgstr "Xoá tệp khỏi thư viện?"
 
-#: packages/admin/src/components/MenuList.tsx:289
+#: packages/admin/src/components/MenuList.tsx:306
 msgid "Delete menu"
 msgstr "Xoá menu"
 
-#: packages/admin/src/components/MenuEditor.tsx:803
+#: packages/admin/src/components/MenuEditor.tsx:378
 msgid "Delete menu item?"
 msgstr "Xoá mục menu?"
 
@@ -5090,11 +5146,11 @@ msgstr ""
 msgid "Delete video"
 msgstr "Xoá video"
 
-#: packages/admin/src/components/Widgets.tsx:791
+#: packages/admin/src/components/Widgets.tsx:799
 msgid "Delete Widget Area?"
 msgstr "Xoá khu vực tiện ích?"
 
-#: packages/admin/src/components/Widgets.tsx:913
+#: packages/admin/src/components/Widgets.tsx:921
 msgid "Delete widget?"
 msgstr "Xoá tiện ích?"
 
@@ -5138,16 +5194,16 @@ msgstr "Việc xoá \"{0}\" cũng sẽ xoá {1, plural, one {# giá trị đã l
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
-#: packages/admin/src/components/MenuEditor.tsx:810
-#: packages/admin/src/components/MenuList.tsx:292
+#: packages/admin/src/components/MenuEditor.tsx:385
+#: packages/admin/src/components/MenuList.tsx:309
 #: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:381
 #: packages/admin/src/components/TaxonomyManager.tsx:1415
 #: packages/admin/src/components/TaxonomyManager.tsx:1431
-#: packages/admin/src/components/Widgets.tsx:794
-#: packages/admin/src/components/Widgets.tsx:916
+#: packages/admin/src/components/Widgets.tsx:802
+#: packages/admin/src/components/Widgets.tsx:924
 #: packages/admin/src/routes/bylines.tsx:540
 msgid "Deleting..."
 msgstr "Đang xoá..."
@@ -5197,8 +5253,8 @@ msgstr "Giảm dần"
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Mô tả hình ảnh"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:636
+#: packages/admin/src/components/PortableTextEditor.tsx:4815
 msgid "Describe the image"
 msgstr "Mô tả hình ảnh"
 
@@ -5206,11 +5262,11 @@ msgstr "Mô tả hình ảnh"
 msgid "Describe the image..."
 msgstr "Mô tả hình ảnh..."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:511
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:624
 msgid "Describe the image's purpose and relevant details for people who cannot see it."
 msgstr "Mô tả mục đích và các chi tiết liên quan của hình ảnh dành cho người khiếm thị."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:749
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:863
 #: packages/admin/src/components/MediaDetailPanel.tsx:1600
 msgid "Describe this image for accessibility"
 msgstr "Mô tả hình ảnh này cho người dùng trợ năng"
@@ -5223,7 +5279,7 @@ msgstr "Mô tả mục đích của mẫu này..."
 #: packages/admin/src/components/RegistryPluginDetail.tsx:915
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
-#: packages/admin/src/components/Widgets.tsx:511
+#: packages/admin/src/components/Widgets.tsx:519
 msgid "Description"
 msgstr "Mô tả"
 
@@ -5374,15 +5430,15 @@ msgstr "Bỏ qua mục đã hoàn tất {0}"
 msgid "Dismiss import suggestion"
 msgstr "Bỏ qua gợi ý nhập"
 
-#: packages/admin/src/components/ContentEditor.tsx:3799
+#: packages/admin/src/components/ContentEditor.tsx:3810
 msgid "Dismiss save error"
 msgstr "Bỏ qua lỗi lưu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3578
+#: packages/admin/src/components/PortableTextEditor.tsx:3598
 msgid "Dismiss section error"
 msgstr "Bỏ qua lỗi mẫu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3545
+#: packages/admin/src/components/PortableTextEditor.tsx:3565
 msgid "Dismiss table paste error"
 msgstr "Bỏ qua lỗi dán bảng"
 
@@ -5402,12 +5458,12 @@ msgstr "Hiện danh sách chuyên mục"
 msgid "Display name"
 msgstr "Tên hiển thị"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:440
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:448
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:553
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:561
 msgid "Display size"
 msgstr "Kích thước hiển thị"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
 msgid "Display Size"
 msgstr "Kích thước hiển thị"
 
@@ -5415,7 +5471,7 @@ msgstr "Kích thước hiển thị"
 msgid "Display tag cloud"
 msgstr "Hiện đám mây thẻ"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:758
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:872
 msgid "Displayed below the image as a visible caption."
 msgstr "Hiện bên dưới ảnh làm chú thích."
 
@@ -5586,7 +5642,7 @@ msgstr "Kéo và thả tệp vào đây"
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Kéo thả hoặc bấm để chọn tệp (.xml)"
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drag here to add"
 msgstr "Kéo vào đây để thêm"
 
@@ -5597,7 +5653,7 @@ msgstr "Kéo để sắp xếp lại"
 #. placeholder {0}: field.label
 #. placeholder {0}: widget.title ?? t`widget`
 #: packages/admin/src/components/ContentTypeEditor.tsx:967
-#: packages/admin/src/components/Widgets.tsx:874
+#: packages/admin/src/components/Widgets.tsx:882
 msgid "Drag to reorder {0}"
 msgstr "Kéo để sắp xếp lại {0}"
 
@@ -5605,11 +5661,11 @@ msgstr "Kéo để sắp xếp lại {0}"
 msgid "Drag to set the default order in the sidebar."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:781
+#: packages/admin/src/components/Widgets.tsx:789
 msgid "Drag widgets here to add them"
 msgstr "Kéo tiện ích vào đây để thêm"
 
-#: packages/admin/src/components/Widgets.tsx:543
+#: packages/admin/src/components/Widgets.tsx:551
 msgid "Drag widgets into an area to add them"
 msgstr "Kéo tiện ích vào một khu vực để thêm"
 
@@ -5633,7 +5689,7 @@ msgstr "Thả tệp vào đây để tải lên"
 msgid "Drop one image at a time."
 msgstr "Mỗi lần chỉ thả một ảnh."
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drop to add widget"
 msgstr "Thả để thêm tiện ích"
 
@@ -5645,6 +5701,15 @@ msgstr "Thả tệp xuất WordPress của bạn vào đây"
 msgid "Dropped {label} at position {position} of {count}."
 msgstr "Đã thả {label} ở vị trí {position} trong {count}."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:225
+msgid "Dropped {label} at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:221
+msgid "Dropped {label} inside {parent}, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr "Đã thả {label}."
@@ -5705,8 +5770,8 @@ msgstr "Phiên bản lưu cũ nhất"
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
-#: packages/admin/src/components/MenuCard.tsx:59
-#: packages/admin/src/components/MenuEditor.tsx:786
+#: packages/admin/src/components/MenuCard.tsx:113
+#: packages/admin/src/components/menus/MenuTree.tsx:487
 #: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
@@ -5740,12 +5805,12 @@ msgstr "Sửa {0}"
 msgid "Edit {0} field"
 msgstr "Sửa trường {0}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2619
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2630
 msgid "Edit {itemLabel}"
 msgstr "Sửa {itemLabel}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2618
+#: packages/admin/src/components/ContentEditor.tsx:2629
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr "Sửa {itemLabel}: {tabEntryTitle}"
 
@@ -5755,7 +5820,7 @@ msgid "Edit {label}"
 msgstr "Sửa {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:309
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
 #: packages/admin/src/components/ImageFieldRenderer.tsx:419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
@@ -5776,7 +5841,7 @@ msgstr "Sửa trường tác giả"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Edit caption"
 msgstr "Sửa chú thích"
 
@@ -5821,14 +5886,14 @@ msgid "Edit image"
 msgstr "Sửa ảnh"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/editor/GalleryNode.tsx:194
+#: packages/admin/src/components/editor/GalleryNode.tsx:198
 msgid "Edit image {0}"
 msgstr "Sửa ảnh {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4173
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5330
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4193
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5350
 msgid "Edit link"
 msgstr "Sửa liên kết"
 
@@ -5840,18 +5905,14 @@ msgstr "Khoá khi sửa"
 msgid "Edit media alt text, captions, and focal points"
 msgstr "Sửa văn bản thay thế, chú thích và điểm lấy nét của tệp trong thư viện"
 
-#: packages/admin/src/components/MenuEditor.tsx:186
+#: packages/admin/src/components/MenuEditor.tsx:80
 #: packages/admin/src/router.tsx:3546
 msgid "Edit menu"
 msgstr "Sửa menu"
 
-#: packages/admin/src/components/MenuEditor.tsx:829
-msgid "Edit Menu Item"
-msgstr "Sửa mục menu"
-
-#: packages/admin/src/components/MenuEditor.tsx:577
-msgid "Edit menu items"
-msgstr "Sửa các mục trong menu"
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
+msgid "Edit menu item"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
@@ -5977,8 +6038,12 @@ msgstr "Đã đặt lại thanh bên trình soạn thảo"
 msgid "Editor sidebar sections"
 msgstr "Các phần của thanh bên trình soạn thảo"
 
+#: packages/admin/src/components/FieldEditor.tsx:1819
+msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1749
-#: packages/admin/src/components/FieldEditor.tsx:1816
+#: packages/admin/src/components/FieldEditor.tsx:1818
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Cho phép chọn ảnh thay thế hiển thị trên trang web khi ở chế độ tối."
 
@@ -6057,7 +6122,7 @@ msgid "Embed"
 msgstr "Nhúng"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2636
+#: packages/admin/src/components/PortableTextEditor.tsx:2643
 msgid "Embed a {0}"
 msgstr "Nhúng {0}"
 
@@ -6141,7 +6206,7 @@ msgstr "EmDash sẽ quét nội dung hiện có để cho biết tệp thư vi�
 msgid "Empty"
 msgstr "Trống"
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:176
+#: packages/admin/src/components/editor/GalleryNode.tsx:180
 msgid "Empty gallery — open settings to add images"
 msgstr "Thư viện ảnh trống — mở cài đặt để thêm ảnh"
 
@@ -6237,9 +6302,9 @@ msgstr "Nhập URL đầy đủ, ví dụ https://example.com."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
 #: packages/admin/src/components/FieldEditor.tsx:343
-#: packages/admin/src/components/MenuEditor.tsx:136
-#: packages/admin/src/components/MenuEditor.tsx:254
-#: packages/admin/src/components/MenuList.tsx:40
+#: packages/admin/src/components/MenuEditor.tsx:151
+#: packages/admin/src/components/MenuList.tsx:47
+#: packages/admin/src/components/menus/menu-item-form.ts:8
 #: packages/admin/src/components/TaxonomyManager.tsx:119
 #: packages/admin/src/components/Widgets.tsx:200
 msgid "Enter a label."
@@ -6249,7 +6314,7 @@ msgstr "Nhập nhãn."
 msgid "Enter a maximum that is at least the minimum."
 msgstr "Hãy nhập giá trị tối đa không nhỏ hơn giá trị tối thiểu."
 
-#: packages/admin/src/components/MenuList.tsx:42
+#: packages/admin/src/components/MenuList.tsx:49
 #: packages/admin/src/components/RelationForm.tsx:189
 #: packages/admin/src/components/RelationForm.tsx:194
 #: packages/admin/src/components/TaxonomyManager.tsx:104
@@ -6278,7 +6343,7 @@ msgstr "Hãy nhập số từ 100 trở xuống."
 msgid "Enter a number."
 msgstr "Hãy nhập một số."
 
-#: packages/admin/src/components/MenuEditor.tsx:141
+#: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr "Nhập đường dẫn bắt đầu bằng một dấu /."
@@ -6308,11 +6373,11 @@ msgstr "Nhập thời gian"
 msgid "Enter a title."
 msgstr "Nhập tiêu đề."
 
-#: packages/admin/src/components/MenuEditor.tsx:143
+#: packages/admin/src/components/menus/menu-item-form.ts:19
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
 msgstr "Nhập URL bắt đầu bằng https://, http://, mailto:, tel:, / hoặc #."
 
-#: packages/admin/src/components/MenuEditor.tsx:139
+#: packages/admin/src/components/menus/menu-item-form.ts:14
 msgid "Enter a URL."
 msgstr "Nhập URL."
 
@@ -6329,7 +6394,7 @@ msgid "Enter a valid time"
 msgstr "Nhập thời gian hợp lệ"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5197
+#: packages/admin/src/components/ContentEditor.tsx:5211
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Nhập URL hợp lệ (ví dụ: https://example.com)"
 
@@ -6366,7 +6431,7 @@ msgstr "Nhập email"
 msgid "Enter name"
 msgstr "Nhập tên"
 
-#: packages/admin/src/components/ContentEditor.tsx:4345
+#: packages/admin/src/components/ContentEditor.tsx:4359
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6374,7 +6439,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr "Nhập mật khẩu SMTP"
 
-#: packages/admin/src/components/ContentEditor.tsx:4124
+#: packages/admin/src/components/ContentEditor.tsx:4135
 msgid "Enter text..."
 msgstr ""
 
@@ -6427,19 +6492,18 @@ msgstr "mục đích"
 msgid "entry on the linking side"
 msgstr "mục nguồn"
 
-#: packages/admin/src/components/MenuEditor.tsx:223
-#: packages/admin/src/components/MenuEditor.tsx:358
+#: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
 #: packages/admin/src/router.tsx:4192
 msgid "Error"
 msgstr "Lỗi"
 
-#: packages/admin/src/components/Widgets.tsx:287
+#: packages/admin/src/components/Widgets.tsx:295
 msgid "Error adding widget"
 msgstr "Lỗi khi thêm tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:365
+#: packages/admin/src/components/Widgets.tsx:373
 msgid "Error reordering widgets"
 msgstr "Lỗi khi sắp xếp lại tiện ích"
 
@@ -6447,7 +6511,7 @@ msgstr "Lỗi khi sắp xếp lại tiện ích"
 msgid "Error saving section"
 msgstr "Lỗi khi lưu mẫu"
 
-#: packages/admin/src/components/Widgets.tsx:856
+#: packages/admin/src/components/Widgets.tsx:864
 msgid "Error updating widget"
 msgstr "Lỗi khi cập nhật tiện ích"
 
@@ -6729,15 +6793,15 @@ msgstr "Không thể tạo trường"
 msgid "Failed to create media folder"
 msgstr "Không thể tạo thư mục trong thư viện"
 
-#: packages/admin/src/lib/api/menus.ts:138
+#: packages/admin/src/lib/api/menus.ts:142
 msgid "Failed to create menu"
 msgstr "Không thể tạo menu"
 
-#: packages/admin/src/lib/api/menus.ts:189
+#: packages/admin/src/lib/api/menus.ts:193
 msgid "Failed to create menu item"
 msgstr "Không thể tạo mục menu"
 
-#: packages/admin/src/lib/api/menus.ts:277
+#: packages/admin/src/lib/api/menus.ts:281
 msgid "Failed to create menu translation"
 msgstr "Không thể tạo bản dịch của menu"
 
@@ -6831,11 +6895,11 @@ msgstr "Không thể xoá tệp trong thư viện"
 msgid "Failed to delete media folder"
 msgstr "Không thể xoá thư mục trong thư viện"
 
-#: packages/admin/src/lib/api/menus.ts:170
+#: packages/admin/src/lib/api/menus.ts:174
 msgid "Failed to delete menu"
 msgstr "Không thể xoá menu"
 
-#: packages/admin/src/lib/api/menus.ts:224
+#: packages/admin/src/lib/api/menus.ts:228
 msgid "Failed to delete menu item"
 msgstr "Không thể xoá mục menu"
 
@@ -7060,15 +7124,15 @@ msgstr "Không thể tải danh sách nhà cung cấp dịch vụ lưu trữ đa
 msgid "Failed to fetch media usage details"
 msgstr "Không thể tải chi tiết nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/lib/api/menus.ts:126
+#: packages/admin/src/lib/api/menus.ts:130
 msgid "Failed to fetch menu"
 msgstr "Không thể tải menu"
 
-#: packages/admin/src/lib/api/menus.ts:256
+#: packages/admin/src/lib/api/menus.ts:260
 msgid "Failed to fetch menu translations"
 msgstr "Không thể tải các bản dịch của menu"
 
-#: packages/admin/src/lib/api/menus.ts:116
+#: packages/admin/src/lib/api/menus.ts:120
 msgid "Failed to fetch menus"
 msgstr "Không thể tải các menu"
 
@@ -7450,7 +7514,7 @@ msgstr "Không thể sắp xếp lại các loại nội dung"
 msgid "Failed to reorder fields"
 msgstr "Không thể sắp xếp lại các trường"
 
-#: packages/admin/src/lib/api/menus.ts:243
+#: packages/admin/src/lib/api/menus.ts:247
 msgid "Failed to reorder menu items"
 msgstr "Không thể sắp xếp lại các mục menu"
 
@@ -7492,8 +7556,8 @@ msgstr "Không thể thu hồi token API"
 msgid "Failed to rewrite URLs"
 msgstr "Không thể ghi lại các URL"
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
-#: packages/admin/src/components/ContentEditor.tsx:3791
+#: packages/admin/src/components/ContentEditor.tsx:3550
+#: packages/admin/src/components/ContentEditor.tsx:3802
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7647,11 +7711,11 @@ msgstr "Không thể cập nhật trường"
 msgid "Failed to update media"
 msgstr "Không thể cập nhật tệp trong thư viện"
 
-#: packages/admin/src/lib/api/menus.ts:157
+#: packages/admin/src/lib/api/menus.ts:161
 msgid "Failed to update menu"
 msgstr "Không thể cập nhật menu"
 
-#: packages/admin/src/lib/api/menus.ts:209
+#: packages/admin/src/lib/api/menus.ts:213
 msgid "Failed to update menu item"
 msgstr "Không thể cập nhật mục menu"
 
@@ -7829,7 +7893,7 @@ msgstr "Không thể đổi tên tệp sau khi tải lên"
 msgid "Files upload as soon as you add them."
 msgstr "Tệp sẽ tải lên ngay khi bạn thêm."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2534
+#: packages/admin/src/components/PortableTextEditor.tsx:2541
 msgctxt "button style"
 msgid "Fill"
 msgstr "Tô nền"
@@ -7930,11 +7994,11 @@ msgstr "Chỉ duyệt người bình luận lần đầu"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr "Hãy sửa {field} trong khối {block} để tiếp tục lưu."
 
-#: packages/admin/src/components/ContentEditor.tsx:2593
+#: packages/admin/src/components/ContentEditor.tsx:2604
 msgid "Fix invalid fields before changing the publication date"
 msgstr "Hãy sửa các trường không hợp lệ trước khi đổi ngày xuất bản"
 
-#: packages/admin/src/components/ContentEditor.tsx:2516
+#: packages/admin/src/components/ContentEditor.tsx:2527
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Hãy sửa các trường không hợp lệ trước khi thay đổi việc đặt lịch"
 
@@ -8008,7 +8072,7 @@ msgstr "Để nhập đầy đủ, kể cả bản nháp và toàn bộ nội du
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Để nhập tốt nhất, hãy cài đặt plugin <0>EmDash Exporter</0> trên trang web WordPress của bạn."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Format selection"
 msgstr "Định dạng phần chọn"
 
@@ -8041,7 +8105,7 @@ msgstr "Từ chủ sở hữu bài viết"
 msgid "From URL"
 msgstr "Từ URL"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
 #: packages/admin/src/components/WordPressImport.tsx:1226
 msgid "Full"
 msgstr "Đầy đủ"
@@ -8056,13 +8120,13 @@ msgstr "Toàn quyền quản trị"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2584
+#: packages/admin/src/components/PortableTextEditor.tsx:2591
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Thư viện ảnh"
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:221
-#: packages/admin/src/components/editor/GalleryNode.tsx:222
+#: packages/admin/src/components/editor/GalleryNode.tsx:225
+#: packages/admin/src/components/editor/GalleryNode.tsx:226
 msgid "Gallery settings"
 msgstr "Cài đặt thư viện ảnh"
 
@@ -8088,11 +8152,11 @@ msgstr "Bắt đầu"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: packages/admin/src/components/MenuEditor.tsx:537
+#: packages/admin/src/components/MenuEditor.tsx:265
 msgid "Give this menu a new label."
 msgstr "Đặt nhãn mới cho menu này."
 
-#: packages/admin/src/components/MenuList.tsx:188
+#: packages/admin/src/components/MenuList.tsx:197
 msgid "Give this navigation a label and a site identifier."
 msgstr "Đặt nhãn và mã định danh trang web cho menu điều hướng này."
 
@@ -8104,7 +8168,7 @@ msgstr "Hãy đặt tên cho khoá truy cập này để dễ nhận ra về sau
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2503
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Go back to editing first."
 msgstr "Hãy quay lại chỉnh sửa trước."
 
@@ -8220,6 +8284,11 @@ msgstr "Đã bỏ hàng tiêu đề"
 msgid "Headers"
 msgstr "Tiêu đề"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
+#: packages/admin/src/components/menus/menu-item-target.ts:293
+msgid "Heading"
+msgstr ""
+
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
 #: packages/admin/src/components/PortableTextEditor.tsx:546
@@ -8261,8 +8330,8 @@ msgstr "Tiêu đề 6"
 msgid "Headings"
 msgstr "Tiêu đề"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:476
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:709
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:589
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 msgid "Height"
 msgstr "Chiều cao"
 
@@ -8283,8 +8352,8 @@ msgstr "Ẩn khỏi công cụ tìm kiếm"
 msgid "Hidden from search engines until you go live"
 msgstr "Không cho công cụ tìm kiếm lập chỉ mục cho đến khi bạn chuyển sang chế độ chính thức"
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 msgid "Hide comments"
 msgstr ""
 
@@ -8336,13 +8405,9 @@ msgstr "Lượt truy cập"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Giữ mục khi có người đang sửa và từ chối người khác ghi vào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4581
+#: packages/admin/src/components/ContentEditor.tsx:4595
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Trường này đang lưu ID của mục. Hãy thiết lập bộ sưu tập đích trong phần Loại nội dung để có thể chọn trực tiếp từ danh mục."
-
-#: packages/admin/src/components/MenuEditor.tsx:618
-msgid "Home"
-msgstr "Trang chủ"
 
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:232
 msgid "Homepage"
@@ -8352,7 +8417,7 @@ msgstr "Trang chủ"
 msgid "Hooks"
 msgstr "Hook"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2515
+#: packages/admin/src/components/PortableTextEditor.tsx:2522
 msgid "Horizontal"
 msgstr "Ngang"
 
@@ -8418,12 +8483,8 @@ msgstr "Chỉ làm sạch HTML, dùng kiểu dáng của trang web."
 msgid "https://example.com"
 msgstr "https://example.com"
 
-#: packages/admin/src/components/MenuEditor.tsx:630
-msgid "https://example.com or /about"
-msgstr "https://example.com hoặc /about"
-
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:550
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:777
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
 msgid "https://example.com or /page"
 msgstr "https://example.com hoặc /page"
 
@@ -8489,7 +8550,7 @@ msgstr "Hình ảnh"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2571
+#: packages/admin/src/components/PortableTextEditor.tsx:2578
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8511,7 +8572,7 @@ msgstr "Hình ảnh {0}"
 msgid "Image actions"
 msgstr "Thao tác với ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:4780
 msgid "Image controls"
 msgstr "Điều khiển ảnh"
 
@@ -8519,7 +8580,7 @@ msgstr "Điều khiển ảnh"
 msgid "Image from media library"
 msgstr "Ảnh từ thư viện"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5328
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Image link"
 msgstr "Liên kết ảnh"
 
@@ -8540,12 +8601,12 @@ msgstr "Đã thay ảnh:"
 msgid "Image replaced."
 msgstr "Đã thay ảnh."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4894
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:504
+#: packages/admin/src/components/PortableTextEditor.tsx:4914
 msgid "Image settings"
 msgstr "Cài đặt ảnh"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:626
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:739
 msgid "Image Settings"
 msgstr "Cài đặt ảnh"
 
@@ -8719,7 +8780,12 @@ msgstr "Đang nhập các khối dùng lại..."
 msgid "Importing terms and bylines"
 msgstr "Đang nhập thuật ngữ và tác giả"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
+msgid "In menu"
+msgstr ""
+
 #: packages/admin/src/components/MediaUsedIn.tsx:355
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "Trong thùng rác"
 
@@ -8748,6 +8814,10 @@ msgstr "Không tương thích"
 msgid "Increase column width"
 msgstr "Tăng độ rộng cột"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:516
+msgid "Indent"
+msgstr ""
+
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Lập chỉ mục nội dung hiện có và luôn cập nhật kết quả 'Được dùng ở'."
@@ -8773,8 +8843,8 @@ msgstr "Nội tuyến"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Khối nội tuyến dùng kiểu dáng trang web của bạn. Hệ thống sẽ loại bỏ script, thẻ style, thuộc tính style và các iframe không phải YouTube hay Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3775
-#: packages/admin/src/components/PortableTextEditor.tsx:5397
+#: packages/admin/src/components/PortableTextEditor.tsx:3795
+#: packages/admin/src/components/PortableTextEditor.tsx:5417
 msgid "Inline Code"
 msgstr "Mã cùng dòng"
 
@@ -8799,7 +8869,7 @@ msgstr "Chèn một khối mã"
 msgid "Insert a horizontal rule"
 msgstr "Chèn đường kẻ ngang"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2615
+#: packages/admin/src/components/PortableTextEditor.tsx:2622
 msgid "Insert a reusable section"
 msgstr "Chèn một mẫu dùng lại được"
 
@@ -8807,11 +8877,11 @@ msgstr "Chèn một mẫu dùng lại được"
 msgid "Insert a table"
 msgstr "Chèn một bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2572
+#: packages/admin/src/components/PortableTextEditor.tsx:2579
 msgid "Insert an image"
 msgstr "Chèn một ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2585
+#: packages/admin/src/components/PortableTextEditor.tsx:2592
 msgid "Insert an image gallery"
 msgstr "Chèn một thư viện ảnh"
 
@@ -8819,8 +8889,8 @@ msgstr "Chèn một thư viện ảnh"
 msgid "Insert block"
 msgstr "Chèn khối"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5344
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:5364
+#: packages/admin/src/components/PortableTextEditor.tsx:5374
 msgid "Insert block after current block"
 msgstr "Chèn khối sau khối hiện tại"
 
@@ -8828,12 +8898,12 @@ msgstr "Chèn khối sau khối hiện tại"
 msgid "Insert block below"
 msgstr "Chèn khối bên dưới"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5478
+#: packages/admin/src/components/PortableTextEditor.tsx:5498
 msgid "Insert HTML"
 msgstr "Chèn HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3681
-#: packages/admin/src/components/PortableTextEditor.tsx:5471
+#: packages/admin/src/components/PortableTextEditor.tsx:3701
+#: packages/admin/src/components/PortableTextEditor.tsx:5491
 msgid "Insert image"
 msgstr "Chèn ảnh"
 
@@ -8862,7 +8932,7 @@ msgstr "Chèn mẫu"
 msgid "Insert table"
 msgstr "Chèn bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3695
+#: packages/admin/src/components/PortableTextEditor.tsx:3715
 msgid "Insert video"
 msgstr "Chèn video"
 
@@ -8924,7 +8994,7 @@ msgstr "TÊN ĐỊNH DANH KHÔNG HỢP LỆ"
 msgid "Invalid invite link"
 msgstr "Liên kết mời không hợp lệ"
 
-#: packages/admin/src/components/ContentEditor.tsx:5290
+#: packages/admin/src/components/ContentEditor.tsx:5304
 msgid "Invalid JSON"
 msgstr "JSON không hợp lệ"
 
@@ -8986,7 +9056,7 @@ msgstr "Khung biệt lập"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3180
+#: packages/admin/src/components/ContentEditor.tsx:3191
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
@@ -9002,8 +9072,8 @@ msgstr "Tiến trình này đã được khởi chạy từ một phiên làm vi
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3772
-#: packages/admin/src/components/PortableTextEditor.tsx:5373
+#: packages/admin/src/components/PortableTextEditor.tsx:3792
+#: packages/admin/src/components/PortableTextEditor.tsx:5393
 msgid "Italic"
 msgstr "Nghiêng"
 
@@ -9014,16 +9084,11 @@ msgstr "Nghiêng"
 msgid "Item {0}"
 msgstr "Mục {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Item added"
-msgstr "Đã thêm mục"
-
-#: packages/admin/src/components/MenuEditor.tsx:319
+#: packages/admin/src/components/MenuEditor.tsx:174
 msgid "Item deleted"
 msgstr "Đã xoá mục"
 
-#: packages/admin/src/components/MenuEditor.tsx:337
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:75
 msgid "Item updated"
 msgstr "Đã cập nhật mục"
 
@@ -9073,7 +9138,7 @@ msgstr ""
 msgid "Joining..."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3536
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr ""
@@ -9091,10 +9156,14 @@ msgstr "JSON"
 msgid "JSX"
 msgstr "JSX"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:576
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:577
 msgid "Keep aspect ratio"
 msgstr "Giữ nguyên tỷ lệ khung hình"
+
+#: packages/admin/src/components/menus/LinkField.tsx:289
+msgid "Keep current link"
+msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9157,14 +9226,14 @@ msgstr "Kotlin"
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
 #: packages/admin/src/components/FieldEditor.tsx:1155
 #: packages/admin/src/components/FieldEditor.tsx:1638
-#: packages/admin/src/components/MenuEditor.tsx:550
-#: packages/admin/src/components/MenuEditor.tsx:553
-#: packages/admin/src/components/MenuEditor.tsx:615
-#: packages/admin/src/components/MenuEditor.tsx:837
-#: packages/admin/src/components/MenuList.tsx:203
-#: packages/admin/src/components/MenuList.tsx:206
+#: packages/admin/src/components/MenuEditor.tsx:273
+#: packages/admin/src/components/MenuEditor.tsx:276
+#: packages/admin/src/components/MenuList.tsx:212
+#: packages/admin/src/components/MenuList.tsx:215
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
-#: packages/admin/src/components/Widgets.tsx:501
+#: packages/admin/src/components/Widgets.tsx:509
 #: packages/admin/src/routes/byline-schema.tsx:224
 msgid "Label"
 msgstr "Nhãn"
@@ -9239,7 +9308,7 @@ msgstr "Dùng lần cuối {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Chưa tải các mục tiếp theo. Khoảng thời gian này có quá nhiều mục để hiển thị trên lịch."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2512
+#: packages/admin/src/components/PortableTextEditor.tsx:2519
 msgid "Layout"
 msgstr "Bố cục"
 
@@ -9269,9 +9338,9 @@ msgid "Leave without saving?"
 msgstr "Rời đi mà không lưu?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4331
-#: packages/admin/src/components/PortableTextEditor.tsx:4452
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:321
+#: packages/admin/src/components/PortableTextEditor.tsx:4351
+#: packages/admin/src/components/PortableTextEditor.tsx:4472
 msgid "Left"
 msgstr "Trái"
 
@@ -9293,7 +9362,9 @@ msgid "Limit"
 msgstr "Giới hạn"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5557
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
+#: packages/admin/src/components/PortableTextEditor.tsx:5577
 msgid "Link"
 msgstr "Liên kết"
 
@@ -9301,7 +9372,7 @@ msgstr "Liên kết"
 msgid "Link expired"
 msgstr "Liên kết đã hết hạn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4151
+#: packages/admin/src/components/PortableTextEditor.tsx:4171
 msgid "Link options"
 msgstr "Tuỳ chọn liên kết"
 
@@ -9313,12 +9384,8 @@ msgstr "Liên kết tác giả này với một tài khoản hoặc đánh dấu
 msgid "Link to another content item"
 msgstr "Liên kết tới một mục nội dung khác"
 
-#: packages/admin/src/components/MenuEditor.tsx:605
-msgid "Link to any page by its address, on this site or another."
-msgstr "Liên kết tới trang bất kỳ bằng URL, trên trang web này hoặc trang khác."
-
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:546
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:773
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
 msgid "Link URL"
 msgstr "URL liên kết"
 
@@ -9389,7 +9456,7 @@ msgstr "Liên kết tới"
 msgid "Links to {0}"
 msgstr "Liên kết tới {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2347
+#: packages/admin/src/components/PortableTextEditor.tsx:2354
 msgid "List"
 msgstr "Danh sách"
 
@@ -9401,6 +9468,11 @@ msgstr "Mỗi lựa chọn chỉ liệt kê một lần."
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Xem dạng danh sách"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
+#: packages/admin/src/components/menus/use-link-suggestions.ts:198
+msgid "Listing pages"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9421,6 +9493,7 @@ msgstr "Xem bản live"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:621
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
@@ -9448,7 +9521,7 @@ msgid "Load preview"
 msgstr "Tải bản xem trước"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/components/ContentEditor.tsx:3241
 #: packages/admin/src/router.tsx:4167
 msgid "Loading"
 msgstr "Đang tải"
@@ -9493,7 +9566,7 @@ msgstr "Đang tải cấu hình..."
 msgid "Loading content..."
 msgstr "Đang tải nội dung..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3508
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "Loading editor..."
 msgstr "Đang tải trình soạn thảo..."
 
@@ -9522,11 +9595,11 @@ msgstr "Đang tải tệp trong thư viện"
 msgid "Loading media usage tracking settings…"
 msgstr "Đang tải cài đặt theo dõi nơi dùng tệp trong thư viện…"
 
-#: packages/admin/src/components/MenuEditor.tsx:495
+#: packages/admin/src/components/MenuEditor.tsx:218
 msgid "Loading menu..."
 msgstr "Đang tải menu..."
 
-#: packages/admin/src/components/MenuList.tsx:150
+#: packages/admin/src/components/MenuList.tsx:159
 msgid "Loading menus..."
 msgstr "Đang tải các menu..."
 
@@ -9542,7 +9615,7 @@ msgstr "Đang tải plugin..."
 msgid "Loading redirects..."
 msgstr "Đang tải chuyển hướng..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5015
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Loading references..."
 msgstr "Đang tải các tham chiếu..."
 
@@ -9579,7 +9652,7 @@ msgstr "Đang tải kế hoạch nhập…"
 msgid "Loading usage"
 msgstr "Đang tải nơi dùng"
 
-#: packages/admin/src/components/Widgets.tsx:440
+#: packages/admin/src/components/Widgets.tsx:448
 msgid "Loading widgets..."
 msgstr "Đang tải tiện ích..."
 
@@ -9653,8 +9726,8 @@ msgstr "Vị trí"
 msgid "Location unavailable"
 msgstr "Vị trí không khả dụng"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Lock aspect ratio"
 msgstr "Khoá tỷ lệ khung hình"
 
@@ -9703,7 +9776,7 @@ msgstr "Lua"
 msgid "Main library"
 msgstr "Thư viện chính"
 
-#: packages/admin/src/components/Widgets.tsx:504
+#: packages/admin/src/components/Widgets.tsx:512
 msgid "Main Sidebar"
 msgstr "Thanh bên chính"
 
@@ -9721,7 +9794,7 @@ msgstr "Quản lý {0} cho {1}"
 msgid "Manage bylines in {entryLocale}"
 msgstr "Quản lý tác giả trong {entryLocale}"
 
-#: packages/admin/src/components/Widgets.tsx:458
+#: packages/admin/src/components/Widgets.tsx:466
 msgid "Manage content widgets in your widget areas"
 msgstr "Quản lý tiện ích nội dung trong khu vực tiện ích"
 
@@ -9729,7 +9802,7 @@ msgstr "Quản lý tiện ích nội dung trong khu vực tiện ích"
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Khu vực quản lý plugin đã cài đặt. Bật hoặc tắt để thay đổi trạng thái."
 
-#: packages/admin/src/components/MenuList.tsx:161
+#: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
 msgstr "Quản lý các menu điều hướng trên trang web"
 
@@ -9950,61 +10023,53 @@ msgid "Medium section heading"
 msgstr "Đề mục vừa"
 
 #: packages/admin/src/components/Widgets.tsx:119
-#: packages/admin/src/components/Widgets.tsx:1001
+#: packages/admin/src/components/Widgets.tsx:1009
 msgid "Menu"
 msgstr "Menu"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
-#: packages/admin/src/components/MenuEditor.tsx:212
+#: packages/admin/src/components/MenuEditor.tsx:109
 msgid "Menu \"{0}\" ({1}) created."
 msgstr "Đã tạo menu \"{0}\" ({1})."
 
 #. placeholder {0}: menu.label
-#: packages/admin/src/components/MenuList.tsx:89
+#: packages/admin/src/components/MenuList.tsx:97
 msgid "Menu \"{0}\" has been created."
 msgstr "Đã tạo menu \"{0}\"."
 
-#: packages/admin/src/components/MenuList.tsx:88
+#: packages/admin/src/components/MenuList.tsx:96
 msgid "Menu created"
 msgstr "Đã tạo menu"
 
-#: packages/admin/src/components/MenuList.tsx:115
+#: packages/admin/src/components/MenuList.tsx:123
 msgid "Menu deleted"
 msgstr "Đã xoá menu"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Menu item has been added."
-msgstr "Đã thêm mục menu."
-
-#: packages/admin/src/components/MenuEditor.tsx:320
+#: packages/admin/src/components/MenuEditor.tsx:175
 msgid "Menu item has been deleted."
 msgstr "Đã xoá mục menu."
 
-#: packages/admin/src/components/MenuEditor.tsx:338
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:76
 msgid "Menu item has been updated."
 msgstr "Đã cập nhật mục menu."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:348
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
 msgid "Menu items"
 msgstr "Mục menu"
 
-#: packages/admin/src/components/MenuEditor.tsx:503
+#: packages/admin/src/components/MenuEditor.tsx:226
 msgid "Menu not found"
 msgstr "Không tìm thấy menu"
 
-#: packages/admin/src/components/MenuEditor.tsx:353
-msgid "Menu order has been updated."
-msgstr "Đã cập nhật thứ tự menu."
-
-#: packages/admin/src/components/MenuEditor.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:135
 msgid "Menu renamed"
 msgstr "Đã đổi tên menu"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:174
-#: packages/admin/src/components/MenuList.tsx:159
+#: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
@@ -10016,6 +10081,10 @@ msgstr "Menu"
 #: packages/admin/src/components/WordPressImport.tsx:1837
 msgid "Menus ({0})"
 msgstr "Menu ({0})"
+
+#: packages/admin/src/components/MenuList.tsx:276
+msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
+msgstr ""
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10120,7 +10189,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Thêm thao tác cho {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4298
+#: packages/admin/src/components/PortableTextEditor.tsx:4318
 msgid "More formatting"
 msgstr "Thêm định dạng"
 
@@ -10134,11 +10203,11 @@ msgstr ""
 msgid "More information about {label}"
 msgstr "Thông tin thêm về {label}"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:514
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:627
 msgid "More information about Alt text"
 msgstr "Thông tin thêm về văn bản thay thế"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:438
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 msgid "More information about Display size"
 msgstr "Thông tin thêm về kích thước hiển thị"
 
@@ -10164,7 +10233,7 @@ msgstr "Bỏ \"{title}\" vào thùng rác? Bạn có thể khôi phục sau."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4996
 #: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "Di chuyển {0} xuống"
@@ -10181,13 +10250,17 @@ msgstr "Chuyển {0} ra sau"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/ContentEditor.tsx:4985
 #: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "Di chuyển {0} lên"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:472
+msgid "Move {label}"
+msgstr ""
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
-#: packages/admin/src/components/MenuEditor.tsx:779
+#: packages/admin/src/components/menus/MenuTree.tsx:509
 #: packages/admin/src/components/RowMenuItems.tsx:83
 #: packages/admin/src/components/TaxonomyManager.tsx:429
 #: packages/admin/src/routes/byline-schema.tsx:443
@@ -10234,7 +10307,7 @@ msgid "Move to Trash?"
 msgstr "Bỏ vào thùng rác?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:232
-#: packages/admin/src/components/MenuEditor.tsx:770
+#: packages/admin/src/components/menus/MenuTree.tsx:502
 #: packages/admin/src/components/RowMenuItems.tsx:76
 #: packages/admin/src/components/TaxonomyManager.tsx:421
 #: packages/admin/src/routes/byline-schema.tsx:436
@@ -10368,8 +10441,8 @@ msgstr "Blog tuyệt vời của tôi"
 #: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
-#: packages/admin/src/components/MenuList.tsx:220
-#: packages/admin/src/components/MenuList.tsx:223
+#: packages/admin/src/components/MenuList.tsx:233
+#: packages/admin/src/components/MenuList.tsx:236
 #: packages/admin/src/components/TaxonomyManager.tsx:726
 #: packages/admin/src/components/TaxonomyManager.tsx:977
 #: packages/admin/src/components/TaxonomyManager.tsx:980
@@ -10377,7 +10450,7 @@ msgstr "Blog tuyệt vời của tôi"
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:38
 #: packages/admin/src/components/users/UserDetail.tsx:143
 #: packages/admin/src/components/users/UserDetail.tsx:150
-#: packages/admin/src/components/Widgets.tsx:491
+#: packages/admin/src/components/Widgets.tsx:499
 msgid "Name"
 msgstr "Tên"
 
@@ -10427,8 +10500,8 @@ msgstr "mới"
 msgid "NEW"
 msgstr "MỚI"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2616
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2627
 msgid "New {itemLabel}"
 msgstr "{itemLabel} mới"
 
@@ -10522,13 +10595,6 @@ msgstr "Phân loại mới"
 msgid "New Taxonomy"
 msgstr "Phân loại mới"
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:645
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:867
-msgid "New window"
-msgstr "Cửa sổ mới"
-
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "Phiên bản mới hơn"
@@ -10542,7 +10608,7 @@ msgstr "Mới nhất"
 msgid "News"
 msgstr "Tin tức"
 
-#: packages/admin/src/components/FieldEditor.tsx:1848
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "Tiếp theo"
@@ -10688,7 +10754,7 @@ msgstr "Chưa có loại nội dung nào."
 msgid "No custom fields yet"
 msgstr "Chưa có trường tuỳ chỉnh nào"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4856
+#: packages/admin/src/components/PortableTextEditor.tsx:4876
 msgid "No description yet"
 msgstr "Chưa có mô tả"
 
@@ -10863,11 +10929,11 @@ msgstr "Nhà cung cấp này chưa có tệp thư viện nào."
 msgid "No media found"
 msgstr "Không tìm thấy tệp thư viện nào"
 
-#: packages/admin/src/components/MenuEditor.tsx:718
+#: packages/admin/src/components/MenuEditor.tsx:336
 msgid "No menu items yet"
 msgstr "Chưa có mục menu nào"
 
-#: packages/admin/src/components/MenuList.tsx:257
+#: packages/admin/src/components/MenuList.tsx:274
 msgid "No menus yet"
 msgstr "Chưa có menu nào"
 
@@ -10884,10 +10950,6 @@ msgstr "Không kiểm duyệt (tự động duyệt tất cả)"
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:482
-msgid "No parent (top level)"
-msgstr "Không có mục cha (cấp cao nhất)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -10933,7 +10995,7 @@ msgstr "Không có chuyển hướng nào khớp với các bộ lọc này"
 msgid "No redirects yet"
 msgstr "Chưa có chuyển hướng nào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4939
 msgid "No references selected."
 msgstr "Chưa chọn tham chiếu nào."
 
@@ -11006,7 +11068,7 @@ msgstr "Chưa có tài khoản nào."
 msgid "No versions yet"
 msgstr "Chưa có phiên bản nào"
 
-#: packages/admin/src/components/Widgets.tsx:580
+#: packages/admin/src/components/Widgets.tsx:588
 msgid "No widget areas yet. Create one to get started."
 msgstr "Chưa có khu vực tiện ích nào. Hãy tạo một khu vực để bắt đầu."
 
@@ -11018,8 +11080,8 @@ msgstr "Không tìm thấy trình xác thực Windows Hello"
 msgid "Non-guest"
 msgstr "Không phải khách"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4451
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:320
+#: packages/admin/src/components/PortableTextEditor.tsx:4471
 msgid "None"
 msgstr "Không có"
 
@@ -11036,6 +11098,10 @@ msgstr "noreply@example.com"
 msgid "Not compatible with this environment"
 msgstr "Không tương thích với môi trường hiện tại"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
+msgid "Not found"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
 msgstr "Chưa tải"
@@ -11048,13 +11114,13 @@ msgstr "Không khớp"
 msgid "Not recorded in this version"
 msgstr "Không được ghi trong phiên bản này"
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3552
 msgid "Not saved yet"
 msgstr "Chưa lưu"
 
@@ -11067,6 +11133,14 @@ msgstr "Chưa đặt"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:143
 msgid "Nothing else is scheduled this month."
 msgstr "Tháng này không còn mục nào được đặt lịch."
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
+msgid "Nothing here yet."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
+msgid "Nothing matches “{debouncedSearch}”."
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11109,7 +11183,7 @@ msgstr "Số bài viết hiển thị trên mỗi trang ở dạng danh sách"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5430
+#: packages/admin/src/components/PortableTextEditor.tsx:5450
 msgid "Numbered List"
 msgstr "Danh sách đánh số"
 
@@ -11122,7 +11196,7 @@ msgstr "Uỷ quyền OAuth cần HTTPS. Vui lòng dùng thông tin xác thực t
 msgid "Off"
 msgstr "Tắt"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3538
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr ""
@@ -11200,13 +11274,19 @@ msgid "Oops!"
 msgstr "Rất tiếc!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
+#: packages/admin/src/components/menus/LinkField.tsx:34
+#: packages/admin/src/components/menus/LinkField.tsx:38
 msgid "Open"
 msgstr "Mở"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:4974
 msgid "Open {0} in a new tab"
 msgstr "Mở {0} trong tab mới"
+
+#: packages/admin/src/components/menus/LinkField.tsx:26
+msgid "Open {name}"
+msgstr ""
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11224,14 +11304,15 @@ msgstr "Mở trong trang quản trị"
 msgid "Open in editor"
 msgstr "Mở trong trình soạn thảo"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:579
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:580
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:804
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:805
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:692
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:693
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:898
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:918
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:156
 msgid "Open in new tab"
 msgstr "Mở trong tab mới"
 
@@ -11262,6 +11343,10 @@ msgstr "Mở Cài đặt Windows"
 msgid "Open WordPress Profile"
 msgstr "Mở hồ sơ WordPress"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:64
+msgid "Opens in a new tab"
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
@@ -11274,11 +11359,11 @@ msgstr ""
 "Lựa chọn 3"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:494
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:532
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:645
 msgid "Optional caption"
 msgstr "Chú thích (không bắt buộc)"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:757
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:871
 msgid "Optional caption displayed below the image"
 msgstr "Chú thích hiện bên dưới ảnh (không bắt buộc)"
 
@@ -11290,11 +11375,11 @@ msgstr "Chú thích tuỳ chọn để hiển thị"
 msgid "Optional description"
 msgstr "Mô tả (không bắt buộc)"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:540
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:653
 msgid "Optional hover text"
 msgstr "Văn bản hiện khi rê chuột (không bắt buộc)"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:766
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:880
 msgid "Optional tooltip on hover"
 msgstr "Chú giải khi rê chuột (không bắt buộc)"
 
@@ -11334,10 +11419,6 @@ msgstr "hoặc tải lên trực tiếp"
 msgid "Order"
 msgstr "Thứ tự"
 
-#: packages/admin/src/components/MenuEditor.tsx:352
-msgid "Order saved"
-msgstr "Đã lưu thứ tự"
-
 #: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Các khối dựng trang có thứ tự"
@@ -11351,8 +11432,8 @@ msgid "Original image cropped."
 msgstr "Đã cắt ảnh gốc."
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:658
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:533
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:772
 msgid "Original:"
 msgstr "Gốc:"
 
@@ -11368,12 +11449,16 @@ msgstr ""
 msgid "Other people’s edits show here again once you’re back online."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:523
+msgid "Outdent"
+msgstr ""
+
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
 msgid "Outline"
 msgstr "Dàn ý"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2533
+#: packages/admin/src/components/PortableTextEditor.tsx:2540
 msgctxt "button style"
 msgid "Outline"
 msgstr "Viền"
@@ -11453,7 +11538,6 @@ msgstr "Đã chèn đoạn văn sau bảng"
 msgid "Paragraph inserted before table"
 msgstr "Đã chèn đoạn văn trước bảng"
 
-#: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
 msgstr "Mục cha"
@@ -11660,11 +11744,16 @@ msgstr "Tên biểu tượng Phosphor, ví dụ calendar-blank hoặc trophy"
 msgid "PHP"
 msgstr "PHP"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
+msgid "Pick from any source, then add them all at once."
+msgstr ""
+
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
 msgstr "Đã chọn {label}, vị trí {position} trong {count}."
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:143
+#: packages/admin/src/components/menus/MenuTree.tsx:268
 msgid "Picked up {label}."
 msgstr "Đã chọn {label} để di chuyển."
 
@@ -11672,7 +11761,7 @@ msgstr "Đã chọn {label} để di chuyển."
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "Đã chọn {name}, vị trí {position} trong {total}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1905
+#: packages/admin/src/components/FieldEditor.tsx:1909
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "Nếu chọn các mục mà mục này liên kết tới, người sửa nội dung có thể kéo để sắp xếp thứ tự. Chiều ngược lại liệt kê mọi mục trỏ tới mục này và không sắp xếp lại được."
 
@@ -12011,11 +12100,11 @@ msgstr "Trang trước"
 msgid "Previous screenshot"
 msgstr "Ảnh chụp màn hình trước"
 
-#: packages/admin/src/components/MenuList.tsx:227
+#: packages/admin/src/components/MenuList.tsx:240
 msgid "primary"
 msgstr "primary"
 
-#: packages/admin/src/components/MenuList.tsx:209
+#: packages/admin/src/components/MenuList.tsx:219
 msgid "Primary navigation"
 msgstr "Điều hướng chính"
 
@@ -12107,6 +12196,11 @@ msgstr "Xuất bản ngay?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch nội dung"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr "Đã xuất bản"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12118,11 +12212,6 @@ msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
-msgstr "Đã xuất bản"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
 msgstr "Đã xuất bản"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12197,8 +12286,8 @@ msgstr "Tạo nhanh sẽ tự động đặt tên quan hệ theo trường và b
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5456
+#: packages/admin/src/components/PortableTextEditor.tsx:2355
+#: packages/admin/src/components/PortableTextEditor.tsx:5476
 msgid "Quote"
 msgstr "Trích dẫn"
 
@@ -12373,7 +12462,7 @@ msgstr "Chuyển hướng"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Các chuyển hướng bị lặp sẽ được nhập ở trạng thái tắt"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5619
+#: packages/admin/src/components/PortableTextEditor.tsx:5639
 msgid "Redo"
 msgstr "Làm lại"
 
@@ -12495,17 +12584,18 @@ msgid "visualEditing.removeImage"
 msgstr "Xoá"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
-#: packages/admin/src/components/ContentEditor.tsx:5483
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5563
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5592
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12517,7 +12607,7 @@ msgstr "Xoá"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12535,8 +12625,8 @@ msgid "Remove {entry}"
 msgstr "Xoá {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
-#: packages/admin/src/components/ContentEditor.tsx:5481
-#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ContentEditor.tsx:5495
+#: packages/admin/src/components/ContentEditor.tsx:5561
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,6 +12637,7 @@ msgstr "Xoá {label}"
 msgid "Remove assignment"
 msgstr "Xoá gán"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
 #: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "Xoá biến thể chế độ tối"
@@ -12563,7 +12654,7 @@ msgstr "Xoá tên miền?"
 msgid "Remove from post"
 msgstr "Xoá khỏi bài viết"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:597
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
 #: packages/admin/src/components/ImageFieldRenderer.tsx:429
 #: packages/admin/src/components/ImageFieldRenderer.tsx:477
 #: packages/admin/src/components/ImageFieldRenderer.tsx:478
@@ -12575,7 +12666,7 @@ msgstr "Xoá hình ảnh"
 msgid "Remove image {0}"
 msgstr "Xoá ảnh {0}"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:357
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:461
 msgid "Remove image?"
 msgstr "Xoá ảnh?"
 
@@ -12585,9 +12676,9 @@ msgstr "Xoá ảnh?"
 msgid "Remove item {0}"
 msgstr "Xoá mục {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4028
-#: packages/admin/src/components/PortableTextEditor.tsx:4185
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4048
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4848
 msgid "Remove link"
 msgstr "Xoá liên kết"
 
@@ -12612,7 +12703,7 @@ msgstr "Xoá trường con"
 msgid "Remove the .. segments from the path."
 msgstr "Hãy xoá các đoạn .. khỏi đường dẫn."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:358
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:462
 msgid "Remove this image from the document?"
 msgstr "Xoá ảnh này khỏi tài liệu?"
 
@@ -12699,7 +12790,7 @@ msgstr "Xoá mục ở thanh bên, liên kết trong bảng lệnh, thao tác nh
 msgid "Removing starter content"
 msgstr "Đang xoá nội dung khởi tạo"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:360
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:441
 #: packages/admin/src/components/settings/PasskeyItem.tsx:183
 msgid "Removing..."
@@ -12714,8 +12805,8 @@ msgstr "Đổi tên"
 msgid "Rename {0}"
 msgstr "Đổi tên {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:531
-#: packages/admin/src/components/MenuEditor.tsx:536
+#: packages/admin/src/components/MenuEditor.tsx:259
+#: packages/admin/src/components/MenuEditor.tsx:264
 msgid "Rename menu"
 msgstr "Đổi tên menu"
 
@@ -12764,13 +12855,15 @@ msgstr "Thay thế"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
-#: packages/admin/src/components/ContentEditor.tsx:5438
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5452
+#: packages/admin/src/components/ContentEditor.tsx:5487
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:374
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:344
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:390
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
@@ -12779,8 +12872,8 @@ msgstr "Thay thế"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:4932
+#: packages/admin/src/components/PortableTextEditor.tsx:4870
+#: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12792,7 +12885,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
-#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,19 +12893,24 @@ msgstr ""
 msgid "Replace {label}"
 msgstr "Thay {label}"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
 #: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "Thay ảnh chế độ tối"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Replace dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "Thay biến thể chế độ tối của {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:505
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:477
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4931
+#: packages/admin/src/components/PortableTextEditor.tsx:4951
 msgid "Replace image"
 msgstr "Thay hình ảnh"
 
@@ -12830,7 +12928,7 @@ msgstr "Thay ảnh gốc?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Chỉ thay được ảnh gốc khi chọn tỷ lệ khung hình Gốc."
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Replace reference"
 msgstr "Thay tham chiếu"
 
@@ -12919,7 +13017,7 @@ msgstr "Bắt buộc"
 msgid "Required fields:"
 msgstr "Các trường bắt buộc:"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:750
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:864
 msgid "Required for accessibility. Describes the image for screen readers."
 msgstr "Bắt buộc cho tính năng trợ năng. Dùng để mô tả hình ảnh cho trình đọc màn hình."
 
@@ -12944,7 +13042,7 @@ msgstr "Gửi lại email"
 msgid "Resend in {resendCooldown}s"
 msgstr "Gửi lại sau {resendCooldown} giây"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:444
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
 #: packages/admin/src/components/MediaDetailPanel.tsx:1670
 #: packages/admin/src/components/MediaDetailPanel.tsx:1720
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:121
@@ -12967,7 +13065,7 @@ msgstr "Đặt lại thanh bên trình soạn thảo"
 msgid "Reset navigation"
 msgstr "Đặt lại điều hướng"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:678
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:792
 msgid "Reset to original"
 msgstr "Đặt lại về ảnh gốc"
 
@@ -13003,7 +13101,7 @@ msgstr "Đổi kích thước vùng cắt từ góc trên bên trái. Dùng các
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Đổi kích thước vùng cắt từ góc trên bên phải. Dùng các phím mũi tên để đổi kích thước."
 
-#: packages/admin/src/components/ContentEditor.tsx:3619
+#: packages/admin/src/components/ContentEditor.tsx:3630
 msgid "Resize settings panel"
 msgstr "Đổi kích thước bảng cài đặt"
 
@@ -13030,7 +13128,7 @@ msgid "Resolving publisher handle..."
 msgstr "Đang phân giải tên định danh của nhà phát hành..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5466
 msgid "Restart numbering"
 msgstr "Đánh số lại từ đầu"
 
@@ -13074,7 +13172,7 @@ msgid "Retired"
 msgstr "Đã ngừng dùng"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5009
+#: packages/admin/src/components/ContentEditor.tsx:5023
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13232,14 +13330,14 @@ msgid "Rich text content"
 msgstr "Nội dung văn bản định dạng"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2851
+#: packages/admin/src/components/PortableTextEditor.tsx:2858
 msgid "Rich text editor"
 msgstr "Trình soạn thảo văn bản"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4333
-#: packages/admin/src/components/PortableTextEditor.tsx:4454
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:323
+#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4474
 msgid "Right"
 msgstr "Phải"
 
@@ -13294,7 +13392,7 @@ msgid "Row added above"
 msgstr "Đã thêm hàng phía trên"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4431
+#: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Đã thêm hàng phía dưới"
 
@@ -13323,31 +13421,24 @@ msgstr "Rust"
 msgid "Same as current version"
 msgstr "Giống phiên bản hiện tại"
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:644
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:866
-msgid "Same window"
-msgstr "Cùng cửa sổ"
-
 #: packages/admin/src/components/SetupWizard.tsx:171
 #: packages/admin/src/components/SetupWizard.tsx:211
 msgid "Sample content"
 msgstr "Nội dung mẫu"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:944
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Save"
 msgstr "Lưu"
 
@@ -13355,11 +13446,11 @@ msgstr "Lưu"
 msgid "Save (Enter)"
 msgstr "Lưu (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4829
 msgid "Save alt text"
 msgstr "Lưu văn bản thay thế"
 
-#: packages/admin/src/components/ContentEditor.tsx:3214
+#: packages/admin/src/components/ContentEditor.tsx:3225
 msgid "Save anyway"
 msgstr "Vẫn lưu"
 
@@ -13384,7 +13475,7 @@ msgstr "Lưu nội dung dưới dạng nháp trước khi xuất bản"
 msgid "Save date"
 msgstr "Lưu ngày"
 
-#: packages/admin/src/components/ContentEditor.tsx:3429
+#: packages/admin/src/components/ContentEditor.tsx:3440
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Lưu nháp"
@@ -13425,8 +13516,8 @@ msgstr "Lưu cài đặt"
 msgid "visualEditing.saved"
 msgstr "Đã lưu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3544
+#: packages/admin/src/components/ContentEditor.tsx:3546
+#: packages/admin/src/components/ContentEditor.tsx:3555
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Đã lưu"
@@ -13449,13 +13540,13 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Khi lưu, bài được tạo ở dạng nháp và chưa hiện trên trang web. Bạn có thể xuất bản sau lần lưu đầu tiên."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3548
+#: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PluginSettings.tsx:153
 #: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
@@ -13465,7 +13556,7 @@ msgstr "Khi lưu, bài được tạo ở dạng nháp và chưa hiện trên tr
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/users/UserDetail.tsx:321
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Saving..."
 msgstr "Đang lưu..."
 
@@ -13606,6 +13697,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:519
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:520
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
@@ -13793,6 +13886,10 @@ msgstr "Tìm tài khoản"
 msgid "Search will be turned off for some collections"
 msgstr "Tìm kiếm sẽ bị tắt ở một số bộ sưu tập"
 
+#: packages/admin/src/components/menus/LinkField.tsx:272
+msgid "Search your site, or enter a URL"
+msgstr ""
+
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
@@ -13808,7 +13905,7 @@ msgstr "Có thể tìm kiếm"
 msgid "Searching…"
 msgstr "Đang tìm…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2614
+#: packages/admin/src/components/PortableTextEditor.tsx:2621
 msgid "Section"
 msgstr "Mẫu"
 
@@ -13924,9 +14021,9 @@ msgid "Select {darkLabel}"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5498
-#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ContentEditor.tsx:5451
+#: packages/admin/src/components/ContentEditor.tsx:5512
+#: packages/admin/src/components/ContentEditor.tsx:5573
 #: packages/admin/src/components/ImageFieldRenderer.tsx:736
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +14038,7 @@ msgstr "Chọn {title}"
 msgid "Select a collection"
 msgstr "Chọn một bộ sưu tập"
 
-#: packages/admin/src/components/Widgets.tsx:1043
+#: packages/admin/src/components/Widgets.tsx:1051
 msgid "Select a component..."
 msgstr "Chọn một thành phần..."
 
@@ -13954,7 +14051,7 @@ msgstr "Chọn một loại nội dung"
 msgid "Select a location"
 msgstr "Chọn vị trí"
 
-#: packages/admin/src/components/Widgets.tsx:1006
+#: packages/admin/src/components/Widgets.tsx:1014
 msgid "Select a menu..."
 msgstr "Chọn một menu..."
 
@@ -13975,7 +14072,7 @@ msgstr "Chọn tất cả trên trang này"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Chọn và cấu hình nhà cung cấp dịch vụ gửi toàn bộ email đi từ hệ thống."
 
-#: packages/admin/src/components/ContentEditor.tsx:5033
+#: packages/admin/src/components/ContentEditor.tsx:5047
 msgid "Select at least one entry."
 msgstr "Chọn ít nhất một mục."
 
@@ -13991,6 +14088,10 @@ msgstr "Chọn bình luận của {0}"
 #: packages/admin/src/components/ContentPickerModal.tsx:219
 msgid "Select content"
 msgstr "Chọn nội dung"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Select dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14008,13 +14109,13 @@ msgstr "Chọn favicon"
 msgid "Select Favicon"
 msgstr "Chọn favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5500
-#: packages/admin/src/components/ContentEditor.tsx:5565
+#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5579
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Chọn tệp"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3709
+#: packages/admin/src/components/PortableTextEditor.tsx:3729
 msgid "Select gallery images"
 msgstr "Chọn ảnh cho thư viện ảnh"
 
@@ -14022,7 +14123,7 @@ msgstr "Chọn ảnh cho thư viện ảnh"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3680
+#: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
 msgstr "Chọn ảnh"
 
@@ -14069,7 +14170,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Chọn tối đa 50 bài viết mỗi lần."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3694
+#: packages/admin/src/components/PortableTextEditor.tsx:3714
 msgid "Select video"
 msgstr "Chọn video"
 
@@ -14110,7 +14211,7 @@ msgstr "Bài viết đã chọn"
 msgid "Selection"
 msgstr "Vùng chọn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Selection actions"
 msgstr ""
 
@@ -14208,16 +14309,15 @@ msgstr "Đã lưu cài đặt SEO"
 msgid "SEO Title"
 msgstr "Tiêu đề SEO"
 
-#: packages/admin/src/components/MenuEditor.tsx:650
-#: packages/admin/src/components/MenuEditor.tsx:872
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:164
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr "Phân tách các tên lớp bằng dấu cách. Giao diện có thể dùng chúng để tạo kiểu cho liên kết."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:718
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:832
 msgid "Set a custom display size for this image instance."
 msgstr "Đặt kích thước hiển thị tuỳ chỉnh cho lần dùng ảnh này."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:435
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:548
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Đặt chiều rộng và chiều cao tuỳ chỉnh cho ảnh này trong tài liệu. Đặt lại sẽ dùng kích thước gốc của tệp trong thư viện. Tệp gốc trong thư viện không bị thay đổi."
 
@@ -14270,7 +14370,7 @@ msgid "Setting up..."
 msgstr "Đang thiết lập..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3396
+#: packages/admin/src/components/ContentEditor.tsx:3407
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14340,8 +14440,8 @@ msgstr "Hiển thị {label}"
 msgid "Show changes"
 msgstr "Hiện thay đổi"
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14361,6 +14461,10 @@ msgstr "Hiện theo cấp bậc"
 #: packages/admin/src/components/revisions/RevisionList.tsx:191
 msgid "Show older versions"
 msgstr "Hiện các bản lưu cũ hơn"
+
+#: packages/admin/src/components/menus/LinkField.tsx:274
+msgid "Show pages"
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -14390,8 +14494,8 @@ msgstr "Hiện token"
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "Hiển thị {pageShowingRange} trên {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:548
-#: packages/admin/src/components/MenuList.tsx:201
+#: packages/admin/src/components/MenuEditor.tsx:271
+#: packages/admin/src/components/MenuList.tsx:210
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr "Hiện trong trang quản trị. Một số giao diện cũng hiện nó trên trang web."
 
@@ -14399,7 +14503,7 @@ msgstr "Hiện trong trang quản trị. Một số giao diện cũng hiện nó
 msgid "Shown to readers in this order."
 msgstr "Hiển thị cho người đọc theo thứ tự này."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:767
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:881
 msgid "Shown when hovering over the image."
 msgstr "Hiện khi di chuột lên ảnh."
 
@@ -14615,7 +14719,7 @@ msgstr "Đã bỏ qua"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2922
+#: packages/admin/src/components/ContentEditor.tsx:2933
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14783,15 +14887,17 @@ msgstr "Sắp xếp plugin"
 msgid "Sort themes"
 msgstr "Sắp xếp giao diện"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:447
 #: packages/admin/src/components/settings/LayoutList.tsx:257
 msgid "sortable"
 msgstr "có thể sắp xếp"
 
 #: packages/admin/src/components/ContentTypeList.tsx:247
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:677
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:505
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
@@ -14836,7 +14942,7 @@ msgstr "Vuông"
 msgid "Square (1:1)"
 msgstr "Vuông (1:1)"
 
-#: packages/admin/src/components/MenuList.tsx:218
+#: packages/admin/src/components/MenuList.tsx:231
 msgid "Stable identifier for your site, such as primary or footer."
 msgstr "Mã định danh cố định để trang web của bạn gọi tới menu này, ví dụ primary hoặc footer."
 
@@ -14870,9 +14976,9 @@ msgstr "Bắt đầu với các bài viết và trang mẫu từ template. Khuy�
 msgid "Start writing with plain text"
 msgstr "Bắt đầu viết bằng văn bản thuần"
 
-#: packages/admin/src/components/ContentEditor.tsx:4265
-#: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2336
+#: packages/admin/src/components/ContentEditor.tsx:4277
+#: packages/admin/src/components/ContentEditor.tsx:4302
+#: packages/admin/src/components/PortableTextEditor.tsx:2343
 msgid "Start writing, or type '/' for commands"
 msgstr "Bắt đầu viết, hoặc gõ '/' để xem lệnh"
 
@@ -14950,8 +15056,8 @@ msgstr "Bản sao lưu đã lưu"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Lưu theo từng ngôn ngữ — mỗi bản dịch của một tác giả có giá trị riêng."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3774
-#: packages/admin/src/components/PortableTextEditor.tsx:5389
+#: packages/admin/src/components/PortableTextEditor.tsx:3794
+#: packages/admin/src/components/PortableTextEditor.tsx:5409
 msgid "Strikethrough"
 msgstr "Gạch giữa từ"
 
@@ -14963,7 +15069,7 @@ msgstr "Cấu trúc"
 msgid "Structured"
 msgstr "Có cấu trúc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2530
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 msgid "Style"
 msgstr "Kiểu"
 
@@ -14985,11 +15091,11 @@ msgstr "Trường con"
 msgid "Subscriber"
 msgstr "Thành viên đăng ký"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4312
+#: packages/admin/src/components/PortableTextEditor.tsx:4332
 msgid "Subscript"
 msgstr "Chữ nhỏ ở dưới"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4318
+#: packages/admin/src/components/PortableTextEditor.tsx:4338
 msgid "Superscript"
 msgstr "Chữ nhỏ ở trên"
 
@@ -15041,11 +15147,11 @@ msgstr "Trường hệ thống"
 msgid "Table"
 msgstr "Bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3522
+#: packages/admin/src/components/PortableTextEditor.tsx:3542
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Ô trong bảng chỉ nhận văn bản, liên kết và định dạng."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4441
 msgid "Table controls"
 msgstr "Điều khiển bảng"
 
@@ -15054,7 +15160,7 @@ msgid "Table deleted"
 msgstr "Đã xoá bảng"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3410
+#: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Đã chèn bảng"
 
@@ -15062,7 +15168,7 @@ msgstr "Đã chèn bảng"
 msgid "Table size"
 msgstr "Kích thước bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3519
+#: packages/admin/src/components/PortableTextEditor.tsx:3539
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Không thể dán bảng vào trong danh sách hoặc trích dẫn. Hãy dán bảng vào một đoạn văn riêng rồi thử lại."
 
@@ -15091,11 +15197,6 @@ msgstr "Tiếp quản"
 #: packages/admin/src/components/EntryLockNotice.tsx:123
 msgid "Taking over..."
 msgstr "Đang tiếp quản..."
-
-#: packages/admin/src/components/MenuEditor.tsx:637
-#: packages/admin/src/components/MenuEditor.tsx:859
-msgid "Target"
-msgstr "Cách mở liên kết"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
@@ -15204,11 +15305,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2525
+#: packages/admin/src/components/PortableTextEditor.tsx:2532
 msgid "Text"
 msgstr "Văn bản"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5633
+#: packages/admin/src/components/PortableTextEditor.tsx:5653
 msgid "Text formatting"
 msgstr "Định dạng văn bản"
 
@@ -15428,12 +15529,12 @@ msgstr "lời nhắc khoá truy cập của macOS"
 msgid "The marketplace is empty. Check back later for new plugins."
 msgstr "Cửa hàng hiện trống. Hãy quay lại sau để xem plugin mới."
 
-#: packages/admin/src/components/MenuList.tsx:116
+#: packages/admin/src/components/MenuList.tsx:124
 msgid "The menu has been deleted."
 msgstr "Đã xoá menu."
 
 #. placeholder {0}: renamed.label
-#: packages/admin/src/components/MenuEditor.tsx:239
+#: packages/admin/src/components/MenuEditor.tsx:136
 msgid "The menu is now called \"{0}\"."
 msgstr "Menu giờ có tên \"{0}\"."
 
@@ -15541,16 +15642,16 @@ msgstr "Tiện ích trường của plugin không hiển thị được."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Plugin chưa lưu các thay đổi này. Hãy xem lại trước khi cập nhật trình soạn thảo."
 
-#: packages/admin/src/components/ContentEditor.tsx:2864
+#: packages/admin/src/components/ContentEditor.tsx:2875
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2869
+#: packages/admin/src/components/ContentEditor.tsx:2880
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2858
+#: packages/admin/src/components/ContentEditor.tsx:2042
+#: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Kết quả từ plugin không còn hiệu lực vì nội dung trong trình chỉnh sửa đã thay đổi trong lúc xử lý."
 
@@ -15709,6 +15810,11 @@ msgstr "Không thể xoá các mẫu do giao diện cung cấp. Hãy sửa mẫu
 msgid "Themes"
 msgstr "Giao diện"
 
+#. placeholder {0}: menu.name
+#: packages/admin/src/components/MenuCard.tsx:90
+msgid "Themes load this menu with getMenu(\"{0}\")"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Không thể rà soát vòng lặp chuyển hướng do số lượng quá lớn trước khi nhập"
@@ -15767,7 +15873,7 @@ msgstr "Loại khối này không còn thêm được vào trường này, nên 
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Khối này thuộc phiên bản cũ và không thể khôi phục sau khi bạn xoá."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3345
+#: packages/admin/src/components/PortableTextEditor.tsx:3365
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15801,7 +15907,7 @@ msgstr "Mã không hợp lệ hoặc đã được sử dụng."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Bộ sưu tập này được định nghĩa trong mã nguồn. Một số cài đặt không thể thay đổi tại đây. Hãy chỉnh sửa tệp live.config.ts để thay đổi cấu trúc dữ liệu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3514
 msgid "This content cannot be edited safely"
 msgstr "Không thể sửa nội dung này một cách an toàn"
 
@@ -15829,11 +15935,11 @@ msgstr "Khoá di chuyển này có vẻ không hợp lệ. Hãy tạo khoá mớ
 msgid "This domain is already in the list. Enter a different one."
 msgstr "Tên miền này đã có trong danh sách. Hãy nhập tên miền khác."
 
-#: packages/admin/src/components/ContentEditor.tsx:3204
+#: packages/admin/src/components/ContentEditor.tsx:3215
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Mục này đã thay đổi ở nơi khác sau khi bạn mở nó."
 
-#: packages/admin/src/components/ContentEditor.tsx:2522
+#: packages/admin/src/components/ContentEditor.tsx:2533
 #: packages/admin/src/router.tsx:1587
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Mục này đã thay đổi ở nơi khác. Hãy lưu đè, hoặc tải lại để lấy phiên bản mới hơn."
@@ -15854,11 +15960,11 @@ msgstr "Mục này chưa có URL cho đến khi được xuất bản. Hãy dán
 msgid "This entry is open somewhere else"
 msgstr "Mục này đang mở ở nơi khác"
 
-#: packages/admin/src/components/ContentEditor.tsx:3191
+#: packages/admin/src/components/ContentEditor.tsx:3202
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Mục này ở chế độ chỉ đọc vì lược đồ của nó dùng các loại trường mà phiên bản EmDash này không hỗ trợ."
 
-#: packages/admin/src/components/ContentEditor.tsx:2506
+#: packages/admin/src/components/ContentEditor.tsx:2517
 msgid "This entry is still loading."
 msgstr ""
 
@@ -15878,17 +15984,17 @@ msgstr ""
 msgid "This export is large"
 msgstr "Lần xuất này lớn"
 
-#: packages/admin/src/components/ContentEditor.tsx:4058
-#: packages/admin/src/components/ContentEditor.tsx:4066
+#: packages/admin/src/components/ContentEditor.tsx:4069
+#: packages/admin/src/components/ContentEditor.tsx:4077
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Phiên bản EmDash này không thể sửa trường này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3497
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Trường này chứa nội dung bảng mà trình soạn thảo không thể giữ nguyên. Hãy cập nhật qua API trước khi sửa hoặc lưu nội dung này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3496
+#: packages/admin/src/components/PortableTextEditor.tsx:3516
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Trường này chứa các mark Portable Text không được hỗ trợ: <0>{markList}</0>. Hãy xoá chúng qua API trước khi sửa hoặc lưu nội dung này."
 
@@ -15905,12 +16011,12 @@ msgstr "Trường này không nhận tệp {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Trường này yêu cầu dữ liệu dạng danh sách. Giá trị đã lưu sẽ được giữ nguyên cho đến khi bạn thay bằng một danh sách trống (thao tác này sẽ xoá giá trị cũ). Hãy sao chép lại dữ liệu cần thiết trước khi thực hiện."
 
-#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ContentEditor.tsx:5585
 #: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Trường này là bắt buộc"
 
-#: packages/admin/src/components/FieldEditor.tsx:1875
+#: packages/admin/src/components/FieldEditor.tsx:1879
 msgid "This field lists entries that link to this one."
 msgstr "Trường này liệt kê các mục liên kết tới mục này."
 
@@ -15919,16 +16025,16 @@ msgstr "Trường này liệt kê các mục liên kết tới mục này."
 msgid "This field picks"
 msgstr "Trường này chọn"
 
-#: packages/admin/src/components/FieldEditor.tsx:1874
+#: packages/admin/src/components/FieldEditor.tsx:1878
 msgid "This field picks entries this one links to."
 msgstr "Trường này chọn các mục mà mục này liên kết tới."
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1890
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "Trường này sẽ hiện <0>{0}</0> mà {linkingSide} này liên kết tới"
 
-#: packages/admin/src/components/FieldEditor.tsx:1891
+#: packages/admin/src/components/FieldEditor.tsx:1895
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "Trường này sẽ hiện <0>{linkingSide}</0> liên kết tới {linkedSide} này"
 
@@ -15959,6 +16065,10 @@ msgstr "Việc nhập này đã bắt đầu"
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
 msgstr "Đây là mẫu tuỳ chỉnh."
+
+#: packages/admin/src/components/menus/LinkField.tsx:320
+msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16021,7 +16131,7 @@ msgstr "Gói này được tạo từ một phiên bản EmDash mới hơn hoặ
 msgid "This passkey is already registered on this device."
 msgstr "Khoá truy cập đã được đăng ký trên thiết bị này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3535
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Dữ liệu dán quá lớn. Hãy dán ít ô hoặc ít văn bản hơn trong mỗi lần."
 
@@ -16098,12 +16208,12 @@ msgstr "Thao tác này huỷ đặt lịch và xuất bản ngay."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Múi giờ đã lưu này không được nhận diện. Hãy chọn một gợi ý để ngày giờ hiển thị chính xác."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3560
+#: packages/admin/src/components/PortableTextEditor.tsx:3580
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Mẫu này chứa nội dung bảng mà trình soạn thảo không thể giữ nguyên. Hãy cập nhật mẫu trước khi chèn."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3562
+#: packages/admin/src/components/PortableTextEditor.tsx:3582
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Mẫu này chứa các mark Portable Text không được hỗ trợ: <0>{0}</0>. Hãy cập nhật mẫu trước khi chèn."
 
@@ -16161,15 +16271,15 @@ msgstr "Trang web này được thiết lập kèm nội dung khởi tạo. Nó 
 msgid "This slug is reserved. Enter a different one."
 msgstr "Slug này đã được hệ thống bảo lưu. Vui lòng nhập slug khác."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3517
+#: packages/admin/src/components/PortableTextEditor.tsx:3537
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Dữ liệu bảng tính này có ô trích dẫn không hợp lệ. Hãy sửa dấu nháy hoặc xoá các dấu tab phân tách rồi thử lại."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3495
 msgid "This table cannot be edited safely"
 msgstr "Không thể sửa bảng này một cách an toàn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3521
+#: packages/admin/src/components/PortableTextEditor.tsx:3541
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Bảng này có định dạng ô, ô đã gộp hoặc độ rộng cột không được hỗ trợ. Hãy dán dưới dạng văn bản thuần hoặc đơn giản hoá bảng rồi thử lại."
 
@@ -16189,7 +16299,7 @@ msgstr "Phiên bản này không hiển thị trên trang web"
 msgid "This video can't be played."
 msgstr "Không thể phát video này."
 
-#: packages/admin/src/components/Widgets.tsx:792
+#: packages/admin/src/components/Widgets.tsx:800
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
 msgstr "Thao tác này sẽ xoá khu vực tiện ích và mọi tiện ích trong đó. Không thể hoàn tác."
 
@@ -16249,11 +16359,11 @@ msgstr "Múi giờ"
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
-#: packages/admin/src/components/Widgets.tsx:978
+#: packages/admin/src/components/Widgets.tsx:986
 msgid "Title"
 msgstr "Tiêu đề"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:763
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:877
 msgid "Title (Tooltip)"
 msgstr "Tiêu đề (chú giải)"
 
@@ -16272,6 +16382,10 @@ msgstr "Để chuyển một trang web sang bản cài đặt EmDash khác, hãy
 #: packages/admin/src/components/settings/LayoutList.tsx:456
 msgid "To pick up an item, press Space or Enter. Use the up and down arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. Alt with the up or down arrow moves it one place right away."
 msgstr "Để chọn một mục, nhấn Space hoặc Enter. Dùng phím mũi tên lên và xuống để di chuyển, rồi nhấn Space hoặc Enter để thả, hoặc Escape để huỷ. Nhấn Alt cùng mũi tên lên hoặc xuống để chuyển ngay một vị trí."
+
+#: packages/admin/src/components/menus/MenuTree.tsx:284
+msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
+msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16322,13 +16436,17 @@ msgstr "TOML"
 msgid "Tomorrow"
 msgstr "Ngày mai"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:537
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:650
 msgid "Tooltip text"
 msgstr "Nội dung gợi ý"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:138
 msgid "Top"
 msgstr "Trên cùng"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
+msgid "Top level"
+msgstr ""
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -16371,7 +16489,7 @@ msgstr "Dịch \"{0}\""
 msgid "Translating..."
 msgstr "Đang dịch..."
 
-#: packages/admin/src/components/MenuEditor.tsx:211
+#: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
 #: packages/admin/src/router.tsx:2134
@@ -16499,9 +16617,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4235
-#: packages/admin/src/components/PortableTextEditor.tsx:4237
-#: packages/admin/src/components/PortableTextEditor.tsx:4254
+#: packages/admin/src/components/PortableTextEditor.tsx:4255
+#: packages/admin/src/components/PortableTextEditor.tsx:4257
+#: packages/admin/src/components/PortableTextEditor.tsx:4274
 msgid "Turn into"
 msgstr "Chuyển thành"
 
@@ -16555,7 +16673,7 @@ msgstr "Loại"
 msgid "Type a name above to create a new {singularLabel}."
 msgstr "Gõ tên ở trên để tạo {singularLabel} mới."
 
-#: packages/admin/src/components/editor/ImageNode.tsx:312
+#: packages/admin/src/components/editor/ImageNode.tsx:316
 msgid "Type caption for image (optional)"
 msgstr "Nhập chú thích cho ảnh (tuỳ chọn)"
 
@@ -16572,7 +16690,7 @@ msgstr "Kiểu không khớp ({0})"
 msgid "Type to filter"
 msgstr "Gõ để lọc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
+#: packages/admin/src/components/PortableTextEditor.tsx:3654
 msgid "Type to search"
 msgstr "Gõ để tìm"
 
@@ -16594,13 +16712,13 @@ msgstr "Không thể kết nối tới cửa hàng"
 msgid "Unassigned"
 msgstr "Chưa gán"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3773
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3793
+#: packages/admin/src/components/PortableTextEditor.tsx:5401
 msgid "Underline"
 msgstr "Gạch chân"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5612
+#: packages/admin/src/components/PortableTextEditor.tsx:5632
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Hoàn tác"
@@ -16659,8 +16777,8 @@ msgstr ""
 msgid "Unlinked"
 msgstr "Chưa liên kết"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Unlock aspect ratio"
 msgstr "Mở khoá tỷ lệ khung hình"
 
@@ -16721,8 +16839,8 @@ msgstr "Phần gán chưa xử lý"
 msgid "visualEditing.unsaved"
 msgstr "Chưa lưu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3545
+#: packages/admin/src/components/ContentEditor.tsx:3554
 msgid "Unsaved changes"
 msgstr "Thay đổi chưa lưu"
 
@@ -16755,14 +16873,14 @@ msgstr "Đến {0}"
 msgid "Untitled"
 msgstr "Không có tiêu đề"
 
-#: packages/admin/src/components/ContentEditor.tsx:5397
+#: packages/admin/src/components/ContentEditor.tsx:5411
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Tệp chưa đặt tên"
 
-#: packages/admin/src/components/Widgets.tsx:613
-#: packages/admin/src/components/Widgets.tsx:881
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:621
+#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "Untitled Widget"
 msgstr "Tiện ích chưa đặt tên"
 
@@ -16787,7 +16905,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "Bản cập nhật"
 
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Update Field"
 msgstr "Cập nhật trường"
 
@@ -16934,7 +17052,7 @@ msgstr "Tải tệp lên để lưu trữ tập trung các tài nguyên tái s�
 msgid "Upload not finished"
 msgstr "Tải lên chưa hoàn tất"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2601
+#: packages/admin/src/components/PortableTextEditor.tsx:2608
 msgid "Upload or choose a video"
 msgstr "Tải lên hoặc chọn một video"
 
@@ -16991,10 +17109,8 @@ msgstr "Đang tải video lên…"
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
-#: packages/admin/src/components/MenuEditor.tsx:626
-#: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgid "URL"
 msgstr "URL"
 
@@ -17103,7 +17219,7 @@ msgid "Use lowercase letters, numbers, and hyphens, starting with a letter."
 msgstr "Dùng chữ thường, số và dấu gạch ngang, bắt đầu bằng một chữ cái."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:422
-#: packages/admin/src/components/MenuList.tsx:44
+#: packages/admin/src/components/MenuList.tsx:51
 #: packages/admin/src/components/Sections.tsx:100
 #: packages/admin/src/components/Widgets.tsx:198
 msgid "Use lowercase letters, numbers, and hyphens."
@@ -17115,6 +17231,10 @@ msgstr "Dùng chữ thường, số và dấu gạch ngang."
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr "Dùng chữ cái viết thường, chữ số và dấu gạch dưới, bắt đầu bằng chữ cái."
+
+#: packages/admin/src/components/menus/LinkField.tsx:329
+msgid "Use the page"
+msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
@@ -17136,7 +17256,7 @@ msgstr "Được sử dụng làm ảnh Open Graph mặc định khi bài viết
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Dùng làm mã định danh. Chỉ gồm chữ cái viết thường, chữ số và dấu gạch dưới."
 
-#: packages/admin/src/components/ContentEditor.tsx:4481
+#: packages/admin/src/components/ContentEditor.tsx:4495
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Dùng làm hình ảnh chính cho bài viết này ở trang danh sách và đầu bài viết"
 
@@ -17292,7 +17412,7 @@ msgstr "Phiên bản lúc {when}"
 msgid "Version restored"
 msgstr "Đã khôi phục phiên bản"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2516
+#: packages/admin/src/components/PortableTextEditor.tsx:2523
 msgid "Vertical"
 msgstr "Dọc"
 
@@ -17300,7 +17420,7 @@ msgstr "Dọc"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2600
+#: packages/admin/src/components/PortableTextEditor.tsx:2607
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Video"
@@ -17499,7 +17619,7 @@ msgstr "Khoá truy cập là gì?"
 msgid "What it leaves out"
 msgstr "Những gì bị loại ra"
 
-#: packages/admin/src/components/FieldEditor.tsx:1906
+#: packages/admin/src/components/FieldEditor.tsx:1910
 msgid "What the direction changes"
 msgstr "Ý nghĩa của việc đổi chiều quan hệ"
 
@@ -17515,7 +17635,7 @@ msgstr "Những gì sẽ được nhập"
 msgid "What will happen when you import"
 msgstr "Điều gì sẽ xảy ra khi bạn nhập"
 
-#: packages/admin/src/components/ContentEditor.tsx:3205
+#: packages/admin/src/components/ContentEditor.tsx:3216
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Nội dung bạn vừa nhập vẫn còn nguyên. Nếu lưu, bạn sẽ ghi đè lên phiên bản mới hơn."
 
@@ -17523,8 +17643,8 @@ msgstr "Nội dung bạn vừa nhập vẫn còn nguyên. Nếu lưu, bạn sẽ
 msgid "What’s tracked"
 msgstr "Những gì được theo dõi"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:664
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:892
 msgid "When set, the image becomes a clickable link to this URL."
 msgstr "Khi thiết lập, người xem có thể nhấp vào ảnh để mở liên kết này."
 
@@ -17592,24 +17712,24 @@ msgstr "Vì sao điều này quan trọng khi chia sẻ lên mạng xã hội?"
 msgid "Why is this important?"
 msgstr "Vì sao điều này quan trọng?"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:279
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:324
 msgid "Wide"
 msgstr "Rộng"
 
-#: packages/admin/src/components/Widgets.tsx:874
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:882
+#: packages/admin/src/components/Widgets.tsx:897
 msgid "widget"
 msgstr "tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:283
+#: packages/admin/src/components/Widgets.tsx:291
 msgid "Widget added"
 msgstr "Đã thêm tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:264
+#: packages/admin/src/components/Widgets.tsx:272
 msgid "Widget area created"
 msgstr "Đã tạo khu vực tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:722
+#: packages/admin/src/components/Widgets.tsx:730
 msgid "Widget area deleted"
 msgstr "Đã xoá khu vực tiện ích"
 
@@ -17617,15 +17737,15 @@ msgstr "Đã xoá khu vực tiện ích"
 msgid "Widget areas"
 msgstr "Khu vực tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:844
+#: packages/admin/src/components/Widgets.tsx:852
 msgid "Widget deleted"
 msgstr "Đã xoá tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:981
+#: packages/admin/src/components/Widgets.tsx:989
 msgid "Widget title"
 msgstr "Tiêu đề tiện ích"
 
-#: packages/admin/src/components/Widgets.tsx:852
+#: packages/admin/src/components/Widgets.tsx:860
 msgid "Widget updated"
 msgstr "Đã cập nhật tiện ích"
 
@@ -17634,14 +17754,14 @@ msgstr "Đã cập nhật tiện ích"
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
-#: packages/admin/src/components/Widgets.tsx:456
+#: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
 #: packages/admin/src/router.tsx:3573
 msgid "Widgets"
 msgstr "Tiện ích"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:451
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:685
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:799
 msgid "Width"
 msgstr "Chiều rộng"
 
@@ -17717,7 +17837,7 @@ msgstr "Viết HTML…"
 msgid "Write JavaScript…"
 msgstr "Viết JavaScript…"
 
-#: packages/admin/src/components/Widgets.tsx:991
+#: packages/admin/src/components/Widgets.tsx:999
 msgid "Write widget content..."
 msgstr "Viết nội dung tiện ích..."
 
@@ -17910,7 +18030,7 @@ msgstr "Tài khoản của bạn đã được tạo thành công."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Trình duyệt của bạn không hỗ trợ khoá truy cập. Vui lòng dùng trình duyệt như: Chrome, Safari, Firefox hoặc Edge."
 
-#: packages/admin/src/components/ContentEditor.tsx:3179
+#: packages/admin/src/components/ContentEditor.tsx:3190
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr ""
 

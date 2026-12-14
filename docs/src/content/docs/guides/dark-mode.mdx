@@ -1,11 +1,11 @@
 ---
 title: Dark Mode
-description: Follow the visitor's color scheme, let editors pick a dark counterpart for an image, and render the right one with the Image component.
+description: Follow the visitor's color scheme, let editors pick a dark mode variant for an image, and render the right image with the Image and PortableText components.
 ---
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-A site decides between light and dark in one of two ways: the visitor's system preference, or an explicit choice the site stores for that visitor. EmDash components read both signals through one convention on the `<html>` element. This page describes that convention, how to give an image field a dark counterpart, and how to render it with the `Image` component from `emdash/ui`.
+A site decides between light and dark in one of two ways: the visitor's system preference, or an explicit choice the site stores for that visitor. EmDash components read both signals through one convention on the `<html>` element. This page describes that convention, how to give an image a dark mode variant in an image field, a repeater row, rich text, or a plugin block, and how the `Image` and `PortableText` components from `emdash/ui` render it.
 
 ## Theme convention
 
@@ -49,7 +49,7 @@ A site without a theme switcher needs no script: leave `<html>` without a class 
 
 ## Dark image variants
 
-An image field can carry a second image for dark color schemes. Editors pick it next to the primary image, and the `Image` component shows whichever matches the visitor's scheme.
+An image can carry a dark mode variant: a second image shown in dark color schemes. Editors pick the variant next to the primary image in image fields, repeater rows, rich text, and plugin blocks. The `Image` and `PortableText` components show whichever image matches the visitor's scheme.
 
 ### Enable the slot on a field
 
@@ -68,7 +68,7 @@ In a seed file, set the `darkVariant` widget option on the field:
 }
 ```
 
-An `image` sub-field in a repeater offers the same slot. Set `darkVariant` on the sub-field itself, next to its `type`, rather than in `options`, which holds a `select` sub-field's choices. This also works for a repeater inside a block type:
+An `image` sub-field in a repeater offers the same slot. Set `darkVariant` on the sub-field itself, next to its `type`, rather than in `options`, which holds a `select` sub-field's choices:
 
 ```json title=".emdash/seed.json"
 {
@@ -86,19 +86,23 @@ An `image` sub-field in a repeater offers the same slot. Set `darkVariant` on th
 
 In the admin, edit the repeater field and switch on **Dark mode variant** on the image sub-field. Setting `darkVariant` on a sub-field of any other type is a validation error.
 
+Turning the option off later hides the slot in the editor but keeps stored variants, which still render. Turn it back on to replace or remove one.
+
 ### Pick the variant in the editor
 
 <Steps>
 
 1. Open an entry and select the primary image as usual.
 
-2. Click **Add dark mode variant** below the image and choose the dark counterpart from the media library.
+2. Click **Add dark mode variant** below the image and choose the variant from the media library.
 
 3. Save the entry.
 
 </Steps>
 
 The variant is stored inside the field value as `darkVariant`. Removing the primary image removes the variant with it; replacing the primary image keeps the variant until you replace or remove it.
+
+To set the variant in seed content, see [Media references](/themes/seed-files/#media-references).
 
 ### Render the variant
 
@@ -141,6 +145,45 @@ When the dark image comes from somewhere else, such as a second image field, pas
 ```astro
 <Image image={post.data.hero} darkVariant={post.data.hero_dark} />
 ```
+
+### Rich text images
+
+Images inserted into a Portable Text field with the editor's image button can carry a dark mode variant too. Turn it on per `portableText` field the same way: switch on **Dark mode variant** when you edit the field under **Content Types**, or set the widget option in a seed file:
+
+```json title=".emdash/seed.json"
+{
+	"slug": "body",
+	"label": "Body",
+	"type": "portableText",
+	"options": { "darkVariant": true }
+}
+```
+
+Select an image in the editor, open its settings, and click **Add dark mode variant**. The variant applies as soon as you pick it. Replacing the image keeps the variant, and removing the image removes both. The variant shares the image's alt text, caption, link, alignment, and display size.
+
+The variant is stored on the image node as `darkVariant`. It holds its own `asset`, in the same shape as the node's `asset`, and its own dimensions:
+
+```json
+{
+	"_type": "image",
+	"_key": "a1",
+	"asset": { "_ref": "01HXK5MZSN...", "url": "/_emdash/api/media/file/diagram.png" },
+	"alt": "Request flow",
+	"darkVariant": {
+		"asset": { "_ref": "01HXK5N2QT...", "url": "/_emdash/api/media/file/diagram-dark.png" },
+		"width": 1600,
+		"height": 900
+	}
+}
+```
+
+In a seed file, give the variant's `asset` a `$media` reference, as you would the image's own asset.
+
+`PortableText` from `emdash/ui` renders both images with the same `emdash-image--light` and `emdash-image--dark` classes as `Image`, so nothing changes in the template.
+
+### Fields in block types
+
+Fields in a [block type](/guides/blocks/) accept the same settings: `options.darkVariant` on an `image` or `portableText` field, and `darkVariant` on a repeater's `image` sub-field. Block types are defined in a seed file, through the schema API, or with MCP, so set the option there. Turning the slot on is a compatible change; turning it off is a [breaking change](/guides/blocks/#change-a-block-schema) that needs a new block type version.
 
 ### Plugin block images
 

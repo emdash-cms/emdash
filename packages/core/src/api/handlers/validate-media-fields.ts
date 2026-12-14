@@ -97,7 +97,7 @@ function collectRepeaterTargets(
 				`${path}.${index}.${subField.slug}`,
 				row[subField.slug],
 				subField.allowedMimeTypes,
-				false,
+				true,
 			);
 		}
 	}

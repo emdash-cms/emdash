@@ -69,31 +69,24 @@ describe("PluginBridge content writes", () => {
 		return new ContentRepository(db).create({ type: "post", slug, data: { title: "Seeded" } });
 	}
 
-	it("contentUpdate sets the entry's status from a status in data with content:publish", async () => {
+	it("contentUpdate refuses a status in data and leaves the entry unchanged", async () => {
 		const post = await seedPost();
 
-		const reply = await makeBridge({
-			capabilities: ["content:read", "content:write", "content:publish"],
-		}).contentUpdate("post", post.id, { status: "published" });
+		const reply = await makeBridge().contentUpdate("post", post.id, {
+			title: "Changed",
+			status: "published",
+		});
 
-		expect(reply).toMatchObject({ id: post.id, status: "published" });
-		const row = await db.selectFrom("ec_post").select("status").where("id", "=", post.id).execute();
-		expect(row).toEqual([{ status: "published" }]);
-	});
-
-	it("contentUpdate refuses a status in data without content:publish", async () => {
-		const post = await seedPost();
-
-		await expect(
-			makeBridge().contentUpdate("post", post.id, { title: "Changed", status: "published" }),
-		).rejects.toThrow("Missing capability: content:publish");
-
+		expect(reply).toMatchObject({
+			__emdashContentCreateError: true,
+			error: { code: "VALIDATION_ERROR" },
+		});
 		const row = await db
 			.selectFrom("ec_post")
-			.select(["status", "title"])
+			.select(["title", "status"])
 			.where("id", "=", post.id)
 			.execute();
-		expect(row).toEqual([{ status: "draft", title: "Seeded" }]);
+		expect(row).toEqual([{ title: "Seeded", status: "draft" }]);
 	});
 
 	it("contentUpdate reports a missing entry with its code", async () => {
