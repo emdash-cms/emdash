@@ -117,6 +117,8 @@ interface ContentHookEvent {
 }
 ```
 
+`ActorInfo.source` is optional and may be absent even for authenticated API actions. Use `actor.id` for user attribution.
+
 On an update, `content` holds only the submitted field values. Load the stored item with `ctx.content.get(event.collection, event.id)` when the hook needs to compare against it. Authenticated REST, visual editing, and MCP saves include `actor`. Internal writes without an authenticated user omit it.
 
 `editedBy` lists the IDs of the users whose edits the save holds, latest first. A save with an `actor` lists only that user, and a save without one omits `editedBy`. A hook that checks the actor's role before it accepts content must check the role of every user in `editedBy`, because the saved content can hold edits from each of them. Look up a user's role with `ctx.users.get()`, which needs the `users:read` capability.
@@ -216,11 +218,12 @@ hooks: {
 interface ContentDeleteEvent {
 	id: string; // Entry ID
 	collection: string; // Collection slug
-	permanent?: false; // Present for native plugins; omitted in the sandbox runtime
+	permanent: boolean; // True when permanently deleted
+	actor?: ActorInfo; // Authenticated user that initiated the deletion
 }
 ```
 
-`content:beforeDelete` only runs when an entry moves to trash. Native plugins receive `permanent: false`; the sandbox runtime sends only `id` and `collection`. Do not use this field to branch inside a sandboxed hook. Permanent deletion bypasses `content:beforeDelete`, so the hook cannot prevent an administrator from permanently deleting an entry that is already in the trash.
+`content:beforeDelete` only runs when an entry moves to trash. `permanent` is `false` for this hook. Permanent deletion bypasses `content:beforeDelete`, so the hook cannot prevent an administrator from permanently deleting an entry that is already in the trash. Authenticated deletions include `actor` with the acting user's ID, role, and optional source; internal deletions omit it.
 
 #### Return value
 
@@ -245,7 +248,7 @@ hooks: {
 }
 ```
 
-The event contains `id`, `collection`, and `permanent`. `permanent` is `false` when the entry moves to trash and `true` when it is permanently deleted. Check it before removing data that a restored trashed entry would still need. This hook has no return value.
+The event contains `id`, `collection`, `permanent`, and the optional authenticated `actor`. `permanent` is `false` when the entry moves to trash and `true` when it is permanently deleted. Check it before removing data that a restored trashed entry would still need. Internal deletions omit `actor`. This hook has no return value.
 
 ### `content:beforePublish`
 
@@ -341,10 +344,11 @@ hooks: {
 interface ContentStateChangeEvent {
 	content: Record<string, unknown>;
 	collection: string;
+	actor?: ActorInfo; // Authenticated user that initiated the state change
 }
 ```
 
-This event shape is shared by `content:afterPublish`, `content:afterUnpublish`, `content:afterRestore`, `content:afterSchedule`, and `content:afterUnschedule`. `content` is the complete entry after the state change, including its `id`, `slug`, and status; collection fields are under `content.data`. Its `byline` and `bylines` need the `bylines:read` capability.
+This event shape is shared by `content:afterPublish`, `content:afterUnpublish`, `content:afterRestore`, `content:afterSchedule`, and `content:afterUnschedule`. `content` is the complete entry after the state change, including its `id`, `slug`, and status; collection fields are under `content.data`. Its `byline` and `bylines` need the `bylines:read` capability. Authenticated state changes include `actor` with the acting user's ID, role, and optional source. Internal and system state changes omit it.
 
 #### Return value
 
@@ -429,8 +433,11 @@ interface MediaAfterUploadEvent {
 		url: string;
 		createdAt: string;
 	};
+	actor?: ActorInfo; // Authenticated user that initiated the upload
 }
 ```
+
+Authenticated uploads include `actor` with the acting user's ID, role, and optional source. Internal and system uploads omit it.
 
 #### Return value
 

@@ -1350,8 +1350,8 @@ export interface HookConfig<THandler> {
 }
 
 /**
- * Acting user that triggered a content hook. Present for authenticated
- * saves; absent for unauthenticated or internal writes.
+ * Acting user that triggered a content or media hook. Present for authenticated
+ * actions; absent for unauthenticated or internal writes.
  */
 export interface ActorInfo {
 	readonly id: string;

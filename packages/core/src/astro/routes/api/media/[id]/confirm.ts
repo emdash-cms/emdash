@@ -301,14 +301,17 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 		if (emdash.hooks?.hasHooks("media:afterUpload")) {
 			after(async () => {
 				try {
-					await emdash.hooks.runMediaAfterUpload({
-						id: itemWithUrl.id,
-						filename: itemWithUrl.filename,
-						mimeType: itemWithUrl.mimeType,
-						size: itemWithUrl.size,
-						url: itemWithUrl.url,
-						createdAt: itemWithUrl.createdAt,
-					});
+					await emdash.hooks.runMediaAfterUpload(
+						{
+							id: itemWithUrl.id,
+							filename: itemWithUrl.filename,
+							mimeType: itemWithUrl.mimeType,
+							size: itemWithUrl.size,
+							url: itemWithUrl.url,
+							createdAt: itemWithUrl.createdAt,
+						},
+						user ? { id: user.id, role: user.role, source: "api" } : undefined,
+					);
 				} catch (error) {
 					console.error("[media] afterUpload hook failed:", error);
 				}

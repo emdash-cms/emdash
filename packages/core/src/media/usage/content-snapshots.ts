@@ -2,6 +2,7 @@ import { sql, type Kysely } from "kysely";
 
 import type { SiteUrlConfig } from "../../api/site-origin.js";
 import { loadSiteOrigin } from "../../api/site-url.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { jsonTextValues } from "../../database/json-recordset.js";
 import type {
 	MediaUsageOccurrenceInput,
@@ -289,8 +290,8 @@ function prepareContentMediaUsageSnapshots(
 			...displayData,
 			...projectPresentData(revisionData, discovery.displayFieldSlugs),
 		};
-		const draftContentSlug =
-			readNullableString(revision.data._slug) ?? readNullableString(row.slug);
+		const stagedSlug = readStagedSlug(revision.data);
+		const draftContentSlug = stagedSlug !== undefined ? stagedSlug : readNullableString(row.slug);
 		const draftOccurrences = extractMediaUsageOccurrences({
 			fields: discovery.extractionFields,
 			data: draftOverlayData,
@@ -475,7 +476,8 @@ function buildContentSource(input: {
 		revisionId,
 	} = input;
 	const contentId = readString(row.id) ?? "";
-	const contentSlug = input.contentSlug ?? readNullableString(row.slug);
+	const contentSlug =
+		input.contentSlug !== undefined ? input.contentSlug : readNullableString(row.slug);
 	const source: MediaUsageSourceInput = {
 		sourceKey: buildContentMediaUsageSourceKey({
 			collectionId,
