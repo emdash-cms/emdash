@@ -32,7 +32,7 @@ Declare only what the plugin actually needs. The registry shows these capabiliti
 | `content:read`                      | `ctx.content.get()`, `ctx.content.list()`, `ctx.content.getTranslations()`, `ctx.content.getPublicUrl()` |
 | `content:revisions:read`            | `ctx.content.listRevisions()`, `ctx.content.getRevision()` (implies `content:read`) |
 | `content:write`                     | `ctx.content.create()`, `ctx.content.update()`, `ctx.content.delete()` (implies `content:read`) |
-| `content:publish`                   | Versioned publish, unpublish, schedule, and unschedule operations, and changing an entry's status through `ctx.content.update()` (implies `content:read`) |
+| `content:publish`                   | Versioned publish, unpublish, schedule, and unschedule operations (implies `content:read`) |
 | `content:restore`                   | Read and restore trashed content                                                   |
 | `comments:read`                     | `ctx.comments.get()`, `ctx.comments.list()`, `ctx.comments.count()` and comment personal data |
 | `comments:moderate`                 | `ctx.comments.setStatus()` with expected-status concurrency control (implies `comments:read`) |

@@ -225,12 +225,6 @@ export const contentHandlers = {
 		);
 	},
 	"content/update": async ({ collection, id, data }, context) => {
-		if (
-			typeof data.status === "string" &&
-			!context.plugin.capabilities.includes("content:publish")
-		) {
-			throw new Error("Missing capability: content:publish");
-		}
 		const item = await guardedContentWrite(context, () =>
 			requireContentUpdate(context)(context.plugin.pluginId, collection, id, data),
 		);
