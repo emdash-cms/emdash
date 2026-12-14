@@ -28,4 +28,4 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 
 #### What should I do?
 
-If a plugin sets `status` through `data` in `ctx.content.create()` or `update()`, save the entry and then publish it with `ctx.content.publish()`. Remove `authorId` and timestamps from `data`. Set an entry's slug with `ctx.content.update()` after creating it, and address entries by ID in `update()` and `delete()`.
+If a plugin sets `status` through `data` in `ctx.content.create()` or `update()`, save the entry without `status`, then call `ctx.content.publish()`, `unpublish()` or `schedule()` for the state you want. Remove `authorId` and timestamps from `data`. Set an entry's slug with `ctx.content.update()` after creating it, and address entries by ID in `update()` and `delete()`.
