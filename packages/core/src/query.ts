@@ -551,10 +551,7 @@ function canExposeRevisionMetadata(
  * import { getEmDashCollection } from "emdash";
  *
  * const { entries: posts, error } = await getEmDashCollection("posts");
- * if (error) {
- *   console.error("Failed to load posts:", error);
- *   return;
- * }
+ * if (error) throw error;
  * // posts[0].data.title is typed (if emdash-env.d.ts exists)
  *
  * // With filters
