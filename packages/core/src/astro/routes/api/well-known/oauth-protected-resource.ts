@@ -15,8 +15,8 @@ import type { APIRoute } from "astro";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
+import { getOAuthDiscoveryScopes } from "#api/oauth-discovery-scopes.js";
 import { getSiteOrigin } from "#api/site-origin.js";
-import { VALID_SCOPES } from "#auth/api-tokens.js";
 
 export const prerender = false;
 
@@ -29,7 +29,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 		{
 			resource: `${origin}/_emdash/api/mcp`,
 			authorization_servers: [`${origin}/_emdash`],
-			scopes_supported: [...VALID_SCOPES],
+			scopes_supported: await getOAuthDiscoveryScopes(locals.emdash),
 			bearer_methods_supported: ["header"],
 		},
 		{

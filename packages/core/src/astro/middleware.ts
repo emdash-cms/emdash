@@ -1060,6 +1060,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 						handlePublicPluginApiRoute,
 						getPublicPluginRouteMeta: (pluginId, path) =>
 							getPublicPluginRouteMeta(runtime, pluginId, path),
+						getPluginMcpTools: runtime.getPluginMcpTools.bind(runtime),
 						collectPageMetadata: runtime.collectPageMetadata.bind(runtime),
 						collectPageFragments: runtime.collectPageFragments.bind(runtime),
 						getPublicMediaUrl,

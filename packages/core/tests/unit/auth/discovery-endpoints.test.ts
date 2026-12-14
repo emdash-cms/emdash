@@ -6,7 +6,7 @@
  * are contractual — changing them breaks MCP client compatibility.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 import { GET as getAuthorizationServer } from "../../../src/astro/routes/api/well-known/oauth-authorization-server.js";
 // We import the GET handlers directly — they're plain functions that take
@@ -21,6 +21,60 @@ function mockContext(origin = "https://example.com") {
 		locals: { emdash: undefined },
 	} as unknown as Parameters<typeof getProtectedResource>[0];
 }
+
+describe.each([
+	["protected resource", getProtectedResource],
+	["authorization server", getAuthorizationServer],
+] as const)("%s plugin scopes", (_name, handler) => {
+	it("advertises one scope per plugin with registered MCP tools", async () => {
+		const context = mockContext();
+		context.locals.emdash = {
+			getPluginMcpTools: async () => [
+				{ pluginId: "calendar", name: "listEvents" },
+				{ pluginId: "calendar", name: "createEvent" },
+				{ pluginId: "forms", name: "listSubmissions" },
+				{ pluginId: "@acme/calendar", name: "listEvents" },
+				{ pluginId: "1password", name: "listItems" },
+			],
+		} as unknown as NonNullable<typeof context.locals.emdash>;
+
+		const response = await handler(context);
+		const body = (await response.json()) as { scopes_supported: string[] };
+		expect(body.scopes_supported).toEqual([
+			...VALID_SCOPES,
+			"mcp:tools:calendar",
+			"mcp:tools:forms",
+		]);
+	});
+
+	it("keeps built-in scopes when plugin listing fails", async () => {
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			const context = mockContext();
+			context.locals.emdash = {
+				getPluginMcpTools: async () => {
+					throw new Error("Plugin registry unavailable");
+				},
+			} as unknown as NonNullable<typeof context.locals.emdash>;
+			const response = await handler(context);
+			expect(response.status).toBe(200);
+			expect(await response.json()).toMatchObject({ scopes_supported: [...VALID_SCOPES] });
+			expect(log).toHaveBeenCalled();
+		} finally {
+			log.mockRestore();
+		}
+	});
+
+	it("keeps built-in scopes when no plugin registers tools", async () => {
+		const context = mockContext();
+		context.locals.emdash = {
+			getPluginMcpTools: async () => [],
+		} as unknown as NonNullable<typeof context.locals.emdash>;
+		const response = await handler(context);
+		const body = (await response.json()) as { scopes_supported: string[] };
+		expect(body.scopes_supported).toEqual([...VALID_SCOPES]);
+	});
+});
 
 describe("Protected Resource Metadata (RFC 9728)", () => {
 	it("returns correct resource and authorization_servers", async () => {

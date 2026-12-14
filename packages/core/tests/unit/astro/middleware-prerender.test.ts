@@ -99,7 +99,7 @@ const {
 			getPluginEditorExtension: () => null,
 			getPluginEditorDraftSchema: async () => null,
 			handlePluginApiRoute,
-			getPluginMcpTools: async () => [],
+			getPluginMcpTools: vi.fn(async (): Promise<Array<{ pluginId: string }>> => []),
 			getEnabledPluginMcpTools: async () => [],
 			serializePluginMcpConsent: () => "[]",
 			handlePluginMcpTool: ok,
@@ -204,6 +204,8 @@ import { createRequestScopedDb } from "virtual:emdash/dialect";
 
 import onRequest from "../../../src/astro/middleware.js";
 import { GET as getPluginRoute } from "../../../src/astro/routes/api/plugins/[pluginId]/[...path].js";
+import { GET as getAuthorizationServer } from "../../../src/astro/routes/api/well-known/oauth-authorization-server.js";
+import { GET as getProtectedResource } from "../../../src/astro/routes/api/well-known/oauth-protected-resource.js";
 import { EmDashConfigurationError } from "../../../src/config/errors.js";
 import { getDb } from "../../../src/loader.js";
 import { getRequestContext } from "../../../src/request-context.js";
@@ -561,6 +563,23 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		["/.well-known/oauth-protected-resource", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
+		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
+	] as const)("advertises plugin scopes on anonymous discovery at %s", async (path, handler) => {
+		MOCK_RUNTIME.getPluginMcpTools.mockResolvedValueOnce([{ pluginId: "calendar" }]);
+		const { context } = createRequestContext({ url: `https://example.com${path}` });
+		const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
+			handler(context as Parameters<typeof handler>[0]),
+		);
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			scopes_supported: expect.arrayContaining(["mcp:tools:calendar"]),
+		});
+	});
+
 	it("exposes only restricted public runtime helpers to anonymous public pages", async () => {
 		const locals: Record<string, unknown> = {};
 		const { context, sessionGet } = createAnonymousPublicPageContext(locals);
@@ -574,6 +593,8 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 		const emdash = locals.emdash as Record<string, unknown>;
 		expect(typeof emdash.handlePublicPluginApiRoute).toBe("function");
+		expect(typeof emdash.getPluginMcpTools).toBe("function");
+		expect("handlePluginMcpTool" in emdash).toBe(false);
 		expect(typeof emdash.collectPageMetadata).toBe("function");
 		expect(typeof emdash.collectPageFragments).toBe("function");
 		expect(typeof emdash.getPublicMediaUrl).toBe("function");

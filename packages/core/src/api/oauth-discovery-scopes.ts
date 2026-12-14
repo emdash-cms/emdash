@@ -1,0 +1,17 @@
+import type { EmDashHandlers } from "../astro/types.js";
+import { isValidScope, VALID_SCOPES } from "../auth/api-tokens.js";
+
+export async function getOAuthDiscoveryScopes(
+	emdash: Pick<EmDashHandlers, "getPluginMcpTools"> | undefined,
+): Promise<string[]> {
+	try {
+		const tools = (await emdash?.getPluginMcpTools?.()) ?? [];
+		const pluginScopes = new Set(
+			tools.map((tool) => `mcp:tools:${tool.pluginId}`).filter(isValidScope),
+		);
+		return [...VALID_SCOPES, ...pluginScopes];
+	} catch (error) {
+		console.error("[oauth] Failed to list plugin scopes for discovery:", error);
+		return [...VALID_SCOPES];
+	}
+}
