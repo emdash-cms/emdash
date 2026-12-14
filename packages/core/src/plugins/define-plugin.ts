@@ -250,12 +250,12 @@ export function assertPortableTextBlockFields(
 	portableTextBlocks: readonly PortableTextBlockConfig[] | undefined,
 ): void {
 	for (const block of portableTextBlocks ?? []) {
-		const lists: Array<readonly unknown[]> = [];
-		if (Array.isArray(block.fields)) {
-			lists.push(block.fields);
-			for (const field of block.fields) {
-				if (field.type === "repeater" && Array.isArray(field.fields)) lists.push(field.fields);
-			}
+		// Configs from JavaScript plugins and sandboxed descriptors aren't type-checked, so
+		// entries can be null.
+		if (!block || !Array.isArray(block.fields)) continue;
+		const lists: Array<readonly unknown[]> = [block.fields];
+		for (const field of block.fields) {
+			if (field?.type === "repeater" && Array.isArray(field.fields)) lists.push(field.fields);
 		}
 		for (const list of lists) {
 			const [issue] = findDarkVariantErrors(list);
