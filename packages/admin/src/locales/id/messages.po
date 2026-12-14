@@ -1664,7 +1664,7 @@ msgstr "Tambahkan orang atau tim untuk kredit pada konten Anda."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr "Tambahkan URl atau pilih halaman untuk mengubah judul ini menjadi tautan."
+msgstr "Tambahkan URL atau pilih halaman untuk mengubah judul ini menjadi tautan."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -8816,7 +8816,7 @@ msgstr "Tambahkan lebar kolom"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr "Inden"
+msgstr "Tambah inden"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9472,7 +9472,7 @@ msgstr "Tampilan daftar"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr "Mendaftar halaman"
+msgstr "Halaman arsip"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -10084,7 +10084,7 @@ msgstr "Menu ({0})"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr "Menu mempertahankan tautan di header, footer dan bilah samping situs Anda. Buat, kemudian tambahkan halaman, postingan dan tautan ke dalamnya."
+msgstr "Menu memuat tautan di header, footer, dan bilah samping situs Anda. Buat satu menu, lalu tambahkan halaman, postingan, dan tautan ke dalamnya."
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -11140,7 +11140,7 @@ msgstr "Belum ada apa pun di sini."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr "Tidak ada yang cocok “{debouncedSearch}”."
+msgstr "Tidak ada yang cocok dengan “{debouncedSearch}”."
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11451,7 +11451,7 @@ msgstr "Suntingan orang lain ditampilkan di sini lagi setelah Anda daring kembal
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr "Outden"
+msgstr "Kurangi inden"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -16385,7 +16385,7 @@ msgstr "Untuk mengambil item, tekan Spasi atau Enter. Gunakan tombol panah atas 
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr "Untuk memilih item, tekan Spasi. Gunakan tombol panah atas dan bawah untuk memindahkannya dan tombol panah kiri dan kanan untuk mengubah tingkat kedalamannya. Tekan Spasi lagi untuk melepaskannya, atau Escape untuk membatalkan."
+msgstr "Untuk mengambil item, tekan Spasi. Gunakan tombol panah atas dan bawah untuk memindahkannya dan tombol panah kiri dan kanan untuk mengubah tingkat kedalamannya. Tekan Spasi lagi untuk melepaskannya, atau Escape untuk membatalkan."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
