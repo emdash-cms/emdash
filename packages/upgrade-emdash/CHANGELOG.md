@@ -1,5 +1,11 @@
 # upgrade-emdash
 
+## 0.1.1
+
+### Patch Changes
+
+- [#5499](https://github.com/emdash-cms/emdash/pull/5499) [`627c623`](https://github.com/emdash-cms/emdash/commit/627c62385a3123c28e2e86f7ef73725edc446e90) Thanks [@swissky](https://github.com/swissky)! - Updates the fallback deployment instruction in `.emdash/UPGRADE.md` to run `cf deploy --prebuilt` through the project's package manager on Cloudflare Workers (for example `pnpm exec cf deploy --prebuilt`), alongside `wrangler deploy` for projects on `@astrojs/cloudflare` 14.
+
 ## 0.1.0
 
 ### Minor Changes
