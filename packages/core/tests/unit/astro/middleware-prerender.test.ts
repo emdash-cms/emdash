@@ -1002,6 +1002,8 @@ describe("astro middleware request-scoped db", () => {
 		["/.well-known/oauth-protected-resource/_emdash/api/mcp/", getProtectedResource],
 		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
 		["/.well-known/oauth-authorization-server/_emdash/", getAuthorizationServer],
+		["/.well-known/%6Fauth-protected-resource", getProtectedResource],
+		["/.well-known/%6Fauth-authorization-server/_emdash", getAuthorizationServer],
 	] as const)("uses a primary request database for discovery at %s", async (path, handler) => {
 		DB_DESCRIPTOR_MARKER.needsLastContentWriteAt = true;
 		for (const authenticated of [false, true]) {
@@ -1022,6 +1024,7 @@ describe("astro middleware request-scoped db", () => {
 				cookieValues: authenticated ? { "astro-session": "session-id" } : {},
 				sessionUser: authenticated ? { id: "user-id" } : null,
 			});
+			if (path.includes("%6F")) context.routePattern = path.replace("%6F", "o");
 			const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
 				handler(context as Parameters<typeof handler>[0]),
 			);
@@ -1042,6 +1045,8 @@ describe("astro middleware request-scoped db", () => {
 		"/.well-known/oauth-protected-resource/",
 		"/.well-known/oauth-authorization-server/_emdash",
 		"/.well-known/oauth-authorization-server/_emdash/",
+		"/.well-known/%6Fauth-protected-resource",
+		"/.well-known/%6Fauth-authorization-server/_emdash",
 	])("only exposes discovery timings in astro dev at %s", async (path) => {
 		for (const authenticated of [false, true]) {
 			for (const mode of ["production", "dev", "build with DEV set"] as const) {
@@ -1053,6 +1058,7 @@ describe("astro middleware request-scoped db", () => {
 						cookieValues: authenticated ? { "astro-session": "session-id" } : {},
 						sessionUser: authenticated ? { id: "user-id" } : null,
 					});
+					if (path.includes("%6F")) context.routePattern = path.replace("%6F", "o");
 					const response = await onRequest(
 						context as Parameters<typeof onRequest>[0],
 						async () => new Response("{}", { headers: { "Server-Timing": "db.count;dur=1" } }),

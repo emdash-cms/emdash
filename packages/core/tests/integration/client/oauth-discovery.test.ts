@@ -13,8 +13,8 @@ import {
 } from "@modelcontextprotocol/sdk/client/auth.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import type { TestServerContext } from "../server.js";
-import { assertNodeVersion, createTestServer } from "../server.js";
+import type { BuiltTestServerContext, TestServerContext } from "../server.js";
+import { assertNodeVersion, createBuiltTestServer, createTestServer } from "../server.js";
 
 const PORT = 4401;
 
@@ -60,6 +60,22 @@ describe("MCP OAuth Discovery (real server)", () => {
 		expect(metadata!.grant_types_supported).toContain("authorization_code");
 	});
 
+	it("dispatches percent-encoded protected-resource discovery paths", async () => {
+		const res = await fetch(`${ctx.baseUrl}/.well-known/%6Fauth-protected-resource`);
+
+		expect(res.status).toBe(200);
+		expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+		expect((await res.json()).resource).toBe(`${ctx.baseUrl}/_emdash/api/mcp`);
+	});
+
+	it("dispatches percent-encoded authorization-server discovery paths", async () => {
+		const res = await fetch(`${ctx.baseUrl}/.well-known/%6Fauth-authorization-server/_emdash`);
+
+		expect(res.status).toBe(200);
+		expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+		expect((await res.json()).issuer).toBe(`${ctx.baseUrl}/_emdash`);
+	});
+
 	it("MCP endpoint returns 401 with resource_metadata in WWW-Authenticate", async () => {
 		// Unauthenticated POST to MCP should return 401 with the discovery hint
 		const res = await fetch(`${ctx.baseUrl}/_emdash/api/mcp`, {
@@ -82,4 +98,46 @@ describe("MCP OAuth Discovery (real server)", () => {
 		expect(wwwAuth).toContain("resource_metadata=");
 		expect(wwwAuth).toContain("/.well-known/oauth-protected-resource");
 	});
+});
+
+describe("MCP OAuth Discovery (production server)", () => {
+	const expectedOrigin = "http://127.0.0.1:4633";
+	let ctx: BuiltTestServerContext;
+
+	beforeAll(async () => {
+		ctx = await createBuiltTestServer({
+			port: 4633,
+			env: { EMDASH_SITE_URL: expectedOrigin },
+			readyPath: "/.well-known/oauth-protected-resource",
+		});
+	}, 240_000);
+
+	afterAll(async () => {
+		await ctx?.cleanup();
+	});
+
+	it.each([
+		[
+			"protected resource",
+			"/.well-known/%6Fauth-protected-resource",
+			"resource",
+			"/_emdash/api/mcp",
+		],
+		[
+			"authorization server",
+			"/.well-known/%6Fauth-authorization-server/_emdash",
+			"issuer",
+			"/_emdash",
+		],
+	] as const)(
+		"dispatches percent-encoded %s discovery URL",
+		async (_name, path, field, expectedPath) => {
+			const res = await fetch(`${ctx.baseUrl}${path}`);
+
+			expect(res.status).toBe(200);
+			expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+			expect(res.headers.get("Server-Timing")).toBeNull();
+			expect((await res.json())[field]).toBe(`${expectedOrigin}${expectedPath}`);
+		},
+	);
 });

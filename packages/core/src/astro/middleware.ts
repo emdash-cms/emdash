@@ -622,6 +622,13 @@ function isOAuthDiscoveryPath(pathname: string): boolean {
 	);
 }
 
+function isOAuthDiscovery(context: APIContext): boolean {
+	return (
+		isOAuthDiscoveryPath(stripBasePath(context.routePattern ?? "")) ||
+		isOAuthDiscoveryPath(stripBasePath(context.url.pathname))
+	);
+}
+
 /** Whether `pathname` is a per-collection sitemap a collection could have. */
 function isCollectionSitemapPath(pathname: string): boolean {
 	const match = SITEMAP_COLLECTION_RE.exec(pathname);
@@ -977,7 +984,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const hasBearerAuth =
 			!context.isPrerendered &&
 			(request.headers.get("authorization") ?? "").toLowerCase().startsWith("bearer ");
-		const requirePrimary = isOAuthDiscoveryPath(publicPath);
+		const requirePrimary = isOAuthDiscovery(context);
 		const isWrite = request.method !== "GET" && request.method !== "HEAD";
 		const isAuthenticated = !!sessionUser || hasBearerAuth;
 		// The Bearer header is unverified here and only steers connection
@@ -1492,7 +1499,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				run,
 			),
 		);
-		if (!(import.meta.env.DEV && devServer) && isOAuthDiscoveryPath(stripBasePath(url.pathname))) {
+		if (!(import.meta.env.DEV && devServer) && isOAuthDiscovery(context)) {
 			response.headers.delete("Server-Timing");
 		}
 		applyBuildValidator(context);
