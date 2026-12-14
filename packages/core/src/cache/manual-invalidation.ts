@@ -230,7 +230,7 @@ async function resolveEntriesForCollection(
 /**
  * Resolve requested manual cache-invalidation targets, enforce the purge-request
  * ceiling when route caching is enabled, invalidate the configured object and
- * route caches, and write an audit entry.
+ * route caches, and attempt to write an audit entry.
  */
 export async function handleManualCacheInvalidate(
 	options: ManualCacheInvalidateOptions,
@@ -345,7 +345,22 @@ export async function handleManualCacheInvalidate(
 		}
 
 		if (input.paths && input.paths.length > 0) {
-			for (const spec of redirectSourceCachePaths(...input.paths)) {
+			const normalizedPaths: string[] = [];
+			for (const path of input.paths) {
+				const url = new URL("http://localhost");
+				url.pathname = path;
+				if (!url.pathname.startsWith("/") || url.pathname.startsWith("//")) {
+					return {
+						success: false,
+						error: {
+							code: "VALIDATION_ERROR",
+							message: "Path must normalize to a single leading '/'",
+						},
+					};
+				}
+				normalizedPaths.push(url.pathname);
+			}
+			for (const spec of redirectSourceCachePaths(...normalizedPaths)) {
 				pathsList.push(spec.path);
 			}
 		}
@@ -439,22 +454,6 @@ export async function handleManualCacheInvalidate(
 		});
 	} catch (error) {
 		console.error("[cache] Failed to write cache invalidation audit log:", error);
-		const anyInvalidated =
-			routeCacheStatus === "invalidated" || objectCacheStatus === "invalidated";
-		return {
-			success: false,
-			error: {
-				code: "CACHE_INVALIDATE_AUDIT_FAILED",
-				message: anyInvalidated
-					? "Cache invalidation completed, but recording the audit log entry failed. Avoid repeating broad purges unless needed."
-					: "Cache invalidation request completed with no configured cache to clear, but recording the audit log entry failed.",
-				details: {
-					invalidated: anyInvalidated,
-					routeCache: routeCacheStatus,
-					objectCache: objectCacheStatus,
-				},
-			},
-		};
 	}
 
 	return {

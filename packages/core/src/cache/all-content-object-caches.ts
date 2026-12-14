@@ -25,12 +25,10 @@ export async function invalidateAllContentObjectCaches(
 	resetRegisteredCollectionsCache();
 	const { invalidateTermCache, invalidateTaxonomyDefsCache } =
 		await import("../taxonomies/index.js");
-	const { invalidateBylineCache } = await import("../bylines/index.js");
 	const { invalidateRedirectCache } = await import("../redirects/cache.js");
 	const { invalidateUrlPatternCache } = await import("../query.js");
 	invalidateTermCache();
 	invalidateTaxonomyDefsCache();
-	invalidateBylineCache();
 	invalidateRedirectCache();
 	invalidateUrlPatternCache();
 }

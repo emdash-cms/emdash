@@ -700,7 +700,8 @@ describeEachDialect("handleManualCacheInvalidate", (dialect) => {
 		expect(res.error.details).toEqual({ partial: true, completedPurges: 1 });
 	});
 
-	it("returns CACHE_INVALIDATE_AUDIT_FAILED with layer statuses when audit logging throws", async () => {
+	it("logs and returns success when audit logging throws after invalidation", async () => {
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		const { cache, calls } = createRecordingCache();
 		vi.spyOn(AuditRepository.prototype, "log").mockRejectedValueOnce(new Error("audit db failure"));
 
@@ -712,33 +713,65 @@ describeEachDialect("handleManualCacheInvalidate", (dialect) => {
 		});
 
 		expect(calls).toEqual([{ tags: ["all"] }]);
-		expect(res.success).toBe(false);
-		if (res.success) return;
-		expect(res.error.code).toBe("CACHE_INVALIDATE_AUDIT_FAILED");
-		expect(res.error.details).toEqual({
-			invalidated: true,
+		expect(res.success).toBe(true);
+		if (!res.success) return;
+		expect(res.data).toEqual({
 			routeCache: "invalidated",
 			objectCache: "not_requested",
+			tags: ["all"],
+			paths: [],
 		});
-		expect(res.error.message).not.toContain("audit db failure");
+		expect(errorSpy).toHaveBeenCalledWith(
+			"[cache] Failed to write cache invalidation audit log:",
+			expect.any(Error),
+		);
 
-		// When no cache was configured, details.invalidated is false
-		const { cache: disabledCache } = createRecordingCache(false);
-		vi.spyOn(AuditRepository.prototype, "log").mockRejectedValueOnce(new Error("audit db failure"));
-		const disabledRes = await handleManualCacheInvalidate({
+		errorSpy.mockRestore();
+	});
+
+	it("normalizes non-ASCII and unencoded paths before expanding trailing-slash variants", async () => {
+		const { cache, calls } = createRecordingCache();
+		const res = await handleManualCacheInvalidate({
 			db,
-			cache: disabledCache,
-			input: { paths: ["/blog"] },
+			cache,
+			input: { paths: ["/blog/café", "/blog/caf%C3%A9", "/blog/hello world"] },
 			actorId: "admin-1",
 		});
-		expect(disabledRes.success).toBe(false);
-		if (disabledRes.success) return;
-		expect(disabledRes.error.code).toBe("CACHE_INVALIDATE_AUDIT_FAILED");
-		expect(disabledRes.error.details).toEqual({
-			invalidated: false,
-			routeCache: "not_configured",
-			objectCache: "not_requested",
-		});
+
+		expect(res.success).toBe(true);
+		if (!res.success) return;
+		expect(res.data.paths).toEqual([
+			"/blog/caf%C3%A9",
+			"/blog/caf%C3%A9/",
+			"/blog/hello%20world",
+			"/blog/hello%20world/",
+		]);
+		expect(calls).toEqual([
+			{ path: "/blog/caf%C3%A9" },
+			{ path: "/blog/caf%C3%A9/" },
+			{ path: "/blog/hello%20world" },
+			{ path: "/blog/hello%20world/" },
+		]);
+
+		for (const badPath of ["/\\evil.com/x", "/blog/..//x"]) {
+			const badCalls: Array<{ tags?: string[]; path?: string }> = [];
+			const badRes = await handleManualCacheInvalidate({
+				db,
+				cache: {
+					enabled: true,
+					invalidate: async (opts) => {
+						badCalls.push(opts);
+					},
+				},
+				input: { paths: [badPath] },
+				actorId: "admin-1",
+			});
+			expect(badRes.success, badPath).toBe(false);
+			if (!badRes.success) {
+				expect(badRes.error.code, badPath).toBe("VALIDATION_ERROR");
+			}
+			expect(badCalls, badPath).toEqual([]);
+		}
 	});
 
 	it("matches stored locale spelling case-sensitively when resolving slugs and locale-scoped IDs", async () => {

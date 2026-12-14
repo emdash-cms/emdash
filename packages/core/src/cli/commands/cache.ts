@@ -11,7 +11,7 @@ import { connectionArgs, createClientFromArgs } from "../client-factory.js";
 import { configureOutputMode, escapeForTerminal, output } from "../output.js";
 
 const VALUE_TAKING_OTHER_FLAGS = new Set(["--url", "-u", "--token", "-t", "--header", "-H"]);
-const VALUE_TAKING_OTHER_LONG_FLAG_PREFIXES = ["--url=", "--token=", "--header="];
+const VALUE_TAKING_OTHER_LONG_FLAG_PREFIXES = ["--url=", "--token=", "--header=", "-H="];
 
 function isMissingFlagValue(next: string | undefined): boolean {
 	return next === undefined || next === "" || next.startsWith("-");
@@ -125,7 +125,6 @@ export function parseRawCacheInvalidateArgs(rawArgs: readonly string[]): ParsedC
 			if (next === undefined || isMissingFlagValue(next)) {
 				throw new Error(`${arg} requires a value`);
 			}
-			// Skip the value belonging to another flag so it is never treated as a target flag.
 			i++;
 			continue;
 		}

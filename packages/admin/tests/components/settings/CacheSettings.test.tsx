@@ -76,6 +76,7 @@ describe("CacheSettings", () => {
 			.poll(() => mockInvalidateCache.mock.calls)
 			.toEqual([[{ all: true }], [{ tags: ["all"] }]]);
 		await expect.element(screen.getByText("EmDash caches refreshed")).toBeInTheDocument();
+		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
 	});
 
 	it("reports partial completion and retries only the 'all' tag when the second call fails", async () => {
@@ -123,6 +124,32 @@ describe("CacheSettings", () => {
 			.poll(() => mockInvalidateCache.mock.calls)
 			.toEqual([[{ all: true }], [{ tags: ["all"] }], [{ tags: ["all"] }]]);
 		await expect.element(screen.getByText('Refreshed pages tagged "all"')).toBeInTheDocument();
+	});
+
+	it("keeps Refresh all pages button without switching to all-tag retry when the first step fails", async () => {
+		mockInvalidateCache.mockRejectedValueOnce(
+			new ApiResponseError(500, "CACHE_INVALIDATE_FAILED", "Provider error"),
+		);
+
+		const screen = await renderCacheSettings();
+		await userEvent.click(screen.getByRole("button", { name: "Refresh all pages" }));
+		const dialog = screen.getByRole("dialog");
+		await expect.element(dialog).toBeVisible();
+
+		const checkbox = dialog.getByRole("checkbox");
+		checkbox.element().focus();
+		await userEvent.keyboard(" ");
+
+		const confirm = dialog.getByRole("button", { name: "Refresh all pages" });
+		confirm.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.poll(() => mockInvalidateCache.mock.calls).toEqual([[{ all: true }]]);
+		await expect.element(dialog.getByText("The cache invalidation request failed.")).toBeVisible();
+		await expect
+			.element(dialog.getByRole("button", { name: 'Retry "all" tag' }))
+			.not.toBeInTheDocument();
+		await expect.element(dialog.getByRole("button", { name: "Refresh all pages" })).toBeVisible();
 	});
 
 	it("shows not-configured toast on Refresh all pages when neither cache is configured", async () => {
@@ -247,175 +274,5 @@ describe("CacheSettings", () => {
 				),
 			)
 			.toBeVisible();
-	});
-
-	it("shows a completed toast with audit notice when path refresh succeeds but audit logging fails", async () => {
-		mockInvalidateCache.mockRejectedValue(
-			new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure", {
-				invalidated: true,
-				routeCache: "invalidated",
-				objectCache: "not_requested",
-			}),
-		);
-
-		const screen = await renderCacheSettings();
-		await userEvent.fill(screen.getByLabelText("Page path"), "/blog");
-		await userEvent.click(screen.getByRole("button", { name: "Refresh path" }));
-
-		await expect.element(screen.getByText("Refreshed \u2068/blog\u2069")).toBeInTheDocument();
-		await expect
-			.element(screen.getByText("Caches were refreshed, but recording the audit log entry failed."))
-			.toBeInTheDocument();
-		await expect.element(screen.getByText("Failed to refresh path")).not.toBeInTheDocument();
-	});
-
-	it("shows not-configured with audit notice on path refresh when route cache is disabled and audit fails", async () => {
-		mockInvalidateCache.mockRejectedValue(
-			new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure", {
-				invalidated: false,
-				routeCache: "not_configured",
-				objectCache: "not_requested",
-			}),
-		);
-
-		const screen = await renderCacheSettings();
-		await userEvent.fill(screen.getByLabelText("Page path"), "/blog");
-		await userEvent.click(screen.getByRole("button", { name: "Refresh path" }));
-
-		await expect
-			.element(screen.getByText("Route caching is not configured on this site"))
-			.toBeInTheDocument();
-		await expect
-			.element(screen.getByText("No cache was cleared, and recording the audit log entry failed."))
-			.toBeInTheDocument();
-		await expect.element(screen.getByText("Refreshed \u2068/blog\u2069")).not.toBeInTheDocument();
-	});
-
-	it("preserves the step-1 audit notice when step 1 fails audit and step 2 fails provider", async () => {
-		mockInvalidateCache
-			.mockRejectedValueOnce(
-				new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure", {
-					invalidated: true,
-					routeCache: "invalidated",
-					objectCache: "invalidated",
-				}),
-			)
-			.mockRejectedValueOnce(
-				new ApiResponseError(500, "CACHE_INVALIDATE_FAILED", "Provider error"),
-			);
-
-		const screen = await renderCacheSettings();
-		await userEvent.click(screen.getByRole("button", { name: "Refresh all pages" }));
-		const dialog = screen.getByRole("dialog");
-		await expect.element(dialog).toBeVisible();
-		const checkbox = dialog.getByRole("checkbox");
-		checkbox.element().focus();
-		await userEvent.keyboard(" ");
-		const confirm = dialog.getByRole("button", { name: "Refresh all pages" });
-		confirm.element().focus();
-		await userEvent.keyboard("{Enter}");
-
-		await expect
-			.element(
-				dialog.getByText(
-					'EmDash content and chrome caches were refreshed (recording the audit log entry failed), and refreshing pages tagged "all" failed. Try again to retry only the "all" tag.',
-				),
-			)
-			.toBeVisible();
-		await expect.element(dialog.getByRole("button", { name: 'Retry "all" tag' })).toBeVisible();
-	});
-
-	it("does not claim caches were refreshed when step 1 had no configured cache and audit failed before step 2 failed", async () => {
-		mockInvalidateCache
-			.mockRejectedValueOnce(
-				new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure", {
-					invalidated: false,
-					routeCache: "not_configured",
-					objectCache: "not_configured",
-				}),
-			)
-			.mockRejectedValueOnce(
-				new ApiResponseError(500, "CACHE_INVALIDATE_FAILED", "Provider error"),
-			);
-
-		const screen = await renderCacheSettings();
-		await userEvent.click(screen.getByRole("button", { name: "Refresh all pages" }));
-		const dialog = screen.getByRole("dialog");
-		await expect.element(dialog).toBeVisible();
-		const checkbox = dialog.getByRole("checkbox");
-		checkbox.element().focus();
-		await userEvent.keyboard(" ");
-		const confirm = dialog.getByRole("button", { name: "Refresh all pages" });
-		confirm.element().focus();
-		await userEvent.keyboard("{Enter}");
-
-		await expect
-			.element(
-				dialog.getByText(
-					'No cache was configured to clear (recording the audit log entry failed), and refreshing pages tagged "all" failed. Try again to retry only the "all" tag.',
-				),
-			)
-			.toBeVisible();
-		await expect
-			.element(dialog.getByText(/EmDash content and chrome caches were refreshed/))
-			.not.toBeInTheDocument();
-		await expect.element(dialog.getByRole("button", { name: 'Retry "all" tag' })).toBeVisible();
-	});
-
-	it("closes the refresh-all dialog without offering a retry when audit logging fails", async () => {
-		mockInvalidateCache.mockRejectedValueOnce(
-			new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure"),
-		);
-
-		const screen = await renderCacheSettings();
-		await userEvent.click(screen.getByRole("button", { name: "Refresh all pages" }));
-		const dialog = screen.getByRole("dialog");
-		await expect.element(dialog).toBeVisible();
-		const confirm = dialog.getByRole("button", { name: "Refresh all pages" });
-		confirm.element().focus();
-		await userEvent.keyboard("{Enter}");
-
-		await expect.poll(() => mockInvalidateCache.mock.calls).toEqual([[{ all: true }]]);
-		await expect.element(screen.getByText("EmDash caches refreshed")).toBeInTheDocument();
-		await expect
-			.element(screen.getByText("Caches were refreshed, but recording the audit log entry failed."))
-			.toBeInTheDocument();
-		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-	});
-
-	it("closes the refresh-all dialog without switching to all-tag retry when the second step audit write fails", async () => {
-		mockInvalidateCache
-			.mockResolvedValueOnce({
-				routeCache: "invalidated",
-				objectCache: "invalidated",
-				tags: ["posts"],
-				paths: [],
-			})
-			.mockRejectedValueOnce(
-				new ApiResponseError(500, "CACHE_INVALIDATE_AUDIT_FAILED", "Audit failure"),
-			);
-
-		const screen = await renderCacheSettings();
-		await userEvent.click(screen.getByRole("button", { name: "Refresh all pages" }));
-		const dialog = screen.getByRole("dialog");
-		await expect.element(dialog).toBeVisible();
-		const checkbox = dialog.getByRole("checkbox");
-		checkbox.element().focus();
-		await userEvent.keyboard(" ");
-		const confirm = dialog.getByRole("button", { name: "Refresh all pages" });
-		confirm.element().focus();
-		await userEvent.keyboard("{Enter}");
-
-		await expect
-			.poll(() => mockInvalidateCache.mock.calls)
-			.toEqual([[{ all: true }], [{ tags: ["all"] }]]);
-		await expect.element(screen.getByText("EmDash caches refreshed")).toBeInTheDocument();
-		await expect
-			.element(screen.getByText("Caches were refreshed, but recording the audit log entry failed."))
-			.toBeInTheDocument();
-		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
-		await expect
-			.element(screen.getByRole("button", { name: 'Retry "all" tag' }))
-			.not.toBeInTheDocument();
 	});
 });

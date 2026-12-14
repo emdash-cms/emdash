@@ -374,9 +374,9 @@ describe("EmDashClient.invalidateCache and cacheCommand execution", () => {
 					new Response(
 						JSON.stringify({
 							error: {
-								code: "CACHE_INVALIDATE_AUDIT_FAILED",
-								message: "Audit log write failed",
-								details: { invalidated: true },
+								code: "CACHE_INVALIDATE_FAILED",
+								message: "Route cache invalidation failed",
+								details: { partial: true, completedPurges: 1 },
 							},
 						}),
 						{ status: 500, headers: { "Content-Type": "application/json" } },
@@ -401,9 +401,9 @@ describe("EmDashClient.invalidateCache and cacheCommand execution", () => {
 			expect(process.exitCode).toBe(1);
 			expect(JSON.parse(stdoutWrites.join(""))).toEqual({
 				error: {
-					code: "CACHE_INVALIDATE_AUDIT_FAILED",
-					message: "Audit log write failed",
-					details: { invalidated: true },
+					code: "CACHE_INVALIDATE_FAILED",
+					message: "Route cache invalidation failed",
+					details: { partial: true, completedPurges: 1 },
 				},
 			});
 		} finally {
@@ -606,6 +606,63 @@ describe("EmDashClient.invalidateCache and cacheCommand execution", () => {
 				await runCommand(cacheCommand, { rawArgs });
 				expect(process.exitCode).toBe(1);
 				expect(fetchMock).not.toHaveBeenCalled();
+			}
+
+			// -H=Key:Value short-flag inline header form passes through to the request
+			const receivedHeaders: Array<Headers> = [];
+			fetchMock.mockImplementationOnce(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const headers =
+					init?.headers !== undefined
+						? new Headers(init.headers)
+						: input instanceof Request
+							? input.headers
+							: new Headers();
+				receivedHeaders.push(headers);
+				return new Response(
+					JSON.stringify({
+						data: {
+							routeCache: "invalidated",
+							objectCache: "not_requested",
+							tags: ["all"],
+							paths: [],
+						},
+					}),
+					{ status: 200, headers: { "Content-Type": "application/json" } },
+				);
+			});
+			const previousArgv = process.argv;
+			process.argv = [
+				"node",
+				"emdash",
+				"cache",
+				"invalidate",
+				"--tag",
+				"all",
+				"--url",
+				"https://cms.example.test",
+				"--token",
+				"tok_123",
+				"-H=X-Custom-Header: custom-val",
+			];
+			try {
+				process.exitCode = undefined;
+				await runCommand(cacheCommand, {
+					rawArgs: [
+						"invalidate",
+						"--tag",
+						"all",
+						"--url",
+						"https://cms.example.test",
+						"--token",
+						"tok_123",
+						"-H=X-Custom-Header: custom-val",
+					],
+				});
+				expect(process.exitCode).toBeUndefined();
+				expect(receivedHeaders).toHaveLength(1);
+				expect(receivedHeaders[0]?.get("X-Custom-Header")).toBe("custom-val");
+			} finally {
+				process.argv = previousArgv;
 			}
 		} finally {
 			process.exitCode = previousExitCode;

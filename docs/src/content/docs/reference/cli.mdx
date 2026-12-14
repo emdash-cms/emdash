@@ -709,7 +709,7 @@ Prefer `--entry` in scripts because `--all` costs several purge requests.
 | `--tag`    | Exact cache tag to invalidate directly (repeatable). Leaves the object cache unchanged.              |
 | `--all`    | Invalidate all EmDash collections, site chrome tags, and object-cache namespaces. Cannot be combined with other targets. |
 
-Pass `--url` (or set `EMDASH_URL`) when targeting a deployed site. Pass `--json` for machine-readable output. The command exits with `0` on success and `1` on validation, authentication, provider, or audit errors. See [Manual invalidation](/deployment/route-caching/#manual-invalidation) for target limits and response statuses.
+Pass `--url` (or set `EMDASH_URL`) when targeting a deployed site. Pass `--json` for machine-readable output. The command exits with `0` on success and `1` on validation, authentication, or provider errors. See [Manual invalidation](/deployment/route-caching/#manual-invalidation) for target limits and response statuses.
 
 ### `emdash import`
 

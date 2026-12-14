@@ -5,12 +5,7 @@ import { useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
 import { ApiResponseError } from "../../lib/api/client.js";
-import {
-	invalidateCache,
-	type CacheInvalidateResult,
-	type CacheObjectLayerStatus,
-	type CacheRouteLayerStatus,
-} from "../../lib/api/index.js";
+import { invalidateCache, type CacheInvalidateResult } from "../../lib/api/index.js";
 import { isolate } from "../../lib/utils.js";
 import { ConfirmDialog } from "../ConfirmDialog.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
@@ -26,37 +21,10 @@ function validatePathInput(raw: string): "empty" | "leading-slash" | "query-or-h
 class PartialAllTagError extends Error {
 	constructor(
 		readonly causeError: unknown,
-		readonly step1AuditFailed = false,
 		readonly step1ClearedAnyCache = true,
 	) {
 		super("Partial cache refresh failure");
 	}
-}
-
-interface AuditFailureStatuses {
-	routeCache?: CacheRouteLayerStatus;
-	objectCache?: CacheObjectLayerStatus;
-}
-
-function getAuditFailureStatuses(error: unknown): AuditFailureStatuses | null {
-	if (!(error instanceof ApiResponseError) || error.code !== "CACHE_INVALIDATE_AUDIT_FAILED") {
-		return null;
-	}
-	const details = error.details;
-	if (!details || typeof details !== "object" || Array.isArray(details)) {
-		return {};
-	}
-	const routeCache =
-		details.routeCache === "invalidated" || details.routeCache === "not_configured"
-			? details.routeCache
-			: undefined;
-	const objectCache =
-		details.objectCache === "invalidated" ||
-		details.objectCache === "not_configured" ||
-		details.objectCache === "not_requested"
-			? details.objectCache
-			: undefined;
-	return { routeCache, objectCache };
 }
 
 function getPartialFailureCount(error: unknown): number | null {
@@ -78,27 +46,10 @@ function getPartialFailureCount(error: unknown): number | null {
 	return null;
 }
 
-function mergeRouteStatus(
-	first?: CacheRouteLayerStatus,
-	second?: CacheRouteLayerStatus,
-): CacheRouteLayerStatus | undefined {
-	if (first === "invalidated" || second === "invalidated") return "invalidated";
-	if (first === "not_configured" || second === "not_configured") return "not_configured";
-	return undefined;
+interface RefreshAllOutcome {
+	result: CacheInvalidateResult;
+	onlyAllTagRetried: boolean;
 }
-
-type RefreshAllOutcome =
-	| {
-			kind: "completed";
-			result: CacheInvalidateResult;
-			onlyAllTagRetried: boolean;
-	  }
-	| {
-			kind: "audit_failed";
-			onlyAllTagRetried: boolean;
-			routeCache?: CacheRouteLayerStatus;
-			objectCache?: CacheObjectLayerStatus;
-	  };
 
 export function CacheSettings() {
 	const { t } = useLingui();
@@ -116,13 +67,7 @@ export function CacheSettings() {
 		(error: unknown): string => {
 			if (error instanceof PartialAllTagError) {
 				if (!error.step1ClearedAnyCache) {
-					if (error.step1AuditFailed) {
-						return t`No cache was configured to clear (recording the audit log entry failed), and refreshing pages tagged "all" failed. Try again to retry only the "all" tag.`;
-					}
 					return t`No cache was configured to clear, and refreshing pages tagged "all" failed. Try again to retry only the "all" tag.`;
-				}
-				if (error.step1AuditFailed) {
-					return t`EmDash content and chrome caches were refreshed (recording the audit log entry failed), and refreshing pages tagged "all" failed. Try again to retry only the "all" tag.`;
 				}
 				return t`EmDash content and chrome caches were refreshed, but refreshing pages tagged "all" failed. Try again to retry only the "all" tag.`;
 			}
@@ -144,8 +89,6 @@ export function CacheSettings() {
 						}
 						return t`The cache invalidation request failed.`;
 					}
-					case "CACHE_INVALIDATE_AUDIT_FAILED":
-						return t`Caches were refreshed, but recording the audit log entry failed.`;
 					default:
 						return t`The cache invalidation request failed.`;
 				}
@@ -162,64 +105,16 @@ export function CacheSettings() {
 		}): Promise<RefreshAllOutcome> => {
 			try {
 				if (params.retryAllTagOnly) {
-					try {
-						const tagResult = await invalidateCache({ tags: ["all"] });
-						return {
-							kind: "completed",
-							result: tagResult,
-							onlyAllTagRetried: true,
-						};
-					} catch (error) {
-						const auditStatuses = getAuditFailureStatuses(error);
-						if (auditStatuses) {
-							return {
-								kind: "audit_failed",
-								onlyAllTagRetried: true,
-								routeCache: auditStatuses.routeCache,
-								objectCache: auditStatuses.objectCache,
-							};
-						}
-						throw error;
-					}
+					const tagResult = await invalidateCache({ tags: ["all"] });
+					return { result: tagResult, onlyAllTagRetried: true };
 				}
-				let allResult: CacheInvalidateResult | null = null;
-				let firstAuditStatuses: AuditFailureStatuses | null = null;
-				try {
-					allResult = await invalidateCache({ all: true });
-				} catch (error) {
-					const auditStatuses = getAuditFailureStatuses(error);
-					if (!auditStatuses) {
-						throw error;
-					}
-					firstAuditStatuses = auditStatuses;
-				}
+				const allResult = await invalidateCache({ all: true });
 				if (!params.alsoRefreshAllTag) {
-					if (firstAuditStatuses || !allResult) {
-						return {
-							kind: "audit_failed",
-							onlyAllTagRetried: false,
-							routeCache: firstAuditStatuses?.routeCache,
-							objectCache: firstAuditStatuses?.objectCache,
-						};
-					}
-					return {
-						kind: "completed",
-						result: allResult,
-						onlyAllTagRetried: false,
-					};
+					return { result: allResult, onlyAllTagRetried: false };
 				}
 				try {
 					const tagResult = await invalidateCache({ tags: ["all"] });
-					if (firstAuditStatuses || !allResult) {
-						return {
-							kind: "audit_failed",
-							onlyAllTagRetried: false,
-							routeCache: mergeRouteStatus(firstAuditStatuses?.routeCache, tagResult.routeCache),
-							objectCache: firstAuditStatuses?.objectCache,
-						};
-					}
 					return {
-						kind: "completed",
 						result: {
 							routeCache:
 								allResult.routeCache === "invalidated" || tagResult.routeCache === "invalidated"
@@ -232,71 +127,20 @@ export function CacheSettings() {
 						onlyAllTagRetried: false,
 					};
 				} catch (error) {
-					const secondAuditStatuses = getAuditFailureStatuses(error);
-					if (secondAuditStatuses) {
-						return {
-							kind: "audit_failed",
-							onlyAllTagRetried: false,
-							routeCache: mergeRouteStatus(
-								allResult?.routeCache ?? firstAuditStatuses?.routeCache,
-								secondAuditStatuses.routeCache,
-							),
-							objectCache: allResult?.objectCache ?? firstAuditStatuses?.objectCache,
-						};
-					}
 					setAllTagRetryOnly(true);
-					const step1Route = allResult?.routeCache ?? firstAuditStatuses?.routeCache;
-					const step1Object = allResult?.objectCache ?? firstAuditStatuses?.objectCache;
 					const step1ClearedAnyCache =
-						step1Route !== "not_configured" || step1Object === "invalidated";
-					throw new PartialAllTagError(error, firstAuditStatuses !== null, step1ClearedAnyCache);
+						allResult.routeCache !== "not_configured" || allResult.objectCache === "invalidated";
+					throw new PartialAllTagError(error, step1ClearedAnyCache);
 				}
 			} catch (error) {
 				throw new Error(formatCacheError(error), { cause: error });
 			}
 		},
-		onSuccess: (outcome) => {
+		onSuccess: ({ result, onlyAllTagRetried }) => {
 			setConfirmAllOpen(false);
 			setIncludeAllTag(false);
 			setAllTagRetryOnly(false);
 
-			if (outcome.kind === "audit_failed") {
-				if (outcome.routeCache === "not_configured" && outcome.objectCache !== "invalidated") {
-					toastManager.add({
-						title: outcome.onlyAllTagRetried
-							? t`Route caching is not configured on this site`
-							: t`Caching is not configured on this site`,
-						description: t`No cache was cleared, and recording the audit log entry failed.`,
-						variant: "default",
-						timeout: 5000,
-					});
-					return;
-				}
-				if (
-					!outcome.onlyAllTagRetried &&
-					outcome.routeCache === "not_configured" &&
-					outcome.objectCache === "invalidated"
-				) {
-					toastManager.add({
-						title: t`Object cache refreshed`,
-						description: t`Caches were refreshed, but recording the audit log entry failed.`,
-						variant: "default",
-						timeout: 5000,
-					});
-					return;
-				}
-				toastManager.add({
-					title: outcome.onlyAllTagRetried
-						? t`Refreshed pages tagged "all"`
-						: t`EmDash caches refreshed`,
-					description: t`Caches were refreshed, but recording the audit log entry failed.`,
-					variant: "default",
-					timeout: 5000,
-				});
-				return;
-			}
-
-			const { result, onlyAllTagRetried } = outcome;
 			if (result.routeCache !== "invalidated" && result.objectCache !== "invalidated") {
 				toastManager.add({
 					title: onlyAllTagRetried
@@ -332,46 +176,12 @@ export function CacheSettings() {
 	});
 
 	const refreshPathMutation = useMutation({
-		mutationFn: async (
-			path: string,
-		): Promise<
-			| { kind: "completed"; result: CacheInvalidateResult }
-			| { kind: "audit_failed"; routeCache?: CacheRouteLayerStatus }
-		> => {
-			try {
-				const result = await invalidateCache({ paths: [path] });
-				return { kind: "completed", result };
-			} catch (error) {
-				const auditStatuses = getAuditFailureStatuses(error);
-				if (auditStatuses) {
-					return { kind: "audit_failed", routeCache: auditStatuses.routeCache };
-				}
-				throw error;
-			}
-		},
-		onSuccess: (outcome, submittedPath) => {
+		mutationFn: (path: string) => invalidateCache({ paths: [path] }),
+		onSuccess: (result, submittedPath) => {
 			setPathValue("");
 			setPathError(null);
 			const isolatedPath = isolate(submittedPath);
-			if (outcome.kind === "audit_failed") {
-				if (outcome.routeCache === "not_configured") {
-					toastManager.add({
-						title: t`Route caching is not configured on this site`,
-						description: t`No cache was cleared, and recording the audit log entry failed.`,
-						variant: "default",
-						timeout: 5000,
-					});
-					return;
-				}
-				toastManager.add({
-					title: t`Refreshed ${isolatedPath}`,
-					description: t`Caches were refreshed, but recording the audit log entry failed.`,
-					variant: "default",
-					timeout: 5000,
-				});
-				return;
-			}
-			if (outcome.result.routeCache !== "invalidated") {
+			if (result.routeCache !== "invalidated") {
 				toastManager.add({
 					title: t`Route caching is not configured on this site`,
 					variant: "default",

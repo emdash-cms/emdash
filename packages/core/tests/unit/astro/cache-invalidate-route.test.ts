@@ -189,6 +189,8 @@ describe("POST /_emdash/api/settings/cache/invalidate", () => {
 		const json = (await response.json()) as { error: { code: string } };
 		expect(json.error.code).toBe("CSRF_REJECTED");
 		expect(cache.invalidate).not.toHaveBeenCalled();
+		const auditLogs = await new AuditRepository(db).findMany({ action: "cache_invalidate" });
+		expect(auditLogs.items).toHaveLength(0);
 	});
 
 	it("returns 400 VALIDATION_ERROR for an empty body and invalid payloads", async () => {
@@ -230,7 +232,7 @@ describe("POST /_emdash/api/settings/cache/invalidate", () => {
 		expect(auditLogs.items).toHaveLength(0);
 	});
 
-	it("returns 400 INVALID_JSON for malformed JSON and 500 CACHE_INVALIDATE_AUDIT_FAILED when audit logging fails", async () => {
+	it("returns 400 INVALID_JSON for malformed JSON and 200 when audit logging fails after purge", async () => {
 		const { response: malformedResponse, cache: malformedCache } = await runThroughAuth({
 			userId: "admin-1",
 			rawBody: "{",
@@ -240,27 +242,33 @@ describe("POST /_emdash/api/settings/cache/invalidate", () => {
 		expect(malformedJson.error.code).toBe("INVALID_JSON");
 		expect(malformedCache.invalidate).not.toHaveBeenCalled();
 
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 		vi.spyOn(AuditRepository.prototype, "log").mockRejectedValueOnce(new Error("audit db error"));
 		const { response: auditResponse, cache: auditCache } = await runThroughAuth({
 			userId: "admin-1",
 			body: { tags: ["all"] },
 		});
-		expect(auditResponse.status).toBe(500);
+		expect(auditResponse.status).toBe(200);
 		expect(auditCache.invalidate).toHaveBeenCalledTimes(1);
 		const auditJson = (await auditResponse.json()) as {
-			error: {
-				code: string;
-				message: string;
-				details?: { invalidated: boolean; routeCache: string; objectCache: string };
+			data: {
+				routeCache: string;
+				objectCache: string;
+				tags: string[];
+				paths: string[];
 			};
 		};
-		expect(auditJson.error.code).toBe("CACHE_INVALIDATE_AUDIT_FAILED");
-		expect(auditJson.error.message).not.toContain("audit db error");
-		expect(auditJson.error.details).toEqual({
-			invalidated: true,
+		expect(auditJson.data).toEqual({
 			routeCache: "invalidated",
 			objectCache: "not_requested",
+			tags: ["all"],
+			paths: [],
 		});
+		expect(errorSpy).toHaveBeenCalledWith(
+			"[cache] Failed to write cache invalidation audit log:",
+			expect.any(Error),
+		);
+		errorSpy.mockRestore();
 	});
 
 	it("returns 500 CACHE_INVALIDATE_FAILED when the cache provider throws", async () => {
