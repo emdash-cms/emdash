@@ -122,7 +122,11 @@ import {
 	toScheduledRejectionReason,
 	type ScheduledPolicyRejection,
 } from "./plugins/content-policy.js";
-import { createCommentAccess, createTaxonomyAccessWithWrite } from "./plugins/context.js";
+import {
+	createCommentAccess,
+	createTaxonomyAccessWithWrite,
+	normalizeHostPattern,
+} from "./plugins/context.js";
 import type { ContentActionCallbacks, ContentWriteGuard } from "./plugins/context.js";
 import type { PluginContentCacheInvalidator } from "./plugins/routes.js";
 import {
@@ -1026,7 +1030,7 @@ function allowedBrowserImageHosts(
 		return ["*"];
 	}
 	if (capabilities.includes("network:request") || capabilities.includes("network:fetch")) {
-		return allowedHosts;
+		return allowedHosts.flatMap((pattern) => normalizeHostPattern(pattern) ?? []);
 	}
 	return [];
 }

@@ -1169,7 +1169,7 @@ function isHostnameOrAddress(name: string): boolean {
  * hostname, an address, `*.` followed by a hostname, or `*`. A single trailing
  * dot is ignored.
  */
-function normalizeHostPattern(pattern: string): string | null {
+export function normalizeHostPattern(pattern: string): string | null {
 	const lower = pattern.toLowerCase();
 	if (lower === "*") return lower;
 	const name = lower.endsWith(".") ? lower.slice(0, -1) : lower;
