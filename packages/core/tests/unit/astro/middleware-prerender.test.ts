@@ -1024,7 +1024,7 @@ describe("astro middleware request-scoped db", () => {
 				cookieValues: authenticated ? { "astro-session": "session-id" } : {},
 				sessionUser: authenticated ? { id: "user-id" } : null,
 			});
-			if (path.includes("%6F")) context.routePattern = path.replace("%6F", "o");
+			if (path.includes("%6F")) context.routePattern = path.replaceAll("%6F", "o");
 			const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
 				handler(context as Parameters<typeof handler>[0]),
 			);
@@ -1058,7 +1058,7 @@ describe("astro middleware request-scoped db", () => {
 						cookieValues: authenticated ? { "astro-session": "session-id" } : {},
 						sessionUser: authenticated ? { id: "user-id" } : null,
 					});
-					if (path.includes("%6F")) context.routePattern = path.replace("%6F", "o");
+					if (path.includes("%6F")) context.routePattern = path.replaceAll("%6F", "o");
 					const response = await onRequest(
 						context as Parameters<typeof onRequest>[0],
 						async () => new Response("{}", { headers: { "Server-Timing": "db.count;dur=1" } }),
