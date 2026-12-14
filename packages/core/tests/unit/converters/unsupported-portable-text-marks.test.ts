@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { findUnsupportedPortableTextMarks } from "../../../src/content/converters/mark-safety.js";
 import { portableTextToProsemirror } from "../../../src/content/converters/portable-text-to-prosemirror.js";
 import { prosemirrorToPortableText } from "../../../src/content/converters/prosemirror-to-portable-text.js";
 import type {
@@ -135,5 +136,21 @@ describe("unsupported Portable Text marks (core converters)", () => {
 		);
 		expect(linkDef).toMatchObject({ _type: "link", href: "https://example.com" });
 		expect(spanMarks).toContain(linkDef?._key);
+	});
+
+	it("ignores non-object items when scanning raw Portable Text arrays", () => {
+		expect(
+			findUnsupportedPortableTextMarks([
+				null,
+				undefined,
+				"text",
+				42,
+				{
+					_type: "block",
+					_key: "b1",
+					children: [{ _type: "span", _key: "s1", text: "Hi", marks: ["accent"] }],
+				},
+			]),
+		).toEqual(["accent"]);
 	});
 });

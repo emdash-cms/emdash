@@ -10,6 +10,7 @@ import {
 	Key,
 	Envelope,
 	DownloadSimple,
+	ArrowsClockwise,
 	ArrowsLeftRight,
 	CaretDown,
 	Images,
@@ -67,6 +68,12 @@ export function Settings() {
 							icon={<MagnifyingGlass className="h-5 w-5" />}
 							title={t`SEO`}
 							description={t`Search engine optimization and verification`}
+						/>
+						<SettingsNavRow
+							to="/settings/cache"
+							icon={<ArrowsClockwise className="h-5 w-5" />}
+							title={t`Cache`}
+							description={t`Refresh cached pages and object cache entries`}
 						/>
 					</SettingsSection>
 				) : null}
@@ -167,9 +174,13 @@ export function Settings() {
 							>
 								<Combobox.Trigger
 									aria-label={t`Language`}
-									className={`${inputVariants()} relative flex w-full items-center pe-8 text-start sm:w-48`}
+									className={`${inputVariants()} relative flex w-full items-center pe-8 text-start whitespace-nowrap sm:w-auto sm:min-w-48 sm:max-w-72 sm:shrink-0`}
 								>
-									<Combobox.Value>{(option) => option?.label ?? t`Select`}</Combobox.Value>
+									<Combobox.Value>
+										{(option) => (
+											<span className="min-w-0 truncate">{option?.label ?? t`Select`}</span>
+										)}
+									</Combobox.Value>
 									<Combobox.Icon className="absolute end-2 top-1/2 flex -translate-y-1/2 items-center text-kumo-subtle">
 										<CaretDown className="h-4 w-4" aria-hidden="true" />
 									</Combobox.Icon>

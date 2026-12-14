@@ -16,6 +16,8 @@ import registryTestPlugin from "@emdash-cms/plugin-marketplace-test";
 import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
 
+import { darkLogoPlugin } from "../fixture/src/dark-logo-plugin/index.mjs";
+
 const marketplaceUrl = process.env.EMDASH_MARKETPLACE_URL || undefined;
 const registryUrl = process.env.EMDASH_REGISTRY_URL || undefined;
 const registryFixturePath = process.env.EMDASH_REGISTRY_FIXTURE;
@@ -83,11 +85,12 @@ export default defineConfig({
 			database: d1({ binding: "DB" }),
 			middleware: { outer: "./src/outer-middleware.ts" },
 			storage: r2({ binding: "MEDIA" }),
-			plugins: [colorPlugin()],
+			plugins: [colorPlugin(), darkLogoPlugin()],
 			sandboxed: [{ ...registryTestPlugin, hooks: e2eHooks }, deniedPlugin],
 			marketplace: marketplaceUrl,
 			registry: registryUrl,
 			sandboxRunner: sandbox(),
+			coEditing: true,
 		}),
 	],
 	i18n: {

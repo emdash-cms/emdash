@@ -5,8 +5,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+	type AdminDateLocaleManifest,
 	type AdminLocaleManifest,
+	createAdminDateLocaleSsrPlugin,
 	createAdminLocaleResolverPlugin,
+	readAdminDateLocaleManifest,
 	readAdminLocaleManifest,
 	resolveAdminLocales,
 } from "../../../../src/astro/integration/admin-locales.js";
@@ -68,6 +71,41 @@ describe("readAdminLocaleManifest", () => {
 		expect(() => readAdminLocaleManifest(dir)).toThrow(
 			'lists "messages-de.js" for "de", but that file does not exist',
 		);
+	});
+});
+
+describe("readAdminDateLocaleManifest", () => {
+	let dir: string;
+
+	beforeEach(() => {
+		dir = mkdtempSync(join(tmpdir(), "emdash-admin-date-locales-"));
+	});
+
+	afterEach(() => {
+		rmSync(dir, { recursive: true, force: true });
+	});
+
+	it("maps admin locale codes to their react-day-picker specifiers", () => {
+		const dateLocales = readAdminDateLocaleManifest(resolveAdminDist());
+		expect(dateLocales).toMatchObject({
+			de: "react-day-picker/locale/de",
+			fa: "react-day-picker/locale/fa-IR",
+			"pt-PT": "react-day-picker/locale/pt",
+			"es-419": "react-day-picker/locale/es",
+		});
+	});
+
+	it("returns undefined when an older manifest omits dateLocales", () => {
+		writeFileSync(join(dir, "locales-manifest.json"), JSON.stringify({ locales: { en: "en.js" } }));
+		expect(readAdminDateLocaleManifest(dir)).toBeUndefined();
+	});
+
+	it("throws when dateLocales is malformed", () => {
+		writeFileSync(
+			join(dir, "locales-manifest.json"),
+			JSON.stringify({ locales: { en: "en.js" }, dateLocales: { de: 123 } }),
+		);
+		expect(() => readAdminDateLocaleManifest(dir)).toThrow(/admin locale manifest .* is invalid/);
 	});
 });
 
@@ -203,6 +241,87 @@ describe("createAdminLocaleResolverPlugin", () => {
 				`${adminDistPath}/locales/en/messages.mjs`,
 			);
 		});
+	});
+
+	describe("date locale pruning", () => {
+		const adminDistPath = "/site/node_modules/@emdash-cms/admin/dist";
+		const importer = `${adminDistPath}/locales-abc.js`;
+		const dateLocales: AdminDateLocaleManifest = {
+			de: "react-day-picker/locale/de",
+			fa: "react-day-picker/locale/fa-IR",
+			fr: "react-day-picker/locale/fr",
+		};
+
+		it("stubs excluded date locales for admin importers and keeps allowed ones", () => {
+			const plugin = createAdminLocaleResolverPlugin({
+				adminDistPath,
+				locales: ["en", "de"],
+				manifest,
+				dateLocales,
+			});
+			const resolveId = unwrapHook(plugin.resolveId);
+			const resolve = (source: string, from = importer) =>
+				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the hook does not use its Rollup context.
+				resolveId.call({} as never, source, from, { attributes: {}, isEntry: false });
+
+			expect(resolve("react-day-picker/locale/fr")).toBe("\0emdash-empty-date-locale");
+			expect(resolve("react-day-picker/locale/fa-IR")).toBe("\0emdash-empty-date-locale");
+			expect(resolve("react-day-picker/locale/de")).toBeUndefined();
+			expect(resolve("react-day-picker/locale/en-US")).toBeUndefined();
+			expect(resolve("react-day-picker/locale/fr", "/site/src/pages/index.ts")).toBeUndefined();
+		});
+	});
+});
+
+describe("createAdminDateLocaleSsrPlugin", () => {
+	const adminDistPath = "/site/node_modules/@emdash-cms/admin/dist";
+	const importer = `${adminDistPath}/locales-abc.js`;
+
+	it("stubs dynamic admin date locales on SSR via resolveOptions.ssr or server environment", () => {
+		const plugin = createAdminDateLocaleSsrPlugin({ adminDistPath });
+		const resolveId = unwrapHook(plugin.resolveId);
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal hook context for unit testing.
+		const emptyCtx = {} as never;
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal Vite environment context.
+		const serverCtx = { environment: { config: { consumer: "server" } } } as never;
+
+		expect(
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", importer, {
+				attributes: {},
+				isEntry: false,
+				ssr: true,
+			}),
+		).toBe("\0emdash-empty-date-locale");
+
+		expect(
+			resolveId.call(serverCtx, "react-day-picker/locale/de", importer, {
+				attributes: {},
+				isEntry: false,
+			}),
+		).toBe("\0emdash-empty-date-locale");
+
+		// Keeps en-US, client builds, and non-admin importers untouched.
+		expect(
+			resolveId.call(emptyCtx, "react-day-picker/locale/en-US", importer, {
+				attributes: {},
+				isEntry: false,
+				ssr: true,
+			}),
+		).toBeUndefined();
+		expect(
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", importer, {
+				attributes: {},
+				isEntry: false,
+				ssr: false,
+			}),
+		).toBeUndefined();
+		expect(
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", "/site/src/pages/index.ts", {
+				attributes: {},
+				isEntry: false,
+				ssr: true,
+			}),
+		).toBeUndefined();
 	});
 });
 

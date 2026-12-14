@@ -73,6 +73,14 @@ const listReleases = vi.fn(async () => ({
 	cursor: undefined,
 }));
 
+const buildModule = vi.hoisted(() => ({ devServer: true }));
+vi.mock("virtual:emdash/build", () => ({
+	buildTime: 0,
+	get devServer() {
+		return buildModule.devServer;
+	},
+}));
+
 vi.mock("@emdash-cms/registry-client/discovery", () => ({
 	DiscoveryClient: class {
 		labelerPolicy = { enforcement: "required" as const };
@@ -591,6 +599,23 @@ describe("registry artifact proxy", () => {
 		const res = await GET(makeContext(DEFAULT_PARAMS));
 		expect(res.status).toBe(400);
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("rejects an http localhost artifact in build output with DEV set", async () => {
+		mockArtifacts = { icon: { url: "http://localhost:4321/icon.png", checksum: PNG_SHA256 } };
+		const fetchMock = vi.fn(async () => imageResponse(PNG_1x1)) as typeof globalThis.fetch;
+		globalThis.fetch = fetchMock;
+		vi.stubEnv("DEV", true);
+		buildModule.devServer = false;
+		try {
+			const res = await GET(makeContext(DEFAULT_PARAMS));
+			expect(res.status).toBe(400);
+			expect(fetchMock).not.toHaveBeenCalled();
+			expect(transportFetch).not.toHaveBeenCalled();
+		} finally {
+			buildModule.devServer = true;
+			vi.unstubAllEnvs();
+		}
 	});
 
 	it("rejects a declared cloud metadata IP", async () => {

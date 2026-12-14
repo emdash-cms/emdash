@@ -14,12 +14,12 @@ import { generateAuthenticationOptions } from "@emdash-cms/auth/passkey";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { passkeyOptionsBody } from "#api/schemas.js";
+import { getBrowserOrigin } from "#api/site-origin.js";
 import { getSiteTitle } from "#api/site-title.js";
 import { createChallengeStore, cleanupExpiredChallenges } from "#auth/challenge-store.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
-import { checkRateLimit, getClientIp, rateLimitResponse } from "#auth/rate-limit.js";
+import { checkRateLimit, getClientNetwork, rateLimitResponse } from "#auth/rate-limit.js";
 import { getTrustedProxyHeaders } from "#auth/trusted-proxy.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 
@@ -47,8 +47,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (isParseError(body)) return body;
 
 		// Rate limit: 10 requests per 60 seconds per IP
-		const ip = getClientIp(request, getTrustedProxyHeaders(emdash.config));
-		const rateLimit = await checkRateLimit(emdash.db, ip, "passkey/options", 10, 60);
+		const client = getClientNetwork(request, getTrustedProxyHeaders(emdash.config));
+		const rateLimit = await checkRateLimit(emdash.db, client, "passkey/options", 10, 60);
 		if (!rateLimit.allowed) {
 			return rateLimitResponse(60);
 		}
@@ -57,7 +57,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		const url = new URL(request.url);
 		const options = new OptionsRepository(emdash.db);
 		const siteName = await getSiteTitle(options);
-		const siteUrl = getPublicOrigin(url, emdash?.config);
+		const siteUrl = getBrowserOrigin(url, emdash?.config);
 		const passkeyConfig = getPasskeyConfig(url, siteName, siteUrl);
 
 		// Generate authentication options

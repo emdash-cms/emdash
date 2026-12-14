@@ -78,7 +78,7 @@ jobs:
             });
 
             core.info(`Sweeping ${prs.length} open PRs`);
-            const humanActivity = await fetchHumanActivity(github, owner, repo);
+            const humanActivity = await fetchHumanActivity(github, owner, repo, now);
 
             for (const pr of prs) {
               const prLabels = new Set(pr.labels.map(l => l.name));

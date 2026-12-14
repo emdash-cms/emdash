@@ -190,6 +190,19 @@ describe("createHttpAccess external target validation", () => {
 		expect(mockFetch).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		{ allowedHosts: ["*.localhost"], url: "http://app.localhost/internal" },
+		{ allowedHosts: ["*"], url: "http://App.LocalHost./internal" },
+		{ allowedHosts: ["*"], url: "http://printer.local/internal" },
+		{ allowedHosts: ["*"], url: "http://service.internal/internal" },
+	])("rejects internal hostname $url before dispatch", async ({ allowedHosts, url }) => {
+		mockFetch.mockResolvedValue(okResponse());
+
+		const http = createHttpAccess(pluginId, allowedHosts);
+		await expect(http.fetch(url)).rejects.toThrow("URLs targeting internal hosts are not allowed");
+		expect(mockFetch).not.toHaveBeenCalled();
+	});
+
 	it("rejects allowed hosts that resolve to private addresses before dispatch", async () => {
 		const previous = setDefaultDnsResolver(async () => ["10.0.0.1"]);
 		mockFetch.mockResolvedValue(okResponse());

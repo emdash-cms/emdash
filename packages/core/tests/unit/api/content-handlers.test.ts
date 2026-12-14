@@ -983,7 +983,7 @@ describe("Content Handlers — slug-change auto-redirect", () => {
 		collection: string,
 		entryId: string,
 		data: Record<string, unknown>,
-		newSlug: string,
+		newSlug: string | null,
 	): Promise<void> {
 		const revisionRepo = new RevisionRepository(db);
 		const revision = await revisionRepo.create({
@@ -1151,26 +1151,29 @@ describe("Content Handlers — slug-change auto-redirect", () => {
 		expect(published.error.code).toBe("VALIDATION_ERROR");
 	});
 
-	it("does not replace a live slug with a staged empty slug", async () => {
-		const created = await handleContentCreate(db, "post", {
-			data: { title: "Stable" },
-			slug: "stable",
-			status: "published",
-		});
-		expect(created.success).toBe(true);
-		const id = created.data!.item.id;
+	it.each(["", null] as const)(
+		"does not replace a live slug with a staged empty slug: %j",
+		async (stagedSlug) => {
+			const created = await handleContentCreate(db, "post", {
+				data: { title: "Stable" },
+				slug: "stable",
+				status: "published",
+			});
+			expect(created.success).toBe(true);
+			const id = created.data!.item.id;
 
-		await stageDraftSlugChange("post", id, { title: "Stable" }, "");
+			await stageDraftSlugChange("post", id, { title: "Stable" }, stagedSlug);
 
-		const published = await handleContentPublish(db, "post", id);
-		expect(published.success).toBe(false);
-		if (published.success) return;
-		expect(published.error.code).toBe("VALIDATION_ERROR");
+			const published = await handleContentPublish(db, "post", id);
+			expect(published.success).toBe(false);
+			if (published.success) return;
+			expect(published.error.code).toBe("VALIDATION_ERROR");
 
-		const unchanged = await handleContentGet(db, "post", id);
-		expect(unchanged.success).toBe(true);
-		expect(unchanged.data?.item.slug).toBe("stable");
-	});
+			const unchanged = await handleContentGet(db, "post", id);
+			expect(unchanged.success).toBe(true);
+			expect(unchanged.data?.item.slug).toBe("stable");
+		},
+	);
 
 	it("returns SLUG_CONFLICT naming the slug when the staged slug is taken", async () => {
 		const taken = await handleContentCreate(db, "post", {

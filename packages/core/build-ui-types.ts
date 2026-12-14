@@ -23,7 +23,9 @@ export async function buildUiTypes(): Promise<void> {
 			if (!file.endsWith(".astro")) continue;
 			const filename = join(src, file);
 			const { code, diagnostics } = await convertToTSX(await readFile(filename, "utf8"), {
-				filename,
+				// The compiler writes this name into the sourcemap JSON verbatim and parses
+				// that JSON back, so Windows separators must not reach it as backslashes.
+				filename: filename.replaceAll("\\", "/"),
 				includeScripts: false,
 				includeStyles: false,
 				sourcemap: "external",
@@ -64,6 +66,7 @@ export async function buildUiTypes(): Promise<void> {
 			config: false,
 			entry: {
 				ui: join(src, "ui.ts"),
+				"ui-hooks": join(src, "ui-hooks.ts"),
 				"ui-comments": join(src, "ui-comments.ts"),
 				"ui-search": join(src, "ui-search.ts"),
 				"ui-webmcp-search": join(src, "ui-webmcp-search.ts"),

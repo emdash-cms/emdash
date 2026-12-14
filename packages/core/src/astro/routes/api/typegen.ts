@@ -9,10 +9,12 @@
  * which is essential for Cloudflare Workers where process.cwd() is "/" and
  * node:fs may not be available.
  *
- * Dev-only endpoint - disabled in production.
+ * Dev-only endpoint - only available under `astro dev`.
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 
@@ -22,7 +24,7 @@ export const prerender = false;
  * GET - Return types as plain text (for preview/debugging)
  */
 export const GET: APIRoute = async ({ locals }) => {
-	if (!import.meta.env.DEV) {
+	if (!import.meta.env.DEV || !devServer) {
 		return apiError("FORBIDDEN", "Typegen is only available in development", 403);
 	}
 
@@ -55,7 +57,7 @@ export const GET: APIRoute = async ({ locals }) => {
  * { types: string, hash: string, collections: number }
  */
 export const POST: APIRoute = async ({ locals }) => {
-	if (!import.meta.env.DEV) {
+	if (!import.meta.env.DEV || !devServer) {
 		return apiError("FORBIDDEN", "Typegen is only available in development", 403);
 	}
 

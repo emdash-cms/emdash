@@ -406,19 +406,21 @@ Use `tab` to group related blocks into labelled panels:
 
 ## Repeater and media picker elements
 
-`repeater` and `media_picker` are admin-authoring elements, not ordinary fields in a sandboxed admin-page `form`.
+`repeater` is an authoring element for native plugin Portable Text block forms. `media_picker` works there and in [declarative field widgets](#declarative-field-widgets). Neither is an ordinary field in a sandboxed admin-page `form`.
 
-`repeater` captures an array of objects. Its nested fields are limited to `text_input`, `number_input`, `select`, and `toggle`:
+`repeater` captures an array of objects. Its nested fields support `text_input`, `number_input`, `select`, `toggle`, and `media_picker`.
+
+The following repeater captures images and captions. Each `image` value is the selected asset's URL string:
 
 ```typescript
 {
 	"type": "repeater",
-	"action_id": "items",
-	"label": "Questions",
-	"item_label": "Question",
+	"action_id": "slides",
+	"label": "Slides",
+	"item_label": "Slide",
 	"fields": [
-		{ "type": "text_input", "action_id": "question", "label": "Question" },
-		{ "type": "text_input", "action_id": "answer", "label": "Answer", "multiline": true }
+		{ "type": "media_picker", "action_id": "image", "label": "Image", "mime_type_filter": "image/" },
+		{ "type": "text_input", "action_id": "caption", "label": "Caption" }
 	]
 }
 ```
@@ -433,6 +435,8 @@ Use `tab` to group related blocks into labelled panels:
 	"mime_type_filter": "image/"
 }
 ```
+
+Set `dark_action_id` (builder: `mediaPicker("hero", "Hero", { darkActionId: "hero_dark" })`) to let editors add a second image for dark color schemes once a primary is chosen. The URL is stored under the configured `dark_action_id` key (must be a non-empty string distinct from `action_id`, from every other field's `action_id` or `dark_action_id` in the same block or repeater, and from reserved keys `url`, `id`, and `_`-prefixed keys; invalid or colliding keys throw when the plugin is defined and fail Block Kit validation). Removing the primary clears it. Render with `<Image image={node.hero} darkVariant={node.hero_dark} />`.
 
 ## Dynamic select options (`optionsRoute`)
 

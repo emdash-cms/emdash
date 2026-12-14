@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, ApiResponseError } from "./client.js";
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, ApiResponseError } from "./client.js";
 
 export interface EntryLockHolder {
 	userId: string;
@@ -20,19 +21,20 @@ export interface EntryLockStatus {
 	enabled: boolean;
 	holder: EntryLockHolder | null;
 	heldByCaller: boolean;
+	/** The entry's co-editing room is open, so the room is reported as the holder. */
+	room: boolean;
 }
 
 function lockUrl(
 	collection: string,
 	id: string,
 	query: { locale?: string; token?: string },
-): string {
-	const path = `${API_BASE}/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/lock`;
+): ApiPath {
+	const path = apiPath`${API_BASE_PATH}/content/${collection}/${id}/lock`;
 	const params = new URLSearchParams();
 	if (query.locale) params.set("locale", query.locale);
 	if (query.token) params.set("token", query.token);
-	const search = params.toString();
-	return search ? `${path}?${search}` : path;
+	return withQuery(path, params);
 }
 
 export async function acquireEntryLock(

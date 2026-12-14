@@ -8,19 +8,26 @@
  */
 
 import type { APIRoute } from "astro";
-import { parseWxrString, SchemaRegistry, type WxrData } from "emdash";
 import mime from "mime/lite";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
+import type { NavMenuAnalysis } from "#import/types.js";
 import {
 	isInternalPostType,
 	mapPostTypeToCollection,
 	sanitizeCollectionSlug as sanitizeSlug,
 } from "#import/utils.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { EmDashHandlers } from "#types";
 
+import { parseWxrString, type WxrData } from "../../../../../cli/wxr/parser.js";
+
 export const prerender = false;
+
+/** Budget for a WXR upload: the whole export file plus multipart framing. */
+export const WXR_UPLOAD_BODY_BYTES = 256 * 1024 * 1024;
 
 const NUMERIC_PATTERN = /^-?\d+(\.\d+)?$/;
 
@@ -79,6 +86,8 @@ export interface AttachmentInfo {
 	url?: string;
 	filename?: string;
 	mimeType?: string;
+	alt?: string;
+	caption?: string;
 }
 
 /** Author info from WordPress */
@@ -111,6 +120,8 @@ export interface WxrAnalysis {
 		suggestedType: "string" | "number" | "boolean" | "date" | "json";
 		isInternal: boolean;
 	}>;
+	/** Navigation menus in the export, which the import brings in */
+	navMenus?: NavMenuAnalysis[];
 }
 
 export const POST: APIRoute = async ({ request, locals }) => {
@@ -120,7 +131,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (denied) return denied;
 
 	try {
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, WXR_UPLOAD_BODY_BYTES);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -140,6 +151,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess(analysis);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return handleError(error, "Failed to analyze file", "WXR_ANALYZE_ERROR");
 	}
 };
@@ -299,6 +311,8 @@ function analyzeWxr(
 			url: att.url,
 			filename,
 			mimeType,
+			alt: att.meta.get("_wp_attachment_image_alt") || undefined,
+			caption: att.caption,
 		};
 	});
 
@@ -322,6 +336,14 @@ function analyzeWxr(
 			postCount: a.login ? authorPostCounts.get(a.login) || 0 : 0,
 		})),
 		customFields,
+		navMenus:
+			wxr.navMenus.length > 0
+				? wxr.navMenus.map((menu) => ({
+						name: menu.name,
+						label: menu.label,
+						itemCount: menu.items.length,
+					}))
+				: undefined,
 	};
 }
 

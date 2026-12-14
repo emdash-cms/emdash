@@ -1,10 +1,15 @@
 import { describe, it, expect, vi } from "vitest";
 
+const virtualConfig = vi.hoisted((): { siteUrl?: string } => ({}));
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+
 import {
 	RESPONSIVE_BREAKPOINTS,
 	buildResponsiveImage,
 	formatContentType,
 	gallerySizes,
+	mediaOrigin,
+	optimizableMediaUrl,
 	responsiveSizes,
 	responsiveWidths,
 	toAbsoluteMediaUrl,
@@ -169,6 +174,38 @@ describe("buildResponsiveImage", () => {
 		expect(await buildResponsiveImage(getImage, { src: ABS, width: 800, height: 600 })).toBeNull();
 	});
 
+	it("returns null when the service keeps an SVG in svg format", async () => {
+		const svgUrl = "https://cdn.example.com/logo.svg";
+		const getImage: GetImage = async (opts) => ({
+			src: `/_image?href=${encodeURIComponent(opts.src)}&w=800&f=svg`,
+			srcSet: { attribute: `/_image?href=${encodeURIComponent(opts.src)}&w=640&f=svg 640w` },
+			options: { format: "svg" },
+		});
+		expect(
+			await buildResponsiveImage(getImage, { src: svgUrl, width: 800, height: 600 }),
+		).toBeNull();
+	});
+
+	it("returns transformed URLs when an SVG is rasterized to another format", async () => {
+		const svgUrl = "https://cdn.example.com/logo.svg";
+		const getImage: GetImage = async (opts) => ({
+			src: `/_image?href=${encodeURIComponent(opts.src)}&w=800&f=${opts.format}`,
+			srcSet: { attribute: `/_image?href=logo&w=640&f=${opts.format} 640w` },
+			options: { format: opts.format },
+		});
+		const result = await buildResponsiveImage(getImage, {
+			src: svgUrl,
+			width: 800,
+			height: 600,
+			format: "webp",
+		});
+		expect(result).toEqual({
+			src: `/_image?href=${encodeURIComponent(svgUrl)}&w=800&f=webp`,
+			srcset: "/_image?href=logo&w=640&f=webp 640w",
+			sizes: "(min-width: 800px) 800px, 100vw",
+		});
+	});
+
 	it("returns null when getImage throws (no service available)", async () => {
 		const getImage: GetImage = async () => {
 			throw new Error("no image service");
@@ -230,5 +267,76 @@ describe("toAbsoluteMediaUrl", () => {
 		// "/\\evil.com" would otherwise resolve to https://evil.com.
 		expect(toAbsoluteMediaUrl("/\\evil.com/x.jpg", ORIGIN)).toBe("/\\evil.com/x.jpg");
 		expect(toAbsoluteMediaUrl("/\\/evil.com/x.jpg", ORIGIN)).toBe("/\\/evil.com/x.jpg");
+	});
+});
+
+describe("optimizableMediaUrl", () => {
+	const ORIGIN = "https://example.com";
+
+	it("resolves this site's media against the origin", () => {
+		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.jpg", ORIGIN)).toBe(
+			"https://example.com/_emdash/api/media/file/01ABC.jpg",
+		);
+	});
+
+	it("leaves another site's media URL unoptimized", () => {
+		expect(
+			optimizableMediaUrl("https://other.example/_emdash/api/media/file/01ABC.jpg", ORIGIN),
+		).toBeNull();
+	});
+
+	it("leaves this site's media unoptimized when the image endpoint can't read its key", () => {
+		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.jpg%20(1)", ORIGIN)).toBeNull();
+		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.j%C3%A9pg", ORIGIN)).toBeNull();
+	});
+
+	it("leaves media unoptimized without an origin", () => {
+		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.jpg", undefined)).toBeNull();
+		expect(
+			optimizableMediaUrl("https://example.com/_emdash/api/media/file/01ABC.jpg", undefined),
+		).toBeNull();
+	});
+
+	it("passes other absolute URLs to the image service", () => {
+		expect(optimizableMediaUrl("https://cdn.example.com/a.jpg", undefined)).toBe(
+			"https://cdn.example.com/a.jpg",
+		);
+	});
+
+	it("leaves relative non-media and protocol-relative URLs unoptimized", () => {
+		expect(optimizableMediaUrl("/images/a.jpg", undefined)).toBeNull();
+		expect(optimizableMediaUrl("//evil.com/_emdash/api/media/file/x.jpg", ORIGIN)).toBeNull();
+	});
+});
+
+describe("mediaOrigin", () => {
+	const page = (isPrerendered: boolean, siteUrl?: string) => ({
+		url: new URL("http://localhost:4321/post"),
+		isPrerendered,
+		locals: { emdash: { config: siteUrl ? { siteUrl } : {} } },
+	});
+
+	it("uses the request origin for on-demand pages", () => {
+		expect(mediaOrigin(page(false))).toBe("http://localhost:4321");
+	});
+
+	it("has no origin for a prerendered page without a configured site URL", () => {
+		expect(mediaOrigin(page(true))).toBeUndefined();
+	});
+
+	it("prefers the configured site URL", () => {
+		expect(mediaOrigin(page(true, "https://example.com/blog/"))).toBe("https://example.com");
+		expect(mediaOrigin(page(false, "https://example.com"))).toBe("https://example.com");
+	});
+
+	it("uses the build-time site URL when the request's locals carry no config", () => {
+		virtualConfig.siteUrl = "https://example.com";
+		try {
+			const anonymous = { url: new URL("http://localhost:4321/post"), locals: { emdash: {} } };
+			expect(mediaOrigin({ ...anonymous, isPrerendered: true })).toBe("https://example.com");
+			expect(mediaOrigin({ ...anonymous, isPrerendered: false })).toBe("https://example.com");
+		} finally {
+			delete virtualConfig.siteUrl;
+		}
 	});
 });

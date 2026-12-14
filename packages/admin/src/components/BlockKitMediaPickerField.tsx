@@ -1,10 +1,12 @@
-import { Button } from "@cloudflare/kumo";
+import { Button, LayerCard, Text } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
-import { Image as ImageIcon, ImageBroken, X } from "@phosphor-icons/react";
+import { Image as ImageIcon, ImageBroken, ImageSquare, Moon, X } from "@phosphor-icons/react";
 import * as React from "react";
 
 import type { MediaItem } from "../lib/api";
+import { isLocalMediaFileUrl, localMediaFileUrl } from "../lib/media-utils.js";
 import { isSafeUrl } from "../lib/url";
+import { cn } from "../lib/utils.js";
 import { MediaPickerModal } from "./MediaPickerModal";
 
 export interface BlockKitMediaPickerFieldProps {
@@ -12,8 +14,112 @@ export interface BlockKitMediaPickerFieldProps {
 	label: string;
 	placeholder?: string;
 	mimeTypeFilter?: string;
+	/** Match the labels of the fields around it: Kumo fields use `base`. */
+	labelSize?: "sm" | "base";
 	value: unknown;
 	onChange: (actionId: string, value: unknown) => void;
+	/** Action ID used to store a dark mode variant image. When set, offers a second slot. */
+	darkActionId?: string;
+	darkValue?: unknown;
+	/** Apply several value changes at once; falls back to sequential `onChange` calls. */
+	onChangeMany?: (patch: Record<string, unknown>) => void;
+}
+
+interface SelectedMediaCardProps {
+	broken: boolean;
+	label: string;
+	/** Replaces the default "Selected image" title. */
+	heading?: string;
+	url: string;
+	onError: () => void;
+	onRemove: () => void;
+	onReplace: () => void;
+}
+
+const FILE_EXTENSION_RE = /\.[a-z0-9]{1,8}$/i;
+
+/** Image provider URLs often end in a variant such as `w=400,fit=scale-down`, not a filename. */
+function mediaFilename(url: string): string | undefined {
+	let segment: string | undefined;
+	try {
+		segment = new URL(url, "https://emdash.local").pathname.split("/").findLast(Boolean);
+	} catch {
+		return undefined;
+	}
+	if (!segment) return undefined;
+	let filename = segment;
+	try {
+		filename = decodeURIComponent(segment);
+	} catch {
+		// Keep the encoded segment when it holds a malformed escape.
+	}
+	return FILE_EXTENSION_RE.test(filename) ? filename : undefined;
+}
+
+function SelectedMediaCard({
+	broken,
+	label,
+	heading,
+	url,
+	onError,
+	onRemove,
+	onReplace,
+}: SelectedMediaCardProps) {
+	const { t } = useLingui();
+	const title = heading || (!isLocalMediaFileUrl(url) && mediaFilename(url)) || t`Selected image`;
+
+	return (
+		<LayerCard className="grid w-full grid-cols-[5rem_minmax(0,1fr)] items-center rounded-xl p-0">
+			<div className="m-2 h-16 overflow-hidden rounded-lg bg-kumo-tint ring ring-kumo-line">
+				{broken ? (
+					<div className="flex h-full items-center justify-center text-kumo-subtle">
+						<ImageBroken className="size-5" aria-hidden="true" />
+					</div>
+				) : (
+					<img
+						src={url}
+						alt=""
+						className="emdash-media-transparency-grid size-full object-contain"
+						referrerPolicy="no-referrer"
+						loading="lazy"
+						onError={onError}
+					/>
+				)}
+			</div>
+			<div className="flex min-w-0 flex-col gap-2 px-2 py-2 pe-3">
+				<Text as="p" bold truncate>
+					<bdi dir="auto">{title}</bdi>
+				</Text>
+				{broken && (
+					<Text as="p" variant="secondary" size="xs">
+						{t`Image not found`}
+					</Text>
+				)}
+				<div className="flex flex-wrap items-center gap-2">
+					<Button
+						type="button"
+						size="sm"
+						variant="secondary"
+						icon={<ImageSquare aria-hidden="true" />}
+						onClick={onReplace}
+						aria-label={t`Replace ${label}`}
+					>
+						{t`Replace`}
+					</Button>
+					<Button
+						type="button"
+						size="sm"
+						variant="secondary-destructive"
+						icon={<X aria-hidden="true" />}
+						onClick={onRemove}
+						aria-label={t`Remove ${label}`}
+					>
+						{t`Remove`}
+					</Button>
+				</div>
+			</div>
+		</LayerCard>
+	);
 }
 
 /**
@@ -30,20 +136,53 @@ export function BlockKitMediaPickerField({
 	label,
 	placeholder,
 	mimeTypeFilter,
+	labelSize = "base",
 	value,
 	onChange,
+	darkActionId,
+	darkValue,
+	onChangeMany,
 }: BlockKitMediaPickerFieldProps) {
 	const { t } = useLingui();
 	const labelId = React.useId();
 	const [pickerOpen, setPickerOpen] = React.useState(false);
+	const [pickerTarget, setPickerTarget] = React.useState<"image" | "darkVariant">("image");
 	const [imageBroken, setImageBroken] = React.useState(false);
+	const [darkImageBroken, setDarkImageBroken] = React.useState(false);
 	const url = typeof value === "string" && value.length > 0 ? value : "";
+	const darkUrl = typeof darkValue === "string" && darkValue.length > 0 ? darkValue : "";
+	const darkKey = darkActionId && darkActionId !== actionId ? darkActionId : undefined;
+	const darkLabel = t`${label} (dark mode)`;
 
 	React.useEffect(() => {
 		setImageBroken(false);
 	}, [url]);
+	React.useEffect(() => {
+		setDarkImageBroken(false);
+	}, [darkUrl]);
 	const filter = mimeTypeFilter ?? "image/";
 	const canPreview = isSafePreviewUrl(url);
+	const canPreviewDark = isSafePreviewUrl(darkUrl);
+	const darkTarget = pickerTarget === "darkVariant";
+	const showDarkSlot = Boolean(darkKey) && canPreview;
+
+	const openPicker = (target: "image" | "darkVariant") => {
+		setPickerTarget(target);
+		setPickerOpen(true);
+	};
+
+	const removePrimary = () => {
+		if (darkKey && darkUrl) {
+			const patch = { [actionId]: "", [darkKey]: "" };
+			if (onChangeMany) onChangeMany(patch);
+			else {
+				onChange(actionId, "");
+				onChange(darkKey, "");
+			}
+			return;
+		}
+		onChange(actionId, "");
+	};
 
 	const handleSelect = (item: MediaItem) => {
 		// `MediaPickerModal` returns URL-inserted items with `id: ""` and no
@@ -52,95 +191,89 @@ export function BlockKitMediaPickerField({
 		// `/_emdash/api/media/file/` path. Detect local explicitly.
 		const isLocalMedia = item.provider === "local" || !!item.storageKey;
 		const localKey = item.storageKey || item.id;
-		const nextUrl = isLocalMedia && localKey ? `/_emdash/api/media/file/${localKey}` : item.url;
+		const nextUrl = isLocalMedia && localKey ? localMediaFileUrl(localKey) : item.url;
 		if (!nextUrl) return;
+		if (darkTarget) {
+			if (!darkKey) return;
+			onChange(darkKey, nextUrl);
+			return;
+		}
 		onChange(actionId, nextUrl);
 	};
 
 	return (
 		<div role="group" aria-labelledby={labelId}>
-			<span id={labelId} className="mb-1.5 block text-base font-medium text-kumo-default">
+			<span
+				id={labelId}
+				className={cn(
+					"mb-1.5 block font-medium text-kumo-default",
+					labelSize === "sm" ? "text-sm" : "text-base",
+				)}
+			>
 				{label}
 			</span>
 			{canPreview ? (
-				imageBroken ? (
-					<div className="relative group min-h-20">
-						<div className="flex min-h-20 w-full items-center justify-center gap-2 rounded-md border border-kumo-line bg-kumo-tint text-kumo-subtle">
-							<ImageBroken className="h-5 w-5" />
-							<span className="text-xs leading-4">{t`Image not found`}</span>
-						</div>
-						<div className="absolute top-2 end-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity flex gap-1">
-							<Button
-								type="button"
-								size="sm"
-								variant="secondary"
-								onClick={() => setPickerOpen(true)}
-							>
-								{t`Change`}
-							</Button>
-							<Button
-								type="button"
-								shape="square"
-								variant="destructive"
-								className="h-8 w-8"
-								onClick={() => onChange(actionId, "")}
-								aria-label={t`Remove`}
-							>
-								<X className="h-4 w-4" />
-							</Button>
-						</div>
-					</div>
-				) : (
-					<div className="relative group">
-						<img
-							src={url}
-							alt=""
-							className="emdash-media-transparency-grid max-h-40 min-h-20 w-full rounded-md border border-kumo-line object-contain"
-							referrerPolicy="no-referrer"
-							loading="lazy"
-							onError={() => setImageBroken(true)}
-						/>
-						<div className="absolute top-2 end-2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity flex gap-1">
-							<Button
-								type="button"
-								size="sm"
-								variant="secondary"
-								onClick={() => setPickerOpen(true)}
-							>
-								{t`Change`}
-							</Button>
-							<Button
-								type="button"
-								shape="square"
-								variant="destructive"
-								className="h-8 w-8"
-								onClick={() => onChange(actionId, "")}
-								aria-label={t`Remove`}
-							>
-								<X className="h-4 w-4" />
-							</Button>
-						</div>
-					</div>
-				)
+				<SelectedMediaCard
+					broken={imageBroken}
+					label={label}
+					url={url}
+					onError={() => setImageBroken(true)}
+					onReplace={() => openPicker("image")}
+					onRemove={removePrimary}
+				/>
 			) : (
 				<Button
 					type="button"
 					variant="outline"
-					className="w-full h-24 justify-center border-dashed"
-					onClick={() => setPickerOpen(true)}
+					className="h-24 w-full justify-center rounded-xl border-dashed bg-kumo-control"
+					onClick={() => openPicker("image")}
 				>
 					<div className="flex flex-col items-center gap-1.5 text-kumo-subtle">
-						<ImageIcon className="h-6 w-6" />
-						<span className="text-base">{placeholder ?? t`Select media`}</span>
+						<ImageIcon className="size-6" aria-hidden="true" />
+						<span className="text-sm">{placeholder ?? t`Select media`}</span>
 					</div>
 				</Button>
 			)}
+			{showDarkSlot &&
+				(canPreviewDark ? (
+					<div className="mt-2">
+						<SelectedMediaCard
+							broken={darkImageBroken}
+							label={darkLabel}
+							heading={t`Dark mode variant`}
+							url={darkUrl}
+							onError={() => setDarkImageBroken(true)}
+							onReplace={() => openPicker("darkVariant")}
+							onRemove={() => darkKey && onChange(darkKey, "")}
+						/>
+					</div>
+				) : (
+					<Button
+						type="button"
+						variant="secondary"
+						size="sm"
+						className="mt-2"
+						icon={<Moon aria-hidden="true" />}
+						onClick={() => openPicker("darkVariant")}
+					>
+						{t`Add dark mode variant`}
+					</Button>
+				))}
 			<MediaPickerModal
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
 				onSelect={handleSelect}
 				mimeTypeFilter={filter}
-				title={t`Select ${label}`}
+				title={
+					darkTarget
+						? canPreviewDark
+							? t`Replace ${darkLabel}`
+							: t`Select ${darkLabel}`
+						: canPreview
+							? t`Replace ${label}`
+							: t`Select ${label}`
+				}
+				confirmLabel={(darkTarget ? canPreviewDark : canPreview) ? t`Replace` : undefined}
 			/>
 		</div>
 	);

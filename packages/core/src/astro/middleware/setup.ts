@@ -14,12 +14,25 @@
 
 import { defineMiddleware } from "astro:middleware";
 
+import { apiError } from "../../api/error.js";
+import { stripBasePath } from "../../api/public-url.js";
+import {
+	isSetupKnownComplete,
+	clearSetupComplete,
+	isSetupOnlyRoute,
+	markSetupComplete,
+} from "../../api/setup-state.js";
 import { getAuthMode } from "../../auth/mode.js";
 
 export const onRequest = defineMiddleware(async (context, next) => {
+	const pathname = stripBasePath(context.url.pathname);
+	if (isSetupKnownComplete() && isSetupOnlyRoute(pathname)) {
+		return apiError("NOT_FOUND", "Not found", 404);
+	}
+
 	// Only check setup on admin routes (but not the setup page itself)
-	const isAdminRoute = context.url.pathname.startsWith("/_emdash/admin");
-	const isSetupRoute = context.url.pathname.startsWith("/_emdash/admin/setup");
+	const isAdminRoute = pathname.startsWith("/_emdash/admin");
+	const isSetupRoute = pathname.startsWith("/_emdash/admin/setup");
 
 	if (isAdminRoute && !isSetupRoute) {
 		// Check if setup is complete
@@ -52,6 +65,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 			if (!isComplete) {
 				// Redirect to setup wizard
+				clearSetupComplete();
 				return context.redirect("/_emdash/admin/setup");
 			}
 
@@ -68,15 +82,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					.select((eb) => eb.fn.countAll<number>().as("count"))
 					.executeTakeFirstOrThrow();
 
-				if (userCount.count === 0) {
+				// PostgreSQL returns COUNT(*) as a string.
+				if (Number(userCount.count) === 0) {
 					// No users - need to complete admin creation
+					clearSetupComplete();
 					return context.redirect("/_emdash/admin/setup");
 				}
 			}
+			markSetupComplete();
 		} catch (error) {
 			// If the options table doesn't exist yet, redirect to setup
 			// This handles fresh installations where migrations haven't run
 			if (error instanceof Error && error.message.includes("no such table")) {
+				clearSetupComplete();
 				return context.redirect("/_emdash/admin/setup");
 			}
 

@@ -58,6 +58,22 @@ describe("requestEndedAuthenticated", () => {
 			requestEndedAuthenticated(false, jar(["emdash-edit-mode=true; Path=/", "theme=dark"])),
 		).toBe(false);
 	});
+
+	it("looks for the configured session cookie name", () => {
+		const created = jar(["__Host-astro-session=abc123; Path=/; HttpOnly; Secure"]);
+		expect(requestEndedAuthenticated(false, created, "__Host-astro-session")).toBe(true);
+		expect(requestEndedAuthenticated(false, created)).toBe(false);
+	});
+
+	it("is false when the only session cookie set moved an arriving one to its __Host- name", () => {
+		const moved = jar(["__Host-astro-session=old-id; Path=/; HttpOnly; Secure"]);
+		expect(requestEndedAuthenticated(false, moved, "__Host-astro-session", "old-id")).toBe(false);
+
+		const regenerated = jar(["__Host-astro-session=new-id; Path=/; HttpOnly; Secure"]);
+		expect(requestEndedAuthenticated(false, regenerated, "__Host-astro-session", "old-id")).toBe(
+			true,
+		);
+	});
 });
 
 describe("wrapResponseForScopedClose", () => {

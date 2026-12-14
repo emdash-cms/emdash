@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import { validateIdentifier } from "../../../src/database/validate.js";
 import { installMediaUsageCaptureTriggers } from "../../../src/media/usage/capture-triggers.js";
 import {
@@ -19,6 +20,7 @@ import {
 	buildContentMediaUsageSourceKey,
 	type MediaUsageContentSourceVariant,
 } from "../../../src/media/usage/source-key.js";
+import { createRequestMetrics, runWithContext } from "../../../src/request-context.js";
 import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -45,6 +47,23 @@ describeEachDialect("content media usage repair", (dialect) => {
 
 	afterEach(async () => {
 		await teardownForDialect(ctx);
+	});
+
+	it("does not impose a D1 request budget on databases without a request query limit", async () => {
+		await insertPost(ctx, {
+			slug: "unlimited-repair",
+			status: "published",
+			data: { hero: { id: "unlimited-media", provider: "local" } },
+		});
+		const metrics = createRequestMetrics(performance.now());
+		metrics.dbCount = 2_000;
+
+		const result = await runWithContext({ editMode: false, metrics }, () =>
+			repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" }),
+		);
+
+		expect(result.status).toBe("complete");
+		expect(await usageRepo.findCurrentUsageByMediaId("unlimited-media")).toHaveLength(1);
 	});
 
 	it("scans collection content IDs in deterministic order", async () => {
@@ -128,7 +147,10 @@ describeEachDialect("content media usage repair", (dialect) => {
 	});
 
 	it("indexes rich text media named by its file URL", async () => {
+		await new OptionsRepository(ctx.db).set("site:url", "https://content.example.test");
 		await registry.createField("posts", { slug: "body", label: "Body", type: "portableText" });
+		await registry.createField("posts", { slug: "download", label: "Download", type: "string" });
+		await registry.createField("posts", { slug: "source", label: "Source", type: "url" });
 		const media = new MediaRepository(ctx.db);
 		const image = await media.create({
 			filename: "slash-menu.png",
@@ -140,6 +162,21 @@ describeEachDialect("content media usage repair", (dialect) => {
 			mimeType: "video/mp4",
 			storageKey: "01K0EDITORVIDEO.mp4",
 		});
+		const pdf = await media.create({
+			filename: "linked.pdf",
+			mimeType: "application/pdf",
+			storageKey: "01K0LINKEDPDF.pdf",
+		});
+		const htmlImage = await media.create({
+			filename: "html-image.png",
+			mimeType: "image/png",
+			storageKey: "01K0HTMLIMAGE.png",
+		});
+		const htmlPdf = await media.create({
+			filename: "html-document.pdf",
+			mimeType: "application/pdf",
+			storageKey: "01K0HTMLPDF.pdf",
+		});
 		const post = await insertPost(ctx, {
 			slug: "release-notes",
 			status: "published",
@@ -147,27 +184,48 @@ describeEachDialect("content media usage repair", (dialect) => {
 		});
 		await sql`
 			UPDATE ec_posts
-			SET body = ${JSON.stringify([
-				{
-					_type: "image",
-					_key: "markdown",
-					alt: "Slash menu",
-					asset: { url: "/_emdash/api/media/file/01K0MARKDOWNIMAGE.png" },
-				},
-				{
-					_type: "video",
-					_key: "editor",
-					asset: {
-						_ref: "/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
-						url: "/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
+			SET download = ${"https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf"},
+				source = ${"https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4"},
+				body = ${JSON.stringify([
+					{
+						_type: "image",
+						_key: "markdown",
+						alt: "Slash menu",
+						asset: {
+							url: "https://content.example.test/_emdash/api/media/file/01K0MARKDOWNIMAGE.png",
+						},
 					},
-				},
-				{
-					_type: "image",
-					_key: "missing",
-					asset: { url: "/_emdash/api/media/file/01K0DELETED.png" },
-				},
-			])}
+					{
+						_type: "video",
+						_key: "editor",
+						asset: {
+							_ref: "https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
+							url: "https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
+						},
+					},
+					{
+						_type: "image",
+						_key: "missing",
+						asset: { url: "/_emdash/api/media/file/01K0DELETED.png" },
+					},
+					{
+						_type: "htmlBlock",
+						_key: "html-links",
+						html: '<a href="https://content.example.test/_emdash/api/media/file/01K0HTMLPDF.pdf"><img src="https://content.example.test/_emdash/api/media/file/01K0HTMLIMAGE.png"></a>',
+					},
+					{
+						_type: "block",
+						_key: "linked",
+						children: [{ _type: "span", text: "Download PDF" }],
+						markDefs: [
+							{
+								_type: "link",
+								_key: "pdf-link",
+								href: "https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf",
+							},
+						],
+					},
+				])}
 			WHERE id = ${post.id}
 		`.execute(ctx.db);
 
@@ -186,15 +244,65 @@ describeEachDialect("content media usage repair", (dialect) => {
 				}),
 			},
 		]);
-		expect(await usageRepo.findCurrentUsageByMediaId(video.id)).toEqual([
-			{
-				source: expect.objectContaining({ contentId: post.id }),
-				occurrence: expect.objectContaining({
-					fieldPath: "body[1].asset._ref",
-					referenceType: "portable_text_video",
-					mediaId: video.id,
+		expect(await usageRepo.findCurrentUsageByMediaId(video.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "body[1].asset._ref",
+						referenceType: "portable_text_video",
+						mediaId: video.id,
+					}),
 				}),
-			},
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(pdf.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "download",
+						referenceType: "link",
+						mediaId: pdf.id,
+					}),
+				}),
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "body[4].markDefs[0].href",
+						referenceType: "link",
+						mediaId: pdf.id,
+					}),
+				}),
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(video.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "source",
+						referenceType: "link",
+						mediaId: video.id,
+					}),
+				}),
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(htmlImage.id)).toEqual([
+			expect.objectContaining({
+				occurrence: expect.objectContaining({
+					fieldPath: "body[3].html",
+					occurrenceIndex: 1,
+					referenceType: "link",
+					mediaId: htmlImage.id,
+				}),
+			}),
+		]);
+		expect(await usageRepo.findCurrentUsageByMediaId(htmlPdf.id)).toEqual([
+			expect.objectContaining({
+				occurrence: expect.objectContaining({
+					fieldPath: "body[3].html",
+					occurrenceIndex: 0,
+					referenceType: "link",
+					mediaId: htmlPdf.id,
+				}),
+			}),
 		]);
 		const occurrences = await ctx.db
 			.selectFrom("_emdash_media_usage")
@@ -203,6 +311,11 @@ describeEachDialect("content media usage repair", (dialect) => {
 		expect(occurrences.map((row) => row.field_path).toSorted()).toEqual([
 			"body[0].asset.url",
 			"body[1].asset._ref",
+			"body[3].html",
+			"body[3].html",
+			"body[4].markDefs[0].href",
+			"download",
+			"source",
 		]);
 	});
 
@@ -771,12 +884,15 @@ describeEachDialect("content media usage repair", (dialect) => {
 
 		const result = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
 
+		// Both posts are read in one batch, so the delete lands after `post_deleted` was
+		// read: repair writes its source, then the orphan pass removes it again.
 		expect(result).toEqual(
 			expect.objectContaining({
 				status: "partial",
-				indexedSourceCount: 1,
+				indexedSourceCount: 2,
 				failedSourceCount: 0,
 				skippedSourceCount: 1,
+				deletedSourceCount: 1,
 				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
 			}),
 		);
@@ -793,11 +909,145 @@ describeEachDialect("content media usage repair", (dialect) => {
 		).toEqual(
 			expect.objectContaining({
 				status: "partial",
-				indexedSourceCount: 1,
+				indexedSourceCount: 2,
 				failedSourceCount: 0,
 				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
 			}),
 		);
+	});
+
+	it("treats content deleted before its batch is read as a skipped conflict", async () => {
+		await insertPost(ctx, {
+			id: "post_a",
+			slug: "first-post",
+			status: "published",
+			data: {
+				title: "First Post",
+				hero: { id: "media-first", provider: "local", mimeType: "image/webp" },
+			},
+		});
+		// 50 more posts fill the first batch, so `post_deleted` is read in the second.
+		for (let index = 0; index < 50; index++) {
+			await insertPost(ctx, {
+				id: `post_b${String(index).padStart(2, "0")}`,
+				slug: `filler-post-${index}`,
+				status: "published",
+				data: { title: `Filler ${index}` },
+			});
+		}
+		await insertPost(ctx, {
+			id: "post_deleted",
+			slug: "deleted-during-repair",
+			status: "published",
+			data: {
+				title: "Deleted During Repair",
+				hero: { id: "media-deleted", provider: "local", mimeType: "image/webp" },
+			},
+		});
+		await installConcurrentPostDeleteTrigger(ctx);
+
+		const result = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+
+		expect(result).toEqual(
+			expect.objectContaining({
+				status: "partial",
+				indexedSourceCount: 51,
+				failedSourceCount: 0,
+				skippedSourceCount: 1,
+				deletedSourceCount: 0,
+				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
+			}),
+		);
+		expect(await usageRepo.findSource(sourceKey("post_deleted", "columns"))).toBeNull();
+		expect(await usageRepo.findCurrentUsageByMediaId("media-deleted")).toEqual([]);
+	});
+
+	it("repairs a collection larger than one read batch and leaves unchanged sources untouched", async () => {
+		const total = 120;
+		for (let index = 0; index < total; index++) {
+			await insertPost(ctx, {
+				id: `post_${String(index).padStart(3, "0")}`,
+				slug: `batched-post-${index}`,
+				status: "published",
+				data: {
+					title: `Post ${index}`,
+					hero: { id: `media-batched-${index}`, provider: "local", mimeType: "image/webp" },
+				},
+			});
+		}
+
+		const first = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterFirst = await currentGenerations(ctx);
+		const second = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+
+		expect(first).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(second).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(generationsAfterFirst.size).toBe(total);
+		expect(await currentGenerations(ctx)).toEqual(generationsAfterFirst);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-batched-119")).toHaveLength(1);
+	});
+
+	it("confirms unchanged canonical sources as a batch and still replaces changed ones", async () => {
+		const total = 120;
+		for (let index = 0; index < total; index++) {
+			await insertPost(ctx, {
+				id: `post_${String(index).padStart(3, "0")}`,
+				slug: `canonical-batched-${index}`,
+				status: "published",
+				data: {
+					title: `Post ${index}`,
+					hero: { id: `media-canonical-${index}`, provider: "local", mimeType: "image/webp" },
+				},
+			});
+		}
+		const collectionId = await activateIncrementalRepair(ctx, "posts");
+		const first = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterFirst = await currentGenerations(ctx);
+		for (const index of [7, 100]) {
+			await sql`
+				UPDATE ec_posts
+				SET hero = ${serializeFieldValue({ id: `media-replaced-${index}`, provider: "local" })}
+				WHERE id = ${`post_${String(index).padStart(3, "0")}`}
+			`.execute(ctx.db);
+		}
+
+		const second = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterSecond = await currentGenerations(ctx);
+
+		expect(first).toEqual(
+			expect.objectContaining({ status: "complete", indexedSourceCount: total }),
+		);
+		expect(second).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(generationsAfterFirst.size).toBe(total);
+		const changed = [...generationsAfterSecond]
+			.filter(([key, generation]) => generationsAfterFirst.get(key) !== generation)
+			.map(([key]) => key)
+			.toSorted();
+		expect(changed).toEqual(
+			["post_007", "post_100"]
+				.map((id) => canonicalContentSourceKey(collectionId, id, "columns"))
+				.toSorted(),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-canonical-100")).toEqual([]);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-replaced-100")).toHaveLength(1);
 	});
 
 	it("reports skipped-only repair source conflicts as partial", async () => {
@@ -1542,6 +1792,15 @@ async function setMismatchedDraftRevision(
 		SET draft_revision_id = ${revisionId}
 		WHERE id = ${contentId}
 	`.execute(ctx.db);
+}
+
+async function currentGenerations(ctx: DialectTestContext): Promise<Map<string, string>> {
+	const rows = await ctx.db
+		.selectFrom("_emdash_media_usage_sources")
+		.select(["source_key", "current_generation"])
+		.where("source_type", "=", "content")
+		.execute();
+	return new Map(rows.map((row) => [row.source_key, row.current_generation]));
 }
 
 async function insertPost(ctx: DialectTestContext, input: TestPostInput): Promise<TestPost> {

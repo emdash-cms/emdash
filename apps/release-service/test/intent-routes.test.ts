@@ -565,6 +565,108 @@ describe("release intent API", () => {
 		});
 	});
 
+	it("reads and cancels only with a workload that satisfies the current policy", async () => {
+		await env.PUBLISHER_DO.getByName(PUBLISHER_DID).putWorkloadPolicy({
+			publisherDid: PUBLISHER_DID,
+			packageSlug: "gallery",
+			repository: "example/gallery",
+			repositoryId: "123456789",
+			repositoryOwnerId: "987654321",
+			workflowRef: "example/gallery/.github/workflows/release.yml@refs/heads/main",
+			allowedRefs: ["refs/heads/main"],
+			allowedEnvironments: ["release"],
+			active: true,
+			expectedVersion: null,
+			now: NOW - 1,
+		});
+		const configuration = await loadConfiguration(TEST_BINDINGS);
+		const submitted = await handleSubmitReleaseIntent(
+			request("/v1/release-intents", await token({ environment: "release" }), {
+				method: "POST",
+				body: {
+					publisherDid: PUBLISHER_DID,
+					packageSlug: "gallery",
+					version: "1.2.3",
+					release: release(),
+				},
+				idempotencyKey: "github-run-100-attempt-1",
+			}),
+			"request-1",
+			configuration,
+			submitDependencies,
+		);
+		expect(submitted.status).toBe(202);
+
+		const otherJobToken = await token({ environment: "preview" });
+		const status = await handleGetReleaseIntent(
+			request(
+				`/v1/release-intents/${INTENT_ID}?publisher=${encodeURIComponent(PUBLISHER_DID)}`,
+				otherJobToken,
+			),
+			"request-2",
+			configuration,
+			{ intentId: INTENT_ID },
+			keyResolver,
+		);
+		expect(status.status).toBe(403);
+		await expect(status.json()).resolves.toMatchObject({
+			error: { code: "WORKLOAD_NOT_ALLOWED" },
+		});
+
+		const cancelled = await handleCancelReleaseIntent(
+			request(
+				`/v1/release-intents/${INTENT_ID}/cancel?publisher=${encodeURIComponent(PUBLISHER_DID)}`,
+				otherJobToken,
+				{ method: "POST", body: {}, idempotencyKey: "cancel-run-100-attempt-1" },
+			),
+			"request-3",
+			configuration,
+			{ intentId: INTENT_ID },
+			keyResolver,
+		);
+		expect(cancelled.status).toBe(403);
+		await expect(cancelled.json()).resolves.toMatchObject({
+			error: { code: "WORKLOAD_NOT_ALLOWED" },
+		});
+		await expect(
+			env.PUBLISHER_DO.getByName(PUBLISHER_DID).getIntent(PUBLISHER_DID, INTENT_ID),
+		).resolves.toMatchObject({ state: "received" });
+	});
+
+	it("counts a reused idempotency key for a different version against the rate limit", async () => {
+		await putPolicy();
+		const configuration = await loadConfiguration(TEST_BINDINGS);
+		const workloadToken = await token();
+		const submit = (version: string, idempotencyKey: string, index: number) => {
+			const value = release();
+			value.version = version;
+			return handleSubmitReleaseIntent(
+				request("/v1/release-intents", workloadToken, {
+					method: "POST",
+					body: { publisherDid: PUBLISHER_DID, packageSlug: "gallery", version, release: value },
+					idempotencyKey,
+				}),
+				`request-${index}`,
+				configuration,
+				{ ...submitDependencies, intentId: () => ulid(NOW + index) },
+			);
+		};
+		for (let index = 0; index < 30; index += 1) {
+			const response = await submit(
+				`1.2.${index}`,
+				`github-rate-limit-${String(index).padStart(4, "0")}`,
+				index,
+			);
+			expect(response.status).toBe(202);
+		}
+
+		const reused = await submit("1.2.30", "github-rate-limit-0000", 30);
+		expect(reused.status).toBe(429);
+		await expect(reused.json()).resolves.toMatchObject({
+			error: { code: "WORKLOAD_RATE_LIMITED" },
+		});
+	});
+
 	it("authenticates bearer requests before looking up intent state", async () => {
 		const publisherDid = "did:x:unauthenticated";
 		const configuration = await loadConfiguration(TEST_BINDINGS);

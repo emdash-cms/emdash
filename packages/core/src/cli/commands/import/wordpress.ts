@@ -34,6 +34,7 @@ const PHP_STRING_PATTERN = /s:\d+:"(.*)";/;
 const PHP_ARRAY_PATTERN = /s:(\d+):"([^"]+)";(?:s:(\d+):"([^"]+)"|i:(\d+)|b:([01]))/g;
 const SHELL_SAFE_ARG_PATTERN = /^[\w@%+=:,./-]+$/;
 const UPLOAD_PATH_PATTERN = /\/wp-content\/uploads\/(.+)$/;
+const UNSAFE_FIELD_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** Type guard for Record<string, unknown> */
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -150,6 +151,8 @@ export interface ImportResult {
 	}>;
 	/** Errors encountered */
 	errors: Array<{ id?: number; message: string }>;
+	/** Posts converted as drafts because they had a password in WordPress (execute phase) */
+	passwordProtected?: Array<{ id?: number; title: string; path: string }>;
 	/** Next steps for the user/agent */
 	nextSteps: string[];
 }
@@ -684,6 +687,14 @@ export async function executeWordPressImport(
 				}
 			}
 
+			if (post.postPassword) {
+				(result.passwordProtected ??= []).push({
+					id: post.id,
+					title: post.title || "Untitled",
+					path: outputPath,
+				});
+			}
+
 			stats.imported++;
 			stats.byCollection.set(collection, (stats.byCollection.get(collection) || 0) + 1);
 
@@ -825,6 +836,17 @@ export async function executeWordPressImport(
 		log(`  ${collection}: ${count}`);
 	}
 
+	if (result.passwordProtected) {
+		log(
+			pc.bold(
+				`\n${options.dryRun ? "Would convert" : "Converted"} as drafts because they are password-protected in WordPress:`,
+			),
+		);
+		for (const entry of result.passwordProtected) {
+			log(`  ${entry.title} (${entry.path})`);
+		}
+	}
+
 	if (redirects.size > 0 && !options.dryRun) {
 		log(pc.dim(`\nRedirect map written to: ${redirectPath}`));
 	}
@@ -927,7 +949,8 @@ function convertPostWithConfig(
 	// Extract slug
 	const slug = extractSlug(post.link) || slugify(post.title || "untitled");
 
-	const status = mapStatus(post.status);
+	const sourceStatus = mapStatus(post.status);
+	const status = post.postPassword ? "draft" : sourceStatus;
 	const scheduled = status === "scheduled";
 
 	// Build data object
@@ -935,7 +958,8 @@ function convertPostWithConfig(
 		title: post.title,
 		content,
 		status,
-		publishedAt: post.pubDate && !scheduled ? new Date(post.pubDate).toISOString() : null,
+		publishedAt:
+			post.pubDate && sourceStatus !== "scheduled" ? new Date(post.pubDate).toISOString() : null,
 		...(scheduled && {
 			scheduledAt:
 				parseWxrDate(post.postDateGmt, post.pubDate, post.postDate)?.toISOString() ?? null,
@@ -986,24 +1010,22 @@ function convertPostWithConfig(
 		}
 
 		// Handle nested fields (e.g., seo.title)
-		if (fieldName.includes(".")) {
-			const parts = fieldName.split(".");
-			let obj: Record<string, unknown> = data;
-			for (let i = 0; i < parts.length - 1; i++) {
-				const part = parts[i];
-				const nested = obj[part];
-				if (isRecord(nested)) {
-					obj = nested;
-				} else {
-					const newObj: Record<string, unknown> = {};
-					obj[part] = newObj;
-					obj = newObj;
-				}
+		const parts = fieldName.split(".");
+		if (parts.some((part) => UNSAFE_FIELD_SEGMENTS.has(part))) continue;
+		if (post.postPassword && parts[0] === "status") continue;
+		let obj: Record<string, unknown> = data;
+		for (let i = 0; i < parts.length - 1; i++) {
+			const part = parts[i];
+			const nested = Object.hasOwn(obj, part) ? obj[part] : undefined;
+			if (isRecord(nested)) {
+				obj = nested;
+			} else {
+				const newObj: Record<string, unknown> = {};
+				obj[part] = newObj;
+				obj = newObj;
 			}
-			obj[parts.at(-1)!] = fieldValue;
-		} else {
-			data[fieldName] = fieldValue;
 		}
+		obj[parts.at(-1)!] = fieldValue;
 	}
 
 	// Original WP metadata for reference
