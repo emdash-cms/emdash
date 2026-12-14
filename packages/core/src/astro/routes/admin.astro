@@ -19,15 +19,19 @@ import { componentDataByCssVariable } from "virtual:astro:assets/fonts/internal"
 export const prerender = false;
 
 import { resolveLocale, getLocaleDir } from "@emdash-cms/admin/locales/config";
-import { loadMessages, translateAdminShellStrings } from "@emdash-cms/admin/locales/server";
+import { loadServerMessages, translateAdminShellStrings } from "@emdash-cms/admin/locales/server";
 import { getSiteSettingsWithDb } from "#settings/index.js";
 
 const resolvedLocale = resolveLocale(Astro.request);
 const resolvedDir = getLocaleDir(resolvedLocale);
-const messages = await loadMessages(resolvedLocale);
+const shellMessages = await loadServerMessages(resolvedLocale);
 
 const adminConfig = Astro.locals.emdash?.config?.admin;
-const shellStrings = translateAdminShellStrings(resolvedLocale, messages, adminConfig?.siteName);
+const shellStrings = translateAdminShellStrings(
+	resolvedLocale,
+	shellMessages,
+	adminConfig?.siteName,
+);
 const pageTitle = shellStrings.pageTitle;
 
 // The admin shell must never be stored by a shared cache. Without an explicit
@@ -147,8 +151,8 @@ const faviconType = adminConfig?.favicon ? undefined : siteFaviconType;
 			<AdminWrapper
 				client:only="react"
 				locale={resolvedLocale}
-				messages={messages}
 				adminBranding={{ logo: adminConfig?.logo, siteName: adminConfig?.siteName }}
+				bootErrorLabels={{ message: shellStrings.loadFailed, reload: shellStrings.reload }}
 			/>
 		</div>
 	</body>
