@@ -208,11 +208,13 @@ automatic ratings.
 
 - **Configuration:** rate the result on a site with the configuration the
   finding needs.
-- **Preconditions:** lower the level once for each strong precondition: an
-  opt-in feature or other non-default option; an action by another user, such
-  as an editor opening content the attacker planted; or a secret or
-  unguessable ID the attacker must already hold. The sandbox a plugin runs in
-  is its starting state, not a precondition.
+- **Preconditions:** lower the level once for each strong precondition the
+  matching example does not already include: an opt-in feature or other
+  non-default option; an action by another user beyond what the example
+  describes (a user opening or viewing planted content is part of stored
+  cross-site scripting); or a secret or unguessable ID the attacker must
+  already hold. The sandbox a plugin runs in is its starting state, not a
+  precondition.
 - **Ties:** when a finding falls between two levels, choose the lower one and
   name the missing step.
 - **Chains:** rate script running in another user's session as cross-site
