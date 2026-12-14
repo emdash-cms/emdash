@@ -365,7 +365,8 @@ export default {
 			const content = { ...event.content };
 			delete content.createCompanion;
 			return { ...content, title: event.content.title + " [workerd]" };
-		}
+		},
+		"content:beforeDelete": async () => false
 	},
 	routes: {
 		"state": {
@@ -393,6 +394,16 @@ export default {
 					return { unexpectedSuccess: true };
 				} catch (error) {
 					return { name: error.name, code: error.code, message: error.message };
+				}
+			}
+		},
+		"delete-error": {
+			handler: async (route, ctx) => {
+				try {
+					await ctx.content.delete("posts", route.input.id);
+					return { unexpectedSuccess: true };
+				} catch (error) {
+					return { name: error.name, code: error.code };
 				}
 			}
 		},
@@ -997,11 +1008,12 @@ describe.skipIf(!workerdAvailable)("WorkerdSandboxRunner integration", () => {
 					capabilities: ["content:write", "content:publish"],
 					allowedHosts: [],
 					storage: {},
-					hooks: ["content:beforeSave"],
+					hooks: ["content:beforeSave", "content:beforeDelete"],
 					routes: [
 						{ name: "state", public: true },
 						{ name: "translate", public: true },
 						{ name: "translate-error", public: true },
+						{ name: "delete-error", public: true },
 						{ name: "publish", public: true },
 					],
 				},
@@ -1079,6 +1091,23 @@ describe.skipIf(!workerdAvailable)("WorkerdSandboxRunner integration", () => {
 				);
 				expect(failed).toMatchObject({ success: true, data: { name: code, code } });
 			}
+			const blockedDelete = await runtime.handlePluginApiRoute(
+				"runtime-workerd",
+				"POST",
+				"/delete-error",
+				new Request("https://test.local/delete-error", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ id: created.data.item.id }),
+				}),
+			);
+			expect(blockedDelete).toMatchObject({
+				success: true,
+				data: { name: "DELETE_BLOCKED", code: "DELETE_BLOCKED" },
+			});
+			expect(
+				await new ContentRepository(runtime.db).findById("posts", created.data.item.id),
+			).toMatchObject({ id: created.data.item.id });
 			const published = await runtime.handlePluginApiRoute(
 				"runtime-workerd",
 				"POST",
@@ -1798,6 +1827,7 @@ describe.skipIf(!workerdAvailable)("WorkerdSandboxRunner integration", () => {
 				"test-publication-hang",
 				invocationId,
 				invalidateContentCache,
+				undefined,
 			);
 			expect(contentActions.publish.mock.calls[0]?.[4]).toBe(invocationId);
 			expect(contentActions.flush).toHaveBeenCalledWith(
