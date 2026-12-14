@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# στοιχείο)} other {(# στοιχεία)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5116
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα, με ελάχιστο όριο {min}} other {{counted} από # χαρακτήρες, με ελάχιστο όριο {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα} other {{counted} από # χαρακτήρες}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# σχέση στην οποία συμμετέχει �
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4427
+#: packages/admin/src/components/PortableTextEditor.tsx:4443
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Επιλογή: {0, plural, one {# γραμμή} other {# γραμμές}} × {1, plural, one {# στήλη} other {# στήλες}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Προσθήκη # βίντεο} other {Προσθήκη # βίντεο}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Τουλάχιστον # χαρακτήρας} other {Τουλάχιστον # χαρακτήρες}}"
 
@@ -1049,7 +1049,7 @@ msgstr "Πίνακας με {row} γραμμές και {column} στήλες"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Η γραμμή διαγράφηκε} other {Διαγράφηκαν # γραμμές}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2429
 msgid "{rows} × {columns} table pasted"
 msgstr "Πίνακας {rows} γραμμών × {columns} στηλών που επικολλήθηκε."
 
@@ -1679,12 +1679,12 @@ msgstr "Προσθήκη υπογραφής συντάκτη"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4905
 msgid "Add caption"
 msgstr "Προσθήκη λεζάντας"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4440
+#: packages/admin/src/components/PortableTextEditor.tsx:4456
 msgid "Add column after"
 msgstr "Προσθήκη στήλης μετά"
 
@@ -1704,6 +1704,7 @@ msgid "Add Custom Link"
 msgstr "Προσθήκη προσαρμοσμένου συνδέσμου"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Προσθήκη παραλλαγής σκοτεινού θέματος"
@@ -1715,7 +1716,7 @@ msgstr "Προσθήκη τομέα"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
 #: packages/admin/src/components/FieldEditor.tsx:1012
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Add Field"
 msgstr "Προσθήκη πεδίου"
 
@@ -1768,9 +1769,9 @@ msgstr "Προσθήκη στοιχείου από κάτω"
 msgid "Add item to {label}"
 msgstr "Προσθήκη στοιχείου στο {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5331
+#: packages/admin/src/components/PortableTextEditor.tsx:4066
+#: packages/admin/src/components/PortableTextEditor.tsx:4898
+#: packages/admin/src/components/PortableTextEditor.tsx:5347
 msgid "Add link"
 msgstr "Προσθήκη συνδέσμου"
 
@@ -1796,7 +1797,7 @@ msgstr "Προσθήκη νέου φακέλου"
 msgid "Add noindex meta tag"
 msgstr "Προσθέστε την ετικέτα meta \"noindex\""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2506
+#: packages/admin/src/components/PortableTextEditor.tsx:2509
 msgid "Add one or more link buttons"
 msgstr "Προσθέστε ένα ή περισσότερα κουμπιά σύνδεσης."
 
@@ -1804,8 +1805,8 @@ msgstr "Προσθέστε ένα ή περισσότερα κουμπιά σύ�
 msgid "Add Passkey"
 msgstr "Προσθήκη κλειδιού πρόσβασης"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5035
+#: packages/admin/src/components/ContentEditor.tsx:5035
 msgid "Add reference"
 msgstr "Προσθήκη αναφοράς"
 
@@ -1818,7 +1819,7 @@ msgid "Add row above"
 msgstr "Προσθήκη γραμμής από πάνω"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4433
+#: packages/admin/src/components/PortableTextEditor.tsx:4449
 msgid "Add row below"
 msgstr "Προσθήκη γραμμής από κάτω"
 
@@ -2017,25 +2018,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Εργαλεία MCP που μπορούν να καλούν οι πράκτορες AI"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4328
+#: packages/admin/src/components/PortableTextEditor.tsx:4344
 msgid "Align"
 msgstr "Στοίχιση"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5505
+#: packages/admin/src/components/PortableTextEditor.tsx:5521
 msgid "Align center"
 msgstr "Ευθυγράμμιση στο κέντρο"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5497
+#: packages/admin/src/components/PortableTextEditor.tsx:5513
 msgid "Align left"
 msgstr "Ευθυγράμμιση αριστερά"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5513
+#: packages/admin/src/components/PortableTextEditor.tsx:5529
 msgid "Align right"
 msgstr "Ευθυγράμμιση δεξιά"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:598
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:840
+#: packages/admin/src/components/PortableTextEditor.tsx:4879
 msgid "Alignment"
 msgstr "Στοίχιση"
 
@@ -2158,15 +2159,15 @@ msgid "visualEditing.altText"
 msgstr "Εναλλακτικό κείμενο"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:629
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:633
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4794
-#: packages/admin/src/components/PortableTextEditor.tsx:4860
+#: packages/admin/src/components/PortableTextEditor.tsx:4810
+#: packages/admin/src/components/PortableTextEditor.tsx:4876
 msgid "Alt text"
 msgstr "Εναλλακτικό κείμενο"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:746
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:860
 #: packages/admin/src/components/MediaDetailPanel.tsx:1593
 #: packages/admin/src/components/MediaDetailPanel.tsx:1597
 msgid "Alt Text"
@@ -2367,8 +2368,8 @@ msgstr "Κωδικός Εφαρμογής"
 msgid "Applies to every collection. Sections a collection doesn't use are skipped."
 msgstr "Εφαρμόζεται σε κάθε συλλογή. Οι ενότητες που δεν χρησιμοποιεί μια συλλογή παραλείπονται."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5596
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:724
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 msgid "Apply"
 msgstr "Εφαρμογή"
 
@@ -2376,8 +2377,8 @@ msgstr "Εφαρμογή"
 msgid "Apply changes"
 msgstr "Εφαρμόστε τις αλλαγές"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4024
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
+#: packages/admin/src/components/PortableTextEditor.tsx:4040
+#: packages/admin/src/components/PortableTextEditor.tsx:4851
 msgid "Apply link"
 msgstr "Εφαρμογή συνδέσμου"
 
@@ -2482,11 +2483,11 @@ msgstr "Οι βοηθοί που συνδέονται μέσω MCP χρειάζ�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5149
+#: packages/admin/src/components/ContentEditor.tsx:5154
 msgid "At least {min}"
 msgstr "Τουλάχιστον {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5146
+#: packages/admin/src/components/ContentEditor.tsx:5151
 msgid "At most {max}"
 msgstr "Μέχρι {max}"
 
@@ -2660,7 +2661,7 @@ msgstr "Πίσω"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1840
+#: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2753,7 +2754,7 @@ msgstr "Πριν την αποστολή:"
 msgid "Before you continue:"
 msgstr "Πριν συνεχίσετε:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5143
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "Between {min} and {max}"
 msgstr "Μεταξύ {min} και {max}"
 
@@ -2805,8 +2806,8 @@ msgstr "Εμπόδια"
 msgid "Blocks"
 msgstr "Μπλοκ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3771
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3787
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Bold"
 msgstr "Έντονα"
 
@@ -2871,16 +2872,16 @@ msgstr "Επαληθεύτηκε η προέλευση της έκδοσης."
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5422
+#: packages/admin/src/components/PortableTextEditor.tsx:5438
 msgid "Bullet List"
 msgstr "Λίστα με κουκκίδες"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2523
+#: packages/admin/src/components/PortableTextEditor.tsx:2526
 msgid "button"
 msgstr "κουμπί"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2504
-#: packages/admin/src/components/PortableTextEditor.tsx:2522
+#: packages/admin/src/components/PortableTextEditor.tsx:2507
+#: packages/admin/src/components/PortableTextEditor.tsx:2525
 msgid "Buttons"
 msgstr "Κουμπιά"
 
@@ -2994,15 +2995,15 @@ msgstr "Δεν είναι δυνατή η σύνδεση με το EmDash"
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
 #: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:721
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:941
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
 #: packages/admin/src/components/editorial/MarginComments.tsx:647
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1845
+#: packages/admin/src/components/FieldEditor.tsx:1849
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3011,9 +3012,9 @@ msgstr "Δεν είναι δυνατή η σύνδεση με το EmDash"
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
-#: packages/admin/src/components/PortableTextEditor.tsx:4806
-#: packages/admin/src/components/PortableTextEditor.tsx:4832
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:4822
+#: packages/admin/src/components/PortableTextEditor.tsx:4848
+#: packages/admin/src/components/PortableTextEditor.tsx:5596
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3082,9 +3083,9 @@ msgid "Capabilities"
 msgstr "Δυνατότητες"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:491
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:529
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:754
-#: packages/admin/src/components/editor/ImageNode.tsx:311
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:642
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:868
+#: packages/admin/src/components/editor/ImageNode.tsx:315
 #: packages/admin/src/components/editor/VideoNode.tsx:265
 #: packages/admin/src/components/MediaDetailPanel.tsx:1608
 msgid "Caption"
@@ -3125,9 +3126,9 @@ msgid "Cells merged"
 msgstr "Τα κελιά συγχωνεύτηκαν"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4332
-#: packages/admin/src/components/PortableTextEditor.tsx:4453
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:322
+#: packages/admin/src/components/PortableTextEditor.tsx:4348
+#: packages/admin/src/components/PortableTextEditor.tsx:4469
 msgid "Center"
 msgstr "Κέντρο"
 
@@ -3541,7 +3542,7 @@ msgstr "Εκκαθάριση ολοκληρωμένων στοιχείων"
 msgid "Clear filters"
 msgstr "Καθαρισμός φίλτρων"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4342
+#: packages/admin/src/components/PortableTextEditor.tsx:4358
 msgid "Clear formatting"
 msgstr "Αφαίρεση μορφοποίησης"
 
@@ -3602,8 +3603,8 @@ msgstr ""
 #: packages/admin/src/components/ContentPickerModal.tsx:229
 #: packages/admin/src/components/ContentPickerModal.tsx:235
 #: packages/admin/src/components/ContentPickerModal.tsx:239
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:628
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:630
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:741
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:743
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
@@ -3631,7 +3632,7 @@ msgstr "Κλείσιμο σχολίων μετά από πόσες ημέρες"
 msgid "Close gallery settings"
 msgstr "Κλείσιμο ρυθμίσεων συλλογής εικόνων"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:107
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:124
 msgid "Close image settings"
 msgstr "Κλείσιμο ρυθμίσεων εικόνας"
 
@@ -3639,7 +3640,7 @@ msgstr "Κλείσιμο ρυθμίσεων εικόνας"
 msgid "Close panel"
 msgstr "Κλείσιμο πάνελ"
 
-#: packages/admin/src/components/ContentEditor.tsx:3844
+#: packages/admin/src/components/ContentEditor.tsx:3846
 msgid "Close settings"
 msgstr "Κλείσιμο ρυθμίσεων"
 
@@ -3655,7 +3656,7 @@ msgstr "Κώδικας"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5464
+#: packages/admin/src/components/PortableTextEditor.tsx:5480
 msgid "Code Block"
 msgstr "Μπλοκ κώδικα"
 
@@ -3719,7 +3720,7 @@ msgid "Collections created:"
 msgstr "Δημιουργήθηκαν οι ακόλουθες συλλογές:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4438
+#: packages/admin/src/components/PortableTextEditor.tsx:4454
 msgid "Column added after"
 msgstr "Στήλη προστέθηκε μετά"
 
@@ -3735,7 +3736,7 @@ msgstr "Το πλάτος της στήλης μειώθηκε."
 msgid "Column width increased"
 msgstr "Αύξηση του πλάτους της στήλης"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2429
 msgid "Column width resized"
 msgstr "Αλλαγή του πλάτους στήλης"
 
@@ -3772,8 +3773,8 @@ msgstr "Σχόλιο"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:4001
-#: packages/admin/src/components/PortableTextEditor.tsx:4063
+#: packages/admin/src/components/PortableTextEditor.tsx:4017
+#: packages/admin/src/components/PortableTextEditor.tsx:4079
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -4103,7 +4104,7 @@ msgid "Continue Import"
 msgstr "Συνέχεια Εισαγωγής"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:5455
 msgid "Continue numbering"
 msgstr "Συνεχίστε την αρίθμηση"
 
@@ -4222,7 +4223,7 @@ msgstr "Δεν ήταν δυνατή η αυτόματη αντιγραφή. Π�
 msgid "Could not create {singularLower}"
 msgstr "Δεν ήταν δυνατή η δημιουργία του {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3557
+#: packages/admin/src/components/PortableTextEditor.tsx:3573
 msgid "Could not insert section"
 msgstr "Δεν ήταν δυνατή η εισαγωγή της ενότητας."
 
@@ -4294,7 +4295,7 @@ msgstr "Δεν εντοπίστηκε εγκατάσταση WordPress."
 msgid "Couldn’t join. Try again."
 msgstr "Δεν ήταν δυνατή η συμμετοχή στην επεξεργασία. Δοκιμάστε ξανά."
 
-#: packages/admin/src/components/ContentEditor.tsx:5007
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Couldn't load all references."
 msgstr "Δεν ήταν δυνατή η φόρτωση όλων των αναφορών."
 
@@ -4742,7 +4743,7 @@ msgstr "Προσαρμοσμένη ενότητα"
 msgid "Custom Taxonomies"
 msgstr "Προσαρμοσμένες ταξινομίες"
 
-#: packages/admin/src/components/ContentEditor.tsx:3499
+#: packages/admin/src/components/ContentEditor.tsx:3501
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Προσαρμογή πλευρικής στήλης"
@@ -4752,10 +4753,11 @@ msgid "Daily automatic backups"
 msgstr "Καθημερινά αυτόματα αντίγραφα ασφαλείας"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:379
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
-#: packages/admin/src/components/FieldEditor.tsx:1818
-#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/FieldEditor.tsx:1822
+#: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "Έκδοση με σκοτεινό θέμα"
@@ -4817,7 +4819,7 @@ msgstr "Δηλωμένα δικαιώματα"
 msgid "Decrease column width"
 msgstr "Μειώστε το πλάτος της στήλης"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2535
 msgctxt "button style"
 msgid "Default"
 msgstr "Προεπιλογή"
@@ -5012,7 +5014,7 @@ msgstr "Διαγραφή φακέλου"
 msgid "Delete gallery"
 msgstr "Διαγραφή συλλογής"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4901
+#: packages/admin/src/components/PortableTextEditor.tsx:4917
 msgid "Delete image"
 msgstr "Διαγραφή εικόνας"
 
@@ -5197,8 +5199,8 @@ msgstr "Φθίνουσα σειρά"
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Περιγράψτε την εικόνα"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:636
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Describe the image"
 msgstr "Περιγράψτε την εικόνα"
 
@@ -5206,11 +5208,11 @@ msgstr "Περιγράψτε την εικόνα"
 msgid "Describe the image..."
 msgstr "Περιγράψτε την εικόνα..."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:511
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:624
 msgid "Describe the image's purpose and relevant details for people who cannot see it."
 msgstr "Περιγράψτε τον σκοπό της εικόνας και τις σχετικές λεπτομέρειες για άτομα που δεν μπορούν να τη δουν."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:749
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:863
 #: packages/admin/src/components/MediaDetailPanel.tsx:1600
 msgid "Describe this image for accessibility"
 msgstr "Περιγράψτε αυτή την εικόνα για προσβασιμότητα"
@@ -5374,15 +5376,15 @@ msgstr "Κλείσιμο ολοκληρωμένης μεταφόρτωσης γ�
 msgid "Dismiss import suggestion"
 msgstr "Αγνόηση πρότασης εισαγωγής"
 
-#: packages/admin/src/components/ContentEditor.tsx:3799
+#: packages/admin/src/components/ContentEditor.tsx:3801
 msgid "Dismiss save error"
 msgstr "Κλείσιμο μηνύματος σφάλματος αποθήκευσης"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3578
+#: packages/admin/src/components/PortableTextEditor.tsx:3594
 msgid "Dismiss section error"
 msgstr "Απορρίψτε σφάλμα τμήματος"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3545
+#: packages/admin/src/components/PortableTextEditor.tsx:3561
 msgid "Dismiss table paste error"
 msgstr "Απορρίψτε το σφάλμα επικόλλησης πίνακα"
 
@@ -5402,12 +5404,12 @@ msgstr "Εμφάνιση λίστας κατηγοριών"
 msgid "Display name"
 msgstr "Όνομα εμφάνισης"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:440
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:448
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:553
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:561
 msgid "Display size"
 msgstr "Μέγεθος εμφάνισης"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
 msgid "Display Size"
 msgstr "Μέγεθος Εμφάνισης"
 
@@ -5415,7 +5417,7 @@ msgstr "Μέγεθος Εμφάνισης"
 msgid "Display tag cloud"
 msgstr "Εμφάνιση νέφους ετικετών"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:758
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:872
 msgid "Displayed below the image as a visible caption."
 msgstr "Εμφανίζεται κάτω από την εικόνα ως ορατή λεζάντα."
 
@@ -5755,7 +5757,7 @@ msgid "Edit {label}"
 msgstr "Επεξεργαστείτε {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:309
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
 #: packages/admin/src/components/ImageFieldRenderer.tsx:419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
@@ -5776,7 +5778,7 @@ msgstr "Επεξεργασία πεδίου υπογραφής συντάκτη"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4905
 msgid "Edit caption"
 msgstr "Επεξεργαστείτε την λεζάντα"
 
@@ -5825,10 +5827,10 @@ msgstr "Επεξεργαστείτε εικόνα"
 msgid "Edit image {0}"
 msgstr "Επεξεργαστείτε την εικόνα {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4173
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5330
+#: packages/admin/src/components/PortableTextEditor.tsx:4066
+#: packages/admin/src/components/PortableTextEditor.tsx:4189
+#: packages/admin/src/components/PortableTextEditor.tsx:4898
+#: packages/admin/src/components/PortableTextEditor.tsx:5346
 msgid "Edit link"
 msgstr "Επεξεργασία συνδέσμου"
 
@@ -5977,8 +5979,12 @@ msgstr "Έγινε επαναφορά της πλευρικής στήλης τ�
 msgid "Editor sidebar sections"
 msgstr "Ενότητες της πλευρικής στήλης του εργαλείου επεξεργασίας"
 
+#: packages/admin/src/components/FieldEditor.tsx:1819
+msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1749
-#: packages/admin/src/components/FieldEditor.tsx:1816
+#: packages/admin/src/components/FieldEditor.tsx:1818
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Οι συντάκτες μπορούν να επιλέξουν δεύτερη εικόνα που θα εμφανίζεται όταν ο ιστότοπος χρησιμοποιεί σκοτεινό θέμα."
 
@@ -6057,7 +6063,7 @@ msgid "Embed"
 msgstr "Ενσωμάτωση"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2636
+#: packages/admin/src/components/PortableTextEditor.tsx:2639
 msgid "Embed a {0}"
 msgstr "Ενσωματώστε ένα {0}"
 
@@ -6329,7 +6335,7 @@ msgid "Enter a valid time"
 msgstr "Εισαγάγετε μια έγκυρη ώρα"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5197
+#: packages/admin/src/components/ContentEditor.tsx:5202
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Πληκτρολογήστε ένα έγκυρο URL (π.χ. https://example.com)"
 
@@ -6366,7 +6372,7 @@ msgstr "Εισαγάγετε τη διεύθυνση ηλεκτρονικού τ
 msgid "Enter name"
 msgstr "Εισαγάγετε όνομα"
 
-#: packages/admin/src/components/ContentEditor.tsx:4345
+#: packages/admin/src/components/ContentEditor.tsx:4350
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6374,7 +6380,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr "Εισαγάγετε τον κωδικό πρόσβασης SMTP"
 
-#: packages/admin/src/components/ContentEditor.tsx:4124
+#: packages/admin/src/components/ContentEditor.tsx:4126
 msgid "Enter text..."
 msgstr ""
 
@@ -7492,8 +7498,8 @@ msgstr "Η ανάκληση του API token απέτυχε."
 msgid "Failed to rewrite URLs"
 msgstr "Δεν ήταν δυνατή η ενημέρωση των διευθύνσεων URL."
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
-#: packages/admin/src/components/ContentEditor.tsx:3791
+#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3793
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7829,7 +7835,7 @@ msgstr "Το όνομα αρχείου δεν μπορεί να τροποποι
 msgid "Files upload as soon as you add them."
 msgstr "Τα αρχεία ανεβαίνουν αμέσως μόλις τα προσθέσετε."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2534
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 msgctxt "button style"
 msgid "Fill"
 msgstr "Γέμισμα"
@@ -8008,7 +8014,7 @@ msgstr "Για μια πλήρη εισαγωγή, συμπεριλαμβανο�
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Για την καλύτερη εμπειρία εισαγωγής, εγκαταστήστε το πρόσθετο <0>EmDash Exporter</0> στον ιστότοπό σας WordPress."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4003
 msgid "Format selection"
 msgstr "Επιλογή μορφής"
 
@@ -8041,7 +8047,7 @@ msgstr "Από τον ιδιοκτήτη του άρθρου"
 msgid "From URL"
 msgstr "Από URL"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
 #: packages/admin/src/components/WordPressImport.tsx:1226
 msgid "Full"
 msgstr "Πλήρες"
@@ -8056,7 +8062,7 @@ msgstr "Πλήρης πρόσβαση διαχείρισης"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2584
+#: packages/admin/src/components/PortableTextEditor.tsx:2587
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Συλλογή εικόνων"
@@ -8261,8 +8267,8 @@ msgstr "Επικεφαλίδα 6"
 msgid "Headings"
 msgstr "Επικεφαλίδες"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:476
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:709
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:589
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 msgid "Height"
 msgstr "Ύψος"
 
@@ -8336,7 +8342,7 @@ msgstr "Επισκέψεις"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Κλείδωμα της καταχώρισης όσο την επεξεργάζεται κάποιος, ώστε να μη γράφουν ταυτόχρονα άλλοι συντάκτες"
 
-#: packages/admin/src/components/ContentEditor.tsx:4581
+#: packages/admin/src/components/ContentEditor.tsx:4586
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Δέχεται το αναγνωριστικό μιας καταχώρισης. Για να μπορείτε να επιλέγετε καταχωρίσεις από λίστα, ορίστε συλλογή προορισμού στους «Τύπους περιεχομένου»."
 
@@ -8352,7 +8358,7 @@ msgstr "Αρχική σελίδα"
 msgid "Hooks"
 msgstr "Συμβάντα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2515
+#: packages/admin/src/components/PortableTextEditor.tsx:2518
 msgid "Horizontal"
 msgstr "Οριζόντια"
 
@@ -8422,8 +8428,8 @@ msgstr "https://example.com"
 msgid "https://example.com or /about"
 msgstr "https://example.com ή /about"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:550
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:777
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
 msgid "https://example.com or /page"
 msgstr "https://example.com ή /page"
 
@@ -8489,7 +8495,7 @@ msgstr "Εικόνα"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2571
+#: packages/admin/src/components/PortableTextEditor.tsx:2574
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8511,7 +8517,7 @@ msgstr "Εικόνα {0}"
 msgid "Image actions"
 msgstr "Ενέργειες εικόνας"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:4776
 msgid "Image controls"
 msgstr "Έλεγχοι εικόνων"
 
@@ -8519,7 +8525,7 @@ msgstr "Έλεγχοι εικόνων"
 msgid "Image from media library"
 msgstr "Εικόνα από τη βιβλιοθήκη πολυμέσων"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5328
+#: packages/admin/src/components/PortableTextEditor.tsx:5344
 msgid "Image link"
 msgstr "Σύνδεσμος εικόνας"
 
@@ -8540,12 +8546,12 @@ msgstr "Αντικαταστάθηκε εικόνα:"
 msgid "Image replaced."
 msgstr "Εικόνα αντικαταστάθηκε."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4894
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:504
+#: packages/admin/src/components/PortableTextEditor.tsx:4910
 msgid "Image settings"
 msgstr "Ρυθμίσεις εικόνας"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:626
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:739
 msgid "Image Settings"
 msgstr "Ρυθμίσεις Εικόνας"
 
@@ -8773,8 +8779,8 @@ msgstr "Εντός γραμμής"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Τα ενσωματωμένα μπλοκ χρησιμοποιούν τα στυλ του ιστοτόπου. Ο ιστότοπος αφαιρεί τα scripts, τις ετικέτες και τα γνωρίσματα στυλ. Αδειάζει επίσης το περιεχόμενο των iframe, εκτός από εκείνα του YouTube και του Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3775
-#: packages/admin/src/components/PortableTextEditor.tsx:5397
+#: packages/admin/src/components/PortableTextEditor.tsx:3791
+#: packages/admin/src/components/PortableTextEditor.tsx:5413
 msgid "Inline Code"
 msgstr "Κώδικας εντός κειμένου"
 
@@ -8799,7 +8805,7 @@ msgstr "Εισαγάγετε ένα μπλοκ κώδικα"
 msgid "Insert a horizontal rule"
 msgstr "Προσθέστε μια οριζόντια γραμμή"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2615
+#: packages/admin/src/components/PortableTextEditor.tsx:2618
 msgid "Insert a reusable section"
 msgstr "Προσθέστε ένα επαναχρησιμοποιούμενο τμήμα"
 
@@ -8807,11 +8813,11 @@ msgstr "Προσθέστε ένα επαναχρησιμοποιούμενο τ�
 msgid "Insert a table"
 msgstr "Εισαγωγή πίνακα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2572
+#: packages/admin/src/components/PortableTextEditor.tsx:2575
 msgid "Insert an image"
 msgstr "Εισαγάγετε μια εικόνα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2585
+#: packages/admin/src/components/PortableTextEditor.tsx:2588
 msgid "Insert an image gallery"
 msgstr "Προσθέστε μια συλλογή εικόνων"
 
@@ -8819,8 +8825,8 @@ msgstr "Προσθέστε μια συλλογή εικόνων"
 msgid "Insert block"
 msgstr "Προσθέστε μπλοκ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5344
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:5360
+#: packages/admin/src/components/PortableTextEditor.tsx:5370
 msgid "Insert block after current block"
 msgstr "Εισαγάγετε το μπλοκ μετά από το τρέχον μπλοκ."
 
@@ -8828,12 +8834,12 @@ msgstr "Εισαγάγετε το μπλοκ μετά από το τρέχον �
 msgid "Insert block below"
 msgstr "Εισαγάγετε το μπλοκ παρακάτω"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5478
+#: packages/admin/src/components/PortableTextEditor.tsx:5494
 msgid "Insert HTML"
 msgstr "Εισαγάγετε HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3681
-#: packages/admin/src/components/PortableTextEditor.tsx:5471
+#: packages/admin/src/components/PortableTextEditor.tsx:3697
+#: packages/admin/src/components/PortableTextEditor.tsx:5487
 msgid "Insert image"
 msgstr "Εισαγάγετε εικόνα"
 
@@ -8862,7 +8868,7 @@ msgstr "Προσθέστε ενότητα"
 msgid "Insert table"
 msgstr "Δημιουργήστε πίνακα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3695
+#: packages/admin/src/components/PortableTextEditor.tsx:3711
 msgid "Insert video"
 msgstr "Εισαγάγετε βίντεο"
 
@@ -8924,7 +8930,7 @@ msgstr "ΜΗ ΕΓΚΥΡΟ ΟΝΟΜΑ ΧΡΗΣΤΗ"
 msgid "Invalid invite link"
 msgstr "Μη έγκυρος σύνδεσμος πρόσκλησης"
 
-#: packages/admin/src/components/ContentEditor.tsx:5290
+#: packages/admin/src/components/ContentEditor.tsx:5295
 msgid "Invalid JSON"
 msgstr "Μη έγκυρο JSON"
 
@@ -9002,8 +9008,8 @@ msgstr "Ξεκίνησε κάπου αλλού, οπότε το σχέδιό τ�
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Εμφανίζεται μόνο για ανάγνωση. Αν η καταχώριση βρίσκεται στον κάδο, μπορείτε να την επαναφέρετε από εκεί."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3772
-#: packages/admin/src/components/PortableTextEditor.tsx:5373
+#: packages/admin/src/components/PortableTextEditor.tsx:3788
+#: packages/admin/src/components/PortableTextEditor.tsx:5389
 msgid "Italic"
 msgstr "Πλάγια"
 
@@ -9073,7 +9079,7 @@ msgstr "Συμμετοχή σε αυτή την καταχώριση"
 msgid "Joining..."
 msgstr "Συμμετοχή…"
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "Συμμετοχή…"
@@ -9091,8 +9097,8 @@ msgstr "JSON"
 msgid "JSX"
 msgstr "JSX"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:576
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:577
 msgid "Keep aspect ratio"
 msgstr "Διατηρήστε την αναλογία διαστάσεων"
 
@@ -9239,7 +9245,7 @@ msgstr "Τελευταία χρήση: {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Δεν φορτώθηκαν οι επόμενες καταχωρίσεις. Το επιλεγμένο διάστημα περιλαμβάνει περισσότερες καταχωρίσεις από όσες μπορεί να εμφανίσει το ημερολόγιο."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2512
+#: packages/admin/src/components/PortableTextEditor.tsx:2515
 msgid "Layout"
 msgstr "Διάταξη"
 
@@ -9269,9 +9275,9 @@ msgid "Leave without saving?"
 msgstr "Έξοδος χωρίς αποθήκευση;"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4331
-#: packages/admin/src/components/PortableTextEditor.tsx:4452
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:321
+#: packages/admin/src/components/PortableTextEditor.tsx:4347
+#: packages/admin/src/components/PortableTextEditor.tsx:4468
 msgid "Left"
 msgstr "Αριστερά"
 
@@ -9293,7 +9299,7 @@ msgid "Limit"
 msgstr "Όριο"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5557
+#: packages/admin/src/components/PortableTextEditor.tsx:5573
 msgid "Link"
 msgstr "Σύνδεσμος"
 
@@ -9301,7 +9307,7 @@ msgstr "Σύνδεσμος"
 msgid "Link expired"
 msgstr "Ο σύνδεσμος έχει λήξει."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4151
+#: packages/admin/src/components/PortableTextEditor.tsx:4167
 msgid "Link options"
 msgstr "Επιλογές σύνδεσης"
 
@@ -9317,8 +9323,8 @@ msgstr "Σύνδεσμος προς άλλο στοιχείο περιεχομέ
 msgid "Link to any page by its address, on this site or another."
 msgstr "Συνδέστε σε οποιαδήποτε σελίδα χρησιμοποιώντας τη διεύθυνσή της, είτε σε αυτόν τον ιστότοπο, είτε σε έναν άλλο."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:546
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:773
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
 msgid "Link URL"
 msgstr "URL συνδέσμου"
 
@@ -9389,7 +9395,7 @@ msgstr "Συνδέεται με"
 msgid "Links to {0}"
 msgstr "Σύνδεσμοι προς {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2347
+#: packages/admin/src/components/PortableTextEditor.tsx:2350
 msgid "List"
 msgstr "Λίστα"
 
@@ -9493,7 +9499,7 @@ msgstr "Φόρτωση διαμόρφωσης..."
 msgid "Loading content..."
 msgstr "Φόρτωση περιεχομένου..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3508
+#: packages/admin/src/components/PortableTextEditor.tsx:3524
 msgid "Loading editor..."
 msgstr "Φόρτωση επεξεργαστή..."
 
@@ -9542,7 +9548,7 @@ msgstr "Φόρτωση πρόσθετων..."
 msgid "Loading redirects..."
 msgstr "Φόρτωση ανακατευθύνσεων..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5015
+#: packages/admin/src/components/ContentEditor.tsx:5020
 msgid "Loading references..."
 msgstr "Φόρτωση αναφορών..."
 
@@ -9653,8 +9659,8 @@ msgstr "Τοποθεσία"
 msgid "Location unavailable"
 msgstr "Δεν είναι διαθέσιμη η τοποθεσία."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Lock aspect ratio"
 msgstr "Περιορίστε την αναλογία διαστάσεων"
 
@@ -10120,7 +10126,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Περισσότερες ενέργειες για το {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4298
+#: packages/admin/src/components/PortableTextEditor.tsx:4314
 msgid "More formatting"
 msgstr "Περισσότερες επιλογές μορφοποίησης"
 
@@ -10134,11 +10140,11 @@ msgstr "Περισσότερες πληροφορίες"
 msgid "More information about {label}"
 msgstr "Περισσότερες πληροφορίες σχετικά με το {label}"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:514
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:627
 msgid "More information about Alt text"
 msgstr "Περισσότερες πληροφορίες σχετικά με την εναλλακτική περιγραφή"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:438
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 msgid "More information about Display size"
 msgstr "Περισσότερες πληροφορίες σχετικά με το μέγεθος εμφάνισης"
 
@@ -10164,7 +10170,7 @@ msgstr "Να μεταφερθεί το «{title}» στον κάδο; Μπορε
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 #: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "Μετακινήστε το {0} προς τα κάτω"
@@ -10181,7 +10187,7 @@ msgstr "Μετακινήστε το {0} αργότερα"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/ContentEditor.tsx:4976
 #: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "Μετακινήστε το {0} προς τα πάνω"
@@ -10542,7 +10548,7 @@ msgstr "Νεότερα"
 msgid "News"
 msgstr "Ειδήσεις"
 
-#: packages/admin/src/components/FieldEditor.tsx:1848
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "Επόμενο"
@@ -10688,7 +10694,7 @@ msgstr "Δεν υπάρχουν ακόμη τύποι περιεχομένου."
 msgid "No custom fields yet"
 msgstr "Δεν υπάρχουν ακόμη προσαρμοσμένα πεδία."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4856
+#: packages/admin/src/components/PortableTextEditor.tsx:4872
 msgid "No description yet"
 msgstr "Δεν υπάρχει περιγραφή ακόμη"
 
@@ -10933,7 +10939,7 @@ msgstr "Δεν υπάρχουν ανακατευθύνσεις που ταιρι
 msgid "No redirects yet"
 msgstr "Δεν υπάρχουν ακόμη ανακατευθύνσεις."
 
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4930
 msgid "No references selected."
 msgstr "Δεν έχουν επιλεγεί αναφορές."
 
@@ -11018,8 +11024,8 @@ msgstr "Δεν βρέθηκε εφαρμογή Windows Hello για επαλήθ
 msgid "Non-guest"
 msgstr "Μη επισκέπτης"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4451
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:320
+#: packages/admin/src/components/PortableTextEditor.tsx:4467
 msgid "None"
 msgstr "Κανένα"
 
@@ -11048,13 +11054,13 @@ msgstr "Δεν ταιριάζει"
 msgid "Not recorded in this version"
 msgstr "Δεν έχει καταχωριστεί σε αυτήν την έκδοση."
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3531
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "Δεν έχει αποθηκευτεί"
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3543
 msgid "Not saved yet"
 msgstr "Δεν έχει αποθηκευτεί ακόμα"
 
@@ -11109,7 +11115,7 @@ msgstr "Πλήθος άρθρων ανά σελίδα στις προβολές 
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5430
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Numbered List"
 msgstr "Λίστα με αριθμούς"
 
@@ -11122,7 +11128,7 @@ msgstr "Η εξουσιοδότηση OAuth απαιτεί HTTPS. Παρακαλ
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3529
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "Εκτός σύνδεσης"
@@ -11204,7 +11210,7 @@ msgid "Open"
 msgstr "Άνοιγμα"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:4965
 msgid "Open {0} in a new tab"
 msgstr "Ανοίξτε το {0} σε μια νέα καρτέλα"
 
@@ -11224,12 +11230,12 @@ msgstr "Άνοιγμα στη διαχείριση"
 msgid "Open in editor"
 msgstr "Άνοιγμα στην επεξεργασία"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:579
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:580
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:804
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:805
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:692
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:693
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:898
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:918
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
 msgid "Open in new tab"
@@ -11274,11 +11280,11 @@ msgstr ""
 "Επιλογή 3"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:494
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:532
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:645
 msgid "Optional caption"
 msgstr "Προαιρετική λεζάντα"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:757
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:871
 msgid "Optional caption displayed below the image"
 msgstr "Προαιρετική λεζάντα κάτω από την εικόνα"
 
@@ -11290,11 +11296,11 @@ msgstr "Προαιρετική λεζάντα για εμφάνιση"
 msgid "Optional description"
 msgstr "Προαιρετική περιγραφή"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:540
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:653
 msgid "Optional hover text"
 msgstr "Προαιρετικό κείμενο κατά την κατάδειξη"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:766
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:880
 msgid "Optional tooltip on hover"
 msgstr "Προαιρετική επεξήγηση όταν ο δείκτης βρίσκεται πάνω στο στοιχείο"
 
@@ -11351,8 +11357,8 @@ msgid "Original image cropped."
 msgstr "Έγινε περικοπή της αρχικής εικόνας."
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:658
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:533
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:772
 msgid "Original:"
 msgstr "Αρχικό:"
 
@@ -11373,7 +11379,7 @@ msgstr "Οι αλλαγές που έχουν κάνει άλλοι χρήστε
 msgid "Outline"
 msgstr "Διάρθρωση εγγράφου"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2533
+#: packages/admin/src/components/PortableTextEditor.tsx:2536
 msgctxt "button style"
 msgid "Outline"
 msgstr "Περίγραμμα"
@@ -11672,7 +11678,7 @@ msgstr "Επιλέχθηκε για μετακίνηση: {label}."
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "Επιλέχθηκε για μετακίνηση: {name}, θέση {position} από {total}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1905
+#: packages/admin/src/components/FieldEditor.tsx:1909
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "Η επιλογή των καταχωρίσεων που συνδέονται με αυτή, επιτρέπει στους συντάκτες να τις μετακινήσουν στην επιθυμητή σειρά. Στην αντίθετη περίπτωση, εμφανίζονται όλα τα στοιχεία που αναφέρονται στην καταχώριση και δεν μπορούν να αναδιαταχθούν."
 
@@ -12197,8 +12203,8 @@ msgstr "Η γρήγορη δημιουργία δίνει στη σχέση όν
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5456
+#: packages/admin/src/components/PortableTextEditor.tsx:2351
+#: packages/admin/src/components/PortableTextEditor.tsx:5472
 msgid "Quote"
 msgstr "Παράθεμα"
 
@@ -12373,7 +12379,7 @@ msgstr "Ανακατευθύνσεις"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Οι ανακατευθύνσεις που δημιουργούν ατέρμονες κύκλους θα απενεργοποιηθούν."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5619
+#: packages/admin/src/components/PortableTextEditor.tsx:5635
 msgid "Redo"
 msgstr "Επανάληψη"
 
@@ -12495,17 +12501,18 @@ msgid "visualEditing.removeImage"
 msgstr "Αφαίρεση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
-#: packages/admin/src/components/ContentEditor.tsx:5483
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5488
+#: packages/admin/src/components/ContentEditor.tsx:5554
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5592
+#: packages/admin/src/components/PortableTextEditor.tsx:5608
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12517,7 +12524,7 @@ msgstr "Αφαίρεση"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:5000
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12535,8 +12542,8 @@ msgid "Remove {entry}"
 msgstr "Αφαίρεση καταχώρισης {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
-#: packages/admin/src/components/ContentEditor.tsx:5481
-#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ContentEditor.tsx:5486
+#: packages/admin/src/components/ContentEditor.tsx:5552
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,6 +12554,7 @@ msgstr "Αφαίρεση: {label}"
 msgid "Remove assignment"
 msgstr "Αφαίρεση αντιστοίχισης"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
 #: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "Απενεργοποιήστε την έκδοση με σκοτεινό θέμα"
@@ -12563,7 +12571,7 @@ msgstr "Αφαίρεση τομέα;"
 msgid "Remove from post"
 msgstr "Αφαίρεση από το άρθρο"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:597
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
 #: packages/admin/src/components/ImageFieldRenderer.tsx:429
 #: packages/admin/src/components/ImageFieldRenderer.tsx:477
 #: packages/admin/src/components/ImageFieldRenderer.tsx:478
@@ -12575,7 +12583,7 @@ msgstr "Αφαίρεση εικόνας"
 msgid "Remove image {0}"
 msgstr "Αφαίρεση εικόνας {0}"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:357
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:461
 msgid "Remove image?"
 msgstr "Αφαίρεση εικόνας;"
 
@@ -12585,9 +12593,9 @@ msgstr "Αφαίρεση εικόνας;"
 msgid "Remove item {0}"
 msgstr "Διαγράψτε το στοιχείο {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4028
-#: packages/admin/src/components/PortableTextEditor.tsx:4185
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4044
+#: packages/admin/src/components/PortableTextEditor.tsx:4201
+#: packages/admin/src/components/PortableTextEditor.tsx:4844
 msgid "Remove link"
 msgstr "Αφαίρεση συνδέσμου"
 
@@ -12612,7 +12620,7 @@ msgstr "Αφαίρεση υπο-πεδίου"
 msgid "Remove the .. segments from the path."
 msgstr "Αφαιρέστε τα τμήματα \"..\" από τη διαδρομή."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:358
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:462
 msgid "Remove this image from the document?"
 msgstr "Θέλετε να αφαιρέσετε αυτή την εικόνα από το έγγραφο;"
 
@@ -12699,7 +12707,7 @@ msgstr "Αφαιρεί την καταχώριση της πλευρικής μ�
 msgid "Removing starter content"
 msgstr "Αφαίρεση περιεχομένου εκκίνησης"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:360
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:441
 #: packages/admin/src/components/settings/PasskeyItem.tsx:183
 msgid "Removing..."
@@ -12764,13 +12772,15 @@ msgstr "Αντικατάσταση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
-#: packages/admin/src/components/ContentEditor.tsx:5438
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5443
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5544
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:374
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:344
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:390
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
@@ -12779,8 +12789,8 @@ msgstr "Αντικατάσταση"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:4932
+#: packages/admin/src/components/PortableTextEditor.tsx:4866
+#: packages/admin/src/components/PortableTextEditor.tsx:4948
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12792,7 +12802,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
-#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5442
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,19 +12810,24 @@ msgstr ""
 msgid "Replace {label}"
 msgstr "Αντικατάσταση: {label}"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
 #: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "Αντικατάσταση εικόνας για το σκοτεινό θέμα"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Replace dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "Αντικατάσταση εικόνας για το σκοτεινό θέμα: {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:505
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:477
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4931
+#: packages/admin/src/components/PortableTextEditor.tsx:4947
 msgid "Replace image"
 msgstr "Αντικαταστήστε εικόνα"
 
@@ -12830,7 +12845,7 @@ msgstr "Αντικαταστήστε την αρχική εικόνα;"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Η επιλογή «Αντικατάσταση πρωτοτύπου» είναι διαθέσιμη όταν επιλέξετε την αρχική αναλογία διαστάσεων."
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5035
 msgid "Replace reference"
 msgstr "Αντικατάσταση αναφοράς"
 
@@ -12919,7 +12934,7 @@ msgstr "Υποχρεωτικό"
 msgid "Required fields:"
 msgstr "Απαιτούμενα πεδία:"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:750
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:864
 msgid "Required for accessibility. Describes the image for screen readers."
 msgstr "Απαραίτητο για την προσβασιμότητα. Περιγράφει την εικόνα για τους χρήστες με αναγνωστικά οθόνης."
 
@@ -12944,7 +12959,7 @@ msgstr "Αποστολή email ξανά"
 msgid "Resend in {resendCooldown}s"
 msgstr "Νέα αποστολή σε {resendCooldown} δευτ."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:444
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
 #: packages/admin/src/components/MediaDetailPanel.tsx:1670
 #: packages/admin/src/components/MediaDetailPanel.tsx:1720
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:121
@@ -12967,7 +12982,7 @@ msgstr "Επαναφορά πλευρικής μπάρας του επεξεργ
 msgid "Reset navigation"
 msgstr "Επαναφορά πλοήγησης"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:678
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:792
 msgid "Reset to original"
 msgstr "Επαναφορά στις αρχικές ρυθμίσεις"
 
@@ -13003,7 +13018,7 @@ msgstr "Αλλάξτε το μέγεθος της κομμένης περιοχ�
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Αλλάξτε το μέγεθος της κομμένης περιοχής από την επάνω δεξιά γωνία. Χρησιμοποιήστε τα πλήκτρα βέλους για να αλλάξετε το μέγεθος."
 
-#: packages/admin/src/components/ContentEditor.tsx:3619
+#: packages/admin/src/components/ContentEditor.tsx:3621
 msgid "Resize settings panel"
 msgstr "Αλλαγή μεγέθους του πλαισίου ρυθμίσεων"
 
@@ -13030,7 +13045,7 @@ msgid "Resolving publisher handle..."
 msgstr "Αναζήτηση του ονόματος χρήστη του εκδότη…"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5462
 msgid "Restart numbering"
 msgstr "Επανεκκινήστε την αρίθμηση"
 
@@ -13074,7 +13089,7 @@ msgid "Retired"
 msgstr "Αποσύρθηκε"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5009
+#: packages/admin/src/components/ContentEditor.tsx:5014
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13232,14 +13247,14 @@ msgid "Rich text content"
 msgstr "Περιεχόμενο με μορφοποίηση"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2851
+#: packages/admin/src/components/PortableTextEditor.tsx:2854
 msgid "Rich text editor"
 msgstr "Επεξεργαστής πλούσιου κειμένου"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4333
-#: packages/admin/src/components/PortableTextEditor.tsx:4454
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:323
+#: packages/admin/src/components/PortableTextEditor.tsx:4349
+#: packages/admin/src/components/PortableTextEditor.tsx:4470
 msgid "Right"
 msgstr "Δεξιά"
 
@@ -13294,7 +13309,7 @@ msgid "Row added above"
 msgstr "Προστέθηκε γραμμή από πάνω"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4431
+#: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "Row added below"
 msgstr "Προστέθηκε γραμμή από κάτω"
 
@@ -13336,7 +13351,7 @@ msgid "Sample content"
 msgstr "Παράδειγμα περιεχομένου"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:944
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
@@ -13355,7 +13370,7 @@ msgstr "Αποθήκευση"
 msgid "Save (Enter)"
 msgstr "Αποθήκευση (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4825
 msgid "Save alt text"
 msgstr "Αποθηκεύστε την εναλλακτική περιγραφή"
 
@@ -13384,7 +13399,7 @@ msgstr "Αποθηκεύστε το περιεχόμενο ως πρόχειρο
 msgid "Save date"
 msgstr "Αποθήκευση ημερομηνίας"
 
-#: packages/admin/src/components/ContentEditor.tsx:3429
+#: packages/admin/src/components/ContentEditor.tsx:3431
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Αποθηκεύστε το πρόχειρο"
@@ -13425,8 +13440,8 @@ msgstr "Αποθηκεύστε τις ρυθμίσεις"
 msgid "visualEditing.saved"
 msgstr "Αποθηκεύτηκε"
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3544
+#: packages/admin/src/components/ContentEditor.tsx:3537
+#: packages/admin/src/components/ContentEditor.tsx:3546
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Αποθηκεύτηκε"
@@ -13449,9 +13464,9 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Η αποθήκευση δημιουργεί ένα πρόχειρο που δεν εμφανίζεται στον ιστότοπο. Μπορείτε να το δημοσιεύσετε μετά την πρώτη αποθήκευση."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/ContentEditor.tsx:3534
+#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13808,7 +13823,7 @@ msgstr "Αναζητήσιμο"
 msgid "Searching…"
 msgstr "Αναζήτηση…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2614
+#: packages/admin/src/components/PortableTextEditor.tsx:2617
 msgid "Section"
 msgstr "Ενότητα"
 
@@ -13924,9 +13939,9 @@ msgid "Select {darkLabel}"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5498
-#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ContentEditor.tsx:5442
+#: packages/admin/src/components/ContentEditor.tsx:5503
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/ImageFieldRenderer.tsx:736
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13975,7 +13990,7 @@ msgstr "Επιλέξτε όλα τα στοιχεία σε αυτή τη σελ�
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Επιλέξτε και ρυθμίστε τον πάροχο για όλα τα εξερχόμενα email."
 
-#: packages/admin/src/components/ContentEditor.tsx:5033
+#: packages/admin/src/components/ContentEditor.tsx:5038
 msgid "Select at least one entry."
 msgstr "Επιλέξτε τουλάχιστον μία καταχώριση."
 
@@ -13991,6 +14006,10 @@ msgstr "Επιλέξτε σχόλιο από τον/την {0}"
 #: packages/admin/src/components/ContentPickerModal.tsx:219
 msgid "Select content"
 msgstr "Επιλέξτε το περιεχόμενο"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Select dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14008,13 +14027,13 @@ msgstr "Επιλογή εικονιδίου καρτέλας"
 msgid "Select Favicon"
 msgstr "Επιλογή εικονιδίου καρτέλας"
 
-#: packages/admin/src/components/ContentEditor.tsx:5500
-#: packages/admin/src/components/ContentEditor.tsx:5565
+#: packages/admin/src/components/ContentEditor.tsx:5505
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Επιλέξτε αρχείο"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3709
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
 msgid "Select gallery images"
 msgstr "Επιλογή εικόνων συλλογής"
 
@@ -14022,7 +14041,7 @@ msgstr "Επιλογή εικόνων συλλογής"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3680
+#: packages/admin/src/components/PortableTextEditor.tsx:3696
 msgid "Select image"
 msgstr "Επιλέξτε εικόνα"
 
@@ -14069,7 +14088,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Επιλέξτε έως και 50 άρθρα ταυτόχρονα."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3694
+#: packages/admin/src/components/PortableTextEditor.tsx:3710
 msgid "Select video"
 msgstr "Επιλέξτε βίντεο"
 
@@ -14110,7 +14129,7 @@ msgstr "Επιλεγμένα άρθρα"
 msgid "Selection"
 msgstr "Επιλογή"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4003
 msgid "Selection actions"
 msgstr ""
 
@@ -14213,11 +14232,11 @@ msgstr "Τίτλος SEO"
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr "Χρησιμοποιήστε ξεχωριστά ονόματα κλάσεων, διαχωρίζοντάς τα με κενά. Τα θέματα μπορούν να τα χρησιμοποιήσουν για να στυλιζάρουν τον σύνδεσμο."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:718
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:832
 msgid "Set a custom display size for this image instance."
 msgstr "Ορίστε το προσαρμοσμένο μέγεθος εμφάνισης για αυτή την παρουσία εικόνας."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:435
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:548
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Ορίστε το πλάτος και το ύψος της εικόνας στο έγγραφο. Με την «Επαναφορά» εφαρμόζονται οι αρχικές διαστάσεις. Το πρωτότυπο αρχείο δεν αλλάζει."
 
@@ -14270,7 +14289,7 @@ msgid "Setting up..."
 msgstr "Δημιουργία..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3396
+#: packages/admin/src/components/ContentEditor.tsx:3398
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14399,7 +14418,7 @@ msgstr "Εμφανίζεται στο διαχειριστικό. Ορισμέν
 msgid "Shown to readers in this order."
 msgstr "Παρουσιάζονται στους αναγνώστες με την παρακάτω σειρά."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:767
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:881
 msgid "Shown when hovering over the image."
 msgstr "Εμφανίζεται όταν περνάτε τον κέρσορα πάνω από την εικόνα."
 
@@ -14788,9 +14807,9 @@ msgid "sortable"
 msgstr "με δυνατότητα ταξινόμησης"
 
 #: packages/admin/src/components/ContentTypeList.tsx:247
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:677
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
@@ -14870,9 +14889,9 @@ msgstr "Ξεκινήστε με τα παραδείγματα άρθρων κα�
 msgid "Start writing with plain text"
 msgstr "Ξεκινήστε να γράφετε χρησιμοποιώντας απλό κείμενο"
 
-#: packages/admin/src/components/ContentEditor.tsx:4265
-#: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2336
+#: packages/admin/src/components/ContentEditor.tsx:4268
+#: packages/admin/src/components/ContentEditor.tsx:4293
+#: packages/admin/src/components/PortableTextEditor.tsx:2339
 msgid "Start writing, or type '/' for commands"
 msgstr "Ξεκινήστε να γράφετε, ή πληκτρολογήστε '/' για εντολές."
 
@@ -14950,8 +14969,8 @@ msgstr "Αποθηκευμένα αντίγραφα ασφαλείας"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Αποθηκεύεται ανά γλώσσα. Κάθε μετάφραση της υπογραφής συντάκτη έχει τη δική της τιμή."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3774
-#: packages/admin/src/components/PortableTextEditor.tsx:5389
+#: packages/admin/src/components/PortableTextEditor.tsx:3790
+#: packages/admin/src/components/PortableTextEditor.tsx:5405
 msgid "Strikethrough"
 msgstr "Διαγράμμιση"
 
@@ -14963,7 +14982,7 @@ msgstr "Δομή"
 msgid "Structured"
 msgstr "Δομημένο"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2530
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgid "Style"
 msgstr "Στυλ"
 
@@ -14985,11 +15004,11 @@ msgstr "Υποπεδία"
 msgid "Subscriber"
 msgstr "Συνδρομητής"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4312
+#: packages/admin/src/components/PortableTextEditor.tsx:4328
 msgid "Subscript"
 msgstr "Δείκτης"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4318
+#: packages/admin/src/components/PortableTextEditor.tsx:4334
 msgid "Superscript"
 msgstr "Εκθέτης"
 
@@ -15041,11 +15060,11 @@ msgstr "Πεδία Συστήματος"
 msgid "Table"
 msgstr "Πίνακας"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3522
+#: packages/admin/src/components/PortableTextEditor.tsx:3538
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Τα κελιά του πίνακα δέχονται μόνο κείμενο, συνδέσμους και μορφοποίηση."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4437
 msgid "Table controls"
 msgstr "Έλεγχοι πίνακα"
 
@@ -15054,7 +15073,7 @@ msgid "Table deleted"
 msgstr "Ο πίνακας διαγράφηκε"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3410
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "Table inserted"
 msgstr "Εισήχθη πίνακας"
 
@@ -15062,7 +15081,7 @@ msgstr "Εισήχθη πίνακας"
 msgid "Table size"
 msgstr "Μέγεθος πίνακα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3519
+#: packages/admin/src/components/PortableTextEditor.tsx:3535
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Δεν μπορείτε να επικολλήσετε πίνακα μέσα σε λίστα ή παράθεμα. Επικολλήστε τον σε ξεχωριστή παράγραφο και δοκιμάστε ξανά."
 
@@ -15204,11 +15223,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2525
+#: packages/admin/src/components/PortableTextEditor.tsx:2528
 msgid "Text"
 msgstr "Κείμενο"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5633
+#: packages/admin/src/components/PortableTextEditor.tsx:5649
 msgid "Text formatting"
 msgstr "Μορφοποίηση κειμένου"
 
@@ -15767,7 +15786,7 @@ msgstr "Δεν μπορείτε πλέον να προσθέσετε μπλοκ 
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Αυτό το μπλοκ χρησιμοποιεί παλαιότερη έκδοση του τύπου του. Αν το διαγράψετε, δεν θα μπορείτε να το επαναφέρετε."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3345
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "Αυτό το μπλοκ έχει διαγραφεί, επομένως οι αλλαγές σας δεν μπορούν να αποθηκευτούν."
 
@@ -15801,7 +15820,7 @@ msgstr "Ο κώδικας αυτός είναι άκυρος ή έχει ήδη 
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Αυτή η συλλογή ορίζεται στον κώδικα. Ορισμένες ρυθμίσεις δεν μπορούν να τροποποιηθούν εδώ. Επεξεργαστείτε το αρχείο σας `live.config.ts` για να τροποποιήσετε το σχήμα."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3510
 msgid "This content cannot be edited safely"
 msgstr "Δεν μπορείτε να επεξεργαστείτε αυτό το περιεχόμενο με ασφάλεια"
 
@@ -15878,17 +15897,17 @@ msgstr "Η καταχώριση μεταφέρθηκε στον κάδο ή δι
 msgid "This export is large"
 msgstr "Αυτή η εξαγωγή είναι μεγάλη."
 
-#: packages/admin/src/components/ContentEditor.tsx:4058
-#: packages/admin/src/components/ContentEditor.tsx:4066
+#: packages/admin/src/components/ContentEditor.tsx:4060
+#: packages/admin/src/components/ContentEditor.tsx:4068
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Δεν μπορείτε να επεξεργαστείτε αυτό το πεδίο με αυτήν την έκδοση του EmDash."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3493
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Το πεδίο αυτό περιέχει το περιεχόμενο του πίνακα, το οποίο δεν μπορεί να διατηρήσει ο συντάκτης. Ενημερώστε το μέσω της API πριν επεξεργαστείτε ή αποθηκεύσετε αυτό το περιεχόμενο."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3496
+#: packages/admin/src/components/PortableTextEditor.tsx:3512
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Το πεδίο αυτό περιέχει μη υποστηριζόμενα σημάδια Portable Text: `<0>{markList}</0>`. Αφαιρέστε τα μέσω της API πριν επεξεργαστείτε ή αποθηκεύσετε αυτό το περιεχόμενο."
 
@@ -15905,12 +15924,12 @@ msgstr "Το πεδίο αυτό δεν δέχεται αρχεία με τύπ�
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Αυτό το πεδίο περιμένει μια λίστα. Η αποθηκευμένη τιμή παραμένει αμετάβλητη μέχρι να την αντικαταστήσετε με μια άδεια λίστα, η οποία την διαγράφει. Πρώτα, αντιγράψτε ό,τι χρειάζεστε από αυτήν."
 
-#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ContentEditor.tsx:5576
 #: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Το πεδίο αυτό είναι υποχρεωτικό."
 
-#: packages/admin/src/components/FieldEditor.tsx:1875
+#: packages/admin/src/components/FieldEditor.tsx:1879
 msgid "This field lists entries that link to this one."
 msgstr "Αυτό το πεδίο εμφανίζει τις καταχωρίσεις που συνδέονται με αυτήν."
 
@@ -15919,16 +15938,16 @@ msgstr "Αυτό το πεδίο εμφανίζει τις καταχωρίσε�
 msgid "This field picks"
 msgstr "Το πεδίο αυτό επιλέγει"
 
-#: packages/admin/src/components/FieldEditor.tsx:1874
+#: packages/admin/src/components/FieldEditor.tsx:1878
 msgid "This field picks entries this one links to."
 msgstr "Αυτό το πεδίο επιλέγει τις καταχωρίσεις στις οποίες αναφέρεται αυτό το πεδίο."
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1890
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "Αυτό το πεδίο θα εμφανίσει το <0>{0}</0> στο οποίο συνδέεται αυτό το {linkingSide}."
 
-#: packages/admin/src/components/FieldEditor.tsx:1891
+#: packages/admin/src/components/FieldEditor.tsx:1895
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "Αυτό το πεδίο θα εμφανίζει όσα στοιχεία <0>{linkingSide}</0> συνδέονται με το συγκεκριμένο στοιχείο {linkedSide}"
 
@@ -16021,7 +16040,7 @@ msgstr "Αυτό το πακέτο δημιουργήθηκε από μια νε
 msgid "This passkey is already registered on this device."
 msgstr "Το κλειδί πρόσβασης έχει ήδη καταχωριστεί σε αυτή τη συσκευή."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3531
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Αυτή η εισαγωγή είναι πολύ μεγάλη. Παρακαλούμε εισαγάγετε λιγότερα κελιά ή λιγότερο κείμενο κάθε φορά."
 
@@ -16098,12 +16117,12 @@ msgstr "Ο προγραμματισμός θα ακυρωθεί και η κατ
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Αυτή η αποθηκευμένη ζώνη ώρας δεν αναγνωρίζεται. Επιλέξτε μια πρόταση για αξιόπιστη εμφάνιση ημερομηνιών."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3560
+#: packages/admin/src/components/PortableTextEditor.tsx:3576
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Αυτή η ενότητα περιέχει περιεχόμενο πίνακα που ο συντάκτης δεν μπορεί να διατηρήσει. Ενημερώστε την ενότητα πριν την εισαγάγετε."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3562
+#: packages/admin/src/components/PortableTextEditor.tsx:3578
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Αυτή η ενότητα περιέχει μη υποστηριζόμενα σημάδια Portable Text: `<0>{0}</0>`. Ενημερώστε την ενότητα πριν την εισαγάγετε."
 
@@ -16161,15 +16180,15 @@ msgstr "Αυτή η ιστοσελίδα έχει δημιουργηθεί με 
 msgid "This slug is reserved. Enter a different one."
 msgstr "Αυτό το τμήμα URL είναι ήδη κατειλημμένο. Παρακαλούμε, εισαγάγετε ένα διαφορετικό."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3517
+#: packages/admin/src/components/PortableTextEditor.tsx:3533
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Ορισμένα κελιά του υπολογιστικού φύλλου έχουν λανθασμένα εισαγωγικά. Διορθώστε τα ή αφαιρέστε τους στηλοθέτες και δοκιμάστε ξανά."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3491
 msgid "This table cannot be edited safely"
 msgstr "Δεν είναι δυνατόν να επεξεργαστείτε με ασφάλεια αυτόν τον πίνακα."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3521
+#: packages/admin/src/components/PortableTextEditor.tsx:3537
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Ο πίνακας περιέχει μη υποστηριζόμενη μορφοποίηση κελιών, συγχωνευμένα κελιά ή μη υποστηριζόμενα πλάτη στηλών. Επικολλήστε τον ως απλό κείμενο ή απλοποιήστε τον και δοκιμάστε ξανά."
 
@@ -16253,7 +16272,7 @@ msgstr "Ζώνη ώρας"
 msgid "Title"
 msgstr "Τίτλος"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:763
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:877
 msgid "Title (Tooltip)"
 msgstr "Τίτλος (Επεξηγηματικό πεδίο)"
 
@@ -16322,7 +16341,7 @@ msgstr "TOML"
 msgid "Tomorrow"
 msgstr "Αύριο"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:537
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:650
 msgid "Tooltip text"
 msgstr "Κείμενο βοήθειας"
 
@@ -16499,9 +16518,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4235
-#: packages/admin/src/components/PortableTextEditor.tsx:4237
-#: packages/admin/src/components/PortableTextEditor.tsx:4254
+#: packages/admin/src/components/PortableTextEditor.tsx:4251
+#: packages/admin/src/components/PortableTextEditor.tsx:4253
+#: packages/admin/src/components/PortableTextEditor.tsx:4270
 msgid "Turn into"
 msgstr "Μετατροπή σε"
 
@@ -16555,7 +16574,7 @@ msgstr "Τύπος"
 msgid "Type a name above to create a new {singularLabel}."
 msgstr "Εισαγάγετε ένα όνομα για να δημιουργήσετε μια νέα {singularLabel}."
 
-#: packages/admin/src/components/editor/ImageNode.tsx:312
+#: packages/admin/src/components/editor/ImageNode.tsx:316
 msgid "Type caption for image (optional)"
 msgstr "Εισαγάγετε λεζάντα για την εικόνα (προαιρετικά)"
 
@@ -16572,7 +16591,7 @@ msgstr "Ασυμβατότητα τύπου ({0})"
 msgid "Type to filter"
 msgstr "Εισαγάγετε κείμενο για φιλτράρισμα"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
+#: packages/admin/src/components/PortableTextEditor.tsx:3650
 msgid "Type to search"
 msgstr "Εισαγάγετε κείμενο για αναζήτηση"
 
@@ -16594,13 +16613,13 @@ msgstr "Δεν είναι δυνατή η σύνδεση με την αγορά.
 msgid "Unassigned"
 msgstr "Χωρίς ανάθεση"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3773
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3789
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Underline"
 msgstr "Υπογράμμιση"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5612
+#: packages/admin/src/components/PortableTextEditor.tsx:5628
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Αναίρεση"
@@ -16659,8 +16678,8 @@ msgstr ""
 msgid "Unlinked"
 msgstr "Χωρίς σύνδεση"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Unlock aspect ratio"
 msgstr "Απελευθερώστε την αναλογία διαστάσεων"
 
@@ -16721,8 +16740,8 @@ msgstr "Αντιστοίχιση που εκκρεμεί"
 msgid "visualEditing.unsaved"
 msgstr "Με μη αποθηκευμένες αλλαγές"
 
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3536
+#: packages/admin/src/components/ContentEditor.tsx:3545
 msgid "Unsaved changes"
 msgstr "Αλλαγές που δεν έχουν αποθηκευτεί"
 
@@ -16755,7 +16774,7 @@ msgstr "Μέχρι {0}"
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
-#: packages/admin/src/components/ContentEditor.tsx:5397
+#: packages/admin/src/components/ContentEditor.tsx:5402
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Αρχείο χωρίς τίτλο"
@@ -16787,7 +16806,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "Ενημέρωση δημοσιευμένης καταχώρισης"
 
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Update Field"
 msgstr "Ενημέρωση πεδίου"
 
@@ -16934,7 +16953,7 @@ msgstr "Μεταφορτώστε τα πολυμέσα σας για να βρί
 msgid "Upload not finished"
 msgstr "Η μεταφόρτωση δεν ολοκληρώθηκε"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2601
+#: packages/admin/src/components/PortableTextEditor.tsx:2604
 msgid "Upload or choose a video"
 msgstr "Ανεβάστε ή επιλέξτε ένα βίντεο"
 
@@ -16994,7 +17013,7 @@ msgstr "Μεταφόρτωση βίντεο…"
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "URL"
 msgstr "URL"
 
@@ -17136,7 +17155,7 @@ msgstr "Χρησιμοποιείται ως εναλλακτική εικόνα 
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Χρησιμοποιείται ως αναγνωριστικό. Επιτρέπονται μόνο πεζά γράμματα, αριθμοί και κάτω παύλα."
 
-#: packages/admin/src/components/ContentEditor.tsx:4481
+#: packages/admin/src/components/ContentEditor.tsx:4486
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Χρησιμοποιείται ως κύρια οπτική απεικόνιση σε αυτές τις σελίδες καταγραφής και στην κορυφή του άρθρου."
 
@@ -17292,7 +17311,7 @@ msgstr "Έκδοση από {when}"
 msgid "Version restored"
 msgstr "Έκδοση επαναφέρθηκε"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2516
+#: packages/admin/src/components/PortableTextEditor.tsx:2519
 msgid "Vertical"
 msgstr "Κατακόρυφα"
 
@@ -17300,7 +17319,7 @@ msgstr "Κατακόρυφα"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2600
+#: packages/admin/src/components/PortableTextEditor.tsx:2603
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Βίντεο"
@@ -17499,7 +17518,7 @@ msgstr "Τι είναι το κλειδί πρόσβασης;"
 msgid "What it leaves out"
 msgstr "Τι παραλείπει"
 
-#: packages/admin/src/components/FieldEditor.tsx:1906
+#: packages/admin/src/components/FieldEditor.tsx:1910
 msgid "What the direction changes"
 msgstr "Ποιες είναι οι αλλαγές στην κατεύθυνση;"
 
@@ -17523,8 +17542,8 @@ msgstr "Το κείμενο που πληκτρολογήσατε παραμέν
 msgid "What’s tracked"
 msgstr "Τι παρακολουθείται"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:664
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:892
 msgid "When set, the image becomes a clickable link to this URL."
 msgstr "Όταν οριστεί, η εικόνα γίνεται ένας επεξεργάσιμος σύνδεσμος προς αυτήν την διεύθυνση URL."
 
@@ -17592,7 +17611,7 @@ msgstr "Γιατί είναι σημαντικό για την κοινή χρή
 msgid "Why is this important?"
 msgstr "Γιατί είναι σημαντικό;"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:279
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:324
 msgid "Wide"
 msgstr "Πλατύ"
 
@@ -17640,8 +17659,8 @@ msgstr "Η μικροεφαρμογή ενημερώθηκε"
 msgid "Widgets"
 msgstr "Μικροεφαρμογές"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:451
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:685
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:799
 msgid "Width"
 msgstr "Πλάτος"
 

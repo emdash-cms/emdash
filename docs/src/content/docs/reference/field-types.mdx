@@ -288,6 +288,10 @@ The value is stored as a JSON array of Portable Text blocks, for example:
 ]
 ```
 
+**Widget options:**
+
+- `darkVariant` — Offer editors a second slot for each image in the text, shown in dark color schemes (default: false). The variant is stored on the image node as `darkVariant`. `portableText` fields in block types accept it too. See [Dark Mode](/guides/dark-mode/#rich-text-images).
+
 Plugins can add custom block types (embeds, widgets, etc.) to the editor. These appear in the slash command menu. Rendering the saved block on the public site requires an Astro component from a native plugin or companion package. See [Portable Text rendering components](/plugins/creating-native-plugins/portable-text-components/).
 
 <Aside>

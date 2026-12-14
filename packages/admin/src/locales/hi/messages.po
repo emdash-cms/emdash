@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# आइटम)} other {(# आइटम)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5116
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {# में से {counted} अक्षर, कम से कम {min}} other {# में से {counted} अक्षर, कम से कम {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {# में से {counted} अक्षर} other {# में से {counted} अक्षर}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {यह कंटेंट टाइप # संबं�
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4427
+#: packages/admin/src/components/PortableTextEditor.tsx:4443
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# पंक्ति} other {# पंक्तियाँ}} × {1, plural, one {# कॉलम} other {# कॉलम}} चयनित"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# वीडियो जोड़ें} other {# वीडियो जोड़ें}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {कम से कम # अक्षर} other {कम से कम # अक्षर}}"
 
@@ -1049,7 +1049,7 @@ msgstr "{row} × {column} टेबल"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {पंक्ति हटा दी गई} other {# पंक्तियाँ हटा दी गईं}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2429
 msgid "{rows} × {columns} table pasted"
 msgstr "{rows} × {columns} टेबल पेस्ट की गई"
 
@@ -1679,12 +1679,12 @@ msgstr "बायलाइन जोड़ें"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4905
 msgid "Add caption"
 msgstr "कैप्शन जोड़ें"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4440
+#: packages/admin/src/components/PortableTextEditor.tsx:4456
 msgid "Add column after"
 msgstr "बाद में कॉलम जोड़ें"
 
@@ -1704,6 +1704,7 @@ msgid "Add Custom Link"
 msgstr "कस्टम लिंक जोड़ें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "डार्क मोड वेरिएंट जोड़ें"
@@ -1715,7 +1716,7 @@ msgstr "डोमेन जोड़ें"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
 #: packages/admin/src/components/FieldEditor.tsx:1012
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Add Field"
 msgstr "क्षेत्र जोड़ें"
 
@@ -1768,9 +1769,9 @@ msgstr "नीचे आइटम जोड़ें"
 msgid "Add item to {label}"
 msgstr "{label} में आइटम जोड़ें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5331
+#: packages/admin/src/components/PortableTextEditor.tsx:4066
+#: packages/admin/src/components/PortableTextEditor.tsx:4898
+#: packages/admin/src/components/PortableTextEditor.tsx:5347
 msgid "Add link"
 msgstr "लिंक जोड़ें"
 
@@ -1796,7 +1797,7 @@ msgstr "नया फ़ोल्डर जोड़ें"
 msgid "Add noindex meta tag"
 msgstr "नोइंडेक्स मेटा टैग जोड़ें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2506
+#: packages/admin/src/components/PortableTextEditor.tsx:2509
 msgid "Add one or more link buttons"
 msgstr "एक या ज़्यादा लिंक बटन जोड़ें"
 
@@ -1804,8 +1805,8 @@ msgstr "एक या ज़्यादा लिंक बटन जोड़�
 msgid "Add Passkey"
 msgstr "पासकी जोड़ें"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5035
+#: packages/admin/src/components/ContentEditor.tsx:5035
 msgid "Add reference"
 msgstr "संदर्भ जोड़ें"
 
@@ -1818,7 +1819,7 @@ msgid "Add row above"
 msgstr "ऊपर पंक्ति जोड़ें"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4433
+#: packages/admin/src/components/PortableTextEditor.tsx:4449
 msgid "Add row below"
 msgstr "नीचे पंक्ति जोड़ें"
 
@@ -2017,25 +2018,25 @@ msgid "Agent-callable MCP tools"
 msgstr "एजेंट-कॉल करने योग्य एमसीपी उपकरण"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4328
+#: packages/admin/src/components/PortableTextEditor.tsx:4344
 msgid "Align"
 msgstr "संरेखित करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5505
+#: packages/admin/src/components/PortableTextEditor.tsx:5521
 msgid "Align center"
 msgstr "मध्य में संरेखित करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5497
+#: packages/admin/src/components/PortableTextEditor.tsx:5513
 msgid "Align left"
 msgstr "बाएँ संरेखित करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5513
+#: packages/admin/src/components/PortableTextEditor.tsx:5529
 msgid "Align right"
 msgstr "दाएँ संरेखित करें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:598
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:840
+#: packages/admin/src/components/PortableTextEditor.tsx:4879
 msgid "Alignment"
 msgstr "संरेखण"
 
@@ -2158,15 +2159,15 @@ msgid "visualEditing.altText"
 msgstr "ऑल्ट टेक्स्ट"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:629
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:633
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4794
-#: packages/admin/src/components/PortableTextEditor.tsx:4860
+#: packages/admin/src/components/PortableTextEditor.tsx:4810
+#: packages/admin/src/components/PortableTextEditor.tsx:4876
 msgid "Alt text"
 msgstr "ऑल्ट टेक्स्ट"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:746
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:860
 #: packages/admin/src/components/MediaDetailPanel.tsx:1593
 #: packages/admin/src/components/MediaDetailPanel.tsx:1597
 msgid "Alt Text"
@@ -2367,8 +2368,8 @@ msgstr "एप्लिकेशन पासवर्ड"
 msgid "Applies to every collection. Sections a collection doesn't use are skipped."
 msgstr "हर कलेक्शन पर लागू होता है। जिन अनुभागों का कोई कलेक्शन उपयोग नहीं करता, उन्हें छोड़ दिया जाता है।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5596
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:724
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 msgid "Apply"
 msgstr "आवेदन करना"
 
@@ -2376,8 +2377,8 @@ msgstr "आवेदन करना"
 msgid "Apply changes"
 msgstr "परिवर्तन लागू करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4024
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
+#: packages/admin/src/components/PortableTextEditor.tsx:4040
+#: packages/admin/src/components/PortableTextEditor.tsx:4851
 msgid "Apply link"
 msgstr "लिंक लागू करें"
 
@@ -2482,11 +2483,11 @@ msgstr "MCP के माध्यम से जुड़े असिस्ट�
 msgid "Astro"
 msgstr "खगोल"
 
-#: packages/admin/src/components/ContentEditor.tsx:5149
+#: packages/admin/src/components/ContentEditor.tsx:5154
 msgid "At least {min}"
 msgstr "कम से कम {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5146
+#: packages/admin/src/components/ContentEditor.tsx:5151
 msgid "At most {max}"
 msgstr "अधिकतम {max}"
 
@@ -2660,7 +2661,7 @@ msgstr "वापस"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1840
+#: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2753,7 +2754,7 @@ msgstr "भेजने से पहले:"
 msgid "Before you continue:"
 msgstr "जारी रखने से पहले:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5143
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "Between {min} and {max}"
 msgstr "{min} और {max} के बीच"
 
@@ -2805,8 +2806,8 @@ msgstr "बाधाएँ"
 msgid "Blocks"
 msgstr "ब्लॉक"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3771
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3787
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Bold"
 msgstr "बोल्ड"
 
@@ -2871,16 +2872,16 @@ msgstr "बिल्ड प्रोवेनंस जाँचा हुआ �
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5422
+#: packages/admin/src/components/PortableTextEditor.tsx:5438
 msgid "Bullet List"
 msgstr "बुलेट सूची"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2523
+#: packages/admin/src/components/PortableTextEditor.tsx:2526
 msgid "button"
 msgstr "बटन"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2504
-#: packages/admin/src/components/PortableTextEditor.tsx:2522
+#: packages/admin/src/components/PortableTextEditor.tsx:2507
+#: packages/admin/src/components/PortableTextEditor.tsx:2525
 msgid "Buttons"
 msgstr "बटन"
 
@@ -2994,15 +2995,15 @@ msgstr "EmDash तक नहीं पहुँचा जा सका"
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
 #: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:721
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:941
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
 #: packages/admin/src/components/editorial/MarginComments.tsx:647
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1845
+#: packages/admin/src/components/FieldEditor.tsx:1849
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3011,9 +3012,9 @@ msgstr "EmDash तक नहीं पहुँचा जा सका"
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
-#: packages/admin/src/components/PortableTextEditor.tsx:4806
-#: packages/admin/src/components/PortableTextEditor.tsx:4832
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:4822
+#: packages/admin/src/components/PortableTextEditor.tsx:4848
+#: packages/admin/src/components/PortableTextEditor.tsx:5596
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3082,9 +3083,9 @@ msgid "Capabilities"
 msgstr "क्षमताओं"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:491
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:529
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:754
-#: packages/admin/src/components/editor/ImageNode.tsx:311
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:642
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:868
+#: packages/admin/src/components/editor/ImageNode.tsx:315
 #: packages/admin/src/components/editor/VideoNode.tsx:265
 #: packages/admin/src/components/MediaDetailPanel.tsx:1608
 msgid "Caption"
@@ -3125,9 +3126,9 @@ msgid "Cells merged"
 msgstr "सेल मर्ज किए गए"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4332
-#: packages/admin/src/components/PortableTextEditor.tsx:4453
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:322
+#: packages/admin/src/components/PortableTextEditor.tsx:4348
+#: packages/admin/src/components/PortableTextEditor.tsx:4469
 msgid "Center"
 msgstr "केंद्र"
 
@@ -3541,7 +3542,7 @@ msgstr "पूर्ण हुए साफ़ करें"
 msgid "Clear filters"
 msgstr "फ़िल्टर साफ़ करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4342
+#: packages/admin/src/components/PortableTextEditor.tsx:4358
 msgid "Clear formatting"
 msgstr "फ़ॉर्मेटिंग साफ़ करें"
 
@@ -3602,8 +3603,8 @@ msgstr "बंद करें"
 #: packages/admin/src/components/ContentPickerModal.tsx:229
 #: packages/admin/src/components/ContentPickerModal.tsx:235
 #: packages/admin/src/components/ContentPickerModal.tsx:239
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:628
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:630
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:741
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:743
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
@@ -3631,7 +3632,7 @@ msgstr "(दिनों) के बाद कमेंट बंद करे�
 msgid "Close gallery settings"
 msgstr "गैलरी सेटिंग बंद करें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:107
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:124
 msgid "Close image settings"
 msgstr "छवि सेटिंग्स बंद करें"
 
@@ -3639,7 +3640,7 @@ msgstr "छवि सेटिंग्स बंद करें"
 msgid "Close panel"
 msgstr "पैनल बंद करें"
 
-#: packages/admin/src/components/ContentEditor.tsx:3844
+#: packages/admin/src/components/ContentEditor.tsx:3846
 msgid "Close settings"
 msgstr "सेटिंग्स बंद करें"
 
@@ -3655,7 +3656,7 @@ msgstr "कोड"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5464
+#: packages/admin/src/components/PortableTextEditor.tsx:5480
 msgid "Code Block"
 msgstr "कोड ब्लॉक"
 
@@ -3719,7 +3720,7 @@ msgid "Collections created:"
 msgstr "बनाए गए कलेक्शन:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4438
+#: packages/admin/src/components/PortableTextEditor.tsx:4454
 msgid "Column added after"
 msgstr "बाद में कॉलम जोड़ा गया"
 
@@ -3735,7 +3736,7 @@ msgstr "कॉलम की चौड़ाई घटाई गई"
 msgid "Column width increased"
 msgstr "कॉलम की चौड़ाई बढ़ाई गई"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2426
+#: packages/admin/src/components/PortableTextEditor.tsx:2429
 msgid "Column width resized"
 msgstr "कॉलम की चौड़ाई बदली गई"
 
@@ -3772,8 +3773,8 @@ msgstr "कमेंट"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:4001
-#: packages/admin/src/components/PortableTextEditor.tsx:4063
+#: packages/admin/src/components/PortableTextEditor.tsx:4017
+#: packages/admin/src/components/PortableTextEditor.tsx:4079
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr "कमेंट"
@@ -4103,7 +4104,7 @@ msgid "Continue Import"
 msgstr "आयात जारी रखें"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:5455
 msgid "Continue numbering"
 msgstr "क्रमांकन जारी रखें"
 
@@ -4222,7 +4223,7 @@ msgstr "स्वचालित रूप से प्रतिलिपि �
 msgid "Could not create {singularLower}"
 msgstr "{singularLower} नहीं बनाया जा सका"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3557
+#: packages/admin/src/components/PortableTextEditor.tsx:3573
 msgid "Could not insert section"
 msgstr "अनुभाग इन्सर्ट नहीं किया जा सका"
 
@@ -4294,7 +4295,7 @@ msgstr "वर्डप्रेस का पता नहीं लगाय�
 msgid "Couldn’t join. Try again."
 msgstr "शामिल नहीं हो सके। फिर से कोशिश करें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5007
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Couldn't load all references."
 msgstr "सभी संदर्भ लोड नहीं किए जा सके।"
 
@@ -4742,7 +4743,7 @@ msgstr "कस्टम अनुभाग"
 msgid "Custom Taxonomies"
 msgstr "कस्टम वर्गीकरण"
 
-#: packages/admin/src/components/ContentEditor.tsx:3499
+#: packages/admin/src/components/ContentEditor.tsx:3501
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "साइडबार कस्टमाइज़ करें"
@@ -4752,10 +4753,11 @@ msgid "Daily automatic backups"
 msgstr "दैनिक स्वचालित बैकअप"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:379
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
-#: packages/admin/src/components/FieldEditor.tsx:1818
-#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/FieldEditor.tsx:1822
+#: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "डार्क मोड वेरिएंट"
@@ -4817,7 +4819,7 @@ msgstr "घोषित अनुमतियाँ"
 msgid "Decrease column width"
 msgstr "कॉलम की चौड़ाई घटाएँ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2535
 msgctxt "button style"
 msgid "Default"
 msgstr "डिफ़ॉल्ट"
@@ -5012,7 +5014,7 @@ msgstr "फ़ोल्डर हटाएँ"
 msgid "Delete gallery"
 msgstr "गैलरी हटाएँ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4901
+#: packages/admin/src/components/PortableTextEditor.tsx:4917
 msgid "Delete image"
 msgstr "छवि हटाएँ"
 
@@ -5197,8 +5199,8 @@ msgstr "अवरोही"
 msgid "visualEditing.altTextPlaceholder"
 msgstr "छवि का वर्णन करें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:636
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Describe the image"
 msgstr "छवि का वर्णन करें"
 
@@ -5206,11 +5208,11 @@ msgstr "छवि का वर्णन करें"
 msgid "Describe the image..."
 msgstr "छवि का वर्णन करें..."
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:511
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:624
 msgid "Describe the image's purpose and relevant details for people who cannot see it."
 msgstr "जो लोग छवि नहीं देख सकते, उनके लिए इसका उद्देश्य और विवरण बताएँ।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:749
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:863
 #: packages/admin/src/components/MediaDetailPanel.tsx:1600
 msgid "Describe this image for accessibility"
 msgstr "पहुंच के लिए इस छवि का वर्णन करें"
@@ -5374,15 +5376,15 @@ msgstr "पूरा हुआ {0} ख़ारिज करें"
 msgid "Dismiss import suggestion"
 msgstr "आयात सुझाव ख़ारिज करें"
 
-#: packages/admin/src/components/ContentEditor.tsx:3799
+#: packages/admin/src/components/ContentEditor.tsx:3801
 msgid "Dismiss save error"
 msgstr "सेव एरर ख़ारिज करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3578
+#: packages/admin/src/components/PortableTextEditor.tsx:3594
 msgid "Dismiss section error"
 msgstr "अनुभाग एरर ख़ारिज करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3545
+#: packages/admin/src/components/PortableTextEditor.tsx:3561
 msgid "Dismiss table paste error"
 msgstr "टेबल पेस्ट एरर ख़ारिज करें"
 
@@ -5402,12 +5404,12 @@ msgstr "श्रेणी सूची प्रदर्शित करें
 msgid "Display name"
 msgstr "प्रदर्शित होने वाला नाम"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:440
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:448
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:553
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:561
 msgid "Display size"
 msgstr "डिस्प्ले आकार"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
 msgid "Display Size"
 msgstr "प्रदर्शन आकार"
 
@@ -5415,7 +5417,7 @@ msgstr "प्रदर्शन आकार"
 msgid "Display tag cloud"
 msgstr "टैग क्लाउड प्रदर्शित करें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:758
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:872
 msgid "Displayed below the image as a visible caption."
 msgstr "दृश्यमान कैप्शन के रूप में छवि के नीचे प्रदर्शित किया गया।"
 
@@ -5755,7 +5757,7 @@ msgid "Edit {label}"
 msgstr "{label} संपादित करें"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:309
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
 #: packages/admin/src/components/ImageFieldRenderer.tsx:419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
@@ -5776,7 +5778,7 @@ msgstr "बायलाइन फ़ील्ड संपादित करे
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4889
+#: packages/admin/src/components/PortableTextEditor.tsx:4905
 msgid "Edit caption"
 msgstr "कैप्शन एडिट करें"
 
@@ -5825,10 +5827,10 @@ msgstr "छवि संपादित करें"
 msgid "Edit image {0}"
 msgstr "छवि संपादित करें {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4050
-#: packages/admin/src/components/PortableTextEditor.tsx:4173
-#: packages/admin/src/components/PortableTextEditor.tsx:4882
-#: packages/admin/src/components/PortableTextEditor.tsx:5330
+#: packages/admin/src/components/PortableTextEditor.tsx:4066
+#: packages/admin/src/components/PortableTextEditor.tsx:4189
+#: packages/admin/src/components/PortableTextEditor.tsx:4898
+#: packages/admin/src/components/PortableTextEditor.tsx:5346
 msgid "Edit link"
 msgstr "लिंक संपादित करें"
 
@@ -5977,8 +5979,12 @@ msgstr "एडिटर साइडबार रीसेट किया ग�
 msgid "Editor sidebar sections"
 msgstr "एडिटर साइडबार अनुभाग"
 
+#: packages/admin/src/components/FieldEditor.tsx:1819
+msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
+msgstr ""
+
 #: packages/admin/src/components/FieldEditor.tsx:1749
-#: packages/admin/src/components/FieldEditor.tsx:1816
+#: packages/admin/src/components/FieldEditor.tsx:1818
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "संपादक एक दूसरी छवि चुन सकते हैं, जिसे साइट डार्क मोड में दिखाती है।"
 
@@ -6057,7 +6063,7 @@ msgid "Embed"
 msgstr "एम्बेड"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2636
+#: packages/admin/src/components/PortableTextEditor.tsx:2639
 msgid "Embed a {0}"
 msgstr "एक {0} एम्बेड करें"
 
@@ -6329,7 +6335,7 @@ msgid "Enter a valid time"
 msgstr "सही समय दर्ज करें"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5197
+#: packages/admin/src/components/ContentEditor.tsx:5202
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "एक मान्य URL दर्ज करें (उदा. https://example.com)"
 
@@ -6366,7 +6372,7 @@ msgstr "ईमेल दर्ज करें"
 msgid "Enter name"
 msgstr "नाम दर्ज करें"
 
-#: packages/admin/src/components/ContentEditor.tsx:4345
+#: packages/admin/src/components/ContentEditor.tsx:4350
 msgid "Enter plain text..."
 msgstr "सादा टेक्स्ट दर्ज करें..."
 
@@ -6374,7 +6380,7 @@ msgstr "सादा टेक्स्ट दर्ज करें..."
 msgid "Enter SMTP password"
 msgstr "SMTP पासवर्ड दर्ज करें"
 
-#: packages/admin/src/components/ContentEditor.tsx:4124
+#: packages/admin/src/components/ContentEditor.tsx:4126
 msgid "Enter text..."
 msgstr "टेक्स्ट दर्ज करें..."
 
@@ -7492,8 +7498,8 @@ msgstr "एपीआई टोकन रद्द करने में अस�
 msgid "Failed to rewrite URLs"
 msgstr "URL पुनः लिखने में असफल"
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
-#: packages/admin/src/components/ContentEditor.tsx:3791
+#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3793
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7829,7 +7835,7 @@ msgstr "अपलोड के बाद फ़ाइल का नाम नह
 msgid "Files upload as soon as you add them."
 msgstr "फ़ाइलें जोड़ते ही अपलोड हो जाती हैं।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2534
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 msgctxt "button style"
 msgid "Fill"
 msgstr "फ़िल"
@@ -8008,7 +8014,7 @@ msgstr "ड्राफ्ट और सभी कंटेंट सहित �
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "बेहतर इम्पोर्ट अनुभव के लिए, अपनी WordPress साइट पर <0>EmDash Exporter</0> प्लगइन इंस्टॉल करें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4003
 msgid "Format selection"
 msgstr "चुने हुए टेक्स्ट को फ़ॉर्मैट करें"
 
@@ -8041,7 +8047,7 @@ msgstr "पोस्ट के मालिक से"
 msgid "From URL"
 msgstr "URL से"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
 #: packages/admin/src/components/WordPressImport.tsx:1226
 msgid "Full"
 msgstr "भरा हुआ"
@@ -8056,7 +8062,7 @@ msgstr "पूर्ण व्यवस्थापक पहुँच"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2584
+#: packages/admin/src/components/PortableTextEditor.tsx:2587
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "गैलरी"
@@ -8261,8 +8267,8 @@ msgstr "शीर्षक 6"
 msgid "Headings"
 msgstr "शीर्षकों"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:476
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:709
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:589
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 msgid "Height"
 msgstr "ऊंचाई"
 
@@ -8336,7 +8342,7 @@ msgstr "हिट्स"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "जब कोई एंट्री संपादित कर रहा हो तो उसे लॉक रखें और अन्य लेखकों को रोकें"
 
-#: packages/admin/src/components/ContentEditor.tsx:4581
+#: packages/admin/src/components/ContentEditor.tsx:4586
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "इसमें एक एंट्री ID रहती है। इसके बजाय एंट्रीज़ चुनने के लिए कंटेंट टाइप के अंतर्गत एक लक्ष्य कलेक्शन सेट करें।"
 
@@ -8352,7 +8358,7 @@ msgstr "मुखपृष्ठ"
 msgid "Hooks"
 msgstr "हुक्स"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2515
+#: packages/admin/src/components/PortableTextEditor.tsx:2518
 msgid "Horizontal"
 msgstr "क्षैतिज"
 
@@ -8422,8 +8428,8 @@ msgstr "https://example.com"
 msgid "https://example.com or /about"
 msgstr "https://example.com या /about"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:550
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:777
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
 msgid "https://example.com or /page"
 msgstr "https://example.com या /page"
 
@@ -8489,7 +8495,7 @@ msgstr "इमेज"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2571
+#: packages/admin/src/components/PortableTextEditor.tsx:2574
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8511,7 +8517,7 @@ msgstr "छवि {0}"
 msgid "Image actions"
 msgstr "इमेज एक्शन"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:4776
 msgid "Image controls"
 msgstr "इमेज नियंत्रण"
 
@@ -8519,7 +8525,7 @@ msgstr "इमेज नियंत्रण"
 msgid "Image from media library"
 msgstr "मीडिया लाइब्रेरी से छवि"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5328
+#: packages/admin/src/components/PortableTextEditor.tsx:5344
 msgid "Image link"
 msgstr "इमेज लिंक"
 
@@ -8540,12 +8546,12 @@ msgstr "इमेज बदली गई:"
 msgid "Image replaced."
 msgstr "इमेज बदली गई।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4894
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:504
+#: packages/admin/src/components/PortableTextEditor.tsx:4910
 msgid "Image settings"
 msgstr "छवि सेटिंग्स"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:626
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:739
 msgid "Image Settings"
 msgstr "छवि सेटिंग्स"
 
@@ -8773,8 +8779,8 @@ msgstr "इनलाइन"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "इनलाइन ब्लॉक आपकी साइट के स्टाइल का उपयोग करते हैं। आपकी साइट स्क्रिप्ट, style टैग और style एट्रिब्यूट हटा देती है, और YouTube और Vimeo को छोड़कर अन्य iframe को खाली कर देती है।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3775
-#: packages/admin/src/components/PortableTextEditor.tsx:5397
+#: packages/admin/src/components/PortableTextEditor.tsx:3791
+#: packages/admin/src/components/PortableTextEditor.tsx:5413
 msgid "Inline Code"
 msgstr "इनलाइन कोड"
 
@@ -8799,7 +8805,7 @@ msgstr "एक कोड ब्लॉक डालें"
 msgid "Insert a horizontal rule"
 msgstr "एक क्षैतिज नियम सम्मिलित करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2615
+#: packages/admin/src/components/PortableTextEditor.tsx:2618
 msgid "Insert a reusable section"
 msgstr "पुन: प्रयोज्य अनुभाग सम्मिलित करें"
 
@@ -8807,11 +8813,11 @@ msgstr "पुन: प्रयोज्य अनुभाग सम्मि�
 msgid "Insert a table"
 msgstr "एक टेबल डालें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2572
+#: packages/admin/src/components/PortableTextEditor.tsx:2575
 msgid "Insert an image"
 msgstr "एक छवि सम्मिलित करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2585
+#: packages/admin/src/components/PortableTextEditor.tsx:2588
 msgid "Insert an image gallery"
 msgstr "एक छवि गैलरी सम्मिलित करें"
 
@@ -8819,8 +8825,8 @@ msgstr "एक छवि गैलरी सम्मिलित करें"
 msgid "Insert block"
 msgstr "ब्लॉक डालें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5344
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:5360
+#: packages/admin/src/components/PortableTextEditor.tsx:5370
 msgid "Insert block after current block"
 msgstr "वर्तमान ब्लॉक के बाद ब्लॉक डालें"
 
@@ -8828,12 +8834,12 @@ msgstr "वर्तमान ब्लॉक के बाद ब्लॉक �
 msgid "Insert block below"
 msgstr "नीचे ब्लॉक डालें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5478
+#: packages/admin/src/components/PortableTextEditor.tsx:5494
 msgid "Insert HTML"
 msgstr "HTML डालें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3681
-#: packages/admin/src/components/PortableTextEditor.tsx:5471
+#: packages/admin/src/components/PortableTextEditor.tsx:3697
+#: packages/admin/src/components/PortableTextEditor.tsx:5487
 msgid "Insert image"
 msgstr "इमेज डालें"
 
@@ -8862,7 +8868,7 @@ msgstr "अनुभाग सम्मिलित करें"
 msgid "Insert table"
 msgstr "टेबल डालें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3695
+#: packages/admin/src/components/PortableTextEditor.tsx:3711
 msgid "Insert video"
 msgstr "वीडियो डालें"
 
@@ -8924,7 +8930,7 @@ msgstr "अमान्य हैंडल"
 msgid "Invalid invite link"
 msgstr "अमान्य आमंत्रण लिंक"
 
-#: packages/admin/src/components/ContentEditor.tsx:5290
+#: packages/admin/src/components/ContentEditor.tsx:5295
 msgid "Invalid JSON"
 msgstr "अमान्य JSON"
 
@@ -9002,8 +9008,8 @@ msgstr "इसे कहीं और शुरू किया गया था
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "इसे रीड-ओनली रूप में दिखाया गया है। ट्रैश में मौजूद एंट्री को वहाँ से पुनर्स्थापित किया जा सकता है।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3772
-#: packages/admin/src/components/PortableTextEditor.tsx:5373
+#: packages/admin/src/components/PortableTextEditor.tsx:3788
+#: packages/admin/src/components/PortableTextEditor.tsx:5389
 msgid "Italic"
 msgstr "तिरछा"
 
@@ -9073,7 +9079,7 @@ msgstr "इस एंट्री में शामिल हो रहे ह
 msgid "Joining..."
 msgstr "शामिल हो रहे हैं..."
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "शामिल हो रहे हैं…"
@@ -9091,8 +9097,8 @@ msgstr "JSON"
 msgid "JSX"
 msgstr "जेएसएक्स"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:576
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:577
 msgid "Keep aspect ratio"
 msgstr "आस्पेक्ट रेशियो बनाए रखें"
 
@@ -9239,7 +9245,7 @@ msgstr "अंतिम बार उपयोग किया गया {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "बाद की एंट्रीज़ लोड नहीं की गईं। इस सीमा में कैलेंडर द्वारा दिखाई जा सकने वाली एंट्रीज़ से अधिक एंट्रीज़ हैं।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2512
+#: packages/admin/src/components/PortableTextEditor.tsx:2515
 msgid "Layout"
 msgstr "लेआउट"
 
@@ -9269,9 +9275,9 @@ msgid "Leave without saving?"
 msgstr "सहेजे बिना बाहर जाएँ?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4331
-#: packages/admin/src/components/PortableTextEditor.tsx:4452
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:321
+#: packages/admin/src/components/PortableTextEditor.tsx:4347
+#: packages/admin/src/components/PortableTextEditor.tsx:4468
 msgid "Left"
 msgstr "बाएं"
 
@@ -9293,7 +9299,7 @@ msgid "Limit"
 msgstr "आप LIMIT"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5557
+#: packages/admin/src/components/PortableTextEditor.tsx:5573
 msgid "Link"
 msgstr "लिंक"
 
@@ -9301,7 +9307,7 @@ msgstr "लिंक"
 msgid "Link expired"
 msgstr "लिंक की अवधि समाप्त हो"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4151
+#: packages/admin/src/components/PortableTextEditor.tsx:4167
 msgid "Link options"
 msgstr "लिंक विकल्प"
 
@@ -9317,8 +9323,8 @@ msgstr "किसी अन्य कंटेंट आइटम से लि�
 msgid "Link to any page by its address, on this site or another."
 msgstr "इस साइट या किसी अन्य साइट के किसी भी पेज के पते से लिंक करें।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:546
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:773
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
 msgid "Link URL"
 msgstr "लिंक URL"
 
@@ -9389,7 +9395,7 @@ msgstr "यहाँ को लिंक"
 msgid "Links to {0}"
 msgstr "{0} को लिंक करता है"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2347
+#: packages/admin/src/components/PortableTextEditor.tsx:2350
 msgid "List"
 msgstr "सूची"
 
@@ -9493,7 +9499,7 @@ msgstr "कॉन्फ़िगरेशन लोड हो रहा है..
 msgid "Loading content..."
 msgstr "कंटेंट लोड हो रहा है..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3508
+#: packages/admin/src/components/PortableTextEditor.tsx:3524
 msgid "Loading editor..."
 msgstr "संपादक लोड हो रहा है..."
 
@@ -9542,7 +9548,7 @@ msgstr "प्लगइन लोड हो रहा है..."
 msgid "Loading redirects..."
 msgstr "रीडायरेक्ट लोड हो रहे हैं..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5015
+#: packages/admin/src/components/ContentEditor.tsx:5020
 msgid "Loading references..."
 msgstr "संदर्भ लोड हो रहे हैं..."
 
@@ -9653,8 +9659,8 @@ msgstr "स्थान"
 msgid "Location unavailable"
 msgstr "स्थान उपलब्ध नहीं है"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Lock aspect ratio"
 msgstr "पहलू अनुपात लॉक करें"
 
@@ -10120,7 +10126,7 @@ msgstr "अधिक"
 msgid "More actions for {0}"
 msgstr "{0} के लिए अधिक एक्शन"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4298
+#: packages/admin/src/components/PortableTextEditor.tsx:4314
 msgid "More formatting"
 msgstr "अधिक फ़ॉर्मेटिंग"
 
@@ -10134,11 +10140,11 @@ msgstr "अधिक जानकारी"
 msgid "More information about {label}"
 msgstr "{label} के बारे में अधिक जानकारी"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:514
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:627
 msgid "More information about Alt text"
 msgstr "ऑल्ट टेक्स्ट के बारे में अधिक जानकारी"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:438
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 msgid "More information about Display size"
 msgstr "प्रदर्शन आकार के बारे में अधिक जानकारी"
 
@@ -10164,7 +10170,7 @@ msgstr "\"{title}\" को कूड़ेदान में ले जाए�
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 #: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "{0} को नीचे ले जाएँ"
@@ -10181,7 +10187,7 @@ msgstr "{0} को बाद में ले जाएँ"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/ContentEditor.tsx:4976
 #: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "{0} को ऊपर ले जाएँ"
@@ -10542,7 +10548,7 @@ msgstr "नवीनतम"
 msgid "News"
 msgstr "समाचार"
 
-#: packages/admin/src/components/FieldEditor.tsx:1848
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "अगला"
@@ -10688,7 +10694,7 @@ msgstr "अभी तक कोई कंटेंट टाइप नहीं.
 msgid "No custom fields yet"
 msgstr "अभी तक कोई कस्टम फ़ील्ड नहीं"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4856
+#: packages/admin/src/components/PortableTextEditor.tsx:4872
 msgid "No description yet"
 msgstr "अभी कोई विवरण नहीं"
 
@@ -10933,7 +10939,7 @@ msgstr "इन फ़िल्टर्स से कोई रीडायर�
 msgid "No redirects yet"
 msgstr "अभी तक कोई रीडायरेक्ट नहीं"
 
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4930
 msgid "No references selected."
 msgstr "कोई संदर्भ चयनित नहीं।"
 
@@ -11018,8 +11024,8 @@ msgstr "कोई Windows Hello ऑथेंटिकेटर नहीं म�
 msgid "Non-guest"
 msgstr "गैर-अतिथि"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4451
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:320
+#: packages/admin/src/components/PortableTextEditor.tsx:4467
 msgid "None"
 msgstr "कोई नहीं"
 
@@ -11048,13 +11054,13 @@ msgstr "मेल नहीं खाया"
 msgid "Not recorded in this version"
 msgstr "इस संस्करण में रिकॉर्ड नहीं किया गया"
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3531
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "सहेजा नहीं गया"
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3543
 msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
@@ -11109,7 +11115,7 @@ msgstr "सूची दृश्यों पर प्रति पृष्�
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5430
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Numbered List"
 msgstr "क्रमांकित सूची"
 
@@ -11122,7 +11128,7 @@ msgstr "OAuth प्राधिकरण के लिए HTTPS की आव�
 msgid "Off"
 msgstr "बंद"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3529
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "ऑफ़लाइन"
@@ -11204,7 +11210,7 @@ msgid "Open"
 msgstr "खोलें"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:4965
 msgid "Open {0} in a new tab"
 msgstr "नए टैब में {0} खोलें"
 
@@ -11224,12 +11230,12 @@ msgstr "एडमिन में खोलें"
 msgid "Open in editor"
 msgstr "संपादक में खोलें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:579
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:580
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:784
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:804
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:805
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:670
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:692
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:693
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:898
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:918
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
 msgid "Open in new tab"
@@ -11274,11 +11280,11 @@ msgstr ""
 "विकल्प 3"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:494
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:532
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:645
 msgid "Optional caption"
 msgstr "वैकल्पिक कैप्शन"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:757
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:871
 msgid "Optional caption displayed below the image"
 msgstr "छवि के नीचे वैकल्पिक कैप्शन प्रदर्शित किया गया है"
 
@@ -11290,11 +11296,11 @@ msgstr "प्रदर्शन के लिए वैकल्पिक क�
 msgid "Optional description"
 msgstr "वैकल्पिक विवरण"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:540
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:653
 msgid "Optional hover text"
 msgstr "वैकल्पिक हॉवर टेक्स्ट"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:766
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:880
 msgid "Optional tooltip on hover"
 msgstr "होवर पर वैकल्पिक टूलटिप"
 
@@ -11351,8 +11357,8 @@ msgid "Original image cropped."
 msgstr "मूल इमेज क्रॉप की गई।"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:658
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:533
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:772
 msgid "Original:"
 msgstr "मूल:"
 
@@ -11373,7 +11379,7 @@ msgstr "आपके ऑनलाइन वापस आते ही अन्�
 msgid "Outline"
 msgstr "रूपरेखा"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2533
+#: packages/admin/src/components/PortableTextEditor.tsx:2536
 msgctxt "button style"
 msgid "Outline"
 msgstr "आउटलाइन"
@@ -11672,7 +11678,7 @@ msgstr "{label} उठाया गया।"
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "{name} उठाया गया, {total} में से स्थान {position}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1905
+#: packages/admin/src/components/FieldEditor.tsx:1909
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "यह एंट्री जिन एंट्रीज़ से लिंक होती है उन्हें चुनने देने पर संपादक उन्हें क्रम में ड्रैग कर सकते हैं। दूसरी दिशा केवल उन एंट्रीज़ को सूचीबद्ध करती है जो इस एंट्री की ओर संकेत करती हैं और जिन्हें पुनः क्रमबद्ध नहीं किया जा सकता।"
 
@@ -12197,8 +12203,8 @@ msgstr "क्विक क्रिएट इस फ़ील्ड और इ�
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5456
+#: packages/admin/src/components/PortableTextEditor.tsx:2351
+#: packages/admin/src/components/PortableTextEditor.tsx:5472
 msgid "Quote"
 msgstr "उद्धरण"
 
@@ -12373,7 +12379,7 @@ msgstr "रीडायरेक्ट"
 msgid "Redirects that loop will be imported turned off"
 msgstr "लूप बनाने वाले रीडायरेक्ट बंद करके आयात किए जाएँगे"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5619
+#: packages/admin/src/components/PortableTextEditor.tsx:5635
 msgid "Redo"
 msgstr "फिर से करना"
 
@@ -12495,17 +12501,18 @@ msgid "visualEditing.removeImage"
 msgstr "हटाएँ"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
-#: packages/admin/src/components/ContentEditor.tsx:5483
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5488
+#: packages/admin/src/components/ContentEditor.tsx:5554
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5592
+#: packages/admin/src/components/PortableTextEditor.tsx:5608
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12517,7 +12524,7 @@ msgstr "निकालना"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:5000
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12535,8 +12542,8 @@ msgid "Remove {entry}"
 msgstr "{entry} हटाएं"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
-#: packages/admin/src/components/ContentEditor.tsx:5481
-#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ContentEditor.tsx:5486
+#: packages/admin/src/components/ContentEditor.tsx:5552
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,6 +12554,7 @@ msgstr "{label} हटाएं"
 msgid "Remove assignment"
 msgstr "असाइनमेंट हटाएँ"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
 #: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "डार्क मोड वेरिएंट हटाएँ"
@@ -12563,7 +12571,7 @@ msgstr "डोमेन हटाएं?"
 msgid "Remove from post"
 msgstr "पोस्ट से हटाएँ"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:597
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
 #: packages/admin/src/components/ImageFieldRenderer.tsx:429
 #: packages/admin/src/components/ImageFieldRenderer.tsx:477
 #: packages/admin/src/components/ImageFieldRenderer.tsx:478
@@ -12575,7 +12583,7 @@ msgstr "छवि हटाएँ"
 msgid "Remove image {0}"
 msgstr "छवि हटाएं {0}"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:357
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:461
 msgid "Remove image?"
 msgstr "इमेज हटाएँ?"
 
@@ -12585,9 +12593,9 @@ msgstr "इमेज हटाएँ?"
 msgid "Remove item {0}"
 msgstr "आइटम हटाएं {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4028
-#: packages/admin/src/components/PortableTextEditor.tsx:4185
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4044
+#: packages/admin/src/components/PortableTextEditor.tsx:4201
+#: packages/admin/src/components/PortableTextEditor.tsx:4844
 msgid "Remove link"
 msgstr "लिंक हटाएँ"
 
@@ -12612,7 +12620,7 @@ msgstr "उप-फ़ील्ड हटाएँ"
 msgid "Remove the .. segments from the path."
 msgstr "पाथ से .. खंड हटाएँ।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:358
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:462
 msgid "Remove this image from the document?"
 msgstr "दस्तावेज़ से यह छवि हटाएं?"
 
@@ -12699,7 +12707,7 @@ msgstr "साइडबार एंट्री, कमांड पैले�
 msgid "Removing starter content"
 msgstr "शुरुआती कंटेंट हटाया जा रहा है"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:360
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:464
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:441
 #: packages/admin/src/components/settings/PasskeyItem.tsx:183
 msgid "Removing..."
@@ -12764,13 +12772,15 @@ msgstr "बदलें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
-#: packages/admin/src/components/ContentEditor.tsx:5438
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5443
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5544
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:374
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:344
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:390
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
@@ -12779,8 +12789,8 @@ msgstr "बदलें"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:4932
+#: packages/admin/src/components/PortableTextEditor.tsx:4866
+#: packages/admin/src/components/PortableTextEditor.tsx:4948
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12792,7 +12802,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
-#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5442
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,19 +12810,24 @@ msgstr ""
 msgid "Replace {label}"
 msgstr "{label} बदलें"
 
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
 #: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "डार्क मोड इमेज बदलें"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Replace dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "{label} के लिए डार्क मोड वेरिएंट बदलें"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:505
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:477
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4931
+#: packages/admin/src/components/PortableTextEditor.tsx:4947
 msgid "Replace image"
 msgstr "छवि बदलें"
 
@@ -12830,7 +12845,7 @@ msgstr "मूल इमेज बदलें?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "\"मूल बदलें\" विकल्प \"मूल\" आस्पेक्ट रेशियो के साथ उपलब्ध है।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5035
 msgid "Replace reference"
 msgstr "संदर्भ बदलें"
 
@@ -12919,7 +12934,7 @@ msgstr "आवश्यक"
 msgid "Required fields:"
 msgstr "आवश्यक फील्ड्स:"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:750
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:864
 msgid "Required for accessibility. Describes the image for screen readers."
 msgstr "पहुंच के लिए आवश्यक है. स्क्रीन रीडर्स के लिए छवि का वर्णन करता है।"
 
@@ -12944,7 +12959,7 @@ msgstr "ईमेल दुबारा भेजें"
 msgid "Resend in {resendCooldown}s"
 msgstr "{resendCooldown}s में पुनः भेजें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:444
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:557
 #: packages/admin/src/components/MediaDetailPanel.tsx:1670
 #: packages/admin/src/components/MediaDetailPanel.tsx:1720
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:121
@@ -12967,7 +12982,7 @@ msgstr "संपादक साइडबार रीसेट करें"
 msgid "Reset navigation"
 msgstr "नेविगेशन रीसेट करें"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:678
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:792
 msgid "Reset to original"
 msgstr "मूल पर रीसेट करें"
 
@@ -13003,7 +13018,7 @@ msgstr "ऊपरी-बाएँ कोने से क्रॉप का आ
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "ऊपरी-दाएँ कोने से क्रॉप का आकार बदलें। आकार बदलने के लिए Arrow कुंजियों का उपयोग करें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:3619
+#: packages/admin/src/components/ContentEditor.tsx:3621
 msgid "Resize settings panel"
 msgstr "सेटिंग्स पैनल का आकार बदलें"
 
@@ -13030,7 +13045,7 @@ msgid "Resolving publisher handle..."
 msgstr "प्रकाशक हैंडल सत्यापित किया जा रहा है..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5462
 msgid "Restart numbering"
 msgstr "क्रमांकन फिर से शुरू करें"
 
@@ -13074,7 +13089,7 @@ msgid "Retired"
 msgstr "सेवानिवृत्त"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5009
+#: packages/admin/src/components/ContentEditor.tsx:5014
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13232,14 +13247,14 @@ msgid "Rich text content"
 msgstr "रिच टेक्स्ट कंटेंट"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2851
+#: packages/admin/src/components/PortableTextEditor.tsx:2854
 msgid "Rich text editor"
 msgstr "समृद्ध पाठ संपादक"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4333
-#: packages/admin/src/components/PortableTextEditor.tsx:4454
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:323
+#: packages/admin/src/components/PortableTextEditor.tsx:4349
+#: packages/admin/src/components/PortableTextEditor.tsx:4470
 msgid "Right"
 msgstr "सही"
 
@@ -13294,7 +13309,7 @@ msgid "Row added above"
 msgstr "ऊपर पंक्ति जोड़ी गई"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4431
+#: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "Row added below"
 msgstr "नीचे पंक्ति जोड़ी गई"
 
@@ -13336,7 +13351,7 @@ msgid "Sample content"
 msgstr "सैंपल कंटेंट"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:944
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
@@ -13355,7 +13370,7 @@ msgstr "बचाना"
 msgid "Save (Enter)"
 msgstr "सहेजें (दर्ज करें)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4825
 msgid "Save alt text"
 msgstr "वैकल्पिक पाठ सहेजें"
 
@@ -13384,7 +13399,7 @@ msgstr "प्रकाशन से पहले कंटेंट को ड�
 msgid "Save date"
 msgstr "दिनांक सहेजें"
 
-#: packages/admin/src/components/ContentEditor.tsx:3429
+#: packages/admin/src/components/ContentEditor.tsx:3431
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "ड्राफ़्ट सहेजें"
@@ -13425,8 +13440,8 @@ msgstr "सेटिंग्स सेव करें"
 msgid "visualEditing.saved"
 msgstr "सहेजा गया"
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3544
+#: packages/admin/src/components/ContentEditor.tsx:3537
+#: packages/admin/src/components/ContentEditor.tsx:3546
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "सहेजा गया"
@@ -13449,9 +13464,9 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "सहेजने से एक ड्राफ़्ट बनता है जो साइट से बाहर रहता है। पहली बार सहेजने के बाद आप इसे प्रकाशित कर सकते हैं।"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/ContentEditor.tsx:3534
+#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13808,7 +13823,7 @@ msgstr "खोज सकने"
 msgid "Searching…"
 msgstr "खोजा जा रहा है…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2614
+#: packages/admin/src/components/PortableTextEditor.tsx:2617
 msgid "Section"
 msgstr "अनुभाग"
 
@@ -13924,9 +13939,9 @@ msgid "Select {darkLabel}"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5498
-#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ContentEditor.tsx:5442
+#: packages/admin/src/components/ContentEditor.tsx:5503
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/ImageFieldRenderer.tsx:736
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13975,7 +13990,7 @@ msgstr "इस पृष्ठ पर सभी का चयन करें"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "सभी आउटगोइंग ईमेल भेजने वाले प्रदाता को चुनें और कॉन्फ़िगर करें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5033
+#: packages/admin/src/components/ContentEditor.tsx:5038
 msgid "Select at least one entry."
 msgstr "कम से कम एक एंट्री चुनें।"
 
@@ -13991,6 +14006,10 @@ msgstr "{0} का कमेंट चुनें"
 #: packages/admin/src/components/ContentPickerModal.tsx:219
 msgid "Select content"
 msgstr "कंटेंट चुनें"
+
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
+msgid "Select dark mode variant"
+msgstr ""
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14008,13 +14027,13 @@ msgstr "फ़ेविकॉन चुनें"
 msgid "Select Favicon"
 msgstr "फ़ेविकॉन चुनें"
 
-#: packages/admin/src/components/ContentEditor.tsx:5500
-#: packages/admin/src/components/ContentEditor.tsx:5565
+#: packages/admin/src/components/ContentEditor.tsx:5505
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "फ़ाइल का चयन करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3709
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
 msgid "Select gallery images"
 msgstr "गैलरी इमेज चुनें"
 
@@ -14022,7 +14041,7 @@ msgstr "गैलरी इमेज चुनें"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3680
+#: packages/admin/src/components/PortableTextEditor.tsx:3696
 msgid "Select image"
 msgstr "छवि का चयन करें"
 
@@ -14069,7 +14088,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "एक बार में अधिकतम 50 पोस्ट चुनें।"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3694
+#: packages/admin/src/components/PortableTextEditor.tsx:3710
 msgid "Select video"
 msgstr "वीडियो चुनें"
 
@@ -14110,7 +14129,7 @@ msgstr "चयनित पोस्ट"
 msgid "Selection"
 msgstr "चयन"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3987
+#: packages/admin/src/components/PortableTextEditor.tsx:4003
 msgid "Selection actions"
 msgstr "चयन एक्शन"
 
@@ -14213,11 +14232,11 @@ msgstr "एसईओ शीर्षक"
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr "क्लास नामों को स्पेस से अलग करें। थीम लिंक को स्टाइल करने के लिए इनका उपयोग कर सकती हैं।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:718
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:832
 msgid "Set a custom display size for this image instance."
 msgstr "इस छवि उदाहरण के लिए एक कस्टम डिस्प्ले आकार सेट करें।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:435
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:548
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "डॉक्यूमेंट में इस इमेज के लिए कस्टम चौड़ाई और ऊँचाई सेट करें। रीसेट करने पर मूल मीडिया आयाम उपयोग होते हैं। मूल मीडिया फ़ाइल अपरिवर्तित रहती है।"
 
@@ -14270,7 +14289,7 @@ msgid "Setting up..."
 msgstr "की स्थापना..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3396
+#: packages/admin/src/components/ContentEditor.tsx:3398
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14399,7 +14418,7 @@ msgstr "एडमिन में दिखाया जाता है। क�
 msgid "Shown to readers in this order."
 msgstr "पाठकों को इस क्रम में दिखाया जाता है।"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:767
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:881
 msgid "Shown when hovering over the image."
 msgstr "छवि पर मँडराते समय दिखाया गया।"
 
@@ -14788,9 +14807,9 @@ msgid "sortable"
 msgstr "क्रमबद्ध करने योग्य"
 
 #: packages/admin/src/components/ContentTypeList.tsx:247
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:677
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
@@ -14870,9 +14889,9 @@ msgstr "टेम्पलेट के उदाहरण पोस्ट औ�
 msgid "Start writing with plain text"
 msgstr "सादे टेक्स्ट से लिखना शुरू करें"
 
-#: packages/admin/src/components/ContentEditor.tsx:4265
-#: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2336
+#: packages/admin/src/components/ContentEditor.tsx:4268
+#: packages/admin/src/components/ContentEditor.tsx:4293
+#: packages/admin/src/components/PortableTextEditor.tsx:2339
 msgid "Start writing, or type '/' for commands"
 msgstr "लिखना प्रारंभ करें, या आदेशों के लिए '/' टाइप करें"
 
@@ -14950,8 +14969,8 @@ msgstr "संग्रहित बैकअप"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "प्रति स्थान संग्रहीत - बायलाइन के प्रत्येक अनुवाद को अपना मूल्य मिलता है।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3774
-#: packages/admin/src/components/PortableTextEditor.tsx:5389
+#: packages/admin/src/components/PortableTextEditor.tsx:3790
+#: packages/admin/src/components/PortableTextEditor.tsx:5405
 msgid "Strikethrough"
 msgstr "स्ट्राइकथ्रू"
 
@@ -14963,7 +14982,7 @@ msgstr "संरचना"
 msgid "Structured"
 msgstr "स्ट्रक्चर्ड"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2530
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgid "Style"
 msgstr "स्टाइल"
 
@@ -14985,11 +15004,11 @@ msgstr "उप क्षेत्रों"
 msgid "Subscriber"
 msgstr "ग्राहक"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4312
+#: packages/admin/src/components/PortableTextEditor.tsx:4328
 msgid "Subscript"
 msgstr "सबस्क्रिप्ट"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4318
+#: packages/admin/src/components/PortableTextEditor.tsx:4334
 msgid "Superscript"
 msgstr "ऊपर की ओर लिखा हुआ"
 
@@ -15041,11 +15060,11 @@ msgstr "सिस्टम फ़ील्ड"
 msgid "Table"
 msgstr "मेज़"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3522
+#: packages/admin/src/components/PortableTextEditor.tsx:3538
 msgid "Table cells accept text, links, and formatting only."
 msgstr "टेबल सेल केवल टेक्स्ट, लिंक और फ़ॉर्मेटिंग स्वीकार करते हैं।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4437
 msgid "Table controls"
 msgstr "टेबल नियंत्रण"
 
@@ -15054,7 +15073,7 @@ msgid "Table deleted"
 msgstr "टेबल हटाई गई"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3410
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "Table inserted"
 msgstr "टेबल जोड़ी गई"
 
@@ -15062,7 +15081,7 @@ msgstr "टेबल जोड़ी गई"
 msgid "Table size"
 msgstr "टेबल आकार"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3519
+#: packages/admin/src/components/PortableTextEditor.tsx:3535
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "टेबल को लिस्ट या कोट्स के भीतर पेस्ट नहीं किया जा सकता। टेबल को उसके अपने पैराग्राफ़ में पेस्ट करें और फिर से प्रयास करें।"
 
@@ -15204,11 +15223,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2525
+#: packages/admin/src/components/PortableTextEditor.tsx:2528
 msgid "Text"
 msgstr "टेक्स्ट"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5633
+#: packages/admin/src/components/PortableTextEditor.tsx:5649
 msgid "Text formatting"
 msgstr "पाठ स्वरूपण"
 
@@ -15767,7 +15786,7 @@ msgstr "इस ब्लॉक प्रकार को अब इस फ़ी
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "यह ब्लॉक अपने प्रकार के पुराने संस्करण का उपयोग करता है, इसलिए हटाने के बाद इसे पुनर्स्थापित नहीं किया जा सकता।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3345
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "यह ब्लॉक हटा दिया गया था, इसलिए आपके बदलाव सहेजे नहीं जा सकते।"
 
@@ -15801,7 +15820,7 @@ msgstr "यह कोड अमान्य है या पहले ही �
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "इस कलेक्शन को कोड में परिभाषित किया गया है। यहां कुछ सेटिंग्स नहीं बदली जा सकतीं। स्कीमा को संशोधित करने के लिए अपनी live.config.ts फ़ाइल संपादित करें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3510
 msgid "This content cannot be edited safely"
 msgstr "इस कंटेंट को सुरक्षित रूप से संपादित नहीं किया जा सकता"
 
@@ -15878,17 +15897,17 @@ msgstr "इस एंट्री को ट्रैश में ले जा
 msgid "This export is large"
 msgstr "यह निर्यात बड़ा है"
 
-#: packages/admin/src/components/ContentEditor.tsx:4058
-#: packages/admin/src/components/ContentEditor.tsx:4066
+#: packages/admin/src/components/ContentEditor.tsx:4060
+#: packages/admin/src/components/ContentEditor.tsx:4068
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "EmDash के इस संस्करण से इस फ़ील्ड को संपादित नहीं किया जा सकता।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3493
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "इस फ़ील्ड में टेबल कंटेंट है जिसे संपादक बरकरार नहीं रख सकता। इस कंटेंट को संपादित करने या सहेजने से पहले इसे API के माध्यम से अपडेट करें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3496
+#: packages/admin/src/components/PortableTextEditor.tsx:3512
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "इस फ़ील्ड में असमर्थित Portable Text मार्क्स हैं: <0>{markList}</0>। इस कंटेंट को संपादित करने या सहेजने से पहले उन्हें API के माध्यम से हटाएँ।"
 
@@ -15905,12 +15924,12 @@ msgstr "यह फ़ील्ड {mimeType} फ़ाइलें स्वी�
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "यह फ़ील्ड एक सूची की अपेक्षा करता है। संग्रहीत मान तब तक अपरिवर्तित रहता है जब तक आप इसे खाली सूची से नहीं बदलते, जिससे वह हट जाता है। पहले इसमें से जो भी ज़रूरी हो उसे कॉपी कर लें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ContentEditor.tsx:5576
 #: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "यह फ़ील्ड आवश्यक है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1875
+#: packages/admin/src/components/FieldEditor.tsx:1879
 msgid "This field lists entries that link to this one."
 msgstr "यह फ़ील्ड इस एंट्री से लिंक होने वाली एंट्रीज़ को सूचीबद्ध करता है।"
 
@@ -15919,16 +15938,16 @@ msgstr "यह फ़ील्ड इस एंट्री से लिंक 
 msgid "This field picks"
 msgstr "यह फ़ील्ड चुनता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1874
+#: packages/admin/src/components/FieldEditor.tsx:1878
 msgid "This field picks entries this one links to."
 msgstr "यह फ़ील्ड उन एंट्रीज़ को चुनता है जिनसे यह एंट्री लिंक होती है।"
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1890
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "यह फ़ील्ड उन <0>{0}</0> को दिखाएगा जिनसे यह {linkingSide} लिंक होता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1891
+#: packages/admin/src/components/FieldEditor.tsx:1895
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "यह फ़ील्ड इस {linkedSide} से लिंक होने वाले <0>{linkingSide}</0> को दिखाएगा"
 
@@ -16021,7 +16040,7 @@ msgstr "यह पैकेज EmDash के किसी नए या भि�
 msgid "This passkey is already registered on this device."
 msgstr "यह पासकी इस डिवाइस पर पहले से ही पंजीकृत है।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3531
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "यह पेस्ट बहुत बड़ा है। एक बार में कम सेल या कम टेक्स्ट पेस्ट करें।"
 
@@ -16098,12 +16117,12 @@ msgstr "यह शेड्यूल को हटा देता है और
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "यह सहेजा गया टाइमज़ोन पहचाना नहीं गया है। विश्वसनीय दिनांक प्रदर्शन के लिए कोई सुझाव चुनें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3560
+#: packages/admin/src/components/PortableTextEditor.tsx:3576
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "इस सेक्शन में टेबल कंटेंट है जिसे संपादक बरकरार नहीं रख सकता। इसे डालने से पहले सेक्शन को अपडेट करें।"
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3562
+#: packages/admin/src/components/PortableTextEditor.tsx:3578
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "इस सेक्शन में असमर्थित Portable Text मार्क्स हैं: <0>{0}</0>। इसे डालने से पहले सेक्शन को अपडेट करें।"
 
@@ -16161,15 +16180,15 @@ msgstr "यह साइट शुरुआती कंटेंट के स�
 msgid "This slug is reserved. Enter a different one."
 msgstr "यह स्लग आरक्षित है। कोई दूसरा स्लग दर्ज करें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3517
+#: packages/admin/src/components/PortableTextEditor.tsx:3533
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "इस स्प्रेडशीट डेटा में अमान्य कोटेड सेल हैं। कोट्स ठीक करें या टैब विभाजक हटाएँ और फिर से प्रयास करें।"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3491
 msgid "This table cannot be edited safely"
 msgstr "इस टेबल को सुरक्षित रूप से संपादित नहीं किया जा सकता"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3521
+#: packages/admin/src/components/PortableTextEditor.tsx:3537
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "इस टेबल में असमर्थित सेल फ़ॉर्मेटिंग, मर्ज किए गए सेल या कॉलम चौड़ाई हैं। इसे सादे टेक्स्ट के रूप में पेस्ट करें या टेबल को सरल बनाएँ और फिर से प्रयास करें।"
 
@@ -16253,7 +16272,7 @@ msgstr "समयक्षेत्र"
 msgid "Title"
 msgstr "शीर्षक"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:763
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:877
 msgid "Title (Tooltip)"
 msgstr "शीर्षक (टूलटिप)"
 
@@ -16322,7 +16341,7 @@ msgstr "TOML"
 msgid "Tomorrow"
 msgstr "कल"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:537
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:650
 msgid "Tooltip text"
 msgstr "टूलटिप टेक्स्ट"
 
@@ -16499,9 +16518,9 @@ msgid "TSX"
 msgstr "टीएसएक्स"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4235
-#: packages/admin/src/components/PortableTextEditor.tsx:4237
-#: packages/admin/src/components/PortableTextEditor.tsx:4254
+#: packages/admin/src/components/PortableTextEditor.tsx:4251
+#: packages/admin/src/components/PortableTextEditor.tsx:4253
+#: packages/admin/src/components/PortableTextEditor.tsx:4270
 msgid "Turn into"
 msgstr "में बदलना"
 
@@ -16555,7 +16574,7 @@ msgstr "प्रकार"
 msgid "Type a name above to create a new {singularLabel}."
 msgstr "नया {singularLabel} बनाने के लिए ऊपर नाम टाइप करें।"
 
-#: packages/admin/src/components/editor/ImageNode.tsx:312
+#: packages/admin/src/components/editor/ImageNode.tsx:316
 msgid "Type caption for image (optional)"
 msgstr "इमेज के लिए कैप्शन लिखें (वैकल्पिक)"
 
@@ -16572,7 +16591,7 @@ msgstr "प्रकार बेमेल ({0})"
 msgid "Type to filter"
 msgstr "फ़िल्टर करने के लिए टाइप करें"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
+#: packages/admin/src/components/PortableTextEditor.tsx:3650
 msgid "Type to search"
 msgstr "खोजने के लिए टाइप करें"
 
@@ -16594,13 +16613,13 @@ msgstr "बाज़ार तक पहुंचने में असमर�
 msgid "Unassigned"
 msgstr "सौंपे नहीं गए"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3773
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3789
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Underline"
 msgstr "रेखांकन"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5612
+#: packages/admin/src/components/PortableTextEditor.tsx:5628
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "पूर्ववत"
@@ -16659,8 +16678,8 @@ msgstr "अज्ञात उपयोगकर्ता"
 msgid "Unlinked"
 msgstr "अनलिंक्ड"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:811
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:812
 msgid "Unlock aspect ratio"
 msgstr "पहलू अनुपात अनलॉक करें"
 
@@ -16721,8 +16740,8 @@ msgstr "अपूर्ण असाइनमेंट"
 msgid "visualEditing.unsaved"
 msgstr "असहेजा"
 
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3536
+#: packages/admin/src/components/ContentEditor.tsx:3545
 msgid "Unsaved changes"
 msgstr "असहेजे बदलाव"
 
@@ -16755,7 +16774,7 @@ msgstr "{0} तक"
 msgid "Untitled"
 msgstr "शीर्षकहीन"
 
-#: packages/admin/src/components/ContentEditor.tsx:5397
+#: packages/admin/src/components/ContentEditor.tsx:5402
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "शीर्षक रहित फ़ाइल"
@@ -16787,7 +16806,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "अपडेट"
 
-#: packages/admin/src/components/FieldEditor.tsx:1852
+#: packages/admin/src/components/FieldEditor.tsx:1856
 msgid "Update Field"
 msgstr "फ़ील्ड अद्यतन करें"
 
@@ -16934,7 +16953,7 @@ msgstr "पुन: प्रयोज्य परिसंपत्तियो
 msgid "Upload not finished"
 msgstr "अपलोड पूरा नहीं हुआ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2601
+#: packages/admin/src/components/PortableTextEditor.tsx:2604
 msgid "Upload or choose a video"
 msgstr "कोई वीडियो अपलोड करें या चुनें"
 
@@ -16994,7 +17013,7 @@ msgstr "वीडियो अपलोड हो रहा है…"
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "URL"
 msgstr "URL"
 
@@ -17136,7 +17155,7 @@ msgstr "जब किसी पृष्ठ पर कोई नहीं हो
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "पहचानकर्ता के रूप में उपयोग किया जाता है। केवल छोटे अक्षर, संख्याएँ और अंडरस्कोर।"
 
-#: packages/admin/src/components/ContentEditor.tsx:4481
+#: packages/admin/src/components/ContentEditor.tsx:4486
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "इस पोस्ट के लिए लिस्टिंग पृष्ठों और पोस्ट के शीर्ष पर मुख्य दृश्य के रूप में उपयोग किया जाता है"
 
@@ -17292,7 +17311,7 @@ msgstr "{when} का संस्करण"
 msgid "Version restored"
 msgstr "संस्करण पुनर्स्थापित किया गया"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2516
+#: packages/admin/src/components/PortableTextEditor.tsx:2519
 msgid "Vertical"
 msgstr "लंबवत"
 
@@ -17300,7 +17319,7 @@ msgstr "लंबवत"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2600
+#: packages/admin/src/components/PortableTextEditor.tsx:2603
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "वीडियो"
@@ -17499,7 +17518,7 @@ msgstr "पासकी क्या है?"
 msgid "What it leaves out"
 msgstr "यह क्या बाहर छोड़ता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1906
+#: packages/admin/src/components/FieldEditor.tsx:1910
 msgid "What the direction changes"
 msgstr "दिशा क्या बदलती है"
 
@@ -17523,8 +17542,8 @@ msgstr "आपने जो टाइप किया था वह अभी �
 msgid "What’s tracked"
 msgstr "क्या ट्रैक किया जाता है"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:664
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:892
 msgid "When set, the image becomes a clickable link to this URL."
 msgstr "सेट करने पर, इमेज इस URL पर ले जाने वाला क्लिक करने योग्य लिंक बन जाती है।"
 
@@ -17592,7 +17611,7 @@ msgstr "सामाजिक साझाकरण के लिए यह म�
 msgid "Why is this important?"
 msgstr "यह महत्वपूर्ण क्यों है?"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:279
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:324
 msgid "Wide"
 msgstr "चौड़ा"
 
@@ -17640,8 +17659,8 @@ msgstr "विजेट अद्यतन किया गया"
 msgid "Widgets"
 msgstr "विजेट"
 
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:451
-#: packages/admin/src/components/editor/ImageDetailPanel.tsx:685
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
+#: packages/admin/src/components/editor/ImageDetailPanel.tsx:799
 msgid "Width"
 msgstr "चौड़ाई"
 
