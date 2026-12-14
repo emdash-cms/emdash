@@ -76,4 +76,25 @@ describe("parseSiteSettingsFromPlugin", () => {
 		expect(parsed.logo).toEqual({ url: "https://wp.example/logo.png", id: 12 });
 		expect(parsed.favicon).toBeUndefined();
 	});
+
+	it("decodes HTML entities in blogname and blogdescription without double-decoding", () => {
+		const parsed = parseSiteSettingsFromPlugin({
+			blogname: "Stan&#039;s Blog &amp; Notes &mdash; &copy; 2026",
+			blogdescription:
+				"L&#x27;informatique &ldquo;libre&rdquo; &amp;lt;3 &hellip; &ndash; &rsquo; &trade; &reg; &#x110000; &#xD800;",
+		});
+
+		expect(parsed.title).toBe("Stan's Blog & Notes \u2014 \u00a9 2026");
+		expect(parsed.tagline).toBe(
+			"L'informatique \u201clibre\u201d &lt;3 \u2026 \u2013 \u2019 \u2122 \u00ae &#x110000; &#xD800;",
+		);
+	});
+
+	it("leaves unknown and Object.prototype entity names untouched", () => {
+		const parsed = parseSiteSettingsFromPlugin({
+			blogname: "Title &constructor; &toString; &unknown;",
+		});
+
+		expect(parsed.title).toBe("Title &constructor; &toString; &unknown;");
+	});
 });

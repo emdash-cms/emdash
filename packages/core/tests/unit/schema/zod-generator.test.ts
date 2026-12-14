@@ -9,6 +9,7 @@ import {
 	validateContent,
 	generateTypeScript,
 	generateTypesFile,
+	generateCollectionsTypeScript,
 	clearSchemaCache,
 } from "../../../src/schema/zod-generator.js";
 
@@ -381,6 +382,49 @@ describe("Zod Generator", () => {
 				schema.safeParse({ id: "img-light", darkVariant: { provider: "local" } }).success,
 			).toBe(false);
 			expect(schema.safeParse({ id: "img-light", darkVariant: "img-dark" }).success).toBe(false);
+		});
+
+		describe("URLs in image and file values", () => {
+			const base = {
+				id: "f1",
+				collectionId: "c1",
+				columnType: "TEXT",
+				required: true,
+				unique: false,
+				sortOrder: 0,
+				createdAt: new Date().toISOString(),
+			} as const;
+			const image = generateFieldSchema({ ...base, slug: "hero", label: "Hero", type: "image" });
+			const file = generateFieldSchema({ ...base, slug: "doc", label: "Doc", type: "file" });
+
+			it.each([
+				"javascript:alert(1)",
+				"JAVASCRIPT:alert(1)",
+				"data:text/html,<script>alert(1)</script>",
+				"vbscript:msgbox(1)",
+			])("rejects %j", (url) => {
+				const external = { id: "", provider: "external", src: url };
+				expect(image.safeParse(external).success).toBe(false);
+				expect(image.safeParse({ id: "p1", provider: "photos", previewUrl: url }).success).toBe(
+					false,
+				);
+				expect(image.safeParse({ id: "img1", darkVariant: external }).success).toBe(false);
+				expect(file.safeParse(external).success).toBe(false);
+				expect(file.safeParse({ id: "", provider: "external", url }).success).toBe(false);
+			});
+
+			it.each(["https://cdn.example/a.pdf", "/_emdash/api/media/file/a.pdf", "files/a.pdf"])(
+				"accepts %j",
+				(url) => {
+					const external = { id: "", provider: "external", src: url };
+					expect(image.parse({ ...external, previewUrl: url, darkVariant: external })).toEqual({
+						...external,
+						previewUrl: url,
+						darkVariant: external,
+					});
+					expect(file.parse({ ...external, url })).toEqual({ ...external, url });
+				},
+			);
 		});
 
 		it("should make field optional when required is false", () => {
@@ -771,6 +815,83 @@ describe("Zod Generator", () => {
 				'import type { BylineSummary, ContentBylineCredit, TaxonomyTerm } from "emdash";',
 			);
 			expect(ts).toContain("byline?: BylineSummary | null;");
+		});
+
+		describe("block declaration names", () => {
+			const now = new Date().toISOString();
+
+			function heroBlocksField(slug: string): Field {
+				return {
+					id: slug,
+					collectionId: "c",
+					slug,
+					label: slug,
+					type: "blocks",
+					columnType: "JSON",
+					required: false,
+					unique: false,
+					searchable: false,
+					indexed: false,
+					translatable: true,
+					sortOrder: 0,
+					createdAt: now,
+					blockTypes: [
+						{
+							id: "hero",
+							slug: "hero",
+							label: "Hero",
+							currentVersion: 1,
+							source: "user",
+							createdAt: now,
+							updatedAt: now,
+							versions: [
+								{
+									id: "hero-v1",
+									blockTypeId: "hero",
+									version: 1,
+									fingerprint: "v1",
+									active: true,
+									createdAt: now,
+									updatedAt: now,
+									fields: [{ slug: "body", label: "Body", type: "portableText", required: true }],
+								},
+							],
+						},
+					],
+				};
+			}
+
+			function declaredNamesOf(ts: string): string[] {
+				return Array.from(ts.matchAll(/^export (?:interface|type) (\w+)/gm), (m) => m[1]!);
+			}
+
+			it.each([
+				["emdash-env.d.ts", generateTypesFile],
+				["emdash types", generateCollectionsTypeScript],
+			])(
+				"suffixes a block name taken by a collection, an import or another block (%s)",
+				(_, generate) => {
+					const ts = generate([
+						makeCollection("pages", {
+							fields: [heroBlocksField("content"), heroBlocksField("content_hero")],
+						}),
+						makeCollection("page_content_blocks"),
+						makeCollection("page_contents", { fields: [heroBlocksField("hero")] }),
+						makeCollection("portables", { fields: [heroBlocksField("text")] }),
+					]);
+
+					const names = declaredNamesOf(ts);
+					expect(new Set(names).size).toBe(names.length);
+					expect(names).not.toContain("PortableTextBlock");
+					expect(ts).toContain("export interface PageContentBlock {");
+					expect(ts).toContain("export type PageContentBlock2 = PageContentHeroBlock;");
+					expect(ts).toContain("  content?: PageContentBlock2[];");
+					expect(ts).toContain("export type PageContentHeroBlock2 = PageContentHeroHeroBlock;");
+					expect(ts).toContain("  content_hero?: PageContentHeroBlock2[];");
+					expect(ts).toContain("export type PortableTextBlock2 = PortableTextHeroBlock;");
+					expect(ts).toContain("  text?: PortableTextBlock2[];");
+				},
+			);
 		});
 	});
 

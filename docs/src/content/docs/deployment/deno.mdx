@@ -1,0 +1,96 @@
+---
+title: Deno compatibility
+description: Community-reported Deno compatibility, the Astro development workaround, and untested paths.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+EmDash targets [Node.js](/deployment/nodejs/) and [Cloudflare Workers](/deployment/cloudflare/).
+Deno is not a supported runtime. This page records the community-tested paths and a development
+workaround from [the Deno compatibility report](https://github.com/emdash-cms/emdash/issues/4906).
+
+## Reported compatibility
+
+The report covers Deno 2.9.6 and 2.9.8 on macOS arm64 with EmDash 1.5.0,
+`@emdash-cms/cloudflare` 1.5.0, and Astro 7.4.12, using the Node and Cloudflare Blog templates.
+The reporter verified the following paths:
+
+- Dependency installation with `deno install` and the EmDash CLI, including `emdash types`.
+- The built Node-adapter server under `deno run -A dist/server/entry.mjs`, including pages,
+  RSS, and protected-route responses.
+- Build and serve with `@deno/astro-adapter` 0.6.0.
+- The Cloudflare template's build, `wrangler deploy --dry-run`, and local development on
+  `workerd` with D1. This tests Deno as the tooling host, not as the Workers runtime.
+
+The built-in `sqlite()` adapter uses `node:sqlite`; the reporter verified it under Deno,
+including WAL mode. The report also confirmed that sharp and libSQL load as N-API addons.
+These results are version-specific observations, not a guarantee for other dependency versions.
+
+## Astro dev returns 500
+
+With Deno 2.9.6 or 2.9.8 and Vite 8.3.8, Node-template pages such as `/` and `/posts` can return
+500 with the following error:
+
+```text
+TypeError: Cannot resolve module "./Parser.js" from ".../htmlparser2/dist/index.js"
+```
+
+The failure passes through `sanitize-html@2.18.2`, which requires the ESM-only `htmlparser2@12`.
+Vite registers a module resolution hook with `module.registerHooks()`, triggering a Deno bug in
+relative imports loaded through `require(esm)`. See [Deno issue 37189](https://github.com/denoland/deno/issues/37189)
+for the upstream reproduction. The reporter did not see this failure with Vite 7.1.7.
+
+<Aside type="caution" title="Local development workaround only">
+	The preload disables Node module customization hooks for the whole process. Use it only for
+	this development failure, not as production configuration. The `-A` flag grants Deno all
+	permissions; run these commands only in a trusted local project.
+</Aside>
+
+To try the reported workaround in an existing Node-template project, disable the module hooks
+before Astro loads:
+
+<Steps>
+
+1. Create a preload file in the project root:
+
+   ```js title="no-hooks.mjs"
+   import Module from "node:module";
+
+   Module.registerHooks = undefined;
+   Module.register = undefined;
+   ```
+
+2. On earlier Astro releases such as 7.3.2, use a terminal outside an auto-detected agent
+   environment. These releases reject `--ignore-lock` in an agent environment.
+
+   Start Astro in the foreground with the preload:
+
+   ```bash
+   deno run -A --preload ./no-hooks.mjs npm:astro dev --ignore-lock
+   ```
+
+   `--ignore-lock` here is an Astro dev-server option, not a Deno dependency-lockfile option.
+   With Astro 7.4.12, it prevents the agent-triggered background server from respawning with
+   `process.execPath` and losing the Deno flags and preload.
+
+   The flag also bypasses Astro's dev-server lock, so the server is not discoverable through
+   `astro dev stop`, `status`, or `logs`. Stop it with Ctrl+C.
+
+3. Open `/` and `/posts` at the local URL Astro prints. They should render instead of returning
+   the `Parser.js` error. The reporter also verified admin endpoints, content creation, and
+   media upload with this workaround.
+
+</Steps>
+
+Check the upstream issue before carrying this workaround forward to another Deno version.
+Once the failure is resolved, remove the preload file and the `--preload` argument.
+
+## Type checking and untested paths
+
+For `astro check` under Deno, declare `typescript` explicitly in the site's `devDependencies`;
+do not rely on npm-style dependency hoisting.
+
+The reporter observed slower builds and a larger server bundle than with Node.js, but did not
+investigate the cause. Sandboxed plugins, real passkey registration, deployment to real D1/R2,
+and Deno Deploy were not tested. Use the supported Node.js or Cloudflare path when you need
+those capabilities verified.

@@ -67,6 +67,21 @@ import { WidgetArea } from "emdash/ui";
 
 `WidgetArea` adds `widget-area` and the supplied `class` to its wrapper. Each item uses the `widget`, `widget__title`, and `widget__content` classes. Content, menu, and built-in component widgets add more specific classes beneath them.
 
+Pass `components` to customize Portable Text rendering in content widgets. It accepts the same component map as `<PortableText components={...}>`, including overrides for marks and block types. These overrides also apply inside nested tables, Columns, and Cover content; they do not change menu or component widgets.
+
+Multi-paragraph blockquotes inherit mark, inline, and type overrides, but keep EmDash's paragraph renderer rather than applying block-style overrides. Override `type.blockquoteGroup` to replace the grouped quote renderer.
+
+The following example uses a site's link component for content widget links:
+
+```astro title="src/components/Sidebar.astro"
+---
+import { WidgetArea } from "emdash/ui";
+import SiteLink from "./SiteLink.astro";
+---
+
+<WidgetArea name="sidebar" components={{ mark: { link: SiteLink } }} />
+```
+
 Astro component styles are scoped by default. Use a global style block when styling the markup rendered inside `WidgetArea`:
 
 ```astro title="src/layouts/BlogPost.astro"

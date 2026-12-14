@@ -297,6 +297,18 @@ function repositoryConnectionGroups(
 	);
 }
 
+async function listAllWorkloads(client: ReleaseServiceClient): Promise<WorkloadPolicyResource[]> {
+	const workloads: WorkloadPolicyResource[] = [];
+	let cursor: string | undefined;
+	do {
+		// oxlint-disable-next-line no-await-in-loop -- each page needs the previous cursor
+		const page = await client.listWorkloads({ limit: 100, ...(cursor ? { cursor } : {}) });
+		workloads.push(...page.items);
+		cursor = page.nextCursor;
+	} while (cursor);
+	return workloads;
+}
+
 export function PublisherPage() {
 	const t = useT();
 	const client = useMemo(
@@ -328,14 +340,14 @@ export function PublisherPage() {
 			const [publisher, connections, workloads, intents, audit] = await Promise.all([
 				client.getPublisher(),
 				client.listWorkflowConnections(),
-				client.listWorkloads({ limit: 100 }),
+				listAllWorkloads(client),
 				client.listPublisherIntents({ limit: 100 }),
 				client.listPublisherAudit({ limit: 50 }),
 			]);
 			setData({
 				publisher,
 				connections,
-				workloads: workloads.items,
+				workloads,
 				intents: intents.items,
 				audit: audit.items,
 				...(audit.nextCursor ? { auditCursor: audit.nextCursor } : {}),

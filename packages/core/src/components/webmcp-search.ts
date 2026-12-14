@@ -62,6 +62,7 @@ function snippetToText(snippet: string): string {
 export function createSiteSearchTool(
 	config: SiteSearchToolConfig,
 	origin: string,
+	// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 	fetchImpl: typeof fetch = fetch,
 ): WebMcpTool {
 	const maxLimit = Math.min(Math.max(Math.floor(config.limit) || 1, 1), MAX_LIMIT);

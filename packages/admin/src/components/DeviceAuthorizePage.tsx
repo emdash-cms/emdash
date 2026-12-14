@@ -16,7 +16,8 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { apiFetch, API_BASE, ApiResponseError, parseApiResponse } from "../lib/api";
+import { apiPath, ApiResponseError, parseApiResponse, withQuery } from "../lib/api";
+import { apiFetch, API_BASE_PATH } from "../lib/api/client";
 import { cn } from "../lib/utils";
 import { API_TOKEN_SCOPE_VALUES } from "./settings/ApiTokenSettings.js";
 import { UserAvatar } from "./UserAvatar.js";
@@ -55,6 +56,13 @@ const DEVICE_CODE_INVALID_CHARS_REGEX = /[^A-Z0-9-]/g;
 const DEVICE_CODE_HYPHEN_REGEX = /-/g;
 const DEVICE_CODE_LENGTH = 8;
 
+/**
+ * How long the request must have been in front of the user before Authorize
+ * responds. Longer than the double-click interval desktops accept (about half
+ * a second by default).
+ */
+const APPROVE_GUARD_MS = 1000;
+
 const SCOPE_DETAILS = new Map<string, (typeof API_TOKEN_SCOPE_VALUES)[number]>(
 	API_TOKEN_SCOPE_VALUES.map((entry) => [entry.scope, entry]),
 );
@@ -78,6 +86,75 @@ function formatDeviceCode(raw: string): string {
 }
 
 // ============================================================================
+// Approve guard
+// ============================================================================
+
+/**
+ * Whether Authorize may respond: true once the request has been `shown` while
+ * the page was visible and focused for APPROVE_GUARD_MS without a press. A
+ * pointer or key press during the wait starts it again.
+ */
+function useApproveGuard(shown: boolean): {
+	ready: boolean;
+	fillRef: React.RefObject<HTMLSpanElement | null>;
+} {
+	const [ready, setReady] = React.useState(false);
+	const fillRef = React.useRef<HTMLSpanElement>(null);
+
+	React.useEffect(() => {
+		if (!shown) return;
+
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		let fill: Animation | undefined;
+		let waiting = true;
+		const restart = () => {
+			clearTimeout(timer);
+			fill?.cancel();
+			waiting = true;
+			setReady(false);
+			if (document.visibilityState === "visible" && document.hasFocus()) {
+				if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+					fill = fillRef.current?.animate?.([{ inlineSize: "0%" }, { inlineSize: "100%" }], {
+						duration: APPROVE_GUARD_MS,
+						fill: "forwards",
+					});
+				}
+				timer = setTimeout(() => {
+					fill?.cancel();
+					waiting = false;
+					setReady(true);
+				}, APPROVE_GUARD_MS);
+			}
+		};
+		const press = () => {
+			if (waiting) restart();
+		};
+
+		document.addEventListener("visibilitychange", restart);
+		window.addEventListener("focus", restart);
+		window.addEventListener("blur", restart);
+		window.addEventListener("pageshow", restart);
+		document.addEventListener("pointerdown", press, true);
+		document.addEventListener("keydown", press, true);
+		restart();
+
+		return () => {
+			clearTimeout(timer);
+			fill?.cancel();
+			setReady(false);
+			document.removeEventListener("visibilitychange", restart);
+			window.removeEventListener("focus", restart);
+			window.removeEventListener("blur", restart);
+			window.removeEventListener("pageshow", restart);
+			document.removeEventListener("pointerdown", press, true);
+			document.removeEventListener("keydown", press, true);
+		};
+	}, [shown]);
+
+	return { ready, fillRef };
+}
+
+// ============================================================================
 // Component
 // ============================================================================
 
@@ -95,7 +172,7 @@ export function DeviceAuthorizePage() {
 	} = useQuery<UserInfo>({
 		queryKey: ["auth-me"],
 		queryFn: async () => {
-			const res = await apiFetch(`${API_BASE}/auth/me`);
+			const res = await apiFetch(apiPath`${API_BASE_PATH}/auth/me`);
 			return parseApiResponse<UserInfo>(res, "Not authenticated");
 		},
 		retry: false,
@@ -108,7 +185,9 @@ export function DeviceAuthorizePage() {
 		queryKey: ["device-code-scopes", normalizedCode],
 		queryFn: async () => {
 			const params = new URLSearchParams({ user_code: normalizedCode });
-			const res = await apiFetch(`${API_BASE}/oauth/device/authorize?${params}`);
+			const res = await apiFetch(
+				withQuery(apiPath`${API_BASE_PATH}/oauth/device/authorize`, params),
+			);
 			return parseApiResponse<DeviceCodeScopes>(res, t`Could not check this code`);
 		},
 		enabled: !!user && codeComplete && (pageState === "input" || pageState === "error"),
@@ -116,6 +195,7 @@ export function DeviceAuthorizePage() {
 	});
 
 	const canApprove = (scopesQuery.data?.grantedScopes.length ?? 0) > 0;
+	const { ready: approveReady, fillRef } = useApproveGuard(canApprove);
 
 	// Pre-populate from URL query param (?code=ABCD-1234)
 	React.useEffect(() => {
@@ -138,13 +218,13 @@ export function DeviceAuthorizePage() {
 		e.preventDefault();
 
 		const trimmed = code.trim();
-		if (!trimmed || !canApprove) return;
+		if (!trimmed || !canApprove || !approveReady) return;
 
 		setPageState("submitting");
 		setErrorMessage("");
 
 		try {
-			const res = await apiFetch(`${API_BASE}/oauth/device/authorize`, {
+			const res = await apiFetch(apiPath`${API_BASE_PATH}/oauth/device/authorize`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ user_code: trimmed, action: "approve" }),
@@ -167,7 +247,7 @@ export function DeviceAuthorizePage() {
 		setPageState("submitting");
 
 		try {
-			await apiFetch(`${API_BASE}/oauth/device/authorize`, {
+			await apiFetch(apiPath`${API_BASE_PATH}/oauth/device/authorize`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ user_code: trimmed, action: "deny" }),
@@ -290,11 +370,22 @@ export function DeviceAuthorizePage() {
 							<div className="flex gap-2 mt-4">
 								<Button
 									type="submit"
-									className="flex-1"
+									className="relative flex-1 overflow-hidden aria-disabled:cursor-not-allowed aria-disabled:text-kumo-subtle"
 									disabled={!codeComplete || !canApprove || pageState === "submitting"}
+									aria-disabled={!approveReady || undefined}
 								>
 									{pageState === "submitting" ? t`Authorizing...` : t`Authorize`}
+									{canApprove && (
+										<span
+											ref={fillRef}
+											aria-hidden="true"
+											className="absolute inset-y-0 start-0 w-0 bg-kumo-brand/20"
+										/>
+									)}
 								</Button>
+								<span className="sr-only" role="status">
+									{canApprove && approveReady ? t`You can now authorize.` : ""}
+								</span>
 								<Button
 									type="button"
 									variant="outline"

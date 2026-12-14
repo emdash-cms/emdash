@@ -66,6 +66,7 @@ export async function buildUiTypes(): Promise<void> {
 			config: false,
 			entry: {
 				ui: join(src, "ui.ts"),
+				"ui-hooks": join(src, "ui-hooks.ts"),
 				"ui-comments": join(src, "ui-comments.ts"),
 				"ui-search": join(src, "ui-search.ts"),
 				"ui-webmcp-search": join(src, "ui-webmcp-search.ts"),

@@ -115,7 +115,7 @@ function buildContext(
 	db: Kysely<Database>,
 	request: Request,
 	cookies: AstroCookies,
-	session?: { set: ReturnType<typeof vi.fn> },
+	session?: { set: ReturnType<typeof vi.fn>; regenerate: ReturnType<typeof vi.fn> },
 ): APIContext {
 	return {
 		params: {},
@@ -179,7 +179,10 @@ describe("POST /setup/admin/verify — success path", () => {
 		//    synthetic credential and the route creates the user.
 		const sessionSet = vi.fn();
 		const verifyRes = await postAdminVerify(
-			buildContext(db, buildVerifyRequest(fakeCredential), cookies, { set: sessionSet }),
+			buildContext(db, buildVerifyRequest(fakeCredential), cookies, {
+				set: sessionSet,
+				regenerate: vi.fn(async () => {}),
+			}),
 		);
 		expect(verifyRes.status).toBe(200);
 
@@ -206,7 +209,10 @@ describe("POST /setup/admin/verify — success path", () => {
 
 		const sessionSet = vi.fn();
 		const verifyRes = await postAdminVerify(
-			buildContext(db, buildVerifyRequest(fakeCredential), cookies, { set: sessionSet }),
+			buildContext(db, buildVerifyRequest(fakeCredential), cookies, {
+				set: sessionSet,
+				regenerate: vi.fn(async () => {}),
+			}),
 		);
 		expect(verifyRes.status).toBe(200);
 
@@ -219,6 +225,23 @@ describe("POST /setup/admin/verify — success path", () => {
 		expect(body.data?.user?.id).toBeDefined();
 		expect(sessionSet).toHaveBeenCalledTimes(1);
 		expect(sessionSet).toHaveBeenCalledWith("user", { id: body.data!.user!.id });
+	});
+
+	it("stores the owner's setup email as verified", async () => {
+		const { cookies } = createCookieJar();
+		expect((await postAdmin(buildContext(db, buildAdminRequest(adminBody), cookies))).status).toBe(
+			200,
+		);
+		const verifyRes = await postAdminVerify(
+			buildContext(db, buildVerifyRequest(fakeCredential), cookies, {
+				set: vi.fn(),
+				regenerate: vi.fn(async () => {}),
+			}),
+		);
+		expect(verifyRes.status).toBe(200);
+
+		const owner = await db.selectFrom("users").select("email_verified").executeTakeFirstOrThrow();
+		expect(owner.email_verified).toBe(1);
 	});
 
 	it("rejects verification when no Astro session is available", async () => {
@@ -261,6 +284,7 @@ describe("POST /setup/admin/verify — success path", () => {
 		const operatorVerify = postAdminVerify(
 			buildContext(db, buildVerifyRequest(fakeCredential), operator.cookies, {
 				set: vi.fn(),
+				regenerate: vi.fn(async () => {}),
 			}),
 		);
 		await vi.waitFor(() => expect(entered).toBe(true));
@@ -275,6 +299,7 @@ describe("POST /setup/admin/verify — success path", () => {
 				await postAdminVerify(
 					buildContext(db, buildVerifyRequest(fakeCredential), other.cookies, {
 						set: vi.fn(),
+						regenerate: vi.fn(async () => {}),
 					}),
 				)
 			).status,

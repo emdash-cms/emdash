@@ -8,7 +8,11 @@ import { POST as postUploadUrl } from "../../../src/astro/routes/api/media/uploa
 import { MediaFolderRepository } from "../../../src/database/repositories/media-folders.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
+import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
+import { definePlugin } from "../../../src/plugins/define-plugin.js";
+import type { MediaAfterUploadEvent } from "../../../src/plugins/types.js";
 import { computeContentHash } from "../../../src/utils/hash.js";
+import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 const bytes = new Uint8Array([1, 2, 3]);
@@ -39,6 +43,8 @@ function buildContext(
 	db: Kysely<Database>,
 	request: Request,
 	upload: ReturnType<typeof vi.fn>,
+	hooks?: unknown,
+	handleCreate?: unknown,
 ): APIContext {
 	return {
 		params: {},
@@ -49,8 +55,10 @@ function buildContext(
 				db,
 				config: {},
 				storage: { upload },
-				handleMediaCreate: (input: Parameters<typeof handleMediaCreate>[1]) =>
-					handleMediaCreate(db, input),
+				handleMediaCreate:
+					handleCreate ??
+					((input: Parameters<typeof handleMediaCreate>[1]) => handleMediaCreate(db, input)),
+				hooks,
 			},
 			user: { id: "author-1", email: "author@example.com", name: "Author", role: 30 },
 		},
@@ -89,6 +97,41 @@ describe("direct media upload deduplication", () => {
 			data: { item: { id: existing.id, storageKey: existing.storageKey }, deduplicated: true },
 		});
 		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("attributes a direct multipart upload to the authenticated admin", async () => {
+		const afterUploadEvents: MediaAfterUploadEvent[] = [];
+		const plugin = definePlugin({
+			id: "multipart-actor-probe",
+			version: "1.0.0",
+			capabilities: ["media:read", "media:write"],
+			hooks: {
+				"media:afterUpload": async (event) => {
+					afterUploadEvents.push(event);
+				},
+			},
+		});
+		const runtime = createTestRuntime(db, { plugins: [plugin] });
+		const upload = vi.fn().mockResolvedValue({ key: "unused", url: "", size: bytes.byteLength });
+
+		const response = await postMedia(
+			buildContext(
+				db,
+				uploadRequest("false"),
+				upload,
+				runtime.hooks,
+				runtime.handleMediaCreate.bind(runtime),
+			),
+		);
+
+		expect(response.status).toBe(201);
+		await waitForDeferredTasks();
+		expect(afterUploadEvents).toHaveLength(1);
+		expect(afterUploadEvents[0]?.actor).toEqual({
+			id: "author-1",
+			role: 30,
+			source: "api",
+		});
 	});
 
 	it("creates a distinct item and storage key when deduplication is disabled", async () => {

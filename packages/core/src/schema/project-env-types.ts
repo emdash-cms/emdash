@@ -24,7 +24,7 @@ async function loadProjectSeed(projectRoot: string): Promise<SeedFile> {
 
 export async function generateProjectEnvTypes(projectRoot: string): Promise<string> {
 	const seed = await loadProjectSeed(projectRoot);
-	const { errors } = validateSeed(seed);
+	const { errors } = validateSeed(seed, { validateContent: false });
 	if (errors.length > 0) {
 		throw new Error(`Invalid seed in ${projectRoot}:\n  ${errors.join("\n  ")}`);
 	}

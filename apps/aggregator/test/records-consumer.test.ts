@@ -24,6 +24,7 @@
 
 import { P256PrivateKeyExportable } from "@atcute/crypto";
 import type { DidDocument } from "@atcute/identity";
+import { DocumentNotFoundError, FailedDocumentResolutionError } from "@atcute/identity-resolver";
 import type { Did } from "@atcute/lexicons/syntax";
 import { NSID } from "@emdash-cms/registry-lexicons";
 import { applyD1Migrations, env, SELF } from "cloudflare:test";
@@ -968,21 +969,172 @@ describe("processMessage dispatcher", () => {
 		expect(row?.reason).toBe("INVALID_PROOF");
 	});
 
-	it("delete: acks immediately, no PDS fetch", async () => {
-		let fetchCalls = 0;
-		const { deps } = buildDeps({
-			fetch: () => {
-				fetchCalls += 1;
-				return Promise.resolve(new Response("", { status: 500 }));
-			},
+	describe("delete", () => {
+		const demoProfile = {
+			$type: NSID.packageProfile,
+			id: `at://${DID_A}/${NSID.packageProfile}/demo`,
+			slug: "demo",
+			type: "emdash-plugin",
+			license: "MIT",
+			authors: [{ name: "Tester" }],
+			security: [{ email: "x@y.test" }],
+		};
+
+		beforeEach(async () => {
+			await ingestPackageProfile(
+				testEnv.DB,
+				jobFor(DID_A, NSID.packageProfile, "demo"),
+				fakeVerified(demoProfile),
+				NOW,
+			);
 		});
-		const msg = new FakeMessage();
-		const job = jobFor(DID_A, NSID.packageProfile, "demo", { operation: "delete" });
 
-		await processMessage(job, msg, deps);
+		async function demoDeletedAt(): Promise<string | null | undefined> {
+			const row = await testEnv.DB.prepare(
+				`SELECT deleted_at FROM package_profile_heads WHERE did = ? AND slug = ?`,
+			)
+				.bind(DID_A, "demo")
+				.first<{ deleted_at: string | null }>();
+			return row?.deleted_at;
+		}
 
-		expect(msg.acked).toBe(1);
-		expect(fetchCalls).toBe(0);
+		function depsWithVerify(
+			verify: NonNullable<ConsumerDeps["verify"]>,
+			opts: { cached?: boolean; lookups?: Array<DidDocument | Error> } = {},
+		): ConsumerDeps {
+			const cache = new MapDidDocCache();
+			if (opts.cached !== false) cache.seed(DID_A);
+			return {
+				db: testEnv.DB,
+				resolver: new DidResolver({
+					cache,
+					resolver: new StubResolver(opts.lookups),
+					ttlMs: 1_000_000,
+					now: () => NOW,
+				}),
+				now: () => NOW,
+				verify,
+			};
+		}
+
+		const deleteJob = () => jobFor(DID_A, NSID.packageProfile, "demo", { operation: "delete" });
+
+		it("keeps the package when the PDS still serves a verified record", async () => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() => Promise.resolve(fakeVerified(demoProfile))),
+			);
+
+			expect(msg.acked).toBe(1);
+			expect(await demoDeletedAt()).toBeNull();
+		});
+
+		it("applies the delete once the PDS no longer serves the record", async () => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() =>
+					Promise.reject(new PdsVerificationError("RECORD_NOT_FOUND", "PDS returned 404", 404)),
+				),
+			);
+
+			expect(msg.acked).toBe(1);
+			expect(await demoDeletedAt()).toBe(NOW.toISOString());
+		});
+
+		it("retries without deleting when the PDS is unavailable", async () => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() =>
+					Promise.reject(new PdsVerificationError("PDS_HTTP_ERROR", "PDS returned 503", 503)),
+				),
+			);
+
+			expect(msg.retried).toBe(1);
+			expect(msg.acked).toBe(0);
+			expect(await demoDeletedAt()).toBeNull();
+		});
+
+		it.each([429, 403])("retries without deleting when the PDS answers %i", async (status) => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() =>
+					Promise.reject(
+						new PdsVerificationError("PDS_HTTP_ERROR", `PDS returned ${status}`, status),
+					),
+				),
+			);
+
+			expect(msg.retried).toBe(1);
+			expect(msg.acked).toBe(0);
+			expect(await demoDeletedAt()).toBeNull();
+		});
+
+		it("keeps the package when only a freshly resolved identity verifies the record", async () => {
+			const rotated = await (
+				await P256PrivateKeyExportable.createKeypair()
+			).exportPublicKey("multikey");
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(
+					async ({ publicKey }) => {
+						if ((await publicKey.exportPublicKey("multikey")) !== rotated) {
+							throw new PdsVerificationError("INVALID_PROOF", "verifyRecord failed: bad signature");
+						}
+						return fakeVerified(demoProfile);
+					},
+					{ lookups: [didDocFor(DID_A, rotated)] },
+				),
+			);
+
+			expect(msg.acked).toBe(1);
+			expect(await demoDeletedAt()).toBeNull();
+		});
+
+		it.each([
+			["is not found", new DocumentNotFoundError(DID_A as Did)],
+			[
+				"is tombstoned",
+				new FailedDocumentResolutionError(DID_A as Did, { cause: { status: 410 } }),
+			],
+		])("applies the delete when the publisher's DID %s", async (_name, lookupError) => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() => Promise.resolve(fakeVerified(demoProfile)), {
+					cached: false,
+					lookups: [lookupError],
+				}),
+			);
+
+			expect(msg.acked).toBe(1);
+			expect(await demoDeletedAt()).toBe(NOW.toISOString());
+		});
+
+		it("retries without deleting when the DID lookup is unavailable", async () => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() => Promise.resolve(fakeVerified(demoProfile)), {
+					cached: false,
+					lookups: [new Error("PLC directory returned 503")],
+				}),
+			);
+
+			expect(msg.retried).toBe(1);
+			expect(await demoDeletedAt()).toBeNull();
+		});
 	});
 });
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { checkPublicCsrf } from "../../../src/api/csrf.js";
+import { checkPublicCsrf, isSameOriginFormPost } from "../../../src/api/csrf.js";
 
 function makeRequest(method: string, headers: Record<string, string> = {}): Request {
 	return new Request("http://example.com/_emdash/api/comments/posts/abc", {
@@ -162,5 +162,48 @@ describe("checkPublicCsrf", () => {
 			});
 			expect(checkPublicCsrf(request, makeUrl())).toBeNull();
 		});
+	});
+});
+
+describe("isSameOriginFormPost", () => {
+	it("accepts an Origin matching the request origin", () => {
+		const request = makeRequest("POST", { Origin: "http://example.com" });
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(true);
+	});
+
+	it("accepts an Origin matching the public origin when behind a proxy", () => {
+		const request = makeRequest("POST", { Origin: "https://mysite.example.com" });
+		const url = new URL("http://localhost:4321/_emdash/oauth/authorize");
+		expect(isSameOriginFormPost(request, url, "https://mysite.example.com")).toBe(true);
+	});
+
+	it("rejects a request without an Origin header", () => {
+		const request = makeRequest("POST");
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(false);
+	});
+
+	it("does not accept X-EmDash-Request in place of an Origin", () => {
+		const request = makeRequest("POST", { "X-EmDash-Request": "1" });
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(false);
+	});
+
+	it("rejects a sibling subdomain", () => {
+		const request = makeRequest("POST", { Origin: "http://blog.example.com" });
+		expect(isSameOriginFormPost(request, makeUrl("cms.example.com"))).toBe(false);
+	});
+
+	it("rejects the same host on a different port", () => {
+		const request = makeRequest("POST", { Origin: "http://example.com:9999" });
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(false);
+	});
+
+	it("rejects Origin: null", () => {
+		const request = makeRequest("POST", { Origin: "null" });
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(false);
+	});
+
+	it("rejects a malformed Origin header", () => {
+		const request = makeRequest("POST", { Origin: "not-a-valid-url" });
+		expect(isSameOriginFormPost(request, makeUrl())).toBe(false);
 	});
 });

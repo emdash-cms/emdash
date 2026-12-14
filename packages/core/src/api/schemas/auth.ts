@@ -8,6 +8,17 @@ import { roleLevel } from "./common.js";
 
 const authenticatorTransport = z.enum(["usb", "nfc", "ble", "internal", "hybrid"]);
 
+/** New transports keep being added, so ignore ones we don't know instead of throwing. */
+const transports = z
+	.array(z.string())
+	.optional()
+	.transform((values) =>
+		values?.filter(
+			(value): value is z.infer<typeof authenticatorTransport> =>
+				authenticatorTransport.safeParse(value).success,
+		),
+	);
+
 /** RegistrationResponse — sent by the browser after navigator.credentials.create() */
 const registrationCredential = z.object({
 	id: z.string(),
@@ -16,7 +27,7 @@ const registrationCredential = z.object({
 	response: z.object({
 		clientDataJSON: z.string(),
 		attestationObject: z.string(),
-		transports: z.array(authenticatorTransport).optional(),
+		transports,
 	}),
 	authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
 });
@@ -44,6 +55,13 @@ export const signupRequestBody = z
 		email: z.email(),
 	})
 	.meta({ id: "SignupRequestBody" });
+
+export const signupRegisterOptionsBody = z
+	.object({
+		token: z.string().min(1),
+		name: z.string().optional(),
+	})
+	.meta({ id: "SignupRegisterOptionsBody" });
 
 export const signupCompleteBody = z
 	.object({
