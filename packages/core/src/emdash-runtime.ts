@@ -5344,7 +5344,12 @@ export class EmDashRuntime {
 	private async trashEntry(
 		collection: string,
 		id: string,
-		options: { skipHooks?: boolean; exactId?: boolean; actor?: ActorInfo } = {},
+		options: {
+			skipHooks?: boolean;
+			skipAfterDelete?: boolean;
+			exactId?: boolean;
+			actor?: ActorInfo;
+		} = {},
 	) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
@@ -5372,7 +5377,7 @@ export class EmDashRuntime {
 		}
 
 		// Run afterDelete hooks (deferred past the response via after())
-		if (!options.skipHooks && result.success) {
+		if (!options.skipHooks && !options.skipAfterDelete && result.success) {
 			this.runAfterDeleteHooks(id, collection, false, options.actor);
 		}
 
@@ -5550,9 +5555,11 @@ export class EmDashRuntime {
 
 	/**
 	 * Move an entry to Trash for a sandboxed plugin the way the REST API does,
-	 * running the content delete hooks. Resolves `false` when there is no such
-	 * entry. When the host started the calling invocation for a content delete
-	 * hook, the delete hooks do not run again.
+	 * running the `content:beforeDelete` hooks so they can stop it. Resolves
+	 * `false` when there is no such entry. `content:afterDelete` hooks don't run:
+	 * they act with other plugins' credentials, such as removing syndicated
+	 * copies, which `content:write` alone must not trigger. When the host started
+	 * the calling invocation for a content delete hook, no delete hooks run.
 	 */
 	async pluginContentDelete(
 		pluginId: string,
@@ -5563,7 +5570,7 @@ export class EmDashRuntime {
 		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
 		const skipHooks = isContentDeleteHook(this.pluginInvocationHook(pluginId, invocationId));
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
-			this.trashEntry(collection, id, { skipHooks, exactId: true }),
+			this.trashEntry(collection, id, { skipHooks, skipAfterDelete: true, exactId: true }),
 		);
 		if (result.success) return true;
 		if (result.error.code === "NOT_FOUND") return false;

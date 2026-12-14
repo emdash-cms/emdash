@@ -260,12 +260,13 @@ describe("PluginBridge content writes and content hooks", () => {
 		expect(calls).toEqual([]);
 	});
 
-	it("contentDelete runs the content delete hooks", async () => {
+	it("contentDelete runs the beforeDelete hooks but not the afterDelete hooks", async () => {
 		const post = await new ContentRepository(db).create({ type: "post", data: { title: "x" } });
 
 		await expect(makeBridge().contentDelete("post", post.id)).resolves.toBe(true);
 
-		await vi.waitFor(() => expect(calls).toEqual(["content:beforeDelete", "content:afterDelete"]));
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(calls).toEqual(["content:beforeDelete"]);
 	});
 
 	it("contentDelete returns DELETE_BLOCKED when a beforeDelete hook blocks the delete", async () => {
