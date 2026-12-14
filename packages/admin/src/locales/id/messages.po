@@ -422,7 +422,7 @@ msgstr "{0, plural, other {Tambahkan # video}}"
 #. placeholder {0}: createdIds.length
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
 msgid "{0, plural, one {Added # item} other {Added # items}}"
-msgstr ""
+msgstr "{0, plural, other {Ditambahkan # item}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5140
@@ -701,11 +701,11 @@ msgstr "{count, plural, other {# item}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
 msgid "{count, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{count, plural, other {# dipilih}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
 msgid "{count, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, other {Tambahkan # item}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:201
@@ -814,11 +814,11 @@ msgstr "{label} selalu ditampilkan"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:226
 msgid "{label} is at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} di tingkat atas, posisi {position} dari {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:222
 msgid "{label} is inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} di dalam {parent}, posisi {position} dari {count}."
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1145,7 +1145,7 @@ msgstr "{subLabel} ({label}, item {position})"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:305
 msgid "{taxonomyLabel} · {termLabel}"
-msgstr ""
+msgstr "{taxonomyLabel} · {termLabel}"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1585,7 +1585,7 @@ msgstr "Tindakan untuk {0}"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:482
 msgid "Actions for {label}"
-msgstr ""
+msgstr "Tindakan untuk {label}"
 
 #: packages/admin/src/components/ContentList.tsx:1646
 #: packages/admin/src/components/ContentList.tsx:1841
@@ -1668,7 +1668,7 @@ msgstr "Tambahkan orang atau tim untuk kredit pada konten Anda."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr ""
+msgstr "Tambahkan URL atau pilih halaman untuk mengubah judul ini menjadi tautan."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -1676,11 +1676,11 @@ msgstr "Tambahkan byline lain"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another heading"
-msgstr ""
+msgstr "Tambahkan judul lain"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another link"
-msgstr ""
+msgstr "Tambahkan tautan lain"
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1797,7 +1797,7 @@ msgstr "Tambahkan item di bawah"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:494
 msgid "Add item inside"
-msgstr ""
+msgstr "Tambahkan item di dalam"
 
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
@@ -1807,7 +1807,7 @@ msgstr "Tambahkan item ke {label}"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
 msgid "Add items"
-msgstr ""
+msgstr "Tambahkan item"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4070
 #: packages/admin/src/components/PortableTextEditor.tsx:4902
@@ -1839,7 +1839,7 @@ msgstr "Tambahkan satu atau lebih tombol tautan"
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Add pages, posts, categories, or links to build this menu."
-msgstr ""
+msgstr "Tambahkan halaman, postingan, kategori, atau tautan untuk membangun menu ini."
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1891,7 +1891,7 @@ msgstr "Tambahkan istilah"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr ""
+msgstr "Tambahkan ke"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -2091,13 +2091,13 @@ msgstr "Semua"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
 msgid "All {0}"
-msgstr ""
+msgstr "Semua {0}"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:297
 #: packages/admin/src/components/menus/use-link-suggestions.ts:168
 #: packages/admin/src/components/menus/use-link-suggestions.ts:310
 msgid "All {label}"
-msgstr ""
+msgstr "Semua {label}"
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -3140,7 +3140,7 @@ msgstr "Dibatalkan. {label} kembali ke posisi {position} dari {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:262
 msgid "Cancelled. {label} is back where it was."
-msgstr ""
+msgstr "Dibatalkan. {label} kembali ke posisi semula."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3236,7 +3236,7 @@ msgstr "Ubah bagaimana byline mengisi rincian ini."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
-msgstr ""
+msgstr "Ubah bagaimana item ini ditampilkan di menu."
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
@@ -3244,7 +3244,7 @@ msgstr "Ubah Gambar"
 
 #: packages/admin/src/components/menus/LinkField.tsx:87
 msgid "Change link"
-msgstr ""
+msgstr "Ubah tautan"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -4425,7 +4425,7 @@ msgstr "Tidak dapat memuat rencana impor"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
 msgid "Couldn't load this list."
-msgstr ""
+msgstr "Tidak dapat memuat daftar ini."
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4457,7 +4457,7 @@ msgstr "Tidak dapat memuat ulang rencana impor"
 
 #: packages/admin/src/components/MenuEditor.tsx:197
 msgid "Couldn’t save the new order"
-msgstr ""
+msgstr "Tidak dapat menyimpan urutan baru"
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4814,7 +4814,7 @@ msgstr "Kolom Kustom"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
 msgid "Custom link"
-msgstr ""
+msgstr "Tautan kustom"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -5730,11 +5730,11 @@ msgstr "{label} dilepaskan pada posisi {position} dari {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:225
 msgid "Dropped {label} at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} dilepaskan pada tingkat atas, posisi {position} dari {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:221
 msgid "Dropped {label} inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} dilepaskan di dalam {parent}, posisi {position} dari {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
@@ -5939,7 +5939,7 @@ msgstr "Sunting menu"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
 msgid "Edit menu item"
-msgstr ""
+msgstr "Sunting item menu"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
@@ -6067,7 +6067,7 @@ msgstr "Bagian bilah samping penyunting"
 
 #: packages/admin/src/components/FieldEditor.tsx:1819
 msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
-msgstr ""
+msgstr "Penyunting dapat memilih gambar kedua untuk setiap gambar di teks, yang ditampilkan situs dalam mode gelap."
 
 #: packages/admin/src/components/FieldEditor.tsx:1749
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -8338,7 +8338,7 @@ msgstr "Header"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
 #: packages/admin/src/components/menus/menu-item-target.ts:293
 msgid "Heading"
-msgstr ""
+msgstr "Judul"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
@@ -8833,7 +8833,7 @@ msgstr "Mengimpor istilah dan byline"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
 msgid "In menu"
-msgstr ""
+msgstr "Di menu"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
@@ -8867,7 +8867,7 @@ msgstr "Tambahkan lebar kolom"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr ""
+msgstr "Tambah inden"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9222,7 +9222,7 @@ msgstr "Pertahankan rasio aspek"
 
 #: packages/admin/src/components/menus/LinkField.tsx:289
 msgid "Keep current link"
-msgstr ""
+msgstr "Pertahankan tautan saat ini"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9531,7 +9531,7 @@ msgstr "Tampilan daftar"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr ""
+msgstr "Halaman arsip"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -10147,7 +10147,7 @@ msgstr "Menu ({0})"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr ""
+msgstr "Menu memuat tautan di header, footer, dan bilah samping situs Anda. Buat satu menu, lalu tambahkan halaman, postingan, dan tautan ke dalamnya."
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10320,7 +10320,7 @@ msgstr "Pindahkan {0} ke atas"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:472
 msgid "Move {label}"
-msgstr ""
+msgstr "Pindahkan {label}"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
 #: packages/admin/src/components/menus/MenuTree.tsx:509
@@ -11167,7 +11167,7 @@ msgstr "Tidak kompatibel dengan lingkungan ini"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "Not found"
-msgstr ""
+msgstr "Tidak ditemukan"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
@@ -11203,11 +11203,11 @@ msgstr "Tidak ada jadwal lain bulan ini."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
 msgid "Nothing here yet."
-msgstr ""
+msgstr "Belum ada apa pun di sini."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr ""
+msgstr "Tidak ada yang cocok dengan “{debouncedSearch}”."
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11357,7 +11357,7 @@ msgstr "Buka {0} di tab baru"
 
 #: packages/admin/src/components/menus/LinkField.tsx:26
 msgid "Open {name}"
-msgstr ""
+msgstr "Buka {name}"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11416,7 +11416,7 @@ msgstr "Buka Profil WordPress"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "Membuka di tab baru"
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11522,7 +11522,7 @@ msgstr "Suntingan orang lain ditampilkan di sini lagi setelah Anda daring kembal
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr ""
+msgstr "Kurangi inden"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11829,7 +11829,7 @@ msgstr "PHP"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
 msgid "Pick from any source, then add them all at once."
-msgstr ""
+msgstr "Pilih dari sumber apa pun, kemudian tambahkan mereka semua sekaligus."
 
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
@@ -13023,7 +13023,7 @@ msgstr "Ganti gambar mode gelap"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr ""
+msgstr "Ganti varian mode gelap"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
@@ -14024,7 +14024,7 @@ msgstr "Pencarian akan dimatikan untuk beberapa koleksi"
 
 #: packages/admin/src/components/menus/LinkField.tsx:272
 msgid "Search your site, or enter a URL"
-msgstr ""
+msgstr "Cari situs Anda, atau masukkan URL"
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14227,7 +14227,7 @@ msgstr "Pilih konten"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr ""
+msgstr "Pilih varian mode gelap"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14600,7 +14600,7 @@ msgstr "Tampilkan versi lebih lama"
 
 #: packages/admin/src/components/menus/LinkField.tsx:274
 msgid "Show pages"
-msgstr ""
+msgstr "Tampilkan halaman"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -15959,7 +15959,7 @@ msgstr "Tema"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr ""
+msgstr "Tema memuat menu ini dengan getMenu(\"{0}\")"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
@@ -16218,7 +16218,7 @@ msgstr "Ini adalah bagian kustom."
 
 #: packages/admin/src/components/menus/LinkField.tsx:320
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
-msgstr ""
+msgstr "Ini adalah URL diketik untuk halaman {matchName}. Itu berhenti bekerja jika URL halaman berubah."
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16535,7 +16535,7 @@ msgstr "Untuk mengambil item, tekan Spasi atau Enter. Gunakan tombol panah atas 
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "Untuk mengambil item, tekan Spasi. Gunakan tombol panah atas dan bawah untuk memindahkannya dan tombol panah kiri dan kanan untuk mengubah tingkat kedalamannya. Tekan Spasi lagi untuk melepaskannya, atau Escape untuk membatalkan."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16596,7 +16596,7 @@ msgstr "Teratas"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
 msgid "Top level"
-msgstr ""
+msgstr "Tingkat atas"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -17384,7 +17384,7 @@ msgstr "Gunakan huruf kecil, angka, dan garis bawah, dimulai dengan huruf."
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr ""
+msgstr "Gunakan halaman"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
