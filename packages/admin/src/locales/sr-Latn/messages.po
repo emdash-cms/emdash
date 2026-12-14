@@ -123,10 +123,6 @@ msgstr ""
 msgid " (default)"
 msgstr " (podrazumevano)"
 
-#: packages/admin/src/components/MenuEditor.tsx:754
-msgid " (opens in new window)"
-msgstr " (otvara se u novom prozoru)"
-
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
 msgstr "-- Izaberi --"
@@ -136,8 +132,8 @@ msgctxt "Read aloud between a version's author and status"
 msgid ", "
 msgstr ""
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:806
+#. placeholder {0}: deleteItem.label
+#: packages/admin/src/components/MenuEditor.tsx:381
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
 msgstr ""
 
@@ -156,8 +152,8 @@ msgstr "\"{0}\" će se obrisati iz svog medijskog provajdera."
 msgid "\"{0}\" will be permanently deleted."
 msgstr "\"{0}\" će se trajno obrisati."
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:807
+#. placeholder {0}: deleteItem?.label ?? ""
+#: packages/admin/src/components/MenuEditor.tsx:382
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr ""
 
@@ -280,8 +276,8 @@ msgstr "{0, plural, one {# fascikla učitana} few {# fascikle učitane} other {#
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr ""
 
-#. placeholder {0}: menu.itemCount ?? 0
-#: packages/admin/src/components/MenuCard.tsx:46
+#. placeholder {0}: menu.itemCount
+#: packages/admin/src/components/MenuCard.tsx:85
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# stavka} few {# stavke} other {# stavki}}"
 
@@ -421,6 +417,11 @@ msgstr "{0, plural, one {Dodaj # sliku} few {Dodaj # slike} other {Dodaj # slika
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:903
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
+msgstr ""
+
+#. placeholder {0}: createdIds.length
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
+msgid "{0, plural, one {Added # item} other {Added # items}}"
 msgstr ""
 
 #. placeholder {0}: bounds.min
@@ -694,6 +695,14 @@ msgstr "{count, plural, one {# fajl} few {# fajla} other {# fajlova}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# stavka} few {# stavke} other {# stavki}}"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
+msgid "{count, plural, one {Add # item} other {Add # items}}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
@@ -797,6 +806,14 @@ msgstr "{label} u {menuName}"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:152
 msgid "{label} is always shown"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:226
+msgid "{label} is at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:222
+msgid "{label} is inside {parent}, position {position} of {count}."
 msgstr ""
 
 #. placeholder {0}: newIndex + 1
@@ -1121,6 +1138,10 @@ msgstr "{state}, {time}:"
 #: packages/admin/src/lib/content-validation-errors.ts:57
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, stavka {position})"
+
+#: packages/admin/src/components/menus/menu-item-target.ts:305
+msgid "{taxonomyLabel} · {termLabel}"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1550,11 +1571,16 @@ msgstr "Akcije"
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
 #: packages/admin/src/components/ContentTypeList.tsx:413
+#: packages/admin/src/components/MenuCard.tsx:108
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
 #: packages/admin/src/routes/bylines.tsx:422
 msgid "Actions for {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:482
+msgid "Actions for {label}"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1646
@@ -1589,7 +1615,6 @@ msgstr "Aktivno v{0}"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:208
 #: packages/admin/src/components/BylineCreditsEditor.tsx:402
-#: packages/admin/src/components/MenuEditor.tsx:670
 msgid "Add"
 msgstr "Dodaj"
 
@@ -1637,9 +1662,21 @@ msgstr "Dodaj pristupni ključ (passkey) za {0}"
 msgid "Add a person or team to credit on your content."
 msgstr "Dodaj osobu ili tim za potpisivanje na sadržaju."
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
+msgid "Add a URL or pick a page to turn this heading into a link."
+msgstr ""
+
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
 msgstr "Dodaj još jedan potpis"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another heading"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another link"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1691,17 +1728,6 @@ msgstr "Dodaj kolonu posle"
 #: packages/admin/src/components/editor/TableControls.tsx:26
 msgid "Add column before"
 msgstr "Dodaj kolonu pre"
-
-#: packages/admin/src/components/MenuEditor.tsx:585
-#: packages/admin/src/components/MenuEditor.tsx:726
-msgid "Add Content"
-msgstr "Dodaj sadržaj"
-
-#: packages/admin/src/components/MenuEditor.tsx:598
-#: packages/admin/src/components/MenuEditor.tsx:603
-#: packages/admin/src/components/MenuEditor.tsx:729
-msgid "Add Custom Link"
-msgstr "Dodaj prilagođeni link"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
@@ -1765,8 +1791,18 @@ msgstr ""
 msgid "Add item below"
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:494
+msgid "Add item inside"
+msgstr ""
+
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
+msgstr ""
+
+#: packages/admin/src/components/MenuEditor.tsx:233
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
+msgid "Add items"
 msgstr ""
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4066
@@ -1774,10 +1810,6 @@ msgstr ""
 #: packages/admin/src/components/PortableTextEditor.tsx:5347
 msgid "Add link"
 msgstr "Dodaj link"
-
-#: packages/admin/src/components/MenuEditor.tsx:719
-msgid "Add links to build your navigation menu"
-msgstr "Dodaj linkove da napraviš navigacioni meni"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1799,6 +1831,10 @@ msgstr "Dodaj noindex meta tag"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2509
 msgid "Add one or more link buttons"
+msgstr ""
+
+#: packages/admin/src/components/MenuEditor.tsx:338
+msgid "Add pages, posts, categories, or links to build this menu."
 msgstr ""
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
@@ -1847,6 +1883,11 @@ msgstr "Dodaj oznaku"
 #: packages/admin/src/components/ContentList.tsx:719
 msgid "Add term"
 msgstr "Dodaj termin"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
+msgid "Add to"
+msgstr ""
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -1931,7 +1972,6 @@ msgstr ""
 msgid "Added:"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:670
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:384
 msgid "Adding..."
 msgstr "Dodavanje..."
@@ -2043,6 +2083,17 @@ msgstr "Poravnanje"
 #: packages/admin/src/components/ContentList.tsx:559
 msgid "All"
 msgstr "Sve"
+
+#. placeholder {0}: collection.label
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
+msgid "All {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/menu-item-target.ts:297
+#: packages/admin/src/components/menus/use-link-suggestions.ts:168
+#: packages/admin/src/components/menus/use-link-suggestions.ts:310
+msgid "All {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2299,7 +2350,7 @@ msgstr ""
 msgid "Another import is already using this package."
 msgstr "Drugi uvoz već koristi ovaj paket."
 
-#: packages/admin/src/components/MenuList.tsx:133
+#: packages/admin/src/components/MenuList.tsx:142
 msgid "Another menu already uses this name. Enter a different one."
 msgstr ""
 
@@ -2451,7 +2502,7 @@ msgstr "Da li želiš da obrišeš \"{0}\"? Ovo će takođe obrisati sav sadrža
 msgid "Are you sure you want to delete the \"{0}\" field?"
 msgstr "Da li želiš da obrišeš polje \"{0}\"?"
 
-#: packages/admin/src/components/MenuList.tsx:290
+#: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
 msgstr "Da li želiš da obrišeš ovaj meni? Ovo će takođe obrisati sve stavke menija. Ova akcija se ne može poništiti."
 
@@ -3007,10 +3058,10 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
-#: packages/admin/src/components/MenuEditor.tsx:565
-#: packages/admin/src/components/MenuEditor.tsx:664
-#: packages/admin/src/components/MenuEditor.tsx:895
-#: packages/admin/src/components/MenuList.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:288
+#: packages/admin/src/components/MenuList.tsx:254
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
 #: packages/admin/src/components/PortableTextEditor.tsx:4822
 #: packages/admin/src/components/PortableTextEditor.tsx:4848
@@ -3063,6 +3114,10 @@ msgstr "Otkaži ovaj uvoz?"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:450
 msgid "Cancelled. {label} is back at position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:262
+msgid "Cancelled. {label} is back where it was."
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
@@ -3133,6 +3188,7 @@ msgid "Center"
 msgstr "Centar"
 
 #: packages/admin/src/components/FieldEditor.tsx:1070
+#: packages/admin/src/components/menus/LinkField.tsx:90
 msgid "Change"
 msgstr "Promeni"
 
@@ -3156,9 +3212,17 @@ msgstr "Promeni favicon"
 msgid "Change how bylines fill in this detail."
 msgstr ""
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
+msgid "Change how this item shows in the menu."
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "Promeni sliku"
+
+#: packages/admin/src/components/menus/LinkField.tsx:87
+msgid "Change link"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3180,10 +3244,6 @@ msgstr "Promeni raspored"
 
 #: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
-msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:831
-msgid "Change this item's label, link and place in the menu."
 msgstr ""
 
 #: packages/admin/src/lib/api/marketplace.ts:435
@@ -4275,10 +4335,6 @@ msgstr "Nije moguće pregledati objave"
 msgid "Could not verify that {origin} serves this site"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:306
-msgid "Couldn’t add the menu item"
-msgstr ""
-
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
 msgstr "Nije moguće potvrditi da li medij ili izabrana fascikla još postoje. Pokušaj ponovo."
@@ -4340,6 +4396,10 @@ msgstr "Nije moguće učitati još korišćenja."
 msgid "Couldn’t load the import plan"
 msgstr "Nije moguće učitati plan uvoza"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
+msgid "Couldn't load this list."
+msgstr ""
+
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
 msgstr ""
@@ -4367,6 +4427,10 @@ msgstr "Nije moguće premestiti fajl"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
 msgstr "Nije moguće ponovo učitati plan uvoza"
+
+#: packages/admin/src/components/MenuEditor.tsx:197
+msgid "Couldn’t save the new order"
+msgstr ""
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4409,7 +4473,7 @@ msgstr "Broj"
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
@@ -4484,12 +4548,12 @@ msgstr "Napravi isečenu kopiju"
 msgid "Create field"
 msgstr "Kreiraj polje"
 
-#: packages/admin/src/components/MenuList.tsx:186
+#: packages/admin/src/components/MenuList.tsx:195
 msgid "Create menu"
 msgstr "Napravi meni"
 
-#: packages/admin/src/components/MenuList.tsx:181
-#: packages/admin/src/components/MenuList.tsx:266
+#: packages/admin/src/components/MenuList.tsx:190
+#: packages/admin/src/components/MenuList.tsx:283
 msgid "Create Menu"
 msgstr "Kreiraj meni"
 
@@ -4581,10 +4645,6 @@ msgstr "Kreiraj nalog"
 msgid "Create your first content type"
 msgstr "Napravi prvi tip sadržaja"
 
-#: packages/admin/src/components/MenuList.tsx:259
-msgid "Create your first navigation menu to get started"
-msgstr "Kreiraj prvi navigacioni meni da počneš"
-
 #: packages/admin/src/components/ContentList.tsx:876
 msgid "Create your first one"
 msgstr "Kreiraj prvi"
@@ -4653,7 +4713,7 @@ msgstr "Kreiranje kolekcija i polja..."
 msgid "Creating cropped copy..."
 msgstr "Pravljenje isečene kopije..."
 
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
@@ -4691,15 +4751,9 @@ msgstr "Napravljena je isečena kopija."
 msgid "CSS"
 msgstr "CSS"
 
-#: packages/admin/src/components/MenuEditor.tsx:652
-#: packages/admin/src/components/MenuEditor.tsx:655
-#: packages/admin/src/components/MenuEditor.tsx:874
-#: packages/admin/src/components/MenuEditor.tsx:877
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:166
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:169
 msgid "CSS classes"
-msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:758
-msgid "CSS classes:"
 msgstr ""
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
@@ -4730,6 +4784,10 @@ msgstr "Prilagođeno"
 #: packages/admin/src/components/ContentTypeEditor.tsx:840
 msgid "Custom Fields"
 msgstr "Prilagođena polja"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
+msgid "Custom link"
+msgstr ""
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -4878,9 +4936,10 @@ msgstr "Definisano u kodu"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
-#: packages/admin/src/components/MenuEditor.tsx:791
-#: packages/admin/src/components/MenuEditor.tsx:809
-#: packages/admin/src/components/MenuList.tsx:291
+#: packages/admin/src/components/MenuCard.tsx:121
+#: packages/admin/src/components/MenuEditor.tsx:384
+#: packages/admin/src/components/MenuList.tsx:308
+#: packages/admin/src/components/menus/MenuTree.tsx:531
 #: packages/admin/src/components/Redirects.tsx:540
 #: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
@@ -4927,11 +4986,6 @@ msgstr "Obriši {0}"
 #: packages/admin/src/components/ContentTypeEditor.tsx:1004
 msgid "Delete {0} field"
 msgstr "Obriši polje {0}"
-
-#. placeholder {0}: menu.name
-#: packages/admin/src/components/MenuCard.tsx:66
-msgid "Delete {0} menu"
-msgstr "Obriši meni {0}"
 
 #. placeholder {0}: area.label
 #: packages/admin/src/components/Widgets.tsx:741
@@ -5022,11 +5076,11 @@ msgstr "Obriši sliku"
 msgid "Delete media?"
 msgstr "Obrisati medij?"
 
-#: packages/admin/src/components/MenuList.tsx:289
+#: packages/admin/src/components/MenuList.tsx:306
 msgid "Delete menu"
 msgstr "Obriši meni"
 
-#: packages/admin/src/components/MenuEditor.tsx:803
+#: packages/admin/src/components/MenuEditor.tsx:378
 msgid "Delete menu item?"
 msgstr ""
 
@@ -5140,8 +5194,8 @@ msgstr "Brisanje \"{0}\" će takođe ukloniti {1, plural, one {# sačuvanu vredn
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
-#: packages/admin/src/components/MenuEditor.tsx:810
-#: packages/admin/src/components/MenuList.tsx:292
+#: packages/admin/src/components/MenuEditor.tsx:385
+#: packages/admin/src/components/MenuList.tsx:309
 #: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
@@ -5647,6 +5701,15 @@ msgstr "Otpusti WordPress izvozni fajl ovde"
 msgid "Dropped {label} at position {position} of {count}."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:225
+msgid "Dropped {label} at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:221
+msgid "Dropped {label} inside {parent}, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr ""
@@ -5707,8 +5770,8 @@ msgstr ""
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
-#: packages/admin/src/components/MenuCard.tsx:59
-#: packages/admin/src/components/MenuEditor.tsx:786
+#: packages/admin/src/components/MenuCard.tsx:113
+#: packages/admin/src/components/menus/MenuTree.tsx:487
 #: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
@@ -5842,18 +5905,14 @@ msgstr "Uredi zaključavanje"
 msgid "Edit media alt text, captions, and focal points"
 msgstr "Uredi alternativni tekst, opise i fokusne tačke medija"
 
-#: packages/admin/src/components/MenuEditor.tsx:186
+#: packages/admin/src/components/MenuEditor.tsx:80
 #: packages/admin/src/router.tsx:3546
 msgid "Edit menu"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:829
-msgid "Edit Menu Item"
-msgstr "Uredi stavku menija"
-
-#: packages/admin/src/components/MenuEditor.tsx:577
-msgid "Edit menu items"
-msgstr "Uredi stavke menija"
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
+msgid "Edit menu item"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
@@ -6243,9 +6302,9 @@ msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
 #: packages/admin/src/components/FieldEditor.tsx:343
-#: packages/admin/src/components/MenuEditor.tsx:136
-#: packages/admin/src/components/MenuEditor.tsx:254
-#: packages/admin/src/components/MenuList.tsx:40
+#: packages/admin/src/components/MenuEditor.tsx:151
+#: packages/admin/src/components/MenuList.tsx:47
+#: packages/admin/src/components/menus/menu-item-form.ts:8
 #: packages/admin/src/components/TaxonomyManager.tsx:119
 #: packages/admin/src/components/Widgets.tsx:200
 msgid "Enter a label."
@@ -6255,7 +6314,7 @@ msgstr ""
 msgid "Enter a maximum that is at least the minimum."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:42
+#: packages/admin/src/components/MenuList.tsx:49
 #: packages/admin/src/components/RelationForm.tsx:189
 #: packages/admin/src/components/RelationForm.tsx:194
 #: packages/admin/src/components/TaxonomyManager.tsx:104
@@ -6284,7 +6343,7 @@ msgstr ""
 msgid "Enter a number."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:141
+#: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr ""
@@ -6314,11 +6373,11 @@ msgstr ""
 msgid "Enter a title."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:143
+#: packages/admin/src/components/menus/menu-item-form.ts:19
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:139
+#: packages/admin/src/components/menus/menu-item-form.ts:14
 msgid "Enter a URL."
 msgstr ""
 
@@ -6433,8 +6492,7 @@ msgstr "unos na povezanoj strani"
 msgid "entry on the linking side"
 msgstr "unos na strani koja povezuje"
 
-#: packages/admin/src/components/MenuEditor.tsx:223
-#: packages/admin/src/components/MenuEditor.tsx:358
+#: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
 #: packages/admin/src/router.tsx:4192
@@ -6735,15 +6793,15 @@ msgstr "Kreiranje polja nije uspelo"
 msgid "Failed to create media folder"
 msgstr "Pravljenje fascikle za medije nije uspelo"
 
-#: packages/admin/src/lib/api/menus.ts:138
+#: packages/admin/src/lib/api/menus.ts:142
 msgid "Failed to create menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:189
+#: packages/admin/src/lib/api/menus.ts:193
 msgid "Failed to create menu item"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:277
+#: packages/admin/src/lib/api/menus.ts:281
 msgid "Failed to create menu translation"
 msgstr ""
 
@@ -6837,11 +6895,11 @@ msgstr "Brisanje medija nije uspelo"
 msgid "Failed to delete media folder"
 msgstr "Brisanje fascikle za medije nije uspelo"
 
-#: packages/admin/src/lib/api/menus.ts:170
+#: packages/admin/src/lib/api/menus.ts:174
 msgid "Failed to delete menu"
 msgstr "Brisanje menija nije uspelo"
 
-#: packages/admin/src/lib/api/menus.ts:224
+#: packages/admin/src/lib/api/menus.ts:228
 msgid "Failed to delete menu item"
 msgstr "Brisanje stavke menija nije uspelo"
 
@@ -7066,15 +7124,15 @@ msgstr "Preuzimanje provajdera medija nije uspelo"
 msgid "Failed to fetch media usage details"
 msgstr "Dohvatanje detalja korišćenja medija nije uspelo"
 
-#: packages/admin/src/lib/api/menus.ts:126
+#: packages/admin/src/lib/api/menus.ts:130
 msgid "Failed to fetch menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:256
+#: packages/admin/src/lib/api/menus.ts:260
 msgid "Failed to fetch menu translations"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:116
+#: packages/admin/src/lib/api/menus.ts:120
 msgid "Failed to fetch menus"
 msgstr ""
 
@@ -7456,7 +7514,7 @@ msgstr "Promena redosleda tipova sadržaja nije uspela"
 msgid "Failed to reorder fields"
 msgstr "Promena redosleda polja nije uspela"
 
-#: packages/admin/src/lib/api/menus.ts:243
+#: packages/admin/src/lib/api/menus.ts:247
 msgid "Failed to reorder menu items"
 msgstr ""
 
@@ -7653,11 +7711,11 @@ msgstr ""
 msgid "Failed to update media"
 msgstr "Ažuriranje medija nije uspelo"
 
-#: packages/admin/src/lib/api/menus.ts:157
+#: packages/admin/src/lib/api/menus.ts:161
 msgid "Failed to update menu"
 msgstr ""
 
-#: packages/admin/src/lib/api/menus.ts:209
+#: packages/admin/src/lib/api/menus.ts:213
 msgid "Failed to update menu item"
 msgstr ""
 
@@ -8094,11 +8152,11 @@ msgstr "Započni"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: packages/admin/src/components/MenuEditor.tsx:537
+#: packages/admin/src/components/MenuEditor.tsx:265
 msgid "Give this menu a new label."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:188
+#: packages/admin/src/components/MenuList.tsx:197
 msgid "Give this navigation a label and a site identifier."
 msgstr "Dodeli ovoj navigaciji oznaku i identifikator sajta."
 
@@ -8226,6 +8284,11 @@ msgstr "Uklonjen je red zaglavlja"
 msgid "Headers"
 msgstr "Zaglavlja"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
+#: packages/admin/src/components/menus/menu-item-target.ts:293
+msgid "Heading"
+msgstr ""
+
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
 #: packages/admin/src/components/PortableTextEditor.tsx:546
@@ -8346,10 +8409,6 @@ msgstr "Zadrži unos dok ga neko uređuje i odbij druge autore"
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Čuva ID unosa. Podesi ciljnu kolekciju u okviru Tipova sadržaja da umesto toga biraš unose."
 
-#: packages/admin/src/components/MenuEditor.tsx:618
-msgid "Home"
-msgstr "Početna"
-
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:232
 msgid "Homepage"
 msgstr "Početna stranica"
@@ -8423,10 +8482,6 @@ msgstr "Samo HTML, očišćen, uz stilove sajta."
 #: packages/admin/src/components/BylineFormDialog.tsx:446
 msgid "https://example.com"
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:630
-msgid "https://example.com or /about"
-msgstr "https://example.com ili /about"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
@@ -8725,7 +8780,12 @@ msgstr "Uvoz blokova za ponovnu upotrebu..."
 msgid "Importing terms and bylines"
 msgstr "Uvoz pojmova i potpisa"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
+msgid "In menu"
+msgstr ""
+
 #: packages/admin/src/components/MediaUsedIn.tsx:355
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "U korpi"
 
@@ -8753,6 +8813,10 @@ msgstr "Nekompatibilno"
 #: packages/admin/src/components/editor/TableControls.tsx:29
 msgid "Increase column width"
 msgstr "Povećaj širinu kolone"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:516
+msgid "Indent"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9020,16 +9084,11 @@ msgstr "Kurziv"
 msgid "Item {0}"
 msgstr "Stavka {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Item added"
-msgstr "Stavka dodata"
-
-#: packages/admin/src/components/MenuEditor.tsx:319
+#: packages/admin/src/components/MenuEditor.tsx:174
 msgid "Item deleted"
 msgstr "Stavka obrisana"
 
-#: packages/admin/src/components/MenuEditor.tsx:337
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:75
 msgid "Item updated"
 msgstr "Stavka ažurirana"
 
@@ -9102,6 +9161,10 @@ msgstr "JSX"
 msgid "Keep aspect ratio"
 msgstr "Zadrži odnos stranica"
 
+#: packages/admin/src/components/menus/LinkField.tsx:289
+msgid "Keep current link"
+msgstr ""
+
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
 msgstr "Zadrži uređivanje pauzirano i objavi kompatibilnu verziju EmDash-a pre nego što nastaviš."
@@ -9163,12 +9226,12 @@ msgstr "Kotlin"
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
 #: packages/admin/src/components/FieldEditor.tsx:1155
 #: packages/admin/src/components/FieldEditor.tsx:1638
-#: packages/admin/src/components/MenuEditor.tsx:550
-#: packages/admin/src/components/MenuEditor.tsx:553
-#: packages/admin/src/components/MenuEditor.tsx:615
-#: packages/admin/src/components/MenuEditor.tsx:837
-#: packages/admin/src/components/MenuList.tsx:203
-#: packages/admin/src/components/MenuList.tsx:206
+#: packages/admin/src/components/MenuEditor.tsx:273
+#: packages/admin/src/components/MenuEditor.tsx:276
+#: packages/admin/src/components/MenuList.tsx:212
+#: packages/admin/src/components/MenuList.tsx:215
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
 #: packages/admin/src/components/Widgets.tsx:501
 #: packages/admin/src/routes/byline-schema.tsx:224
@@ -9299,6 +9362,8 @@ msgid "Limit"
 msgstr "Limit"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
 #: packages/admin/src/components/PortableTextEditor.tsx:5573
 msgid "Link"
 msgstr "Link"
@@ -9318,10 +9383,6 @@ msgstr "Poveži ovaj potpis sa korisnikom ili ga označi kao profil gosta."
 #: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "Poveži sa drugom stavkom sadržaja"
-
-#: packages/admin/src/components/MenuEditor.tsx:605
-msgid "Link to any page by its address, on this site or another."
-msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
@@ -9408,6 +9469,11 @@ msgstr ""
 msgid "List view"
 msgstr "Prikaz liste"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
+#: packages/admin/src/components/menus/use-link-suggestions.ts:198
+msgid "Listing pages"
+msgstr ""
+
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
 msgstr ""
@@ -9427,6 +9493,7 @@ msgstr "Prikaz uživo"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:621
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
@@ -9528,11 +9595,11 @@ msgstr "Učitavanje medija"
 msgid "Loading media usage tracking settings…"
 msgstr "Učitavanje podešavanja praćenja korišćenja medija…"
 
-#: packages/admin/src/components/MenuEditor.tsx:495
+#: packages/admin/src/components/MenuEditor.tsx:218
 msgid "Loading menu..."
 msgstr "Učitavanje menija..."
 
-#: packages/admin/src/components/MenuList.tsx:150
+#: packages/admin/src/components/MenuList.tsx:159
 msgid "Loading menus..."
 msgstr "Učitavanje menija..."
 
@@ -9735,7 +9802,7 @@ msgstr "Upravljaj vidžetima sadržaja u oblastima za vidžete"
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Upravljaj instaliranim dodacima. Uključi ili isključi dodatke da kontrolišeš njihovu funkcionalnost."
 
-#: packages/admin/src/components/MenuList.tsx:161
+#: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
 msgstr "Upravljaj navigacionim menijima za sajt"
 
@@ -9962,55 +10029,47 @@ msgstr "Meni"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
-#: packages/admin/src/components/MenuEditor.tsx:212
+#: packages/admin/src/components/MenuEditor.tsx:109
 msgid "Menu \"{0}\" ({1}) created."
 msgstr "Kreiran je meni \"{0}\" ({1})."
 
 #. placeholder {0}: menu.label
-#: packages/admin/src/components/MenuList.tsx:89
+#: packages/admin/src/components/MenuList.tsx:97
 msgid "Menu \"{0}\" has been created."
 msgstr "Kreiran je meni \"{0}\"."
 
-#: packages/admin/src/components/MenuList.tsx:88
+#: packages/admin/src/components/MenuList.tsx:96
 msgid "Menu created"
 msgstr "Meni kreiran"
 
-#: packages/admin/src/components/MenuList.tsx:115
+#: packages/admin/src/components/MenuList.tsx:123
 msgid "Menu deleted"
 msgstr "Meni obrisan"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Menu item has been added."
-msgstr "Dodata je stavka menija."
-
-#: packages/admin/src/components/MenuEditor.tsx:320
+#: packages/admin/src/components/MenuEditor.tsx:175
 msgid "Menu item has been deleted."
 msgstr "Obrisana je stavka menija."
 
-#: packages/admin/src/components/MenuEditor.tsx:338
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:76
 msgid "Menu item has been updated."
 msgstr "Ažurirana je stavka menija."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:348
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
 msgid "Menu items"
 msgstr "Stavke menija"
 
-#: packages/admin/src/components/MenuEditor.tsx:503
+#: packages/admin/src/components/MenuEditor.tsx:226
 msgid "Menu not found"
 msgstr "Meni nije pronađen"
 
-#: packages/admin/src/components/MenuEditor.tsx:353
-msgid "Menu order has been updated."
-msgstr "Ažuriran je redosled menija."
-
-#: packages/admin/src/components/MenuEditor.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:135
 msgid "Menu renamed"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:174
-#: packages/admin/src/components/MenuList.tsx:159
+#: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
@@ -10022,6 +10081,10 @@ msgstr "Meniji"
 #: packages/admin/src/components/WordPressImport.tsx:1837
 msgid "Menus ({0})"
 msgstr "Meniji ({0})"
+
+#: packages/admin/src/components/MenuList.tsx:276
+msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
+msgstr ""
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10192,8 +10255,12 @@ msgstr "Pomeri {0} kasnije"
 msgid "Move {0} up"
 msgstr "Pomeri {0} nagore"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:472
+msgid "Move {label}"
+msgstr ""
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
-#: packages/admin/src/components/MenuEditor.tsx:779
+#: packages/admin/src/components/menus/MenuTree.tsx:509
 #: packages/admin/src/components/RowMenuItems.tsx:83
 #: packages/admin/src/components/TaxonomyManager.tsx:429
 #: packages/admin/src/routes/byline-schema.tsx:443
@@ -10240,7 +10307,7 @@ msgid "Move to Trash?"
 msgstr "Premestiti u korpu?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:232
-#: packages/admin/src/components/MenuEditor.tsx:770
+#: packages/admin/src/components/menus/MenuTree.tsx:502
 #: packages/admin/src/components/RowMenuItems.tsx:76
 #: packages/admin/src/components/TaxonomyManager.tsx:421
 #: packages/admin/src/routes/byline-schema.tsx:436
@@ -10374,8 +10441,8 @@ msgstr "Moj sjajan blog"
 #: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
-#: packages/admin/src/components/MenuList.tsx:220
-#: packages/admin/src/components/MenuList.tsx:223
+#: packages/admin/src/components/MenuList.tsx:233
+#: packages/admin/src/components/MenuList.tsx:236
 #: packages/admin/src/components/TaxonomyManager.tsx:726
 #: packages/admin/src/components/TaxonomyManager.tsx:977
 #: packages/admin/src/components/TaxonomyManager.tsx:980
@@ -10527,13 +10594,6 @@ msgstr "Nova taksonomija"
 #: packages/admin/src/components/TaxonomyManager.tsx:1246
 msgid "New Taxonomy"
 msgstr "Nova taksonomija"
-
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:645
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:867
-msgid "New window"
-msgstr "Novi prozor"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10869,11 +10929,11 @@ msgstr "Nema dostupnih medija od ovog provajdera."
 msgid "No media found"
 msgstr "Mediji nisu pronađeni"
 
-#: packages/admin/src/components/MenuEditor.tsx:718
+#: packages/admin/src/components/MenuEditor.tsx:336
 msgid "No menu items yet"
 msgstr "Još nema stavki menija"
 
-#: packages/admin/src/components/MenuList.tsx:257
+#: packages/admin/src/components/MenuList.tsx:274
 msgid "No menus yet"
 msgstr "Još nema menija"
 
@@ -10890,10 +10950,6 @@ msgstr "Bez moderacije (automatski odobri sve)"
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:482
-msgid "No parent (top level)"
-msgstr "Bez roditelja (najviši nivo)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -11042,6 +11098,10 @@ msgstr ""
 msgid "Not compatible with this environment"
 msgstr "Nije kompatibilno sa ovim okruženjem"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
+msgid "Not found"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
 msgstr "Nije učitano"
@@ -11073,6 +11133,14 @@ msgstr "Nije postavljeno"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:143
 msgid "Nothing else is scheduled this month."
 msgstr "Ništa drugo nije zakazano ovog meseca."
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
+msgid "Nothing here yet."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
+msgid "Nothing matches “{debouncedSearch}”."
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11206,6 +11274,8 @@ msgid "Oops!"
 msgstr "Ups!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
+#: packages/admin/src/components/menus/LinkField.tsx:34
+#: packages/admin/src/components/menus/LinkField.tsx:38
 msgid "Open"
 msgstr "Otvori"
 
@@ -11213,6 +11283,10 @@ msgstr "Otvori"
 #: packages/admin/src/components/ContentEditor.tsx:4965
 msgid "Open {0} in a new tab"
 msgstr "Otvori {0} u novoj kartici"
+
+#: packages/admin/src/components/menus/LinkField.tsx:26
+msgid "Open {name}"
+msgstr ""
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11238,6 +11312,7 @@ msgstr "Otvori u editoru"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:156
 msgid "Open in new tab"
 msgstr "Otvori u novom tabu"
 
@@ -11267,6 +11342,10 @@ msgstr "Otvori Windows podešavanja"
 #: packages/admin/src/components/WordPressImport.tsx:1610
 msgid "Open WordPress Profile"
 msgstr "Otvori WordPress profil"
+
+#: packages/admin/src/components/menus/MenuItemRow.tsx:64
+msgid "Opens in a new tab"
+msgstr ""
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11340,10 +11419,6 @@ msgstr "ili otpremi direktno"
 msgid "Order"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:352
-msgid "Order saved"
-msgstr "Redosled sačuvan"
-
 #: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Uređeni blokovi za izgradnju stranice"
@@ -11372,6 +11447,10 @@ msgstr ""
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:158
 msgid "Other people’s edits show here again once you’re back online."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:523
+msgid "Outdent"
 msgstr ""
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
@@ -11459,7 +11538,6 @@ msgstr "Ubačen je pasus posle tabele"
 msgid "Paragraph inserted before table"
 msgstr "Ubačen je pasus pre tabele"
 
-#: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
 msgstr "Roditelj"
@@ -11666,11 +11744,16 @@ msgstr "Naziv Phosphor ikone, npr. calendar-blank ili trophy"
 msgid "PHP"
 msgstr "PHP"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
+msgid "Pick from any source, then add them all at once."
+msgstr ""
+
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
 msgstr ""
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:143
+#: packages/admin/src/components/menus/MenuTree.tsx:268
 msgid "Picked up {label}."
 msgstr "Stavka {label} je preuzeta."
 
@@ -12017,11 +12100,11 @@ msgstr "Prethodna stranica"
 msgid "Previous screenshot"
 msgstr "Prethodni snimak ekrana"
 
-#: packages/admin/src/components/MenuList.tsx:227
+#: packages/admin/src/components/MenuList.tsx:240
 msgid "primary"
 msgstr "primarno"
 
-#: packages/admin/src/components/MenuList.tsx:209
+#: packages/admin/src/components/MenuList.tsx:219
 msgid "Primary navigation"
 msgstr "Primarna navigacija"
 
@@ -12113,6 +12196,11 @@ msgstr "Objaviti odmah?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr "visualEditing.published"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12125,11 +12213,6 @@ msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
 msgstr "Objavljeno"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "visualEditing.published"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12722,8 +12805,8 @@ msgstr "Preimenuj"
 msgid "Rename {0}"
 msgstr "Preimenuj {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:531
-#: packages/admin/src/components/MenuEditor.tsx:536
+#: packages/admin/src/components/MenuEditor.tsx:259
+#: packages/admin/src/components/MenuEditor.tsx:264
 msgid "Rename menu"
 msgstr ""
 
@@ -13338,13 +13421,6 @@ msgstr "Rust"
 msgid "Same as current version"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:644
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:866
-msgid "Same window"
-msgstr "Isti prozor"
-
 #: packages/admin/src/components/SetupWizard.tsx:171
 #: packages/admin/src/components/SetupWizard.tsx:211
 msgid "Sample content"
@@ -13356,8 +13432,8 @@ msgstr "Primer sadržaja"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
@@ -13469,8 +13545,8 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PluginSettings.tsx:153
 #: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
@@ -13621,6 +13697,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:519
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:520
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
@@ -13807,6 +13885,10 @@ msgstr "Pretraži korisnike"
 #: packages/admin/src/components/settings/transfer/labels.ts:174
 msgid "Search will be turned off for some collections"
 msgstr "Pretraga će biti isključena za neke kolekcije"
+
+#: packages/admin/src/components/menus/LinkField.tsx:272
+msgid "Search your site, or enter a URL"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14227,8 +14309,7 @@ msgstr "SEO podešavanja sačuvana"
 msgid "SEO Title"
 msgstr "SEO naslov"
 
-#: packages/admin/src/components/MenuEditor.tsx:650
-#: packages/admin/src/components/MenuEditor.tsx:872
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:164
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr ""
 
@@ -14381,6 +14462,10 @@ msgstr "Prikaži hijerarhiju"
 msgid "Show older versions"
 msgstr ""
 
+#: packages/admin/src/components/menus/LinkField.tsx:274
+msgid "Show pages"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
 msgstr "Prikaži broj objava"
@@ -14409,8 +14494,8 @@ msgstr "Prikaži token"
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "Prikazano {pageShowingRange} od {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:548
-#: packages/admin/src/components/MenuList.tsx:201
+#: packages/admin/src/components/MenuEditor.tsx:271
+#: packages/admin/src/components/MenuList.tsx:210
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr ""
 
@@ -14802,6 +14887,7 @@ msgstr "Sortiraj dodatke"
 msgid "Sort themes"
 msgstr "Sortiraj teme"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:447
 #: packages/admin/src/components/settings/LayoutList.tsx:257
 msgid "sortable"
 msgstr ""
@@ -14811,6 +14897,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:505
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
@@ -14855,7 +14942,7 @@ msgstr "Kvadrat"
 msgid "Square (1:1)"
 msgstr "Kvadrat (1:1)"
 
-#: packages/admin/src/components/MenuList.tsx:218
+#: packages/admin/src/components/MenuList.tsx:231
 msgid "Stable identifier for your site, such as primary or footer."
 msgstr "Stabilan identifikator sajta, kao što su primary ili footer."
 
@@ -15110,11 +15197,6 @@ msgstr "Preuzmi"
 #: packages/admin/src/components/EntryLockNotice.tsx:123
 msgid "Taking over..."
 msgstr "Preuzimanje..."
-
-#: packages/admin/src/components/MenuEditor.tsx:637
-#: packages/admin/src/components/MenuEditor.tsx:859
-msgid "Target"
-msgstr "Odredište"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
@@ -15447,12 +15529,12 @@ msgstr "macOS dijalog za pristupni ključ (passkey)"
 msgid "The marketplace is empty. Check back later for new plugins."
 msgstr "Tržište je prazno. Proveri ponovo kasnije za nove dodatke."
 
-#: packages/admin/src/components/MenuList.tsx:116
+#: packages/admin/src/components/MenuList.tsx:124
 msgid "The menu has been deleted."
 msgstr "Obrisan je meni."
 
 #. placeholder {0}: renamed.label
-#: packages/admin/src/components/MenuEditor.tsx:239
+#: packages/admin/src/components/MenuEditor.tsx:136
 msgid "The menu is now called \"{0}\"."
 msgstr ""
 
@@ -15728,6 +15810,11 @@ msgstr "Sekcije koje pruža tema se ne mogu obrisati. Uredi sekciju da kreiraš 
 msgid "Themes"
 msgstr "Teme"
 
+#. placeholder {0}: menu.name
+#: packages/admin/src/components/MenuCard.tsx:90
+msgid "Themes load this menu with getMenu(\"{0}\")"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Previše je preusmerenja da bi se petlje proverile pre uvoza"
@@ -15978,6 +16065,10 @@ msgstr "Ovaj uvoz je već počeo"
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
 msgstr "Ovo je prilagođena sekcija."
+
+#: packages/admin/src/components/menus/LinkField.tsx:320
+msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16292,6 +16383,10 @@ msgstr "Da prebaciš sajt na drugu EmDash instalaciju, koristi <0>Prenos</0>."
 msgid "To pick up an item, press Space or Enter. Use the up and down arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. Alt with the up or down arrow moves it one place right away."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:284
+msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
+msgstr ""
+
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
 msgstr "za izbor"
@@ -16349,6 +16444,10 @@ msgstr "Tekst oblačića"
 msgid "Top"
 msgstr ""
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
+msgid "Top level"
+msgstr ""
+
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
 msgstr "Prati istoriju sadržaja"
@@ -16390,7 +16489,7 @@ msgstr "Prevedi \"{0}\""
 msgid "Translating..."
 msgstr "Prevodi se..."
 
-#: packages/admin/src/components/MenuEditor.tsx:211
+#: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
 #: packages/admin/src/router.tsx:2134
@@ -17010,8 +17109,6 @@ msgstr ""
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
-#: packages/admin/src/components/MenuEditor.tsx:626
-#: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
 #: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "URL"
@@ -17122,7 +17219,7 @@ msgid "Use lowercase letters, numbers, and hyphens, starting with a letter."
 msgstr "Koristi mala slova, brojeve i crtice, počevši od slova."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:422
-#: packages/admin/src/components/MenuList.tsx:44
+#: packages/admin/src/components/MenuList.tsx:51
 #: packages/admin/src/components/Sections.tsx:100
 #: packages/admin/src/components/Widgets.tsx:198
 msgid "Use lowercase letters, numbers, and hyphens."
@@ -17133,6 +17230,10 @@ msgstr ""
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
+msgstr ""
+
+#: packages/admin/src/components/menus/LinkField.tsx:329
+msgid "Use the page"
 msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209

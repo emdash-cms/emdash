@@ -123,10 +123,6 @@ msgstr ""
 msgid " (default)"
 msgstr " (varsayılan)"
 
-#: packages/admin/src/components/MenuEditor.tsx:754
-msgid " (opens in new window)"
-msgstr " (yeni pencerede açılır)"
-
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
 msgstr "-- Seç --"
@@ -136,8 +132,8 @@ msgctxt "Read aloud between a version's author and status"
 msgid ", "
 msgstr ", "
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:806
+#. placeholder {0}: deleteItem.label
+#: packages/admin/src/components/MenuEditor.tsx:381
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
 msgstr ""
 
@@ -156,8 +152,8 @@ msgstr "\"{0}\" medya sağlayıcısından silinecek."
 msgid "\"{0}\" will be permanently deleted."
 msgstr "\"{0}\" kalıcı olarak silinecek."
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:807
+#. placeholder {0}: deleteItem?.label ?? ""
+#: packages/admin/src/components/MenuEditor.tsx:382
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr ""
 
@@ -280,8 +276,8 @@ msgstr "{0, plural, one {# klasör yüklendi} other {# klasör yüklendi}}"
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr ""
 
-#. placeholder {0}: menu.itemCount ?? 0
-#: packages/admin/src/components/MenuCard.tsx:46
+#. placeholder {0}: menu.itemCount
+#: packages/admin/src/components/MenuCard.tsx:85
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# öğe} other {# öğe}}"
 
@@ -422,6 +418,11 @@ msgstr "{0, plural, one {# görsel ekle} other {# görsel ekle}}"
 #: packages/admin/src/components/MediaPickerModal.tsx:903
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# video ekle} other {# video ekle}}"
+
+#. placeholder {0}: createdIds.length
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
+msgid "{0, plural, one {Added # item} other {Added # items}}"
+msgstr ""
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5131
@@ -694,6 +695,14 @@ msgstr "{count, plural, one {# dosya} other {# dosya}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# öğe} other {# öğe}}"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
+msgid "{count, plural, one {Add # item} other {Add # items}}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
@@ -797,6 +806,14 @@ msgstr "{menuName} menüsündeki {label}"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:152
 msgid "{label} is always shown"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:226
+msgid "{label} is at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:222
+msgid "{label} is inside {parent}, position {position} of {count}."
 msgstr ""
 
 #. placeholder {0}: newIndex + 1
@@ -1121,6 +1138,10 @@ msgstr "{state}, {time}:"
 #: packages/admin/src/lib/content-validation-errors.ts:57
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, {position}. öğe)"
+
+#: packages/admin/src/components/menus/menu-item-target.ts:305
+msgid "{taxonomyLabel} · {termLabel}"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1550,11 +1571,16 @@ msgstr "Eylemler"
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
 #: packages/admin/src/components/ContentTypeList.tsx:413
+#: packages/admin/src/components/MenuCard.tsx:108
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
 #: packages/admin/src/routes/bylines.tsx:422
 msgid "Actions for {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:482
+msgid "Actions for {label}"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1646
@@ -1589,7 +1615,6 @@ msgstr "Etkin v{0}"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:208
 #: packages/admin/src/components/BylineCreditsEditor.tsx:402
-#: packages/admin/src/components/MenuEditor.tsx:670
 msgid "Add"
 msgstr "Ekle"
 
@@ -1637,9 +1662,21 @@ msgstr "{0} için geçiş anahtarı ekle"
 msgid "Add a person or team to credit on your content."
 msgstr "İçeriğinizde katkısı belirtilecek bir kişi veya ekip ekleyin."
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
+msgid "Add a URL or pick a page to turn this heading into a link."
+msgstr ""
+
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
 msgstr "Başka bir yazar bilgisi ekle"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another heading"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another link"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1691,17 +1728,6 @@ msgstr "Sonrasına sütun ekle"
 #: packages/admin/src/components/editor/TableControls.tsx:26
 msgid "Add column before"
 msgstr "Öncesine sütun ekle"
-
-#: packages/admin/src/components/MenuEditor.tsx:585
-#: packages/admin/src/components/MenuEditor.tsx:726
-msgid "Add Content"
-msgstr "İçerik Ekle"
-
-#: packages/admin/src/components/MenuEditor.tsx:598
-#: packages/admin/src/components/MenuEditor.tsx:603
-#: packages/admin/src/components/MenuEditor.tsx:729
-msgid "Add Custom Link"
-msgstr "Özel Bağlantı Ekle"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
@@ -1765,8 +1791,18 @@ msgstr ""
 msgid "Add item below"
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:494
+msgid "Add item inside"
+msgstr ""
+
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
+msgstr ""
+
+#: packages/admin/src/components/MenuEditor.tsx:233
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
+msgid "Add items"
 msgstr ""
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4066
@@ -1774,10 +1810,6 @@ msgstr ""
 #: packages/admin/src/components/PortableTextEditor.tsx:5347
 msgid "Add link"
 msgstr "Bağlantı ekle"
-
-#: packages/admin/src/components/MenuEditor.tsx:719
-msgid "Add links to build your navigation menu"
-msgstr "Gezinme menünüzü oluşturmak için bağlantılar ekleyin"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1799,6 +1831,10 @@ msgstr "Noindex meta etiketi ekle"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2509
 msgid "Add one or more link buttons"
+msgstr ""
+
+#: packages/admin/src/components/MenuEditor.tsx:338
+msgid "Add pages, posts, categories, or links to build this menu."
 msgstr ""
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
@@ -1847,6 +1883,11 @@ msgstr "Etiket ekle"
 #: packages/admin/src/components/ContentList.tsx:719
 msgid "Add term"
 msgstr "Terim ekle"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
+msgid "Add to"
+msgstr ""
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -1931,7 +1972,6 @@ msgstr "Görsel eklendi"
 msgid "Added:"
 msgstr "Eklenen:"
 
-#: packages/admin/src/components/MenuEditor.tsx:670
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:384
 msgid "Adding..."
 msgstr "Ekleniyor..."
@@ -2043,6 +2083,17 @@ msgstr "Hizalama"
 #: packages/admin/src/components/ContentList.tsx:559
 msgid "All"
 msgstr "Tüm"
+
+#. placeholder {0}: collection.label
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
+msgid "All {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/menu-item-target.ts:297
+#: packages/admin/src/components/menus/use-link-suggestions.ts:168
+#: packages/admin/src/components/menus/use-link-suggestions.ts:310
+msgid "All {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2299,7 +2350,7 @@ msgstr ""
 msgid "Another import is already using this package."
 msgstr "Bu paket zaten başka bir içe aktarma tarafından kullanılıyor."
 
-#: packages/admin/src/components/MenuList.tsx:133
+#: packages/admin/src/components/MenuList.tsx:142
 msgid "Another menu already uses this name. Enter a different one."
 msgstr ""
 
@@ -2451,7 +2502,7 @@ msgstr "\"{0}\"i silmek istediğinizden emin misiniz? Bu işlem aynı zamanda bu
 msgid "Are you sure you want to delete the \"{0}\" field?"
 msgstr "\"{0}\" alanını silmek istediğinizden emin misiniz?"
 
-#: packages/admin/src/components/MenuList.tsx:290
+#: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
 msgstr "Bu menüyü silmek istediğinizden emin misiniz? Bu aynı zamanda tüm menü öğelerini de silecektir. Bu eylem geri alınamaz."
 
@@ -3007,10 +3058,10 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
-#: packages/admin/src/components/MenuEditor.tsx:565
-#: packages/admin/src/components/MenuEditor.tsx:664
-#: packages/admin/src/components/MenuEditor.tsx:895
-#: packages/admin/src/components/MenuList.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:288
+#: packages/admin/src/components/MenuList.tsx:254
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
 #: packages/admin/src/components/PortableTextEditor.tsx:4822
 #: packages/admin/src/components/PortableTextEditor.tsx:4848
@@ -3063,6 +3114,10 @@ msgstr "Bu içe aktarma iptal edilsin mi?"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:450
 msgid "Cancelled. {label} is back at position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:262
+msgid "Cancelled. {label} is back where it was."
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
@@ -3133,6 +3188,7 @@ msgid "Center"
 msgstr "Orta"
 
 #: packages/admin/src/components/FieldEditor.tsx:1070
+#: packages/admin/src/components/menus/LinkField.tsx:90
 msgid "Change"
 msgstr "Değiştir"
 
@@ -3156,9 +3212,17 @@ msgstr "Favicon'u Değiştir"
 msgid "Change how bylines fill in this detail."
 msgstr ""
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
+msgid "Change how this item shows in the menu."
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "Resmi Değiştir"
+
+#: packages/admin/src/components/menus/LinkField.tsx:87
+msgid "Change link"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3180,10 +3244,6 @@ msgstr "Zamanlamayı değiştir"
 
 #: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
-msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:831
-msgid "Change this item's label, link and place in the menu."
 msgstr ""
 
 #: packages/admin/src/lib/api/marketplace.ts:435
@@ -4275,10 +4335,6 @@ msgstr "Gönderiler gözden geçirilemedi"
 msgid "Could not verify that {origin} serves this site"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:306
-msgid "Couldn’t add the menu item"
-msgstr ""
-
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
 msgstr "Medya öğesinin veya seçilen klasörün hâlâ mevcut olup olmadığı doğrulanamadı. Tekrar deneyin."
@@ -4340,6 +4396,10 @@ msgstr "Daha fazla kullanım bilgisi yüklenemedi."
 msgid "Couldn’t load the import plan"
 msgstr "İçe aktarma planı yüklenemedi"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
+msgid "Couldn't load this list."
+msgstr ""
+
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
 msgstr "Bu sürüm yüklenemedi. Düzenlemeye dönüldü."
@@ -4367,6 +4427,10 @@ msgstr "Dosya taşınamadı"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
 msgstr "İçe aktarma planı yeniden yüklenemedi"
+
+#: packages/admin/src/components/MenuEditor.tsx:197
+msgid "Couldn’t save the new order"
+msgstr ""
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4409,7 +4473,7 @@ msgstr "Sayı"
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
@@ -4484,12 +4548,12 @@ msgstr "Kırpılmış kopya oluştur"
 msgid "Create field"
 msgstr "Alan oluştur"
 
-#: packages/admin/src/components/MenuList.tsx:186
+#: packages/admin/src/components/MenuList.tsx:195
 msgid "Create menu"
 msgstr "Menü oluştur"
 
-#: packages/admin/src/components/MenuList.tsx:181
-#: packages/admin/src/components/MenuList.tsx:266
+#: packages/admin/src/components/MenuList.tsx:190
+#: packages/admin/src/components/MenuList.tsx:283
 msgid "Create Menu"
 msgstr "Menü Oluştur"
 
@@ -4581,10 +4645,6 @@ msgstr "Hesabınızı oluşturun"
 msgid "Create your first content type"
 msgstr "İlk içerik türünüzü oluşturun"
 
-#: packages/admin/src/components/MenuList.tsx:259
-msgid "Create your first navigation menu to get started"
-msgstr "Başlamak için ilk gezinme menünüzü oluşturun"
-
 #: packages/admin/src/components/ContentList.tsx:876
 msgid "Create your first one"
 msgstr "İlkini oluştur"
@@ -4653,7 +4713,7 @@ msgstr "Koleksiyonlar ve alanlar oluşturuluyor..."
 msgid "Creating cropped copy..."
 msgstr "Kırpılmış kopya oluşturuluyor..."
 
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
@@ -4691,16 +4751,10 @@ msgstr "Kırpılmış kopya oluşturuldu."
 msgid "CSS"
 msgstr "CSS"
 
-#: packages/admin/src/components/MenuEditor.tsx:652
-#: packages/admin/src/components/MenuEditor.tsx:655
-#: packages/admin/src/components/MenuEditor.tsx:874
-#: packages/admin/src/components/MenuEditor.tsx:877
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:166
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:169
 msgid "CSS classes"
 msgstr "CSS sınıfları"
-
-#: packages/admin/src/components/MenuEditor.tsx:758
-msgid "CSS classes:"
-msgstr "CSS sınıfları:"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
 msgid "CSS code"
@@ -4730,6 +4784,10 @@ msgstr "Özel"
 #: packages/admin/src/components/ContentTypeEditor.tsx:840
 msgid "Custom Fields"
 msgstr "Özel Alanlar"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
+msgid "Custom link"
+msgstr ""
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -4878,9 +4936,10 @@ msgstr "Kodda tanımlandı"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
-#: packages/admin/src/components/MenuEditor.tsx:791
-#: packages/admin/src/components/MenuEditor.tsx:809
-#: packages/admin/src/components/MenuList.tsx:291
+#: packages/admin/src/components/MenuCard.tsx:121
+#: packages/admin/src/components/MenuEditor.tsx:384
+#: packages/admin/src/components/MenuList.tsx:308
+#: packages/admin/src/components/menus/MenuTree.tsx:531
 #: packages/admin/src/components/Redirects.tsx:540
 #: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
@@ -4927,11 +4986,6 @@ msgstr "Sil: {0}"
 #: packages/admin/src/components/ContentTypeEditor.tsx:1004
 msgid "Delete {0} field"
 msgstr "{0} alanını silin"
-
-#. placeholder {0}: menu.name
-#: packages/admin/src/components/MenuCard.tsx:66
-msgid "Delete {0} menu"
-msgstr "{0} menüsünü sil"
 
 #. placeholder {0}: area.label
 #: packages/admin/src/components/Widgets.tsx:741
@@ -5022,11 +5076,11 @@ msgstr "Resmi sil"
 msgid "Delete media?"
 msgstr "Medya öğesi silinsin mi?"
 
-#: packages/admin/src/components/MenuList.tsx:289
+#: packages/admin/src/components/MenuList.tsx:306
 msgid "Delete menu"
 msgstr "Menüyü sil"
 
-#: packages/admin/src/components/MenuEditor.tsx:803
+#: packages/admin/src/components/MenuEditor.tsx:378
 msgid "Delete menu item?"
 msgstr ""
 
@@ -5140,8 +5194,8 @@ msgstr "\"{0}\" silindiğinde tüm yazar bilgilerinde {1, plural, one {# saklana
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
-#: packages/admin/src/components/MenuEditor.tsx:810
-#: packages/admin/src/components/MenuList.tsx:292
+#: packages/admin/src/components/MenuEditor.tsx:385
+#: packages/admin/src/components/MenuList.tsx:309
 #: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
@@ -5647,6 +5701,15 @@ msgstr "WordPress dışa aktarma dosyanızı buraya bırakın"
 msgid "Dropped {label} at position {position} of {count}."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:225
+msgid "Dropped {label} at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:221
+msgid "Dropped {label} inside {parent}, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr ""
@@ -5707,8 +5770,8 @@ msgstr "Kaydedilen en eski sürüm"
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
-#: packages/admin/src/components/MenuCard.tsx:59
-#: packages/admin/src/components/MenuEditor.tsx:786
+#: packages/admin/src/components/MenuCard.tsx:113
+#: packages/admin/src/components/menus/MenuTree.tsx:487
 #: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
@@ -5842,18 +5905,14 @@ msgstr "Düzenleme kilidi"
 msgid "Edit media alt text, captions, and focal points"
 msgstr "Medya alt metinlerini, resim yazılarını ve odak noktalarını düzenleyin"
 
-#: packages/admin/src/components/MenuEditor.tsx:186
+#: packages/admin/src/components/MenuEditor.tsx:80
 #: packages/admin/src/router.tsx:3546
 msgid "Edit menu"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:829
-msgid "Edit Menu Item"
-msgstr "Menü Öğesini Düzenle"
-
-#: packages/admin/src/components/MenuEditor.tsx:577
-msgid "Edit menu items"
-msgstr "Menü öğelerini düzenle"
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
+msgid "Edit menu item"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
@@ -6243,9 +6302,9 @@ msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
 #: packages/admin/src/components/FieldEditor.tsx:343
-#: packages/admin/src/components/MenuEditor.tsx:136
-#: packages/admin/src/components/MenuEditor.tsx:254
-#: packages/admin/src/components/MenuList.tsx:40
+#: packages/admin/src/components/MenuEditor.tsx:151
+#: packages/admin/src/components/MenuList.tsx:47
+#: packages/admin/src/components/menus/menu-item-form.ts:8
 #: packages/admin/src/components/TaxonomyManager.tsx:119
 #: packages/admin/src/components/Widgets.tsx:200
 msgid "Enter a label."
@@ -6255,7 +6314,7 @@ msgstr ""
 msgid "Enter a maximum that is at least the minimum."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:42
+#: packages/admin/src/components/MenuList.tsx:49
 #: packages/admin/src/components/RelationForm.tsx:189
 #: packages/admin/src/components/RelationForm.tsx:194
 #: packages/admin/src/components/TaxonomyManager.tsx:104
@@ -6284,7 +6343,7 @@ msgstr ""
 msgid "Enter a number."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:141
+#: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr ""
@@ -6314,11 +6373,11 @@ msgstr ""
 msgid "Enter a title."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:143
+#: packages/admin/src/components/menus/menu-item-form.ts:19
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:139
+#: packages/admin/src/components/menus/menu-item-form.ts:14
 msgid "Enter a URL."
 msgstr ""
 
@@ -6433,8 +6492,7 @@ msgstr "bağlanan taraftaki kayıt"
 msgid "entry on the linking side"
 msgstr "bağlantı veren taraftaki kayıt"
 
-#: packages/admin/src/components/MenuEditor.tsx:223
-#: packages/admin/src/components/MenuEditor.tsx:358
+#: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
 #: packages/admin/src/router.tsx:4192
@@ -6735,15 +6793,15 @@ msgstr "Alan oluşturulamadı"
 msgid "Failed to create media folder"
 msgstr "Medya klasörü oluşturulamadı"
 
-#: packages/admin/src/lib/api/menus.ts:138
+#: packages/admin/src/lib/api/menus.ts:142
 msgid "Failed to create menu"
 msgstr "Menü oluşturulamadı"
 
-#: packages/admin/src/lib/api/menus.ts:189
+#: packages/admin/src/lib/api/menus.ts:193
 msgid "Failed to create menu item"
 msgstr "Menü öğesi oluşturulamadı"
 
-#: packages/admin/src/lib/api/menus.ts:277
+#: packages/admin/src/lib/api/menus.ts:281
 msgid "Failed to create menu translation"
 msgstr "Menü çevirisi oluşturulamadı"
 
@@ -6837,11 +6895,11 @@ msgstr "Medya silinemedi"
 msgid "Failed to delete media folder"
 msgstr "Medya klasörü silinemedi"
 
-#: packages/admin/src/lib/api/menus.ts:170
+#: packages/admin/src/lib/api/menus.ts:174
 msgid "Failed to delete menu"
 msgstr "Menü silinemedi"
 
-#: packages/admin/src/lib/api/menus.ts:224
+#: packages/admin/src/lib/api/menus.ts:228
 msgid "Failed to delete menu item"
 msgstr "Menü öğesi silinemedi"
 
@@ -7066,15 +7124,15 @@ msgstr "Medya sağlayıcıları getirilemedi"
 msgid "Failed to fetch media usage details"
 msgstr "Medya kullanım ayrıntıları getirilemedi"
 
-#: packages/admin/src/lib/api/menus.ts:126
+#: packages/admin/src/lib/api/menus.ts:130
 msgid "Failed to fetch menu"
 msgstr "Menü alınamadı"
 
-#: packages/admin/src/lib/api/menus.ts:256
+#: packages/admin/src/lib/api/menus.ts:260
 msgid "Failed to fetch menu translations"
 msgstr "Menü çevirileri alınamadı"
 
-#: packages/admin/src/lib/api/menus.ts:116
+#: packages/admin/src/lib/api/menus.ts:120
 msgid "Failed to fetch menus"
 msgstr "Menüler alınamadı"
 
@@ -7456,7 +7514,7 @@ msgstr "İçerik türleri yeniden sıralanamadı"
 msgid "Failed to reorder fields"
 msgstr "Alanlar yeniden sıralanamadı"
 
-#: packages/admin/src/lib/api/menus.ts:243
+#: packages/admin/src/lib/api/menus.ts:247
 msgid "Failed to reorder menu items"
 msgstr "Menü öğeleri yeniden sıralanamadı"
 
@@ -7653,11 +7711,11 @@ msgstr "Alan güncellenemedi"
 msgid "Failed to update media"
 msgstr "Medya güncellenemedi"
 
-#: packages/admin/src/lib/api/menus.ts:157
+#: packages/admin/src/lib/api/menus.ts:161
 msgid "Failed to update menu"
 msgstr "Menü güncellenemedi"
 
-#: packages/admin/src/lib/api/menus.ts:209
+#: packages/admin/src/lib/api/menus.ts:213
 msgid "Failed to update menu item"
 msgstr "Menü öğesi güncellenemedi"
 
@@ -8094,11 +8152,11 @@ msgstr "Başlayın"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: packages/admin/src/components/MenuEditor.tsx:537
+#: packages/admin/src/components/MenuEditor.tsx:265
 msgid "Give this menu a new label."
 msgstr ""
 
-#: packages/admin/src/components/MenuList.tsx:188
+#: packages/admin/src/components/MenuList.tsx:197
 msgid "Give this navigation a label and a site identifier."
 msgstr "Bu gezinme menüsüne bir etiket ve site tanımlayıcısı verin."
 
@@ -8226,6 +8284,11 @@ msgstr "Başlık satırı kaldırıldı"
 msgid "Headers"
 msgstr "Başlıklar"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
+#: packages/admin/src/components/menus/menu-item-target.ts:293
+msgid "Heading"
+msgstr ""
+
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
 #: packages/admin/src/components/PortableTextEditor.tsx:546
@@ -8346,10 +8409,6 @@ msgstr "Bir kayıt düzenlenirken kilitle ve diğer kullanıcıların düzenleme
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Bir içerik kaydı kimliği tutar. Bunun yerine kayıt seçebilmek için İçerik Türleri altında hedef koleksiyon belirleyin."
 
-#: packages/admin/src/components/MenuEditor.tsx:618
-msgid "Home"
-msgstr "Ana sayfa"
-
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:232
 msgid "Homepage"
 msgstr "Ana sayfa"
@@ -8423,10 +8482,6 @@ msgstr "Yalnızca temizlenmiş HTML; sitenizin stillerini kullanır."
 #: packages/admin/src/components/BylineFormDialog.tsx:446
 msgid "https://example.com"
 msgstr "https://example.com"
-
-#: packages/admin/src/components/MenuEditor.tsx:630
-msgid "https://example.com or /about"
-msgstr "https://example.com veya /about"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
@@ -8725,7 +8780,12 @@ msgstr "Yeniden kullanılabilir bloklar içe aktarılıyor..."
 msgid "Importing terms and bylines"
 msgstr "Terimler ve yazar bilgileri içe aktarılıyor"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
+msgid "In menu"
+msgstr ""
+
 #: packages/admin/src/components/MediaUsedIn.tsx:355
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "Çöp kutusunda"
 
@@ -8753,6 +8813,10 @@ msgstr "Uyumsuz"
 #: packages/admin/src/components/editor/TableControls.tsx:29
 msgid "Increase column width"
 msgstr "Sütun genişliğini artır"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:516
+msgid "Indent"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9020,16 +9084,11 @@ msgstr "İtalik"
 msgid "Item {0}"
 msgstr "Öğe {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Item added"
-msgstr "Öğe eklendi"
-
-#: packages/admin/src/components/MenuEditor.tsx:319
+#: packages/admin/src/components/MenuEditor.tsx:174
 msgid "Item deleted"
 msgstr "Öğe silindi"
 
-#: packages/admin/src/components/MenuEditor.tsx:337
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:75
 msgid "Item updated"
 msgstr "Öğe güncellendi"
 
@@ -9102,6 +9161,10 @@ msgstr "JSX"
 msgid "Keep aspect ratio"
 msgstr "En boy oranını koru"
 
+#: packages/admin/src/components/menus/LinkField.tsx:289
+msgid "Keep current link"
+msgstr ""
+
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
 msgstr "Düzenlemeye yeniden başlamayın. Devam etmeden önce uyumlu bir EmDash sürümünü dağıtıma alın."
@@ -9163,12 +9226,12 @@ msgstr "Kotlin"
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
 #: packages/admin/src/components/FieldEditor.tsx:1155
 #: packages/admin/src/components/FieldEditor.tsx:1638
-#: packages/admin/src/components/MenuEditor.tsx:550
-#: packages/admin/src/components/MenuEditor.tsx:553
-#: packages/admin/src/components/MenuEditor.tsx:615
-#: packages/admin/src/components/MenuEditor.tsx:837
-#: packages/admin/src/components/MenuList.tsx:203
-#: packages/admin/src/components/MenuList.tsx:206
+#: packages/admin/src/components/MenuEditor.tsx:273
+#: packages/admin/src/components/MenuEditor.tsx:276
+#: packages/admin/src/components/MenuList.tsx:212
+#: packages/admin/src/components/MenuList.tsx:215
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
 #: packages/admin/src/components/Widgets.tsx:501
 #: packages/admin/src/routes/byline-schema.tsx:224
@@ -9299,6 +9362,8 @@ msgid "Limit"
 msgstr "Sınır"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
 #: packages/admin/src/components/PortableTextEditor.tsx:5573
 msgid "Link"
 msgstr "Bağlantı"
@@ -9318,10 +9383,6 @@ msgstr "Bu yazar bilgisini bir kullanıcıya bağlayın veya konuk profili olara
 #: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "Başka bir içerik öğesine bağlantı"
-
-#: packages/admin/src/components/MenuEditor.tsx:605
-msgid "Link to any page by its address, on this site or another."
-msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
@@ -9408,6 +9469,11 @@ msgstr ""
 msgid "List view"
 msgstr "Liste görünümü"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
+#: packages/admin/src/components/menus/use-link-suggestions.ts:198
+msgid "Listing pages"
+msgstr ""
+
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
 msgstr ""
@@ -9427,6 +9493,7 @@ msgstr "Canlı Görünüm"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:621
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
@@ -9528,11 +9595,11 @@ msgstr "Medya yükleniyor"
 msgid "Loading media usage tracking settings…"
 msgstr "Medya kullanım takibi ayarları yükleniyor…"
 
-#: packages/admin/src/components/MenuEditor.tsx:495
+#: packages/admin/src/components/MenuEditor.tsx:218
 msgid "Loading menu..."
 msgstr "Menü yükleniyor..."
 
-#: packages/admin/src/components/MenuList.tsx:150
+#: packages/admin/src/components/MenuList.tsx:159
 msgid "Loading menus..."
 msgstr "Menüler yükleniyor..."
 
@@ -9735,7 +9802,7 @@ msgstr "Widget alanlarınızdaki içerik widget'larını yönetin"
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Yüklü eklentileri yönetin. İşlevlerini kontrol etmek için eklentileri etkinleştirin veya devre dışı bırakın."
 
-#: packages/admin/src/components/MenuList.tsx:161
+#: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
 msgstr "Siteniz için gezinme menülerini yönetin"
 
@@ -9962,55 +10029,47 @@ msgstr "Menü"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
-#: packages/admin/src/components/MenuEditor.tsx:212
+#: packages/admin/src/components/MenuEditor.tsx:109
 msgid "Menu \"{0}\" ({1}) created."
 msgstr "\"{0}\" ({1}) menüsü oluşturuldu."
 
 #. placeholder {0}: menu.label
-#: packages/admin/src/components/MenuList.tsx:89
+#: packages/admin/src/components/MenuList.tsx:97
 msgid "Menu \"{0}\" has been created."
 msgstr "\"{0}\" menüsü oluşturuldu."
 
-#: packages/admin/src/components/MenuList.tsx:88
+#: packages/admin/src/components/MenuList.tsx:96
 msgid "Menu created"
 msgstr "Menü oluşturuldu"
 
-#: packages/admin/src/components/MenuList.tsx:115
+#: packages/admin/src/components/MenuList.tsx:123
 msgid "Menu deleted"
 msgstr "Menü silindi"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Menu item has been added."
-msgstr "Menü öğesi eklendi."
-
-#: packages/admin/src/components/MenuEditor.tsx:320
+#: packages/admin/src/components/MenuEditor.tsx:175
 msgid "Menu item has been deleted."
 msgstr "Menü öğesi silindi."
 
-#: packages/admin/src/components/MenuEditor.tsx:338
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:76
 msgid "Menu item has been updated."
 msgstr "Menü öğesi güncellendi."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:348
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
 msgid "Menu items"
 msgstr "Menü öğeleri"
 
-#: packages/admin/src/components/MenuEditor.tsx:503
+#: packages/admin/src/components/MenuEditor.tsx:226
 msgid "Menu not found"
 msgstr "Menü bulunamadı"
 
-#: packages/admin/src/components/MenuEditor.tsx:353
-msgid "Menu order has been updated."
-msgstr "Menü sırası güncellendi."
-
-#: packages/admin/src/components/MenuEditor.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:135
 msgid "Menu renamed"
 msgstr "Menü yeniden adlandırıldı"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:174
-#: packages/admin/src/components/MenuList.tsx:159
+#: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
@@ -10022,6 +10081,10 @@ msgstr "Menüler"
 #: packages/admin/src/components/WordPressImport.tsx:1837
 msgid "Menus ({0})"
 msgstr "Menüler ({0})"
+
+#: packages/admin/src/components/MenuList.tsx:276
+msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
+msgstr ""
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10192,8 +10255,12 @@ msgstr "{0} dosyasını geriye taşı"
 msgid "Move {0} up"
 msgstr "{0} öğesini yukarı taşı"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:472
+msgid "Move {label}"
+msgstr ""
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
-#: packages/admin/src/components/MenuEditor.tsx:779
+#: packages/admin/src/components/menus/MenuTree.tsx:509
 #: packages/admin/src/components/RowMenuItems.tsx:83
 #: packages/admin/src/components/TaxonomyManager.tsx:429
 #: packages/admin/src/routes/byline-schema.tsx:443
@@ -10240,7 +10307,7 @@ msgid "Move to Trash?"
 msgstr "Çöp Kutusu'na taşınsın mı?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:232
-#: packages/admin/src/components/MenuEditor.tsx:770
+#: packages/admin/src/components/menus/MenuTree.tsx:502
 #: packages/admin/src/components/RowMenuItems.tsx:76
 #: packages/admin/src/components/TaxonomyManager.tsx:421
 #: packages/admin/src/routes/byline-schema.tsx:436
@@ -10374,8 +10441,8 @@ msgstr "Benim Harika Blogum"
 #: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
-#: packages/admin/src/components/MenuList.tsx:220
-#: packages/admin/src/components/MenuList.tsx:223
+#: packages/admin/src/components/MenuList.tsx:233
+#: packages/admin/src/components/MenuList.tsx:236
 #: packages/admin/src/components/TaxonomyManager.tsx:726
 #: packages/admin/src/components/TaxonomyManager.tsx:977
 #: packages/admin/src/components/TaxonomyManager.tsx:980
@@ -10527,13 +10594,6 @@ msgstr "Yeni sınıflandırma"
 #: packages/admin/src/components/TaxonomyManager.tsx:1246
 msgid "New Taxonomy"
 msgstr "Yeni Taksonomi"
-
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:645
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:867
-msgid "New window"
-msgstr "Yeni pencere"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10869,11 +10929,11 @@ msgstr "Bu sağlayıcıda kullanılabilir medya yok."
 msgid "No media found"
 msgstr "Medya bulunamadı"
 
-#: packages/admin/src/components/MenuEditor.tsx:718
+#: packages/admin/src/components/MenuEditor.tsx:336
 msgid "No menu items yet"
 msgstr "Henüz menü öğesi yok"
 
-#: packages/admin/src/components/MenuList.tsx:257
+#: packages/admin/src/components/MenuList.tsx:274
 msgid "No menus yet"
 msgstr "Henüz menü yok"
 
@@ -10890,10 +10950,6 @@ msgstr "Denetleme yok (tümünü otomatik onayla)"
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
-
-#: packages/admin/src/components/MenuEditor.tsx:482
-msgid "No parent (top level)"
-msgstr "Üst öğe yok (en üst düzey)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -11042,6 +11098,10 @@ msgstr ""
 msgid "Not compatible with this environment"
 msgstr "Bu ortamla uyumlu değil"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
+msgid "Not found"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
 msgstr "Yüklenmedi"
@@ -11073,6 +11133,14 @@ msgstr "Ayarlanmamış"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:143
 msgid "Nothing else is scheduled this month."
 msgstr "Bu ay için zamanlanmış başka kayıt yok."
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
+msgid "Nothing here yet."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
+msgid "Nothing matches “{debouncedSearch}”."
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11206,6 +11274,8 @@ msgid "Oops!"
 msgstr "Hata!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
+#: packages/admin/src/components/menus/LinkField.tsx:34
+#: packages/admin/src/components/menus/LinkField.tsx:38
 msgid "Open"
 msgstr "Aç"
 
@@ -11213,6 +11283,10 @@ msgstr "Aç"
 #: packages/admin/src/components/ContentEditor.tsx:4965
 msgid "Open {0} in a new tab"
 msgstr "{0} öğesini yeni sekmede aç"
+
+#: packages/admin/src/components/menus/LinkField.tsx:26
+msgid "Open {name}"
+msgstr ""
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11238,6 +11312,7 @@ msgstr "Düzenleyicide aç"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:156
 msgid "Open in new tab"
 msgstr "Yeni sekmede aç"
 
@@ -11267,6 +11342,10 @@ msgstr "Windows ayarlarını aç"
 #: packages/admin/src/components/WordPressImport.tsx:1610
 msgid "Open WordPress Profile"
 msgstr "WordPress Profilini Aç"
+
+#: packages/admin/src/components/menus/MenuItemRow.tsx:64
+msgid "Opens in a new tab"
+msgstr ""
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11340,10 +11419,6 @@ msgstr "veya doğrudan yükleyin"
 msgid "Order"
 msgstr ""
 
-#: packages/admin/src/components/MenuEditor.tsx:352
-msgid "Order saved"
-msgstr "Sipariş kaydedildi"
-
 #: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Sayfa oluşturmak için sıralanabilir bloklar"
@@ -11372,6 +11447,10 @@ msgstr ""
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:158
 msgid "Other people’s edits show here again once you’re back online."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:523
+msgid "Outdent"
 msgstr ""
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
@@ -11459,7 +11538,6 @@ msgstr "Tablodan sonra paragraf eklendi"
 msgid "Paragraph inserted before table"
 msgstr "Tablodan önce paragraf eklendi"
 
-#: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
 msgstr "Ebeveyn"
@@ -11666,11 +11744,16 @@ msgstr "Phosphor simgesinin adı (ör. calendar-blank veya trophy)"
 msgid "PHP"
 msgstr "PHP"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
+msgid "Pick from any source, then add them all at once."
+msgstr ""
+
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
 msgstr ""
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:143
+#: packages/admin/src/components/menus/MenuTree.tsx:268
 msgid "Picked up {label}."
 msgstr "{label} taşımak için alındı."
 
@@ -12017,11 +12100,11 @@ msgstr "Önceki sayfa"
 msgid "Previous screenshot"
 msgstr "Önceki ekran görüntüsü"
 
-#: packages/admin/src/components/MenuList.tsx:227
+#: packages/admin/src/components/MenuList.tsx:240
 msgid "primary"
 msgstr "primary"
 
-#: packages/admin/src/components/MenuList.tsx:209
+#: packages/admin/src/components/MenuList.tsx:219
 msgid "Primary navigation"
 msgstr "Ana gezinme menüsü"
 
@@ -12113,6 +12196,11 @@ msgstr "Şimdi yayınlansın mı?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamasını kaldırın"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr "Yayınlandı"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12124,11 +12212,6 @@ msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamas
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
-msgstr "Yayınlandı"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
 msgstr "Yayınlandı"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12722,8 +12805,8 @@ msgstr "Yeniden adlandır"
 msgid "Rename {0}"
 msgstr "{0}'i yeniden adlandırın"
 
-#: packages/admin/src/components/MenuEditor.tsx:531
-#: packages/admin/src/components/MenuEditor.tsx:536
+#: packages/admin/src/components/MenuEditor.tsx:259
+#: packages/admin/src/components/MenuEditor.tsx:264
 msgid "Rename menu"
 msgstr "Menüyü yeniden adlandır"
 
@@ -13338,13 +13421,6 @@ msgstr "Rust"
 msgid "Same as current version"
 msgstr "Geçerli sürümle aynı"
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:644
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:866
-msgid "Same window"
-msgstr "Aynı pencere"
-
 #: packages/admin/src/components/SetupWizard.tsx:171
 #: packages/admin/src/components/SetupWizard.tsx:211
 msgid "Sample content"
@@ -13356,8 +13432,8 @@ msgstr "Örnek içerik"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
@@ -13469,8 +13545,8 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PluginSettings.tsx:153
 #: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
@@ -13621,6 +13697,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:519
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:520
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
@@ -13807,6 +13885,10 @@ msgstr "Kullanıcıları ara"
 #: packages/admin/src/components/settings/transfer/labels.ts:174
 msgid "Search will be turned off for some collections"
 msgstr "Bazı koleksiyonlar için arama devre dışı bırakılacak"
+
+#: packages/admin/src/components/menus/LinkField.tsx:272
+msgid "Search your site, or enter a URL"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14227,8 +14309,7 @@ msgstr "SEO ayarları kaydedildi"
 msgid "SEO Title"
 msgstr "SEO Başlığı"
 
-#: packages/admin/src/components/MenuEditor.tsx:650
-#: packages/admin/src/components/MenuEditor.tsx:872
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:164
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr "Sınıf adlarını boşlukla ayırın. Temalar bu sınıfları bağlantıya stil uygulamak için kullanabilir."
 
@@ -14381,6 +14462,10 @@ msgstr "Hiyerarşiyi göster"
 msgid "Show older versions"
 msgstr "Daha eski sürümleri göster"
 
+#: packages/admin/src/components/menus/LinkField.tsx:274
+msgid "Show pages"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
 msgstr "Gönderi sayısını göster"
@@ -14409,8 +14494,8 @@ msgstr "Belirteci göster"
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "{pageShowingRange} / {0} gösteriliyor"
 
-#: packages/admin/src/components/MenuEditor.tsx:548
-#: packages/admin/src/components/MenuList.tsx:201
+#: packages/admin/src/components/MenuEditor.tsx:271
+#: packages/admin/src/components/MenuList.tsx:210
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr "Yönetim panelinde görünür. Bazı temalar bunu sitede de gösterir."
 
@@ -14802,6 +14887,7 @@ msgstr "Eklentileri sırala"
 msgid "Sort themes"
 msgstr "Temaları sırala"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:447
 #: packages/admin/src/components/settings/LayoutList.tsx:257
 msgid "sortable"
 msgstr ""
@@ -14811,6 +14897,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:505
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
@@ -14855,7 +14942,7 @@ msgstr "Kare"
 msgid "Square (1:1)"
 msgstr "Kare (1:1)"
 
-#: packages/admin/src/components/MenuList.tsx:218
+#: packages/admin/src/components/MenuList.tsx:231
 msgid "Stable identifier for your site, such as primary or footer."
 msgstr "Siteniz için primary veya footer gibi sabit bir tanımlayıcı."
 
@@ -15110,11 +15197,6 @@ msgstr "Düzenlemeyi devral"
 #: packages/admin/src/components/EntryLockNotice.tsx:123
 msgid "Taking over..."
 msgstr "Düzenleme devralınıyor..."
-
-#: packages/admin/src/components/MenuEditor.tsx:637
-#: packages/admin/src/components/MenuEditor.tsx:859
-msgid "Target"
-msgstr "Hedef"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
@@ -15447,12 +15529,12 @@ msgstr "macOS geçiş anahtarı istemi"
 msgid "The marketplace is empty. Check back later for new plugins."
 msgstr "Pazar yeri boş. Yeni eklentiler için daha sonra tekrar kontrol edin."
 
-#: packages/admin/src/components/MenuList.tsx:116
+#: packages/admin/src/components/MenuList.tsx:124
 msgid "The menu has been deleted."
 msgstr "Menü silindi."
 
 #. placeholder {0}: renamed.label
-#: packages/admin/src/components/MenuEditor.tsx:239
+#: packages/admin/src/components/MenuEditor.tsx:136
 msgid "The menu is now called \"{0}\"."
 msgstr "Menünün yeni adı: \"{0}\"."
 
@@ -15728,6 +15810,11 @@ msgstr "Tema tarafından sağlanan bölümler silinemez. Özel bir kopya oluştu
 msgid "Themes"
 msgstr "Temalar"
 
+#. placeholder {0}: menu.name
+#: packages/admin/src/components/MenuCard.tsx:90
+msgid "Themes load this menu with getMenu(\"{0}\")"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "İçe aktarmadan önce döngü kontrolü yapılamayacak kadar çok yönlendirme var"
@@ -15978,6 +16065,10 @@ msgstr "Bu içe aktarma zaten başlatıldı"
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
 msgstr "Bu özel bir bölümdür."
+
+#: packages/admin/src/components/menus/LinkField.tsx:320
+msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16292,6 +16383,10 @@ msgstr "Bir siteyi başka bir EmDash kurulumuna taşımak için <0>Aktarım</0> 
 msgid "To pick up an item, press Space or Enter. Use the up and down arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. Alt with the up or down arrow moves it one place right away."
 msgstr ""
 
+#: packages/admin/src/components/menus/MenuTree.tsx:284
+msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
+msgstr ""
+
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
 msgstr "seçmek için"
@@ -16349,6 +16444,10 @@ msgstr "İpucu metni"
 msgid "Top"
 msgstr ""
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
+msgid "Top level"
+msgstr ""
+
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
 msgstr "İçerik geçmişini takip edin"
@@ -16390,7 +16489,7 @@ msgstr "\"{0}\"i çevir"
 msgid "Translating..."
 msgstr "Çeviri..."
 
-#: packages/admin/src/components/MenuEditor.tsx:211
+#: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
 #: packages/admin/src/router.tsx:2134
@@ -17010,8 +17109,6 @@ msgstr "Video yükleniyor…"
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
-#: packages/admin/src/components/MenuEditor.tsx:626
-#: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
 #: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "URL"
@@ -17122,7 +17219,7 @@ msgid "Use lowercase letters, numbers, and hyphens, starting with a letter."
 msgstr "Küçük harf, sayı ve kısa çizgi kullanın; ilk karakter harf olmalıdır."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:422
-#: packages/admin/src/components/MenuList.tsx:44
+#: packages/admin/src/components/MenuList.tsx:51
 #: packages/admin/src/components/Sections.tsx:100
 #: packages/admin/src/components/Widgets.tsx:198
 msgid "Use lowercase letters, numbers, and hyphens."
@@ -17133,6 +17230,10 @@ msgstr "Küçük harf, rakam ve kısa çizgi kullanın."
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
+msgstr ""
+
+#: packages/admin/src/components/menus/LinkField.tsx:329
+msgid "Use the page"
 msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209

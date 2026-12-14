@@ -123,10 +123,6 @@ msgstr "कंडीशन वैल्यू"
 msgid " (default)"
 msgstr " (डिफ़ॉल्ट)"
 
-#: packages/admin/src/components/MenuEditor.tsx:754
-msgid " (opens in new window)"
-msgstr " (नई विंडो में खुलता है)"
-
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
 msgstr "-- चुनें --"
@@ -136,8 +132,8 @@ msgctxt "Read aloud between a version's author and status"
 msgid ", "
 msgstr ", "
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:806
+#. placeholder {0}: deleteItem.label
+#: packages/admin/src/components/MenuEditor.tsx:381
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
 msgstr "\"{0}\" और इसके नेस्टेड आइटम इस मेनू से हटा दिए जाएँगे। इस एक्शन को वापस नहीं किया जा सकता।"
 
@@ -156,8 +152,8 @@ msgstr "\"{0}\" अपने मीडिया प्रोवाइडर स�
 msgid "\"{0}\" will be permanently deleted."
 msgstr "\"{0}\" हमेशा के लिए हटा दिया जाएगा."
 
-#. placeholder {0}: item.label
-#: packages/admin/src/components/MenuEditor.tsx:807
+#. placeholder {0}: deleteItem?.label ?? ""
+#: packages/admin/src/components/MenuEditor.tsx:382
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr "\"{0}\" को इस मेनू से हटा दिया जाएगा। इस एक्शन को वापस नहीं किया जा सकता।"
 
@@ -280,8 +276,8 @@ msgstr "{0, plural, one {# फ़ोल्डर लोड हुआ} other {# �
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr "{0, plural, one {# हिट} other {# हिट्स}}"
 
-#. placeholder {0}: menu.itemCount ?? 0
-#: packages/admin/src/components/MenuCard.tsx:46
+#. placeholder {0}: menu.itemCount
+#: packages/admin/src/components/MenuCard.tsx:85
 msgid "{0, plural, one {# item} other {# items}}"
 msgstr "{0, plural, one {# आइटम} other {# आइटम}}"
 
@@ -422,6 +418,11 @@ msgstr "{0, plural, one {# छवि जोड़ें} other {# छविय�
 #: packages/admin/src/components/MediaPickerModal.tsx:903
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# वीडियो जोड़ें} other {# वीडियो जोड़ें}}"
+
+#. placeholder {0}: createdIds.length
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
+msgid "{0, plural, one {Added # item} other {Added # items}}"
+msgstr ""
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5131
@@ -694,6 +695,14 @@ msgstr "{count, plural, one {# फ़ाइल} other {# फ़ाइलें}}
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# आइटम} other {# आइटम}}"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
+msgid "{count, plural, one {Add # item} other {Add # items}}"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
@@ -798,6 +807,14 @@ msgstr "{menuName} में {label}"
 #: packages/admin/src/components/settings/LayoutList.tsx:152
 msgid "{label} is always shown"
 msgstr "{label} हमेशा दिखाया जाता है"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:226
+msgid "{label} is at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:222
+msgid "{label} is inside {parent}, position {position} of {count}."
+msgstr ""
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1121,6 +1138,10 @@ msgstr "{state}, {time}:"
 #: packages/admin/src/lib/content-validation-errors.ts:57
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, आइटम {position})"
+
+#: packages/admin/src/components/menus/menu-item-target.ts:305
+msgid "{taxonomyLabel} · {termLabel}"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1550,12 +1571,17 @@ msgstr "कार्रवाई"
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
 #: packages/admin/src/components/ContentTypeList.tsx:413
+#: packages/admin/src/components/MenuCard.tsx:108
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
 #: packages/admin/src/routes/bylines.tsx:422
 msgid "Actions for {0}"
 msgstr "{0} के लिए एक्शन"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:482
+msgid "Actions for {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1646
 #: packages/admin/src/components/ContentList.tsx:1841
@@ -1589,7 +1615,6 @@ msgstr "एक्टिव v{0}"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:208
 #: packages/admin/src/components/BylineCreditsEditor.tsx:402
-#: packages/admin/src/components/MenuEditor.tsx:670
 msgid "Add"
 msgstr "जोड़ना"
 
@@ -1637,9 +1662,21 @@ msgstr "{0} के लिए पासकी जोड़ें"
 msgid "Add a person or team to credit on your content."
 msgstr "अपने कंटेंट पर श्रेय देने के लिए कोई व्यक्ति या टीम जोड़ें."
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
+msgid "Add a URL or pick a page to turn this heading into a link."
+msgstr ""
+
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
 msgstr "एक और बायलाइन जोड़ें"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another heading"
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
+msgid "Add another link"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1691,17 +1728,6 @@ msgstr "बाद में कॉलम जोड़ें"
 #: packages/admin/src/components/editor/TableControls.tsx:26
 msgid "Add column before"
 msgstr "पहले कॉलम जोड़ें"
-
-#: packages/admin/src/components/MenuEditor.tsx:585
-#: packages/admin/src/components/MenuEditor.tsx:726
-msgid "Add Content"
-msgstr "कंटेंट जोड़ें"
-
-#: packages/admin/src/components/MenuEditor.tsx:598
-#: packages/admin/src/components/MenuEditor.tsx:603
-#: packages/admin/src/components/MenuEditor.tsx:729
-msgid "Add Custom Link"
-msgstr "कस्टम लिंक जोड़ें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
@@ -1765,19 +1791,25 @@ msgstr "ऊपर आइटम जोड़ें"
 msgid "Add item below"
 msgstr "नीचे आइटम जोड़ें"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:494
+msgid "Add item inside"
+msgstr ""
+
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
 msgstr "{label} में आइटम जोड़ें"
+
+#: packages/admin/src/components/MenuEditor.tsx:233
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
+msgid "Add items"
+msgstr ""
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4066
 #: packages/admin/src/components/PortableTextEditor.tsx:4898
 #: packages/admin/src/components/PortableTextEditor.tsx:5347
 msgid "Add link"
 msgstr "लिंक जोड़ें"
-
-#: packages/admin/src/components/MenuEditor.tsx:719
-msgid "Add links to build your navigation menu"
-msgstr "अपना नेविगेशन मेनू बनाने के लिए लिंक जोड़ें"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1800,6 +1832,10 @@ msgstr "नोइंडेक्स मेटा टैग जोड़ें"
 #: packages/admin/src/components/PortableTextEditor.tsx:2509
 msgid "Add one or more link buttons"
 msgstr "एक या ज़्यादा लिंक बटन जोड़ें"
+
+#: packages/admin/src/components/MenuEditor.tsx:338
+msgid "Add pages, posts, categories, or links to build this menu."
+msgstr ""
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1847,6 +1883,11 @@ msgstr "टैग जोड़ें"
 #: packages/admin/src/components/ContentList.tsx:719
 msgid "Add term"
 msgstr "शब्द जोड़ें"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
+msgid "Add to"
+msgstr ""
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -1931,7 +1972,6 @@ msgstr "इमेज जोड़ी गई"
 msgid "Added:"
 msgstr "जोड़ा गया:"
 
-#: packages/admin/src/components/MenuEditor.tsx:670
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:384
 msgid "Adding..."
 msgstr "जोड़ा जा रहा है..."
@@ -2043,6 +2083,17 @@ msgstr "संरेखण"
 #: packages/admin/src/components/ContentList.tsx:559
 msgid "All"
 msgstr "सभी"
+
+#. placeholder {0}: collection.label
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
+msgid "All {0}"
+msgstr ""
+
+#: packages/admin/src/components/menus/menu-item-target.ts:297
+#: packages/admin/src/components/menus/use-link-suggestions.ts:168
+#: packages/admin/src/components/menus/use-link-suggestions.ts:310
+msgid "All {label}"
+msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2299,7 +2350,7 @@ msgstr "यह नाम किसी और फ़ोल्डर में प
 msgid "Another import is already using this package."
 msgstr "कोई अन्य आयात पहले से इस पैकेज का उपयोग कर रहा है।"
 
-#: packages/admin/src/components/MenuList.tsx:133
+#: packages/admin/src/components/MenuList.tsx:142
 msgid "Another menu already uses this name. Enter a different one."
 msgstr "यह नाम किसी और मेनू में पहले से इस्तेमाल हो रहा है। कोई दूसरा नाम दर्ज करें।"
 
@@ -2451,7 +2502,7 @@ msgstr "क्या आप वाकई \"{0}\" को हटाना चा�
 msgid "Are you sure you want to delete the \"{0}\" field?"
 msgstr "क्या आप वाकई \"{0}\" फ़ील्ड को हटाना चाहते हैं?"
 
-#: packages/admin/src/components/MenuList.tsx:290
+#: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
 msgstr "क्या आप वाकई इस मेनू को हटाना चाहते हैं? इससे सभी मेनू आइटम भी हट जाएंगे. इस एक्शन को वापस नहीं किया जा सकता।"
 
@@ -3007,10 +3058,10 @@ msgstr "EmDash तक नहीं पहुँचा जा सका"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
-#: packages/admin/src/components/MenuEditor.tsx:565
-#: packages/admin/src/components/MenuEditor.tsx:664
-#: packages/admin/src/components/MenuEditor.tsx:895
-#: packages/admin/src/components/MenuList.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:288
+#: packages/admin/src/components/MenuList.tsx:254
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
 #: packages/admin/src/components/PortableTextEditor.tsx:4822
 #: packages/admin/src/components/PortableTextEditor.tsx:4848
@@ -3064,6 +3115,10 @@ msgstr "इस आयात को रद्द करें?"
 #: packages/admin/src/components/settings/LayoutList.tsx:450
 msgid "Cancelled. {label} is back at position {position} of {count}."
 msgstr "रद्द किया गया। {label} वापस {count} में से स्थान {position} पर है।"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:262
+msgid "Cancelled. {label} is back where it was."
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3133,6 +3188,7 @@ msgid "Center"
 msgstr "केंद्र"
 
 #: packages/admin/src/components/FieldEditor.tsx:1070
+#: packages/admin/src/components/menus/LinkField.tsx:90
 msgid "Change"
 msgstr "परिवर्तन"
 
@@ -3156,9 +3212,17 @@ msgstr "फ़ेविकॉन बदलें"
 msgid "Change how bylines fill in this detail."
 msgstr "बदलें कि बायलाइन इस जानकारी को कैसे भरती हैं।"
 
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
+msgid "Change how this item shows in the menu."
+msgstr ""
+
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "छवि बदलें"
+
+#: packages/admin/src/components/menus/LinkField.tsx:87
+msgid "Change link"
+msgstr ""
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3181,10 +3245,6 @@ msgstr "शेड्यूल बदलें"
 #: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "फ़ील्ड का लेबल और वह क्या स्वीकार करता है, बदलें।"
-
-#: packages/admin/src/components/MenuEditor.tsx:831
-msgid "Change this item's label, link and place in the menu."
-msgstr "इस आइटम का लेबल, लिंक और मेनू में इसकी जगह बदलें।"
 
 #: packages/admin/src/lib/api/marketplace.ts:435
 msgid "Change where visitors are sent"
@@ -4275,10 +4335,6 @@ msgstr "पोस्ट की समीक्षा नहीं की जा 
 msgid "Could not verify that {origin} serves this site"
 msgstr "पुष्टि नहीं हो सकी कि {origin} इस साइट को सर्व करता है"
 
-#: packages/admin/src/components/MenuEditor.tsx:306
-msgid "Couldn’t add the menu item"
-msgstr "मेनू आइटम नहीं जोड़ा जा सका"
-
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
 msgstr "पुष्टि नहीं हो सकी कि मीडिया आइटम या चयनित फ़ोल्डर अभी भी मौजूद है। फिर कोशिश करें।"
@@ -4340,6 +4396,10 @@ msgstr "अधिक उपयोग लोड नहीं किया जा 
 msgid "Couldn’t load the import plan"
 msgstr "आयात योजना लोड नहीं की जा सकी"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
+msgid "Couldn't load this list."
+msgstr ""
+
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
 msgstr "यह वर्शन लोड नहीं हो पाया। एडिटिंग पर वापस आ गए।"
@@ -4367,6 +4427,10 @@ msgstr "फ़ाइल नहीं ले जाई जा सकी"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
 msgstr "आयात योजना फिर से लोड नहीं की जा सकी"
+
+#: packages/admin/src/components/MenuEditor.tsx:197
+msgid "Couldn’t save the new order"
+msgstr ""
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4409,7 +4473,7 @@ msgstr "गिनती करना"
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
@@ -4484,12 +4548,12 @@ msgstr "क्रॉप की गई कॉपी बनाएं"
 msgid "Create field"
 msgstr "फ़ील्ड बनाएं"
 
-#: packages/admin/src/components/MenuList.tsx:186
+#: packages/admin/src/components/MenuList.tsx:195
 msgid "Create menu"
 msgstr "मेनू बनाएं"
 
-#: packages/admin/src/components/MenuList.tsx:181
-#: packages/admin/src/components/MenuList.tsx:266
+#: packages/admin/src/components/MenuList.tsx:190
+#: packages/admin/src/components/MenuList.tsx:283
 msgid "Create Menu"
 msgstr "मेनू बनाएं"
 
@@ -4581,10 +4645,6 @@ msgstr "अपना खाता बनाएं"
 msgid "Create your first content type"
 msgstr "अपना पहला कंटेंट टाइप बनाएं"
 
-#: packages/admin/src/components/MenuList.tsx:259
-msgid "Create your first navigation menu to get started"
-msgstr "आरंभ करने के लिए अपना पहला नेविगेशन मेनू बनाएं"
-
 #: packages/admin/src/components/ContentList.tsx:876
 msgid "Create your first one"
 msgstr "अपना पहला बनाएं"
@@ -4653,7 +4713,7 @@ msgstr "कलेक्शन और फ़ील्ड बनाए जा र�
 msgid "Creating cropped copy..."
 msgstr "क्रॉप की गई कॉपी बनाई जा रही है..."
 
-#: packages/admin/src/components/MenuList.tsx:244
+#: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
@@ -4691,16 +4751,10 @@ msgstr "क्रॉप की गई कॉपी बनाई गई।"
 msgid "CSS"
 msgstr "सीएसएस"
 
-#: packages/admin/src/components/MenuEditor.tsx:652
-#: packages/admin/src/components/MenuEditor.tsx:655
-#: packages/admin/src/components/MenuEditor.tsx:874
-#: packages/admin/src/components/MenuEditor.tsx:877
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:166
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:169
 msgid "CSS classes"
 msgstr "CSS क्लास"
-
-#: packages/admin/src/components/MenuEditor.tsx:758
-msgid "CSS classes:"
-msgstr "CSS क्लास:"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
 msgid "CSS code"
@@ -4730,6 +4784,10 @@ msgstr "रिवाज़"
 #: packages/admin/src/components/ContentTypeEditor.tsx:840
 msgid "Custom Fields"
 msgstr "तटकर क्षेत्र"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
+msgid "Custom link"
+msgstr ""
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -4878,9 +4936,10 @@ msgstr "कोड में परिभाषित"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
-#: packages/admin/src/components/MenuEditor.tsx:791
-#: packages/admin/src/components/MenuEditor.tsx:809
-#: packages/admin/src/components/MenuList.tsx:291
+#: packages/admin/src/components/MenuCard.tsx:121
+#: packages/admin/src/components/MenuEditor.tsx:384
+#: packages/admin/src/components/MenuList.tsx:308
+#: packages/admin/src/components/menus/MenuTree.tsx:531
 #: packages/admin/src/components/Redirects.tsx:540
 #: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
@@ -4927,11 +4986,6 @@ msgstr "{0} हटाएं"
 #: packages/admin/src/components/ContentTypeEditor.tsx:1004
 msgid "Delete {0} field"
 msgstr "{0} फ़ील्ड हटाएँ"
-
-#. placeholder {0}: menu.name
-#: packages/admin/src/components/MenuCard.tsx:66
-msgid "Delete {0} menu"
-msgstr "{0} मेनू हटाएँ"
 
 #. placeholder {0}: area.label
 #: packages/admin/src/components/Widgets.tsx:741
@@ -5022,11 +5076,11 @@ msgstr "छवि हटाएँ"
 msgid "Delete media?"
 msgstr "मीडिया हटाएँ?"
 
-#: packages/admin/src/components/MenuList.tsx:289
+#: packages/admin/src/components/MenuList.tsx:306
 msgid "Delete menu"
 msgstr "मेनू हटाएँ"
 
-#: packages/admin/src/components/MenuEditor.tsx:803
+#: packages/admin/src/components/MenuEditor.tsx:378
 msgid "Delete menu item?"
 msgstr "मेनू आइटम हटाएँ?"
 
@@ -5140,8 +5194,8 @@ msgstr "\"{0}\" को हटाने से सभी बायलाइन �
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
-#: packages/admin/src/components/MenuEditor.tsx:810
-#: packages/admin/src/components/MenuList.tsx:292
+#: packages/admin/src/components/MenuEditor.tsx:385
+#: packages/admin/src/components/MenuList.tsx:309
 #: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
@@ -5647,6 +5701,15 @@ msgstr "अपनी वर्डप्रेस निर्यात फ़ा
 msgid "Dropped {label} at position {position} of {count}."
 msgstr "{label} को {count} में से स्थान {position} पर छोड़ा गया।"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:225
+msgid "Dropped {label} at the top level, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:221
+msgid "Dropped {label} inside {parent}, position {position} of {count}."
+msgstr ""
+
+#: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr "{label} को छोड़ा गया।"
@@ -5707,8 +5770,8 @@ msgstr "सबसे पहले सेव किया गया वर्श�
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
-#: packages/admin/src/components/MenuCard.tsx:59
-#: packages/admin/src/components/MenuEditor.tsx:786
+#: packages/admin/src/components/MenuCard.tsx:113
+#: packages/admin/src/components/menus/MenuTree.tsx:487
 #: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
@@ -5842,18 +5905,14 @@ msgstr "संपादन लॉकिंग"
 msgid "Edit media alt text, captions, and focal points"
 msgstr "मीडिया का ऑल्ट टेक्स्ट, कैप्शन और फ़ोकल पॉइंट संपादित करें"
 
-#: packages/admin/src/components/MenuEditor.tsx:186
+#: packages/admin/src/components/MenuEditor.tsx:80
 #: packages/admin/src/router.tsx:3546
 msgid "Edit menu"
 msgstr "मेनू एडिट करें"
 
-#: packages/admin/src/components/MenuEditor.tsx:829
-msgid "Edit Menu Item"
-msgstr "मेनू आइटम संपादित करें"
-
-#: packages/admin/src/components/MenuEditor.tsx:577
-msgid "Edit menu items"
-msgstr "मेनू आइटम संपादित करें"
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
+msgid "Edit menu item"
+msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
@@ -6243,9 +6302,9 @@ msgstr "पूरा URL दर्ज करें, जैसे https://example
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
 #: packages/admin/src/components/FieldEditor.tsx:343
-#: packages/admin/src/components/MenuEditor.tsx:136
-#: packages/admin/src/components/MenuEditor.tsx:254
-#: packages/admin/src/components/MenuList.tsx:40
+#: packages/admin/src/components/MenuEditor.tsx:151
+#: packages/admin/src/components/MenuList.tsx:47
+#: packages/admin/src/components/menus/menu-item-form.ts:8
 #: packages/admin/src/components/TaxonomyManager.tsx:119
 #: packages/admin/src/components/Widgets.tsx:200
 msgid "Enter a label."
@@ -6255,7 +6314,7 @@ msgstr "लेबल दर्ज करें।"
 msgid "Enter a maximum that is at least the minimum."
 msgstr "ऐसी अधिकतम संख्या दर्ज करें जो न्यूनतम से कम न हो।"
 
-#: packages/admin/src/components/MenuList.tsx:42
+#: packages/admin/src/components/MenuList.tsx:49
 #: packages/admin/src/components/RelationForm.tsx:189
 #: packages/admin/src/components/RelationForm.tsx:194
 #: packages/admin/src/components/TaxonomyManager.tsx:104
@@ -6284,7 +6343,7 @@ msgstr "100 या उससे कम संख्या दर्ज करे
 msgid "Enter a number."
 msgstr "कोई संख्या दर्ज करें।"
 
-#: packages/admin/src/components/MenuEditor.tsx:141
+#: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr "ऐसा पाथ दर्ज करें जो एक / से शुरू हो।"
@@ -6314,11 +6373,11 @@ msgstr "समय दर्ज करें"
 msgid "Enter a title."
 msgstr "शीर्षक दर्ज करें।"
 
-#: packages/admin/src/components/MenuEditor.tsx:143
+#: packages/admin/src/components/menus/menu-item-form.ts:19
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
 msgstr "ऐसा URL दर्ज करें जो https://, http://, mailto:, tel:, / या # से शुरू हो।"
 
-#: packages/admin/src/components/MenuEditor.tsx:139
+#: packages/admin/src/components/menus/menu-item-form.ts:14
 msgid "Enter a URL."
 msgstr "URL दर्ज करें।"
 
@@ -6433,8 +6492,7 @@ msgstr "लिंक की गई ओर की एंट्री"
 msgid "entry on the linking side"
 msgstr "लिंक करने वाली ओर की एंट्री"
 
-#: packages/admin/src/components/MenuEditor.tsx:223
-#: packages/admin/src/components/MenuEditor.tsx:358
+#: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
 #: packages/admin/src/router.tsx:4192
@@ -6735,15 +6793,15 @@ msgstr "फ़ील्ड बनाने में असफल"
 msgid "Failed to create media folder"
 msgstr "मीडिया फ़ोल्डर बनाने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:138
+#: packages/admin/src/lib/api/menus.ts:142
 msgid "Failed to create menu"
 msgstr "मेनू बनाने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:189
+#: packages/admin/src/lib/api/menus.ts:193
 msgid "Failed to create menu item"
 msgstr "मेनू आइटम बनाने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:277
+#: packages/admin/src/lib/api/menus.ts:281
 msgid "Failed to create menu translation"
 msgstr "मेनू अनुवाद बनाने में असफल"
 
@@ -6837,11 +6895,11 @@ msgstr "मीडिया हटाने में असफल"
 msgid "Failed to delete media folder"
 msgstr "मीडिया फ़ोल्डर हटाने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:170
+#: packages/admin/src/lib/api/menus.ts:174
 msgid "Failed to delete menu"
 msgstr "मेनू हटाने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:224
+#: packages/admin/src/lib/api/menus.ts:228
 msgid "Failed to delete menu item"
 msgstr "मेनू आइटम हटाने में असफल"
 
@@ -7066,15 +7124,15 @@ msgstr "मीडिया प्रदाता लाने में अस�
 msgid "Failed to fetch media usage details"
 msgstr "मीडिया के उपयोग का विवरण प्राप्त करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:126
+#: packages/admin/src/lib/api/menus.ts:130
 msgid "Failed to fetch menu"
 msgstr "मेनू प्राप्त करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:256
+#: packages/admin/src/lib/api/menus.ts:260
 msgid "Failed to fetch menu translations"
 msgstr "मेनू के अनुवाद प्राप्त करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:116
+#: packages/admin/src/lib/api/menus.ts:120
 msgid "Failed to fetch menus"
 msgstr "मेनू प्राप्त करने में असफल"
 
@@ -7456,7 +7514,7 @@ msgstr "कंटेंट टाइप का क्रम बदलने म�
 msgid "Failed to reorder fields"
 msgstr "फ़ील्ड पुन: व्यवस्थित करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:243
+#: packages/admin/src/lib/api/menus.ts:247
 msgid "Failed to reorder menu items"
 msgstr "मेनू आइटम का क्रम बदलने में असफल"
 
@@ -7653,11 +7711,11 @@ msgstr "फ़ील्ड अपडेट करने में असफल"
 msgid "Failed to update media"
 msgstr "मीडिया अपडेट करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:157
+#: packages/admin/src/lib/api/menus.ts:161
 msgid "Failed to update menu"
 msgstr "मेनू अपडेट करने में असफल"
 
-#: packages/admin/src/lib/api/menus.ts:209
+#: packages/admin/src/lib/api/menus.ts:213
 msgid "Failed to update menu item"
 msgstr "मेनू आइटम अपडेट करने में असफल"
 
@@ -8094,11 +8152,11 @@ msgstr "शुरू हो जाओ"
 msgid "GitHub"
 msgstr "GitHub"
 
-#: packages/admin/src/components/MenuEditor.tsx:537
+#: packages/admin/src/components/MenuEditor.tsx:265
 msgid "Give this menu a new label."
 msgstr "इस मेनू को नया लेबल दें।"
 
-#: packages/admin/src/components/MenuList.tsx:188
+#: packages/admin/src/components/MenuList.tsx:197
 msgid "Give this navigation a label and a site identifier."
 msgstr "इस नेविगेशन को एक लेबल और एक साइट पहचानकर्ता दें।"
 
@@ -8226,6 +8284,11 @@ msgstr "हेडर पंक्ति हटाई गई"
 msgid "Headers"
 msgstr "हेडर"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
+#: packages/admin/src/components/menus/menu-item-target.ts:293
+msgid "Heading"
+msgstr ""
+
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
 #: packages/admin/src/components/PortableTextEditor.tsx:546
@@ -8346,10 +8409,6 @@ msgstr "जब कोई एंट्री संपादित कर रह�
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "इसमें एक एंट्री ID रहती है। इसके बजाय एंट्रीज़ चुनने के लिए कंटेंट टाइप के अंतर्गत एक लक्ष्य कलेक्शन सेट करें।"
 
-#: packages/admin/src/components/MenuEditor.tsx:618
-msgid "Home"
-msgstr "घर"
-
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:232
 msgid "Homepage"
 msgstr "मुखपृष्ठ"
@@ -8423,10 +8482,6 @@ msgstr "केवल साफ़ किया गया HTML, आपकी स�
 #: packages/admin/src/components/BylineFormDialog.tsx:446
 msgid "https://example.com"
 msgstr "https://example.com"
-
-#: packages/admin/src/components/MenuEditor.tsx:630
-msgid "https://example.com or /about"
-msgstr "https://example.com या /about"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:663
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:891
@@ -8725,7 +8780,12 @@ msgstr "पुनः उपयोग किए जा सकने वाले 
 msgid "Importing terms and bylines"
 msgstr "टर्म और बायलाइन आयात किए जा रहे हैं"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
+msgid "In menu"
+msgstr ""
+
 #: packages/admin/src/components/MediaUsedIn.tsx:355
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "ट्रैश में"
 
@@ -8753,6 +8813,10 @@ msgstr "असंगत"
 #: packages/admin/src/components/editor/TableControls.tsx:29
 msgid "Increase column width"
 msgstr "कॉलम की चौड़ाई बढ़ाएँ"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:516
+msgid "Indent"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9020,16 +9084,11 @@ msgstr "तिरछा"
 msgid "Item {0}"
 msgstr "आइटम {0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Item added"
-msgstr "आइटम जोड़ा गया"
-
-#: packages/admin/src/components/MenuEditor.tsx:319
+#: packages/admin/src/components/MenuEditor.tsx:174
 msgid "Item deleted"
 msgstr "आइटम हटा दिया गया"
 
-#: packages/admin/src/components/MenuEditor.tsx:337
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:75
 msgid "Item updated"
 msgstr "आइटम अपडेट किया गया"
 
@@ -9102,6 +9161,10 @@ msgstr "जेएसएक्स"
 msgid "Keep aspect ratio"
 msgstr "आस्पेक्ट रेशियो बनाए रखें"
 
+#: packages/admin/src/components/menus/LinkField.tsx:289
+msgid "Keep current link"
+msgstr ""
+
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
 msgstr "जारी रखने से पहले संपादन रोके रखें और संगत EmDash संस्करण डिप्लॉय करें।"
@@ -9163,12 +9226,12 @@ msgstr "Kotlin"
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
 #: packages/admin/src/components/FieldEditor.tsx:1155
 #: packages/admin/src/components/FieldEditor.tsx:1638
-#: packages/admin/src/components/MenuEditor.tsx:550
-#: packages/admin/src/components/MenuEditor.tsx:553
-#: packages/admin/src/components/MenuEditor.tsx:615
-#: packages/admin/src/components/MenuEditor.tsx:837
-#: packages/admin/src/components/MenuList.tsx:203
-#: packages/admin/src/components/MenuList.tsx:206
+#: packages/admin/src/components/MenuEditor.tsx:273
+#: packages/admin/src/components/MenuEditor.tsx:276
+#: packages/admin/src/components/MenuList.tsx:212
+#: packages/admin/src/components/MenuList.tsx:215
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
 #: packages/admin/src/components/Widgets.tsx:501
 #: packages/admin/src/routes/byline-schema.tsx:224
@@ -9299,6 +9362,8 @@ msgid "Limit"
 msgstr "आप LIMIT"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
 #: packages/admin/src/components/PortableTextEditor.tsx:5573
 msgid "Link"
 msgstr "लिंक"
@@ -9318,10 +9383,6 @@ msgstr "इस बायलाइन को किसी उपयोगकर�
 #: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "किसी अन्य कंटेंट आइटम से लिंक करें"
-
-#: packages/admin/src/components/MenuEditor.tsx:605
-msgid "Link to any page by its address, on this site or another."
-msgstr "इस साइट या किसी अन्य साइट के किसी भी पेज के पते से लिंक करें।"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:659
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:887
@@ -9408,6 +9469,11 @@ msgstr "प्रत्येक विकल्प को केवल एक �
 msgid "List view"
 msgstr "लिस्ट व्यू"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
+#: packages/admin/src/components/menus/use-link-suggestions.ts:198
+msgid "Listing pages"
+msgstr ""
+
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
 msgstr "लाइव"
@@ -9427,6 +9493,7 @@ msgstr "लाइव देखें"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:621
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
@@ -9528,11 +9595,11 @@ msgstr "मीडिया लोड हो रहा है"
 msgid "Loading media usage tracking settings…"
 msgstr "मीडिया उपयोग ट्रैकिंग सेटिंग्स लोड हो रही हैं…"
 
-#: packages/admin/src/components/MenuEditor.tsx:495
+#: packages/admin/src/components/MenuEditor.tsx:218
 msgid "Loading menu..."
 msgstr "मेनू लोड हो रहा है..."
 
-#: packages/admin/src/components/MenuList.tsx:150
+#: packages/admin/src/components/MenuList.tsx:159
 msgid "Loading menus..."
 msgstr "मेनू लोड हो रहा है..."
 
@@ -9735,7 +9802,7 @@ msgstr "अपने विजेट क्षेत्रों में क�
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "इंस्टॉल किए गए प्लगइन्स प्रबंधित करें. प्लगइन्स की कार्यक्षमता को नियंत्रित करने के लिए उन्हें सक्षम या अक्षम करें।"
 
-#: packages/admin/src/components/MenuList.tsx:161
+#: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
 msgstr "अपनी साइट के लिए नेविगेशन मेनू प्रबंधित करें"
 
@@ -9962,55 +10029,47 @@ msgstr "मेनू"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
-#: packages/admin/src/components/MenuEditor.tsx:212
+#: packages/admin/src/components/MenuEditor.tsx:109
 msgid "Menu \"{0}\" ({1}) created."
 msgstr "मेनू \"{0}\" ({1}) बनाया गया।"
 
 #. placeholder {0}: menu.label
-#: packages/admin/src/components/MenuList.tsx:89
+#: packages/admin/src/components/MenuList.tsx:97
 msgid "Menu \"{0}\" has been created."
 msgstr "मेनू \"{0}\" बनाया गया है."
 
-#: packages/admin/src/components/MenuList.tsx:88
+#: packages/admin/src/components/MenuList.tsx:96
 msgid "Menu created"
 msgstr "मेनू बनाया गया"
 
-#: packages/admin/src/components/MenuList.tsx:115
+#: packages/admin/src/components/MenuList.tsx:123
 msgid "Menu deleted"
 msgstr "मेनू हटा दिया गया"
 
-#: packages/admin/src/components/MenuEditor.tsx:289
-#: packages/admin/src/components/MenuEditor.tsx:302
-msgid "Menu item has been added."
-msgstr "मेनू आइटम जोड़ा गया है."
-
-#: packages/admin/src/components/MenuEditor.tsx:320
+#: packages/admin/src/components/MenuEditor.tsx:175
 msgid "Menu item has been deleted."
 msgstr "मेनू आइटम हटा दिया गया है."
 
-#: packages/admin/src/components/MenuEditor.tsx:338
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:76
 msgid "Menu item has been updated."
 msgstr "मेनू आइटम अपडेट कर दिया गया है."
 
+#: packages/admin/src/components/menus/MenuTree.tsx:348
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
 msgid "Menu items"
 msgstr "मेनू आइटम"
 
-#: packages/admin/src/components/MenuEditor.tsx:503
+#: packages/admin/src/components/MenuEditor.tsx:226
 msgid "Menu not found"
 msgstr "मेनू नहीं मिला"
 
-#: packages/admin/src/components/MenuEditor.tsx:353
-msgid "Menu order has been updated."
-msgstr "मेनू क्रम अद्यतन कर दिया गया है."
-
-#: packages/admin/src/components/MenuEditor.tsx:238
+#: packages/admin/src/components/MenuEditor.tsx:135
 msgid "Menu renamed"
 msgstr "मेनू का नाम बदला गया"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:174
-#: packages/admin/src/components/MenuList.tsx:159
+#: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
@@ -10022,6 +10081,10 @@ msgstr "मेनू"
 #: packages/admin/src/components/WordPressImport.tsx:1837
 msgid "Menus ({0})"
 msgstr "मेनू ({0})"
+
+#: packages/admin/src/components/MenuList.tsx:276
+msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
+msgstr ""
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10192,8 +10255,12 @@ msgstr "{0} को बाद में ले जाएँ"
 msgid "Move {0} up"
 msgstr "{0} को ऊपर ले जाएँ"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:472
+msgid "Move {label}"
+msgstr ""
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
-#: packages/admin/src/components/MenuEditor.tsx:779
+#: packages/admin/src/components/menus/MenuTree.tsx:509
 #: packages/admin/src/components/RowMenuItems.tsx:83
 #: packages/admin/src/components/TaxonomyManager.tsx:429
 #: packages/admin/src/routes/byline-schema.tsx:443
@@ -10240,7 +10307,7 @@ msgid "Move to Trash?"
 msgstr "कूड़ेदान में ले जाएं?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:232
-#: packages/admin/src/components/MenuEditor.tsx:770
+#: packages/admin/src/components/menus/MenuTree.tsx:502
 #: packages/admin/src/components/RowMenuItems.tsx:76
 #: packages/admin/src/components/TaxonomyManager.tsx:421
 #: packages/admin/src/routes/byline-schema.tsx:436
@@ -10374,8 +10441,8 @@ msgstr "मेरा अद्भुत ब्लॉग"
 #: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
-#: packages/admin/src/components/MenuList.tsx:220
-#: packages/admin/src/components/MenuList.tsx:223
+#: packages/admin/src/components/MenuList.tsx:233
+#: packages/admin/src/components/MenuList.tsx:236
 #: packages/admin/src/components/TaxonomyManager.tsx:726
 #: packages/admin/src/components/TaxonomyManager.tsx:977
 #: packages/admin/src/components/TaxonomyManager.tsx:980
@@ -10527,13 +10594,6 @@ msgstr "नई टैक्सोनॉमी"
 #: packages/admin/src/components/TaxonomyManager.tsx:1246
 msgid "New Taxonomy"
 msgstr "नई वर्गीकरण"
-
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:645
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:867
-msgid "New window"
-msgstr "नई विंडो"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10869,11 +10929,11 @@ msgstr "इस प्रदाता से कोई मीडिया उप�
 msgid "No media found"
 msgstr "कोई मीडिया नहीं मिला"
 
-#: packages/admin/src/components/MenuEditor.tsx:718
+#: packages/admin/src/components/MenuEditor.tsx:336
 msgid "No menu items yet"
 msgstr "अभी तक कोई मेनू आइटम नहीं"
 
-#: packages/admin/src/components/MenuList.tsx:257
+#: packages/admin/src/components/MenuList.tsx:274
 msgid "No menus yet"
 msgstr "अभी तक कोई मेनू नहीं"
 
@@ -10890,10 +10950,6 @@ msgstr "कोई मॉडरेशन नहीं (सभी को स्व
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr "कोई खुला कमेंट नहीं"
-
-#: packages/admin/src/components/MenuEditor.tsx:482
-msgid "No parent (top level)"
-msgstr "कोई अभिभावक नहीं (शीर्ष स्तर)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -11042,6 +11098,10 @@ msgstr "noreply@example.com"
 msgid "Not compatible with this environment"
 msgstr "इस वातावरण के अनुकूल नहीं है"
 
+#: packages/admin/src/components/menus/MenuItemRow.tsx:29
+msgid "Not found"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
 msgstr "लोड नहीं हुआ"
@@ -11073,6 +11133,14 @@ msgstr "सेट नहीं"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:143
 msgid "Nothing else is scheduled this month."
 msgstr "इस महीने और कुछ शेड्यूल नहीं है।"
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
+msgid "Nothing here yet."
+msgstr ""
+
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
+msgid "Nothing matches “{debouncedSearch}”."
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11206,6 +11274,8 @@ msgid "Oops!"
 msgstr "उफ़!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
+#: packages/admin/src/components/menus/LinkField.tsx:34
+#: packages/admin/src/components/menus/LinkField.tsx:38
 msgid "Open"
 msgstr "खोलें"
 
@@ -11213,6 +11283,10 @@ msgstr "खोलें"
 #: packages/admin/src/components/ContentEditor.tsx:4965
 msgid "Open {0} in a new tab"
 msgstr "नए टैब में {0} खोलें"
+
+#: packages/admin/src/components/menus/LinkField.tsx:26
+msgid "Open {name}"
+msgstr ""
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11238,6 +11312,7 @@ msgstr "संपादक में खोलें"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:919
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:345
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:346
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:156
 msgid "Open in new tab"
 msgstr "वेब टेब में खोलें"
 
@@ -11267,6 +11342,10 @@ msgstr "Windows सेटिंग्स खोलें"
 #: packages/admin/src/components/WordPressImport.tsx:1610
 msgid "Open WordPress Profile"
 msgstr "वर्डप्रेस प्रोफ़ाइल खोलें"
+
+#: packages/admin/src/components/menus/MenuItemRow.tsx:64
+msgid "Opens in a new tab"
+msgstr ""
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11340,10 +11419,6 @@ msgstr "या सीधे अपलोड करें"
 msgid "Order"
 msgstr "क्रम"
 
-#: packages/admin/src/components/MenuEditor.tsx:352
-msgid "Order saved"
-msgstr "ऑर्डर सहेजा गया"
-
 #: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "क्रमबद्ध पेज-निर्माण ब्लॉक"
@@ -11373,6 +11448,10 @@ msgstr "EmDash से संपर्क जुड़ते ही अन्य 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:158
 msgid "Other people’s edits show here again once you’re back online."
 msgstr "आपके ऑनलाइन वापस आते ही अन्य लोगों के बदलाव यहाँ फिर दिखाई देंगे।"
+
+#: packages/admin/src/components/menus/MenuTree.tsx:523
+msgid "Outdent"
+msgstr ""
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11459,7 +11538,6 @@ msgstr "टेबल के बाद पैराग्राफ़ जोड�
 msgid "Paragraph inserted before table"
 msgstr "टेबल से पहले पैराग्राफ़ जोड़ा गया"
 
-#: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
 msgstr "माता-पिता"
@@ -11666,11 +11744,16 @@ msgstr "Phosphor आइकन नाम, जैसे calendar-blank या trop
 msgid "PHP"
 msgstr "पीएचपी"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
+msgid "Pick from any source, then add them all at once."
+msgstr ""
+
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
 msgstr "{label} उठाया गया, {count} में से स्थान {position}।"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:143
+#: packages/admin/src/components/menus/MenuTree.tsx:268
 msgid "Picked up {label}."
 msgstr "{label} उठाया गया।"
 
@@ -12017,11 +12100,11 @@ msgstr "पिछला पृष्ठ"
 msgid "Previous screenshot"
 msgstr "पिछला स्क्रीनशॉट"
 
-#: packages/admin/src/components/MenuList.tsx:227
+#: packages/admin/src/components/MenuList.tsx:240
 msgid "primary"
 msgstr "primary"
 
-#: packages/admin/src/components/MenuList.tsx:209
+#: packages/admin/src/components/MenuList.tsx:219
 msgid "Primary navigation"
 msgstr "प्राथमिक नेविगेशन"
 
@@ -12113,6 +12196,11 @@ msgstr "अभी प्रकाशित करें?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "कंटेंट प्रकाशित, अप्रकाशित, शेड्यूल और अनशेड्यूल करें"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr "प्रकाशित"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12124,11 +12212,6 @@ msgstr "कंटेंट प्रकाशित, अप्रकाशित
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
-msgstr "प्रकाशित"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
 msgstr "प्रकाशित"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12722,8 +12805,8 @@ msgstr "नाम बदलें"
 msgid "Rename {0}"
 msgstr "नाम बदलें{0}"
 
-#: packages/admin/src/components/MenuEditor.tsx:531
-#: packages/admin/src/components/MenuEditor.tsx:536
+#: packages/admin/src/components/MenuEditor.tsx:259
+#: packages/admin/src/components/MenuEditor.tsx:264
 msgid "Rename menu"
 msgstr "मेनू का नाम बदलें"
 
@@ -13338,13 +13421,6 @@ msgstr "जंग"
 msgid "Same as current version"
 msgstr "वर्तमान संस्करण के समान"
 
-#: packages/admin/src/components/MenuEditor.tsx:642
-#: packages/admin/src/components/MenuEditor.tsx:644
-#: packages/admin/src/components/MenuEditor.tsx:864
-#: packages/admin/src/components/MenuEditor.tsx:866
-msgid "Same window"
-msgstr "वही खिड़की"
-
 #: packages/admin/src/components/SetupWizard.tsx:171
 #: packages/admin/src/components/SetupWizard.tsx:211
 msgid "Sample content"
@@ -13356,8 +13432,8 @@ msgstr "सैंपल कंटेंट"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
@@ -13469,8 +13545,8 @@ msgstr "सहेजने से एक ड्राफ़्ट बनता �
 #: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
-#: packages/admin/src/components/MenuEditor.tsx:571
-#: packages/admin/src/components/MenuEditor.tsx:897
+#: packages/admin/src/components/MenuEditor.tsx:294
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:182
 #: packages/admin/src/components/PluginSettings.tsx:153
 #: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
@@ -13621,6 +13697,8 @@ msgid "SCSS"
 msgstr "एससीएसएस"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:519
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:520
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
@@ -13807,6 +13885,10 @@ msgstr "उपयोगकर्ता खोजें"
 #: packages/admin/src/components/settings/transfer/labels.ts:174
 msgid "Search will be turned off for some collections"
 msgstr "कुछ कलेक्शन के लिए खोज बंद कर दी जाएगी"
+
+#: packages/admin/src/components/menus/LinkField.tsx:272
+msgid "Search your site, or enter a URL"
+msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14227,8 +14309,7 @@ msgstr "SEO सेटिंग्स सहेजी गईं"
 msgid "SEO Title"
 msgstr "एसईओ शीर्षक"
 
-#: packages/admin/src/components/MenuEditor.tsx:650
-#: packages/admin/src/components/MenuEditor.tsx:872
+#: packages/admin/src/components/menus/EditMenuItemDialog.tsx:164
 msgid "Separate class names with spaces. Themes can use them to style the link."
 msgstr "क्लास नामों को स्पेस से अलग करें। थीम लिंक को स्टाइल करने के लिए इनका उपयोग कर सकती हैं।"
 
@@ -14381,6 +14462,10 @@ msgstr "पदानुक्रम दिखाएँ"
 msgid "Show older versions"
 msgstr "पुराने संस्करण दिखाएँ"
 
+#: packages/admin/src/components/menus/LinkField.tsx:274
+msgid "Show pages"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
 msgstr "पोस्ट संख्या दिखाएँ"
@@ -14409,8 +14494,8 @@ msgstr "टोकन दिखाएँ"
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "{0} में से {pageShowingRange} दिखाया जा रहा है"
 
-#: packages/admin/src/components/MenuEditor.tsx:548
-#: packages/admin/src/components/MenuList.tsx:201
+#: packages/admin/src/components/MenuEditor.tsx:271
+#: packages/admin/src/components/MenuList.tsx:210
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr "एडमिन में दिखाया जाता है। कुछ थीम इसे साइट पर भी दिखाती हैं।"
 
@@ -14802,6 +14887,7 @@ msgstr "प्लगइन्स को क्रमबद्ध करें"
 msgid "Sort themes"
 msgstr "विषयों को क्रमबद्ध करें"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:447
 #: packages/admin/src/components/settings/LayoutList.tsx:257
 msgid "sortable"
 msgstr "क्रमबद्ध करने योग्य"
@@ -14811,6 +14897,7 @@ msgstr "क्रमबद्ध करने योग्य"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:682
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:905
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:505
 #: packages/admin/src/components/PluginManager.tsx:681
 #: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
@@ -14855,7 +14942,7 @@ msgstr "वर्गाकार"
 msgid "Square (1:1)"
 msgstr "वर्गाकार (1:1)"
 
-#: packages/admin/src/components/MenuList.tsx:218
+#: packages/admin/src/components/MenuList.tsx:231
 msgid "Stable identifier for your site, such as primary or footer."
 msgstr "आपकी साइट के लिए एक स्थिर पहचानकर्ता, जैसे primary या footer।"
 
@@ -15110,11 +15197,6 @@ msgstr "नियंत्रण लें"
 #: packages/admin/src/components/EntryLockNotice.tsx:123
 msgid "Taking over..."
 msgstr "नियंत्रण लिया जा रहा है..."
-
-#: packages/admin/src/components/MenuEditor.tsx:637
-#: packages/admin/src/components/MenuEditor.tsx:859
-msgid "Target"
-msgstr "लक्ष्य"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
@@ -15447,12 +15529,12 @@ msgstr "macOS पासकी प्रॉम्प्ट"
 msgid "The marketplace is empty. Check back later for new plugins."
 msgstr "बाज़ार खाली है. नए प्लगइन्स के लिए बाद में दोबारा जाँचें।"
 
-#: packages/admin/src/components/MenuList.tsx:116
+#: packages/admin/src/components/MenuList.tsx:124
 msgid "The menu has been deleted."
 msgstr "मेनू हटा दिया गया है."
 
 #. placeholder {0}: renamed.label
-#: packages/admin/src/components/MenuEditor.tsx:239
+#: packages/admin/src/components/MenuEditor.tsx:136
 msgid "The menu is now called \"{0}\"."
 msgstr "मेनू को अब \"{0}\" कहा जाता है।"
 
@@ -15728,6 +15810,11 @@ msgstr "थीम-प्रदत्त अनुभागों को हट�
 msgid "Themes"
 msgstr "विषय-वस्तु"
 
+#. placeholder {0}: menu.name
+#: packages/admin/src/components/MenuCard.tsx:90
+msgid "Themes load this menu with getMenu(\"{0}\")"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "आयात करने से पहले लूप जाँचने के लिए रीडायरेक्ट बहुत अधिक हैं"
@@ -15978,6 +16065,10 @@ msgstr "यह आयात पहले ही शुरू हो चुका
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
 msgstr "यह एक कस्टम अनुभाग है."
+
+#: packages/admin/src/components/menus/LinkField.tsx:320
+msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16292,6 +16383,10 @@ msgstr "साइट को किसी अन्य EmDash इंस्टॉ�
 msgid "To pick up an item, press Space or Enter. Use the up and down arrow keys to move it, then press Space or Enter to drop it, or Escape to cancel. Alt with the up or down arrow moves it one place right away."
 msgstr "किसी आइटम को उठाने के लिए Space या Enter दबाएँ। इसे ले जाने के लिए ऊपर और नीचे की एरो कुंजियों का उपयोग करें, फिर छोड़ने के लिए Space या Enter दबाएँ, या रद्द करने के लिए Escape दबाएँ। Alt के साथ ऊपर या नीचे का एरो दबाने से यह तुरंत एक स्थान खिसक जाता है।"
 
+#: packages/admin/src/components/menus/MenuTree.tsx:284
+msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
+msgstr ""
+
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
 msgstr "चयन करना"
@@ -16349,6 +16444,10 @@ msgstr "टूलटिप टेक्स्ट"
 msgid "Top"
 msgstr "शीर्ष"
 
+#: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
+msgid "Top level"
+msgstr ""
+
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
 msgstr "कंटेंट इतिहास ट्रैक करें"
@@ -16390,7 +16489,7 @@ msgstr "\"{0}\" का अनुवाद करें"
 msgid "Translating..."
 msgstr "अनुवाद हो रहा है..."
 
-#: packages/admin/src/components/MenuEditor.tsx:211
+#: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
 #: packages/admin/src/router.tsx:2134
@@ -17010,8 +17109,6 @@ msgstr "वीडियो अपलोड हो रहा है…"
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
-#: packages/admin/src/components/MenuEditor.tsx:626
-#: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
 #: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "URL"
@@ -17122,7 +17219,7 @@ msgid "Use lowercase letters, numbers, and hyphens, starting with a letter."
 msgstr "छोटे अक्षरों, संख्याओं और हाइफ़न का उपयोग करें, जिसकी शुरुआत अक्षर से हो।"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:422
-#: packages/admin/src/components/MenuList.tsx:44
+#: packages/admin/src/components/MenuList.tsx:51
 #: packages/admin/src/components/Sections.tsx:100
 #: packages/admin/src/components/Widgets.tsx:198
 msgid "Use lowercase letters, numbers, and hyphens."
@@ -17134,6 +17231,10 @@ msgstr "छोटे अक्षरों, संख्याओं और ह�
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr "छोटे अक्षरों, संख्याओं और अंडरस्कोर का उपयोग करें, जिसकी शुरुआत अक्षर से हो।"
+
+#: packages/admin/src/components/menus/LinkField.tsx:329
+msgid "Use the page"
+msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
