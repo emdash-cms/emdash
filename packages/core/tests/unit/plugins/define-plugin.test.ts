@@ -776,5 +776,33 @@ describe("definePlugin", () => {
 				]),
 			).not.toThrow();
 		});
+
+		it("skips null Portable Text blocks and fields when checking dark_action_id", () => {
+			const make = (portableTextBlocks: unknown[]) =>
+				definePlugin({
+					id: "dark-logo",
+					version: "1.0.0",
+					admin: { portableTextBlocks: portableTextBlocks as never },
+				});
+
+			expect(() => make([null])).not.toThrow();
+			expect(() =>
+				make([{ type: "brandLogo", label: "Brand logo", fields: [null] }]),
+			).not.toThrow();
+			expect(() =>
+				make([
+					null,
+					{
+						type: "brandLogo",
+						label: "Brand logo",
+						fields: [
+							null,
+							{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "caption" },
+							{ type: "text_input", action_id: "caption", label: "Caption" },
+						],
+					},
+				]),
+			).toThrow("collides with another field's 'action_id'");
+		});
 	});
 });

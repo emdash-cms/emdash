@@ -238,6 +238,14 @@ export function Widgets() {
 			return null;
 		});
 	}, []);
+	// Several widget editors share the panel, so an editor may only close its own.
+	const closeBlockSidebarPanel = React.useCallback((panel: BlockSidebarPanel) => {
+		setBlockSidebarPanel((prev) => {
+			if (prev !== panel) return prev;
+			prev.onClose();
+			return null;
+		});
+	}, []);
 
 	const { data: areas = [], isLoading } = useQuery({
 		queryKey: ["widget-areas"],
@@ -590,7 +598,7 @@ export function Widgets() {
 											components={components}
 											pluginBlocks={pluginBlocks}
 											onBlockSidebarOpen={handleBlockSidebarOpen}
-											onBlockSidebarClose={handleBlockSidebarClose}
+											onBlockSidebarClose={closeBlockSidebarPanel}
 										/>
 									))
 								)}
@@ -702,7 +710,7 @@ function WidgetAreaPanel({
 	components: WidgetComponent[];
 	pluginBlocks: PluginBlockDef[];
 	onBlockSidebarOpen: (panel: BlockSidebarPanel) => void;
-	onBlockSidebarClose: () => void;
+	onBlockSidebarClose: (panel: BlockSidebarPanel) => void;
 }) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
@@ -817,7 +825,7 @@ function WidgetItem({
 	components: WidgetComponent[];
 	pluginBlocks: PluginBlockDef[];
 	onBlockSidebarOpen: (panel: BlockSidebarPanel) => void;
-	onBlockSidebarClose: () => void;
+	onBlockSidebarClose: (panel: BlockSidebarPanel) => void;
 }) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
@@ -938,7 +946,7 @@ function WidgetEditor({
 	onSave: (input: UpdateWidgetInput) => void;
 	isSaving: boolean;
 	onBlockSidebarOpen: (panel: BlockSidebarPanel) => void;
-	onBlockSidebarClose: () => void;
+	onBlockSidebarClose: (panel: BlockSidebarPanel) => void;
 }) {
 	const { t } = useLingui();
 	const [title, setTitle] = React.useState(widget.title ?? "");

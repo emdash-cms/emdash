@@ -158,7 +158,7 @@ msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
 msgstr ""
 
 #. placeholder {0}: widget.title || t`Untitled Widget`
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
@@ -191,12 +191,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# stavka)} few {(# stavke)} other {(# stavki)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5130
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} od # znaka, najmanje {min}} few {{counted} od # znaka, najmanje {min}} other {{counted} od # znakova, najmanje {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5135
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} od # znaka} few {{counted} od # znaka} other {{counted} od # znakova}}"
 
@@ -370,7 +370,7 @@ msgstr "{0, plural, one {# relacija u kojoj sudjeluje ova vrsta sadržaja} few {
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4443
+#: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Odabrano: {0, plural, one {# redak} few {# retka} other {# redaka}} × {1, plural, one {# stupac} few {# stupca} other {# stupaca}}"
 
@@ -425,7 +425,7 @@ msgid "{0, plural, one {Added # item} other {Added # items}}"
 msgstr ""
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5131
+#: packages/admin/src/components/ContentEditor.tsx:5140
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Najmanje # znak} few {Najmanje # znaka} other {Najmanje # znakova}}"
 
@@ -1066,7 +1066,7 @@ msgstr "Tablica {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, =1 {Redak izbrisan} one {Izbrisan # redak} few {Izbrisana # retka} other {Izbrisano # redaka}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2429
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "{rows} × {columns} table pasted"
 msgstr "Zalijepljena tablica {rows} × {columns}"
 
@@ -1425,7 +1425,7 @@ msgstr "Nedostaje datoteka paketa"
 msgid "A publication time has not been selected"
 msgstr "Vrijeme objave nije odabrano"
 
-#: packages/admin/src/components/ContentEditor.tsx:2500
+#: packages/admin/src/components/ContentEditor.tsx:2511
 msgid "A publishing action is already in progress"
 msgstr "Radnja objavljivanja već je u tijeku"
 
@@ -1475,7 +1475,7 @@ msgstr "Korak nije uspio i bit će ponovljen ({0})."
 msgid "A value does not fit this site’s database"
 msgstr "Vrijednost ne odgovara bazi podataka ove web-stranice"
 
-#: packages/admin/src/components/Widgets.tsx:479
+#: packages/admin/src/components/Widgets.tsx:487
 msgid "A widget area is a place in your theme, such as a sidebar, that holds widgets."
 msgstr ""
 
@@ -1716,12 +1716,12 @@ msgstr "Dodaj potpis"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4905
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4456
+#: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Dodaj stupac iza"
 
@@ -1805,9 +1805,9 @@ msgstr ""
 msgid "Add items"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4066
-#: packages/admin/src/components/PortableTextEditor.tsx:4898
-#: packages/admin/src/components/PortableTextEditor.tsx:5347
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5351
 msgid "Add link"
 msgstr "Dodaj poveznicu"
 
@@ -1829,7 +1829,7 @@ msgstr "Dodaj novu mapu"
 msgid "Add noindex meta tag"
 msgstr "Dodaj meta oznaku noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2509
+#: packages/admin/src/components/PortableTextEditor.tsx:2513
 msgid "Add one or more link buttons"
 msgstr ""
 
@@ -1841,8 +1841,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Dodaj pristupni ključ"
 
-#: packages/admin/src/components/ContentEditor.tsx:5035
-#: packages/admin/src/components/ContentEditor.tsx:5035
+#: packages/admin/src/components/ContentEditor.tsx:5044
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Add reference"
 msgstr "Dodaj referencu"
 
@@ -1855,7 +1855,7 @@ msgid "Add row above"
 msgstr "Dodaj redak iznad"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4449
+#: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Dodaj redak ispod"
 
@@ -1894,7 +1894,7 @@ msgstr ""
 msgid "Add to posts"
 msgstr "Dodaj u objave"
 
-#: packages/admin/src/components/Widgets.tsx:472
+#: packages/admin/src/components/Widgets.tsx:480
 msgid "Add Widget Area"
 msgstr "Dodaj područje widgeta"
 
@@ -2058,25 +2058,25 @@ msgid "Agent-callable MCP tools"
 msgstr "MCP alati koje agenti mogu pozivati"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4344
+#: packages/admin/src/components/PortableTextEditor.tsx:4348
 msgid "Align"
 msgstr "Poravnanje"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5521
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Align center"
 msgstr "Poravnaj po sredini"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5513
+#: packages/admin/src/components/PortableTextEditor.tsx:5517
 msgid "Align left"
 msgstr "Poravnaj lijevo"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5529
+#: packages/admin/src/components/PortableTextEditor.tsx:5533
 msgid "Align right"
 msgstr "Poravnaj desno"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:598
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:840
-#: packages/admin/src/components/PortableTextEditor.tsx:4879
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 msgid "Alignment"
 msgstr "Poravnanje"
 
@@ -2213,8 +2213,8 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:629
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:633
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4810
-#: packages/admin/src/components/PortableTextEditor.tsx:4876
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
+#: packages/admin/src/components/PortableTextEditor.tsx:4880
 msgid "Alt text"
 msgstr "Alternativni tekst"
 
@@ -2382,7 +2382,7 @@ msgstr ""
 msgid "Another user already uses this email address. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:307
+#: packages/admin/src/components/Widgets.tsx:315
 msgid "Another widget area already uses this name. Enter a different one."
 msgstr ""
 
@@ -2407,7 +2407,7 @@ msgstr ""
 msgid "API Tokens"
 msgstr "API tokeni"
 
-#: packages/admin/src/components/Widgets.tsx:513
+#: packages/admin/src/components/Widgets.tsx:521
 msgid "Appears on posts and pages"
 msgstr "Pojavljuje se u objavama i na stranicama"
 
@@ -2420,7 +2420,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:724
-#: packages/admin/src/components/PortableTextEditor.tsx:5612
+#: packages/admin/src/components/PortableTextEditor.tsx:5616
 msgid "Apply"
 msgstr "Primijeni"
 
@@ -2428,8 +2428,8 @@ msgstr "Primijeni"
 msgid "Apply changes"
 msgstr "Primijeni promjene"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4040
-#: packages/admin/src/components/PortableTextEditor.tsx:4851
+#: packages/admin/src/components/PortableTextEditor.tsx:4044
+#: packages/admin/src/components/PortableTextEditor.tsx:4855
 msgid "Apply link"
 msgstr "Primijeni poveznicu"
 
@@ -2534,11 +2534,11 @@ msgstr "Asistenti povezani putem MCP-a trebaju odobrenje administratora za pokre
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5154
+#: packages/admin/src/components/ContentEditor.tsx:5163
 msgid "At least {min}"
 msgstr "Najmanje {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5151
+#: packages/admin/src/components/ContentEditor.tsx:5160
 msgid "At most {max}"
 msgstr "Najviše {max}"
 
@@ -2693,7 +2693,7 @@ msgstr "Dostupno na: {0}"
 msgid "Available Providers"
 msgstr "Dostupni pružatelji"
 
-#: packages/admin/src/components/Widgets.tsx:542
+#: packages/admin/src/components/Widgets.tsx:550
 msgid "Available Widgets"
 msgstr "Dostupni widgeti"
 
@@ -2719,7 +2719,7 @@ msgstr ""
 msgid "Back"
 msgstr "Natrag"
 
-#: packages/admin/src/components/ContentEditor.tsx:2953
+#: packages/admin/src/components/ContentEditor.tsx:2964
 msgid "Back to {collectionLabel} list"
 msgstr "Natrag na popis: {collectionLabel}"
 
@@ -2805,7 +2805,7 @@ msgstr "Prije slanja:"
 msgid "Before you continue:"
 msgstr "Prije nego što nastavite:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5157
 msgid "Between {min} and {max}"
 msgstr "Između {min} i {max}"
 
@@ -2857,8 +2857,8 @@ msgstr "Prepreke"
 msgid "Blocks"
 msgstr "Blokovi"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3787
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3791
+#: packages/admin/src/components/PortableTextEditor.tsx:5385
 msgid "Bold"
 msgstr "Podebljano"
 
@@ -2923,16 +2923,16 @@ msgstr "Podrijetlo izgradnje provjereno"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5438
+#: packages/admin/src/components/PortableTextEditor.tsx:5442
 msgid "Bullet List"
 msgstr "Popis s grafičkim oznakama"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2507
-#: packages/admin/src/components/PortableTextEditor.tsx:2525
+#: packages/admin/src/components/PortableTextEditor.tsx:2511
+#: packages/admin/src/components/PortableTextEditor.tsx:2529
 msgid "Buttons"
 msgstr ""
 
@@ -3063,9 +3063,9 @@ msgstr ""
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:659
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:180
 #: packages/admin/src/components/PortableTextEditor.tsx:1471
-#: packages/admin/src/components/PortableTextEditor.tsx:4822
-#: packages/admin/src/components/PortableTextEditor.tsx:4848
-#: packages/admin/src/components/PortableTextEditor.tsx:5596
+#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
+#: packages/admin/src/components/PortableTextEditor.tsx:5600
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3080,7 +3080,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomyManager.tsx:825
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
-#: packages/admin/src/components/Widgets.tsx:524
+#: packages/admin/src/components/Widgets.tsx:532
 #: packages/admin/src/components/WordPressImport.tsx:1986
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
@@ -3182,8 +3182,8 @@ msgstr "Ćelije spojene"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:322
-#: packages/admin/src/components/PortableTextEditor.tsx:4348
-#: packages/admin/src/components/PortableTextEditor.tsx:4469
+#: packages/admin/src/components/PortableTextEditor.tsx:4352
+#: packages/admin/src/components/PortableTextEditor.tsx:4473
 msgid "Center"
 msgstr "Sredina"
 
@@ -3602,7 +3602,7 @@ msgstr "Očisti dovršene"
 msgid "Clear filters"
 msgstr "Očisti filtre"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4358
+#: packages/admin/src/components/PortableTextEditor.tsx:4362
 msgid "Clear formatting"
 msgstr "Ukloni oblikovanje"
 
@@ -3700,7 +3700,7 @@ msgstr "Zatvori postavke slike"
 msgid "Close panel"
 msgstr "Zatvori ploču"
 
-#: packages/admin/src/components/ContentEditor.tsx:3846
+#: packages/admin/src/components/ContentEditor.tsx:3855
 msgid "Close settings"
 msgstr "Zatvori postavke"
 
@@ -3716,7 +3716,7 @@ msgstr "Kod"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5480
+#: packages/admin/src/components/PortableTextEditor.tsx:5484
 msgid "Code Block"
 msgstr "Blok koda"
 
@@ -3780,7 +3780,7 @@ msgid "Collections created:"
 msgstr "Stvorene zbirke:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4454
+#: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Stupac dodan iza"
 
@@ -3796,7 +3796,7 @@ msgstr "Širina stupca smanjena"
 msgid "Column width increased"
 msgstr "Širina stupca povećana"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2429
+#: packages/admin/src/components/PortableTextEditor.tsx:2433
 msgid "Column width resized"
 msgstr "Širina stupca promijenjena"
 
@@ -3833,8 +3833,8 @@ msgstr "Komentar"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:4017
-#: packages/admin/src/components/PortableTextEditor.tsx:4079
+#: packages/admin/src/components/PortableTextEditor.tsx:4021
+#: packages/admin/src/components/PortableTextEditor.tsx:4083
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3954,7 +3954,7 @@ msgstr "Dovršeno"
 msgid "Complete signup"
 msgstr "Dovrši registraciju"
 
-#: packages/admin/src/components/Widgets.tsx:1018
+#: packages/admin/src/components/Widgets.tsx:1026
 msgid "Component"
 msgstr "Komponenta"
 
@@ -4042,7 +4042,7 @@ msgstr "sadržaj"
 #: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
-#: packages/admin/src/components/Widgets.tsx:986
+#: packages/admin/src/components/Widgets.tsx:994
 #: packages/admin/src/router.tsx:623
 msgid "Content"
 msgstr "Sadržaj"
@@ -4164,7 +4164,7 @@ msgid "Continue Import"
 msgstr "Nastavi uvoz"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5455
+#: packages/admin/src/components/PortableTextEditor.tsx:5459
 msgid "Continue numbering"
 msgstr "Nastavi numeriranje"
 
@@ -4283,7 +4283,7 @@ msgstr "Automatsko kopiranje nije uspjelo. Odaberite URL iznad i kopirajte ga ru
 msgid "Could not create {singularLower}"
 msgstr "Nije moguće stvoriti: {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3573
+#: packages/admin/src/components/PortableTextEditor.tsx:3577
 msgid "Could not insert section"
 msgstr "Nije moguće umetnuti odjeljak"
 
@@ -4351,7 +4351,7 @@ msgstr "WordPress nije otkriven"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5021
 msgid "Couldn't load all references."
 msgstr "Nije moguće učitati sve reference."
 
@@ -4476,7 +4476,7 @@ msgstr "Broj"
 #: packages/admin/src/components/MenuList.tsx:260
 #: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Create"
 msgstr "Stvori"
 
@@ -4633,7 +4633,7 @@ msgstr "Stvaranje pojmova taksonomije i promjena klasifikacije sadržaja"
 msgid "Create Token"
 msgstr "Stvori token"
 
-#: packages/admin/src/components/Widgets.tsx:477
+#: packages/admin/src/components/Widgets.tsx:485
 msgid "Create Widget Area"
 msgstr "Stvori područje widgeta"
 
@@ -4719,7 +4719,7 @@ msgstr "Stvaranje obrezane kopije..."
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
 #: packages/admin/src/components/TaxonomyManager.tsx:1023
-#: packages/admin/src/components/Widgets.tsx:530
+#: packages/admin/src/components/Widgets.tsx:538
 msgid "Creating..."
 msgstr "Stvaranje..."
 
@@ -4801,7 +4801,7 @@ msgstr "Prilagođeni odjeljak"
 msgid "Custom Taxonomies"
 msgstr "Prilagođene taksonomije"
 
-#: packages/admin/src/components/ContentEditor.tsx:3501
+#: packages/admin/src/components/ContentEditor.tsx:3510
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr ""
@@ -4877,7 +4877,7 @@ msgstr "Deklarirana dopuštenja"
 msgid "Decrease column width"
 msgstr "Smanji širinu stupca"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2535
+#: packages/admin/src/components/PortableTextEditor.tsx:2539
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4950,8 +4950,8 @@ msgstr "Definirano u kodu"
 #: packages/admin/src/components/TaxonomyManager.tsx:448
 #: packages/admin/src/components/TaxonomyManager.tsx:1414
 #: packages/admin/src/components/TaxonomyManager.tsx:1430
-#: packages/admin/src/components/Widgets.tsx:793
-#: packages/admin/src/components/Widgets.tsx:915
+#: packages/admin/src/components/Widgets.tsx:801
+#: packages/admin/src/components/Widgets.tsx:923
 #: packages/admin/src/routes/byline-schema.tsx:359
 #: packages/admin/src/routes/byline-schema.tsx:454
 msgid "Delete"
@@ -4977,7 +4977,7 @@ msgstr "Izbrisati „{0}“?"
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:343
 #: packages/admin/src/components/settings/BackupSettings.tsx:340
 #: packages/admin/src/components/TaxonomyManager.tsx:445
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:897
 #: packages/admin/src/routes/byline-schema.tsx:451
 msgid "Delete {0}"
 msgstr "Izbriši {0}"
@@ -4988,7 +4988,7 @@ msgid "Delete {0} field"
 msgstr "Izbriši polje {0}"
 
 #. placeholder {0}: area.label
-#: packages/admin/src/components/Widgets.tsx:741
+#: packages/admin/src/components/Widgets.tsx:749
 msgid "Delete {0} widget area"
 msgstr "Izbriši područje widgeta {0}"
 
@@ -5063,12 +5063,12 @@ msgid "Delete folder"
 msgstr "Izbriši mapu"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
-#: packages/admin/src/components/editor/GalleryNode.tsx:233
-#: packages/admin/src/components/editor/GalleryNode.tsx:234
+#: packages/admin/src/components/editor/GalleryNode.tsx:237
+#: packages/admin/src/components/editor/GalleryNode.tsx:238
 msgid "Delete gallery"
 msgstr "Izbriši galeriju"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4917
+#: packages/admin/src/components/PortableTextEditor.tsx:4921
 msgid "Delete image"
 msgstr "Izbriši sliku"
 
@@ -5146,11 +5146,11 @@ msgstr ""
 msgid "Delete video"
 msgstr "Izbriši videozapis"
 
-#: packages/admin/src/components/Widgets.tsx:791
+#: packages/admin/src/components/Widgets.tsx:799
 msgid "Delete Widget Area?"
 msgstr "Izbrisati područje widgeta?"
 
-#: packages/admin/src/components/Widgets.tsx:913
+#: packages/admin/src/components/Widgets.tsx:921
 msgid "Delete widget?"
 msgstr ""
 
@@ -5202,8 +5202,8 @@ msgstr "Brisanjem polja „{0}“ uklonit će se i {1, plural, one {# pohranjena
 #: packages/admin/src/components/settings/BackupSettings.tsx:381
 #: packages/admin/src/components/TaxonomyManager.tsx:1415
 #: packages/admin/src/components/TaxonomyManager.tsx:1431
-#: packages/admin/src/components/Widgets.tsx:794
-#: packages/admin/src/components/Widgets.tsx:916
+#: packages/admin/src/components/Widgets.tsx:802
+#: packages/admin/src/components/Widgets.tsx:924
 #: packages/admin/src/routes/bylines.tsx:540
 msgid "Deleting..."
 msgstr "Brisanje..."
@@ -5254,7 +5254,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:636
-#: packages/admin/src/components/PortableTextEditor.tsx:4811
+#: packages/admin/src/components/PortableTextEditor.tsx:4815
 msgid "Describe the image"
 msgstr "Opišite sliku"
 
@@ -5279,7 +5279,7 @@ msgstr "Opišite čemu služi ovaj odjeljak..."
 #: packages/admin/src/components/RegistryPluginDetail.tsx:915
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
-#: packages/admin/src/components/Widgets.tsx:511
+#: packages/admin/src/components/Widgets.tsx:519
 msgid "Description"
 msgstr "Opis"
 
@@ -5430,15 +5430,15 @@ msgstr "Ukloni dovršeno: {0}"
 msgid "Dismiss import suggestion"
 msgstr "Odbaci prijedlog uvoza"
 
-#: packages/admin/src/components/ContentEditor.tsx:3801
+#: packages/admin/src/components/ContentEditor.tsx:3810
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3594
+#: packages/admin/src/components/PortableTextEditor.tsx:3598
 msgid "Dismiss section error"
 msgstr "Odbaci pogrešku odjeljka"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3561
+#: packages/admin/src/components/PortableTextEditor.tsx:3565
 msgid "Dismiss table paste error"
 msgstr "Odbaci pogrešku lijepljenja tablice"
 
@@ -5642,7 +5642,7 @@ msgstr "Povucite i ispustite datoteke ovdje"
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Povucite i ispustite ili kliknite za pregledavanje (.xml)"
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drag here to add"
 msgstr "Povucite ovdje za dodavanje"
 
@@ -5653,7 +5653,7 @@ msgstr "Povucite za promjenu redoslijeda"
 #. placeholder {0}: field.label
 #. placeholder {0}: widget.title ?? t`widget`
 #: packages/admin/src/components/ContentTypeEditor.tsx:967
-#: packages/admin/src/components/Widgets.tsx:874
+#: packages/admin/src/components/Widgets.tsx:882
 msgid "Drag to reorder {0}"
 msgstr "Povucite za promjenu redoslijeda: {0}"
 
@@ -5661,11 +5661,11 @@ msgstr "Povucite za promjenu redoslijeda: {0}"
 msgid "Drag to set the default order in the sidebar."
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:781
+#: packages/admin/src/components/Widgets.tsx:789
 msgid "Drag widgets here to add them"
 msgstr "Povucite widgete ovdje da biste ih dodali"
 
-#: packages/admin/src/components/Widgets.tsx:543
+#: packages/admin/src/components/Widgets.tsx:551
 msgid "Drag widgets into an area to add them"
 msgstr "Povucite widgete u područje da biste ih dodali"
 
@@ -5689,7 +5689,7 @@ msgstr "Ispustite datoteke za prijenos"
 msgid "Drop one image at a time."
 msgstr "Ispuštajte jednu po jednu sliku."
 
-#: packages/admin/src/components/Widgets.tsx:777
+#: packages/admin/src/components/Widgets.tsx:785
 msgid "Drop to add widget"
 msgstr "Ispustite za dodavanje widgeta"
 
@@ -5805,12 +5805,12 @@ msgstr "Uredi {0}"
 msgid "Edit {0} field"
 msgstr "Uredi polje {0}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2619
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2630
 msgid "Edit {itemLabel}"
 msgstr "Uredi {itemLabel}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2618
+#: packages/admin/src/components/ContentEditor.tsx:2629
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr ""
 
@@ -5841,7 +5841,7 @@ msgstr "Uredi polje potpisa"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4905
+#: packages/admin/src/components/PortableTextEditor.tsx:4909
 msgid "Edit caption"
 msgstr ""
 
@@ -5886,14 +5886,14 @@ msgid "Edit image"
 msgstr "Uredi sliku"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/editor/GalleryNode.tsx:194
+#: packages/admin/src/components/editor/GalleryNode.tsx:198
 msgid "Edit image {0}"
 msgstr "Uredi sliku {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4066
-#: packages/admin/src/components/PortableTextEditor.tsx:4189
-#: packages/admin/src/components/PortableTextEditor.tsx:4898
-#: packages/admin/src/components/PortableTextEditor.tsx:5346
+#: packages/admin/src/components/PortableTextEditor.tsx:4070
+#: packages/admin/src/components/PortableTextEditor.tsx:4193
+#: packages/admin/src/components/PortableTextEditor.tsx:4902
+#: packages/admin/src/components/PortableTextEditor.tsx:5350
 msgid "Edit link"
 msgstr "Uredi poveznicu"
 
@@ -6122,7 +6122,7 @@ msgid "Embed"
 msgstr "Ugradi"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2639
+#: packages/admin/src/components/PortableTextEditor.tsx:2643
 msgid "Embed a {0}"
 msgstr "Ugradi: {0}"
 
@@ -6206,7 +6206,7 @@ msgstr "EmDash će pretražiti postojeći sadržaj kako bi prikazao gdje se medi
 msgid "Empty"
 msgstr ""
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:176
+#: packages/admin/src/components/editor/GalleryNode.tsx:180
 msgid "Empty gallery — open settings to add images"
 msgstr "Prazna galerija – otvorite postavke za dodavanje slika"
 
@@ -6394,7 +6394,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5202
+#: packages/admin/src/components/ContentEditor.tsx:5211
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Unesite valjani URL (npr. https://primjer.hr)"
 
@@ -6431,7 +6431,7 @@ msgstr "Unesite e-poštu"
 msgid "Enter name"
 msgstr "Unesite ime"
 
-#: packages/admin/src/components/ContentEditor.tsx:4350
+#: packages/admin/src/components/ContentEditor.tsx:4359
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6439,7 +6439,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4126
+#: packages/admin/src/components/ContentEditor.tsx:4135
 msgid "Enter text..."
 msgstr ""
 
@@ -6499,11 +6499,11 @@ msgstr "unos na strani koja povezuje"
 msgid "Error"
 msgstr "Pogreška"
 
-#: packages/admin/src/components/Widgets.tsx:287
+#: packages/admin/src/components/Widgets.tsx:295
 msgid "Error adding widget"
 msgstr "Pogreška pri dodavanju widgeta"
 
-#: packages/admin/src/components/Widgets.tsx:365
+#: packages/admin/src/components/Widgets.tsx:373
 msgid "Error reordering widgets"
 msgstr "Pogreška pri promjeni redoslijeda widgeta"
 
@@ -6511,7 +6511,7 @@ msgstr "Pogreška pri promjeni redoslijeda widgeta"
 msgid "Error saving section"
 msgstr "Pogreška pri spremanju odjeljka"
 
-#: packages/admin/src/components/Widgets.tsx:856
+#: packages/admin/src/components/Widgets.tsx:864
 msgid "Error updating widget"
 msgstr "Pogreška pri ažuriranju widgeta"
 
@@ -7556,8 +7556,8 @@ msgstr "Opoziv API tokena nije uspio"
 msgid "Failed to rewrite URLs"
 msgstr "Prepisivanje URL-ova nije uspjelo"
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
-#: packages/admin/src/components/ContentEditor.tsx:3793
+#: packages/admin/src/components/ContentEditor.tsx:3550
+#: packages/admin/src/components/ContentEditor.tsx:3802
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7893,7 +7893,7 @@ msgstr "Naziv datoteke ne može se promijeniti nakon prijenosa"
 msgid "Files upload as soon as you add them."
 msgstr "Datoteke se prenose čim ih dodate."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2537
+#: packages/admin/src/components/PortableTextEditor.tsx:2541
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
@@ -7994,11 +7994,11 @@ msgstr "Samo komentatori koji komentiraju prvi put"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2593
+#: packages/admin/src/components/ContentEditor.tsx:2604
 msgid "Fix invalid fields before changing the publication date"
 msgstr "Ispravite nevaljana polja prije promjene datuma objave"
 
-#: packages/admin/src/components/ContentEditor.tsx:2516
+#: packages/admin/src/components/ContentEditor.tsx:2527
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Ispravite nevaljana polja prije promjene rasporeda"
 
@@ -8072,7 +8072,7 @@ msgstr "Za potpun uvoz, uključujući skice i sav sadržaj, izvezite iz WordPres
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Za najbolji uvoz instalirajte dodatak <0>EmDash Exporter</0> na svoju WordPress web-stranicu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Format selection"
 msgstr "Oblikuj odabir"
 
@@ -8120,13 +8120,13 @@ msgstr "Potpun administratorski pristup"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2587
+#: packages/admin/src/components/PortableTextEditor.tsx:2591
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Galerija"
 
-#: packages/admin/src/components/editor/GalleryNode.tsx:221
-#: packages/admin/src/components/editor/GalleryNode.tsx:222
+#: packages/admin/src/components/editor/GalleryNode.tsx:225
+#: packages/admin/src/components/editor/GalleryNode.tsx:226
 msgid "Gallery settings"
 msgstr "Postavke galerije"
 
@@ -8168,7 +8168,7 @@ msgstr "Dajte ovom pristupnom ključu naziv kako biste ga kasnije lakše prepozn
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2503
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Go back to editing first."
 msgstr ""
 
@@ -8352,8 +8352,8 @@ msgstr ""
 msgid "Hidden from search engines until you go live"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 msgid "Hide comments"
 msgstr ""
 
@@ -8405,7 +8405,7 @@ msgstr "Pogoci"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Zadrži unos dok ga netko uređuje i odbij ostale pisce"
 
-#: packages/admin/src/components/ContentEditor.tsx:4586
+#: packages/admin/src/components/ContentEditor.tsx:4595
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Sadrži ID unosa. Postavite ciljnu zbirku u odjeljku Vrste sadržaja kako biste umjesto toga birali unose."
 
@@ -8417,7 +8417,7 @@ msgstr "Početna stranica"
 msgid "Hooks"
 msgstr "Kuke (hooks)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2522
 msgid "Horizontal"
 msgstr ""
 
@@ -8550,7 +8550,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2574
+#: packages/admin/src/components/PortableTextEditor.tsx:2578
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8572,7 +8572,7 @@ msgstr "Slika {0}"
 msgid "Image actions"
 msgstr "Radnje slike"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4776
+#: packages/admin/src/components/PortableTextEditor.tsx:4780
 msgid "Image controls"
 msgstr "Kontrole slike"
 
@@ -8580,7 +8580,7 @@ msgstr "Kontrole slike"
 msgid "Image from media library"
 msgstr "Slika iz medijske biblioteke"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5344
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Image link"
 msgstr "Poveznica slike"
 
@@ -8602,7 +8602,7 @@ msgid "Image replaced."
 msgstr "Slika je zamijenjena."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:504
-#: packages/admin/src/components/PortableTextEditor.tsx:4910
+#: packages/admin/src/components/PortableTextEditor.tsx:4914
 msgid "Image settings"
 msgstr "Postavke slike"
 
@@ -8843,8 +8843,8 @@ msgstr "Ugrađeno"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Ugrađeni se blokovi koriste stilovima vaše web-stranice. Vaša web-stranica uklanja skripte, oznake i atribute stila te prazni iframeove osim YouTubea i Vimea."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3791
-#: packages/admin/src/components/PortableTextEditor.tsx:5413
+#: packages/admin/src/components/PortableTextEditor.tsx:3795
+#: packages/admin/src/components/PortableTextEditor.tsx:5417
 msgid "Inline Code"
 msgstr "Kod u retku"
 
@@ -8869,7 +8869,7 @@ msgstr "Umetni blok koda"
 msgid "Insert a horizontal rule"
 msgstr "Umetni vodoravnu crtu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2618
+#: packages/admin/src/components/PortableTextEditor.tsx:2622
 msgid "Insert a reusable section"
 msgstr "Umetni odjeljak za višekratnu upotrebu"
 
@@ -8877,11 +8877,11 @@ msgstr "Umetni odjeljak za višekratnu upotrebu"
 msgid "Insert a table"
 msgstr "Umetni tablicu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2575
+#: packages/admin/src/components/PortableTextEditor.tsx:2579
 msgid "Insert an image"
 msgstr "Umetni sliku"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2588
+#: packages/admin/src/components/PortableTextEditor.tsx:2592
 msgid "Insert an image gallery"
 msgstr "Umetni galeriju slika"
 
@@ -8889,8 +8889,8 @@ msgstr "Umetni galeriju slika"
 msgid "Insert block"
 msgstr "Umetni blok"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5360
-#: packages/admin/src/components/PortableTextEditor.tsx:5370
+#: packages/admin/src/components/PortableTextEditor.tsx:5364
+#: packages/admin/src/components/PortableTextEditor.tsx:5374
 msgid "Insert block after current block"
 msgstr "Umetni blok iza trenutačnog bloka"
 
@@ -8898,12 +8898,12 @@ msgstr "Umetni blok iza trenutačnog bloka"
 msgid "Insert block below"
 msgstr "Umetni blok ispod"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5494
+#: packages/admin/src/components/PortableTextEditor.tsx:5498
 msgid "Insert HTML"
 msgstr "Umetni HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3697
-#: packages/admin/src/components/PortableTextEditor.tsx:5487
+#: packages/admin/src/components/PortableTextEditor.tsx:3701
+#: packages/admin/src/components/PortableTextEditor.tsx:5491
 msgid "Insert image"
 msgstr "Umetni sliku"
 
@@ -8932,7 +8932,7 @@ msgstr "Umetni odjeljak"
 msgid "Insert table"
 msgstr "Umetni tablicu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3711
+#: packages/admin/src/components/PortableTextEditor.tsx:3715
 msgid "Insert video"
 msgstr "Umetni videozapis"
 
@@ -8994,7 +8994,7 @@ msgstr "NEVALJAN HANDLE"
 msgid "Invalid invite link"
 msgstr "Nevaljana poveznica pozivnice"
 
-#: packages/admin/src/components/ContentEditor.tsx:5295
+#: packages/admin/src/components/ContentEditor.tsx:5304
 msgid "Invalid JSON"
 msgstr "Nevaljan JSON"
 
@@ -9056,7 +9056,7 @@ msgstr "Izolirani okvir"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3180
+#: packages/admin/src/components/ContentEditor.tsx:3191
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
@@ -9072,8 +9072,8 @@ msgstr "Pokrenut je negdje drugdje, pa se njegov plan više ne može mijenjati. 
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3788
-#: packages/admin/src/components/PortableTextEditor.tsx:5389
+#: packages/admin/src/components/PortableTextEditor.tsx:3792
+#: packages/admin/src/components/PortableTextEditor.tsx:5393
 msgid "Italic"
 msgstr "Kurziv"
 
@@ -9138,7 +9138,7 @@ msgstr ""
 msgid "Joining..."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3536
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr ""
@@ -9233,7 +9233,7 @@ msgstr "Kotlin"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:542
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:131
 #: packages/admin/src/components/TaxonomyManager.tsx:962
-#: packages/admin/src/components/Widgets.tsx:501
+#: packages/admin/src/components/Widgets.tsx:509
 #: packages/admin/src/routes/byline-schema.tsx:224
 msgid "Label"
 msgstr "Natpis"
@@ -9308,7 +9308,7 @@ msgstr "Zadnje korišteno {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Kasniji unosi nisu učitani. Raspon sadrži više unosa nego što kalendar može prikazati."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2515
+#: packages/admin/src/components/PortableTextEditor.tsx:2519
 msgid "Layout"
 msgstr ""
 
@@ -9339,8 +9339,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:321
-#: packages/admin/src/components/PortableTextEditor.tsx:4347
-#: packages/admin/src/components/PortableTextEditor.tsx:4468
+#: packages/admin/src/components/PortableTextEditor.tsx:4351
+#: packages/admin/src/components/PortableTextEditor.tsx:4472
 msgid "Left"
 msgstr "Lijevo"
 
@@ -9364,7 +9364,7 @@ msgstr "Ograničenje"
 #: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:553
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:141
-#: packages/admin/src/components/PortableTextEditor.tsx:5573
+#: packages/admin/src/components/PortableTextEditor.tsx:5577
 msgid "Link"
 msgstr "Poveznica"
 
@@ -9372,7 +9372,7 @@ msgstr "Poveznica"
 msgid "Link expired"
 msgstr "Poveznica je istekla"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
+#: packages/admin/src/components/PortableTextEditor.tsx:4171
 msgid "Link options"
 msgstr "Opcije poveznice"
 
@@ -9456,7 +9456,7 @@ msgstr "Veze na"
 msgid "Links to {0}"
 msgstr "Povezuje se na: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2350
+#: packages/admin/src/components/PortableTextEditor.tsx:2354
 msgid "List"
 msgstr "Popis"
 
@@ -9521,7 +9521,7 @@ msgid "Load preview"
 msgstr "Učitaj pregled"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/components/ContentEditor.tsx:3241
 #: packages/admin/src/router.tsx:4167
 msgid "Loading"
 msgstr "Učitavanje"
@@ -9566,7 +9566,7 @@ msgstr "Učitavanje konfiguracije..."
 msgid "Loading content..."
 msgstr "Učitavanje sadržaja..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3524
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "Loading editor..."
 msgstr "Učitavanje uređivača..."
 
@@ -9615,7 +9615,7 @@ msgstr "Učitavanje dodataka..."
 msgid "Loading redirects..."
 msgstr "Učitavanje preusmjeravanja..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5020
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Loading references..."
 msgstr "Učitavanje referenci..."
 
@@ -9652,7 +9652,7 @@ msgstr "Učitavanje plana uvoza…"
 msgid "Loading usage"
 msgstr "Učitavanje korištenja"
 
-#: packages/admin/src/components/Widgets.tsx:440
+#: packages/admin/src/components/Widgets.tsx:448
 msgid "Loading widgets..."
 msgstr "Učitavanje widgeta..."
 
@@ -9776,7 +9776,7 @@ msgstr "Lua"
 msgid "Main library"
 msgstr "Glavna biblioteka"
 
-#: packages/admin/src/components/Widgets.tsx:504
+#: packages/admin/src/components/Widgets.tsx:512
 msgid "Main Sidebar"
 msgstr "Glavna bočna traka"
 
@@ -9794,7 +9794,7 @@ msgstr "Upravljaj: {0} za {1}"
 msgid "Manage bylines in {entryLocale}"
 msgstr "Upravljaj potpisima na jeziku: {entryLocale}"
 
-#: packages/admin/src/components/Widgets.tsx:458
+#: packages/admin/src/components/Widgets.tsx:466
 msgid "Manage content widgets in your widget areas"
 msgstr "Upravljajte widgetima sadržaja u svojim područjima widgeta"
 
@@ -10023,7 +10023,7 @@ msgid "Medium section heading"
 msgstr "Srednji naslov odjeljka"
 
 #: packages/admin/src/components/Widgets.tsx:119
-#: packages/admin/src/components/Widgets.tsx:1001
+#: packages/admin/src/components/Widgets.tsx:1009
 msgid "Menu"
 msgstr "Izbornik"
 
@@ -10189,7 +10189,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Više radnji za {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4314
+#: packages/admin/src/components/PortableTextEditor.tsx:4318
 msgid "More formatting"
 msgstr "Više oblikovanja"
 
@@ -10233,7 +10233,7 @@ msgstr "Premjestiti „{title}“ u smeće? Kasnije ga možete vratiti."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4987
+#: packages/admin/src/components/ContentEditor.tsx:4996
 #: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "Pomakni {0} dolje"
@@ -10250,7 +10250,7 @@ msgstr "Pomakni {0} kasnije"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4976
+#: packages/admin/src/components/ContentEditor.tsx:4985
 #: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "Pomakni {0} gore"
@@ -10450,7 +10450,7 @@ msgstr "Moj sjajni blog"
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:38
 #: packages/admin/src/components/users/UserDetail.tsx:143
 #: packages/admin/src/components/users/UserDetail.tsx:150
-#: packages/admin/src/components/Widgets.tsx:491
+#: packages/admin/src/components/Widgets.tsx:499
 msgid "Name"
 msgstr "Ime"
 
@@ -10500,8 +10500,8 @@ msgstr "novo"
 msgid "NEW"
 msgstr "NOVO"
 
-#: packages/admin/src/components/ContentEditor.tsx:2611
-#: packages/admin/src/components/ContentEditor.tsx:2616
+#: packages/admin/src/components/ContentEditor.tsx:2622
+#: packages/admin/src/components/ContentEditor.tsx:2627
 msgid "New {itemLabel}"
 msgstr "Novi {itemLabel}"
 
@@ -10754,7 +10754,7 @@ msgstr "Još nema vrsta sadržaja."
 msgid "No custom fields yet"
 msgstr "Još nema prilagođenih polja"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4872
+#: packages/admin/src/components/PortableTextEditor.tsx:4876
 msgid "No description yet"
 msgstr "Još nema opisa"
 
@@ -10995,7 +10995,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Još nema preusmjeravanja"
 
-#: packages/admin/src/components/ContentEditor.tsx:4930
+#: packages/admin/src/components/ContentEditor.tsx:4939
 msgid "No references selected."
 msgstr "Nije odabrana nijedna referenca."
 
@@ -11068,7 +11068,7 @@ msgstr "Još nema korisnika."
 msgid "No versions yet"
 msgstr ""
 
-#: packages/admin/src/components/Widgets.tsx:580
+#: packages/admin/src/components/Widgets.tsx:588
 msgid "No widget areas yet. Create one to get started."
 msgstr "Još nema područja widgeta. Stvorite prvo za početak."
 
@@ -11081,7 +11081,7 @@ msgid "Non-guest"
 msgstr "Nije gost"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:320
-#: packages/admin/src/components/PortableTextEditor.tsx:4467
+#: packages/admin/src/components/PortableTextEditor.tsx:4471
 msgid "None"
 msgstr "Ništa"
 
@@ -11114,13 +11114,13 @@ msgstr "Nije upareno"
 msgid "Not recorded in this version"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3531
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3552
 msgid "Not saved yet"
 msgstr ""
 
@@ -11183,7 +11183,7 @@ msgstr "Broj objava po stranici u prikazima popisa"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5450
 msgid "Numbered List"
 msgstr "Numerirani popis"
 
@@ -11196,7 +11196,7 @@ msgstr "OAuth autorizacija zahtijeva HTTPS. Upotrijebite ručno unesene vjerodaj
 msgid "Off"
 msgstr "Isključeno"
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3538
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr ""
@@ -11280,7 +11280,7 @@ msgid "Open"
 msgstr "Otvori"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4965
+#: packages/admin/src/components/ContentEditor.tsx:4974
 msgid "Open {0} in a new tab"
 msgstr "Otvori {0} u novoj kartici"
 
@@ -11458,7 +11458,7 @@ msgstr ""
 msgid "Outline"
 msgstr "Struktura"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2536
+#: packages/admin/src/components/PortableTextEditor.tsx:2540
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -12286,8 +12286,8 @@ msgstr "Brzo stvaranje imenuje relaciju prema ovom polju i ovoj zbirci, broj uno
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2351
-#: packages/admin/src/components/PortableTextEditor.tsx:5472
+#: packages/admin/src/components/PortableTextEditor.tsx:2355
+#: packages/admin/src/components/PortableTextEditor.tsx:5476
 msgid "Quote"
 msgstr "Citat"
 
@@ -12462,7 +12462,7 @@ msgstr "Preusmjeravanja"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Preusmjeravanja koja čine petlju bit će uvezena isključena"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5635
+#: packages/admin/src/components/PortableTextEditor.tsx:5639
 msgid "Redo"
 msgstr "Ponovi"
 
@@ -12584,8 +12584,8 @@ msgid "visualEditing.removeImage"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
-#: packages/admin/src/components/ContentEditor.tsx:5488
-#: packages/admin/src/components/ContentEditor.tsx:5554
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5563
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
@@ -12595,7 +12595,7 @@ msgstr ""
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5608
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12607,7 +12607,7 @@ msgstr "Ukloni"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:5000
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12625,8 +12625,8 @@ msgid "Remove {entry}"
 msgstr "Ukloni {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
-#: packages/admin/src/components/ContentEditor.tsx:5486
-#: packages/admin/src/components/ContentEditor.tsx:5552
+#: packages/admin/src/components/ContentEditor.tsx:5495
+#: packages/admin/src/components/ContentEditor.tsx:5561
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12676,9 +12676,9 @@ msgstr "Ukloniti sliku?"
 msgid "Remove item {0}"
 msgstr "Ukloni stavku {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4044
-#: packages/admin/src/components/PortableTextEditor.tsx:4201
-#: packages/admin/src/components/PortableTextEditor.tsx:4844
+#: packages/admin/src/components/PortableTextEditor.tsx:4048
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4848
 msgid "Remove link"
 msgstr "Ukloni poveznicu"
 
@@ -12855,9 +12855,9 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
-#: packages/admin/src/components/ContentEditor.tsx:5443
-#: packages/admin/src/components/ContentEditor.tsx:5478
-#: packages/admin/src/components/ContentEditor.tsx:5544
+#: packages/admin/src/components/ContentEditor.tsx:5452
+#: packages/admin/src/components/ContentEditor.tsx:5487
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:344
@@ -12872,8 +12872,8 @@ msgstr ""
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4866
-#: packages/admin/src/components/PortableTextEditor.tsx:4948
+#: packages/admin/src/components/PortableTextEditor.tsx:4870
+#: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12885,7 +12885,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
-#: packages/admin/src/components/ContentEditor.tsx:5442
+#: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12910,7 +12910,7 @@ msgstr "Zamijeni varijantu za tamni način za {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:477
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4947
+#: packages/admin/src/components/PortableTextEditor.tsx:4951
 msgid "Replace image"
 msgstr "Zamijeni sliku"
 
@@ -12928,7 +12928,7 @@ msgstr "Zamijeniti izvornu sliku?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Zamjena izvornika dostupna je uz izvorni omjer stranica."
 
-#: packages/admin/src/components/ContentEditor.tsx:5035
+#: packages/admin/src/components/ContentEditor.tsx:5044
 msgid "Replace reference"
 msgstr "Zamijeni referencu"
 
@@ -13101,7 +13101,7 @@ msgstr "Promijeni veličinu obrezivanja od gornjeg lijevog kuta. Upotrijebite ti
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Promijeni veličinu obrezivanja od gornjeg desnog kuta. Upotrijebite tipke sa strelicama."
 
-#: packages/admin/src/components/ContentEditor.tsx:3621
+#: packages/admin/src/components/ContentEditor.tsx:3630
 msgid "Resize settings panel"
 msgstr "Promijeni veličinu ploče postavki"
 
@@ -13128,7 +13128,7 @@ msgid "Resolving publisher handle..."
 msgstr "Razrješavanje handlea izdavača..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5462
+#: packages/admin/src/components/PortableTextEditor.tsx:5466
 msgid "Restart numbering"
 msgstr "Ponovno započni numeriranje"
 
@@ -13172,7 +13172,7 @@ msgid "Retired"
 msgstr "Umirovljeno"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5023
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13330,14 +13330,14 @@ msgid "Rich text content"
 msgstr "Sadržaj obogaćenog teksta"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2854
+#: packages/admin/src/components/PortableTextEditor.tsx:2858
 msgid "Rich text editor"
 msgstr "Uređivač obogaćenog teksta"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4349
-#: packages/admin/src/components/PortableTextEditor.tsx:4470
+#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4474
 msgid "Right"
 msgstr "Desno"
 
@@ -13392,7 +13392,7 @@ msgid "Row added above"
 msgstr "Redak dodan iznad"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4447
+#: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Redak dodan ispod"
 
@@ -13438,7 +13438,7 @@ msgstr "Primjer sadržaja"
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Save"
 msgstr "Spremi"
 
@@ -13446,11 +13446,11 @@ msgstr "Spremi"
 msgid "Save (Enter)"
 msgstr "Spremi (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4825
+#: packages/admin/src/components/PortableTextEditor.tsx:4829
 msgid "Save alt text"
 msgstr "Spremi alternativni tekst"
 
-#: packages/admin/src/components/ContentEditor.tsx:3214
+#: packages/admin/src/components/ContentEditor.tsx:3225
 msgid "Save anyway"
 msgstr "Svejedno spremi"
 
@@ -13475,7 +13475,7 @@ msgstr "Spremi sadržaj kao skicu prije objave"
 msgid "Save date"
 msgstr "Spremi datum"
 
-#: packages/admin/src/components/ContentEditor.tsx:3431
+#: packages/admin/src/components/ContentEditor.tsx:3440
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr ""
@@ -13516,8 +13516,8 @@ msgstr "Spremi postavke"
 msgid "visualEditing.saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3537
 #: packages/admin/src/components/ContentEditor.tsx:3546
+#: packages/admin/src/components/ContentEditor.tsx:3555
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Spremljeno"
@@ -13540,8 +13540,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3548
 #: packages/admin/src/components/FieldEditor.tsx:1856
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13556,7 +13556,7 @@ msgstr ""
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/users/UserDetail.tsx:321
-#: packages/admin/src/components/Widgets.tsx:1070
+#: packages/admin/src/components/Widgets.tsx:1078
 msgid "Saving..."
 msgstr "Spremanje..."
 
@@ -13905,7 +13905,7 @@ msgstr "Pretraživo"
 msgid "Searching…"
 msgstr "Pretraživanje…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2617
+#: packages/admin/src/components/PortableTextEditor.tsx:2621
 msgid "Section"
 msgstr "Odjeljak"
 
@@ -14021,9 +14021,9 @@ msgid "Select {darkLabel}"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
-#: packages/admin/src/components/ContentEditor.tsx:5442
-#: packages/admin/src/components/ContentEditor.tsx:5503
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5451
+#: packages/admin/src/components/ContentEditor.tsx:5512
+#: packages/admin/src/components/ContentEditor.tsx:5573
 #: packages/admin/src/components/ImageFieldRenderer.tsx:736
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -14038,7 +14038,7 @@ msgstr "Odaberi {title}"
 msgid "Select a collection"
 msgstr "Odaberite zbirku"
 
-#: packages/admin/src/components/Widgets.tsx:1043
+#: packages/admin/src/components/Widgets.tsx:1051
 msgid "Select a component..."
 msgstr "Odaberite komponentu..."
 
@@ -14051,7 +14051,7 @@ msgstr "Odaberite vrstu sadržaja"
 msgid "Select a location"
 msgstr "Odaberite lokaciju"
 
-#: packages/admin/src/components/Widgets.tsx:1006
+#: packages/admin/src/components/Widgets.tsx:1014
 msgid "Select a menu..."
 msgstr "Odaberite izbornik..."
 
@@ -14072,7 +14072,7 @@ msgstr "Odaberi sve na ovoj stranici"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5038
+#: packages/admin/src/components/ContentEditor.tsx:5047
 msgid "Select at least one entry."
 msgstr "Odaberite barem jedan unos."
 
@@ -14109,13 +14109,13 @@ msgstr "Odaberi favicon"
 msgid "Select Favicon"
 msgstr "Odaberi favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5505
-#: packages/admin/src/components/ContentEditor.tsx:5570
+#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5579
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Odaberi datoteku"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:3729
 msgid "Select gallery images"
 msgstr "Odaberi slike galerije"
 
@@ -14123,7 +14123,7 @@ msgstr "Odaberi slike galerije"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3696
+#: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
 msgstr "Odaberi sliku"
 
@@ -14170,7 +14170,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Odaberite najviše 50 objava odjednom."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3710
+#: packages/admin/src/components/PortableTextEditor.tsx:3714
 msgid "Select video"
 msgstr "Odaberi videozapis"
 
@@ -14211,7 +14211,7 @@ msgstr "Odabrane objave"
 msgid "Selection"
 msgstr "Odabir"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
+#: packages/admin/src/components/PortableTextEditor.tsx:4007
 msgid "Selection actions"
 msgstr ""
 
@@ -14370,7 +14370,7 @@ msgid "Setting up..."
 msgstr "Postavljanje..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3398
+#: packages/admin/src/components/ContentEditor.tsx:3407
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14440,8 +14440,8 @@ msgstr ""
 msgid "Show changes"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3087
+#: packages/admin/src/components/ContentEditor.tsx:3088
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14719,7 +14719,7 @@ msgstr "Preskočeno"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2922
+#: packages/admin/src/components/ContentEditor.tsx:2933
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14976,9 +14976,9 @@ msgstr "Započnite s primjerima objava i stranica iz predloška. Preporučeno za
 msgid "Start writing with plain text"
 msgstr "Počnite pisati običnim tekstom"
 
-#: packages/admin/src/components/ContentEditor.tsx:4268
-#: packages/admin/src/components/ContentEditor.tsx:4293
-#: packages/admin/src/components/PortableTextEditor.tsx:2339
+#: packages/admin/src/components/ContentEditor.tsx:4277
+#: packages/admin/src/components/ContentEditor.tsx:4302
+#: packages/admin/src/components/PortableTextEditor.tsx:2343
 msgid "Start writing, or type '/' for commands"
 msgstr "Počnite pisati ili upišite „/“ za naredbe"
 
@@ -15056,8 +15056,8 @@ msgstr "Pohranjene sigurnosne kopije"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Pohranjuje se po jeziku – svaki prijevod potpisa dobiva vlastitu vrijednost."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3790
-#: packages/admin/src/components/PortableTextEditor.tsx:5405
+#: packages/admin/src/components/PortableTextEditor.tsx:3794
+#: packages/admin/src/components/PortableTextEditor.tsx:5409
 msgid "Strikethrough"
 msgstr "Precrtano"
 
@@ -15069,7 +15069,7 @@ msgstr "Struktura"
 msgid "Structured"
 msgstr "Strukturirano"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2533
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 msgid "Style"
 msgstr ""
 
@@ -15091,11 +15091,11 @@ msgstr "Potpolja"
 msgid "Subscriber"
 msgstr "Pretplatnik"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4328
+#: packages/admin/src/components/PortableTextEditor.tsx:4332
 msgid "Subscript"
 msgstr "Indeks"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4334
+#: packages/admin/src/components/PortableTextEditor.tsx:4338
 msgid "Superscript"
 msgstr "Eksponent"
 
@@ -15147,11 +15147,11 @@ msgstr "Sustavna polja"
 msgid "Table"
 msgstr "Tablica"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3538
+#: packages/admin/src/components/PortableTextEditor.tsx:3542
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Ćelije tablice prihvaćaju samo tekst, poveznice i oblikovanje."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4437
+#: packages/admin/src/components/PortableTextEditor.tsx:4441
 msgid "Table controls"
 msgstr "Kontrole tablice"
 
@@ -15160,7 +15160,7 @@ msgid "Table deleted"
 msgstr "Tablica izbrisana"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tablica umetnuta"
 
@@ -15168,7 +15168,7 @@ msgstr "Tablica umetnuta"
 msgid "Table size"
 msgstr "Veličina tablice"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3535
+#: packages/admin/src/components/PortableTextEditor.tsx:3539
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Tablice se ne mogu lijepiti unutar popisa ili citata. Zalijepite tablicu u zaseban odlomak i pokušajte ponovno."
 
@@ -15305,11 +15305,11 @@ msgid "test@example.com"
 msgstr "proba@primjer.hr"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2528
+#: packages/admin/src/components/PortableTextEditor.tsx:2532
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5649
+#: packages/admin/src/components/PortableTextEditor.tsx:5653
 msgid "Text formatting"
 msgstr "Oblikovanje teksta"
 
@@ -15642,16 +15642,16 @@ msgstr "Widget polja dodatka nije se uspio prikazati."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Dodatak nije spremio ove promjene. Pregledajte ih prije ažuriranja uređivača."
 
-#: packages/admin/src/components/ContentEditor.tsx:2864
+#: packages/admin/src/components/ContentEditor.tsx:2875
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2869
+#: packages/admin/src/components/ContentEditor.tsx:2880
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2858
+#: packages/admin/src/components/ContentEditor.tsx:2042
+#: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Rezultat dodatka je zastario jer se uređivač promijenio dok je dodatak radio."
 
@@ -15873,7 +15873,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3361
+#: packages/admin/src/components/PortableTextEditor.tsx:3365
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15907,7 +15907,7 @@ msgstr "Ovaj kod nije valjan ili je već iskorišten."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Ova je zbirka definirana u kodu. Neke se postavke ovdje ne mogu mijenjati. Uredite datoteku live.config.ts kako biste izmijenili shemu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3514
 msgid "This content cannot be edited safely"
 msgstr "Ovaj sadržaj nije moguće sigurno urediti"
 
@@ -15935,11 +15935,11 @@ msgstr "Ovo ne izgleda kao valjani ključ za migraciju. Generirajte novi u dodat
 msgid "This domain is already in the list. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3204
+#: packages/admin/src/components/ContentEditor.tsx:3215
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Ovaj se unos promijenio negdje drugdje nakon što ste ga otvorili."
 
-#: packages/admin/src/components/ContentEditor.tsx:2522
+#: packages/admin/src/components/ContentEditor.tsx:2533
 #: packages/admin/src/router.tsx:1587
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Ovaj se unos promijenio negdje drugdje. Svejedno spremite ili ponovno učitajte za noviju verziju."
@@ -15960,11 +15960,11 @@ msgstr "Ovaj unos nema URL dok ne bude objavljen. Umjesto toga zalijepite URL."
 msgid "This entry is open somewhere else"
 msgstr "Ovaj je unos otvoren negdje drugdje"
 
-#: packages/admin/src/components/ContentEditor.tsx:3191
+#: packages/admin/src/components/ContentEditor.tsx:3202
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Ovaj je unos samo za čitanje jer njegova shema upotrebljava vrste polja koje ova verzija EmDasha ne podržava."
 
-#: packages/admin/src/components/ContentEditor.tsx:2506
+#: packages/admin/src/components/ContentEditor.tsx:2517
 msgid "This entry is still loading."
 msgstr ""
 
@@ -15984,17 +15984,17 @@ msgstr ""
 msgid "This export is large"
 msgstr "Ovaj je izvoz velik"
 
-#: packages/admin/src/components/ContentEditor.tsx:4060
-#: packages/admin/src/components/ContentEditor.tsx:4068
+#: packages/admin/src/components/ContentEditor.tsx:4069
+#: packages/admin/src/components/ContentEditor.tsx:4077
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Ova verzija EmDasha ne može uređivati ovo polje."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3493
+#: packages/admin/src/components/PortableTextEditor.tsx:3497
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Ovo polje sadrži tablični sadržaj koji uređivač ne može sačuvati. Ažurirajte ga putem API-ja prije uređivanja ili spremanja ovog sadržaja."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3512
+#: packages/admin/src/components/PortableTextEditor.tsx:3516
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Ovo polje sadrži nepodržane Portable Text oznake: <0>{markList}</0>. Uklonite ih putem API-ja prije uređivanja ili spremanja ovog sadržaja."
 
@@ -16011,7 +16011,7 @@ msgstr "Ovo polje ne prihvaća datoteke vrste {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Ovo polje očekuje popis. Pohranjena vrijednost ostaje nepromijenjena dok je ne zamijenite praznim popisom, čime se briše. Najprije kopirajte što vam iz nje treba."
 
-#: packages/admin/src/components/ContentEditor.tsx:5576
+#: packages/admin/src/components/ContentEditor.tsx:5585
 #: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Ovo je polje obvezno"
@@ -16131,7 +16131,7 @@ msgstr "Ovaj je paket izradila novija ili drukčija verzija EmDasha."
 msgid "This passkey is already registered on this device."
 msgstr "Ovaj je pristupni ključ već registriran na ovom uređaju."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3531
+#: packages/admin/src/components/PortableTextEditor.tsx:3535
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Ovo je lijepljenje preveliko. Zalijepite manje ćelija ili manje teksta odjednom."
 
@@ -16208,12 +16208,12 @@ msgstr "Ovime se uklanja raspored i sadržaj se odmah objavljuje."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Ova spremljena vremenska zona nije prepoznata. Odaberite neki od prijedloga za pouzdan prikaz datuma."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3576
+#: packages/admin/src/components/PortableTextEditor.tsx:3580
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Ovaj odjeljak sadrži tablični sadržaj koji uređivač ne može sačuvati. Ažurirajte odjeljak prije umetanja."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3578
+#: packages/admin/src/components/PortableTextEditor.tsx:3582
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Ovaj odjeljak sadrži nepodržane Portable Text oznake: <0>{0}</0>. Ažurirajte odjeljak prije umetanja."
 
@@ -16271,15 +16271,15 @@ msgstr "Ova je web-stranica postavljena s početnim sadržajem. Nema vlastitih u
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3533
+#: packages/admin/src/components/PortableTextEditor.tsx:3537
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Ovi podatci iz proračunske tablice imaju nevaljane ćelije s navodnicima. Ispravite navodnike ili uklonite tabulatore kao razdjelnike i pokušajte ponovno."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3491
+#: packages/admin/src/components/PortableTextEditor.tsx:3495
 msgid "This table cannot be edited safely"
 msgstr "Ovu tablicu nije moguće sigurno urediti"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3537
+#: packages/admin/src/components/PortableTextEditor.tsx:3541
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Ova tablica ima nepodržano oblikovanje ćelija, spojene ćelije ili širine stupaca. Zalijepite je kao običan tekst ili pojednostavite tablicu i pokušajte ponovno."
 
@@ -16299,7 +16299,7 @@ msgstr "Ova verzija nije vidljiva na web-stranici"
 msgid "This video can't be played."
 msgstr "Ovaj videozapis nije moguće reproducirati."
 
-#: packages/admin/src/components/Widgets.tsx:792
+#: packages/admin/src/components/Widgets.tsx:800
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
 msgstr "Ovime će se izbrisati područje widgeta i svi njegovi widgeti. Ova se radnja ne može poništiti."
 
@@ -16359,7 +16359,7 @@ msgstr "Vremenska zona"
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
-#: packages/admin/src/components/Widgets.tsx:978
+#: packages/admin/src/components/Widgets.tsx:986
 msgid "Title"
 msgstr "Naslov"
 
@@ -16617,9 +16617,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4251
-#: packages/admin/src/components/PortableTextEditor.tsx:4253
-#: packages/admin/src/components/PortableTextEditor.tsx:4270
+#: packages/admin/src/components/PortableTextEditor.tsx:4255
+#: packages/admin/src/components/PortableTextEditor.tsx:4257
+#: packages/admin/src/components/PortableTextEditor.tsx:4274
 msgid "Turn into"
 msgstr "Pretvori u"
 
@@ -16690,7 +16690,7 @@ msgstr "Nepodudaranje vrste ({0})"
 msgid "Type to filter"
 msgstr "Tipkajte za filtriranje"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3650
+#: packages/admin/src/components/PortableTextEditor.tsx:3654
 msgid "Type to search"
 msgstr "Tipkajte za pretraživanje"
 
@@ -16712,13 +16712,13 @@ msgstr "Tržnica nije dostupna"
 msgid "Unassigned"
 msgstr "Nedodijeljeno"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3789
-#: packages/admin/src/components/PortableTextEditor.tsx:5397
+#: packages/admin/src/components/PortableTextEditor.tsx:3793
+#: packages/admin/src/components/PortableTextEditor.tsx:5401
 msgid "Underline"
 msgstr "Podcrtano"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5628
+#: packages/admin/src/components/PortableTextEditor.tsx:5632
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Poništi"
@@ -16839,8 +16839,8 @@ msgstr "Neriješena dodjela"
 msgid "visualEditing.unsaved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3536
 #: packages/admin/src/components/ContentEditor.tsx:3545
+#: packages/admin/src/components/ContentEditor.tsx:3554
 msgid "Unsaved changes"
 msgstr ""
 
@@ -16873,14 +16873,14 @@ msgstr "Do {0}"
 msgid "Untitled"
 msgstr "Bez naslova"
 
-#: packages/admin/src/components/ContentEditor.tsx:5402
+#: packages/admin/src/components/ContentEditor.tsx:5411
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Datoteka bez naziva"
 
-#: packages/admin/src/components/Widgets.tsx:613
-#: packages/admin/src/components/Widgets.tsx:881
-#: packages/admin/src/components/Widgets.tsx:914
+#: packages/admin/src/components/Widgets.tsx:621
+#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:922
 msgid "Untitled Widget"
 msgstr "Widget bez naslova"
 
@@ -17052,7 +17052,7 @@ msgstr "Prenesite medije kako biste resurse za višekratnu upotrebu držali na j
 msgid "Upload not finished"
 msgstr "Prijenos nije dovršen"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2604
+#: packages/admin/src/components/PortableTextEditor.tsx:2608
 msgid "Upload or choose a video"
 msgstr "Prenesite ili odaberite videozapis"
 
@@ -17110,7 +17110,7 @@ msgstr "Prijenos videozapisa…"
 #: packages/admin/src/components/FieldEditor.tsx:742
 #: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/PortableTextEditor.tsx:1455
-#: packages/admin/src/components/PortableTextEditor.tsx:2529
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgid "URL"
 msgstr "URL"
 
@@ -17256,7 +17256,7 @@ msgstr "Upotrebljava se kao zamjenska Open Graph slika kada stranica nema vlasti
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Upotrebljava se kao identifikator. Samo mala slova, brojevi i donje crte."
 
-#: packages/admin/src/components/ContentEditor.tsx:4486
+#: packages/admin/src/components/ContentEditor.tsx:4495
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Upotrebljava se kao glavni vizual ove objave na stranicama s popisima i na vrhu objave"
 
@@ -17412,7 +17412,7 @@ msgstr ""
 msgid "Version restored"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2523
 msgid "Vertical"
 msgstr ""
 
@@ -17420,7 +17420,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2603
+#: packages/admin/src/components/PortableTextEditor.tsx:2607
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Videozapis"
@@ -17635,7 +17635,7 @@ msgstr "Što će se uvesti"
 msgid "What will happen when you import"
 msgstr "Što će se dogoditi pri uvozu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3205
+#: packages/admin/src/components/ContentEditor.tsx:3216
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Ono što ste upisali i dalje je ovdje. Spremanjem se zamjenjuje novija verzija."
 
@@ -17716,20 +17716,20 @@ msgstr "Zašto je ovo važno?"
 msgid "Wide"
 msgstr "Široko"
 
-#: packages/admin/src/components/Widgets.tsx:874
-#: packages/admin/src/components/Widgets.tsx:889
+#: packages/admin/src/components/Widgets.tsx:882
+#: packages/admin/src/components/Widgets.tsx:897
 msgid "widget"
 msgstr "widget"
 
-#: packages/admin/src/components/Widgets.tsx:283
+#: packages/admin/src/components/Widgets.tsx:291
 msgid "Widget added"
 msgstr "Widget dodan"
 
-#: packages/admin/src/components/Widgets.tsx:264
+#: packages/admin/src/components/Widgets.tsx:272
 msgid "Widget area created"
 msgstr "Područje widgeta stvoreno"
 
-#: packages/admin/src/components/Widgets.tsx:722
+#: packages/admin/src/components/Widgets.tsx:730
 msgid "Widget area deleted"
 msgstr "Područje widgeta izbrisano"
 
@@ -17737,15 +17737,15 @@ msgstr "Područje widgeta izbrisano"
 msgid "Widget areas"
 msgstr "Područja widgeta"
 
-#: packages/admin/src/components/Widgets.tsx:844
+#: packages/admin/src/components/Widgets.tsx:852
 msgid "Widget deleted"
 msgstr "Widget izbrisan"
 
-#: packages/admin/src/components/Widgets.tsx:981
+#: packages/admin/src/components/Widgets.tsx:989
 msgid "Widget title"
 msgstr "Naslov widgeta"
 
-#: packages/admin/src/components/Widgets.tsx:852
+#: packages/admin/src/components/Widgets.tsx:860
 msgid "Widget updated"
 msgstr "Widget ažuriran"
 
@@ -17754,7 +17754,7 @@ msgstr "Widget ažuriran"
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
-#: packages/admin/src/components/Widgets.tsx:456
+#: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
 #: packages/admin/src/router.tsx:3573
 msgid "Widgets"
@@ -17837,7 +17837,7 @@ msgstr "Napišite HTML…"
 msgid "Write JavaScript…"
 msgstr "Napišite JavaScript…"
 
-#: packages/admin/src/components/Widgets.tsx:991
+#: packages/admin/src/components/Widgets.tsx:999
 msgid "Write widget content..."
 msgstr "Napišite sadržaj widgeta..."
 
@@ -18030,7 +18030,7 @@ msgstr "Vaš je račun uspješno stvoren."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Vaš preglednik ne podržava pristupne ključeve. Upotrijebite moderan preglednik poput Chromea, Safarija, Firefoxa ili Edgea."
 
-#: packages/admin/src/components/ContentEditor.tsx:3179
+#: packages/admin/src/components/ContentEditor.tsx:3190
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr ""
 

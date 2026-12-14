@@ -775,4 +775,32 @@ describe("adaptSandboxEntry", () => {
 			"collides with another field's 'action_id'",
 		);
 	});
+
+	it("skips null sandboxed Portable Text blocks and fields when checking dark_action_id", () => {
+		const malformed = createDescriptor({
+			portableTextBlocks: [
+				null,
+				{ type: "brandLogo", label: "Brand logo", fields: [null] },
+			] as never,
+		});
+		expect(() => adaptSandboxEntry({}, malformed)).not.toThrow();
+
+		const colliding = createDescriptor({
+			portableTextBlocks: [
+				null,
+				{
+					type: "brandLogo",
+					label: "Brand logo",
+					fields: [
+						null,
+						{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "caption" },
+						{ type: "text_input", action_id: "caption", label: "Caption" },
+					],
+				},
+			] as never,
+		});
+		expect(() => adaptSandboxEntry({}, colliding)).toThrow(
+			"collides with another field's 'action_id'",
+		);
+	});
 });

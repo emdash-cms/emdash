@@ -2212,8 +2212,12 @@ export interface PortableTextEditorProps {
 	minimal?: boolean;
 	/** Callback when a block node requests sidebar space (e.g. image settings) */
 	onBlockSidebarOpen?: (panel: BlockSidebarPanel) => void;
-	/** Callback when a block node closes its sidebar */
-	onBlockSidebarClose?: () => void;
+	/**
+	 * Callback when a block node closes its sidebar, or the editor unmounts with
+	 * one open. Receives the panel this editor opened, which the host may have
+	 * already closed or replaced.
+	 */
+	onBlockSidebarClose?: (panel: BlockSidebarPanel) => void;
 	/**
 	 * `boxed` (default) frames the editor with a border and an attached
 	 * toolbar. `document` lays it out like a page: no frame, a floating toolbar
@@ -3170,7 +3174,7 @@ export function PortableTextEditor({
 	onBlockSidebarOpenRef.current = onBlockSidebarOpen;
 	const onBlockSidebarCloseRef = React.useRef(onBlockSidebarClose);
 	onBlockSidebarCloseRef.current = onBlockSidebarClose;
-	const openedBlockSidebarRef = React.useRef(false);
+	const openedBlockSidebarRef = React.useRef<BlockSidebarPanel | null>(null);
 
 	React.useEffect(() => {
 		if (!editor) return;
@@ -3179,25 +3183,25 @@ export function PortableTextEditor({
 		const storages = [editorStorage.image, editorStorage.gallery].filter(
 			(storage): storage is Record<string, unknown> => storage !== undefined,
 		);
+		const closeOpenedPanel = () => {
+			const panel = openedBlockSidebarRef.current;
+			if (!panel) return;
+			openedBlockSidebarRef.current = null;
+			onBlockSidebarCloseRef.current?.(panel);
+		};
 		for (const storage of storages) {
 			storage.onOpenBlockSidebar = (panel: BlockSidebarPanel) => {
-				openedBlockSidebarRef.current = true;
+				openedBlockSidebarRef.current = panel;
 				onBlockSidebarOpenRef.current?.(panel);
 			};
-			storage.onCloseBlockSidebar = () => {
-				openedBlockSidebarRef.current = false;
-				onBlockSidebarCloseRef.current?.();
-			};
+			storage.onCloseBlockSidebar = closeOpenedPanel;
 		}
 		return () => {
 			for (const storage of storages) {
 				storage.onOpenBlockSidebar = null;
 				storage.onCloseBlockSidebar = null;
 			}
-			if (openedBlockSidebarRef.current) {
-				openedBlockSidebarRef.current = false;
-				onBlockSidebarCloseRef.current?.();
-			}
+			closeOpenedPanel();
 		};
 	}, [editor]);
 
