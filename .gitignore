@@ -6,6 +6,8 @@ dist/
 
 # generated types
 .astro/
+# Astro writes this when a dev server or browser test runs from the repo root; sites keep their own.
+/emdash-env.d.ts
 
 /themes
 

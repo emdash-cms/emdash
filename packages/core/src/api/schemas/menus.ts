@@ -59,7 +59,11 @@ export const createMenuItemBody = z
 export const updateMenuItemBody = z
 	.object({
 		label: z.string().min(1).optional(),
-		customUrl: safeHref.optional(),
+		/** Changes what the item links to, together with the reference and URL fields. */
+		type: menuItemTypeEnum.optional(),
+		referenceCollection: z.string().min(1).nullish(),
+		referenceId: z.string().min(1).nullish(),
+		customUrl: safeHref.nullish(),
 		target: z.string().optional(),
 		titleAttr: z.string().optional(),
 		cssClasses: z.string().optional(),
@@ -67,6 +71,30 @@ export const updateMenuItemBody = z
 		sortOrder: z.number().int().min(0).optional(),
 	})
 	.strict()
+	.superRefine((body, ctx) => {
+		// An entry, term or listing page item without its reference would vanish from the site.
+		if (body.type === undefined) {
+			for (const field of ["referenceCollection", "referenceId"] as const) {
+				if (body[field] !== undefined) {
+					ctx.addIssue({
+						code: "custom",
+						path: ["type"],
+						message: `type is required when ${field} is sent`,
+					});
+				}
+			}
+			return;
+		}
+		if (body.type === "custom") return;
+		const field = body.type === "collection" ? "referenceCollection" : "referenceId";
+		if (!body[field]) {
+			ctx.addIssue({
+				code: "custom",
+				path: [field],
+				message: `${field} is required when type is "${body.type}"`,
+			});
+		}
+	})
 	.meta({ id: "UpdateMenuItemBody" });
 
 export const reorderMenuItemsBody = z
