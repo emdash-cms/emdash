@@ -770,7 +770,7 @@ With `scope: "title"` the query matches only each collection's title field inste
 
 ## Error handling
 
-Content queries return operational errors in their result instead of throwing. A missing entry is not an operational error: `entry` is `null` and `error` remains undefined.
+`getEmDashCollection()` and `getEmDashEntry()` return content-loader errors in their result; unexpected related-data hydration errors reject the promise. See [Content queries](#content-queries) for the rejection behavior and fallback caching requirements. A missing entry is not an operational error: `entry` is `null` and `error` remains undefined.
 
 ```ts
 const { entry, error } = await getEmDashEntry("posts", slug);
