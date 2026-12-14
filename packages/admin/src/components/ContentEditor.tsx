@@ -1228,7 +1228,10 @@ export function ContentEditor({
 	const closeComments = React.useCallback(() => setCommentsOpen(false), []);
 
 	const handleBlockSidebarOpen = useStableCallback((panel: BlockSidebarPanel) => {
-		setBlockSidebarPanel(panel);
+		setBlockSidebarPanel((previous) => {
+			if (previous && previous !== panel) previous.onClose();
+			return panel;
+		});
 		if (!roomForMarginAndSettings) setCommentsOpen(false);
 	});
 

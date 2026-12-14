@@ -419,8 +419,7 @@ describe("An image in a block's rich text", () => {
 			body: [{ _type: "image", _key: "img-2", asset: { _ref: "", url: PHOTO }, alt: "Chart" }],
 		};
 
-		async function openSettingsFor(blockLabel: string, imageAlt: string) {
-			await page.getByRole("button", { name: blockLabel, exact: true }).click();
+		async function clickImageSettings(imageAlt: string) {
 			await userEvent.click(page.getByRole("img", { name: imageAlt }));
 			const toolbar = page.elementLocator(
 				await vi.waitFor(() => {
@@ -432,8 +431,23 @@ describe("An image in a block's rich text", () => {
 				}),
 			);
 			await toolbar.getByRole("button", { name: "Image settings" }).click();
+		}
+
+		async function openSettingsFor(blockLabel: string, imageAlt: string) {
+			await page.getByRole("button", { name: blockLabel, exact: true }).click();
+			await clickImageSettings(imageAlt);
 			await expect.element(page.getByRole("textbox", { name: "Alt text" })).toHaveValue(imageAlt);
 		}
+
+		it("reopens a block's image panel in one click after another block's panel replaced it", async () => {
+			await renderEditor([richTextBlock, notesBlock], [richText(false), notes]);
+			await openSettingsFor("Rich text", "Diagram");
+			await openSettingsFor("Notes", "Chart");
+
+			await clickImageSettings("Diagram");
+
+			await expect.element(page.getByRole("textbox", { name: "Alt text" })).toHaveValue("Diagram");
+		});
 
 		it.each([
 			[
