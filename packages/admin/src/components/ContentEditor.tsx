@@ -1238,6 +1238,14 @@ export function ContentEditor({
 			return null;
 		});
 	}, []);
+	// Several rich text editors share the sidebar, so an editor may only close its own panel.
+	const closeBlockSidebarPanel = React.useCallback((panel: BlockSidebarPanel) => {
+		setBlockSidebarPanel((previous) => {
+			if (previous !== panel) return previous;
+			previous.onClose();
+			return null;
+		});
+	}, []);
 	const settingsPanel = useSettingsPanel({
 		panelId: settingsPanelId,
 		side: panelSide,
@@ -3260,9 +3268,7 @@ export function ContentEditor({
 															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 														pluginBlocks,
 														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose: hostsRichText
-															? handleBlockSidebarClose
-															: undefined,
+														onBlockSidebarClose: hostsRichText ? closeBlockSidebarPanel : undefined,
 														manifest,
 														readOnly,
 														timezone,
@@ -3865,8 +3871,8 @@ interface FieldRendererProps {
 	pluginBlocks?: PluginBlockDef[];
 	/** Callback when a block node requests sidebar space */
 	onBlockSidebarOpen?: (panel: BlockSidebarPanel) => void;
-	/** Callback when a block node closes its sidebar */
-	onBlockSidebarClose?: () => void;
+	/** Callback when a block node closes its sidebar, with the panel it opened */
+	onBlockSidebarClose?: (panel: BlockSidebarPanel) => void;
 	/** Admin manifest for resolving sandboxed field widget elements */
 	manifest?: import("../lib/api/client.js").AdminManifest | null;
 	/** Staged reference selections for every reference field, by field slug. */
