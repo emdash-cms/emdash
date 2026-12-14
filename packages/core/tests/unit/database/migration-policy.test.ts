@@ -14,7 +14,11 @@ import {
 	PendingMigrationsError,
 	resolveRuntimeMigrationMode,
 } from "../../../src/database/migrations/policy.js";
-import { MIGRATION_NAMES, runMigrations } from "../../../src/database/migrations/runner.js";
+import {
+	getRegisteredMigrationKeys,
+	MIGRATION_NAMES,
+	runMigrations,
+} from "../../../src/database/migrations/runner.js";
 import { createTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 class QueryCountingPlugin implements KyselyPlugin {
@@ -167,5 +171,11 @@ describe("runtime migration policy execution", () => {
 		await enforceRuntimeMigrationPolicy(db.withPlugin(counter), "manual");
 
 		expect(counter.count).toBe(0);
+	});
+});
+
+describe("migration registration order", () => {
+	it("registers runner migrations in the exact same order as MIGRATION_NAMES", () => {
+		expect(getRegisteredMigrationKeys()).toEqual(MIGRATION_NAMES);
 	});
 });

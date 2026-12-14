@@ -253,6 +253,10 @@ class StaticMigrationProvider implements MigrationProvider {
 	}
 }
 
+export function getRegisteredMigrationKeys(): readonly string[] {
+	return Object.keys(MIGRATIONS);
+}
+
 export function createMigrator(db: Kysely<Database>, options?: MigrationOptions): Migrator {
 	return new Migrator({
 		db,

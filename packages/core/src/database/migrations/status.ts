@@ -115,7 +115,7 @@ export const MIGRATION_NAMES: readonly string[] = Object.freeze([...REGISTERED_M
 
 const LATEST_MIGRATION = MIGRATION_NAMES.at(-1)!;
 
-/** Total number of registered migrations. Exported for use in tests. */
+/** Total number of registered migrations. */
 export const MIGRATION_COUNT = MIGRATION_NAMES.length;
 
 export interface MigrationStatus {
@@ -196,11 +196,7 @@ export const MIGRATION_TABLE = "_emdash_migrations";
 
 export interface MigrationOptions {
 	migrationTableSchema?: string;
-	/**
-	 * Override how long to wait for a concurrent migrator to finish before
-	 * giving up. Defaults to MIGRATION_RACE_WAIT_MS; tests shorten it so the
-	 * give-up path doesn't take 10 seconds per case.
-	 */
+	/** Override how long to wait for a concurrent migrator before giving up. Defaults to MIGRATION_RACE_WAIT_MS. */
 	raceWaitMs?: number;
 	/**
 	 * Refuse with MigrationRowLimitError, before taking the migration lock, when
@@ -221,10 +217,8 @@ export interface MigrationOptions {
 	latestMigrationApplied?: boolean | null;
 }
 
-/** Pattern for escaping special regex characters. Matches the shared helper in `database/repositories/content.ts`. */
 const REGEX_ESCAPE_PATTERN = /[.*+?^${}()|[\]\\]/g;
 
-/** Escape special regex characters so a string can be embedded literally in `new RegExp()`. */
 export function escapeRegExp(value: string): string {
 	return value.replace(REGEX_ESCAPE_PATTERN, "\\$&");
 }
@@ -243,8 +237,6 @@ export const MIGRATION_RACE_WAIT_MS = 10_000;
  *   - D1:             `D1_ERROR: no such table: _emdash_migrations: SQLITE_ERROR`
  *   - PostgreSQL:     `relation "_emdash_migrations" does not exist`
  *                     (also occasionally `table "_emdash_migrations" does not exist`)
- *
- * Built from `MIGRATION_TABLE` so a rename cannot drift.
  */
 const MIGRATION_TABLE_MISSING_PATTERN = new RegExp(
 	`(?:no such table:\\s*(?:[a-z][a-z0-9_]*\\.)?${escapeRegExp(MIGRATION_TABLE)}\\b` +
@@ -273,11 +265,8 @@ export function deepErrorMessage(error: unknown): string {
 /**
  * Read the count of applied migrations.
  *
- * Returns `null` only when the migration table does not exist yet (which is
- * the normal state on a fresh database before the first migration runs).
- * Any other error is rethrown so callers do not silently mask connection
- * failures, permission errors, or other unexpected driver problems behind a
- * 10s wait and a bogus "we're done" verdict.
+ * Returns `null` when the migration table does not exist yet; rethrows all
+ * other database errors.
  */
 export async function getAppliedMigrationCount(db: Kysely<Database>): Promise<number | null> {
 	try {
