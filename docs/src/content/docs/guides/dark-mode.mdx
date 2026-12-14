@@ -5,7 +5,7 @@ description: Follow the visitor's color scheme, let editors pick a dark counterp
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-A site decides between light and dark in one of two ways: the visitor's system preference, or an explicit choice the site stores for that visitor. EmDash components read both signals through one convention on the `<html>` element. This page describes that convention, how to give an image field a dark counterpart, and how to render it with the `Image` component from `emdash/ui`.
+A site decides between light and dark in one of two ways: the visitor's system preference, or an explicit choice the site stores for that visitor. EmDash components read both signals through one convention on the `<html>` element. This page describes that convention, how to give an image field or a rich text image a dark counterpart, and how to render it with the `Image` component from `emdash/ui`.
 
 ## Theme convention
 
@@ -141,6 +141,43 @@ When the dark image comes from somewhere else, such as a second image field, pas
 ```astro
 <Image image={post.data.hero} darkVariant={post.data.hero_dark} />
 ```
+
+### Rich text images
+
+Images inserted into a Portable Text field with the editor's image button can carry a dark variant too. Turn it on per `portableText` field the same way: switch on **Dark mode variant** when you edit the field under **Content Types**, or set the widget option in a seed file:
+
+```json title=".emdash/seed.json"
+{
+	"slug": "body",
+	"label": "Body",
+	"type": "portableText",
+	"options": { "darkVariant": true }
+}
+```
+
+A `portableText` field inside a [block type](/guides/blocks/) accepts the same option. Set `options: { darkVariant: true }` on the field in the block type's version, in the seed file or through the schema API. Turning it on is a compatible change; turning it off is a breaking one.
+
+Select an image in the editor, open its settings, and click **Add dark mode variant**. The variant applies as soon as you pick it. Replacing the image keeps the variant, and removing the image removes both. The variant shares the image's alt text, caption, link, alignment, and display size.
+
+The variant is stored on the image node as `darkVariant`, in the same shape as the node's own asset:
+
+```json
+{
+	"_type": "image",
+	"_key": "a1",
+	"asset": { "_ref": "01HXK5MZSN...", "url": "/_emdash/api/media/file/diagram.png" },
+	"alt": "Request flow",
+	"darkVariant": {
+		"asset": { "_ref": "01HXK5N2QT...", "url": "/_emdash/api/media/file/diagram-dark.png" },
+		"width": 1600,
+		"height": 900
+	}
+}
+```
+
+In a seed file, give the variant's `asset` a `$media` reference, as you would the image's own asset.
+
+`PortableText` from `emdash/ui` renders both images with the same `emdash-image--light` and `emdash-image--dark` classes as `Image`, so nothing changes in the template. Turning the option off hides the slot in the editor but keeps stored variants, which still render.
 
 ### Plugin block images
 

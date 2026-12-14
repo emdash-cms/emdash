@@ -1443,7 +1443,7 @@ function exportNestedMedia(
 	value: unknown,
 	mediaMap: Map<string, MediaInfo>,
 	mediaCounter: { count: number },
-	isGalleryImage = false,
+	isImageAssetContainer = false,
 ): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
@@ -1464,12 +1464,17 @@ function exportNestedMedia(
 		result[key] =
 			record._type === "gallery" && key === "images" && Array.isArray(nested)
 				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
-				: exportNestedMedia(nested, mediaMap, mediaCounter);
+				: exportNestedMedia(
+						nested,
+						mediaMap,
+						mediaCounter,
+						record._type === "image" && key === "darkVariant",
+					);
 	}
 	const asset = result.asset;
 	// Only image assets have their reference shape restored by the seed importer.
 	if (
-		(record._type === "image" || isGalleryImage) &&
+		(record._type === "image" || isImageAssetContainer) &&
 		asset &&
 		typeof asset === "object" &&
 		"_ref" in asset &&
