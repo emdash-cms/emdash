@@ -195,6 +195,16 @@ function assertPluginCommentStatus(
 	}
 }
 
+function refusePluginStatusWrite(input: ContentWriteInput): void {
+	if (!Object.hasOwn(input, "status")) return;
+	throw Object.assign(
+		new Error(
+			"status cannot be set in content data; use content.publish(), content.unpublish() or content.schedule()",
+		),
+		{ name: "VALIDATION_ERROR", code: "VALIDATION_ERROR" },
+	);
+}
+
 function getLocaleCasingRepairVersion(locales: readonly string[]): string | null {
 	if (locales.length === 0) return null;
 	return `1:${locales.toSorted().join(",")}`;
@@ -5441,6 +5451,7 @@ export class EmDashRuntime {
 		input: ContentWriteInput,
 		options?: Parameters<PluginContentCreateCallback>[3],
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		const { seo, ...data } = input;
 		const result = await this.handleContentCreate(
 			collection,
@@ -5482,9 +5493,9 @@ export class EmDashRuntime {
 
 	/**
 	 * Save a sandboxed plugin's update to an entry the way the REST API saves
-	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
-	 * is the entry's status; a `status` of another type is ignored. Every other
-	 * key, including `seo`, is a field value. Content save hooks do not run.
+	 * one. `slug` in the plugin's data is the entry's slug. `status` is refused:
+	 * publication state changes only through the publish operations. Every
+	 * other key, including `seo`, is a field value. Content save hooks do not run.
 	 */
 	async pluginContentUpdate(
 		_pluginId: string,
@@ -5492,20 +5503,20 @@ export class EmDashRuntime {
 		id: string,
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		if (!(await this.pluginWriteTargetExists(collection, id))) {
 			throw Object.assign(new Error(`Content item not found: ${id}`), {
 				name: "NOT_FOUND",
 				code: "NOT_FOUND",
 			});
 		}
-		const { slug, status, ...data } = input;
+		const { slug, ...data } = input;
 		const result = await this.handleContentUpdate(
 			collection,
 			id,
 			{
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
-				...(typeof status === "string" ? { status } : {}),
 			},
 			{ skipSaveHooks: true, exactId: true },
 		);
