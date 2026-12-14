@@ -86,7 +86,7 @@ An `image` sub-field in a repeater offers the same slot. Set `darkVariant` on th
 
 In the admin, edit the repeater field and switch on **Dark mode variant** on the image sub-field. Setting `darkVariant` on a sub-field of any other type is a validation error.
 
-Fields in a [block type](/guides/blocks/) accept the same settings: `options.darkVariant` on an `image` field and `darkVariant` on a repeater's `image` sub-field. The admin has no block type editor, so set them in the block type's version, in the seed file or through the schema API. Turning the slot on is a compatible change; turning it off is a breaking one.
+Fields in a [block type](/guides/blocks/) accept the same settings: `options.darkVariant` on an `image` field and `darkVariant` on a repeater's `image` sub-field. The admin has no block type editor, so set them in the seed file or through the schema API. Turning the slot on is a compatible change; turning it off is a [breaking change](/guides/blocks/#change-a-block-schema) that needs a new block type version.
 
 ### Pick the variant in the editor
 
@@ -157,7 +157,7 @@ Images inserted into a Portable Text field with the editor's image button can ca
 }
 ```
 
-A `portableText` field inside a [block type](/guides/blocks/) accepts the same option. Set `options: { darkVariant: true }` on the field in the block type's version, in the seed file or through the schema API. Turning it on is a compatible change; turning it off is a breaking one.
+A `portableText` field inside a [block type](/guides/blocks/) accepts the same option. Set `options: { darkVariant: true }` on the field in the seed file or through the schema API. Turning it on is a compatible change; turning it off is a [breaking change](/guides/blocks/#change-a-block-schema) that needs a new block type version.
 
 Select an image in the editor, open its settings, and click **Add dark mode variant**. The variant applies as soon as you pick it. Replacing the image keeps the variant, and removing the image removes both. The variant shares the image's alt text, caption, link, alignment, and display size.
 
