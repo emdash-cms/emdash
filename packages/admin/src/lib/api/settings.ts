@@ -129,3 +129,59 @@ export async function changeSiteDomain(domain: string): Promise<{ url: string }>
 	});
 	return parseApiResponse<{ url: string }>(response, i18n._(msg`Failed to change the domain`));
 }
+
+export type CacheRouteLayerStatus = "invalidated" | "not_configured";
+export type CacheObjectLayerStatus = "invalidated" | "not_configured" | "not_requested";
+
+export type CacheInvalidateEntry = {
+	collection: string;
+	id: string;
+	locale?: string;
+};
+
+export type CacheInvalidateRequest =
+	| {
+			all: true;
+			entries?: never;
+			paths?: never;
+			tags?: never;
+	  }
+	| {
+			all?: false;
+			entries: [CacheInvalidateEntry, ...CacheInvalidateEntry[]];
+			paths?: string[];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths: [string, ...string[]];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths?: string[];
+			tags: [string, ...string[]];
+	  };
+
+export interface CacheInvalidateResult {
+	routeCache: CacheRouteLayerStatus;
+	objectCache: CacheObjectLayerStatus;
+	tags: string[];
+	paths: string[];
+}
+
+/**
+ * Manually invalidate cached pages and/or object cache namespaces
+ */
+export async function invalidateCache(
+	input: CacheInvalidateRequest,
+): Promise<CacheInvalidateResult> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/settings/cache/invalidate`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(input),
+	});
+	return parseApiResponse<CacheInvalidateResult>(response, i18n._(msg`Failed to invalidate cache`));
+}

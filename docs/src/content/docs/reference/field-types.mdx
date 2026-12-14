@@ -288,6 +288,10 @@ The value is stored as a JSON array of Portable Text blocks, for example:
 ]
 ```
 
+**Widget options:**
+
+- `darkVariant` — Offer editors a second slot for each image in the text, shown in dark color schemes (default: false). The variant is stored on the image node as `darkVariant`. `portableText` fields in block types accept it too. See [Dark Mode](/guides/dark-mode/#rich-text-images).
+
 Plugins can add custom block types (embeds, widgets, etc.) to the editor. These appear in the slash command menu. Rendering the saved block on the public site requires an Astro component from a native plugin or companion package. See [Portable Text rendering components](/plugins/creating-native-plugins/portable-text-components/).
 
 <Aside>
@@ -317,11 +321,11 @@ Reference to an uploaded image. Includes metadata like dimensions and alt text.
 
 **Widget options:**
 
-- `darkVariant` — Offer editors a second slot for an image shown in dark color schemes (default: false). See [Dark Mode](/guides/dark-mode/).
+- `darkVariant` — Offer editors a second slot for an image shown in dark color schemes (default: false). `image` fields in block types accept it too. See [Dark Mode](/guides/dark-mode/).
 
 **Validation options:**
 
-- `allowedMimeTypes` — Non-empty list of exact MIME types accepted for the selected media
+- `allowedMimeTypes` — Non-empty list of MIME types accepted for the selected media and its dark mode variant. An entry that ends in `/`, such as `image/`, accepts every type in that family.
 
 The value is stored as an object with the media reference and its metadata:
 
@@ -339,7 +343,7 @@ The value is stored as an object with the media reference and its metadata:
 }
 ```
 
-With `darkVariant` enabled, the value can carry the dark counterpart under `darkVariant`, in the same shape:
+With `darkVariant` enabled, the value can carry the dark mode variant under `darkVariant`, in the same shape:
 
 ```json
 {
@@ -372,7 +376,7 @@ Reference to an uploaded file such as a document or PDF.
 
 **Validation options:**
 
-- `allowedMimeTypes` — Non-empty list of exact MIME types accepted for the selected media
+- `allowedMimeTypes` — Non-empty list of MIME types accepted for the selected media. An entry that ends in `/`, such as `application/`, accepts every type in that family.
 
 The value is stored as a provider reference with cached metadata:
 
@@ -537,9 +541,16 @@ The allowed sub-field types are `string`, `text`, `url`, `number`, `integer`, `b
 
 Repeater validation accepts these properties:
 
-- `subFields` — One or more sub-field definitions. Each definition requires `slug`, `label`, and `type`; it can also set `required`. A `select` sub-field supplies its choices through `options`. When defining the schema through a seed, the schema API, or code, an `image` sub-field can set `validation.allowedMimeTypes` to control accepted media and uploads, including inside a block type. For example, `validation: { allowedMimeTypes: ["image/svg+xml"] }` opts that image sub-field into SVG uploads; the global upload defaults remain unchanged. An `image` sub-field can also set `darkVariant: true` to offer a dark mode image in each row, stored on the image value as `darkVariant` (`row.logo.darkVariant`); see [Dark Mode](/guides/dark-mode/). `darkVariant` on a sub-field of any other type is rejected.
+- `subFields` — One or more sub-field definitions. Each definition requires `slug`, `label`, and `type`; it can also set `required`. A `select` sub-field supplies its choices through `options`, and an `image` sub-field accepts the settings in [Image sub-fields](#image-sub-fields).
 - `minItems` — Minimum number of rows. Must be zero or greater.
 - `maxItems` — Maximum number of rows. Must be one or greater and cannot be less than `minItems`.
+
+#### Image sub-fields
+
+An `image` sub-field accepts these settings, including in a repeater inside a block type:
+
+- `validation.allowedMimeTypes` — Non-empty list of MIME types accepted for the row's image, its dark mode variant, and uploads to it. An entry that ends in `/`, such as `image/`, accepts every type in that family. Set it when defining the schema in a seed file, through the schema API, or in code. For example, `validation: { allowedMimeTypes: ["image/svg+xml"] }` opts that sub-field into SVG uploads; the global upload defaults remain unchanged.
+- `darkVariant` — Set to `true` to offer editors a second slot for each row's image, shown in dark color schemes. The variant is stored on the image value as `darkVariant` (`row.logo.darkVariant`). See [Dark Mode](/guides/dark-mode/). Setting `darkVariant` on a sub-field of any other type is rejected.
 
 ### `blocks`
 

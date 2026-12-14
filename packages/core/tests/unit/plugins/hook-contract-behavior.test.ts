@@ -93,6 +93,28 @@ describe("hook payloads", () => {
 		},
 	);
 
+	it.each(DELIVERY_KINDS)(
+		"%s media:afterUpload: the storage key URL needs media:bytes:read",
+		async (kind) => {
+			const entry = hookCase("media:afterUpload");
+			const hostEvent = entry.hostEvent();
+			const fileUrl = "/_emdash/api/media/file/01STORAGEKEY.png";
+			const event = { media: { ...hostEvent.media, url: fileUrl } };
+
+			const without = await runHookCase(kind, entry, { event });
+			expect(JSON.stringify(without.delivered)).not.toContain("01STORAGEKEY");
+			expect((without.delivered as { media: { url: string } }).media.url).toBe(
+				"/_emdash/api/media/asset/media-1/a.png",
+			);
+
+			const withBytes = await runHookCase(kind, entry, {
+				event,
+				capabilities: [...entry.capabilities, "media:bytes:read"],
+			});
+			expect((withBytes.delivered as { media: { url: string } }).media.url).toBe(fileUrl);
+		},
+	);
+
 	it.each(
 		DELIVERY_KINDS.flatMap((kind) =>
 			(["page:metadata", "page:fragments"] as const)

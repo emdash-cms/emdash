@@ -658,9 +658,13 @@ describe("project-local migration module resolution", () => {
 				},
 			}),
 		);
+		await writeModule(join(emdashPackage, "identity.json"), JSON.stringify(identity));
 		await writeModule(
 			join(emdashPackage, "migrations.js"),
-			`export async function getCoreMigrationIdentity() { return ${JSON.stringify(identity)}; }`,
+			`import { readFile } from "node:fs/promises";
+export async function getCoreMigrationIdentity() {
+	return JSON.parse(await readFile(new URL("./identity.json", import.meta.url), "utf8"));
+}`,
 		);
 		await writeModule(
 			join(emdashPackage, "executor.js"),

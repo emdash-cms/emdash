@@ -353,3 +353,184 @@ describe("An image inside a block", () => {
 		expect(page.getByRole("button", { name: "Replace Logo" }).query()).toBeNull();
 	});
 });
+
+describe("An image in a block's rich text", () => {
+	const richText = (darkVariant: boolean) =>
+		blockType("rich_text", "Rich text", [
+			{
+				slug: "body",
+				label: "Body",
+				type: "portableText",
+				...(darkVariant ? { options: { darkVariant: true } } : {}),
+			},
+		]);
+	const richTextBlock = {
+		_type: "rich_text",
+		_version: 1,
+		_key: "rich-1",
+		body: [{ _type: "image", _key: "img-1", asset: { _ref: "", url: PHOTO }, alt: "Diagram" }],
+	};
+
+	async function openImageSettings() {
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		await userEvent.click(page.getByRole("img", { name: "Diagram" }));
+		const toolbar = page.elementLocator(
+			await vi.waitFor(() => {
+				const found = document.querySelector<HTMLElement>("[data-emdash-image-bubble-menu]");
+				expect(found).toBeVisible();
+				return found!;
+			}),
+		);
+		await toolbar.getByRole("button", { name: "Image settings" }).click();
+	}
+
+	it("offers a dark mode variant when the block field opts in", async () => {
+		await renderEditor([richTextBlock], [richText(true)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("button", { name: "Add dark mode variant" })).toBeVisible();
+	});
+
+	it("offers no dark mode variant when the block field does not opt in", async () => {
+		await renderEditor([richTextBlock], [richText(false)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
+		expect(page.getByRole("button", { name: "Add dark mode variant" }).query()).toBeNull();
+	});
+
+	it("closes the image settings panel when its host block is collapsed", async () => {
+		await renderEditor([richTextBlock], [richText(true)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).not.toBeInTheDocument();
+	});
+
+	it("closes a gallery's panel when the gallery is deselected after editing another of its images", async () => {
+		const galleryImage = (key: string, alt: string) => ({
+			_type: "image",
+			_key: key,
+			asset: { _ref: "", url: PHOTO },
+			alt,
+		});
+		await renderEditor(
+			[
+				{
+					_type: "rich_text",
+					_version: 1,
+					_key: "rich-1",
+					body: [
+						{
+							_type: "block",
+							_key: "p-1",
+							style: "normal",
+							markDefs: [],
+							children: [{ _type: "span", _key: "s-1", text: "Intro", marks: [] }],
+						},
+						{
+							_type: "gallery",
+							_key: "gallery-1",
+							images: [galleryImage("g-1", "One"), galleryImage("g-2", "Two")],
+						},
+					],
+				},
+			],
+			[richText(false)],
+		);
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		const intro = page.elementLocator(
+			await vi.waitFor(() => {
+				const found = document.querySelector<HTMLElement>(".ProseMirror p");
+				expect(found).toBeVisible();
+				return found!;
+			}),
+		);
+		await userEvent.click(intro);
+		await userEvent.keyboard("{End}{ArrowRight}");
+		await page.getByRole("button", { name: "Gallery settings" }).click();
+		await expect
+			.element(page.getByRole("button", { name: "Close gallery settings" }))
+			.toBeVisible();
+		await page.getByRole("button", { name: "Edit image 2" }).click();
+
+		await userEvent.click(intro);
+
+		await expect
+			.element(page.getByRole("button", { name: "Close gallery settings" }))
+			.not.toBeInTheDocument();
+	});
+
+	describe("when another block's image panel is open", () => {
+		const notes = blockType("notes", "Notes", [
+			{ slug: "body", label: "Body", type: "portableText" },
+		]);
+		const notesBlock = {
+			_type: "notes",
+			_version: 1,
+			_key: "notes-1",
+			body: [{ _type: "image", _key: "img-2", asset: { _ref: "", url: PHOTO }, alt: "Chart" }],
+		};
+
+		async function clickImageSettings(imageAlt: string) {
+			await userEvent.click(page.getByRole("img", { name: imageAlt }));
+			const toolbar = page.elementLocator(
+				await vi.waitFor(() => {
+					const found = [
+						...document.querySelectorAll<HTMLElement>("[data-emdash-image-bubble-menu]"),
+					].find((menu) => menu.checkVisibility());
+					expect(found).toBeDefined();
+					return found!;
+				}),
+			);
+			await toolbar.getByRole("button", { name: "Image settings" }).click();
+		}
+
+		async function openSettingsFor(blockLabel: string, imageAlt: string) {
+			await page.getByRole("button", { name: blockLabel, exact: true }).click();
+			await clickImageSettings(imageAlt);
+			await expect.element(page.getByRole("textbox", { name: "Alt text" })).toHaveValue(imageAlt);
+		}
+
+		it("reopens a block's image panel in one click after another block's panel replaced it", async () => {
+			await renderEditor([richTextBlock, notesBlock], [richText(false), notes]);
+			await openSettingsFor("Rich text", "Diagram");
+			await openSettingsFor("Notes", "Chart");
+
+			await clickImageSettings("Diagram");
+
+			await expect.element(page.getByRole("textbox", { name: "Alt text" })).toHaveValue("Diagram");
+		});
+
+		it.each([
+			[
+				"was closed",
+				async () => {
+					await page.getByRole("button", { name: "Close image settings" }).click();
+				},
+			],
+			[
+				"was applied",
+				async () => {
+					await page.getByRole("textbox", { name: "Alt text" }).fill("Flow diagram");
+					await page.getByRole("button", { name: "Apply" }).click();
+				},
+			],
+			["was left open", async () => {}],
+		])("keeps that panel open when collapsing a block whose panel %s", async (_, leavePanel) => {
+			await renderEditor([richTextBlock, notesBlock], [richText(false), notes]);
+			await openSettingsFor("Rich text", "Diagram");
+			await leavePanel();
+
+			await openSettingsFor("Notes", "Chart");
+			await page.getByRole("textbox", { name: "Alt text" }).fill("Quarterly chart");
+			await page.getByRole("button", { name: "Rich text", exact: true }).click();
+
+			await expect.element(page.getByRole("img", { name: "Diagram" })).not.toBeInTheDocument();
+			await expect
+				.element(page.getByRole("textbox", { name: "Alt text" }))
+				.toHaveValue("Quarterly chart");
+		});
+	});
+});

@@ -1228,13 +1228,24 @@ export function ContentEditor({
 	const closeComments = React.useCallback(() => setCommentsOpen(false), []);
 
 	const handleBlockSidebarOpen = useStableCallback((panel: BlockSidebarPanel) => {
-		setBlockSidebarPanel(panel);
+		setBlockSidebarPanel((previous) => {
+			if (previous && previous !== panel) previous.onClose();
+			return panel;
+		});
 		if (!roomForMarginAndSettings) setCommentsOpen(false);
 	});
 
 	const handleBlockSidebarClose = React.useCallback(() => {
 		setBlockSidebarPanel((previous) => {
 			previous?.onClose();
+			return null;
+		});
+	}, []);
+	// Several rich text editors share the sidebar, so an editor may only close its own panel.
+	const closeBlockSidebarPanel = React.useCallback((panel: BlockSidebarPanel) => {
+		setBlockSidebarPanel((previous) => {
+			if (previous !== panel) return previous;
+			previous.onClose();
 			return null;
 		});
 	}, []);
@@ -3240,6 +3251,8 @@ export function ContentEditor({
 													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
 													const isDocumentBody =
 														field.kind === "portableText" && name === "content";
+													const hostsRichText =
+														field.kind === "portableText" || field.kind === "blocks";
 													const fieldProps: Omit<FieldRendererProps, "value"> = {
 														name,
 														field,
@@ -3257,10 +3270,8 @@ export function ContentEditor({
 														onArrowUpAtStart:
 															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 														pluginBlocks,
-														onBlockSidebarOpen:
-															field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose:
-															field.kind === "portableText" ? handleBlockSidebarClose : undefined,
+														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
+														onBlockSidebarClose: hostsRichText ? closeBlockSidebarPanel : undefined,
 														manifest,
 														readOnly,
 														timezone,
@@ -3863,8 +3874,8 @@ interface FieldRendererProps {
 	pluginBlocks?: PluginBlockDef[];
 	/** Callback when a block node requests sidebar space */
 	onBlockSidebarOpen?: (panel: BlockSidebarPanel) => void;
-	/** Callback when a block node closes its sidebar */
-	onBlockSidebarClose?: () => void;
+	/** Callback when a block node closes its sidebar, with the panel it opened */
+	onBlockSidebarClose?: (panel: BlockSidebarPanel) => void;
 	/** Admin manifest for resolving sandboxed field widget elements */
 	manifest?: import("../lib/api/client.js").AdminManifest | null;
 	/** Staged reference selections for every reference field, by field slug. */
@@ -4251,6 +4262,7 @@ function FieldRenderer({
 			);
 
 		case "portableText": {
+			const imageDarkVariant = !Array.isArray(field.options) && field.options?.darkVariant === true;
 			if (chrome) {
 				return (
 					<div
@@ -4271,6 +4283,7 @@ function FieldRenderer({
 							onBlockSidebarOpen={onBlockSidebarOpen}
 							onBlockSidebarClose={onBlockSidebarClose}
 							editable={!readOnly}
+							imageDarkVariant={imageDarkVariant}
 						/>
 					</div>
 				);
@@ -4303,6 +4316,7 @@ function FieldRenderer({
 						onBlockSidebarClose={onBlockSidebarClose}
 						editable={!readOnly}
 						collaboration={collaboration}
+						imageDarkVariant={imageDarkVariant}
 					/>
 				</div>
 			);

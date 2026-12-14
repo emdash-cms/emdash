@@ -849,6 +849,15 @@ export async function cachedQueryWithEpochs<T>(
 	return value;
 }
 
+/**
+ * Whether an object-cache backend is configured for this runtime, regardless
+ * of per-request bypasses (such as preview or route-cache fill).
+ */
+export async function isObjectCacheConfigured(): Promise<boolean> {
+	const backend = await getBackend();
+	return backend !== null;
+}
+
 /** Whether object-cache reads are active for the current request. */
 export async function isObjectCacheActive(): Promise<boolean> {
 	const backend = await getBackend();

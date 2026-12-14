@@ -1414,8 +1414,9 @@ async function addReferenceLinks(
 }
 
 /**
- * Convert a stored media value (image or file) to `$media` syntax. Values that
- * don't point at a known media row are kept as they are.
+ * Convert a stored media value (image or file) to `$media` syntax, including an
+ * image's `darkVariant`. Values that don't point at a known media row are kept
+ * as they are.
  */
 function toSeedMedia(
 	value: unknown,
@@ -1423,9 +1424,19 @@ function toSeedMedia(
 	mediaCounter: { count: number },
 ): unknown {
 	if (!value || typeof value !== "object") return value;
-	const mediaValue = value as { id?: unknown; alt?: unknown; caption?: unknown; meta?: unknown };
+	const mediaValue = value as {
+		id?: unknown;
+		alt?: unknown;
+		caption?: unknown;
+		meta?: unknown;
+		darkVariant?: unknown;
+	};
+	const darkVariant =
+		mediaValue.darkVariant == null
+			? undefined
+			: toSeedMedia(mediaValue.darkVariant, mediaMap, mediaCounter);
 	const mediaInfo = typeof mediaValue.id === "string" ? mediaMap.get(mediaValue.id) : undefined;
-	if (!mediaInfo) return value;
+	if (!mediaInfo) return darkVariant === undefined ? value : { ...mediaValue, darkVariant };
 
 	mediaCounter.count++;
 	return {
@@ -1436,6 +1447,7 @@ function toSeedMedia(
 			caption: getMediaCaption(mediaValue) ?? mediaInfo.caption,
 			libraryCaption: mediaInfo.caption ?? null,
 		},
+		...(darkVariant === undefined ? {} : { darkVariant }),
 	};
 }
 
@@ -1443,7 +1455,7 @@ function exportNestedMedia(
 	value: unknown,
 	mediaMap: Map<string, MediaInfo>,
 	mediaCounter: { count: number },
-	isGalleryImage = false,
+	isImageAssetContainer = false,
 ): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
@@ -1464,12 +1476,17 @@ function exportNestedMedia(
 		result[key] =
 			record._type === "gallery" && key === "images" && Array.isArray(nested)
 				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
-				: exportNestedMedia(nested, mediaMap, mediaCounter);
+				: exportNestedMedia(
+						nested,
+						mediaMap,
+						mediaCounter,
+						record._type === "image" && key === "darkVariant",
+					);
 	}
 	const asset = result.asset;
 	// Only image assets have their reference shape restored by the seed importer.
 	if (
-		(record._type === "image" || isGalleryImage) &&
+		(record._type === "image" || isImageAssetContainer) &&
 		asset &&
 		typeof asset === "object" &&
 		"_ref" in asset &&

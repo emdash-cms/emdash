@@ -2,7 +2,27 @@ import { Button, DropdownMenu, Popover, Select, Switch } from "@cloudflare/kumo"
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import * as Icons from "@phosphor-icons/react";
+import {
+	ArrowsHorizontal,
+	ArrowsInLineHorizontal,
+	ArrowsOutLineHorizontal,
+	CaretDown,
+	Columns,
+	ColumnsPlusLeft,
+	ColumnsPlusRight,
+	DotsThree,
+	type Icon,
+	Intersect,
+	Minus,
+	Paragraph,
+	Rows,
+	RowsPlusBottom,
+	RowsPlusTop,
+	SelectionAll,
+	Table,
+	Trash,
+	Union,
+} from "@phosphor-icons/react";
 import type { Editor, Range } from "@tiptap/core";
 import { NodeSelection, type SelectionBookmark, type Transaction } from "@tiptap/pm/state";
 import { CellSelection, cellAround } from "@tiptap/pm/tables";
@@ -16,19 +36,19 @@ import { getTableControlState, runTableAction, type TableActionId } from "./Tabl
 import { selectionIsContainedInTableCells } from "./TableExtensions.js";
 
 // prettier-ignore
-type Action = readonly [TableActionId, MessageDescriptor, Icons.Icon, MessageDescriptor | null, boolean?];
+type Action = readonly [TableActionId, MessageDescriptor, Icon, MessageDescriptor | null, boolean?];
 type ControlState = NonNullable<ReturnType<typeof getTableControlState>>;
 type ControlProps = { editor: Editor; editable?: boolean; onRun?: (label: string) => void };
 // prettier-ignore
 const GROUPS: ReadonlyArray<readonly [MessageDescriptor, readonly Action[]]> = [
-	[msg`Selection`, [["select-row", msg`Select row`, Icons.Rows, null], ["select-column", msg`Select column`, Icons.Columns, null], ["select-table", msg`Select table`, Icons.SelectionAll, null]]],
-	[msg`Rows`, [["add-row-before", msg`Add row above`, Icons.RowsPlusTop, msg`Row added above`], ["add-row-after", msg`Add row below`, Icons.RowsPlusBottom, msg`Row added below`], ["delete-row", msg`Delete row`, Icons.Rows, null]]],
-	[msg`Columns`, [["add-column-before", msg`Add column before`, Icons.ColumnsPlusLeft, msg`Column added before`, true], ["add-column-after", msg`Add column after`, Icons.ColumnsPlusRight, msg`Column added after`, true], ["delete-column", msg`Delete column`, Icons.Columns, null]]],
-	[msg`Headers`, [["header-row", msg`Toggle header row`, Icons.Table, null], ["header-column", msg`Toggle header column`, Icons.Table, null]]],
-	[msg`Cells`, [["merge", msg`Merge selected cells`, Icons.Union, msg`Cells merged`], ["split", msg`Split merged cell`, Icons.Intersect, msg`Cell split`]]],
-	[msg`Widths`, [["decrease-width", msg`Decrease column width`, Icons.ArrowsInLineHorizontal, msg`Column width decreased`], ["increase-width", msg`Increase column width`, Icons.ArrowsOutLineHorizontal, msg`Column width increased`], ["distribute-widths", msg`Distribute columns evenly`, Icons.ArrowsHorizontal, msg`Columns distributed evenly`], ["reset-widths", msg`Reset column widths`, Icons.Columns, msg`Column widths reset`]]],
-		[msg`Document`, [["paragraph-before", msg`Insert paragraph before`, Icons.Paragraph, msg`Paragraph inserted before table`], ["paragraph-after", msg`Insert paragraph after`, Icons.Paragraph, msg`Paragraph inserted after table`]]],
-	[msg`Table`, [["delete-table", msg`Delete table`, Icons.Trash, msg`Table deleted`]]],
+	[msg`Selection`, [["select-row", msg`Select row`, Rows, null], ["select-column", msg`Select column`, Columns, null], ["select-table", msg`Select table`, SelectionAll, null]]],
+	[msg`Rows`, [["add-row-before", msg`Add row above`, RowsPlusTop, msg`Row added above`], ["add-row-after", msg`Add row below`, RowsPlusBottom, msg`Row added below`], ["delete-row", msg`Delete row`, Rows, null]]],
+	[msg`Columns`, [["add-column-before", msg`Add column before`, ColumnsPlusLeft, msg`Column added before`, true], ["add-column-after", msg`Add column after`, ColumnsPlusRight, msg`Column added after`, true], ["delete-column", msg`Delete column`, Columns, null]]],
+	[msg`Headers`, [["header-row", msg`Toggle header row`, Table, null], ["header-column", msg`Toggle header column`, Table, null]]],
+	[msg`Cells`, [["merge", msg`Merge selected cells`, Union, msg`Cells merged`], ["split", msg`Split merged cell`, Intersect, msg`Cell split`]]],
+	[msg`Widths`, [["decrease-width", msg`Decrease column width`, ArrowsInLineHorizontal, msg`Column width decreased`], ["increase-width", msg`Increase column width`, ArrowsOutLineHorizontal, msg`Column width increased`], ["distribute-widths", msg`Distribute columns evenly`, ArrowsHorizontal, msg`Columns distributed evenly`], ["reset-widths", msg`Reset column widths`, Columns, msg`Column widths reset`]]],
+		[msg`Document`, [["paragraph-before", msg`Insert paragraph before`, Paragraph, msg`Paragraph inserted before table`], ["paragraph-after", msg`Insert paragraph after`, Paragraph, msg`Paragraph inserted after table`]]],
+	[msg`Table`, [["delete-table", msg`Delete table`, Trash, msg`Table deleted`]]],
 ];
 const SIZES = Array.from({ length: 10 }, (_, index) => index + 1);
 const SIZE_ITEMS = Object.fromEntries(SIZES.map((size) => [String(size), size]));
@@ -266,7 +286,7 @@ function ActionMenu({
 								const checked = id === "header-row" ? state.headerRow : state.headerColumn;
 								if (checked === "mixed") {
 									// prettier-ignore
-									return <DropdownMenu.Item key={id} {...itemProps} role="menuitemcheckbox" aria-checked="mixed" className={`${itemProps.className} relative ps-8! pe-2!`}><span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center"><Icons.Minus className="h-3 w-3" aria-hidden="true" /></span>{label}<span className="ms-auto text-xs text-kumo-subtle">{t`Mixed`}</span></DropdownMenu.Item>;
+									return <DropdownMenu.Item key={id} {...itemProps} role="menuitemcheckbox" aria-checked="mixed" className={`${itemProps.className} relative ps-8! pe-2!`}><span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center"><Minus className="h-3 w-3" aria-hidden="true" /></span>{label}<span className="ms-auto text-xs text-kumo-subtle">{t`Mixed`}</span></DropdownMenu.Item>;
 								}
 								// prettier-ignore
 								return <DropdownMenu.CheckboxItem key={id} {...itemProps} checked={checked} data-emdash-header-checkbox>{label}</DropdownMenu.CheckboxItem>;
@@ -386,7 +406,7 @@ function TableMenu({
 				onOpenChangeComplete={(open) => !open && finishMenu()}
 			>
 				{/* prettier-ignore */}
-				<DropdownMenu.Trigger render={more ? <Button ref={triggerRef} type="button" variant="ghost" shape="square" className="h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11" onBlur={() => { shortcutReturnRef.current = false; }} aria-label={title} aria-expanded={menuOpen} title={title}><Icons.DotsThree className="h-4 w-4" aria-hidden="true" /></Button> : <Button ref={triggerRef} type="button" variant="ghost" className="h-8 min-w-10 flex-none gap-0.5 rounded-lg px-1.5 text-kumo-subtle hover:bg-kumo-interact/50 hover:text-kumo-default data-popup-open:bg-kumo-interact/50 data-popup-open:text-kumo-default pointer-coarse:min-h-11 pointer-coarse:min-w-11" onMouseDown={(event) => event.preventDefault()} onBlur={() => { shortcutReturnRef.current = false; }} aria-label={title} aria-expanded={menuOpen} aria-keyshortcuts="Alt+F10" title={title} data-emdash-table-trigger=""><Icons.Table className="h-4 w-4" aria-hidden="true" /><Icons.CaretDown className="h-3 w-3" aria-hidden="true" /></Button>} />
+				<DropdownMenu.Trigger render={more ? <Button ref={triggerRef} type="button" variant="ghost" shape="square" className="h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11" onBlur={() => { shortcutReturnRef.current = false; }} aria-label={title} aria-expanded={menuOpen} title={title}><DotsThree className="h-4 w-4" aria-hidden="true" /></Button> : <Button ref={triggerRef} type="button" variant="ghost" className="h-8 min-w-10 flex-none gap-0.5 rounded-lg px-1.5 text-kumo-subtle hover:bg-kumo-interact/50 hover:text-kumo-default data-popup-open:bg-kumo-interact/50 data-popup-open:text-kumo-default pointer-coarse:min-h-11 pointer-coarse:min-w-11" onMouseDown={(event) => event.preventDefault()} onBlur={() => { shortcutReturnRef.current = false; }} aria-label={title} aria-expanded={menuOpen} aria-keyshortcuts="Alt+F10" title={title} data-emdash-table-trigger=""><Table className="h-4 w-4" aria-hidden="true" /><CaretDown className="h-3 w-3" aria-hidden="true" /></Button>} />
 				<DropdownMenu.Content
 					align="start"
 					positionMethod="fixed"
@@ -394,7 +414,7 @@ function TableMenu({
 					className={cn(MENU_CLASS, more ? "min-w-56" : "min-w-48")}
 				>
 					{/* prettier-ignore */}
-					{more || state.inTable ? state.controls && <ActionMenu editor={editor} state={state.controls} onRun={(label) => { intentRef.current = "focus"; if (label) onRun?.(label); }} /> : <DropdownMenu.Item icon={<Icons.Table className="h-4 w-4" aria-hidden="true" />} onClick={() => { intentRef.current = "picker"; }} className="text-sm pointer-coarse:min-h-11">{t`Insert table`}</DropdownMenu.Item>}
+					{more || state.inTable ? state.controls && <ActionMenu editor={editor} state={state.controls} onRun={(label) => { intentRef.current = "focus"; if (label) onRun?.(label); }} /> : <DropdownMenu.Item icon={<Table className="h-4 w-4" aria-hidden="true" />} onClick={() => { intentRef.current = "picker"; }} className="text-sm pointer-coarse:min-h-11">{t`Insert table`}</DropdownMenu.Item>}
 				</DropdownMenu.Content>
 			</DropdownMenu>
 			{/* prettier-ignore */}

@@ -36,6 +36,7 @@ const TRANSFER_EXEMPT_PATHS = [
 	"/_emdash/api/setup/dev-reset",
 	"/_emdash/api/dev",
 	"/_emdash/api/typegen",
+	"/_emdash/api/settings/cache/invalidate",
 ] as const;
 
 /**
@@ -46,6 +47,9 @@ const ENTRY_LOCK_PATTERN = /^\/_emdash\/api\/content\/[^/]+\/[^/]+\/lock$/;
 
 /** Joining a co-editing room writes no content. */
 const ROOM_JOIN_PATTERN = /^\/_emdash\/api\/content\/[^/]+\/[^/]+\/room$/;
+
+/** Renewing a visual editing action token writes no site data. */
+const VISUAL_ACTION_TOKEN_PATH = "/_emdash/api/visual-editing/action-token";
 
 /** Editorial comment threads are neither imported nor exported, and hold no media. */
 const EDITORIAL_THREAD_PATTERN = /^\/_emdash\/api\/content\/[^/]+\/[^/]+\/threads(?:\/|$)/;
@@ -101,6 +105,7 @@ export function siteWriteFenceScope(
 	const path = normalizePathname(pathname);
 	if (!path.startsWith(API_PREFIX)) return null;
 	if (ROOM_JOIN_PATTERN.test(path) || EDITORIAL_THREAD_PATTERN.test(path)) return null;
+	if (path === VISUAL_ACTION_TOKEN_PATH) return null;
 	if (ROUTE_CHECKED_PATTERNS.some((pattern) => pattern.test(path))) {
 		return { transfer: false, mediaUsage: false, recordWrite: true };
 	}

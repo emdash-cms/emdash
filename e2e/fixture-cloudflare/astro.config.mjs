@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
  *
  * Mirrors e2e/fixture but swaps the Node adapter + SQLite for the Cloudflare
  * adapter + D1/R2, so `astro dev` runs the workerd SSR module runner. Bindings
- * (DB, MEDIA) come from wrangler.jsonc via the adapter's local platform proxy.
+ * (DB, MEDIA) come from cloudflare.config.ts via the adapter's local platform proxy.
  */
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";

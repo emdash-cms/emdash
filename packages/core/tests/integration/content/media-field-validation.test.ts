@@ -210,6 +210,7 @@ describeEachDialect("save-side media-field MIME validation", (dialect) => {
 				validation: { allowedMimeTypes: ["image/png"] },
 			},
 		];
+		const darkLogoSubFields = logoSubFields.map((subField) => ({ ...subField, darkVariant: true }));
 		let pngMediaId: string;
 
 		beforeEach(async () => {
@@ -338,6 +339,105 @@ describeEachDialect("save-side media-field MIME validation", (dialect) => {
 				error: {
 					code: "INVALID_MIME_FOR_FIELD",
 					message: expect.stringContaining("layout.wall-1.partners.0.logo"),
+				},
+			});
+		});
+
+		it("rejects a disallowed dark variant in a collection repeater on create and update", async () => {
+			await new SchemaRegistry(ctx.db).createField("posts", {
+				slug: "partners",
+				label: "Partners",
+				type: "repeater",
+				validation: { subFields: darkLogoSubFields },
+			});
+			const png = { id: pngMediaId, provider: "local" };
+			const zip = { id: zipMediaId, provider: "local" };
+
+			const accepted = await handleContentCreate(ctx.db, "posts", {
+				slug: "repeater-dark-png",
+				data: {
+					title: "Repeater dark PNG",
+					partners: [
+						{ logo: { ...png, darkVariant: png } },
+						{ logo: { ...png, darkVariant: null } },
+					],
+				},
+			});
+			expect(accepted.success).toBe(true);
+			if (!accepted.success) return;
+
+			const created = await handleContentCreate(ctx.db, "posts", {
+				slug: "repeater-dark-zip",
+				data: {
+					title: "Repeater dark zip",
+					partners: [{ logo: png }, { logo: { ...png, darkVariant: zip } }],
+				},
+			});
+			expect(created).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("partners.1.logo.darkVariant"),
+				},
+			});
+
+			const updated = await handleContentUpdate(ctx.db, "posts", accepted.data.item.id, {
+				data: { partners: [{ logo: { ...png, darkVariant: zip } }] },
+			});
+			expect(updated).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("partners.0.logo.darkVariant"),
+				},
+			});
+		});
+
+		it("rejects a disallowed dark variant in a block-type repeater", async () => {
+			await new BlockTypeRegistry(ctx.db).createBlockType({
+				slug: "logo_wall",
+				label: "Logo wall",
+				fields: [
+					{
+						slug: "partners",
+						label: "Partners",
+						type: "repeater",
+						validation: { subFields: darkLogoSubFields },
+					},
+				],
+			});
+			await new SchemaRegistry(ctx.db).createField("posts", {
+				slug: "layout",
+				label: "Layout",
+				type: "blocks",
+				validation: { allowedTypes: ["logo_wall"] },
+			});
+			const png = { id: pngMediaId, provider: "local" };
+			const wall = (darkVariant: unknown) => ({
+				_type: "logo_wall",
+				_version: 1,
+				_key: "wall-1",
+				partners: [{ logo: { ...png, darkVariant } }],
+			});
+
+			const accepted = await handleContentCreate(ctx.db, "posts", {
+				slug: "block-repeater-dark-png",
+				data: { title: "Block repeater dark PNG", layout: [wall(png)] },
+			});
+			expect(accepted.success).toBe(true);
+
+			const rejected = await handleContentCreate(ctx.db, "posts", {
+				slug: "block-repeater-dark-zip",
+				data: {
+					title: "Block repeater dark zip",
+					layout: [wall({ id: zipMediaId, provider: "local" })],
+				},
+			});
+			expect(rejected).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("layout.wall-1.partners.0.logo.darkVariant"),
 				},
 			});
 		});

@@ -146,7 +146,7 @@ async function unwrapRedirectResult(promise) {
 // Context Factory - creates ctx that proxies to BRIDGE
 // -----------------------------------------------------------------------------
 
-function createContext(env, originHook, invocationId, runtimeBridge) {
+function createContext(env, invocationId, runtimeBridge) {
 	const bridge = env.BRIDGE;
 	const runtime = runtimeBridge ?? bridge;
 	const storageCollections = ${JSON.stringify(storageCollections)};
@@ -240,9 +240,9 @@ function createContext(env, originHook, invocationId, runtimeBridge) {
 			} : {})
 		} : {}),
 		...(${hasContentWrite} ? {
-			create: (collection, data, options) => contentWrite(runtime.contentCreate(collection, data, options, originHook)),
+			create: (collection, data, options) => contentWrite(runtime.contentCreate(collection, data, options, invocationId)),
 			update: (collection, id, data) => contentWrite(runtime.contentUpdate(collection, id, data)),
-			delete: (collection, id) => contentWrite(runtime.contentDelete(collection, id))
+			delete: (collection, id) => contentWrite(runtime.contentDelete(collection, id, invocationId))
 		} : {}),
 		...(${hasContentPublish} ? {
 			getVersioned: (collection, id) => contentAction(runtime.contentGetVersioned(collection, id)),
@@ -399,7 +399,7 @@ function createContext(env, originHook, invocationId, runtimeBridge) {
 
 export default class PluginEntrypoint extends WorkerEntrypoint {
 	async invokeHook(hookName, event, invocationId, runtimeBridge) {
-		const ctx = createContext(this.env, hookName, invocationId, runtimeBridge);
+		const ctx = createContext(this.env, invocationId, runtimeBridge);
 		
 		// Find the hook handler
 		const hookDef = hooks[hookName];
@@ -421,7 +421,7 @@ export default class PluginEntrypoint extends WorkerEntrypoint {
 	}
 	
 	async invokeRoute(routeName, input, serializedRequest, invocationId, runtimeBridge) {
-		const ctx = createContext(this.env, undefined, invocationId, runtimeBridge);
+		const ctx = createContext(this.env, invocationId, runtimeBridge);
 		
 		// Find the route handler
 		const route = routes[routeName];
