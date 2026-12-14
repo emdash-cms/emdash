@@ -965,6 +965,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const hasBearerAuth =
 			!context.isPrerendered &&
 			(request.headers.get("authorization") ?? "").toLowerCase().startsWith("bearer ");
+		const requirePrimary =
+			publicPath === "/.well-known/oauth-protected-resource" ||
+			publicPath === "/.well-known/oauth-protected-resource/_emdash/api/mcp" ||
+			publicPath === "/.well-known/oauth-authorization-server" ||
+			publicPath === "/.well-known/oauth-authorization-server/_emdash";
 		const isWrite = request.method !== "GET" && request.method !== "HEAD";
 		const isAuthenticated = !!sessionUser || hasBearerAuth;
 		// The Bearer header is unverified here and only steers connection
@@ -978,6 +983,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				adoptedSessionId,
 			);
 		const canUseCachedBinding =
+			!requirePrimary &&
 			!isAuthenticated &&
 			!isWrite &&
 			!playgroundDb &&
@@ -1112,6 +1118,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				isAuthenticated,
 				endedAuthenticated,
 				isWrite,
+				requirePrimary,
 				canUseCachedBinding,
 				cookies,
 				url,
@@ -1398,6 +1405,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				isAuthenticated,
 				endedAuthenticated,
 				isWrite,
+				requirePrimary,
 				canUseCachedBinding,
 				cookies: context.cookies,
 				url,

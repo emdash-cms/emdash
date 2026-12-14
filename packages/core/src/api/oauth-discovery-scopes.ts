@@ -3,7 +3,9 @@ import { isValidScope, VALID_SCOPES } from "../auth/api-tokens.js";
 
 export async function getOAuthDiscoveryScopes(
 	emdash: Pick<EmDashHandlers, "getEnabledPluginMcpTools"> | undefined,
+	mcpEnabled: boolean,
 ): Promise<string[]> {
+	if (!mcpEnabled) return [...VALID_SCOPES];
 	try {
 		const tools = (await emdash?.getEnabledPluginMcpTools?.()) ?? [];
 		const pluginScopes = new Set(

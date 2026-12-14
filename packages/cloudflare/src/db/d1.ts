@@ -193,6 +193,8 @@ export interface RequestScopedDbOpts {
 	 */
 	endedAuthenticated?: () => boolean;
 	isWrite: boolean;
+	/** Route the session to the primary, ignoring any bookmark. */
+	requirePrimary?: boolean;
 	cookies: CookieJar;
 	url: URL;
 }
@@ -430,7 +432,7 @@ export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedD
 	// read replicas) uses the config default, typically "first-unconstrained"
 	// for nearest-replica routing.
 	let constraint: string = configConstraint;
-	if (opts.isWrite) {
+	if (opts.requirePrimary || opts.isWrite) {
 		constraint = "first-primary";
 	} else if (opts.isAuthenticated) {
 		const bookmark = opts.cookies.get(cookieName)?.value;

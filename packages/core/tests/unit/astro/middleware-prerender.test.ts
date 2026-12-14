@@ -988,6 +988,45 @@ describe("astro middleware request-scoped db", () => {
 		mockGetPublicUrl.mockClear();
 	});
 
+	it.each([
+		["/.well-known/oauth-protected-resource", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
+		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
+	] as const)("uses a primary request database for discovery at %s", async (path, handler) => {
+		DB_DESCRIPTOR_MARKER.needsLastContentWriteAt = true;
+		for (const authenticated of [false, true]) {
+			const scopedDb = { _marker: "discovery-primary" };
+			vi.mocked(createRequestScopedDb)
+				.mockClear()
+				.mockReturnValue({
+					db: scopedDb as never,
+					commit: vi.fn(),
+				});
+			let dbSeenByRegistry: unknown;
+			MOCK_RUNTIME.getEnabledPluginMcpTools.mockImplementationOnce(async () => {
+				dbSeenByRegistry = getRequestContext()?.db;
+				return [{ pluginId: "calendar" }];
+			});
+			const { context } = createRequestContext({
+				url: `https://example.com${path}`,
+				cookieValues: authenticated ? { "astro-session": "session-id" } : {},
+				sessionUser: authenticated ? { id: "user-id" } : null,
+			});
+			const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
+				handler(context as Parameters<typeof handler>[0]),
+			);
+			expect(response.status).toBe(200);
+			expect(dbSeenByRegistry).toBe(scopedDb);
+			expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+			expect(vi.mocked(createRequestScopedDb).mock.calls[0]?.[0]).toMatchObject({
+				requirePrimary: true,
+				canUseCachedBinding: false,
+				isWrite: false,
+			});
+		}
+		expect(mockGetLastContentWriteAt).not.toHaveBeenCalled();
+	});
+
 	it("does not read the content-write marker when the adapter does not request it", async () => {
 		const { context } = createAnonymousPublicPageContext();
 

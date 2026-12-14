@@ -206,6 +206,7 @@ export function buildSerializableConfig(resolvedConfig: EmDashConfig): Record<st
 	return {
 		database: resolvedConfig.database,
 		migrations: resolvedConfig.migrations,
+		mcp: resolvedConfig.mcp,
 		storage: resolvedConfig.storage,
 		auth: resolvedConfig.auth,
 		authProviders: resolvedConfig.authProviders,
