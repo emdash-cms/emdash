@@ -2232,6 +2232,8 @@ export interface PortableTextEditorProps {
 	 * never called, and undo is the room's own, limited to this editor's edits.
 	 */
 	collaboration?: RichTextBinding;
+	/** Offer a dark mode variant slot in the settings of each image */
+	imageDarkVariant?: boolean;
 	/**
 	 * Editorial comments: `onComment` adds a Comment button to the selection
 	 * toolbar and handles the shortcut; `onActivate` fires when the caret lands
@@ -2316,6 +2318,7 @@ export function PortableTextEditor({
 	variant = "boxed",
 	onArrowUpAtStart,
 	collaboration: collaborationProp,
+	imageDarkVariant = false,
 	editorialComments,
 }: PortableTextEditorProps) {
 	const { t } = useLingui();
@@ -3167,6 +3170,7 @@ export function PortableTextEditor({
 	onBlockSidebarOpenRef.current = onBlockSidebarOpen;
 	const onBlockSidebarCloseRef = React.useRef(onBlockSidebarClose);
 	onBlockSidebarCloseRef.current = onBlockSidebarClose;
+	const openedBlockSidebarRef = React.useRef(false);
 
 	React.useEffect(() => {
 		if (!editor) return;
@@ -3177,9 +3181,11 @@ export function PortableTextEditor({
 		);
 		for (const storage of storages) {
 			storage.onOpenBlockSidebar = (panel: BlockSidebarPanel) => {
+				openedBlockSidebarRef.current = true;
 				onBlockSidebarOpenRef.current?.(panel);
 			};
 			storage.onCloseBlockSidebar = () => {
+				openedBlockSidebarRef.current = false;
 				onBlockSidebarCloseRef.current?.();
 			};
 		}
@@ -3188,8 +3194,18 @@ export function PortableTextEditor({
 				storage.onOpenBlockSidebar = null;
 				storage.onCloseBlockSidebar = null;
 			}
+			if (openedBlockSidebarRef.current) {
+				openedBlockSidebarRef.current = false;
+				onBlockSidebarCloseRef.current?.();
+			}
 		};
 	}, [editor]);
+
+	React.useEffect(() => {
+		if (!editor) return;
+		const editorStorage = editor.storage as unknown as Record<string, Record<string, unknown>>;
+		if (editorStorage.image) editorStorage.image.offerDarkVariant = imageDarkVariant;
+	}, [editor, imageDarkVariant]);
 
 	// A picker can stay open while an upload lands, so the insert position follows the document.
 	React.useEffect(() => {
