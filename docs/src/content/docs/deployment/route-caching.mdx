@@ -95,7 +95,7 @@ When content changes outside EmDash (for example after `wrangler d1 execute --re
 
 ### CLI
 
-Use `emdash cache invalidate` with your site URL (`--url` or `EMDASH_URL`) and an API token that holds `settings:manage` (via `emdash login`, `--token`, or `EMDASH_TOKEN`). Without `--url` or `EMDASH_URL`, the CLI targets `http://localhost:4321`. Prefer `--entry` in scripts because `--all` costs several purge requests.
+Use `emdash cache invalidate` with your site URL (`--url` or `EMDASH_URL`) and an API token that holds `settings:manage` (via `emdash login`, `--token`, or `EMDASH_TOKEN`). Token requests that use `--entry` also require `content:read`. Without `--url` or `EMDASH_URL`, the CLI targets `http://localhost:4321`. Prefer `--entry` in scripts because `--all` costs several purge requests.
 
 The following examples invalidate a single entry by slug, a translated entry, exact paths, a custom tag, a media file tag, and all EmDash content caches:
 
@@ -112,7 +112,7 @@ Pass `--json` for machine-readable output. `--entry`, `--path`, and `--tag` can 
 
 ### REST API
 
-Send `POST /_emdash/api/settings/cache/invalidate` as an administrator or with an API token holding `settings:manage`. Session requests require the `X-EmDash-Request: 1` header.
+Send `POST /_emdash/api/settings/cache/invalidate` as an administrator or with an API token holding `settings:manage` (plus `content:read` when the request includes at least one entry target). Session requests require the `X-EmDash-Request: 1` header.
 
 The following request invalidates one entry, one exact path, and one custom tag:
 

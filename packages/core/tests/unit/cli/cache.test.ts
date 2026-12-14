@@ -249,6 +249,15 @@ describe("emdash cache invalidate CLI helpers", () => {
 			"Tags (2): posts, 01ABC",
 			"Paths (2): /blog, /blog/",
 		]);
+
+		expect(() =>
+			formatCacheInvalidateSummary({
+				routeCache: "invalidated",
+				objectCache: "\u001b]52;c;dGVzdA==\u0007" as "invalidated",
+				tags: [],
+				paths: [],
+			}),
+		).toThrow("Invalid cache invalidation response");
 	});
 });
 
@@ -256,6 +265,38 @@ describe("EmDashClient.invalidateCache and cacheCommand execution", () => {
 	afterEach(() => {
 		vi.restoreAllMocks();
 		vi.unstubAllGlobals();
+	});
+
+	it("rejects unexpected status strings or malformed response payloads from EmDashClient.invalidateCache", async () => {
+		const client = new EmDashClient({ baseUrl: "https://cms.example.test", token: "tok_123" });
+		const invalidPayloads = [
+			null,
+			{
+				routeCache: "\u001b[31minvalidated\u001b[0m",
+				objectCache: "not_requested",
+				tags: [],
+				paths: [],
+			},
+			{ routeCache: "invalidated", objectCache: "\u001b]52;c;dGVzdA==\u0007", tags: [], paths: [] },
+			{ routeCache: "invalidated", objectCache: "not_requested", tags: [123], paths: [] },
+			{ routeCache: "invalidated", objectCache: "not_requested", tags: [], paths: "not-an-array" },
+		];
+
+		for (const data of invalidPayloads) {
+			vi.stubGlobal(
+				"fetch",
+				vi.fn(
+					async () =>
+						new Response(JSON.stringify({ data }), {
+							status: 200,
+							headers: { "Content-Type": "application/json" },
+						}),
+				),
+			);
+			await expect(client.invalidateCache({ tags: ["all"] })).rejects.toThrow(
+				"Invalid cache invalidation response",
+			);
+		}
 	});
 
 	it("sends POST /_emdash/api/settings/cache/invalidate from EmDashClient", async () => {

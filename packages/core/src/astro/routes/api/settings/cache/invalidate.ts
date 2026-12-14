@@ -4,6 +4,7 @@ import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { cacheInvalidateBody } from "#api/schemas.js";
+import { requireScope } from "#auth/scopes.js";
 import { handleManualCacheInvalidate } from "#cache/manual-invalidation.js";
 import { extractRequestMeta } from "#plugins/request-meta.js";
 
@@ -24,6 +25,11 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 			emptyBodyMessage: "Specify all: true or at least one of entries, paths, or tags",
 		});
 		if (isParseError(body)) return body;
+
+		if (body.entries && body.entries.length > 0) {
+			const scopeDenied = requireScope(locals, "content:read");
+			if (scopeDenied) return scopeDenied;
+		}
 
 		const meta = extractRequestMeta(request, emdash.config);
 		const result = await handleManualCacheInvalidate({

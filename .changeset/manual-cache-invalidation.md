@@ -4,7 +4,7 @@
 
 Adds manual cache invalidation across the REST API (`POST /_emdash/api/settings/cache/invalidate`), `EmDashClient.invalidateCache()`, and the `emdash cache invalidate` CLI command so administrators and scripts can refresh cached pages and object cache entries after changes made outside EmDash.
 
-Run the CLI with your site URL (`--url` or `EMDASH_URL`) and an API token holding `settings:manage` to invalidate entries, exact paths, custom tags, or all EmDash content and chrome caches:
+Run the CLI with your site URL (`--url` or `EMDASH_URL`) and an API token holding `settings:manage` (plus `content:read` when targeting `--entry`) to invalidate entries, exact paths, custom tags, or all EmDash content and chrome caches:
 
 ```sh
 npx emdash cache invalidate --url https://example.com --entry posts/hello-world

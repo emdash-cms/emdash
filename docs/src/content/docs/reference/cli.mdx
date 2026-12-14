@@ -689,7 +689,7 @@ The import commands exit with these codes:
 
 ### `emdash cache`
 
-Invalidate cached pages and object-cache namespaces on a running instance. Authenticates with stored login credentials from `emdash login` or an API token (`--token` / `EMDASH_TOKEN`) with the `settings:manage` scope (local `astro dev` can also use the dev bypass).
+Invalidate cached pages and object-cache namespaces on a running instance. Authenticates with stored login credentials from `emdash login` or an API token (`--token` / `EMDASH_TOKEN`) with the `settings:manage` scope, plus `content:read` when passing `--entry` (local `astro dev` can also use the dev bypass).
 
 #### `cache invalidate`
 

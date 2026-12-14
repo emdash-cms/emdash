@@ -48,6 +48,42 @@ const TRAILING_SLASH_PATTERN = /\/$/;
 const DECIMAL_PATTERN = /^\d+$/;
 const SHA256_ETAG_PATTERN = /^"([0-9a-f]{64})"$/;
 
+const CACHE_ROUTE_STATUSES: ReadonlySet<string> = new Set<CacheRouteLayerStatus>([
+	"invalidated",
+	"not_configured",
+]);
+const CACHE_OBJECT_STATUSES: ReadonlySet<string> = new Set<CacheObjectLayerStatus>([
+	"invalidated",
+	"not_configured",
+	"not_requested",
+]);
+
+function parseCacheInvalidateResult(data: unknown): CacheInvalidateResult {
+	if (typeof data !== "object" || data === null) {
+		throw new Error("Invalid cache invalidation response");
+	}
+	const record = data as Record<string, unknown>;
+	const { routeCache, objectCache, tags, paths } = record;
+	if (
+		typeof routeCache !== "string" ||
+		!CACHE_ROUTE_STATUSES.has(routeCache) ||
+		typeof objectCache !== "string" ||
+		!CACHE_OBJECT_STATUSES.has(objectCache) ||
+		!Array.isArray(tags) ||
+		!tags.every((tag): tag is string => typeof tag === "string") ||
+		!Array.isArray(paths) ||
+		!paths.every((path): path is string => typeof path === "string")
+	) {
+		throw new Error("Invalid cache invalidation response");
+	}
+	return {
+		routeCache: routeCache as CacheRouteLayerStatus,
+		objectCache: objectCache as CacheObjectLayerStatus,
+		tags,
+		paths,
+	};
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -1454,13 +1490,13 @@ export class EmDashClient {
 	// Cache
 	// -----------------------------------------------------------------------
 
-	/** Invalidate cached pages and object cache entries (requires `settings:manage`) */
+	/**
+	 * Invalidate cached pages and object cache entries (requires `settings:manage`;
+	 * token requests with at least one entry target also require `content:read`).
+	 */
 	async invalidateCache(options: CacheInvalidateOptions): Promise<CacheInvalidateResult> {
-		return this.request<CacheInvalidateResult>(
-			"POST",
-			apiPath`/settings/cache/invalidate`,
-			options,
-		);
+		const data = await this.request<unknown>("POST", apiPath`/settings/cache/invalidate`, options);
+		return parseCacheInvalidateResult(data);
 	}
 
 	// -----------------------------------------------------------------------

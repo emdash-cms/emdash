@@ -10,6 +10,7 @@ import { handleApiTokenCreate } from "../../../src/api/handlers/api-tokens.js";
 import { onRequest as authMiddleware } from "../../../src/astro/middleware/auth.js";
 import { POST as postCacheInvalidate } from "../../../src/astro/routes/api/settings/cache/invalidate.js";
 import { AuditRepository } from "../../../src/database/repositories/audit.js";
+import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { __setObjectCacheBackendForTests } from "../../../src/object-cache/index.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -144,6 +145,76 @@ describe("POST /_emdash/api/settings/cache/invalidate", () => {
 		expect(response.status).toBe(200);
 		const json = (await response.json()) as { data: { tags: string[] } };
 		expect(json.data.tags).toEqual(["all"]);
+	});
+
+	it("requires content:read scope for token entry targets without leaking unpublished slugs", async () => {
+		const draft = await new ContentRepository(db).create({
+			type: "post",
+			slug: "unannounced-launch",
+			status: "draft",
+			authorId: "admin-1",
+			data: { title: "Unannounced" },
+		});
+
+		const settingsOnly = await handleApiTokenCreate(db, "admin-1", {
+			name: "settings-only",
+			scopes: ["settings:manage"],
+		});
+		if (!settingsOnly.success) throw new Error(settingsOnly.error.message);
+
+		for (const slug of ["unannounced-launch", "does-not-exist"]) {
+			const { response, cache } = await runThroughAuth({
+				token: settingsOnly.data.token,
+				csrfHeader: false,
+				body: { entries: [{ collection: "post", id: slug }] },
+			});
+			expect(response.status, slug).toBe(403);
+			const json = (await response.json()) as { error: { code: string } };
+			expect(json.error.code, slug).toBe("INSUFFICIENT_SCOPE");
+			expect(cache.invalidate, slug).not.toHaveBeenCalled();
+		}
+
+		const { response: pathResponse } = await runThroughAuth({
+			token: settingsOnly.data.token,
+			csrfHeader: false,
+			body: { paths: ["/blog"] },
+		});
+		expect(pathResponse.status).toBe(200);
+
+		const { response: tagResponse } = await runThroughAuth({
+			token: settingsOnly.data.token,
+			csrfHeader: false,
+			body: { tags: ["all"] },
+		});
+		expect(tagResponse.status).toBe(200);
+
+		const { response: allResponse } = await runThroughAuth({
+			token: settingsOnly.data.token,
+			csrfHeader: false,
+			body: { all: true },
+		});
+		expect(allResponse.status).toBe(200);
+
+		const withContentRead = await handleApiTokenCreate(db, "admin-1", {
+			name: "settings-and-content",
+			scopes: ["settings:manage", "content:read"],
+		});
+		if (!withContentRead.success) throw new Error(withContentRead.error.message);
+
+		const { response: entryResponse } = await runThroughAuth({
+			token: withContentRead.data.token,
+			csrfHeader: false,
+			body: { entries: [{ collection: "post", id: "unannounced-launch" }] },
+		});
+		expect(entryResponse.status).toBe(200);
+		const entryJson = (await entryResponse.json()) as { data: { tags: string[] } };
+		expect(entryJson.data.tags).toEqual(["post", draft.id]);
+
+		const { response: sessionResponse } = await runThroughAuth({
+			userId: "admin-1",
+			body: { entries: [{ collection: "post", id: "unannounced-launch" }] },
+		});
+		expect(sessionResponse.status).toBe(200);
 	});
 
 	it("returns 403 for an Editor session without purging or auditing", async () => {

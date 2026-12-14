@@ -230,19 +230,37 @@ export function buildCacheInvalidatePayload(
 	throw new Error("Specify at least one --entry, --path, or --tag, or pass --all");
 }
 
+const ROUTE_CACHE_STATUS_LABELS: Record<CacheInvalidateResult["routeCache"], string> = {
+	invalidated: "invalidated",
+	not_configured: "not_configured",
+};
+
+const OBJECT_CACHE_STATUS_LABELS: Record<CacheInvalidateResult["objectCache"], string> = {
+	invalidated: "invalidated",
+	not_configured: "not_configured",
+	not_requested: "not_requested",
+};
+
 /** Format a human-readable summary of a cache invalidation response. */
 export function formatCacheInvalidateSummary(result: CacheInvalidateResult): string[] {
-	if (result.routeCache !== "invalidated" && result.objectCache !== "invalidated") {
-		if (result.routeCache === "not_configured" && result.objectCache === "not_requested") {
+	const routeStatus = Object.hasOwn(ROUTE_CACHE_STATUS_LABELS, result.routeCache)
+		? ROUTE_CACHE_STATUS_LABELS[result.routeCache]
+		: undefined;
+	const objectStatus = Object.hasOwn(OBJECT_CACHE_STATUS_LABELS, result.objectCache)
+		? OBJECT_CACHE_STATUS_LABELS[result.objectCache]
+		: undefined;
+	if (!routeStatus || !objectStatus) {
+		throw new Error("Invalid cache invalidation response");
+	}
+
+	if (routeStatus !== "invalidated" && objectStatus !== "invalidated") {
+		if (routeStatus === "not_configured" && objectStatus === "not_requested") {
 			return ["Route caching is not configured on this site."];
 		}
 		return ["No route cache or object cache is configured on this site."];
 	}
 
-	const lines: string[] = [
-		`Route cache: ${result.routeCache}`,
-		`Object cache: ${result.objectCache}`,
-	];
+	const lines: string[] = [`Route cache: ${routeStatus}`, `Object cache: ${objectStatus}`];
 
 	if (result.tags.length > 0) {
 		lines.push(`Tags (${result.tags.length}): ${result.tags.map(escapeForTerminal).join(", ")}`);
