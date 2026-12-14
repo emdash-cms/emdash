@@ -5,12 +5,24 @@ import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const defaultConfig = resolve(repoRoot, "templates/starter-cloudflare/dist/server/wrangler.json");
-const configPath = resolve(process.argv[2] ?? defaultConfig);
+const defaultCfConfig = resolve(
+	repoRoot,
+	"templates/starter-cloudflare/.cloudflare/output/v1/workers/default/worker.config.json",
+);
+const defaultWranglerConfig = resolve(
+	repoRoot,
+	"templates/starter-cloudflare/dist/server/wrangler.json",
+);
+const configPath = process.argv[2]
+	? resolve(process.argv[2])
+	: existsSync(defaultCfConfig) || !existsSync(defaultWranglerConfig)
+		? defaultCfConfig
+		: defaultWranglerConfig;
 const maxModules = 30;
 const maxBytes = 2_000_000;
 const staticImportPattern = /\b(?:import|export)\s+(?:[^"'()]*?\s+from\s*)?["']([^"']+)["']/g;
-const sourceRegionPattern = /^\/\/#region (.+)$/gm;
+const sourceRegionPattern =
+	/^(?:\/\/#region (.+)|\/\/ ((?:\.\.\/|packages\/|node_modules\/).+))$/gm;
 const forbiddenSources = [
 	{ label: "WordPress WXR importer", pattern: /(?:parse5|cli\/wxr|import\/wxr)/i },
 	{ label: "Tiptap or ProseMirror", pattern: /(?:@tiptap|prosemirror)/i },
@@ -37,12 +49,20 @@ if (!existsSync(configPath)) {
 }
 
 const config = JSON.parse(readFileSync(configPath, "utf8"));
-if (typeof config.main !== "string" || config.main.length === 0) {
+let buildRoot;
+let entry;
+if (typeof config.manifest?.mainModule === "string" && config.manifest.mainModule.length > 0) {
+	buildRoot = resolve(dirname(configPath), "bundle");
+	entry = resolve(buildRoot, config.manifest.mainModule);
+} else if (typeof config.main === "string" && config.main.length > 0) {
+	buildRoot = dirname(configPath);
+	entry = isAbsolute(config.main) ? config.main : resolve(buildRoot, config.main);
+} else {
 	throw new Error(`${configPath} does not define a Worker main module.`);
 }
-
-const buildRoot = dirname(configPath);
-const entry = isAbsolute(config.main) ? config.main : resolve(buildRoot, config.main);
+if (!existsSync(entry)) {
+	throw new Error(`Worker entrypoint not found at ${entry}.`);
+}
 const modules = new Set();
 const pending = [entry];
 
@@ -68,7 +88,8 @@ for (const file of eagerFiles) {
 	const source = readFileSync(file, "utf8");
 	sourceRegionPattern.lastIndex = 0;
 	for (const match of source.matchAll(sourceRegionPattern)) {
-		if (match[1]) sourceRegions.push(match[1]);
+		const region = match[1] || match[2];
+		if (region) sourceRegions.push(region);
 	}
 }
 

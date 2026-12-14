@@ -24,21 +24,9 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
 
 <Steps>
 
-1. Enable the Worker Loader binding in `wrangler.jsonc`. The runner reads it under the name `LOADER` and selects the Cloudflare sandbox only when this binding is present:
+1. Enable the Worker Loader binding in your Cloudflare configuration. The runner reads it under the name `LOADER` and selects the Cloudflare sandbox only when this binding is present.
 
-   ```jsonc title="wrangler.jsonc"
-   {
-   	"worker_loaders": [
-   		{
-   			"binding": "LOADER",
-   		},
-   	],
-   }
-   ```
-
-   If the Wrangler config uses named environments, set `CLOUDFLARE_ENV` during the Astro build. The Cloudflare Vite plugin and `sandbox()` then read the same environment. Bindings are not inherited, so add `LOADER` to each named environment that runs sandboxed plugins.
-
-   Projects on `@astrojs/cloudflare` 15 are configured with `cloudflare.config.ts` instead. Add the binding under `worker.env`:
+   On `@astrojs/cloudflare` 15, add the binding under `worker.env` in `cloudflare.config.ts`:
 
    ```ts title="cloudflare.config.ts"
    import { bindings, defineConfig } from "cf/config";
@@ -54,6 +42,20 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
    	},
    });
    ```
+
+   On `@astrojs/cloudflare` 14 (`wrangler.jsonc`), add a `worker_loaders` entry:
+
+   ```jsonc title="wrangler.jsonc"
+   {
+   	"worker_loaders": [
+   		{
+   			"binding": "LOADER",
+   		},
+   	],
+   }
+   ```
+
+   If the Wrangler config uses named environments, set `CLOUDFLARE_ENV` during the Astro build. The Cloudflare Vite plugin and `sandbox()` then read the same environment. Bindings are not inherited, so add `LOADER` to each named environment that runs sandboxed plugins.
 
 2. Re-export `EmDashWorker` as the default from the Worker entry point, and point `main` at that file. `PluginBridge` is the entrypoint through which sandboxed plugins reach content, media, storage, and email; the runner looks it up on the exports of the entry module:
 
