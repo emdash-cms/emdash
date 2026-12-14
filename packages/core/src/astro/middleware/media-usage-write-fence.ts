@@ -36,6 +36,7 @@ const TRANSFER_EXEMPT_PATHS = [
 	"/_emdash/api/setup/dev-reset",
 	"/_emdash/api/dev",
 	"/_emdash/api/typegen",
+	"/_emdash/api/settings/cache/invalidate",
 ] as const;
 
 /**
