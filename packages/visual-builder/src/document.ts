@@ -82,8 +82,15 @@ export type Block =
 	| { type: "spacer"; style: Style };
 
 export interface Column {
-	/** Integer share of the 12-column grid. Shares in a section sum to 12. */
+	/** Desktop (base) integer share of the 12-column grid. Shares in a section sum to 12. */
 	share: number;
+	/**
+	 * Optional tablet and mobile overrides. When any column in a section sets a
+	 * device, every column sets it and those shares sum to 12. Unset: tablet keeps
+	 * the desktop shares and mobile stacks the columns.
+	 */
+	tablet?: number;
+	mobile?: number;
 	blocks: Block[];
 }
 
@@ -369,28 +376,42 @@ function readBlock(value: unknown, path: string): Block {
 	return { ...parsed, style: parsed.style ?? { base: {} } } as unknown as Block;
 }
 
+function readShare(value: unknown, path: string): number {
+	if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > COLUMN_GRID) {
+		return reject("BAD_SHARE", `${path} must be an integer from 1 to ${COLUMN_GRID}`);
+	}
+	return value;
+}
+
 function readColumn(value: unknown, path: string): Column {
 	const input = asRecord(value, path);
 	if (Object.hasOwn(input, "columns")) {
 		return reject("BAD_TREE", `${path}: columns cannot be nested`);
 	}
 	for (const key of Object.keys(input)) {
-		if (key !== "share" && key !== "blocks") {
+		if (key !== "share" && key !== "tablet" && key !== "mobile" && key !== "blocks") {
 			return reject("UNKNOWN_KEY", `Unknown key ${describeKey(key)} at ${path}`);
 		}
 	}
-	if (
-		typeof input.share !== "number" ||
-		!Number.isInteger(input.share) ||
-		input.share < 1 ||
-		input.share > COLUMN_GRID
-	) {
-		return reject("BAD_SHARE", `${path}.share must be an integer from 1 to ${COLUMN_GRID}`);
-	}
-	const blocks = asArray(input.blocks, `${path}.blocks`).map((block, i) =>
+	const column: Column = { share: readShare(input.share, `${path}.share`), blocks: [] };
+	if (input.tablet !== undefined) column.tablet = readShare(input.tablet, `${path}.tablet`);
+	if (input.mobile !== undefined) column.mobile = readShare(input.mobile, `${path}.mobile`);
+	column.blocks = asArray(input.blocks, `${path}.blocks`).map((block, i) =>
 		readBlock(block, `${path}.blocks[${i}]`),
 	);
-	return { share: input.share, blocks };
+	return column;
+}
+
+function assertDeviceShares(columns: Column[], device: "tablet" | "mobile", path: string): void {
+	const set = columns.filter((column) => column[device] !== undefined);
+	if (set.length === 0) return;
+	if (set.length !== columns.length) {
+		return reject("BAD_SHARE", `${path}: every column must set ${device} when any column does`);
+	}
+	const total = set.reduce((sum, column) => sum + column[device]!, 0);
+	if (total !== COLUMN_GRID) {
+		return reject("BAD_SHARE", `${path} ${device} shares must sum to ${COLUMN_GRID}, got ${total}`);
+	}
 }
 
 function readSection(value: unknown, path: string): Section {
@@ -407,6 +428,8 @@ function readSection(value: unknown, path: string): Section {
 	if (total !== COLUMN_GRID) {
 		return reject("BAD_SHARE", `${path}.columns shares must sum to ${COLUMN_GRID}, got ${total}`);
 	}
+	assertDeviceShares(columns, "tablet", `${path}.columns`);
+	assertDeviceShares(columns, "mobile", `${path}.columns`);
 	return { columns, style: readOptionalStyle(input, path) };
 }
 

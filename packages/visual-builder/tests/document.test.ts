@@ -106,6 +106,51 @@ describe("parseLayout", () => {
 		expect(codeOf(doc)).toBe("BAD_SHARE");
 	});
 
+	it("accepts per-device column shares that sum to 12 and keeps unset devices", () => {
+		const doc = parseLayout({
+			sections: [
+				{
+					style: { base: {} },
+					columns: [
+						{ share: 6, tablet: 4, blocks: [] },
+						{ share: 6, tablet: 8, blocks: [] },
+					],
+				},
+			],
+		});
+		expect(doc.sections[0]!.columns.map((c) => c.tablet)).toEqual([4, 8]);
+		expect(doc.sections[0]!.columns.map((c) => c.mobile)).toEqual([undefined, undefined]);
+	});
+
+	it("rejects device shares that do not sum to 12 or are set on only some columns", () => {
+		const section = (columns: unknown[]) => ({ sections: [{ style: { base: {} }, columns }] });
+		expect(
+			codeOf(
+				section([
+					{ share: 6, tablet: 4, blocks: [] },
+					{ share: 6, tablet: 6, blocks: [] },
+				]),
+			),
+		).toBe("BAD_SHARE");
+		expect(
+			codeOf(
+				section([
+					{ share: 6, mobile: 6, blocks: [] },
+					{ share: 6, mobile: 5, blocks: [] },
+				]),
+			),
+		).toBe("BAD_SHARE");
+		expect(
+			codeOf(
+				section([
+					{ share: 6, tablet: 12, blocks: [] },
+					{ share: 6, blocks: [] },
+				]),
+			),
+		).toBe("BAD_SHARE");
+		expect(codeOf(section([{ share: 12, tablet: 1.5, blocks: [] }]))).toBe("BAD_SHARE");
+	});
+
 	it("rejects a nested column", () => {
 		const nestedKey = {
 			sections: [
