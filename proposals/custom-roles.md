@@ -8,6 +8,7 @@ champion: Daniel Mueller (@danielmlr)
 sponsor: Matt Kane (@ascorbic)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/3717
+initiative: https://github.com/emdash-cms/emdash/issues/5547
 created: 2026-10-12
 ---
 
