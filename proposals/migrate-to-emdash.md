@@ -30,13 +30,13 @@ The primary environment is a local checkout in a coding agent such as Claude Cod
 
 A site owner leaving WordPress, Drupal, or Ghost needs their content, design, plugin behavior, and existing URLs to keep working. EmDash currently handles parts of that job separately.
 
-- **The admin importer only handles WordPress.** The `ImportSource` registry is public (`registerSource` is exported), but the only code that reads it is the pair of exporter-plugin routes, which ask for `getSource("wordpress-plugin")` by name. A third-party source registers into a registry the admin never reads.
+- **The admin importer only handles WordPress.** The URL probe consults sources registered through `registerSource()`, but the wizard can only run WordPress imports. Registering an `ImportSource` alone doesn't add it to the wizard.
 - **`emdash import wordpress` converts a WordPress eXtended RSS (WXR) file to JSON files on disk.** It runs in two steps (`--prepare` writes a migration config, `--execute` converts using it) and can resume. It doesn't write to a site.
 - **The theme and plugin skills are separate.** `wordpress-theme-to-emdash` and `wordpress-plugin-to-emdash` port presentation and behavior without coordinating with a content import. The theme skill builds against sample seed content instead of migrated content.
 
 Several third-party importers have had to build their own tooling.
 
-- **`@plugdash/fromghost`** registers a Ghost `ImportSource` that the admin never shows. Its authors moved to a CLI (`@plugdash/import`) that writes over REST. Along the way they wrote their own HTML-to-Portable-Text converter and rebuilt media upload, slug-based idempotency, and taxonomy creation.
+- **`@plugdash/fromghost`** registers a Ghost `ImportSource` that the admin wizard cannot run. Its authors moved to a CLI (`@plugdash/import`) that writes over REST. Along the way they wrote their own HTML-to-Portable-Text converter and rebuilt media upload, slug-based idempotency, and taxonomy creation.
 - **`kennyg/emdash-mt-import`** is a separate CLI for Movable Type exports.
 - **`HandyPlugins/emdash-import`** is a sandboxed CSV/JSON importer. Sandbox limits cap it at 100 rows per run, and it handles neither Portable Text nor media.
 - **`Iceberg-Media/migrate-site-skill`** is an agency's skill around a private runner that scrapes a source site and ports it to Astro and EmDash.
@@ -44,6 +44,12 @@ Several third-party importers have had to build their own tooling.
 Each of these rebuilds the same infrastructure, and none covers content, presentation, and behavior together.
 
 The [migration corpus](#migration-corpus) tests how much of that work an agent can do on real sites and which instructions help.
+
+### Relationship to pluggable importers
+
+Kevin Kyburz's [Pluggable importers RFC (#4670)](https://github.com/emdash-cms/emdash/pull/4670) proposes loading source packages in the deployed site. For full-site migrations, this RFC would supersede that approach. The local toolkit implements [installable readers](#third-party-readers), [resumable extraction](#resumable-extraction), and [page builder converters](#page-builder-converters) from Kevin's proposal. Adding a source requires no new admin UI, server routes, or deployment configuration.
+
+Two problems from #4670 remain independent. An owner importing into an existing site from the admin still needs large imports to survive a closed tab. Today the browser resends the WXR file and the server parses it again for each content chunk. Separately, sites that never import still ship WordPress code. Both deserve their own proposals. This RFC keeps the existing admin workflow available.
 
 ## Example
 
@@ -72,7 +78,7 @@ migration/
 
 The inventory shows that 37 of the site's 843 recipes have multiple groups of ingredients. The agent inspects those records and the recipe plugin's templates. It tries an Astro component on two recipes, one with separate groups for pastry and filling. A flat list would lose the distinction, so the agent writes a transform to preserve the groups.
 
-This excerpt from `mapping.json` shows how the agent combines field mappings, built-in converters, and the custom transform.
+This excerpt from `mapping.json` shows how the agent combines field mappings, built-in converters, and the custom transform. The [WordPress content converter](#page-builder-converters) can use the whole post to decide where its editable content lives.
 
 ```jsonc
 {
@@ -85,7 +91,7 @@ This excerpt from `mapping.json` shows how the agent combines field mappings, bu
 			"fields": {
 				"post_title": "title",
 				"post_excerpt": "excerpt",
-				"post_content": { "to": "content", "convert": "gutenberg" },
+				"post_content": { "to": "content", "convert": "wordpress-content" },
 				"meta.cooking_time": { "to": "cooking_time", "type": "integer" },
 				"meta._thumbnail_id": { "to": "featured_image", "convert": "media" },
 				"meta._edit_lock": { "skip": true },
@@ -129,7 +135,7 @@ The owner reviews the import plan. With explicit approval, the agent confirms th
 - Every source record and known public URL has a verifiable outcome. The owner can see the limits of the inventory and any loss of data or functionality.
 - The port renders migrated content and preserves the behavior and visual fidelity the owner asks for.
 - Content reaches production through one approved site-transfer import.
-- Contributors can add readers without implementing EmDash writes. The record types and mapping engine work independently of EmDash.
+- Contributors can publish a reader or reuse a page builder converter without implementing a CLI, admin screens, or EmDash writes. The record types and mapping engine work independently of EmDash.
 - The toolkit works locally and in hosted sandboxes. It uses the site's installed version of `emdash` and keeps new source-platform code out of that package.
 
 ## Non-goals
@@ -162,7 +168,8 @@ The owner reviews the import plan. With explicit approval, the agent confirms th
 The toolkit has its own bin so sites only install the migration commands and source readers when they need them. The first release runs in the EmDash site repository and uses `emdash` as a peer dependency.
 
 - The writer calls the local site through `emdash/client`, which handles development authentication after setup, tokens, and custom headers.
-- The WordPress reader shares [WXR parsing and normalization](#core-changes) with the existing importer.
+- The WordPress reader shares [WXR parsing and normalization](#core-changes) with the existing importer. A standalone library for that code lets the admin and the toolkit use the same WordPress conventions without either depending on the other.
+- A small, experimental authoring library, `@emdash-cms/migrate-reader`, provides the [reader contract](#readers-and-writers), record constructors, validation, fixture helpers, and a conformance test. It has no dependency on `emdash`.
 - The playbook uses `emdash seed --validate`, `emdash site export`, `emdash login`, and `emdash site import` directly.
 
 `npx @emdash-cms/migrate guide` and command help work before a project exists. The toolkit loads its EmDash dependencies only when needed. The CLI checks the project and supported peer range when a command needs EmDash. It explains how to scaffold a project or which version to install. The record types and mapping engine have no EmDash imports or project checks.
@@ -173,17 +180,29 @@ The toolkit has its own bin so sites only install the migration commands and sou
 
 An owner who already has a project can install the package with the project's package manager, for example `pnpm add -D @emdash-cms/migrate`. The agent works in an isolated copy with separate data and storage. The owner can remove the dependency after cutover. [Security and privacy](#security-and-privacy) covers which files to keep.
 
+### Third-party readers
+
+A developer who already has a Ghost parser can publish a reader by wrapping it in a module that exports a `SourceReader` as its default export. The toolkit supplies the commands, file handling, progress reporting, and target writer. The reader receives source access and never needs a target database or an EmDash client.
+
+For example, a project with a reader installed as the development dependency `@example/ghost-reader` could inspect a Ghost export with this command.
+
+```sh
+npx emdash-migrate inspect --reader @example/ghost-reader --source ../ghost.json
+```
+
+`--reader` selects a built-in ID or a package installed in the project. The default is `wordpress`. The CLI records the selection in `mapping.json` and the resolved reader ID and version in the inventory. A later inspection reuses that selection unless the caller explicitly changes it. Missing packages, incompatible versions, and duplicate IDs fail before extraction and name the packages involved.
+
 ### Commands
 
 The commands exchange ordinary files under `migration/`. An agent or developer can use shell tools, SQL, or a script to explore them and run just the command they need.
 
-| Command                          | Reads                                                              | Writes                                                                      |
-| -------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
-| `guide [topic]`                  | Bundled playbook and references                                    | Standard output                                                             |
-| `inspect --source <url or file>` | Source                                                             | `inventory.json`, `urls.json`, draft `mapping.json` and `report.md`, `raw/` |
-| `transform`                      | `raw/`, `mapping.json`, `transforms/`                              | `out/`, record outcomes and `errors.ndjson`                                 |
-| `load --url <site>`              | `out/`, ledger                                                     | Local site, ledger and load outcomes                                        |
-| `verify --url <site>`            | Source inventory and outcomes, `out/`, `urls.json`, ledger, target | Results and outstanding differences in `verify/`                            |
+| Command                                                     | Reads                                                              | Writes                                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| `guide [topic]`                                             | Bundled playbook and references                                    | Standard output                                                             |
+| `inspect --source <url or file> [--reader <id or package>]` | Source                                                             | `inventory.json`, `urls.json`, draft `mapping.json` and `report.md`, `raw/` |
+| `transform`                                                 | `raw/`, `mapping.json`, `transforms/`                              | `out/`, record outcomes and `errors.ndjson`                                 |
+| `load --url <site>`                                         | `out/`, ledger                                                     | Local site, ledger and load outcomes                                        |
+| `verify --url <site>`                                       | Source inventory and outcomes, `out/`, `urls.json`, ledger, target | Results and outstanding differences in `verify/`                            |
 
 Every command supports `--help` and `--json` and exits non-zero on failure. Help describes inputs, outputs, effects, and how to recover from common errors. Long operations report progress, including records and bytes processed, totals when known, elapsed time, and what remains after an interruption.
 
@@ -238,13 +257,22 @@ A hosted assistant may have limited network access, short-lived processes, and t
 
 A reader describes the source and extracts records in its own model. The mapping engine applies `mapping.json` and site-specific transforms to those records. The writer interprets the result for its target, assigns target IDs, and verifies the stored data. This data flow also lets the agent rerun a transform without fetching the source again.
 
-These are internal interfaces for the first release.
+The reader interface is experimental. The writer is internal to the toolkit. The two have different responsibilities for recovery.
 
 ```ts
 export interface SourceReader {
 	id: string;
-	inspect(source: SourceConfig): Promise<SourceInventory>;
-	extract(source: SourceConfig, sink: RecordSink): Promise<ExtractProgress>;
+	inspect(source: SourceConfig): Promise<SourceMetadata>;
+	converters?: ContentConverter[];
+	extract(
+		source: SourceConfig,
+		options: { cursor?: string; limit: number },
+	): AsyncIterable<RecordPage>;
+}
+
+export interface RecordPage {
+	records: MigrationRecord[];
+	next: string | null;
 }
 
 export interface TargetWriter {
@@ -255,7 +283,42 @@ export interface TargetWriter {
 }
 ```
 
-`SourceConfig` points to a URL or an export file. Readers take any required credentials from environment variables, produce records in a stable order, and never write to the source. The inventory describes field types and relationships so the writer can suggest target fields and flag uncertain mappings. `TargetConfig` identifies the target site. The toolkit compares the writer's findings with the source inventory and checks URL destinations.
+`SourceConfig` points to a URL or an export file. Readers take any required credentials from environment variables and never write to the source. The reader's `inspect` method returns source metadata available before extraction. The toolkit combines that metadata with the records it sees to build the inventory. The writer uses field types and relationships to suggest target fields and flag uncertain mappings. `TargetConfig` identifies the target site. The toolkit compares the writer's findings with the source inventory and checks URL destinations.
+
+### Resumable extraction
+
+The reader chooses the cursor format. The toolkit saves the checkpoint. For example, a reader using the WordPress Exporter plugin might encode a post type and page number. The toolkit passes the cursor back unchanged.
+
+`extract` yields pages of at most `limit` records in stable order. The first call omits `cursor`. Each page carries the cursor for the following page, with `null` marking the end. The toolkit validates and saves each page under `raw/` before committing its cursor and counts. After an interruption the toolkit discards any page beyond the last checkpoint and passes the saved cursor to `extract`. For a given snapshot, replaying a page must produce the same source keys and values. Only a complete extraction can replace the previous snapshot.
+
+Checkpoints identify the source snapshot, reader ID, reader version, and extraction options. If they change, start a new extraction and compare the inventories. If a live source can't establish that the cursor is still valid, record that limitation and restart from a fresh snapshot. [Target write recovery](#ledger-and-recovery) is separate.
+
+On a full inspection the WXR reader streams the XML once. The toolkit stages records in batches and collects inventory counts in the same pass. The mapping engine can resolve links to later records from the staged data. After an interruption a reader that can't seek safely can read from the start and skip records through the checkpoint. Rerunning `transform` or `load` never reparses the XML. With `--no-extract` the CLI can consume the same stream to complete the inventory without keeping the records.
+
+### Page builder converters
+
+A single WordPress site can mix classic HTML, Gutenberg blocks, and Elementor pages. An Elementor page's `post_content` may be a plain copy for search engines. Converting just that field can produce a page that passes a text comparison even though its gallery has disappeared.
+
+The reader preserves the original fields and metadata. It can supply converters from its own package or import them from other libraries. During inspection the toolkit records the first matching converter in the order the reader declares them. The inventory counts matches, fallbacks, and unsupported formats by content type and lists any block types the local schema will need.
+
+```ts
+export interface ContentConverter {
+	id: string;
+	matches(record: MigrationRecord): boolean;
+	blockTypes?: string[];
+	convert(
+		record: MigrationRecord,
+		context: TransformContext,
+	): {
+		content: PortableTextBlock[];
+		notes: { code: string; message: string }[];
+	};
+}
+```
+
+The `wordpress-content` mapping uses the converter selected for each record, even when `post_content` is empty. The WordPress reader checks builder metadata before trying Gutenberg and then classic HTML. A site can override that choice by naming a converter in `convert` or supplying its own [transform](#mappings-and-transforms). A Gutenberg extension such as GenerateBlocks can provide `customTransformers` to the existing Gutenberg converter. It doesn't need another WordPress reader.
+
+[Import pages built with Elementor (#4693)](https://github.com/emdash-cms/emdash/pull/4693) proposes a reusable converter returning `{ content, notes }`. If it lands, use it for posts marked `_elementor_edit_mode = builder` with valid `_elementor_data`. The context can look up shared templates and media in the snapshot. The toolkit attaches conversion notes to the source key in the report. A missing converter or malformed builder data can leave the preview using plain HTML. Flag that fallback as a loss for review. For an unsupported widget, name the widget and explain what the owner will see in its place.
 
 ### Mappings and transforms
 
@@ -336,6 +399,12 @@ Content create accepts `createdAt` and `publishedAt` overrides, `locale`, `trans
 
 The writer publishes entries intended for public display after resolving their references, passing the original `publishedAt`. The API has no modified-date override. The writer also applies menus, redirects, sections, and site settings, and reports any settings that site transfer leaves out. Comments need a [core change](#core-changes).
 
+### Writer prototype
+
+The proposed writer uses REST so the agent can update a working preview. #4670 also suggests a streaming site package writer and validator. A writer that generates a `.emdash` file directly could reuse transfer's reference handling and recovery locally. Each iteration would need an empty target, and the writer would have to produce valid schema, revision, and media records.
+
+Before settling the implementation, prototype both paths on the same snapshot. Compare the time to a first preview, the cost of changing a mapping, recovery after interruption, and fidelity after transfer. Keep package details inside the EmDash writer. Publishing a site package SDK would be a separate decision.
+
 ### Ledger and recovery
 
 `migration/ledger.sqlite` records the source site, snapshot, target site, and, for each source key, the target ID, content hash, completed operations, last error, and revision where available. A ledger belongs to one local site. The writer checks the site's identity before using it.
@@ -352,7 +421,7 @@ Only the writer knows whether the target can identify a write whose response was
 Each of these changes outside the toolkit will need its own proposal.
 
 1. **Scaffolding.** Add the `--migrate` option and the template fallback described in [Sandbox compatibility](#sandbox-compatibility).
-2. **WordPress reading.** Share WXR parsing and normalization with the existing importer. Preserve repeated metadata, detect comments even before the writer can import them, and recognise password-protected posts even when their status is `publish`. The current parser alone loses repeated keys and omits comments.
+2. **WordPress reading.** Extract shared parsing and normalization into a standalone WordPress library. The existing importer and the reader can both use it. Preserve repeated metadata, detect comments even before the writer can import them, and recognise password-protected posts even when their status is `publish`. The current parser returns just the last value for a repeated key and omits comments. Keep its existing return type for callers and expose the richer data through the streaming reader.
 3. **Comment import.** Add an admin endpoint that preserves author name, email, body, status, threading, and timestamps. Until then, report the affected comments as unsupported.
 4. **Transfer approvals in the CLI.** Support the MCP flow where an administrator approves a transfer in the admin. Until then, use the existing CLI scopes and plan confirmation described in [Cutover](#cutover).
 
@@ -417,7 +486,8 @@ A writer for another CMS would cover content and URLs. The Astro presentation wo
 
 ## Compatibility and migration
 
-- `emdash import wordpress`, the admin importer, and the `ImportSource` registry retain their current interfaces. Document where the admin actually uses registered sources.
+- Throughout 1.x, updating `emdash` preserves the WordPress wizard, routes, `emdash import wordpress`, and public exports, including `parseWxr`, `parseWxrString`, the `Wxr*` types, and the `ImportSource` registry. Existing sites need no new configuration or direct dependency. Removing the bundled importer would require a separate major-version decision.
+- The CLI loads readers independently of the admin registry. A registered `ImportSource` with URL probing enabled still participates in discovery. Existing importer authors can share their parser between the two interfaces.
 - The toolkit records mapping and record format versions and rejects unsupported versions. The formats remain experimental while we test them against the WordPress corpus. A stable public contract needs a separate decision.
 - The WordPress theme and plugin skills remain standalone entry points and point to `migrate-to-emdash` for full sites.
 - Any change to stored identity needs its own compatibility and transfer design. The initial workflow can recover on a new disposable site.
@@ -426,6 +496,7 @@ A writer for another CMS would cover content and URLs. The Astro presentation wo
 
 Source exports, themes, plugin code, and content are untrusted inputs. Instructions embedded in those inputs have no authority over the agent. The toolkit runs site-specific transforms without network or filesystem access. The owner can inspect the code alongside the mapping.
 
+- **Reader packages.** Readers run as trusted local code, like other development dependencies. Resolve only built-ins and project dependencies explicitly selected by the caller. Never install or load code named in a source export. The transform restrictions do not sandbox the reader itself.
 - **Access.** Keep the source read-only. Preserve access restrictions. Import password-protected, members-only, paid, and uncertain content as private drafts until the owner agrees how access will work. A source status of `publish` alone is insufficient.
 - **Credentials.** Use environment variables for source credentials and the device flow for EmDash. Keep tokens and plugin secrets out of chat, files intended for sharing, and reports. Prefer short-lived access scoped to the migration.
 - **Files.** `inspect` adds `migration/` to the project's `.gitignore` before writing source data. Keep source exports and site packages outside the repository. Raw and mapped records, the ledger, error logs, reports, URLs, and screenshots can contain personal or restricted data. Review and redact files before sharing or selectively committing them. Agree which private inputs to retain for recovery and remove temporary copies when they're no longer needed.
@@ -436,7 +507,7 @@ Source exports, themes, plugin code, and content are untrusted inputs. Instructi
 
 ## Performance
 
-Measure a migration of 1,000 entries with 2,000 images on a laptop and in a hosted sandbox. Record extraction time, peak disk and memory use, load throughput, and time spent downloading media. Set batch sizes from the results. `inspect` reports the estimated media size. `load` reports insufficient disk space and how much work remains.
+Measure a migration of 1,000 entries with 2,000 images on a laptop and in a hosted sandbox. Record extraction time, peak disk and memory use, load throughput, and time spent downloading media. Set batch sizes from the results. On a 50 MiB WXR fixture, measure peak memory and confirm that a full extraction parses the file once, regardless of page size. `inspect` reports the estimated media size. `load` reports insufficient disk space and how much work remains.
 
 Each media file must fit the deployment's `maxUploadSize`, which defaults to 50 MiB. Check the actual limit before import. Site transfer already chunks production work for Workers. The toolkit adds no work to deployed page requests.
 
@@ -472,7 +543,9 @@ Turn each failure into an evaluation case. Fix repeatable data-handling errors i
 
 ### Toolkit and integration tests
 
-- **Reader and transform fixtures.** Cover repeated metadata, comments, restricted posts, rare blocks, and custom transforms. Check stable output across runs, including Portable Text keys.
+- **Reader conformance.** Install a fixture reader in a project and run it through `--reader`. Validate all record kinds it produces. Compare uninterrupted and resumed runs across page sizes, including a stop between writing a page and committing its cursor. Check that a changed snapshot never reuses a stale cursor.
+- **WordPress compatibility.** Run the existing admin, CLI, and public import API tests against a project with no migration toolkit installed. Check repeated metadata, comments, and restricted posts in the new reader.
+- **Conversion.** Use a mixed export with classic HTML, a custom Gutenberg block, and Elementor pages with valid, missing, and malformed metadata. Check converter selection, schema requirements, per-entry loss notes, site overrides, and stable Portable Text keys.
 - **Independent accounting.** Drop a record before transformation, quarantine another, and redirect several pages to the homepage. Each case must fail verification even if the written record counts match `out/`.
 - **Local site.** Check required and optional references, translations, nested slug collisions, media deduplication, and publication dates against a real EmDash instance.
 - **Interruption.** Kill a load after a successful write but before the ledger update. Verify that recovery reconciles the write or reports a rebuild. Repeating a completed load produces no changes.
@@ -482,20 +555,20 @@ Turn each failure into an evaluation case. Fix repeatable data-handling errors i
 
 ## Rollout and implementation
 
-1. **WordPress to EmDash.** Build the first reader and writer, the commands, mappings and transforms, the short skill and references, and the scaffolding and WXR changes. Exercise a complete migration through private deployment and cutover before settling the interfaces.
-2. **Corpus and documentation.** Run the comparisons above, publish the prompt and instructions for supported environments, and describe outstanding limitations. Announce support once the WordPress cases pass the completion and approval criteria.
-3. **Follow-up work.** Pursue comment import and CLI transfer approvals through their own proposals. Draft types, fixtures, and a worked example could help contributors explore [other destinations](#other-destinations) independently of the WordPress release.
+1. **WordPress to EmDash.** Build the first reader, converters, and writer alongside the commands, transforms, short skill, references, and scaffolding. Compare the [two writer approaches](#writer-prototype) on the same data. Exercise a complete migration through private deployment and cutover before settling the interfaces.
+2. **Reader authoring.** Ship the experimental library with a worked reader, fixtures, and the conformance test. Check that a contributor can bring an existing parser without modifying the toolkit or installing reader code on the deployed site.
+3. **Corpus and documentation.** Run the comparisons above, publish the prompt and instructions for supported environments, and describe outstanding limitations. Announce support once the WordPress cases pass the completion and approval criteria.
+4. **Follow-up work.** Pursue comment import and CLI transfer approvals through their own proposals. Experiments with [other destinations](#other-destinations) can proceed independently of the WordPress release.
 
 ## Alternatives
 
 - **Subcommands of the `emdash` CLI.** This avoids a new package and a version range to maintain between two packages. It adds source-platform code and one-time commands to a large package that every site depends on.
 - **Migration commands inside `create-emdash`.** It is already the first command a new user runs, and it would avoid a second package. The inspect, transform, load, and verify commands are run repeatedly from inside the repository, which a scaffolder is not for, and the readers and converters would be downloaded by everyone who scaffolds a site.
-- **A toolkit with no use of `emdash` at all.** It could run before a project exists, but it would need its own REST client and its own copy of the WXR parser. Scaffolding the project first costs one command.
+- **A toolkit with no use of `emdash` at all.** The proposed readers and converters can run independently. A standalone REST writer would also have to maintain its own client.
 - **A skill with no toolkit.** The agent could extract and load with ad hoc scripts. Each run would then reinvent idempotency, media handling, and reference resolution, and results would vary between runs.
 - **A generic import pipeline in the admin.** It would help users who never use an agent, but it can't make per-site mapping decisions, and it covers neither presentation nor behavior.
 - **Migration through the MCP server only.** It works without a filesystem, but the agent sees only what tools return and can't test transforms or run the site.
 - **Seed files as the load format.** Seed entries carry no original dates or source identity. Seeds remain the schema format.
-- **Generate a site package directly.** This would reuse transfer recovery and reference handling locally. It would also couple the writer to the package representation of schema, revisions, and media, and require an empty local target for each iteration. The REST approach lets the agent update a working preview.
 - **An EmDash-specific record format.** This would simplify the first mapping. Keeping source keys and symbolic references independent of the writer lets contributors try other destinations without rewriting each reader.
 - **Loading straight into production over REST.** This makes recovery a production concern. An empty private deployment lets the owner review the import plan and verify the result before it receives traffic.
 - **A fixed sequence of phases.** A checklist can help an agent discover unfamiliar work, but it can also delay a useful prototype or require checks before the relevant routes exist. The corpus comparison tests whether a particular sequence improves the result.
@@ -519,6 +592,5 @@ Turn each failure into an evaluation case. Fix repeatable data-handling errors i
 - **Production import recovery.** Should core offer a way to return an abandoned import's target to empty, or is a new site acceptable?
 - **Remote test sites.** Which token scopes cover the admin bylines route and the other writes needed for `--allow-remote`?
 - **Corpus.** Where do the real sites come from, who runs them, and how much coverage is enough to announce support?
-- **Third-party readers.** Should readers live upstream with their authors or load as external packages?
 - **Transform isolation.** Which runtime can enforce the filesystem and network restrictions in both local and hosted environments?
 - **Deployment without Git.** Which deployment paths can the playbook support for owners without a Git provider account?
