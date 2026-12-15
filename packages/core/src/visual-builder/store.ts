@@ -15,12 +15,12 @@ import { canActOnOwn, hasPermission, PermissionError, type Actor } from "@emdash
 import { parseLayout, type LayoutDocument } from "@emdash-cms/visual-builder/document";
 import type { Kysely } from "kysely";
 
-import { handleContentPublish, handleContentUpdate } from "../api/handlers/content.js";
-import { handleRevisionRestore } from "../api/handlers/revision.js";
+import type { EmDashHandlers } from "../astro/types.js";
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { createRevisionId, RevisionRepository } from "../database/repositories/revision.js";
+import { SchemaRegistry } from "../schema/registry.js";
 
 /** The entry field that holds a page's layout document. */
 export const PAGE_LAYOUT_FIELD = "layout";
@@ -30,6 +30,17 @@ export type LayoutTarget =
 	| { kind: "page"; collection: string; id: string };
 
 type SiteTarget = { kind: "header" | "footer" };
+
+/**
+ * The runtime's content handlers. A page save has to stage its draft the way an
+ * editor's save does, through the runtime, which writes draft revisions and
+ * leaves the published row alone. The store takes the handlers rather than
+ * writing the content row itself.
+ */
+export type LayoutContentHandlers = Pick<
+	EmDashHandlers,
+	"handleContentUpdate" | "handleContentPublish" | "handleRevisionRestore"
+>;
 
 export type LayoutStoreErrorCode =
 	| "INVALID_TARGET"
@@ -114,6 +125,17 @@ function assertSiteLayoutPermission(actor: Actor | null | undefined): asserts ac
 	}
 }
 
+/** The entry id and `_rev` a content handler's success data carries. */
+function readEntryWrite(data: unknown, rev?: string): WriteResult {
+	const item = data && typeof data === "object" && "item" in data ? data.item : undefined;
+	const id = item && typeof item === "object" && "id" in item ? item.id : undefined;
+	if (typeof id !== "string") {
+		throw new LayoutStoreError("CONTENT_ERROR", "The content handler returned no entry");
+	}
+	const token = rev ?? (data && typeof data === "object" && "_rev" in data ? data._rev : undefined);
+	return { id, rev: typeof token === "string" ? token : undefined };
+}
+
 function toStoreError(
 	error: { code: string; message: string },
 	fallback: LayoutStoreErrorCode = "CONTENT_ERROR",
@@ -123,8 +145,36 @@ function toStoreError(
 	return new LayoutStoreError(fallback, error.message);
 }
 
-export function createLayoutStore(db: Kysely<Database>): LayoutStore {
+export function createLayoutStore(
+	db: Kysely<Database>,
+	content: LayoutContentHandlers,
+): LayoutStore {
+	/**
+	 * A page layout is only safe where a draft save stays off the live row, which
+	 * takes revisions, and where the layout has a JSON field to live in.
+	 */
+	async function assertPageCollection(collection: string): Promise<void> {
+		const found = await new SchemaRegistry(db).getCollectionWithFields(collection);
+		if (!found) {
+			throw new LayoutStoreError("INVALID_TARGET", `Collection not found: ${collection}`);
+		}
+		if (!found.supports.includes("revisions")) {
+			throw new LayoutStoreError(
+				"INVALID_TARGET",
+				`Collection "${collection}" must support revisions to hold page layouts`,
+			);
+		}
+		const field = found.fields.find((candidate) => candidate.slug === PAGE_LAYOUT_FIELD);
+		if (field?.type !== "json") {
+			throw new LayoutStoreError(
+				"INVALID_TARGET",
+				`Collection "${collection}" needs a json field named "${PAGE_LAYOUT_FIELD}"`,
+			);
+		}
+	}
+
 	async function pageAuthorId(target: { collection: string; id: string }): Promise<string> {
+		await assertPageCollection(target.collection);
 		const entry = await new ContentRepository(db).findById(target.collection, target.id);
 		if (!entry) {
 			throw new LayoutStoreError("NOT_FOUND", `Page not found: ${target.collection}/${target.id}`);
@@ -199,15 +249,14 @@ export function createLayoutStore(db: Kysely<Database>): LayoutStore {
 		const authorId = await pageAuthorId(target);
 		assertPagePermission(actor, authorId, "content:edit_own", "content:edit_any");
 		const document = parseLayout(input);
-		const result = await handleContentUpdate(
-			db,
-			target.collection,
-			target.id,
-			{ data: { [PAGE_LAYOUT_FIELD]: document }, locale, _rev: options.rev },
-			{ exactId: true },
-		);
+		const result = await content.handleContentUpdate(target.collection, target.id, {
+			data: { [PAGE_LAYOUT_FIELD]: document },
+			locale,
+			_rev: options.rev,
+			actor: { id: actor.id, role: actor.role },
+		});
 		if (!result.success) throw toStoreError(result.error);
-		return { id: result.data.item.id, rev: result.data._rev };
+		return readEntryWrite(result.data, result.saved?.rev);
 	}
 
 	async function publish(
@@ -220,11 +269,12 @@ export function createLayoutStore(db: Kysely<Database>): LayoutStore {
 		if (!isSiteTarget(target)) {
 			const authorId = await pageAuthorId(target);
 			assertPagePermission(actor, authorId, "content:publish_own", "content:publish_any");
-			const result = await handleContentPublish(db, target.collection, target.id, {
+			const result = await content.handleContentPublish(target.collection, target.id, {
 				_rev: options.rev,
+				actor: { id: actor.id, role: actor.role },
 			});
 			if (!result.success) throw toStoreError(result.error);
-			return { id: result.data.item.id, rev: result.data._rev };
+			return readEntryWrite(result.data);
 		}
 
 		assertSiteLayoutPermission(actor);
@@ -263,6 +313,7 @@ export function createLayoutStore(db: Kysely<Database>): LayoutStore {
 	async function readPublished(target: LayoutTarget, locale: string): Promise<LayoutDocument | null> {
 		assertTarget(target, locale);
 		if (!isSiteTarget(target)) {
+			await assertPageCollection(target.collection);
 			const entry = await new ContentRepository(db).findById(target.collection, target.id);
 			if (entry?.status !== "published") return null;
 			const layout = entry.data[PAGE_LAYOUT_FIELD];
@@ -304,9 +355,9 @@ export function createLayoutStore(db: Kysely<Database>): LayoutStore {
 			if (revision.data[PAGE_LAYOUT_FIELD] !== undefined) {
 				parseLayout(revision.data[PAGE_LAYOUT_FIELD]);
 			}
-			const result = await handleRevisionRestore(db, revisionId, actor.id);
+			const result = await content.handleRevisionRestore(revisionId, actor.id, actor.role);
 			if (!result.success) throw toStoreError(result.error);
-			return { id: result.data.item.id, rev: result.data._rev };
+			return readEntryWrite(result.data);
 		}
 
 		assertSiteLayoutPermission(actor);

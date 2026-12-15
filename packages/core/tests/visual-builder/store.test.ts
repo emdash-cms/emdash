@@ -9,6 +9,7 @@ import {
 	LayoutStoreError,
 	type LayoutStore,
 } from "../../src/visual-builder/store.js";
+import { createTestRuntime, handlersFromRuntime } from "../utils/mcp-runtime.js";
 import {
 	describeEachDialect,
 	setupForDialect,
@@ -60,7 +61,7 @@ describeEachDialect("visual builder store", (dialect) => {
 
 	beforeEach(async () => {
 		ctx = await setupForDialect(dialect);
-		store = createLayoutStore(ctx.db);
+		store = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)));
 		for (const user of [CONTRIBUTOR, AUTHOR, EDITOR]) {
 			await ctx.db
 				.insertInto("users")
@@ -213,25 +214,74 @@ describeEachDialect("visual builder store", (dialect) => {
 	describe("page layouts", () => {
 		const PAGE = { kind: "page", collection: "landing", id: "" } as const;
 
-		async function createPage(authorId: string) {
+		async function createPage(
+			authorId: string,
+			options: { slug?: string; supports?: string[]; layoutType?: "json" | "string" | null } = {},
+		) {
+			const slug = options.slug ?? "landing";
 			const registry = new SchemaRegistry(ctx.db);
 			await registry.createCollection({
-				slug: "landing",
+				slug,
 				label: "Landing",
 				labelSingular: "Landing",
-				supports: ["revisions"],
+				supports: options.supports ?? ["revisions"],
 			});
-			await registry.createField("landing", { slug: "title", label: "Title", type: "string" });
-			await registry.createField("landing", { slug: "layout", label: "Layout", type: "json" });
+			await registry.createField(slug, { slug: "title", label: "Title", type: "string" });
+			if (options.layoutType !== null) {
+				await registry.createField(slug, {
+					slug: "layout",
+					label: "Layout",
+					type: options.layoutType ?? "json",
+				});
+			}
 			const entry = await new ContentRepository(ctx.db).create({
-				type: "landing",
+				type: slug,
 				slug: "home",
 				data: { title: "Home" },
 				status: "draft",
 				authorId,
 			});
-			return { ...PAGE, id: entry.id };
+			return { ...PAGE, collection: slug, id: entry.id };
 		}
+
+		it("rejects collections that cannot hold a layout safely", async () => {
+			const cases = [
+				await createPage(EDITOR.id, { slug: "no_revisions", supports: [] }),
+				await createPage(EDITOR.id, { slug: "no_field", layoutType: null }),
+				await createPage(EDITOR.id, { slug: "wrong_type", layoutType: "string" }),
+			];
+			for (const page of cases) {
+				await expect(store.saveDraft(EDITOR, page, "en", layout("v1"))).rejects.toMatchObject({
+					code: "INVALID_TARGET",
+				});
+				await expect(store.publish(EDITOR, page, "en")).rejects.toMatchObject({
+					code: "INVALID_TARGET",
+				});
+				await expect(store.readPublished(page, "en")).rejects.toMatchObject({
+					code: "INVALID_TARGET",
+				});
+				await expect(
+					store.restoreRevision(EDITOR, page, "en", "anything"),
+				).rejects.toMatchObject({ code: "INVALID_TARGET" });
+			}
+			await expect(
+				store.saveDraft(EDITOR, { ...PAGE, collection: "missing", id: "x" }, "en", layout("v1")),
+			).rejects.toMatchObject({ code: "INVALID_TARGET" });
+			const entry = await new ContentRepository(ctx.db).findById("no_revisions", cases[0].id);
+			expect(entry?.data.layout ?? null).toBeNull();
+		});
+
+		it("keeps the published layout when a draft is saved on a published page", async () => {
+			const page = await createPage(EDITOR.id);
+			await store.saveDraft(EDITOR, page, "en", layout("v1"));
+			await store.publish(EDITOR, page, "en");
+
+			await store.saveDraft(EDITOR, page, "en", layout("v2"));
+			expect(headingText(await store.readPublished(page, "en"))).toBe("v1");
+
+			await store.publish(EDITOR, page, "en");
+			expect(headingText(await store.readPublished(page, "en"))).toBe("v2");
+		});
 
 		it("validates the layout before the content save", async () => {
 			const page = await createPage(EDITOR.id);
