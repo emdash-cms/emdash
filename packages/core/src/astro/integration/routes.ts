@@ -1046,6 +1046,17 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/sections/[slug].ts"),
 	});
 
+	// Visual builder routes
+	injectRoute({
+		pattern: "/_emdash/api/visual-builder/layout",
+		entrypoint: resolveRoute("api/visual-builder/layout.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/visual-builder/publish",
+		entrypoint: resolveRoute("api/visual-builder/publish.ts"),
+	});
+
 	// Redirect routes
 	injectRoute({
 		pattern: "/_emdash/api/redirects",

@@ -15,6 +15,7 @@ import { canActOnOwn, hasPermission, PermissionError, type Actor } from "@emdash
 import { parseLayout, type LayoutDocument } from "@emdash-cms/visual-builder/document";
 import type { Kysely } from "kysely";
 
+import { encodeRev } from "../api/rev.js";
 import type { EmDashHandlers } from "../astro/types.js";
 import { layoutTag } from "../cache/chrome-tags.js";
 import {
@@ -77,6 +78,13 @@ export interface WriteResult {
 	rev?: string;
 }
 
+export interface DraftRead {
+	/** What an editor sees on the canvas, or `null` when nothing has been saved. */
+	document: LayoutDocument | null;
+	/** Page targets only: the entry's `_rev` token, to send back with the next save. */
+	rev?: string;
+}
+
 export interface LayoutStore {
 	saveDraft(
 		actor: Actor | null | undefined,
@@ -93,6 +101,15 @@ export interface LayoutStore {
 	): Promise<WriteResult>;
 	/** The published document, or `null` when none has been published. */
 	readPublished(target: LayoutTarget, locale: string): Promise<LayoutDocument | null>;
+	/**
+	 * The document an editor works on: the draft, else the published document.
+	 * Needs the permission to save the document.
+	 */
+	readDraft(
+		actor: Actor | null | undefined,
+		target: LayoutTarget,
+		locale: string,
+	): Promise<DraftRead>;
 	/**
 	 * Make an earlier revision the draft. The published document does not change
 	 * until the draft is published.
@@ -395,6 +412,48 @@ export function createLayoutStore(
 		return row ? parseLayout(JSON.parse(row.data)) : null;
 	}
 
+	async function readDraft(
+		actor: Actor | null | undefined,
+		target: LayoutTarget,
+		locale: string,
+	): Promise<DraftRead> {
+		assertTarget(target, locale);
+		if (!isSiteTarget(target)) {
+			await assertPageCollection(target.collection);
+			const entry = await new ContentRepository(db).findById(target.collection, target.id);
+			if (!entry) {
+				throw new LayoutStoreError("NOT_FOUND", `Page not found: ${target.collection}/${target.id}`);
+			}
+			assertPagePermission(actor, entry.authorId ?? "", "content:edit_own", "content:edit_any");
+			let data = entry.data;
+			if (entry.draftRevisionId) {
+				const revision = await new RevisionRepository(db).findById(entry.draftRevisionId);
+				if (revision) data = revision.data;
+			}
+			const layout = data[PAGE_LAYOUT_FIELD];
+			return {
+				document: layout === undefined || layout === null ? null : parseLayout(layout),
+				rev: encodeRev(entry),
+			};
+		}
+
+		assertSiteLayoutPermission(actor);
+		const document = await db
+			.selectFrom("_emdash_layout_documents")
+			.select(["live_revision_id", "draft_revision_id"])
+			.where("kind", "=", target.kind)
+			.where("locale", "=", locale)
+			.executeTakeFirst();
+		const revisionId = document?.draft_revision_id ?? document?.live_revision_id;
+		if (!revisionId) return { document: null };
+		const row = await db
+			.selectFrom("_emdash_layout_revisions")
+			.select("data")
+			.where("id", "=", revisionId)
+			.executeTakeFirst();
+		return { document: row ? parseLayout(JSON.parse(row.data)) : null };
+	}
+
 	async function restoreRevision(
 		actor: Actor | null | undefined,
 		target: LayoutTarget,
@@ -436,5 +495,5 @@ export function createLayoutStore(
 		return saveSiteDraft(actor, target, locale, parseLayout(JSON.parse(stored.data)));
 	}
 
-	return { saveDraft, publish, readPublished, restoreRevision };
+	return { saveDraft, publish, readPublished, readDraft, restoreRevision };
 }

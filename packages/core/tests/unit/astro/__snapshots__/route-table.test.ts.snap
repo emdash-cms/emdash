@@ -260,6 +260,8 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/widget-areas/[name]/reorder  api/widget-areas/[name]/reorder.ts
 /_emdash/api/sections  api/sections/index.ts
 /_emdash/api/sections/[slug]  api/sections/[slug].ts
+/_emdash/api/visual-builder/layout  api/visual-builder/layout.ts
+/_emdash/api/visual-builder/publish  api/visual-builder/publish.ts
 /_emdash/api/redirects  api/redirects/index.ts
 /_emdash/api/redirects/404s/summary  api/redirects/404s/summary.ts
 /_emdash/api/redirects/404s  api/redirects/404s/index.ts
