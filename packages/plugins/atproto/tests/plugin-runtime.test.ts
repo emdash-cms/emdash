@@ -356,6 +356,91 @@ describe("sandbox hooks", () => {
 		},
 	);
 
+	it("uploads the publication icon and includes it on the record", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = createCtx({
+			"settings:siteUrl": "https://example.com",
+			"settings:siteName": "Example",
+			"settings:iconUrl": "https://example.com/icon.png",
+			"settings:pdsHost": "bsky.social",
+			"settings:handle": "writer.example.com",
+			"settings:appPassword": "app-password",
+			"state:accessJwt": "valid-access-jwt",
+			"state:did": "did:example",
+		});
+
+		let publication: Record<string, unknown> | undefined;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (input === "https://example.com/icon.png") {
+				return new Response(new Uint8Array([137, 80, 78, 71]), {
+					headers: { "content-type": "image/png" },
+				});
+			}
+			if (input.endsWith("/com.atproto.repo.uploadBlob")) return jsonResponse({ blob: uploadedBlob });
+			if (input.endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+				return jsonResponse({ uri: "at://did:example/site.standard.publication/self", cid: "cid" });
+			}
+			throw new Error(`unexpected request: ${input}`);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication?.name).toBe("Example");
+		expect(publication?.icon).toEqual(uploadedBlob);
+	});
+
+	it("still syncs the publication when the icon cannot be fetched", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = createCtx({
+			"settings:siteUrl": "https://example.com",
+			"settings:siteName": "Example",
+			"settings:iconUrl": "https://example.com/missing.png",
+			"settings:pdsHost": "bsky.social",
+			"settings:handle": "writer.example.com",
+			"settings:appPassword": "app-password",
+			"state:accessJwt": "valid-access-jwt",
+			"state:did": "did:example",
+		});
+
+		let publication: Record<string, unknown> | undefined;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (input === "https://example.com/missing.png") return new Response("nope", { status: 404 });
+			if (input.endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+				return jsonResponse({ uri: "at://did:example/site.standard.publication/self", cid: "cid" });
+			}
+			throw new Error(`unexpected request: ${input}`);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication?.name).toBe("Example");
+		expect(publication).not.toHaveProperty("icon");
+		expect(ctx.log.warn).toHaveBeenCalled();
+	});
+
+	it("persists the publication icon URL from the settings form", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+
+		await (plugin as any).routes.admin.handler(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: { iconUrl: " https://example.com/icon.png " },
+				},
+			},
+			ctx,
+		);
+
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:iconUrl", "https://example.com/icon.png");
+	});
+
 	it("persists a publication description from the settings form", async () => {
 		const { default: plugin } = await import("../src/plugin.js");
 		const ctx = configuredCtx();

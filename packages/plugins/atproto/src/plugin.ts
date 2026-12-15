@@ -18,6 +18,7 @@ import {
 	normalizePdsHost,
 } from "./atproto.js";
 import { buildBskyPost } from "./bluesky.js";
+import { uploadPublicationIcon, PublicationIconError } from "./publication-icon.js";
 import { uploadCoverImage } from "./cover-image.js";
 import { buildPublication, buildDocument } from "./standard-site.js";
 
@@ -239,7 +240,34 @@ async function syncPublication(ctx: PluginContext) {
 		};
 
 	const { accessJwt, did, pdsHost } = await ensureSession(ctx);
-	const publication = buildPublication(siteUrl, siteName, siteDescription ?? undefined);
+	let publicationIcon;
+	const iconUrl = await ctx.kv.get<string>("settings:iconUrl");
+	if (iconUrl?.trim()) {
+		try {
+			publicationIcon = await uploadPublicationIcon(
+				ctx,
+				iconUrl.trim(),
+				siteUrl,
+				pdsHost,
+				accessJwt,
+			);
+		} catch (error) {
+			// The icon is decoration on the record; a failure must not block the sync.
+			ctx.log.warn(
+				error instanceof PublicationIconError
+					? `Publication icon skipped: ${error.message}`
+					: "Publication icon upload failed",
+				error,
+			);
+		}
+	}
+
+	const publication = buildPublication(
+		siteUrl,
+		siteName,
+		siteDescription ?? undefined,
+		publicationIcon,
+	);
 	const existingUri = await ctx.kv.get<string>("state:publicationUri");
 
 	let result;
@@ -587,6 +615,7 @@ async function buildStatusPage(ctx: PluginContext) {
 		const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 		const siteName = await ctx.kv.get<string>("settings:siteName");
 		const siteDescription = await ctx.kv.get<string>("settings:description");
+		const iconUrl = await ctx.kv.get<string>("settings:iconUrl");
 		const collections = await ctx.kv.get<string>("settings:collections");
 		const enableBskyCrosspost =
 			(await ctx.kv.get<boolean>("settings:enableBskyCrosspost")) ??
@@ -654,6 +683,13 @@ async function buildStatusPage(ctx: PluginContext) {
 					label: "Publication description",
 					placeholder: "A sentence or two about this publication",
 					initial_value: siteDescription ?? "",
+				},
+				{
+					type: "text_input",
+					action_id: "iconUrl",
+					label: "Publication icon URL",
+					placeholder: "https://example.com/icon.png (square, at least 256×256)",
+					initial_value: iconUrl ?? "",
 				},
 				{
 					type: "text_input",
@@ -762,6 +798,7 @@ async function saveSettings(ctx: PluginContext, values: Record<string, unknown>)
 		if (typeof values.siteName === "string") await ctx.kv.set("settings:siteName", values.siteName);
 		if (typeof values.description === "string")
 			await ctx.kv.set("settings:description", values.description);
+		if (typeof values.iconUrl === "string") await ctx.kv.set("settings:iconUrl", values.iconUrl.trim());
 		if (typeof values.collections === "string")
 			await ctx.kv.set("settings:collections", values.collections);
 		if (typeof values.enableBskyCrosspost === "boolean")
