@@ -16053,7 +16053,7 @@ msgstr "この操作は取り消せません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr "サイト全体で、EmDashのコンテンツとサイト共通要素のキャッシュをクリアします。この操作は、キャッシュプロバイダーのパージ回数の上限にカウントされます。"
+msgstr "サイト全体のEmDashのコンテンツとサイト共通要素のキャッシュをクリアします。この操作で発生するパージリクエストは、キャッシュプロバイダーのレート制限の対象になります。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
