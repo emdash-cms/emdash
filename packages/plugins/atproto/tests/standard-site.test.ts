@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { buildPublication, buildDocument, extractPlainText } from "../src/standard-site.js";
+import { buildPublication, buildDocument, extractPlainText, resolveDocumentUrl } from "../src/standard-site.js";
 
 describe("buildPublication", () => {
 	it("builds a publication record with required fields", () => {
@@ -53,6 +53,38 @@ describe("buildDocument", () => {
 		expect(doc.updatedAt).toBe("2025-01-16T10:00:00.000Z");
 		expect(doc.tags).toEqual(["tech", "web"]);
 		expect(doc.textContent).toBe("This is the body");
+	});
+
+	it("uses the host-resolved public URL for path and canonicalUrl", () => {
+		const doc = buildDocument({
+			...baseOpts,
+			siteUrl: "https://atmosphere.coop",
+			publicUrl: "https://atmosphere.coop/updates/hello-world",
+		});
+		expect(doc.path).toBe("/updates/hello-world");
+		expect(doc.canonicalUrl).toBe("https://atmosphere.coop/updates/hello-world");
+	});
+
+	it("treats a path-like public URL as a path", () => {
+		const doc = buildDocument({
+			...baseOpts,
+			siteUrl: "https://atmosphere.coop/",
+			publicUrl: "/updates/hello-world",
+		});
+		expect(doc.path).toBe("/updates/hello-world");
+		expect(doc.canonicalUrl).toBe("https://atmosphere.coop/updates/hello-world");
+	});
+
+	it("falls back to the collection/slug path and still sets canonicalUrl", () => {
+		const doc = buildDocument({ ...baseOpts, collection: "posts", siteUrl: "https://example.com" });
+		expect(doc.path).toBe("/posts/hello-world");
+		expect(doc.canonicalUrl).toBe("https://example.com/posts/hello-world");
+	});
+
+	it("omits canonicalUrl when no site URL is configured", () => {
+		const doc = buildDocument({ ...baseOpts, collection: "posts" });
+		expect(doc.path).toBe("/posts/hello-world");
+		expect(doc.canonicalUrl).toBeUndefined();
 	});
 
 	it("uses excerpt field for description", () => {
@@ -183,5 +215,33 @@ describe("extractPlainText", () => {
 		const text = extractPlainText({ body: longBody });
 		expect(text!.length).toBeLessThanOrEqual(10_000);
 		expect(text!.endsWith("\u2026")).toBe(true);
+	});
+});
+
+describe("resolveDocumentUrl", () => {
+	it("prefers an absolute public URL over the fallback path", () => {
+		expect(
+			resolveDocumentUrl("https://example.com/updates/post", "https://example.com", "/posts/post"),
+		).toEqual({ path: "/updates/post", canonicalUrl: "https://example.com/updates/post" });
+	});
+
+	it("keeps the query string when one is present", () => {
+		const out = resolveDocumentUrl(
+			"https://example.com/updates/post?preview=1",
+			"https://example.com",
+			"/posts/post",
+		);
+		expect(out.path).toBe("/updates/post?preview=1");
+	});
+
+	it("falls back when the host cannot resolve a URL", () => {
+		expect(resolveDocumentUrl(null, "https://example.com", "/posts/post")).toEqual({
+			path: "/posts/post",
+			canonicalUrl: "https://example.com/posts/post",
+		});
+	});
+
+	it("returns nothing when there is no URL and no fallback", () => {
+		expect(resolveDocumentUrl(null, undefined, undefined)).toEqual({});
 	});
 });

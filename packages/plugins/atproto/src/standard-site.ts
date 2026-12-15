@@ -24,6 +24,11 @@ export interface StandardDocument {
 	publishedAt: string;
 	/** Path component -- combined with publication URL to form canonical URL */
 	path?: string;
+	/**
+	 * Absolute URL of the entry on the site. The site's own URL for the entry,
+	 * which honours the collection's urlPattern.
+	 */
+	canonicalUrl?: string;
 	description?: string;
 	textContent?: string;
 	tags?: string[];
@@ -61,14 +66,53 @@ export function buildPublication(
 /**
  * Build a site.standard.document record from EmDash content.
  */
+/**
+ * Work out the document's path and canonical URL.
+ *
+ * The host can resolve an entry's public URL, which honours the collection's
+ * urlPattern (`/updates/{slug}`), so prefer it over the plugin's own
+ * `/<collection>/<slug>` heuristic, which produces paths that 404 when the
+ * collection's URL pattern differs from its slug.
+ */
+export function resolveDocumentUrl(
+	publicUrl: string | null | undefined,
+	siteUrl: string | undefined,
+	fallbackPath: string | undefined,
+): { path?: string; canonicalUrl?: string } {
+	const base = siteUrl ? stripTrailingSlash(siteUrl) : undefined;
+
+	if (publicUrl) {
+		if (/^https?:\/\//i.test(publicUrl)) {
+			try {
+				const url = new URL(publicUrl);
+				return { path: `${url.pathname}${url.search}`, canonicalUrl: url.href };
+			} catch {
+				// fall through to the path handling below
+			}
+		}
+		const path = publicUrl.startsWith("/") ? publicUrl : `/${publicUrl}`;
+		return { path, ...(base ? { canonicalUrl: `${base}${path}` } : {}) };
+	}
+
+	return {
+		...(fallbackPath ? { path: fallbackPath } : {}),
+		...(base && fallbackPath ? { canonicalUrl: `${base}${fallbackPath}` } : {}),
+	};
+}
+
 export function buildDocument(opts: {
 	publicationUri: string;
 	collection?: string;
 	content: Record<string, unknown>;
 	coverImageBlob?: BlobRefLike;
 	bskyPostRef?: { uri: string; cid: string };
+	/** Configured site URL, used to form canonicalUrl when only a path is known */
+	siteUrl?: string;
+	/** Public URL of this entry on the site, if the host can resolve one */
+	publicUrl?: string | null;
 }): StandardDocument {
-	const { publicationUri, collection, content, coverImageBlob, bskyPostRef } = opts;
+	const { publicationUri, collection, content, coverImageBlob, bskyPostRef, siteUrl, publicUrl } =
+		opts;
 
 	const title = getContentString(content, "title") || "Untitled";
 	const description =
@@ -87,8 +131,9 @@ export function buildDocument(opts: {
 		publishedAt,
 	};
 
-	const path = buildContentPath(collection, content);
-	if (path) doc.path = path;
+	const resolved = resolveDocumentUrl(publicUrl, siteUrl, buildContentPath(collection, content));
+	if (resolved.path) doc.path = resolved.path;
+	if (resolved.canonicalUrl) doc.canonicalUrl = resolved.canonicalUrl;
 
 	if (description) {
 		doc.description = description;
