@@ -72,6 +72,8 @@ const DOCUMENT: LayoutDocument = {
 
 const LAYOUT_URL = "/_emdash/api/visual-builder/layout";
 const PUBLISH_URL = "/_emdash/api/visual-builder/publish";
+const FONTS_URL = "/_emdash/api/visual-builder/fonts";
+const SITE_FONTS = ["inter", "sans-serif", "serif"];
 
 describe("Canvas", () => {
 	let mockFetch: ReturnType<typeof createMockFetch>;
@@ -82,7 +84,10 @@ describe("Canvas", () => {
 		mockFetch = createMockFetch()
 			.on("GET", LAYOUT_URL, { data: { document: DOCUMENT, rev: "r1" } })
 			.on("PUT", LAYOUT_URL, { data: { id: "rev_1", rev: "r2" } })
-			.on("POST", PUBLISH_URL, { data: { id: "rev_1", rev: "r3" } });
+			.on("POST", PUBLISH_URL, { data: { id: "rev_1", rev: "r3" } })
+			.on("GET", FONTS_URL, {
+				data: { fonts: SITE_FONTS, defaults: SITE_FONTS, custom: false },
+			});
 		spy = vi.fn(globalThis.fetch);
 		globalThis.fetch = spy as typeof fetch;
 	});
@@ -196,6 +201,44 @@ describe("Canvas", () => {
 		});
 	});
 
+	it("offers the site's font list in typography and saves the chosen font as an identifier", async () => {
+		const screen = await renderCanvas();
+		await screen.getByRole("button", { name: "Select section 1" }).click();
+
+		await screen.getByRole("combobox", { name: "Font", exact: true }).click();
+		for (const id of SITE_FONTS) {
+			await expect.element(screen.getByRole("option", { name: id, exact: true })).toBeInTheDocument();
+		}
+		await screen.getByRole("option", { name: "inter", exact: true }).click();
+		await screen.getByRole("button", { name: "Save draft" }).click();
+
+		await vi.waitFor(() => expect(writes()).toHaveLength(1));
+		expect(writes()[0]!.body).toMatchObject({
+			document: { sections: [{ style: { base: { fontFamily: "inter" } } }] },
+		});
+	});
+
+	it("keeps a font that left the list selectable, so the document is not silently changed", async () => {
+		mockFetch.on("GET", LAYOUT_URL, {
+			data: {
+				document: {
+					sections: [
+						{
+							style: { base: { fontFamily: "retired" } },
+							columns: [{ share: 12, blocks: [{ type: "heading", text: "Hello", level: 1, style: { base: {} } }] }],
+						},
+					],
+				},
+				rev: "r1",
+			},
+		});
+		const screen = await renderCanvas();
+		await screen.getByRole("button", { name: "Select section 1" }).click();
+		await expect
+			.element(screen.getByRole("combobox", { name: "Font", exact: true }))
+			.toHaveTextContent("retired");
+	});
+
 	it("previews the same markup the public renderer produces", async () => {
 		const screen = await renderCanvas();
 		await screen.getByRole("button", { name: "Preview", exact: true }).click();
@@ -253,7 +296,9 @@ describe("Canvas", () => {
 		await screen.getByRole("button", { name: "Save draft" }).click();
 
 		await vi.waitFor(() => expect(writes()).toHaveLength(1));
-		expect(requests()[0]!.url).toContain("kind=page&collection=pages&id=page_1&locale=en");
+		expect(requests().some((r) => r.url.includes("kind=page&collection=pages&id=page_1&locale=en"))).toBe(
+			true,
+		);
 		expect(writes()[0]!.body).toMatchObject({
 			target: { kind: "page", collection: "pages", id: "page_1" },
 			rev: "r1",

@@ -1057,6 +1057,11 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/visual-builder/publish.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/visual-builder/fonts",
+		entrypoint: resolveRoute("api/visual-builder/fonts.ts"),
+	});
+
 	// Redirect routes
 	injectRoute({
 		pattern: "/_emdash/api/redirects",

@@ -15,6 +15,7 @@ import {
 	CaretDown,
 	Images,
 	SidebarSimple,
+	TextAa,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
@@ -68,6 +69,12 @@ export function Settings() {
 							icon={<MagnifyingGlass className="h-5 w-5" />}
 							title={t`SEO`}
 							description={t`Search engine optimization and verification`}
+						/>
+						<SettingsNavRow
+							to="/settings/fonts"
+							icon={<TextAa className="h-5 w-5" />}
+							title={t`Fonts`}
+							description={t`Choose the fonts the page builder offers for text`}
 						/>
 						<SettingsNavRow
 							to="/settings/cache"

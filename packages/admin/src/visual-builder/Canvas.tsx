@@ -19,7 +19,7 @@ import {
 	type StylePartial,
 } from "@emdash-cms/visual-builder/document";
 import { renderLayout, type Chrome } from "@emdash-cms/visual-builder/render";
-import { resolveDevice } from "@emdash-cms/visual-builder/style";
+import { GENERIC_FONT_IDS, resolveDevice } from "@emdash-cms/visual-builder/style";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
@@ -30,6 +30,8 @@ import { DialogError, getMutationError } from "../components/DialogError.js";
 import { MediaPickerModal } from "../components/MediaPickerModal.js";
 import type { MediaItem } from "../lib/api/media.js";
 import {
+	FONT_LIST_KEY,
+	fetchFontList,
 	fetchLayoutDraft,
 	publishLayout,
 	saveLayoutDraft,
@@ -71,8 +73,8 @@ import {
 	type TextBlockType,
 } from "./model.js";
 
-/** Font identifiers the site defines as `--font-<id>`. */
-const DEFAULT_FONTS: readonly string[] = ["sans", "serif"];
+/** Offered while the site's font list loads, and when it cannot be read. */
+const FALLBACK_FONTS: readonly string[] = GENERIC_FONT_IDS;
 
 const EMPTY_DOCUMENT: LayoutDocument = { sections: [] };
 
@@ -284,7 +286,9 @@ function StylePanel({
 	const edit = (update: (values: StylePartial) => StylePartial) =>
 		onStyle(updateDeviceStyle(style, device, update));
 
-	const fontOptions = Object.fromEntries(fonts.map((id) => [id, id]));
+	// A font an earlier edit chose stays selectable after an Admin removes it from the list.
+	const listed = own.fontFamily && !fonts.includes(own.fontFamily) ? [...fonts, own.fontFamily] : fonts;
+	const fontOptions = Object.fromEntries(listed.map((id) => [id, id]));
 	const weightOptions = Object.fromEntries(
 		[100, 200, 300, 400, 500, 600, 700, 800, 900].map((w) => [String(w), String(w)]),
 	);
@@ -647,12 +651,13 @@ function mediaToRef(item: MediaItem): MediaRef | null {
 export interface CanvasProps {
 	target: LayoutTarget;
 	locale: string;
-	/** Font identifiers offered in typography; the site defines each as `--font-<id>`. */
-	fonts?: readonly string[];
 }
 
-export function Canvas({ target, locale, fonts = DEFAULT_FONTS }: CanvasProps) {
+export function Canvas({ target, locale }: CanvasProps) {
 	const { t, i18n } = useLingui();
+	// The site's font list, set by an Admin in settings. Typography offers only these.
+	const fontList = useQuery({ queryKey: FONT_LIST_KEY, queryFn: fetchFontList, staleTime: 60_000 });
+	const fonts = fontList.data?.fonts ?? FALLBACK_FONTS;
 	const targetKey = target.kind === "page" ? `page:${target.collection}:${target.id}` : target.kind;
 
 	const query = useQuery({

@@ -10,6 +10,12 @@ describe("resolveDevice", () => {
 		mobile: { padding: { top: 4 } },
 	};
 
+	it("maps a generic font id to its family and any other id to the site's variable", () => {
+		expect(styleToCss({ base: { fontFamily: "sans-serif" } })).toBe("font-family:sans-serif");
+		expect(styleToCss({ base: { fontFamily: "serif" } })).toBe("font-family:serif");
+		expect(styleToCss({ base: { fontFamily: "inter" } })).toBe("font-family:var(--font-inter)");
+	});
+
 	it("keeps the desktop font size when a tablet partial sets only color", () => {
 		expect(resolveDevice(style, "tablet")).toEqual({
 			fontSize: 18,

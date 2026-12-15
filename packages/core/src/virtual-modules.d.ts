@@ -42,6 +42,8 @@ declare module "virtual:emdash/config" {
 		imageEndpointRoute?: string;
 		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
 		imageRoute?: string;
+		/** Font ids (`--font-<id>`) of the fonts the site loads through Astro's `fonts` config. */
+		loadedFonts?: string[];
 		/** `routePattern` of Astro's internal server islands route, absent when Astro did not inject one. */
 		serverIslandRoute?: string;
 	}

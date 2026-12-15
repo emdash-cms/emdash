@@ -26,6 +26,32 @@ export interface LayoutWriteResult {
 	rev?: string;
 }
 
+export interface FontList {
+	/** The fonts the canvas offers. */
+	fonts: string[];
+	/** The list before an Admin saves one: the site's loaded fonts, then sans-serif and serif. */
+	defaults: string[];
+	/** Whether an Admin saved a list. */
+	custom: boolean;
+}
+
+export const FONT_LIST_KEY = ["visual-builder", "fonts"] as const;
+
+export async function fetchFontList(): Promise<FontList> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/visual-builder/fonts`);
+	return parseApiResponse<FontList>(response, i18n._(msg`Failed to load the font list`));
+}
+
+/** Replace the font list. An empty list puts the defaults back. */
+export async function saveFontList(fonts: readonly string[]): Promise<FontList> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/visual-builder/fonts`, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ fonts }),
+	});
+	return parseApiResponse<FontList>(response, i18n._(msg`Failed to save the font list`));
+}
+
 export async function fetchLayoutDraft(target: LayoutTarget, locale: string): Promise<LayoutDraft> {
 	const query =
 		target.kind === "page"

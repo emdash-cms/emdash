@@ -202,7 +202,7 @@ const readColor: Reader<string> = (value, path) => {
 };
 
 /** Font choices are identifiers from the site's enumerated list, never CSS. */
-const FONT_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+export const FONT_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 const readFontFamily: Reader<string> = (value, path) => {
 	if (typeof value !== "string" || !FONT_ID.test(value)) {

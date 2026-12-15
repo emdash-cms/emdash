@@ -52,6 +52,7 @@ import { loadDevEnv } from "./dev-env.js";
 import { startDevSchedulerBridge } from "./dev-scheduler-bridge.js";
 import { createDebouncedTypegenRefresh, listenForDevTypegenRefresh } from "./dev-typegen.js";
 import { notoSans } from "./font-provider.js";
+import { loadedFontIds } from "./loaded-fonts.js";
 import { hasUserDefinedPublicRoute, injectRoutes } from "./routes.js";
 import type { EmDashConfig } from "./runtime.js";
 import { createViteConfig, resolveAdminDist } from "./vite-config.js";
@@ -690,6 +691,8 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				);
 				normalizedI18n = normalizeAstroI18n(astroConfig.i18n);
 				if (normalizedI18n) serializableConfig.i18n = normalizedI18n;
+				// The visual builder's font list starts as the fonts the site loads.
+				serializableConfig.loadedFonts = loadedFontIds(Reflect.get(astroConfig, "fonts"));
 
 				// Disable Astro's built-in checkOrigin -- EmDash's own CSRF
 				// layer (checkPublicCsrf in api/csrf.ts) handles origin

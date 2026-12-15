@@ -71,6 +71,7 @@ import { ApiTokenSettings } from "./components/settings/ApiTokenSettings";
 import { BackupSettings } from "./components/settings/BackupSettings";
 import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
+import { FontSettings } from "./components/settings/FontSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
 import { SecuritySettings } from "./components/settings/SecuritySettings";
@@ -3375,6 +3376,21 @@ const socialSettingsRoute = createRoute({
 	},
 });
 
+// Fonts settings route
+const fontSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/fonts",
+	component: () => (
+		<RequireAdmin>
+			<FontSettings />
+		</RequireAdmin>
+	),
+	staticData: {
+		pageTitle: msg`Font Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Fonts` },
+	},
+});
+
 // SEO settings route
 const seoSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
@@ -4189,6 +4205,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	generalSettingsRoute,
 	socialSettingsRoute,
 	seoSettingsRoute,
+	fontSettingsRoute,
 	cacheSettingsRoute,
 	securitySettingsRoute,
 	allowedDomainsSettingsRoute,

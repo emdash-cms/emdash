@@ -17,6 +17,12 @@ const FLEX_ALIGN = { start: "flex-start", center: "center", end: "flex-end" } as
 
 const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FONT_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+/**
+ * Generic families every browser has. They are the only font ids that do not
+ * name a `--font-<id>` variable the site loads.
+ */
+export const GENERIC_FONT_IDS = ["sans-serif", "serif"] as const;
 // Absolute http(s) or root-relative; nothing that could end a url("...") token.
 const IMAGE_SRC = /^(?:https?:\/\/|\/(?!\/))[^\s"'()\\\u0000-\u001f\u007f-\u009f]+$/i;
 
@@ -144,7 +150,8 @@ export function styleToCss(style: Style, device: Device = "desktop"): string {
 	if (minHeight !== undefined) out.push(`min-height:${minHeight}`);
 
 	if (typeof s.fontFamily === "string" && FONT_ID.test(s.fontFamily)) {
-		out.push(`font-family:var(--font-${s.fontFamily})`);
+		const generic = GENERIC_FONT_IDS.find((id) => id === s.fontFamily);
+		out.push(`font-family:${generic ?? `var(--font-${s.fontFamily})`}`);
 	}
 	const fontSize = px(s.fontSize);
 	if (fontSize !== undefined) out.push(`font-size:${fontSize}`);
