@@ -9,7 +9,7 @@ sponsor: Matt Kane (@ascorbic)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/4146
 initiative: https://github.com/emdash-cms/emdash/issues/5552
-created: 2026-11-07
+created: 2026-12-15
 ---
 
 # Agent-assisted migration to EmDash
