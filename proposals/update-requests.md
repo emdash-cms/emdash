@@ -8,6 +8,7 @@ champion: Daniel Mueller (@danielmlr)
 sponsor: Daniel Mueller (@danielmlr)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/4540
+initiative: https://github.com/emdash-cms/emdash/issues/5544
 created: 2026-11-01
 ---
 
