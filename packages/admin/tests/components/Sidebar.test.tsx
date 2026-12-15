@@ -474,6 +474,15 @@ describe("buildNavGroups", () => {
 		expect(icons.get("Tags")).toBe(Folders);
 	});
 
+	it("links the Header and Footer canvases for an Editor and not for an Author", () => {
+		const manage = (role: number) => itemIds(group(build({ role }), "manage")) ?? [];
+		expect(manage(ROLE_EDITOR)).toEqual(
+			expect.arrayContaining(["/visual-builder/header", "/visual-builder/footer"]),
+		);
+		expect(manage(ROLE_AUTHOR)).not.toContain("/visual-builder/header");
+		expect(manage(ROLE_AUTHOR)).not.toContain("/visual-builder/footer");
+	});
+
 	it("gives a root plugin page an ID without the trailing slash", () => {
 		const groups = build({
 			manifest: {

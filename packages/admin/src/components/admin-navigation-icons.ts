@@ -1,4 +1,6 @@
 import {
+	AlignBottom,
+	AlignTop,
 	Bell,
 	BookOpen,
 	Browser,
@@ -55,6 +57,8 @@ export const ADMIN_NAV_ICONS = {
 	redirects: Path,
 	widgets: PuzzlePiece,
 	sections: CardsThree,
+	header: AlignTop,
+	footer: AlignBottom,
 	taxonomy: Folders,
 	tags: Tag,
 	bylines: Signature,

@@ -546,6 +546,18 @@ export function buildNavGroups(input: NavBuildInput): NavGroup[] {
 			navId: "sections",
 		},
 		{
+			to: "/visual-builder/header",
+			label: translate(msg`Header`),
+			icon: ADMIN_NAV_ICONS.header,
+			minRole: ROLE_EDITOR,
+		},
+		{
+			to: "/visual-builder/footer",
+			label: translate(msg`Footer`),
+			icon: ADMIN_NAV_ICONS.footer,
+			minRole: ROLE_EDITOR,
+		},
+		{
 			to: "/bylines",
 			label: translate(msg`Bylines`),
 			icon: ADMIN_NAV_ICONS.bylines,
