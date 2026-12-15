@@ -271,6 +271,7 @@ function createRequestContext({
 			cookieValues[name] === undefined ? undefined : { value: cookieValues[name] },
 		),
 		set: vi.fn(),
+		headers: () => [],
 	};
 	const sessionGet = vi.fn(async () => sessionUser);
 	const astroSession = { get: sessionGet };
@@ -536,6 +537,7 @@ describe("astro middleware anonymous session reads", () => {
 				return undefined;
 			}),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const sessionGet = vi.fn(async () => null);
 		const astroSession = { get: sessionGet };
@@ -846,6 +848,7 @@ describe("astro middleware anonymous session reads", () => {
 				return undefined;
 			}),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const sessionGet = vi.fn(async () => null);
 		const astroSession = { get: sessionGet };
@@ -1082,6 +1085,7 @@ describe("astro middleware request-scoped db", () => {
 		const cookies = {
 			get: vi.fn(() => undefined),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const astroSession = {
 			get: vi.fn(async () => null),
@@ -1152,7 +1156,7 @@ describe("astro middleware request-scoped db", () => {
 			commit,
 		});
 
-		const cookies = { get: vi.fn(() => undefined), set: vi.fn() };
+		const cookies = { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] };
 		const astroSession = { get: vi.fn(async () => null) };
 
 		const context: Record<string, unknown> = {
@@ -1231,7 +1235,7 @@ describe("astro middleware request-scoped db", () => {
 			commit,
 		});
 
-		const cookies = { get: vi.fn(() => undefined), set: vi.fn() };
+		const cookies = { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] };
 		const astroSession = { get: vi.fn(async () => null) };
 
 		const context: Record<string, unknown> = {
@@ -1273,6 +1277,7 @@ describe("astro middleware setup probe", () => {
 				return undefined;
 			}),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const redirect = vi.fn(
 			(location: string) => new Response(null, { status: 302, headers: { Location: location } }),

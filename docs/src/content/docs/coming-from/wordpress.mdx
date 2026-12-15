@@ -3,7 +3,7 @@ title: EmDash for WordPress Developers
 description: Map WordPress content, templates, and extensions to an EmDash Astro site.
 ---
 
-import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 EmDash keeps familiar content concepts such as posts, pages, taxonomies, menus, media, and revisions. Astro supplies the theme layer: routes, layouts, components, and server rendering.
 
@@ -158,13 +158,19 @@ The EmDash admin provides collection lists, a Portable Text editor, media manage
 ## Next steps
 
 <CardGrid>
-  <Card title="Migrate content" icon="download" href="/migration/from-wordpress/">
-    Export, import, and verify a WordPress site.
-  </Card>
-  <Card title="Port a theme" icon="puzzle" href="/themes/porting-wp-themes/">
-    Convert template files and dynamic features to an Astro template.
-  </Card>
-  <Card title="Port a plugin" icon="setting" href="/migration/porting-plugins/">
-    Choose a plugin format and map hooks, storage, routes, and UI.
-  </Card>
+  <LinkCard
+    title="Migrate content"
+    href="/migration/from-wordpress/"
+    description="Export, import, and verify a WordPress site."
+  />
+  <LinkCard
+    title="Port a theme"
+    href="/themes/porting-wp-themes/"
+    description="Convert template files and dynamic features to an Astro template."
+  />
+  <LinkCard
+    title="Port a plugin"
+    href="/migration/porting-plugins/"
+    description="Choose a plugin format and map hooks, storage, routes, and UI."
+  />
 </CardGrid>

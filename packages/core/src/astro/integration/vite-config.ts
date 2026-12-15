@@ -5,7 +5,7 @@
  * Vite-specific configuration for EmDash.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, relative, resolve, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -15,8 +15,15 @@ import type { Plugin, Rollup } from "vite";
 
 import { COMMIT, VERSION } from "../../version.js";
 import { shutdownRuntime } from "../runtime-holder.js";
-import { createAdminLocaleResolverPlugin, readAdminLocaleManifest } from "./admin-locales.js";
+import {
+	createAdminDateLocaleSsrPlugin,
+	createAdminLocaleResolverPlugin,
+	readAdminDateLocaleManifest,
+	readAdminLocaleManifest,
+	readAdminServerLocaleManifest,
+} from "./admin-locales.js";
 import type { EmDashConfig, PluginDescriptor } from "./runtime.js";
+import { createCoreUiDistResolverPlugin } from "./ui-dist-resolver.js";
 import {
 	VIRTUAL_CONFIG_ID,
 	RESOLVED_VIRTUAL_CONFIG_ID,
@@ -52,6 +59,8 @@ import {
 	RESOLVED_VIRTUAL_ENV_ID,
 	VIRTUAL_BUILD_ID,
 	RESOLVED_VIRTUAL_BUILD_ID,
+	VIRTUAL_BUILD_TIME_ID,
+	RESOLVED_VIRTUAL_BUILD_TIME_ID,
 	VIRTUAL_ROOMS_ID,
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
@@ -65,6 +74,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateBuildTimeModule,
 	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
@@ -84,7 +94,7 @@ const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
 
-const LOCALE_MESSAGES_RE = /[/\\]([a-z]{2}(?:-[A-Z]{2})?)[/\\]messages\.mjs$/;
+const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
 export function pathToImportUrl(path: string): string {
 	return pathToFileURL(path, { windows: win32.isAbsolute(path) }).href;
@@ -119,8 +129,8 @@ export function linguiMacroPlugin(adminSourcePath: string, adminDistPath: string
 			// lingui compile only runs during build — not in dev watch mode.
 			if (!importer?.startsWith(adminSourceVitePath)) return;
 			const match = id.match(LOCALE_MESSAGES_RE);
-			if (match?.[1]) {
-				return resolve(adminDistPath, "locales", match[1], "messages.mjs");
+			if (match?.[1] && match[2]) {
+				return resolve(adminDistPath, "locales", match[1], match[2]);
 			}
 		},
 		async transform(code, id) {
@@ -146,6 +156,37 @@ export function resolveAdminDist(): string {
 	const adminPath = require.resolve("@emdash-cms/admin");
 	// Return the directory containing the built package (dist/)
 	return dirname(adminPath);
+}
+
+/**
+ * Resolve the `emdash` package root directory by walking up from this module
+ * until `package.json` with `name === "emdash"` is found (handles both
+ * compiled `dist/astro/index.mjs` and source `src/astro/integration/vite-config.ts`).
+ */
+export function resolveCorePackageRoot(): string | undefined {
+	let dir = dirname(fileURLToPath(import.meta.url));
+	for (let i = 0; i < 6; i++) {
+		const pkgPath = resolve(dir, "package.json");
+		if (existsSync(pkgPath)) {
+			try {
+				const parsed: unknown = JSON.parse(readFileSync(pkgPath, "utf8"));
+				if (
+					typeof parsed === "object" &&
+					parsed !== null &&
+					"name" in parsed &&
+					parsed.name === "emdash"
+				) {
+					return dir;
+				}
+			} catch {
+				// Ignore unreadable package.json files while walking upward.
+			}
+		}
+		const parent = dirname(dir);
+		if (parent === dir) break;
+		dir = parent;
+	}
+	return undefined;
 }
 
 /**
@@ -295,6 +336,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 			if (id === VIRTUAL_BUILD_ID) {
 				return RESOLVED_VIRTUAL_BUILD_ID;
 			}
+			if (id === VIRTUAL_BUILD_TIME_ID) {
+				return RESOLVED_VIRTUAL_BUILD_TIME_ID;
+			}
 			if (id === VIRTUAL_ROOMS_ID) {
 				return RESOLVED_VIRTUAL_ROOMS_ID;
 			}
@@ -407,7 +451,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 			// Generate seed module — embeds user seed or default at build time
 			if (id === RESOLVED_VIRTUAL_SEED_ID) {
 				const projectRoot = fileURLToPath(astroConfig.root);
-				return generateSeedModule(projectRoot, viteCommand === "serve");
+				return generateSeedModule(projectRoot, viteCommand === "serve", (file) =>
+					this.addWatchFile(file),
+				);
 			}
 			// Generate wait-until module — re-exports cloudflare:workers'
 			// waitUntil under the Cloudflare adapter, undefined otherwise.
@@ -426,7 +472,10 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 				return generateEnvModule(astroConfig.adapter?.name);
 			}
 			if (id === RESOLVED_VIRTUAL_BUILD_ID) {
-				return generateBuildModule(buildTime, devServer);
+				return generateBuildModule(devServer);
+			}
+			if (id === RESOLVED_VIRTUAL_BUILD_TIME_ID) {
+				return generateBuildTimeModule(buildTime);
 			}
 			if (id === RESOLVED_VIRTUAL_ROOMS_ID) {
 				const adapterName = astroConfig.adapter?.name;
@@ -569,6 +618,7 @@ export function createViteConfig(
 
 	const adminSourcePath = isDev ? resolveAdminSource(projectRoot) : undefined;
 	const useSource = adminSourcePath !== undefined;
+	const corePackageRoot = resolveCorePackageRoot();
 	const adminLocales = options.resolvedConfig.admin?.locales;
 	const useSyncExternalStoreShimPath = resolveIntegrationShim("use-sync-external-store.js");
 	const useSyncExternalStoreWithSelectorShimPath = resolveIntegrationShim(
@@ -644,9 +694,11 @@ export function createViteConfig(
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
 			createVirtualModulesPlugin(options, isDev),
+			...(corePackageRoot ? [createCoreUiDistResolverPlugin({ corePackageRoot })] : []),
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
 				: []),
+			createAdminDateLocaleSsrPlugin({ adminDistPath, adminSourcePath }),
 			// Must precede the Lingui macro plugin, which redirects source
 			// catalog imports to dist/ in dev.
 			...(adminLocales
@@ -656,6 +708,8 @@ export function createViteConfig(
 							adminSourcePath,
 							locales: adminLocales,
 							manifest: readAdminLocaleManifest(adminDistPath),
+							serverManifest: readAdminServerLocaleManifest(adminDistPath),
+							dateLocales: readAdminDateLocaleManifest(adminDistPath),
 						}),
 					]
 				: []),
@@ -667,7 +721,7 @@ export function createViteConfig(
 		] as NonNullable<AstroConfig["vite"]>["plugins"],
 		server: {
 			watch: {
-				ignored: [...watchIgnored, "**/.wrangler/**"],
+				ignored: [...watchIgnored, "**/.wrangler/**", "**/.cloudflare/**"],
 			},
 		},
 		// Handle native modules for SSR.
@@ -676,7 +730,7 @@ export function createViteConfig(
 		// ssr.external conflicts with @cloudflare/vite-plugin's resolve.external validation.
 		ssr: cloudflare
 			? {
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 					// Pre-bundle EmDash's runtime deps for workerd. Without this,
 					// Vite discovers them one-by-one on first request, causing workerd
 					// to enter "worker cancelled" state on cold cache.
@@ -698,7 +752,13 @@ export function createViteConfig(
 						// exist at .../deps_ssr/..." until the dev server restarts.
 						// Their CJS deps are still pre-bundled via the "parent > dep"
 						// include entries below, which resolve through excluded parents.
-						exclude: ["virtual:emdash", "emdash", "@emdash-cms/admin", "@emdash-cms/cloudflare"],
+						exclude: [
+							"virtual:emdash",
+							"emdash",
+							"@emdash-cms/admin",
+							"@emdash-cms/cloudflare",
+							"@emdash-cms/internal-utils",
+						],
 						include: [
 							// EmDash direct deps
 							"emdash > @portabletext/toolkit",
@@ -724,7 +784,7 @@ export function createViteConfig(
 							"emdash > astro-portabletext",
 							"emdash > sax",
 							// Deeper transitive deps
-							"emdash > sanitize-html > parse5",
+							"emdash > @emdash-cms/gutenberg-to-portable-text > parse5",
 							"emdash > @emdash-cms/gutenberg-to-portable-text > @wordpress/block-serialization-default-parser",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/ecdsa",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/sha2",
@@ -801,7 +861,7 @@ export function createViteConfig(
 				}
 			: {
 					external: NODE_NATIVE_EXTERNALS,
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 				},
 		optimizeDeps: {
 			// When using source, don't pre-bundle JS — let Vite transform on the fly for HMR.

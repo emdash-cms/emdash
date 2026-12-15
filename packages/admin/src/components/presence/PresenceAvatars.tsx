@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
 import { useRoomPeers } from "../../lib/co-editing/hooks.js";
+import { presenceName } from "../../lib/co-editing/presence-name.js";
 import type { PresenceUser, RoomEditing } from "../../lib/co-editing/types.js";
 import { cn } from "../../lib/utils.js";
 import { UserAvatar } from "../UserAvatar.js";
@@ -56,7 +57,7 @@ export function PresenceAvatars({ room, fieldLabel, photos }: PresenceAvatarsPro
 	if (users.length === 0 && shown.length === 0) return null;
 
 	const describe = (user: PresenceUser) => {
-		const { name } = user;
+		const name = presenceName(user.name);
 		if (user.field === null) return t`${name} · Viewing`;
 		const field = fieldLabel(user.field);
 		return t`${name} · Editing ${field}`;
@@ -294,7 +295,7 @@ function Everyone({
 							<>
 								<UserAvatar user={withPhoto(user, photos)} size={24} />
 								<span dir="auto" className="min-w-0 flex-1 truncate text-start">
-									{user.name}
+									{presenceName(user.name)}
 								</span>
 								<span className="shrink-0 text-kumo-subtle">{status}</span>
 							</>

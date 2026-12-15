@@ -62,6 +62,19 @@ test.describe("Registry fixture Block Kit", () => {
 		});
 	});
 
+	test("scrolls a long code line inside its block on a phone", async ({ admin, page }) => {
+		await page.setViewportSize({ width: 390, height: 800 });
+		await admin.goto("/plugins/marketplace-test/components");
+		await admin.waitForLoading();
+
+		const code = page.locator("pre", { hasText: "A".repeat(60) });
+		await expect(code).toBeVisible();
+		const main = page.locator("main");
+
+		expect(await code.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+		expect(await main.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+	});
+
 	test("submits Block Kit forms and rejects unsafe responses", async ({ admin, page }) => {
 		await admin.goto("/plugins/marketplace-test/components");
 		await admin.waitForLoading();

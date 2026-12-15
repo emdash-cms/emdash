@@ -11,8 +11,14 @@
  * the name / lifetime so both ends agree.
  */
 
-/** Cookie name carrying the setup-admin session nonce. */
-export const SETUP_NONCE_COOKIE = "emdash_setup_nonce";
+import type { AuthCookie } from "./auth-cookie.js";
+
+/** Cookie carrying the setup-admin session nonce. */
+export const SETUP_NONCE_COOKIE: AuthCookie = {
+	name: "emdash_setup_nonce",
+	sameSite: "strict",
+	unprefixedPath: "/_emdash/",
+};
 
 /**
  * Cookie max-age in seconds. One hour is plenty of time to complete

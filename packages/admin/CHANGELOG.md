@@ -1,5 +1,166 @@
 # @emdash-cms/admin
 
+## 1.8.0
+
+### Minor Changes
+
+- [#5473](https://github.com/emdash-cms/emdash/pull/5473) [`49f64a4`](https://github.com/emdash-cms/emdash/commit/49f64a40223e2d2b4da4d02f8579ec2158f6282a) Thanks [@swissky](https://github.com/swissky)! - Adds a **Cache** page under **Settings** for administrators (`settings:manage`) to manually refresh cached pages after changes made outside EmDash:
+  
+  - **Refresh all pages** invalidates every EmDash content, chrome, and object cache, with an opt-in checkbox (off by default) to also invalidate pages tagged `all`.
+  - **Refresh a path** invalidates one exact URL path (both with and without a trailing slash, without query parameters).
+
+- [#5471](https://github.com/emdash-cms/emdash/pull/5471) [`043a0e6`](https://github.com/emdash-cms/emdash/commit/043a0e6453ad0c108c4ac829b61738f1249e3a3c) Thanks [@mvvmm](https://github.com/mvvmm)! - Adds an opt-in `dark_action_id` option to the Block Kit `media_picker` element (`mediaPicker("logo", "Logo", { darkActionId: "logo_dark" })`), so editors can add a dark mode image to a picked image in a plugin's Portable Text block. Setting `dark_action_id` enables the dark mode variant slot and stores the variant's URL beside the primary value under that key, so existing values stay plain URL strings and existing plugins can keep their own key names. Render both with `<Image image={node.logo} darkVariant={node.logo_dark} />`.
+
+- [#5159](https://github.com/emdash-cms/emdash/pull/5159) [`f2619fd`](https://github.com/emdash-cms/emdash/commit/f2619fd9fe8f7bd7f658bb48c1f620183759a39d) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Redesigns the admin's menu editor and Menus list so editors can build navigation with fewer dialogs.
+  
+  - **Add items** opens one dialog that adds entries from any visible collection, taxonomy terms, listing pages ("All Posts"), custom links and headings. Editors can pick several items from different sources and add them together at the top level or inside a chosen item. Each pick shows the path it links to, and picks already in the menu are marked.
+  - Menu items appear in one list, with a divider between top-level items; nested items stay grouped under their parent. Drag a row to reorder it, or drag it sideways to nest it; a line marks where it will land and starts at the depth it will land at. The same moves work from the keyboard through the row's drag handle and from each row's "⋯" menu.
+  - Each row shows where the item goes, such as a URL, an entry's path, "All Posts" or "Categories · Design". A badge marks items the site leaves out: the content list's Draft or Scheduled badge, or In trash or Not found when the linked entry is gone. The Edit dialog links to the entry or taxonomy so the problem can be fixed there.
+  - A menu item's **Link** field searches the site's entries, terms and listing pages as the editor types, in **Add items** and in the Edit dialog. Picking one links the item to it, so the link follows the entry's slug and URL pattern. When a typed URL already goes to something on the site, including through a redirect, the field offers **Use the page**. **Change** in the Edit dialog switches what an existing item links to, keeping the current link until another is picked, and opening the field there lists recently updated entries and the listing pages.
+  - Menus list cards show a small drawing of each menu's top-level items.
+  
+  Stored menus and site rendering don't change. A few editing behaviors do:
+  
+  - The Edit dialog no longer has a **Parent** select. Drag the item or use its "⋯" menu to move it.
+  - New custom links take a label and URL. Set **Open in new tab** and **CSS classes** from the Edit dialog after adding the link.
+  - Turning **Open in new tab** off now clears the link's target, so a link that opened in a new tab can switch back.
+  - The editor nests items up to three levels deep. Deeper items created through the API or MCP still appear at their depth, but the editor doesn't move an item below the third level.
+
+- [#5472](https://github.com/emdash-cms/emdash/pull/5472) [`f029433`](https://github.com/emdash-cms/emdash/commit/f0294337935afd48b6178cf90fe1fbe5d739d0a3) Thanks [@mvvmm](https://github.com/mvvmm)! - Adds a dark mode variant for images in Portable Text fields. Set `options: { darkVariant: true }` on a `portableText` field, or switch on **Dark mode variant** when you edit the field, and the image settings panel offers **Add dark mode variant** for each image in the text. The option also works on `portableText` fields in block types, and rich text inside a block now has the image settings panel. The variant is stored on the image node as `darkVariant: { asset, width?, height?, blurhash?, dominantColor? }`, in the same shape as the node's own asset, and shares the image's alt text, caption, link, alignment, and display size.
+  
+  `PortableText` renders both images with the `emdash-image--light` and `emdash-image--dark` classes that `Image` uses, so templates need no change. Seed files can give the variant's `asset` a `$media` reference, and media usage records the variant at `<path>.darkVariant`. Image nodes without a variant are stored and rendered as before.
+
+- [#5266](https://github.com/emdash-cms/emdash/pull/5266) [`a194568`](https://github.com/emdash-cms/emdash/commit/a194568ae13aeea8da8fda8e6872faef7d7208bc) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds a notice to the **404 Errors** tab on the **Redirects** page when the site sets `notFoundLog: false`, so an empty or unchanging list isn't mistaken for a site with no missed paths.
+
+- [#5470](https://github.com/emdash-cms/emdash/pull/5470) [`22744e3`](https://github.com/emdash-cms/emdash/commit/22744e3a767eb2954fa547e57f4ad802baea0e5c) Thanks [@mvvmm](https://github.com/mvvmm)! - Adds an opt-in dark mode variant to `image` sub-fields in repeaters, so editors can pick a second image for dark color schemes in each row, such as a logo strip. Set `darkVariant: true` on the sub-field, next to its `type`, or switch on **Dark mode variant** for the sub-field in the field editor:
+  
+  ```json
+  { "slug": "logo", "label": "Logo", "type": "image", "darkVariant": true }
+  ```
+  
+  It works in collection repeaters and in repeaters inside block types. The variant is stored under the row's image value as `darkVariant`, the same shape as top-level image fields, so `<Image image={row.logo} />` renders both images with no template change. The schema API, block type validation, and seed validation reject `darkVariant` on a sub-field that is not an `image`, or with a non-boolean value. In a block type, a list whose image sub-field sets `darkVariant` opens its items to edit them instead of showing a table.
+
+- [#5489](https://github.com/emdash-cms/emdash/pull/5489) [`6d70f02`](https://github.com/emdash-cms/emdash/commit/6d70f02f3adf0ecc7aba96beabfbbd6de6ab5b3a) Thanks [@swissky](https://github.com/swissky)! - Reduces the server bundle size of EmDash sites by stopping SSR builds from bundling all full admin UI locale catalogs (net reduction of about 9.2 MiB raw / 3.0 MiB gzipped in the Cloudflare demo) and adds `loadServerMessages()` to `@emdash-cms/admin/locales/server` to load compact per-locale catalogs containing only server-rendered strings (admin loading shell, visual editing toolbar, and system emails).
+  
+  - `loadVisualEditingToolbarLabels()` and the `@emdash-cms/admin/locales/emails` helpers now load the compact server catalogs instead of the full admin UI catalog, and `admin.locales` filters those server catalogs as well.
+  - The admin UI now loads its active full translation catalog in the browser on open instead of receiving a serialized catalog in the admin page HTML. If both the requested and English fallback catalogs fail to load, or plugin admin modules fail to load, the admin shows a localized message with a reload button instead of hanging on the boot loader.
+
+### Patch Changes
+
+- [#5399](https://github.com/emdash-cms/emdash/pull/5399) [`b23c4a7`](https://github.com/emdash-cms/emdash/commit/b23c4a7b4bbb38b07a7d17f84765ab5983709ead) Thanks [@swissky](https://github.com/swissky)! - Adds `@emdash-cms/internal-utils`, a new internal dependency of `emdash` and `@emdash-cms/admin` that holds the slug, HTML block, table, video block, editorial anchor and co-editing helpers both packages share. It installs automatically, and existing imports from `@emdash-cms/admin/slugify`, `@emdash-cms/admin/html-block`, `@emdash-cms/admin/portable-text-table` and `@emdash-cms/admin/internal/*` keep working. `@emdash-cms/internal-utils` is not a public API: do not import it directly, because its exports may change without notice.
+
+- [#5337](https://github.com/emdash-cms/emdash/pull/5337) [`73b6380`](https://github.com/emdash-cms/emdash/commit/73b63806ee69e1411e011f1ebce4e6c513b3ca52) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes plugin admin page notifications covering the header and showing content through their background in dark mode. Notifications now use the shared accessible toast region with a solid surface and a dismiss button, and remain visible until dismissed, another interaction starts, or the page is left instead of disappearing after four seconds.
+
+- [#5384](https://github.com/emdash-cms/emdash/pull/5384) [`6f58810`](https://github.com/emdash-cms/emdash/commit/6f58810a4f917cab19c2a3576ee5861554fc671a) Thanks [@swissky](https://github.com/swissky)! - Enables Finnish (Suomi) in the admin UI language picker on the sign-in page and in Settings. Browsers that prefer Finnish now select the Finnish admin automatically, and sites configured with Finnish send system emails (invite, sign-in, recovery, and domain-move notices) in Finnish. To exclude Finnish from the admin, set `admin.locales` without `"fi"` (for example, `admin: { locales: ["en"] }`).
+
+- [#5365](https://github.com/emdash-cms/emdash/pull/5365) [`3e8bfb4`](https://github.com/emdash-cms/emdash/commit/3e8bfb4063d581345062571e02839eea11d20710) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Adds Latin American Spanish (`es-419`) translations for browsing and selecting files, editing images, tracking file usage, uploading files, and managing folders in the admin media library.
+
+- [#5474](https://github.com/emdash-cms/emdash/pull/5474) [`02db33a`](https://github.com/emdash-cms/emdash/commit/02db33a7eb7381e05975a597dfe26db707e9a75b) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates the Indonesian (`id`) admin catalog to translate the admin shell page title and initial loading message.
+
+- [#5517](https://github.com/emdash-cms/emdash/pull/5517) [`66d5347`](https://github.com/emdash-cms/emdash/commit/66d53479b6df1119be692cb692e3169166265007) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates the Indonesian (`id`) admin catalog to translate the redesigned menu editor controls, link picker, and dark-mode image settings.
+
+- [#5418](https://github.com/emdash-cms/emdash/pull/5418) [`cb2fd26`](https://github.com/emdash-cms/emdash/commit/cb2fd269ec40de608a6e843239f310d245e98059) Thanks [@swissky](https://github.com/swissky)! - Removes the `emdash` server dependency on `@emdash-cms/admin/api-path` by moving the shared URL path encoding helpers into `@emdash-cms/internal-utils/api-path`, reducing cross-package coupling during server and Cloudflare Workers bundling. Existing imports from `@emdash-cms/admin/api-path` and `emdash/internal/api-path` continue to work unchanged.
+
+- [#5308](https://github.com/emdash-cms/emdash/pull/5308) [`2d8f179`](https://github.com/emdash-cms/emdash/commit/2d8f17917293ef6c919cbc359747795b4d2832b3) Thanks [@davide-cardelli](https://github.com/davide-cardelli)! - Translates into Italian the admin strings that appeared in English after 1.7.0, including editorial comments, the dashboard and the unpublish dialog, and aligns the editor's unpublish button with the dialog wording.
+
+- [#5485](https://github.com/emdash-cms/emdash/pull/5485) [`e36450a`](https://github.com/emdash-cms/emdash/commit/e36450a4ed32fd6458a86cc983bbedd184973460) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the initial loading shell and the 404 logging notice in Redirects.
+
+- [#5502](https://github.com/emdash-cms/emdash/pull/5502) [`3abc5bc`](https://github.com/emdash-cms/emdash/commit/3abc5bc397ced2ae8e5a4b17d0676e7e94f9a13b) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the dark mode image picker in Block Kit media fields.
+
+- [#5014](https://github.com/emdash-cms/emdash/pull/5014) [`9251491`](https://github.com/emdash-cms/emdash/commit/9251491cf4712db43c930c3ad67b54f233f02fab) Thanks [@akiyan](https://github.com/akiyan)! - Fixes the rich text editor committing the first character of an input method (IME) composition too early, so the whole phrase stays available for conversion.
+
+- [#5083](https://github.com/emdash-cms/emdash/pull/5083) [`5f5f48c`](https://github.com/emdash-cms/emdash/commit/5f5f48cf04d98b307e7079caecccd925e6a7d3eb) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Fixes the admin boot loader and initial page title to render in the active admin locale instead of hardcoded English before the React app hydrates.
+
+- [#5333](https://github.com/emdash-cms/emdash/pull/5333) [`0ca2513`](https://github.com/emdash-cms/emdash/commit/0ca25137f345aaaee3df0ab79ce42fcd5ae3bd3d) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes missing descriptions beneath select fields in plugin settings forms.
+
+- [#5370](https://github.com/emdash-cms/emdash/pull/5370) [`ee10b61`](https://github.com/emdash-cms/emdash/commit/ee10b6109883a92629111574f888d2e6dc27df7a) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes requests from `EmDashClient` and the visual editor for items whose identifiers contain `$ & + , : ; = @`, such as a term slug `c++`. These requests now reach their route unchanged. In the admin, `EmDashClient`, the visual editor and server-side requests, each identifier now fills exactly one path segment and cannot change which route a request addresses. URLs sent to the plugin marketplace and the Cloudflare APIs keep the encoding they already had, and configured delivery domains are used as written.
+  
+  Some values cannot fill one path segment: an empty value, `.` or `..`, or a value that contains a backslash or a control character. These values are now refused before any request is sent:
+  
+  - A client call made with such a value throws a `TypeError`.
+  - The marketplace icon and thumbnail routes respond with 404.
+  - Where the value comes from stored data, no URL is built. Media items returned to plugins have an empty `url`, and the admin shows no media preview, backup or export download, marketplace thumbnail or licence link.
+  
+  To restore these URLs, upload the affected media files again under plain filenames.
+  
+  `@emdash-cms/admin` adds these exports for building API paths:
+  
+  - `apiPath`
+  - `pathSegments`
+  - `withQuery`
+  - the `ApiPath` type
+  
+  The `apiFetch` it exports, and the `optionsEndpoint` and `verifyEndpoint` props of `PasskeyLogin` and `PasskeyRegistration`, accept an `ApiPath` as well as a string.
+  
+  A route still receives an encoded `/`, `?` or `#` in an identifier as `%2F`, `%3F` or `%23`. Items whose identifiers contain those characters, such as scoped plugin IDs like `@scope/name`, are still not found.
+
+- [#5416](https://github.com/emdash-cms/emdash/pull/5416) [`3bad3ce`](https://github.com/emdash-cms/emdash/commit/3bad3ce71f1c45c7123a031c64aa5c94a4b38519) Thanks [@swissky](https://github.com/swissky)! - Reduces the JavaScript bundled with the admin UI and inline editor. The full Phosphor icon catalog now loads only when a screen renders an icon that is not already statically bundled.
+
+- [#5005](https://github.com/emdash-cms/emdash/pull/5005) [`2b3d2b9`](https://github.com/emdash-cms/emdash/commit/2b3d2b95e34ad06f865052e00f93f536c451696e) Thanks [@bimsonz](https://github.com/bimsonz)! - Fixes the Portable Text editor asking for a URL when inserting a plugin block that declares `fields: []`, and saving what was typed as the block's `id`. Choosing the block in the slash menu now inserts it straight away, and its card no longer shows **Edit URL**.
+
+- [#4897](https://github.com/emdash-cms/emdash/pull/4897) [`ea9bd07`](https://github.com/emdash-cms/emdash/commit/ea9bd0735991d40d0aa89c67bbe22e2f61aecc09) Thanks [@saarius](https://github.com/saarius)! - Fixes keyboard focus in plugin content editor panels when saving a form, showing an error, or retrying replaces the active control. Focus now stays inside the panel—including inside the mobile Settings sheet—so the next Tab press lands on the updated panel instead of escaping behind the sheet or past the section.
+
+- [#5513](https://github.com/emdash-cms/emdash/pull/5513) [`5c55a18`](https://github.com/emdash-cms/emdash/commit/5c55a183a615c17fe08ca286b090c3352248ab59) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes image settings closing, and losing unapplied changes, when you click into, collapse, or remove another rich text field, block, or widget whose image settings you opened earlier. Image settings that another image's settings replaced now reopen on the first click.
+
+- [#5290](https://github.com/emdash-cms/emdash/pull/5290) [`023abd3`](https://github.com/emdash-cms/emdash/commit/023abd3a90afa6d9b6d3223e6d8917348a42a3c7) Thanks [@Stormster](https://github.com/Stormster)! - Fixes required select fields in the content editor not being announced as required by screen readers. Required selects, including those inside blocks fields, are now marked required on the control, like the other required field types.
+
+- [#5121](https://github.com/emdash-cms/emdash/pull/5121) [`c68650c`](https://github.com/emdash-cms/emdash/commit/c68650cf6a4f13cf34a719c649171a7c281d3ad1) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Prevents long locale labels such as `Español (Latinoamérica)` from wrapping onto two lines and overflowing the admin Settings language combobox trigger.
+
+- [#5350](https://github.com/emdash-cms/emdash/pull/5350) [`b150130`](https://github.com/emdash-cms/emdash/commit/b15013031bd781c8c80302fc144d45c969f3bcfd) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes plugin settings select options with an empty value appearing in placeholder text color and being cleared on save instead of preserved as the selected option.
+
+- [#5227](https://github.com/emdash-cms/emdash/pull/5227) [`c56eba8`](https://github.com/emdash-cms/emdash/commit/c56eba8d67efdd2ffbba842c60580bdaf176fccc) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes the Media Library toolbar and media grid jumping down when the media usage setup banner appears. Administrators now see a loading indicator in place of the search, filters and media grid until the media usage status has loaded; the heading, upload and folder actions remain available.
+
+- [#5484](https://github.com/emdash-cms/emdash/pull/5484) [`362c80b`](https://github.com/emdash-cms/emdash/commit/362c80bf2d384da9cee0232699339b0f09e0f5a1) Thanks [@zaochih](https://github.com/zaochih)! - Adds the remaining Simplified Chinese admin translations, including the admin page title and loading screen, the dashboard overview, and the visual editing messages for commenting on a selection. Two plural messages now use their singular wording when the count is 1: the problem count in blocks fields ("前往该问题") and the notice about entries rejected by a publishing policy.
+- Updated dependencies [[`b23c4a7`](https://github.com/emdash-cms/emdash/commit/b23c4a7b4bbb38b07a7d17f84765ab5983709ead), [`26740cb`](https://github.com/emdash-cms/emdash/commit/26740cb12616c3ebf02be9aa8f8031187a43bd95), [`cb2fd26`](https://github.com/emdash-cms/emdash/commit/cb2fd269ec40de608a6e843239f310d245e98059), [`043a0e6`](https://github.com/emdash-cms/emdash/commit/043a0e6453ad0c108c4ac829b61738f1249e3a3c)]:
+  - @emdash-cms/internal-utils@0.1.0
+  - @emdash-cms/blocks@1.8.0
+
+## 1.7.1
+
+### Patch Changes
+
+- [#5226](https://github.com/emdash-cms/emdash/pull/5226) [`879b55b`](https://github.com/emdash-cms/emdash/commit/879b55b91ff8a2b5da43832599f22ee754c18791) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes collection list controls and results shifting on narrow screens when the author filter loads. The author filter now reserves its space and stays disabled until author choices are available.
+
+- [#5124](https://github.com/emdash-cms/emdash/pull/5124) [`1a8aa4d`](https://github.com/emdash-cms/emdash/commit/1a8aa4dd1d52294a0b26656ff38e7f3ae911f88a) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Fixes the Retry button on admin error screens (shown when the admin or a page fails to load) being left-aligned instead of centered under the error message.
+
+- [#5258](https://github.com/emdash-cms/emdash/pull/5258) [`32ad3f1`](https://github.com/emdash-cms/emdash/commit/32ad3f1b3693925089c74cf7b8865fffe4c6f505) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes the confirm button in confirmation dialogs resizing when you confirm. The button now keeps the width of its longer label, so it stays in place while the label changes to its pending text, such as "Deleting...". A label too long for a narrow dialog now ends in an ellipsis instead of running past the dialog's edge.
+
+- [#5257](https://github.com/emdash-cms/emdash/pull/5257) [`cf135e0`](https://github.com/emdash-cms/emdash/commit/cf135e0c5a2ca6fb96d7f2f50c3ac13ca448c4c9) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes the Content Types page jumping when the list loads. While it loads, the table now holds one placeholder row for each collection the admin already knows about, sized like the real row including its description, and shows the drag hint from the start. The table's columns and the Block types section below stay in place.
+
+- [#5254](https://github.com/emdash-cms/emdash/pull/5254) [`2ff5532`](https://github.com/emdash-cms/emdash/commit/2ff553296e70161450f9c61601a6102b3fc91e5a) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes the dashboard jumping when its data loads. While loading, the Overview card shows a row for each metric the user can see, Recent Activity reserves the 10 items it lists, and Content shows a row for each collection. The cards and plugin widgets below them now stay in place on established sites. They can still move when posts are scheduled, which adds a Scheduled metric, or when a site has fewer than 10 recent items.
+
+- [#5231](https://github.com/emdash-cms/emdash/pull/5231) [`043c7c4`](https://github.com/emdash-cms/emdash/commit/043c7c4c3d8302e735af783d09995c2c847db8c3) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Adds Latin American Spanish (`es-419`) translations for the rich text editor, slash menu, formatting controls, and table controls, and fixes existing mistranslations (`(optional)`, `Twitter`, `Map Authors`, and heading descriptions).
+
+- [#5323](https://github.com/emdash-cms/emdash/pull/5323) [`8f8b573`](https://github.com/emdash-cms/emdash/commit/8f8b5736df32f3794824223a2e3f5f6689209d40) Thanks [@Stormster](https://github.com/Stormster)! - Updates the Latin American Spanish (`es-419`) admin translation to address you informally (tú) everywhere, so older strings that used the formal "usted" no longer sit beside newer "tú" strings on the same screen, and fixes two remaining "usted" strings in the Spanish (`es-ES`) translation.
+
+- [#5234](https://github.com/emdash-cms/emdash/pull/5234) [`5f8addc`](https://github.com/emdash-cms/emdash/commit/5f8addc14bb60f786dda729fa4cda5233720825d) Thanks [@otsolap](https://github.com/otsolap)! - Adds a Finnish (Suomi) translation catalog for the admin UI. Finnish is not yet selectable in the admin language switcher; it will appear there in a future release.
+
+- [#5170](https://github.com/emdash-cms/emdash/pull/5170) [`b31f559`](https://github.com/emdash-cms/emdash/commit/b31f55933a344c5d30617b42c06027a2ef8e8951) Thanks [@theshubh77](https://github.com/theshubh77)! - Completes and standardizes Hindi (`hi`) admin UI translations across editorial and public comment moderation, visual editing toolbar labels, co-editing, admin roles, site import/export transfers, media usage tracking, calendar scheduling, content relations, passkey setup, SMTP email settings, and block/table editors.
+
+- [#5230](https://github.com/emdash-cms/emdash/pull/5230) [`377df25`](https://github.com/emdash-cms/emdash/commit/377df257ac6e1ae376441b95eed9a817a12e8eb3) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates Indonesian (`id`) admin translations for dashboard overview labels, content type sidebar ordering, field character limits, device authorization, and visual editing selection comments.
+
+- [#5252](https://github.com/emdash-cms/emdash/pull/5252) [`3586a70`](https://github.com/emdash-cms/emdash/commit/3586a70444452811e6a7c4783e591c1b94078f4e) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the dashboard, content type sidebar ordering, text fields and character limits, device authorization, and visual editing comments.
+
+- [#5255](https://github.com/emdash-cms/emdash/pull/5255) [`a9a25a6`](https://github.com/emdash-cms/emdash/commit/a9a25a6a6db257f2d4382b410fac6c6f5e9dd665) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes media jumping in the Media Library and the media picker while folders load. Both now show one loading indicator until they know whether folders come first, so media appears in its final position. The Media Library keeps its toolbar while media loads, and searching keeps the current folders on screen, but not clickable, until the new results arrive.
+
+- [#5256](https://github.com/emdash-cms/emdash/pull/5256) [`f6bdc6d`](https://github.com/emdash-cms/emdash/commit/f6bdc6d0bf4f34a4ab0f31be6267b30cfc0914dd) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes content jumping when the General, SEO, Backups, Plugins and Redirects pages finish loading. The Save button shows, disabled, while settings load, Backups keeps the button's space when no backup storage is configured, the Plugins header shows its description and reserves its plugin count and a row for its actions, and the Redirects tab reserves its count badge. On phones narrower than about 380 px, or with longer translations, the Plugins actions can still wrap to a second line when both the Registry link and Check for updates show. A Redirects count of 10 or more still widens its badge slightly.
+
+- [#5286](https://github.com/emdash-cms/emdash/pull/5286) [`227ff67`](https://github.com/emdash-cms/emdash/commit/227ff673116ff3a57598db2b0ad3accec5ef1cfd) Thanks [@angristan](https://github.com/angristan)! - Omits client-only `react-day-picker/locale/*` calendar locales from SSR server bundles, and prunes excluded `react-day-picker/locale/*` chunks from client builds when `admin.locales` is configured.
+
+- [#5298](https://github.com/emdash-cms/emdash/pull/5298) [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates co-editing presence so a user with no display name appears to others in the room as "Unnamed user", in each viewer's admin language, instead of by their email address. Give users a display name to have them shown by name.
+
+- [#5217](https://github.com/emdash-cms/emdash/pull/5217) [`ad0e396`](https://github.com/emdash-cms/emdash/commit/ad0e39674144a7291652fc0d9da6780894a1e5cb) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Fixes duplicate entries in revision history when publishing an unmodified draft. **Publish now** in the admin no longer saves first when there are no unsaved edits, and a content update (`PUT /_emdash/api/content/:collection/:id`) whose fields, slug, and reference selections match the current draft no longer creates a revision or stages a draft on a published entry. A manual save that matches an existing autosave now keeps that autosave revision instead of adding a copy.
+
+- [#5262](https://github.com/emdash-cms/emdash/pull/5262) [`01b7bc8`](https://github.com/emdash-cms/emdash/commit/01b7bc8187ccfc6744fdef4b857010acd2e4cd45) Thanks [@kegren](https://github.com/kegren)! - Translates the Swedish admin strings added in 1.6 and 1.7, including editorial comments, comments in visual editing, bulk publishing and the dashboard overview.
+
+- [#5238](https://github.com/emdash-cms/emdash/pull/5238) [`673039f`](https://github.com/emdash-cms/emdash/commit/673039f121def3949ec66b0a2ae41a075ae1c395) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes top-level boolean fields in the content editor toggling when clicking or tapping empty space after the label. Only the switch and its label now toggle the value.
+
+- [#5283](https://github.com/emdash-cms/emdash/pull/5283) [`dc2600a`](https://github.com/emdash-cms/emdash/commit/dc2600a5e178e56fb433dd7ac4d8973c4d71f90a) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes plugin cards overflowing on narrow screens so plugin settings, pages, enable/disable switches, and details controls remain visible.
+
+- [#5239](https://github.com/emdash-cms/emdash/pull/5239) [`9eea223`](https://github.com/emdash-cms/emdash/commit/9eea2233d3295ebdf7d5127e2a11fa0a80d69fde) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes saving a new entry when its automatically filled slug matches an existing entry, whether active or in the trash. Untouched new-entry slugs are now allocated by the server, which appends a numeric suffix on collision instead of returning a save error. Manually edited slugs and existing entries keep their previous behavior, and trashed entries retain their original slugs for restore.
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.7.1
+
 <!-- emdash-changelog-archive: ./changelog/1.4.0-to-1.5.0.md -->
 
 ## 1.7.0

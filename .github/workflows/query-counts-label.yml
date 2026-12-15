@@ -172,7 +172,10 @@ jobs:
               per_page: 100,
             });
             const prior = comments.find(
-              (c) => typeof c.body === 'string' && c.body.includes(marker),
+              (c) =>
+                c.user?.login === 'github-actions[bot]' &&
+                typeof c.body === 'string' &&
+                c.body.startsWith(marker),
             );
 
             if (!hasChange) {

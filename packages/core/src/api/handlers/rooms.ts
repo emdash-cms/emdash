@@ -12,6 +12,7 @@ import { EmDashValidationError, type ContentItem } from "../../database/reposito
 import type { Database } from "../../database/types.js";
 import { resolveConfiguredLocale } from "../../i18n/config.js";
 import { roomId, type RoomAccess, type RoomHost } from "../../rooms/types.js";
+import { apiPath } from "../../utils/api-path.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 import { entryEditAccess } from "../authorize.js";
 import { ErrorCode } from "../errors.js";
@@ -68,7 +69,7 @@ const roomBusy = () =>
 
 /** The join route's own path, where the client opens its socket. */
 function roomUrl(basePath: string, collection: string, entryId: string): string {
-	return `${basePath}/_emdash/api/content/${encodeURIComponent(collection)}/${encodeURIComponent(entryId)}/room`;
+	return `${basePath}${String(apiPath`/_emdash/api/content/${collection}/${entryId}/room`)}`;
 }
 
 function findEntry(
@@ -163,7 +164,7 @@ async function joinOnce(
 	const access: RoomAccess = entryEditAccess(user, editable) ? "edit" : "view";
 	const issued = await rooms.issueToken(room, {
 		userId: user.id,
-		name: user.name || user.email,
+		name: user.name ?? "",
 		access,
 		fingerprint: { version, commit, hash },
 		rev: encodeRev(entry),

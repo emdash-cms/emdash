@@ -104,6 +104,7 @@ const SMOKE_ENCRYPTION_KEY = "emdash_enc_v1_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 const SECOND_YJS = "already imported";
 const COPY_EXCLUDES = new Set([
 	".astro",
+	".cloudflare",
 	".wrangler",
 	"dist",
 	"node_modules",

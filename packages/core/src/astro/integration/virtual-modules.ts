@@ -7,9 +7,9 @@
  */
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
 import type { AuthProviderDescriptor } from "../../auth/types.js";
 import type { MediaProviderDescriptor } from "../../media/types.js";
@@ -75,6 +75,9 @@ export const RESOLVED_VIRTUAL_ENV_ID = "\0" + VIRTUAL_ENV_ID;
 
 export const VIRTUAL_BUILD_ID = "virtual:emdash/build";
 export const RESOLVED_VIRTUAL_BUILD_ID = "\0" + VIRTUAL_BUILD_ID;
+
+export const VIRTUAL_BUILD_TIME_ID = "virtual:emdash/build-time";
+export const RESOLVED_VIRTUAL_BUILD_TIME_ID = "\0" + VIRTUAL_BUILD_TIME_ID;
 
 export const VIRTUAL_ROOMS_ID = "virtual:emdash/rooms";
 export const RESOLVED_VIRTUAL_ROOMS_ID = "\0" + VIRTUAL_ROOMS_ID;
@@ -533,21 +536,25 @@ export function generateEnvModule(adapterName: string | undefined): string {
 }
 
 /**
- * Generates the build virtual module.
- *
- * Content-hashed `/_astro/*` names make the response depend on the build, not
- * only on the content. Exposing the build timestamp lets the middleware fold
- * that dimension into the cache validator, so a code-only deploy stops
- * answering conditional requests with 304 while the assets the cached HTML
- * references are already gone.
- *
  * `devServer` tells dev-only endpoints whether they are running under
  * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
  * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
  * deployable output in which it is still `true`.
  */
-export function generateBuildModule(buildTime: number, devServer: boolean): string {
-	return `export const buildTime = ${buildTime};\nexport const devServer = ${devServer};`;
+export function generateBuildModule(devServer: boolean): string {
+	return `export const devServer = ${devServer};`;
+}
+
+/**
+ * Content-hashed `/_astro/*` names make the response depend on the build, not
+ * only on the content. Exposing the build timestamp lets the middleware fold
+ * that dimension into the cache validator for on-demand routes that already
+ * have a content validator, so a forward code-only deploy stops answering
+ * conditional requests with 304 while the assets the cached HTML references
+ * are already gone.
+ */
+export function generateBuildTimeModule(buildTime: number): string {
+	return `export const buildTime = ${buildTime};`;
 }
 
 /**
@@ -657,7 +664,11 @@ export function generateRoomEngineModule(coEditing: boolean): string {
  * intentionally use the default seed (e.g. the blank template) don't
  * generate noisy logs.
  */
-export function generateSeedModule(projectRoot: string, warnOnFallback = false): string {
+export function generateSeedModule(
+	projectRoot: string,
+	warnOnFallback = false,
+	onMediaFile?: (path: string) => void,
+): string {
 	let userSeedJson: string | null = null;
 	let mediaBasePath: string | undefined;
 
@@ -705,10 +716,12 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 	}
 
 	if (userSeedJson) {
+		const mediaFiles = embedSeedMedia(JSON.parse(userSeedJson), mediaBasePath!, onMediaFile);
 		return [
 			`export const userSeed = ${userSeedJson};`,
 			`export const seed = userSeed;`,
 			`export const mediaBasePath = ${JSON.stringify(mediaBasePath)};`,
+			`export const mediaFiles = JSON.parse(${JSON.stringify(JSON.stringify(mediaFiles))});`,
 		].join("\n");
 	}
 
@@ -724,7 +737,56 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 		`export const userSeed = null;`,
 		`export const seed = ${JSON.stringify(defaultSeed)};`,
 		`export const mediaBasePath = undefined;`,
+		`export const mediaFiles = {};`,
 	].join("\n");
+}
+
+/** Read referenced files on the build host, not in the request runtime (which may be workerd). */
+function embedSeedMedia(
+	seed: unknown,
+	basePath: string,
+	onMediaFile?: (path: string) => void,
+): Record<string, string> {
+	const files: Record<string, string> = Object.create(null);
+	const visited = new Set<string>();
+	let base: string | undefined;
+	const visit = (value: unknown): void => {
+		if (!value || typeof value !== "object") return;
+		const media = (value as { $media?: { file?: unknown; url?: unknown } }).$media;
+		if (
+			media &&
+			typeof media.file === "string" &&
+			media.file &&
+			media.url == null &&
+			!visited.has(media.file)
+		) {
+			const file = media.file;
+			visited.add(file);
+			try {
+				base ??= realpathSync(basePath);
+				const withinBase = (target: string) => {
+					const path = relative(base!, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error(`$media.file must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(target);
+				const realTarget = realpathSync(target);
+				if (!withinBase(realTarget)) {
+					throw new Error(`$media.file symlink must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(realTarget);
+				files[file] = readFileSync(realTarget).toString("base64");
+			} catch (error) {
+				console.warn(`[emdash] Could not embed $media.file ${file}:`, error);
+			}
+		}
+		for (const child of Object.values(value)) visit(child);
+	};
+	visit(seed);
+	return files;
 }
 
 /**

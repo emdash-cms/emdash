@@ -230,6 +230,8 @@ describe("preview-url route — respects collection url_pattern", () => {
 				_rev: created.data._rev,
 			});
 			expect(renamed.success).toBe(true);
+			const published = await runtime.handleContentPublish("post", created.data.item.id);
+			expect(published.success).toBe(true);
 			const later = await runtime.handleContentCreate("post", {
 				data: { title: "Later draft" },
 				slug: "shared-slug",
@@ -477,6 +479,32 @@ describe("preview-url route — respects collection url_pattern", () => {
 				expect(result.isPreview).toBe(true);
 			},
 		);
+
+		it("uses the entry ID for a staged null slug and previews the cleared value", async () => {
+			await new SchemaRegistry(db).updateCollection("post", { urlPattern: "/blog/{slug}" });
+			const created = await runtime.handleContentCreate("post", {
+				data: { title: "Draft" },
+				slug: "old-slug",
+			});
+			if (!created.success) throw new Error(created.error.message);
+			const id = created.data.item.id;
+			expect((await runtime.handleContentUpdate("post", id, { slug: null })).success).toBe(true);
+
+			const response = await call("post", id);
+			expect(response.status).toBe(200);
+			const { url } = (await response.json()).data as { url: string };
+			const resolvedUrl = new URL(url, "http://localhost");
+			expect(resolvedUrl.pathname).toBe(`/blog/${id}`);
+			const { previewSecret } = await resolveSecretsCached(db);
+			const token = await verifyPreviewToken({ url: resolvedUrl, secret: previewSecret });
+			expect(token.valid).toBe(true);
+			if (!token.valid) return;
+			const result = await runWithContext(
+				{ db, editMode: false, preview: parseContentId(token.payload.cid) },
+				() => getEmDashEntry("post", id),
+			);
+			expect(result.entry).toMatchObject({ data: { slug: null, title: "Draft" } });
+		});
 
 		it("falls back to the row slug when the draft revision has no _slug", async () => {
 			await new SchemaRegistry(db).updateCollection("post", { urlPattern: "/{slug}" });

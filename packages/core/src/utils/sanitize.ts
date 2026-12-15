@@ -3,7 +3,7 @@ import {
 	SITE_HTML_ALLOWED_SCHEMES,
 	SITE_HTML_ALLOWED_TAGS,
 	SITE_HTML_IFRAME_HOSTS,
-} from "@emdash-cms/admin/html-block";
+} from "@emdash-cms/internal-utils/html-block";
 import sanitizeHtml from "sanitize-html";
 
 /**

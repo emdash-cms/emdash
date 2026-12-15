@@ -126,9 +126,15 @@ describe("collection where filters with long arrays on D1", () => {
 		);
 	});
 
-	it("filters a taxonomy with more than 100 slugs and a correlated field", async () => {
+	it("filters a taxonomy with more than 100 slugs and a content field", async () => {
 		const category = [...Array.from({ length: 120 }, (_, i) => `cat-${i}`), "missing"];
 		expect(await load({ category, title: ["Taxonomy entry"] })).toEqual(["taxonomy"]);
+	});
+
+	it("shares the bind budget between moderate taxonomy and field lists", async () => {
+		const category = Array.from({ length: 48 }, (_, i) => `cat-${i}`);
+		const title = ["Taxonomy entry", ...Array.from({ length: 47 }, (_, i) => `Missing ${i}`)];
+		expect(await load({ category, title })).toEqual(["taxonomy"]);
 	});
 
 	it("matches a long taxonomy list without a field filter", async () => {

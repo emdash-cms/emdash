@@ -1,94 +1,34 @@
 /**
- * Public URL helpers for reverse-proxy deployments.
- *
- * Behind a TLS-terminating proxy the internal request URL
- * (`http://localhost:4321`) differs from the browser-facing origin
- * (`https://mysite.example.com`). These pure helpers resolve the
- * correct public origin from config, falling back to the request URL.
+ * Base-path helpers and the passkey origin allow-list. The site's origin is
+ * decided in `site-origin.ts`.
  *
  * Workers-safe: no Node.js imports.
  */
 
+import { _resetEnvSiteUrlCache, getSiteOrigin, type SiteUrlConfig } from "./site-origin.js";
+
+export {
+	getConfiguredOrigin,
+	getEnvSiteUrl,
+	getSiteOrigin,
+	type SiteUrlConfig,
+} from "./site-origin.js";
+
 const TRAILING_SLASH_RE = /\/$/;
-
-/** Minimal config shape — avoids importing the full EmDashConfig type tree. */
-export interface SiteUrlConfig {
-	siteUrl?: string;
-}
-
-/**
- * Resolve siteUrl from runtime environment variables.
- *
- * Uses process.env (not import.meta.env) because Vite statically replaces
- * import.meta.env at build time, baking out any env vars not present during
- * the build. Container deployments set env vars at runtime, so we must read
- * process.env which Vite leaves untouched.
- *
- * On Cloudflare Workers process.env is empty by default, so the fallback
- * chain continues to url.origin — unless the Worker enables the
- * `nodejs_compat_populate_process_env` compatibility flag, in which case
- * `vars`/secrets (e.g. EMDASH_SITE_URL) are readable here too.
- *
- * Caches after first call.
- */
-let _envSiteUrl: string | undefined | null = null;
 
 /** @internal Reset cached env values — test-only. */
 export function _resetEnvCache(): void {
-	_envSiteUrl = null;
+	_resetEnvSiteUrlCache();
 	_envAllowedOrigins = null;
 }
 
-export function getEnvSiteUrl(): string | undefined {
-	if (_envSiteUrl !== null) return _envSiteUrl || undefined;
-	try {
-		// process.env is available on Node.js; undefined on Workers
-		const value =
-			(typeof process !== "undefined" && process.env?.EMDASH_SITE_URL) ||
-			(typeof process !== "undefined" && process.env?.SITE_URL) ||
-			"";
-		if (value) {
-			const parsed = new URL(value);
-			if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-				_envSiteUrl = "";
-				return undefined;
-			}
-			_envSiteUrl = parsed.origin;
-		} else {
-			_envSiteUrl = "";
-		}
-	} catch {
-		_envSiteUrl = "";
-	}
-	return _envSiteUrl || undefined;
-}
-
 /**
- * Return the public-facing origin for the site.
- *
- * Resolution order:
- *   1. `config.siteUrl` (set in astro.config.mjs, origin-normalized at startup)
- *   2. `EMDASH_SITE_URL` or `SITE_URL` env var (resolved at runtime for containers)
- *   3. `url.origin` (internal request URL — correct when no proxy)
- *
- * @param url  The request URL (`new URL(request.url)` or `Astro.url`)
- * @param config  The EmDash config (from `locals.emdash?.config`)
- * @returns Origin string, e.g. `"https://mysite.example.com"`
+ * The configured origin, else the request's. The same as `getSiteOrigin`
+ * without stored values; auth provider routes import it from
+ * `emdash/api/route-utils`.
  */
 export function getPublicOrigin(url: URL, config?: SiteUrlConfig): string {
-	return getConfiguredOrigin(config) || url.origin;
-}
-
-/**
- * Return the operator-configured public origin, if any.
- *
- * The first two steps of {@link getPublicOrigin}'s resolution —
- * `config.siteUrl`, then the `EMDASH_SITE_URL`/`SITE_URL` env vars — without
- * the request-URL fallback. For callers that have a more trustworthy fallback
- * than the request (e.g. the stored setup origin used for outbound emails).
- */
-export function getConfiguredOrigin(config?: SiteUrlConfig): string | undefined {
-	return config?.siteUrl || getEnvSiteUrl() || undefined;
+	return getSiteOrigin(url, config);
 }
 
 /**
@@ -136,18 +76,6 @@ export function getEnvAllowedOrigins(): string[] {
 	return parsed;
 }
 
-/**
- * Build a full public URL by appending a path to the public origin.
- *
- * @param url  The request URL
- * @param config  The EmDash config
- * @param path  Path to append (must start with `/`)
- * @returns Full URL string, e.g. `"https://mysite.example.com/_emdash/admin/login"`
- */
-export function getPublicUrl(url: URL, config: SiteUrlConfig | undefined, path: string): string {
-	return `${getPublicOrigin(url, config)}${path}`;
-}
-
 /** Public site root including Astro's base, without duplicating a stored base path. */
 export function getPublicSiteUrl(
 	url: URL,
@@ -155,7 +83,7 @@ export function getPublicSiteUrl(
 	storedUrl: string | undefined,
 	base: string,
 ): string {
-	return withBasePath(storedUrl || getPublicOrigin(url, config), base);
+	return withBasePath(storedUrl || getSiteOrigin(url, config), base);
 }
 
 /** Astro's base without its trailing slash: `""` at the root, `"/blog"` under a base. */

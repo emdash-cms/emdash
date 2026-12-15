@@ -111,13 +111,11 @@ export function rateLimitResponse(retryAfterSeconds: number): Response {
  *    present. CF edge overwrites any client-supplied value, so this is the
  *    cryptographically trustworthy path on Workers. Operator-declared
  *    trusted headers cannot override it.
- * 2. `X-Forwarded-For` (first entry) — trusted only when the `cf` object
- *    is present (CF sets this reliably).
- * 3. Operator-declared trusted proxy headers (ordered list) — used as a
+ * 2. Operator-declared trusted proxy headers (ordered list) — used as a
  *    fallback for non-CF deployments behind a reverse proxy the operator
- *    controls. Also applies as a fill-in on CF when the CF headers are
+ *    controls. Also applies as a fill-in on CF when `CF-Connecting-IP` is
  *    absent (e.g. internal cron handlers).
- * 4. `null` — no trusted IP available. Callers must handle this gracefully
+ * 3. `null` — no trusted IP available. Callers must handle this gracefully
  *    (e.g. skip rate limiting).
  *
  * Pass `trustedHeaders` from `getTrustedProxyHeaders(emdash.config)` so
@@ -130,20 +128,12 @@ export function getClientIp(request: Request, trustedHeaders: string[] = []): st
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- CF Workers runtime shape
 	const cf = (request as unknown as { cf?: Record<string, unknown> }).cf;
 
-	// On Cloudflare, prefer the cryptographically trustworthy headers. An
-	// attacker can't spoof these — the CF edge strips/overwrites them.
+	// On Cloudflare, prefer the cryptographically trustworthy header. An
+	// attacker can't spoof it — the CF edge overwrites it.
 	if (cf) {
 		const cfIp = headers.get("cf-connecting-ip")?.trim();
 		if (cfIp && IP_PATTERN.test(cfIp)) {
 			return cfIp;
-		}
-
-		const xff = headers.get("x-forwarded-for");
-		if (xff) {
-			const first = xff.split(",")[0]?.trim();
-			if (first && IP_PATTERN.test(first)) {
-				return first;
-			}
 		}
 	}
 

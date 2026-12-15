@@ -20,6 +20,7 @@ import { MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath, withQuery } from "../api-path.js";
 import {
 	apiFetch,
 	isListConflict,
@@ -106,7 +107,7 @@ function flattenTerms(terms: TaxonomyTerm[], depth = 0): FlatTaxonomyTerm[] {
  * Fetch taxonomy definitions
  */
 async function fetchTaxonomyDefs(): Promise<TaxonomyDef[]> {
-	const res = await apiFetch(`/_emdash/api/taxonomies`);
+	const res = await apiFetch(apiPath`/_emdash/api/taxonomies`);
 	const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
 		res,
 		"Failed to fetch taxonomies",
@@ -143,7 +144,10 @@ export function useHasApplicableTaxonomies(
  * opts out of the per-collection count aggregate the endpoint runs by default.
  */
 async function fetchTerms(taxonomyName: string, locale?: string): Promise<TaxonomyTerm[]> {
-	const path = `/_emdash/api/taxonomies/${taxonomyName}/terms?includeCounts=false${locale ? "&resolveFallback=true" : ""}`;
+	const path = withQuery(apiPath`/_emdash/api/taxonomies/${taxonomyName}/terms`, {
+		includeCounts: "false",
+		resolveFallback: locale ? "true" : undefined,
+	});
 	const res = await apiFetch(withLocale(path, locale));
 	const data = await parseApiResponse<{ terms: TaxonomyTerm[] }>(
 		res,
@@ -160,7 +164,9 @@ async function fetchEntryTerms(
 	entryId: string,
 	taxonomy: string,
 ): Promise<EntryTermsResponse> {
-	const res = await apiFetch(`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`);
+	const res = await apiFetch(
+		apiPath`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`,
+	);
 	const data = await parseApiResponse<EntryTermsResponse>(
 		res,
 		i18n._(msg`Failed to fetch entry terms`),
@@ -192,11 +198,14 @@ async function setEntryTerms(
 	termIds: string[],
 	expected?: string[],
 ): Promise<void> {
-	const res = await apiFetch(`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(expected ? { termIds, expected } : { termIds }),
-	});
+	const res = await apiFetch(
+		apiPath`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(expected ? { termIds, expected } : { termIds }),
+		},
+	);
 	if (!res.ok) await throwResponseError(res, i18n._(msg`Failed to set entry terms`));
 }
 

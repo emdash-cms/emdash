@@ -433,7 +433,9 @@ Execution runs these stages in order:
 9. Rebuild search indexes and caches, and queue media usage re-indexing.
 10. Verify the result.
 
-Each `advance` call runs one bounded step, which fits the request limits of Cloudflare Workers on D1. Progress is stored on the server. An interrupted request loses at most the step in progress, and every write is idempotent, so running a step again does not duplicate records.
+Each `advance` call runs one step with query, byte, and elapsed-time budgets. After five seconds, it stops starting new units of work and saves progress. A unit already running finishes before the step yields, and the first unit may start even after slow setup so the operation can make progress. These budgets do not guarantee that an individual unit fits the platform's CPU limit. On Cloudflare, use Workers Paid and [configure the CPU limit for transfers](/deployment/cloudflare/#site-import-and-export).
+
+Progress is stored on the server. An interrupted request loses at most the step in progress, and every write is idempotent, so running a step again does not duplicate records.
 
 While another request is running a step, or when another request takes over the operation during a step, `advance` returns the operation with a short `nextRequestInMs`. A storage or database error is retried: the operation records the error, and `nextRequestInMs` grows with each consecutive failure. After repeated failures without progress, the import fails.
 

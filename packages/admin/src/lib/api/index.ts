@@ -5,10 +5,11 @@
  */
 
 // Base client and shared types
+export { apiPath, pathSegments, withQuery, type ApiPath } from "../../api-path.js";
 export {
 	API_BASE,
 	ApiResponseError,
-	apiFetch,
+	publicApiFetch as apiFetch,
 	isListConflict,
 	isTerminalRequestError,
 	parseApiResponse,
@@ -142,16 +143,23 @@ export {
 } from "./plugins.js";
 
 // Settings
+export type {
+	SiteSettings,
+	SiteSettingsUpdate,
+	SiteDomain,
+	CacheInvalidateRequest,
+	CacheInvalidateResult,
+	CacheRouteLayerStatus,
+	CacheObjectLayerStatus,
+} from "./settings.js";
 export {
-	type SiteSettings,
-	type SiteSettingsUpdate,
-	type SiteDomain,
 	fetchSettings,
 	updateSettings,
 	fetchSiteDomain,
 	changeSiteDomain,
 	createSignInHandover,
 	notifyUsersOfDomain,
+	invalidateCache,
 } from "./settings.js";
 
 // Users, passkeys, allowed domains

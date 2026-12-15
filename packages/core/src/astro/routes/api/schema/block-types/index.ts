@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleBlockTypeCreate, handleBlockTypeList } from "#api/index.js";
+import { handleBlockTypeCreate, handleBlockTypeList } from "#api/handlers/block-types.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { createBlockTypeBody } from "#api/schemas.js";
 

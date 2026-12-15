@@ -29,6 +29,19 @@ import type {
 const CURSOR_STORAGE_KEY = "jetstream:cursor";
 
 /**
+ * The Jetstream record copy is optional forensic data, so it is dropped when
+ * it would push the job towards the Queues per-message limit (128 KB). A job
+ * the queue rejects would never advance the cursor and would replay forever.
+ */
+const MAX_JETSTREAM_RECORD_BYTES = 64 * 1024;
+
+const recordEncoder = new TextEncoder();
+
+function fitsRecordBudget(record: unknown): boolean {
+	return recordEncoder.encode(JSON.stringify(record)).byteLength <= MAX_JETSTREAM_RECORD_BYTES;
+}
+
+/**
  * Subset of `Queue.send` we use. Return type is loose because workerd's
  * `Queue.send` resolves to `QueueSendResponse` while a hand-rolled
  * in-memory test queue resolves to `void` — neither piece of metadata
@@ -240,8 +253,10 @@ export class JetstreamIngestor {
 			operation: event.commit.operation,
 			cid: event.commit.operation === "delete" ? "" : event.commit.cid,
 			source: "jetstream",
-			...(event.commit.operation !== "delete" ? { jetstreamRecord: event.commit.record } : {}),
 		};
+		if (event.commit.operation !== "delete" && fitsRecordBudget(event.commit.record)) {
+			job.jetstreamRecord = event.commit.record;
+		}
 
 		await this.queue.send(job);
 		// Persist cursor only after the queue has accepted the message.

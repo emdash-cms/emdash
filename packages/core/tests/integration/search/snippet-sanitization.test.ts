@@ -91,13 +91,7 @@ describe("search snippet sanitization", () => {
 		expect(snippet).toContain("&lt;");
 	});
 
-	it("does not crash when the snippet column is NULL", async () => {
-		// FTS triggers insert raw column values with no COALESCE, so any
-		// row whose title (the column the snippet() call targets) is
-		// NULL produces a NULL snippet from SQLite — even when the row
-		// matched via a different searchable column. A regression that
-		// drops the null-guard throws "Cannot read properties of null
-		// (reading 'replace')" before these assertions can run.
+	it("returns a highlighted snippet when the title is NULL", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.updateField("post", "content", { searchable: true });
 		const ftsManager = new FTSManager(db);
@@ -127,9 +121,7 @@ describe("search snippet sanitization", () => {
 		});
 
 		expect(items).toHaveLength(1);
-		// Whether the snippet ends up as a string or undefined doesn't
-		// matter — the contract is "the search call must not throw".
-		expect(typeof items[0]!.snippet === "string" || items[0]!.snippet === undefined).toBe(true);
+		expect(items[0]!.snippet).toContain("<mark>Quokka</mark>");
 	});
 
 	it("preserves `<mark>` highlight tags as live HTML", async () => {

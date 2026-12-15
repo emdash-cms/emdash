@@ -1,0 +1,10 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		// These tests import core's source, which is written for core's settings.
+		"noUncheckedIndexedAccess": false,
+		"lib": ["es2024", "esnext.typedarrays"]
+	},
+	"include": ["tests/sandbox/core-runtime/**/*.ts", "../core/src/virtual-modules.d.ts"],
+	"exclude": []
+}

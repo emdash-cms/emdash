@@ -197,9 +197,11 @@ jobs:
                 .every(line => /^[+-]\|/.test(line));
 
             const isPrivileged = (file, isDesign) =>
-              privilegedPaths.some(pattern => pattern.test(file.filename)) &&
+              [file.filename, file.previous_filename].some(path =>
+                path && privilegedPaths.some(pattern => pattern.test(path))
+              ) &&
               !staysReadOnly(file) &&
-              !(isDesign && file.filename === proposalIndex && onlyChangesIndexRows(file));
+              !(isDesign && file.filename === proposalIndex && !file.previous_filename && onlyChangesIndexRows(file));
 
             const handles = text =>
               [...text.matchAll(/\(@([a-z\d-]+)\)/gi)].map(match => match[1].toLowerCase());
@@ -419,15 +421,87 @@ jobs:
                 }),
               ]);
 
+              // per_page limits only the commits a comparison lists, not its files.
+              const comparisons = new Map();
+              const compare = basehead => {
+                if (!comparisons.has(basehead)) {
+                  comparisons.set(
+                    basehead,
+                    github.rest.repos
+                      .compareCommitsWithBasehead({ owner, repo, basehead, per_page: 1 })
+                      .then(response => response.data),
+                  );
+                }
+                return comparisons.get(basehead);
+              };
+              const changedPaths = comparison =>
+                new Set((comparison.files || []).flatMap(file => [file.filename, file.previous_filename].filter(Boolean)));
+              const samePaths = (a, b) => a.size === b.size && [...a].every(path => b.has(path));
+              // GitHub lists at most 300 files in a comparison.
+              const comparisonFileLimit = 300;
+
+              // A merge only updates the branch when its other parent is already on the
+              // base branch, no file changed on both sides since they diverged, and the
+              // merge takes each file from the side that changed it. A failed comparison
+              // counts as a substantive change.
+              const mergeChecks = new Map();
+              const checkMerge = async (commit, branchSha) => {
+                const parents = (commit.parents || []).map(parent => parent.sha);
+                if (parents.length !== 2 || !parents.includes(branchSha)) return false;
+                const baseSha = parents.find(sha => sha !== branchSha);
+                if (!baseSha) return false;
+                try {
+                  const [onBase, fromBranch, fromBase, branchSide, baseSide] = await Promise.all([
+                    compare(`${baseSha}...${pr.base.ref}`),
+                    compare(`${branchSha}...${commit.sha}`),
+                    compare(`${baseSha}...${commit.sha}`),
+                    compare(`${baseSha}...${branchSha}`),
+                    compare(`${branchSha}...${baseSha}`),
+                  ]);
+                  if (!['ahead', 'identical'].includes(onBase.status)) return false;
+                  if (
+                    [fromBranch, fromBase, branchSide, baseSide].some(comparison =>
+                      !Array.isArray(comparison.files) || comparison.files.length >= comparisonFileLimit
+                    )
+                  ) {
+                    return false;
+                  }
+                  const branchChanges = changedPaths(branchSide);
+                  const baseChanges = changedPaths(baseSide);
+                  return (
+                    ![...branchChanges].some(path => baseChanges.has(path)) &&
+                    samePaths(changedPaths(fromBranch), baseChanges) &&
+                    samePaths(changedPaths(fromBase), branchChanges)
+                  );
+                } catch (error) {
+                  core.info(`#${pr.number}: could not compare ${commit.sha}: ${error.message}`);
+                  return false;
+                }
+              };
+              const updatesFromBase = (commit, branchSha) => {
+                const key = `${commit.sha}:${branchSha}`;
+                if (!mergeChecks.has(key)) mergeChecks.set(key, checkMerge(commit, branchSha));
+                return mergeChecks.get(key);
+              };
+
               // A review covers the current revision when every later commit is a
-              // merge commit that updates the branch.
+              // merge commit that only updates the branch from its base.
               const commitIndex = new Map(commits.map((commit, index) => [commit.sha, index]));
+              const coverage = new Map();
               const coversCurrentRevision = review => {
-                const reviewedIndex = commitIndex.get(review.commit_id);
-                if (reviewedIndex === undefined) return false;
-                return commits
-                  .slice(reviewedIndex + 1)
-                  .every(commit => (commit.parents || []).length > 1);
+                if (!coverage.has(review.commit_id)) {
+                  coverage.set(review.commit_id, (async () => {
+                    const reviewedIndex = commitIndex.get(review.commit_id);
+                    if (reviewedIndex === undefined || commits.at(-1)?.sha !== pr.head.sha) return false;
+                    let branchSha = review.commit_id;
+                    for (const commit of commits.slice(reviewedIndex + 1)) {
+                      if (!(await updatesFromBase(commit, branchSha))) return false;
+                      branchSha = commit.sha;
+                    }
+                    return true;
+                  })());
+                }
+                return coverage.get(review.commit_id);
               };
 
               const maintainerReviews = reviews
@@ -451,13 +525,26 @@ jobs:
                 }
               }
               const decisions = [...latestDecisionByReviewer.values()];
+              const covered = await Promise.all(decisions.map(review =>
+                review.state === 'APPROVED' ? coversCurrentRevision(review) : false
+              ));
               const approvers = decisions
-                .filter(review => review.state === 'APPROVED' && coversCurrentRevision(review))
+                .filter((review, index) => covered[index])
                 .map(review => review.user.login);
               const changeRequests = decisions.filter(review => review.state === 'CHANGES_REQUESTED');
 
+              // Adding a proposal makes a design pull request even without the title
+              // prefix or the template marker. Edits to an existing proposal can be
+              // small corrections in a normal pull request.
+              const addsProposal = files.some(file =>
+                proposalPath.test(file.filename) &&
+                (['added', 'copied'].includes(file.status) ||
+                  (file.status === 'renamed' && !proposalPath.test(file.previous_filename || '')))
+              );
               const isDesign =
-                /^design:/i.test(pr.title || '') || (pr.body || '').includes('<!-- design-pr -->');
+                /^design:/i.test(pr.title || '') ||
+                (pr.body || '').includes('<!-- design-pr -->') ||
+                addsProposal;
               const proposals = isDesign ? await readProposals(pr, files) : [];
               const rfcs = proposals.filter(proposal => proposal.type === 'rfc');
               const opener = pr.user.login.toLowerCase();
@@ -466,9 +553,14 @@ jobs:
               const hasApproved = login => login === opener || approved.has(login);
               const independentApprovers = [...approved].filter(login => !authors.has(login));
 
-              const privileged = files.some(file => isPrivileged(file, isDesign));
+              // GitHub lists at most 3,000 files in a pull request, so a list that
+              // reaches the cap may leave out a path that needs two approvals.
+              const filesIncomplete = files.length >= 3000;
+              const privileged = filesIncomplete || files.some(file => isPrivileged(file, isDesign));
               const required = privileged ? 2 : 1;
-              const category = privileged ? 'governance or privileged supply-chain' : 'normal';
+              const category = filesIncomplete
+                ? 'too many changed files to check, so treated as governance or privileged supply-chain'
+                : privileged ? 'governance or privileged supply-chain' : 'normal';
               const requirements = [];
               const requirement = (met, text) => requirements.push({ met, text });
               // Only people the pull request is waiting on are mentioned, so the comment
@@ -536,8 +628,8 @@ jobs:
               } else if (!lastReview) {
                 label = 'review/needs-review';
               } else if (
-                !coversCurrentRevision(lastReview) ||
-                changeRequests.some(review => !coversCurrentRevision(review))
+                !(await coversCurrentRevision(lastReview)) ||
+                (await Promise.all(changeRequests.map(coversCurrentRevision))).includes(false)
               ) {
                 label = 'review/needs-rereview';
               } else if (changeRequests.length > 0 || lastReview.state === 'COMMENTED') {

@@ -135,7 +135,7 @@ describeEachDialect("runtime content media usage refresh", (dialect) => {
 		]);
 
 		const saved = await runtime.handleContentUpdate("posts", contentId, {
-			data: { body: created.data.item.data.body },
+			data: { title: "Runtime linked file draft", body: created.data.item.data.body },
 		});
 		expect(saved.success).toBe(true);
 		expect(await usageRepo.findCurrentUsageByMediaId(pdf.id)).toEqual(

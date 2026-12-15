@@ -21,6 +21,7 @@ import {
 	PluginBridge,
 	setContentActionsCallback,
 } from "../../src/sandbox/bridge.js";
+import { createD1Shim, sqliteExecutor } from "../utils/d1-shim.js";
 
 function bridge(runtimeId: string): PluginBridge {
 	return new PluginBridge(
@@ -66,29 +67,13 @@ describe("Cloudflare content action callback isolation", () => {
 		await flushContentActionCallbacks("runtime-a", "publisher", "invoke-a", true);
 
 		expect(callbacksA.getVersioned).toHaveBeenCalledOnce();
-		expect(callbacksA.begin).toHaveBeenCalledWith("publisher", "invoke-a", undefined);
+		expect(callbacksA.begin).toHaveBeenCalledWith("publisher", "invoke-a", undefined, undefined);
 		expect(callbacksA.flush).toHaveBeenCalledWith("publisher", "invoke-a", true);
 		expect(callbacksB.getVersioned).not.toHaveBeenCalled();
 		expect(callbacksB.begin).not.toHaveBeenCalled();
 		expect(callbacksB.flush).not.toHaveBeenCalled();
 	});
 });
-
-function sqliteD1(db: DatabaseSync) {
-	return {
-		prepare(sql: string) {
-			return {
-				bind(...params: Array<string | number | null>) {
-					const statement = db.prepare(sql);
-					return {
-						first: async () => statement.get(...params) ?? null,
-						run: async () => ({ meta: { changes: Number(statement.run(...params).changes) } }),
-					};
-				},
-			};
-		},
-	};
-}
 
 function mediaBridge(db: DatabaseSync, bucket?: { delete: (key: string) => Promise<void> }) {
 	return new PluginBridge(
@@ -102,7 +87,7 @@ function mediaBridge(db: DatabaseSync, bucket?: { delete: (key: string) => Promi
 				contentActionsRuntimeId: "runtime-a",
 			},
 		} as never,
-		{ DB: sqliteD1(db), MEDIA: bucket } as never,
+		{ DB: createD1Shim(sqliteExecutor(db)), MEDIA: bucket } as never,
 	);
 }
 
