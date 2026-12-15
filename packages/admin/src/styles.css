@@ -241,6 +241,7 @@ body:has(> #admin-root) {
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
+	align-items: flex-start;
 	width: var(--stub);
 	margin-block: calc(var(--pad-block) * -1);
 	padding-inline: 16px;
