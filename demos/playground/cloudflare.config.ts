@@ -3,7 +3,7 @@ import { bindings, defineConfig, exports } from "cf/config";
 export default defineConfig(({ isPreview }) => ({
 	worker: {
 		name: "emdash-playground",
-		compatibilityDate: "2026-02-24",
+		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["nodejs_compat"],
 		previewUrls: true,
 		// Custom entrypoint that exports EmDashPreviewDB

@@ -3,7 +3,7 @@ import { bindings, defineConfig } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "emdash-perf-fixture",
-		compatibilityDate: "2026-02-24",
+		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		env: {
