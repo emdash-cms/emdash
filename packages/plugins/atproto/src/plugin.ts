@@ -131,6 +131,7 @@ async function syndicateContent(
 					collection,
 					content,
 					siteUrl,
+					publicUrl,
 					thumbBlob: coverImageBlob,
 					langs,
 				});
@@ -199,6 +200,7 @@ async function syndicateContent(
 					collection,
 					content,
 					siteUrl,
+					publicUrl,
 					thumbBlob: coverImageBlob,
 					langs,
 				});

@@ -243,6 +243,13 @@ describe("sandbox hooks", () => {
 		expect(ctx.content.getPublicUrl).toHaveBeenCalledWith("posts", "post-1");
 		expect(created?.path).toBe("/updates/post-1");
 		expect(created?.canonicalUrl).toBe("https://example.com/updates/post-1");
+
+		const crosspost = ctx.http.fetch.mock.calls
+			.map(([input, init]) => ({ input: String(input), init }))
+			.filter(({ input }) => input.endsWith("/com.atproto.repo.createRecord"))
+			.map(({ init }) => JSON.parse(init?.body as string))
+			.find((body) => body.collection === "app.bsky.feed.post");
+		expect(crosspost?.record.text).toContain("https://example.com/updates/post-1");
 	});
 
 	it("falls back to the collection path when the host cannot resolve a URL", async () => {
