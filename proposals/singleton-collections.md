@@ -9,6 +9,7 @@ sponsor: Daniel Mueller (@danielmlr)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/2631
   - https://github.com/emdash-cms/emdash/discussions/1631
+initiative: https://github.com/emdash-cms/emdash/issues/5549
 created: 2026-11-17
 ---
 
