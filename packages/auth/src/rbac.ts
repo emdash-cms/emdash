@@ -71,6 +71,11 @@ export const Permissions = {
 	"sections:read": Role.SUBSCRIBER,
 	"sections:manage": Role.EDITOR,
 
+	// Site layout: the visual builder's header and footer documents. Saving a
+	// draft and publishing both change what visitors see site-wide, so a single
+	// Editor-level permission gates every write.
+	"layout:manage": Role.EDITOR,
+
 	// Redirects
 	"redirects:read": Role.EDITOR,
 	"redirects:manage": Role.ADMIN,
