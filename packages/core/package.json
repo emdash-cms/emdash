@@ -194,6 +194,10 @@
       "types": "./dist/seed/index.d.mts",
       "default": "./dist/seed/index.mjs"
     },
+    "./internal/middleware/visual-builder-chrome": {
+      "types": "./dist/astro/middleware/visual-builder-chrome.d.mts",
+      "default": "./dist/astro/middleware/visual-builder-chrome.mjs"
+    },
     "./internal/middleware/request-context": {
       "types": "./dist/astro/middleware/request-context.d.mts",
       "default": "./dist/astro/middleware/request-context.mjs"

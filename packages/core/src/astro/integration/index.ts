@@ -419,6 +419,7 @@ export function buildMiddlewareEntries(
 	entries.push(
 		{ entrypoint: "emdash/internal/middleware/media-usage-write-fence", order: "pre" },
 		{ entrypoint: "emdash/internal/middleware/request-context", order: "pre" },
+		{ entrypoint: "emdash/internal/middleware/visual-builder-chrome", order: "pre" },
 	);
 
 	return entries;

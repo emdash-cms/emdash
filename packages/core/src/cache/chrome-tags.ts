@@ -22,3 +22,8 @@ export function taxonomyTag(name: string): string {
 export function widgetAreaTag(name: string): string {
 	return `${PREFIX}:widget-area:${name}`;
 }
+
+/** The published header or footer of one locale, rendered around every public page. */
+export function layoutTag(kind: "header" | "footer", locale: string): string {
+	return `${PREFIX}:layout:${kind}:${locale}`;
+}
