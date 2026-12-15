@@ -3,7 +3,7 @@ title: AI Search
 description: Add Cloudflare AI Search to an EmDash site with the first-party AI Search plugin.
 ---
 
-import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
+import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
 
 AI Search is a first-party native plugin that indexes published content into a [Cloudflare AI Search](https://developers.cloudflare.com/ai-search/) instance and serves search results to the site. It keeps the index current as content changes, and runs on Cloudflare Workers and Node.js.
 
@@ -119,3 +119,42 @@ After deploying, open **AI Search** in the admin. If the plugin cannot reach AI 
 	it from the database, which adds one query per search. Set the environment variables to avoid
 	that query.
 </Aside>
+
+## Expose the index through Search for Agents
+
+If your domain is onboarded to the same Cloudflare account as the AI Search instance, you can link the plugin's upload-only instance to Cloudflare's [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) endpoint. Cloudflare serves retrieved Markdown chunks at `https://<your-domain>/.well-known/search` and advertises the endpoint in HTML metadata so AI agents can query the index without crawling individual pages.
+
+<Aside type="caution">
+	Linking an instance makes every document indexed in it publicly searchable through
+	`/.well-known/search`. Only link an instance whose configured sources contain public content.
+</Aside>
+
+<Steps>
+
+1. Enable the zone setting with an API token that has **Zone Settings Write** permission:
+
+   ```sh
+   curl "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/settings/search_for_agents" \
+   	--request PATCH \
+   	--header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+   	--json '{ "value": "on" }'
+   ```
+
+2. Link the plugin's AI Search instance (`emdash` in the `default` namespace unless you changed the `instance` option, your Workers binding's `namespace`, or `EMDASH_AI_SEARCH_NAMESPACE`) with an API token that has **AI Search Write** permission (listed as **AI Search Edit** in the dashboard). Replace `<your-zone-id>` and `example.com` with your zone ID, zone domain, and target hostname:
+
+   ```sh
+   curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/ai-search/namespaces/default/instances/emdash" \
+   	--request PUT \
+   	--header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+   	--json '{
+   		"search_for_agents": {
+   			"zone_id": "<your-zone-id>",
+   			"zone_name": "example.com",
+   			"hostname": "example.com"
+   		}
+   	}'
+   ```
+
+</Steps>
+
+To remove the link without turning off the zone setting, send the same `PUT` request with `"search_for_agents": null`. The instance continues to serve site search normally.
