@@ -2,7 +2,7 @@ import { Button, ClipboardText } from "@cloudflare/kumo";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { ArrowUpRight, X } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { fetchCoreUpdateStatus } from "../lib/api/core-update.js";
 import { useCurrentUser } from "../lib/api/current-user.js";
@@ -17,20 +17,6 @@ const UPDATING_GUIDE_URL = "https://docs.emdashcms.com/deployment/updating/";
 
 function releaseNotesUrl(version: string): string {
 	return `https://github.com/emdash-cms/emdash/releases/tag/emdash%40${encodeURIComponent(version)}`;
-}
-
-/**
- * Advance width of a version string in em, from Noto Sans's tabular digit
- * (0.594em) and period (0.268em), so the stub can shrink long versions to fit.
- */
-function versionAdvanceEm(version: string): string {
-	let em = 0;
-	for (const char of version) {
-		if (char === ".") em += 0.268;
-		else if (char >= "0" && char <= "9") em += 0.594;
-		else em += 0.6;
-	}
-	return em.toFixed(3);
 }
 
 // Scoped to the deployment base path so EmDash sites sharing an origin
@@ -130,22 +116,21 @@ export function CoreUpdateBanner() {
 			<section
 				aria-labelledby={titleId}
 				className="emdash-update-ticket rounded-lg text-base leading-5 text-kumo-default"
-				style={{ "--ver-em": versionAdvanceEm(latest) } as CSSProperties}
 			>
 				<span className="emdash-update-ticket-paper" aria-hidden="true">
 					<span className="emdash-update-ticket-notch emdash-update-ticket-notch-before" />
 					<span className="emdash-update-ticket-notch emdash-update-ticket-notch-after" />
 				</span>
 				<div className="emdash-update-ticket-stub">
-					<span className="text-xs leading-5 font-medium text-kumo-subtle">{t`New version`}</span>
-					<bdi className="emdash-update-ticket-version leading-5 font-semibold whitespace-nowrap tabular-nums text-kumo-default">
+					<span className="text-sm leading-5 text-kumo-subtle">{t`New version`}</span>
+					<bdi className="font-medium whitespace-nowrap tabular-nums text-kumo-default">
 						{latest}
 					</bdi>
 					<LogoIcon className="emdash-update-ticket-mark size-11 opacity-16" aria-hidden="true" />
 				</div>
 
 				<div className="emdash-update-ticket-text">
-					<h2 id={titleId} className="font-medium text-kumo-default">
+					<h2 id={titleId} className="font-medium text-balance text-kumo-default">
 						{t`A new version of EmDash is ready`}
 					</h2>
 					<MetaRow className="emdash-update-ticket-sub">

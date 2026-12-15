@@ -248,17 +248,13 @@ body:has(> #admin-root) {
 	overflow: hidden;
 }
 
-.emdash-update-ticket-version {
-	font-size: min(18px, calc((var(--stub) - 32px) / var(--ver-em)));
-}
-
 /* The faint logo starts on the version's cap height, clear of the eyebrow,
    and sits behind the text so a long version can run over it. */
 .emdash-update-ticket-mark {
 	position: absolute;
 	z-index: -1;
 	inset-inline-end: 8px;
-	inset-block-start: calc(50% + 4px);
+	inset-block-start: calc(50% + 5px);
 	mask-image: linear-gradient(to top, transparent, #000 85%);
 }
 
@@ -414,10 +410,6 @@ body:has(> #admin-root) {
 		height: var(--stub-h);
 		margin-block: calc(var(--pad-block) * -1) 0;
 		margin-inline: -16px;
-	}
-
-	.emdash-update-ticket-version {
-		font-size: 16px;
 	}
 
 	.emdash-update-ticket-mark {
