@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
 test.setTimeout(180_000);
+test.skip(
+	process.env.EMDASH_E2E_TARGET === "cloudflare",
+	"This suite starts its own Node fixture.",
+);
 
 type PackageLinks = Record<string, string>;
 
