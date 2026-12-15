@@ -64,9 +64,6 @@ export function buildPublication(
 }
 
 /**
- * Build a site.standard.document record from EmDash content.
- */
-/**
  * Work out the document's path and canonical URL.
  *
  * The host can resolve an entry's public URL, which honours the collection's
@@ -74,6 +71,27 @@ export function buildPublication(
  * `/<collection>/<slug>` heuristic, which produces paths that 404 when the
  * collection's URL pattern differs from its slug.
  */
+/**
+ * `path` is resolved against the publication URL by readers, so a site served
+ * under a sub-path (`https://example.com/site`) must not repeat that prefix in
+ * the path. Strip it at a segment boundary, and leave the pathname alone when
+ * the prefix does not match.
+ */
+function stripSiteBasePath(pathname: string, siteUrl: string | undefined): string {
+	if (!siteUrl) return pathname;
+
+	let basePath: string;
+	try {
+		basePath = new URL(siteUrl).pathname.replace(/\/+$/, "");
+	} catch {
+		return pathname;
+	}
+	if (!basePath) return pathname;
+	if (pathname === basePath) return "/";
+	if (pathname.startsWith(`${basePath}/`)) return pathname.slice(basePath.length);
+	return pathname;
+}
+
 export function resolveDocumentUrl(
 	publicUrl: string | null | undefined,
 	siteUrl: string | undefined,
@@ -85,13 +103,19 @@ export function resolveDocumentUrl(
 		if (/^https?:\/\//i.test(publicUrl)) {
 			try {
 				const url = new URL(publicUrl);
-				return { path: `${url.pathname}${url.search}`, canonicalUrl: url.href };
+				return {
+					path: stripSiteBasePath(`${url.pathname}${url.search}`, siteUrl),
+					canonicalUrl: url.href,
+				};
 			} catch {
 				// fall through to the path handling below
 			}
 		}
 		const path = publicUrl.startsWith("/") ? publicUrl : `/${publicUrl}`;
-		return { path, ...(base ? { canonicalUrl: `${base}${path}` } : {}) };
+		return {
+			path: stripSiteBasePath(path, siteUrl),
+			...(base ? { canonicalUrl: `${base}${stripSiteBasePath(path, siteUrl)}` } : {}),
+		};
 	}
 
 	return {
@@ -100,6 +124,9 @@ export function resolveDocumentUrl(
 	};
 }
 
+/**
+ * Build a site.standard.document record from EmDash content.
+ */
 export function buildDocument(opts: {
 	publicationUri: string;
 	collection?: string;

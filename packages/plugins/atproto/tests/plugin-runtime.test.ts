@@ -22,6 +22,9 @@ function createCtx(kvValues: Record<string, unknown> = {}) {
 		media: {
 			readBytes: vi.fn(),
 		},
+		content: {
+			getPublicUrl: vi.fn(async () => null),
+		},
 		http: {
 			fetch: vi.fn(),
 		},
@@ -206,6 +209,69 @@ describe("sandbox hooks", () => {
 			expect(ctx.http.fetch.mock.calls.length > 0).toBe(syncs);
 		},
 	);
+
+	it("writes the host-resolved path and canonicalUrl on a new document", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+		ctx.content.getPublicUrl.mockResolvedValue("https://example.com/updates/post-1");
+
+		let created: Record<string, unknown> | undefined;
+		const baseFetch = ctx.http.fetch.getMockImplementation()!;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (String(input).endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.document") created = body.record;
+			}
+			return baseFetch(input, init);
+		});
+
+		const handler = (plugin as any).hooks["content:afterPublish"].handler;
+		await handler(
+			{
+				collection: "posts",
+				content: {
+					id: "post-1",
+					status: "published",
+					title: "Hello",
+					slug: "post-1",
+					published_at: "2026-01-02T03:04:05.000Z",
+				},
+			},
+			ctx,
+		);
+
+		expect(ctx.content.getPublicUrl).toHaveBeenCalledWith("posts", "post-1");
+		expect(created?.path).toBe("/updates/post-1");
+		expect(created?.canonicalUrl).toBe("https://example.com/updates/post-1");
+	});
+
+	it("falls back to the collection path when the host cannot resolve a URL", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+		ctx.content.getPublicUrl.mockRejectedValue(new Error("no such entry"));
+
+		let created: Record<string, unknown> | undefined;
+		const baseFetch = ctx.http.fetch.getMockImplementation()!;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (String(input).endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.document") created = body.record;
+			}
+			return baseFetch(input, init);
+		});
+
+		const handler = (plugin as any).hooks["content:afterPublish"].handler;
+		await handler(
+			{
+				collection: "posts",
+				content: { id: "post-1", status: "published", title: "Hello", slug: "post-1" },
+			},
+			ctx,
+		);
+
+		expect(created?.path).toBe("/posts/post-1");
+		expect(created?.canonicalUrl).toBe("https://example.com/posts/post-1");
+	});
 
 	it("does not syndicate pages by default", async () => {
 		const { default: plugin } = await import("../src/plugin.js");

@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 
-import { buildPublication, buildDocument, extractPlainText, resolveDocumentUrl } from "../src/standard-site.js";
+import {
+	buildPublication,
+	buildDocument,
+	extractPlainText,
+	resolveDocumentUrl,
+} from "../src/standard-site.js";
 
 describe("buildPublication", () => {
 	it("builds a publication record with required fields", () => {
@@ -243,5 +248,44 @@ describe("resolveDocumentUrl", () => {
 
 	it("returns nothing when there is no URL and no fallback", () => {
 		expect(resolveDocumentUrl(null, undefined, undefined)).toEqual({});
+	});
+
+	it("strips a sub-path site URL from the path but keeps it in canonicalUrl", () => {
+		expect(
+			resolveDocumentUrl(
+				"https://example.com/site/journal/hello",
+				"https://example.com/site",
+				"/posts/hello",
+			),
+		).toEqual({
+			path: "/journal/hello",
+			canonicalUrl: "https://example.com/site/journal/hello",
+		});
+	});
+
+	it("strips a sub-path from a path-only public URL", () => {
+		expect(
+			resolveDocumentUrl("/site/journal/hello", "https://example.com/site", "/posts/hello"),
+		).toEqual({
+			path: "/journal/hello",
+			canonicalUrl: "https://example.com/site/journal/hello",
+		});
+	});
+
+	it("leaves the path alone when it is not under the site base path", () => {
+		expect(
+			resolveDocumentUrl(
+				"https://example.com/other/hello",
+				"https://example.com/site",
+				"/posts/hello",
+			),
+		).toEqual({ path: "/other/hello", canonicalUrl: "https://example.com/other/hello" });
+	});
+
+	it("keeps the sub-path in canonicalUrl for the fallback path", () => {
+		expect(resolveDocumentUrl(null, "https://example.com/site", "/posts/hello")).toEqual({
+			path: "/posts/hello",
+			canonicalUrl: "https://example.com/site/posts/hello",
+		});
 	});
 });
