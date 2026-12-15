@@ -203,6 +203,23 @@ describe("Cloudflare image endpoint", () => {
 		expect(ctx.cache.set).toHaveBeenCalledOnce();
 	});
 
+	it("transforms and caches a nested storage key", async () => {
+		installImages();
+		const { ctx, storage } = context("w=120");
+		const url = new URL(ctx.request.url);
+		url.searchParams.set("href", "/_emdash/api/media/file/site/01ABC.jpg");
+		ctx.request = new Request(url);
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(200);
+		expect(storage.download).toHaveBeenCalledWith("site/01ABC.jpg");
+		expect(ctx.cache.set).toHaveBeenCalledWith({
+			maxAge: 31_536_000,
+			tags: ["emdash:media:site/01ABC.jpg"],
+		});
+	});
+
 	it("stores a transformed variant in the route cache under its storage key", async () => {
 		installImages();
 		const { ctx } = context("w=120");
@@ -651,10 +668,10 @@ describe("Cloudflare image endpoint outside EmDash storage", () => {
 	}
 
 	it.each([
-		"https://attacker.example/_emdash/api/media/file/nested/photo.jpg",
-		"//attacker.example/_emdash/api/media/file/nested/photo.jpg",
-		"http:attacker.example/_emdash/api/media/file/nested/photo.jpg",
-		"http:/attacker.example/_emdash/api/media/file/nested/photo.jpg",
+		"https://attacker.example/_emdash/api/media/file/photo%20space.jpg",
+		"//attacker.example/_emdash/api/media/file/photo%20space.jpg",
+		"http:attacker.example/_emdash/api/media/file/photo%20space.jpg",
+		"http:/attacker.example/_emdash/api/media/file/photo%20space.jpg",
 	])("does not load internal media from another host (%s)", async (href) => {
 		const response = await GET(imageContext(href) as never);
 
@@ -672,13 +689,17 @@ describe("Cloudflare image endpoint outside EmDash storage", () => {
 	});
 
 	it.each([
-		"/_emdash/api/media/file/nested/photo.jpg",
-		"https://example.test/_emdash/api/media/file/nested/photo.jpg",
+		"/_emdash/api/media/file/photo%20space.jpg",
+		"https://example.test/_emdash/api/media/file/photo%20space.jpg",
+		"/_emdash/api/media/file/backups/archive.jpg",
+		"/_emdash/api/media/file/transfers/imports/x/photo.jpg",
 	])("does not fetch internal media it cannot read from storage (%s)", async (href) => {
-		const response = await GET(imageContext(href) as never);
+		const download = vi.fn();
+		const response = await GET(imageContext(href, { emdash: { storage: { download } } }) as never);
 
 		expect(response.status).toBe(404);
 		expect(adapterGET).not.toHaveBeenCalled();
+		expect(download).not.toHaveBeenCalled();
 	});
 
 	it.each(["https://cdn.example.com/photo.jpg", "/_astro/logo.png"])(
