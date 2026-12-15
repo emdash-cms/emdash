@@ -122,39 +122,58 @@ After deploying, open **AI Search** in the admin. If the plugin cannot reach AI 
 
 ## Expose the index through Search for Agents
 
-If your domain is onboarded to the same Cloudflare account as the AI Search instance, you can link the plugin's upload-only instance to Cloudflare's [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) endpoint. Cloudflare serves retrieved Markdown chunks at `https://<your-domain>/.well-known/search` and advertises the endpoint in HTML metadata so AI agents can query the index without crawling individual pages.
+If your domain is onboarded to the same Cloudflare account as the AI Search instance and the target hostname is [proxied through Cloudflare](https://developers.cloudflare.com/dns/proxy-status/), you can link the plugin's upload-only instance to Cloudflare's [Search for Agents](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) endpoint. Cloudflare serves retrieved Markdown chunks at `https://<your-domain>/.well-known/search` and advertises the endpoint in HTML metadata so AI agents can query the index without crawling individual pages.
 
 <Aside type="caution">
-	Linking an instance makes every document indexed in it publicly searchable through
-	`/.well-known/search`. Only link an instance whose configured sources contain public content.
+	Linking an instance makes every document in its index publicly searchable through
+	`/.well-known/search`. Only link an instance whose indexed content is public. Enabling the zone
+	setting also reactivates any instance links that were kept anywhere in the same zone when the
+	setting was turned off, so check existing links in the zone before running the `PATCH` request.
 </Aside>
+
+Create an API token with **Zone Settings Edit** (zone permission) and **AI Search Edit** (account permission). A token created with only the plugin permissions above (`EMDASH_AI_SEARCH_API_TOKEN`) lacks zone permissions, so create a separate token or use one that has both. Then export the values for the requests below, adjusting `NAMESPACE` or `INSTANCE` if you changed the `instance` option, your Workers binding's `namespace`, or `EMDASH_AI_SEARCH_NAMESPACE`:
+
+```sh
+export CLOUDFLARE_API_TOKEN="your-api-token"
+export ACCOUNT_ID="your-account-id"
+export ZONE_ID="your-zone-id"
+export ZONE_NAME="example.com"
+export HOSTNAME="example.com"
+export NAMESPACE="default"
+export INSTANCE="emdash"
+```
 
 <Steps>
 
-1. Enable the zone setting with an API token that has **Zone Settings Write** permission:
+1. Enable the zone setting:
 
    ```sh
    curl "https://api.cloudflare.com/client/v4/zones/$ZONE_ID/settings/search_for_agents" \
-   	--request PATCH \
-   	--header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-   	--json '{ "value": "on" }'
+     --request PATCH \
+     --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+     --header "Content-Type: application/json" \
+     --data '{ "value": "on" }'
    ```
 
-2. Link the plugin's AI Search instance (`emdash` in the `default` namespace unless you changed the `instance` option, your Workers binding's `namespace`, or `EMDASH_AI_SEARCH_NAMESPACE`) with an API token that has **AI Search Write** permission (listed as **AI Search Edit** in the dashboard). Replace `<your-zone-id>` and `example.com` with your zone ID, zone domain, and target hostname:
+2. Link the plugin's AI Search instance to the zone:
 
    ```sh
-   curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/ai-search/namespaces/default/instances/emdash" \
-   	--request PUT \
-   	--header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-   	--json '{
-   		"search_for_agents": {
-   			"zone_id": "<your-zone-id>",
-   			"zone_name": "example.com",
-   			"hostname": "example.com"
-   		}
-   	}'
+   curl "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID/ai-search/namespaces/$NAMESPACE/instances/$INSTANCE" \
+     --request PUT \
+     --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+     --header "Content-Type: application/json" \
+     --data "$(cat <<EOF
+   {
+     "search_for_agents": {
+       "zone_id": "$ZONE_ID",
+       "zone_name": "$ZONE_NAME",
+       "hostname": "$HOSTNAME"
+     }
+   }
+   EOF
+   )"
    ```
 
 </Steps>
 
-To remove the link without turning off the zone setting, send the same `PUT` request with `"search_for_agents": null`. The instance continues to serve site search normally.
+To remove the link without turning off the zone setting, send the same `PUT` request with `--data '{ "search_for_agents": null }'`. The instance continues to serve site search normally.
