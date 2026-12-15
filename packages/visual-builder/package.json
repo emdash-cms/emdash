@@ -10,6 +10,10 @@
 			"types": "./dist/document.d.mts",
 			"default": "./dist/document.mjs"
 		},
+		"./style": {
+			"types": "./dist/style.d.mts",
+			"default": "./dist/style.mjs"
+		},
 		"./render": {
 			"types": "./dist/render.d.mts",
 			"default": "./dist/render.mjs"

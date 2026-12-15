@@ -168,6 +168,7 @@ import {
 	type CommentStatus,
 } from "./lib/api/comments";
 import { saveRecoveryRevision, type RecoveryInput } from "./lib/api/rooms.js";
+import type { LayoutTarget } from "./lib/api/visual-builder.js";
 import { runBulkAction } from "./lib/bulk";
 import { parseCalendarSearch } from "./lib/calendar";
 import { copyEditsText } from "./lib/co-editing/copy-edits.js";
@@ -197,6 +198,7 @@ import { BylineSchemaPage } from "./routes/byline-schema";
 import { BylinesPage } from "./routes/bylines";
 import { CalendarPage } from "./routes/calendar";
 import { UsersPage } from "./routes/users";
+import { Canvas } from "./visual-builder/Canvas.js";
 
 // Router context type
 interface RouterContext {
@@ -3402,6 +3404,62 @@ const cacheSettingsRoute = createRoute({
 	},
 });
 
+// Visual builder canvas routes: the site header, the site footer, and a builder page
+function visualBuilderSearch(search: Record<string, unknown>): { locale?: string } {
+	return typeof search.locale === "string" ? { locale: search.locale } : {};
+}
+
+function VisualBuilderScreen({ target, locale }: { target: LayoutTarget; locale?: string }) {
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+	});
+	if (!manifest) return null;
+	const resolvedLocale = locale ?? manifest.i18n?.defaultLocale ?? "en";
+	const key = target.kind === "page" ? `page:${target.collection}:${target.id}` : target.kind;
+	return <Canvas key={`${key}:${resolvedLocale}`} target={target} locale={resolvedLocale} />;
+}
+
+const visualBuilderHeaderRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/visual-builder/header",
+	component: VisualBuilderHeaderPage,
+	staticData: { pageTitle: msg`Header` },
+	validateSearch: visualBuilderSearch,
+});
+
+function VisualBuilderHeaderPage() {
+	const { locale } = visualBuilderHeaderRoute.useSearch();
+	return <VisualBuilderScreen target={{ kind: "header" }} locale={locale} />;
+}
+
+const visualBuilderFooterRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/visual-builder/footer",
+	component: VisualBuilderFooterPage,
+	staticData: { pageTitle: msg`Footer` },
+	validateSearch: visualBuilderSearch,
+});
+
+function VisualBuilderFooterPage() {
+	const { locale } = visualBuilderFooterRoute.useSearch();
+	return <VisualBuilderScreen target={{ kind: "footer" }} locale={locale} />;
+}
+
+const visualBuilderPageRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/visual-builder/page/$collection/$id",
+	component: VisualBuilderPagePage,
+	staticData: { pageTitle: msg`Page layout` },
+	validateSearch: visualBuilderSearch,
+});
+
+function VisualBuilderPagePage() {
+	const { collection, id } = visualBuilderPageRoute.useParams();
+	const { locale } = visualBuilderPageRoute.useSearch();
+	return <VisualBuilderScreen target={{ kind: "page", collection, id }} locale={locale} />;
+}
+
 // Plugin manager route
 const pluginManagerRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
@@ -4139,6 +4197,9 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	backupSettingsRoute,
 	transferSettingsRoute,
 	sidebarsSettingsRoute,
+	visualBuilderHeaderRoute,
+	visualBuilderFooterRoute,
+	visualBuilderPageRoute,
 	wordpressImportRoute,
 	notFoundRoute,
 ]);

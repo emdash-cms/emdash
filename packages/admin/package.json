@@ -117,6 +117,7 @@
     "@emdash-cms/plugin-types": "workspace:*",
     "@emdash-cms/registry-client": "workspace:*",
     "@emdash-cms/registry-lexicons": "workspace:*",
+    "@emdash-cms/visual-builder": "workspace:*",
     "@floating-ui/react": "^0.27.16",
     "date-fns": "^4.1.0",
     "@lezer/highlight": "catalog:",
