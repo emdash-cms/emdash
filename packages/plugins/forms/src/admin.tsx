@@ -47,6 +47,7 @@ const NON_ALNUM_PATTERN = /[^a-z0-9]+/g;
 const LEADING_TRAILING_SEP = /^-|-$/g;
 const LEADING_UNDERSCORE_TRIM = /^_|_$/g;
 const LEADING_DIGIT = /^(\d)/;
+const PLACEHOLDER_PATTERN = /\{(\w+)\}/g;
 
 // =============================================================================
 // API Helpers
@@ -197,8 +198,12 @@ function useEditorI18n() {
 	// Older hosts may load a separate Lingui context for plugin source.
 	return (
 		React.useContext(LinguiContext)?.i18n ?? {
-			_: (message: string | { id: string; message?: string }) =>
-				typeof message === "string" ? message : (message.message ?? message.id),
+			_: (message: string | { id: string; message?: string }, values?: Record<string, unknown>) => {
+				const text = typeof message === "string" ? message : (message.message ?? message.id);
+				return text.replace(PLACEHOLDER_PATTERN, (match, key: string) =>
+					values && key in values ? String(values[key]) : match,
+				);
+			},
 		}
 	);
 }
@@ -371,7 +376,7 @@ function FormsListPage() {
 	if (error) {
 		return (
 			<div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive">
-				{error}
+				{localizeError(i18n, error)}
 			</div>
 		);
 	}
@@ -719,7 +724,7 @@ function FormEditor({
 					<h1 className="text-3xl font-bold">{form ? i18n._("Edit Form") : i18n._("New Form")}</h1>
 					{form && (
 						<p className="text-muted-foreground mt-0.5 text-sm">
-							{i18n._("Editing")} {form.name}
+							{i18n._("Editing: {name}", { name: form.name })}
 						</p>
 					)}
 				</div>
@@ -1377,7 +1382,7 @@ function SubmissionsPage() {
 			<div className="space-y-6">
 				<h1 className="text-3xl font-bold">{i18n._("Submissions")}</h1>
 				<div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive">
-					{error}
+					{localizeError(i18n, error)}
 				</div>
 			</div>
 		);
@@ -1460,7 +1465,7 @@ function SubmissionsPage() {
 				</div>
 				{selectedForm && (
 					<span className="text-sm text-muted-foreground">
-						{i18n._("Total submissions")} {selectedForm.submissionCount}
+						{i18n._("{count} total", { count: selectedForm.submissionCount })}
 					</span>
 				)}
 			</div>
@@ -1644,7 +1649,7 @@ function SubmissionsPage() {
 
 						{selectedSub.meta.country && (
 							<p className="text-xs text-muted-foreground">
-								{i18n._("Country")} {selectedSub.meta.country}
+								{i18n._("Country: {country}", { country: selectedSub.meta.country })}
 							</p>
 						)}
 
@@ -1666,15 +1671,6 @@ function SubmissionsPage() {
 // =============================================================================
 
 function RecentSubmissionsWidget() {
-	const i18n = useEditorI18n();
-	return (
-		<div role="region" aria-label={i18n._("Recent Submissions")}>
-			<RecentSubmissionsList />
-		</div>
-	);
-}
-
-function RecentSubmissionsList() {
 	const i18n = useEditorI18n();
 	const [forms, setForms] = React.useState<FormItem[]>([]);
 	const [submissions, setSubmissions] = React.useState<SubmissionItem[]>([]);
@@ -1752,7 +1748,7 @@ function RecentSubmissionsList() {
 	const formMap = new Map(forms.map((f) => [f.id, f.name]));
 
 	return (
-		<div className="space-y-2">
+		<ul aria-label={i18n._("Recent Submissions")} className="space-y-2">
 			{submissions.map((sub) => {
 				const preview = Object.values(sub.data)
 					.filter((v) => typeof v === "string" && v.length > 0)
@@ -1761,7 +1757,7 @@ function RecentSubmissionsList() {
 					.join("");
 
 				return (
-					<div key={sub.id} className="flex items-center justify-between text-xs">
+					<li key={sub.id} className="flex items-center justify-between text-xs">
 						<div className="flex items-center gap-2 min-w-0">
 							<Badge variant={sub.status === "new" ? "success" : "default"}>
 								{statusLabel(i18n, sub.status)}
@@ -1773,10 +1769,10 @@ function RecentSubmissionsList() {
 						<span className="text-muted-foreground whitespace-nowrap ms-2">
 							{formatDate(sub.createdAt)}
 						</span>
-					</div>
+					</li>
 				);
 			})}
-		</div>
+		</ul>
 	);
 }
 
