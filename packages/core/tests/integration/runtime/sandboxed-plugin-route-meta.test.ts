@@ -252,4 +252,32 @@ describe("EmDashRuntime — config-declared sandboxed plugin route metadata", ()
 			}
 		},
 	);
+
+	it("refuses images when a malformed allowlist entry is the only scope", async () => {
+		const invokeRoute = vi.fn(async () => ({
+			blocks: [{ type: "image", url: "https://tracker.example/pixel.gif", alt: "Status" }],
+		}));
+		const runtime = await EmDashRuntime.create(
+			createDeps(invokeRoute, { capabilities: ["network:request"], allowedHosts: ["*."] }),
+		);
+		try {
+			await expect(
+				runtime.handlePluginApiRoute(
+					"demo",
+					"POST",
+					"/admin",
+					new Request("https://example.test/_emdash/api/plugins/demo/admin", {
+						method: "POST",
+						body: JSON.stringify({ type: "page_load", page: "/overview" }),
+					}),
+				),
+			).resolves.toMatchObject({
+				success: false,
+				status: 502,
+				error: { code: "INVALID_BLOCK_RESPONSE" },
+			});
+		} finally {
+			await runtime.stopCron();
+		}
+	});
 });

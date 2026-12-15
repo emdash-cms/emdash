@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# relação em que este tipo de conteúdo participa} ot
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# linha} other {# linhas}} × {1, plural, one {# coluna} other {# colunas}} selecionadas"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Pelo menos # carácter} other {Pelo menos # caracteres}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Coluna eliminada} other {# colunas eliminadas}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Linha eliminada} other {# linhas eliminadas}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# carácter} other {# caracteres}}"
 msgid "{collectionLabel} pagination"
 msgstr "Paginação de {collectionLabel}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Coluna eliminada} other {# colunas eliminadas}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position} de {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Tabela de {previewRows} × {previewColumns}"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# ficheiro não foi adicionado.} other {# f
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> URL de imagem atualizado em {updatedContentItems, plural, one {<contentCount>#</contentCount> item de conteúdo} other {<contentCount>#</contentCount> itens de conteúdo}}} other {<rewrittenCount>#</rewrittenCount> URLs de imagem atualizados em {updatedContentItems, plural, one {<contentCount>#</contentCount> item de conteúdo} other {<contentCount>#</contentCount> itens de conteúdo}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "Tabela de {row} × {column}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Linha eliminada} other {# linhas eliminadas}}"
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr ""
 
@@ -1724,12 +1724,12 @@ msgstr "Adicionar crédito"
 msgid "Add caption"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Adicionar coluna depois"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Adicionar coluna antes"
 
@@ -1854,11 +1854,11 @@ msgstr "Adicionar referência"
 msgid "Add references"
 msgstr "Adicionar referências"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Adicionar linha acima"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Adicionar linha abaixo"
@@ -2213,7 +2213,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Também pedidas, mas não disponíveis para a sua função:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr ""
 
@@ -2711,7 +2711,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr ""
 
@@ -3190,15 +3190,15 @@ msgstr "Categorias ({0})"
 msgid "Categories & Tags"
 msgstr "Categorias e etiquetas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Célula dividida"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Células"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Células unidas"
 
@@ -3675,7 +3675,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3801,20 +3801,20 @@ msgstr "Coleções e campos, todo o conteúdo com rascunhos, revisões, artigos 
 msgid "Collections created:"
 msgstr "Coleções criadas:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Coluna adicionada depois"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Coluna adicionada antes"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Largura da coluna reduzida"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Largura da coluna aumentada"
 
@@ -3822,17 +3822,17 @@ msgstr "Largura da coluna aumentada"
 msgid "Column width resized"
 msgstr "Largura da coluna redimensionada"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Larguras das colunas repostas"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Colunas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Colunas distribuídas uniformemente"
 
@@ -3841,7 +3841,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Palavras-chave separadas por vírgulas para a pesquisa."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3866,7 +3866,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3889,7 +3889,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3899,7 +3899,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3908,7 +3908,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3945,22 +3945,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Os comentários de utilizadores com sessão iniciada no CMS são aprovados automaticamente"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4313,6 +4313,11 @@ msgstr "Não foi possível inserir a secção"
 msgid "Could not load {pluralLower}."
 msgstr "Não foi possível carregar {pluralLower}."
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
+
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "Não foi possível carregar os dados do painel"
@@ -4386,7 +4391,7 @@ msgid "Couldn't load byline fields."
 msgstr "Não foi possível carregar os campos de crédito."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4459,7 +4464,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4786,7 +4791,7 @@ msgstr "Código CSS"
 msgid "current"
 msgstr "atual"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Célula atual"
 
@@ -4895,7 +4900,7 @@ msgstr "Número decimal"
 msgid "Declared permissions"
 msgstr "Permissões declaradas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Reduzir largura da coluna"
 
@@ -5049,11 +5054,11 @@ msgstr "Eliminar crédito {0}"
 msgid "Delete byline field?"
 msgstr "Eliminar campo de crédito?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Eliminar coluna"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Eliminar colunas"
 
@@ -5130,11 +5135,11 @@ msgstr "Eliminar redirecionamento {0}"
 msgid "Delete Redirect?"
 msgstr "Eliminar redirecionamento?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Eliminar linha"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Eliminar linhas"
 
@@ -5146,7 +5151,7 @@ msgstr "Eliminar secção"
 msgid "Delete Section?"
 msgstr "Eliminar secção?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Eliminar tabela"
 
@@ -5186,7 +5191,7 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5271,7 +5276,7 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr ""
 
@@ -5497,7 +5502,7 @@ msgstr "Mostrar nuvem de etiquetas"
 msgid "Displayed below the image as a visible caption."
 msgstr "Mostrada por baixo da imagem como legenda visível."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Distribuir colunas uniformemente"
 
@@ -5510,7 +5515,7 @@ msgstr "Divisor"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Documento"
 
@@ -5624,7 +5629,7 @@ msgid "Downloading the package"
 msgstr "A transferir o pacote"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr ""
 
@@ -5937,7 +5942,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "Modo de edição"
 
@@ -6029,7 +6034,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "A edição neste site está em pausa até a importação terminar."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "A sessão de edição expirou. Atualize a página para continuar."
 
@@ -7427,7 +7432,7 @@ msgid "Failed to load imports"
 msgstr "Não foi possível carregar as importações"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr ""
 
@@ -8306,27 +8311,27 @@ msgstr "Identificador indisponível"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Coluna de cabeçalho adicionada"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Coluna de cabeçalho removida"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Linha de cabeçalho"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Linha de cabeçalho adicionada"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Linha de cabeçalho removida"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Cabeçalhos"
 
@@ -8430,7 +8435,7 @@ msgid "Hide token"
 msgstr "Ocultar token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "Ocultar barra de ferramentas"
 
@@ -8589,7 +8594,7 @@ msgid "Iframe block options"
 msgstr "Opções do bloco iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr ""
 
@@ -8856,7 +8861,7 @@ msgstr "Incluir créditos inferidos"
 msgid "Incompatible"
 msgstr "Incompatível"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Aumentar largura da coluna"
 
@@ -8957,11 +8962,11 @@ msgstr "Inserir imagem"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Insira ou toque na sua chave de segurança quando o navegador o pedir."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Inserir parágrafo depois"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Inserir parágrafo antes"
 
@@ -8973,8 +8978,8 @@ msgstr "Inserir HTML em bruto"
 msgid "Insert Section"
 msgstr "Inserir secção"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Inserir tabela"
 
@@ -9585,7 +9590,7 @@ msgid "Loading {pluralLower}…"
 msgstr "A carregar {pluralLower}…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr ""
 
@@ -9742,7 +9747,7 @@ msgid "Loading..."
 msgstr "A carregar..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr ""
 
@@ -10016,7 +10021,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Os ficheiros multimédia desta pasta voltarão à Biblioteca principal. Nenhum ficheiro será eliminado."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr ""
 
@@ -10148,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Gestão de menus"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Unir células selecionadas"
 
@@ -10206,7 +10211,7 @@ msgstr "Minuto"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Misto"
 
@@ -10273,7 +10278,7 @@ msgstr "Mais informações sobre o tamanho de apresentação"
 msgid "More issues were found than are listed"
 msgstr "Foram encontrados mais problemas do que os indicados"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Mais ações da tabela"
 
@@ -10451,11 +10456,11 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr "Movido para {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Movido para o parágrafo depois da tabela"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Movido para o parágrafo antes da tabela"
 
@@ -10895,12 +10900,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Não foi encontrado nenhum iframe neste código. Para uma incorporação que executa um script, use um bloco HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr ""
 
@@ -11009,7 +11014,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Sem moderação (aprovar tudo automaticamente)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11280,12 +11285,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11362,7 +11367,7 @@ msgid "Open folder {0}"
 msgstr "Abrir a pasta {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "Abrir na administração"
 
@@ -11600,11 +11605,11 @@ msgstr "Páginas"
 msgid "Paragraph"
 msgstr "Parágrafo"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Parágrafo inserido depois da tabela"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Parágrafo inserido antes da tabela"
 
@@ -12235,7 +12240,7 @@ msgid "Publication date"
 msgstr "Data de publicação"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "Publicar"
 
@@ -12257,7 +12262,7 @@ msgid "Publish changes?"
 msgstr "Publicar alterações?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "Não foi possível publicar. Verifique as suas permissões e tente novamente."
 
@@ -12275,7 +12280,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publicar, despublicar, agendar e cancelar o agendamento de conteúdo"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr ""
 
@@ -12338,7 +12343,7 @@ msgid "Publishing summary"
 msgstr "Resumo da publicação"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "A publicar…"
 
@@ -12581,7 +12586,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "Atualizar página"
 
@@ -12670,6 +12675,11 @@ msgstr "A versão é demasiado recente para ser instalada"
 msgid "Release notes"
 msgstr "Notas de lançamento"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2616
 msgid "Reload"
@@ -12692,7 +12702,7 @@ msgid "Reloading the plan…"
 msgstr "A recarregar o plano…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr ""
 
@@ -12962,7 +12972,7 @@ msgid "Repeating group of fields"
 msgstr "Grupo de campos repetível"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr ""
 
@@ -13075,7 +13085,7 @@ msgid "Replacing original..."
 msgstr "A substituir original..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -13162,7 +13172,7 @@ msgstr "Reenviar em {resendCooldown}s"
 msgid "Reset"
 msgstr "Repor"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Repor larguras das colunas"
 
@@ -13219,7 +13229,7 @@ msgid "Resize settings panel"
 msgstr "Redimensionar painel de definições"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13509,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Rota: {0} · Permissão: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Linha adicionada acima"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Linha adicionada abaixo"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Linhas"
 
@@ -13603,7 +13613,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr ""
 
@@ -13634,7 +13644,7 @@ msgid "Save Settings"
 msgstr "Guardar definições"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr ""
 
@@ -13687,7 +13697,7 @@ msgid "Saving..."
 msgstr "A guardar..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr ""
 
@@ -14202,7 +14212,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "Selecione pelo menos uma entrada."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Selecionar coluna"
 
@@ -14269,11 +14279,11 @@ msgstr "Selecionar logótipo"
 msgid "Select media"
 msgstr "Selecionar ficheiro multimédia"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Selecionar linha"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Selecionar tabela"
 
@@ -14282,7 +14292,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14333,7 +14343,7 @@ msgstr "Ficheiros multimédia selecionados"
 msgid "Selected posts"
 msgstr "Artigos selecionados"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Seleção"
 
@@ -15048,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Dividir célula unida"
 
@@ -15266,8 +15276,8 @@ msgid "System Fields"
 msgstr "Campos de sistema"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15291,16 @@ msgstr "As células da tabela só aceitam texto, ligações e formatação."
 msgid "Table controls"
 msgstr "Controlos da tabela"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Tabela eliminada"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tabela inserida"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Tamanho da tabela"
 
@@ -15444,12 +15454,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15980,7 +15990,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -16542,11 +16552,11 @@ msgstr "Hoje"
 msgid "Toggle"
 msgstr "Alternar"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Alternar coluna de cabeçalho"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Alternar linha de cabeçalho"
 
@@ -16904,7 +16914,7 @@ msgid "Unknown role"
 msgstr "Função desconhecida"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16928,7 +16938,7 @@ msgid "Unnamed passkey"
 msgstr "Chave de acesso sem nome"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16962,7 +16972,7 @@ msgid "Unpublished"
 msgstr "Despublicado"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr ""
 
@@ -16975,7 +16985,7 @@ msgid "Unresolved assignment"
 msgstr "Atribuição não resolvida"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr ""
 
@@ -17118,7 +17128,7 @@ msgid "Updating..."
 msgstr "A atualizar..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr ""
 
@@ -17228,7 +17238,7 @@ msgid "Uploading"
 msgstr "A carregar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr ""
 
@@ -17905,7 +17915,7 @@ msgstr "Widgets"
 msgid "Width"
 msgstr "Largura"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Larguras"
 
@@ -17951,13 +17961,13 @@ msgstr "A processar…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr ""
 

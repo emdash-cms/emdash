@@ -368,8 +368,8 @@ msgstr "{0, plural, one {यह कंटेंट टाइप # संबं�
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# पंक्ति} other {# पंक्तियाँ}} × {1, plural, one {# कॉलम} other {# कॉलम}} चयनित"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {कम से कम # अक्षर} other {कम से कम # अक्षर}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {कॉलम हटा दिया गया} other {# कॉलम हटा दिए गए}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {# कमेंट को हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।} other {# कमेंट हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {पंक्ति हटा दी गई} other {# पंक्तियाँ हटा दी गईं}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# अक्षर} other {# अक्षर}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} पेजिनेशन"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {कॉलम हटा दिया गया} other {# कॉलम हटा दिए गए}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {# और जवाब दिखाएँ} other {# और जवाब दिखाएँ}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {प्रभावित एंट्र�
 msgid "{position} of {total}"
 msgstr "{total} में से {position}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} टेबल"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# फ़ाइल नहीं जोड़
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> छवि URL {updatedContentItems, plural, one {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किया गया} other {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किया गया}}} other {<rewrittenCount>#</rewrittenCount> छवि URL {updatedContentItems, plural, one {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किए गए} other {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किए गए}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} टेबल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {पंक्ति हटा दी गई} other {# पंक्तियाँ हटा दी गईं}}"
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {# उपयोगकर्ता को ईमेल किया गया} other {# उपयोगकर्ताओं को ईमेल किया गया}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr ""
 
@@ -1724,12 +1724,12 @@ msgstr "बायलाइन जोड़ें"
 msgid "Add caption"
 msgstr "कैप्शन जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "बाद में कॉलम जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "पहले कॉलम जोड़ें"
 
@@ -1854,11 +1854,11 @@ msgstr "संदर्भ जोड़ें"
 msgid "Add references"
 msgstr "संदर्भ जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "ऊपर पंक्ति जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "नीचे पंक्ति जोड़ें"
@@ -2213,7 +2213,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "अनुरोध किया गया, लेकिन आपकी भूमिका के लिए उपलब्ध नहीं:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr "ऑल्ट टेक्स्ट"
 
@@ -2711,7 +2711,7 @@ msgid "Avatar"
 msgstr "अवतार"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr "वापस"
 
@@ -3190,15 +3190,15 @@ msgstr "श्रेणियाँ ({0})"
 msgid "Categories & Tags"
 msgstr "श्रेणियाँ और टैग"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "सेल विभाजित किया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "सेल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "सेल मर्ज किए गए"
 
@@ -3675,7 +3675,7 @@ msgid "Click to copy"
 msgstr "कॉपी करने के लिए क्लिक करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr "बंद करें"
 
@@ -3801,20 +3801,20 @@ msgstr "कलेक्शन और फ़ील्ड, ड्राफ़्�
 msgid "Collections created:"
 msgstr "बनाए गए कलेक्शन:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "बाद में कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "पहले कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "कॉलम की चौड़ाई घटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "कॉलम की चौड़ाई बढ़ाई गई"
 
@@ -3822,17 +3822,17 @@ msgstr "कॉलम की चौड़ाई बढ़ाई गई"
 msgid "Column width resized"
 msgstr "कॉलम की चौड़ाई बदली गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "कॉलम की चौड़ाई रीसेट की गई"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "कॉलम"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "कॉलम समान रूप से डिस्ट्रीब्यूट किए गए"
 
@@ -3841,7 +3841,7 @@ msgid "Comma-separated keywords for search."
 msgstr "खोज के लिए अल्पविराम से अलग किए गए कीवर्ड."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr "कमेंट करें"
 
@@ -3866,7 +3866,7 @@ msgid "Comment actions"
 msgstr "कमेंट एक्शन"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr "कमेंट हटाया गया"
 
@@ -3889,7 +3889,7 @@ msgid "Comment not saved"
 msgstr "कमेंट सहेजा नहीं गया"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr "{field} पर कमेंट करें"
 
@@ -3899,7 +3899,7 @@ msgid "Comment on {label}"
 msgstr "{label} पर कमेंट करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr "चयन पर कमेंट करें"
 
@@ -3908,7 +3908,7 @@ msgid "Comment on the whole field instead."
 msgstr "इसके बजाय पूरे फ़ील्ड पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr "इस एंट्री पर कमेंट करें"
 
@@ -3945,22 +3945,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "लॉग-इन सीएमएस उपयोगकर्ताओं के कमेंट स्वचालित रूप से स्वीकृत हो जाते हैं"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr "{field} पर कमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field} पर कमेंट: {count} खुले"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr "इस एंट्री पर कमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "इस एंट्री पर कमेंट: {count} खुले"
 
@@ -4313,6 +4313,11 @@ msgstr "अनुभाग इन्सर्ट नहीं किया ज�
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} लोड नहीं किए जा सके।"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
+
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "डैशबोर्ड डेटा लोड नहीं किया जा सका"
@@ -4386,7 +4391,7 @@ msgid "Couldn't load byline fields."
 msgstr "बायलाइन फ़ील्ड लोड नहीं किया जा सका."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr "कमेंट लोड नहीं किए जा सके। फिर से कोशिश करने के लिए पेज रीलोड करें।"
 
@@ -4459,7 +4464,7 @@ msgid "Couldn't save your sidebars"
 msgstr "आपके साइडबार सहेजे नहीं जा सके"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr "सहेजा नहीं जा सका। फिर से प्रयास करें।"
 
@@ -4786,7 +4791,7 @@ msgstr "CSS कोड"
 msgid "current"
 msgstr "मौजूदा"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "वर्तमान सेल"
 
@@ -4895,7 +4900,7 @@ msgstr "दशमलव संख्या"
 msgid "Declared permissions"
 msgstr "घोषित अनुमतियाँ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "कॉलम की चौड़ाई घटाएँ"
 
@@ -5049,11 +5054,11 @@ msgstr "बायलाइन {0} हटाएं"
 msgid "Delete byline field?"
 msgstr "बायलाइन फ़ील्ड हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "कॉलम हटाएँ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "कॉलम हटाएँ"
 
@@ -5130,11 +5135,11 @@ msgstr "रीडायरेक्ट हटाएं {0}"
 msgid "Delete Redirect?"
 msgstr "रीडायरेक्ट हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "पंक्ति को हटाएं"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "पंक्तियाँ हटाएँ"
 
@@ -5146,7 +5151,7 @@ msgstr "अनुभाग हटाएँ"
 msgid "Delete Section?"
 msgstr "अनुभाग हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "तालिका हटाएँ"
 
@@ -5186,7 +5191,7 @@ msgid "Deleted {name}"
 msgstr "{name} हटाया गया"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr "हटाया गया उपयोगकर्ता"
 
@@ -5271,7 +5276,7 @@ msgid "Descending"
 msgstr "अवरोही"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr "छवि का वर्णन करें"
 
@@ -5497,7 +5502,7 @@ msgstr "टैग क्लाउड प्रदर्शित करें"
 msgid "Displayed below the image as a visible caption."
 msgstr "दृश्यमान कैप्शन के रूप में छवि के नीचे प्रदर्शित किया गया।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "कॉलम समान रूप से बाँटें"
 
@@ -5510,7 +5515,7 @@ msgstr "डिवाइडर"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "दस्तावेज़"
 
@@ -5624,7 +5629,7 @@ msgid "Downloading the package"
 msgstr "पैकेज डाउनलोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr "ड्राफ़्ट"
 
@@ -5937,7 +5942,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "संपादन मोड"
 
@@ -6029,7 +6034,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "आयात पूरा होने तक इस साइट पर संपादन रुका हुआ है।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "संपादन सत्र समाप्त हो गया। जारी रखने के लिए पेज रीफ़्रेश करें।"
 
@@ -7427,7 +7432,7 @@ msgid "Failed to load imports"
 msgstr "इम्पोर्ट लोड करने में असफल"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr "मीडिया लोड करने में असफल"
 
@@ -8306,27 +8311,27 @@ msgstr "हैंडल उपलब्ध नहीं है"
 msgid "Has fields to fix"
 msgstr "फ़ील्ड्स में सुधार की ज़रूरत है"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "हेडर कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "हेडर कॉलम हटाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "हेडर पंक्ति"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "हेडर पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "हेडर पंक्ति हटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "हेडर"
 
@@ -8430,7 +8435,7 @@ msgid "Hide token"
 msgstr "टोकन छिपाएँ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "टूलबार छिपाएँ"
 
@@ -8589,7 +8594,7 @@ msgid "Iframe block options"
 msgstr "Iframe ब्लॉक विकल्प"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr "इमेज"
 
@@ -8856,7 +8861,7 @@ msgstr "अनुमानित बायलाइन शामिल करे
 msgid "Incompatible"
 msgstr "असंगत"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "कॉलम की चौड़ाई बढ़ाएँ"
 
@@ -8957,11 +8962,11 @@ msgstr "इमेज डालें"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "जब ब्राउज़र पूछे तो अपनी सुरक्षा कुंजी लगाएँ या टैप करें।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "बाद में पैराग्राफ़ डालें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "पहले पैराग्राफ़ डालें"
 
@@ -8973,8 +8978,8 @@ msgstr "कच्चा HTML डालें"
 msgid "Insert Section"
 msgstr "अनुभाग सम्मिलित करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "टेबल डालें"
 
@@ -9585,7 +9590,7 @@ msgid "Loading {pluralLower}…"
 msgstr "{pluralLower} लोड हो रहे हैं…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr ""
 
@@ -9742,7 +9747,7 @@ msgid "Loading..."
 msgstr "लोड हो रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr "लोड हो रहा है…"
 
@@ -10016,7 +10021,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "इस फ़ोल्डर का मीडिया मुख्य लाइब्रेरी में लौट आएगा। कोई फ़ाइल नहीं हटाई जाएगी।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr "मीडिया लाइब्रेरी"
 
@@ -10148,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "मेनू प्रबंधित करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "चयनित सेल मर्ज करें"
 
@@ -10206,7 +10211,7 @@ msgstr "मिनट"
 msgid "Missing SMTP configuration"
 msgstr "SMTP कॉन्फ़िगरेशन उपलब्ध नहीं है"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "मिश्रित"
 
@@ -10273,7 +10278,7 @@ msgstr "प्रदर्शन आकार के बारे में अ�
 msgid "More issues were found than are listed"
 msgstr "सूचीबद्ध समस्याओं से अधिक समस्याएँ मिलीं"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "टेबल के अधिक एक्शन"
 
@@ -10451,11 +10456,11 @@ msgstr "इमेज स्थानांतरित की गई"
 msgid "Moved to {0}"
 msgstr "{0} में ले जाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "टेबल के बाद वाले पैराग्राफ़ पर ले जाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "टेबल से पहले वाले पैराग्राफ़ पर ले जाया गया"
 
@@ -10895,12 +10900,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "इस कोड में कोई iframe नहीं मिला। स्क्रिप्ट चलाने वाले एम्बेड के लिए HTML ब्लॉक का उपयोग करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr "कोई इमेज चयनित नहीं"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr "कोई इमेज नहीं मिली"
 
@@ -11009,7 +11014,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "कोई मॉडरेशन नहीं (सभी को स्वतः स्वीकृत करें)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr "कोई खुला कमेंट नहीं"
 
@@ -11280,12 +11285,12 @@ msgid "On"
 msgstr "चालू"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr "{field} पर"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr "ब्लॉक पर"
 
@@ -11362,7 +11367,7 @@ msgid "Open folder {0}"
 msgstr "फ़ोल्डर {0} खोलें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "एडमिन में खोलें"
 
@@ -11600,11 +11605,11 @@ msgstr "पृष्ठों"
 msgid "Paragraph"
 msgstr "अनुच्छेद"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "टेबल के बाद पैराग्राफ़ जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "टेबल से पहले पैराग्राफ़ जोड़ा गया"
 
@@ -12235,7 +12240,7 @@ msgid "Publication date"
 msgstr "प्रकाशन दिनांक"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "प्रकाशित करें"
 
@@ -12257,7 +12262,7 @@ msgid "Publish changes?"
 msgstr "बदलाव प्रकाशित करें?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "प्रकाशन असफल रहा। अपनी अनुमतियाँ जाँचें और फिर से प्रयास करें।"
 
@@ -12275,7 +12280,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "कंटेंट प्रकाशित, अप्रकाशित, शेड्यूल और अनशेड्यूल करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr "प्रकाशित"
 
@@ -12338,7 +12343,7 @@ msgid "Publishing summary"
 msgstr "प्रकाशन सारांश"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "प्रकाशित हो रहा है…"
 
@@ -12581,7 +12586,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "पेज रीफ़्रेश करें"
 
@@ -12670,6 +12675,11 @@ msgstr "इंस्टॉल करने के लिए रिलीज़ �
 msgid "Release notes"
 msgstr "रिलीज़ नोट्स"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2616
 msgid "Reload"
@@ -12692,7 +12702,7 @@ msgid "Reloading the plan…"
 msgstr "योजना रीलोड हो रही है…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr "हटाएँ"
 
@@ -12962,7 +12972,7 @@ msgid "Repeating group of fields"
 msgstr "फ़ील्ड का दोहराव वाला समूह"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr "बदलें"
 
@@ -13075,7 +13085,7 @@ msgid "Replacing original..."
 msgstr "मूल इमेज बदली जा रही है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr "जवाब दें"
 
@@ -13162,7 +13172,7 @@ msgstr "{resendCooldown}s में पुनः भेजें"
 msgid "Reset"
 msgstr "रीसेट करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "कॉलम की चौड़ाई रीसेट करें"
 
@@ -13219,7 +13229,7 @@ msgid "Resize settings panel"
 msgstr "सेटिंग्स पैनल का आकार बदलें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr "सुलझाएँ"
 
@@ -13509,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "मार्ग: {0} · अनुमति: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "ऊपर पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "नीचे पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "पंक्तियाँ"
 
@@ -13603,7 +13613,7 @@ msgid "Save draft"
 msgstr "ड्राफ़्ट सहेजें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr "सहेजना असफल"
 
@@ -13634,7 +13644,7 @@ msgid "Save Settings"
 msgstr "सेटिंग्स सेव करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr "सहेजा गया"
 
@@ -13687,7 +13697,7 @@ msgid "Saving..."
 msgstr "सहेजा जा रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr "सहेजा जा रहा है…"
 
@@ -14202,7 +14212,7 @@ msgstr "सभी आउटगोइंग ईमेल भेजने वा�
 msgid "Select at least one entry."
 msgstr "कम से कम एक एंट्री चुनें।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "कॉलम चुनें"
 
@@ -14269,11 +14279,11 @@ msgstr "लोगो चुनें"
 msgid "Select media"
 msgstr "मीडिया का चयन करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "पंक्ति चुनें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "टेबल चुनें"
 
@@ -14282,7 +14292,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "टेक्स्ट चुनें और \"कमेंट करें\" दबाएँ, या पूरी एंट्री पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr "कमेंट करने के लिए एक ही पैराग्राफ़ के भीतर टेक्स्ट चुनें"
 
@@ -14333,7 +14343,7 @@ msgstr "चयनित मीडिया"
 msgid "Selected posts"
 msgstr "चयनित पोस्ट"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "चयन"
 
@@ -15048,7 +15058,7 @@ msgstr "अवांछित ईमेल"
 msgid "Spam"
 msgstr "अवांछित ईमेल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "मर्ज किया गया सेल विभाजित करें"
 
@@ -15266,8 +15276,8 @@ msgid "System Fields"
 msgstr "सिस्टम फ़ील्ड"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15291,16 @@ msgstr "टेबल सेल केवल टेक्स्ट, लिंक 
 msgid "Table controls"
 msgstr "टेबल नियंत्रण"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "टेबल हटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "टेबल जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "टेबल आकार"
 
@@ -15444,12 +15454,12 @@ msgid "Text here can’t take a comment"
 msgstr "यहाँ के टेक्स्ट पर कमेंट नहीं किया जा सकता"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr "यहाँ के टेक्स्ट पर कमेंट नहीं किया जा सकता। इसके बजाय पूरे फ़ील्ड पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr "वह चयन कमेंट करने के लिए बहुत लंबा है"
 
@@ -15980,7 +15990,7 @@ msgid "This block can’t take a comment yet"
 msgstr "इस ब्लॉक पर अभी कमेंट नहीं किया जा सकता"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr "इस ब्लॉक पर अभी कमेंट नहीं किया जा सकता। एंट्री सहेजें, फिर दोबारा कोशिश करें।"
 
@@ -16542,11 +16552,11 @@ msgstr "आज"
 msgid "Toggle"
 msgstr "टॉगल करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "हेडर कॉलम टॉगल करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "हेडर पंक्ति टॉगल करें"
 
@@ -16904,7 +16914,7 @@ msgid "Unknown role"
 msgstr "अज्ञात भूमिका"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr "अज्ञात उपयोगकर्ता"
 
@@ -16928,7 +16938,7 @@ msgid "Unnamed passkey"
 msgstr "अनाम पासकी"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr "बिना नाम का उपयोगकर्ता"
 
@@ -16962,7 +16972,7 @@ msgid "Unpublished"
 msgstr "अप्रकाशित"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr "अप्रकाशित बदलाव"
 
@@ -16975,7 +16985,7 @@ msgid "Unresolved assignment"
 msgstr "अपूर्ण असाइनमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr "असहेजा"
 
@@ -17118,7 +17128,7 @@ msgid "Updating..."
 msgstr "अद्यतन किया जा रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr "अपलोड करें"
 
@@ -17228,7 +17238,7 @@ msgid "Uploading"
 msgstr "अपलोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} अपलोड हो रहा है…"
 
@@ -17905,7 +17915,7 @@ msgstr "विजेट"
 msgid "Width"
 msgstr "चौड़ाई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "चौड़ाई"
 
@@ -17951,13 +17961,13 @@ msgstr "काम चल रहा है…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr "कमेंट लिखें"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr "जवाब लिखें"
 

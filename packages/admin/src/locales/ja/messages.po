@@ -368,8 +368,8 @@ msgstr "{0, plural, one {このコンテンツタイプに関わる#件の関連
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {#行} other {#行}} × {1, plural, one {#列} other {#列}}を選択中"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {#文字以上} other {#文字以上}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {列を削除しました} other {#列を削除しました}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, other {#件のコメントを完全に削除しますか？この操作は元に戻せません。}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {行を削除しました} other {#行を削除しました}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {#文字} other {#文字}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel}一覧のページ切り替え"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {列を削除しました} other {#列を削除しました}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {返信をあと#件表示} other {返信をあと#件表示}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {対象のコンテンツを開き、表示
 msgid "{position} of {total}"
 msgstr "{position}／{total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows}行 × {previewColumns}列のテーブル"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {#件のファイルを追加できません
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "<contentCount>{updatedContentItems}</contentCount>件のコンテンツで<rewrittenCount>{rewrittenUrls}</rewrittenCount>件の画像URLを更新しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row}行 × {column}列のテーブル"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {行を削除しました} other {#行を削除しました}}"
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {#人のユーザーにメールを送信しました} other {#人のユーザーにメールを送信しました}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr "{siteName}管理画面"
 
@@ -1724,12 +1724,12 @@ msgstr "執筆者を追加"
 msgid "Add caption"
 msgstr "キャプションを追加"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "後に列を追加"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "前に列を追加"
 
@@ -1854,11 +1854,11 @@ msgstr "参照を追加"
 msgid "Add references"
 msgstr "参照を追加"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "上に行を追加"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "下に行を追加"
@@ -2213,7 +2213,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "次の権限も要求されていますが、現在のロールでは利用できません："
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr "代替テキスト"
 
@@ -2711,7 +2711,7 @@ msgid "Avatar"
 msgstr "アバター"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr "戻る"
 
@@ -3190,15 +3190,15 @@ msgstr "カテゴリー（{0}）"
 msgid "Categories & Tags"
 msgstr "カテゴリーとタグ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "セルを分割しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "セル"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "セルを結合しました"
 
@@ -3675,7 +3675,7 @@ msgid "Click to copy"
 msgstr "クリックしてコピー"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr "閉じる"
 
@@ -3801,20 +3801,20 @@ msgstr "コンテンツタイプとフィールド、下書き・変更履歴・
 msgid "Collections created:"
 msgstr "作成したコンテンツタイプ："
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "後に列を追加しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "前に列を追加しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "列幅を縮小しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "列幅を拡大しました"
 
@@ -3822,17 +3822,17 @@ msgstr "列幅を拡大しました"
 msgid "Column width resized"
 msgstr "列の幅を変更しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "列幅をリセットしました"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "列"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "列幅を均等にしました"
 
@@ -3841,7 +3841,7 @@ msgid "Comma-separated keywords for search."
 msgstr "検索に使用するキーワードをカンマで区切って入力"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr "コメント"
 
@@ -3866,7 +3866,7 @@ msgid "Comment actions"
 msgstr "コメントの操作"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr "コメントは削除されました"
 
@@ -3889,7 +3889,7 @@ msgid "Comment not saved"
 msgstr "コメントを保存できませんでした"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr "{field}にコメント"
 
@@ -3899,7 +3899,7 @@ msgid "Comment on {label}"
 msgstr "{label}にコメント"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr "選択範囲にコメント"
 
@@ -3908,7 +3908,7 @@ msgid "Comment on the whole field instead."
 msgstr "代わりにフィールド全体にコメントしてください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr "このコンテンツにコメント"
 
@@ -3945,22 +3945,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "ログイン済みCMSユーザーのコメントを自動承認します"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr "{field}のコメント"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field}のコメント：未解決{count}件"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr "このコンテンツのコメント"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "このコンテンツのコメント：未解決{count}件"
 
@@ -4313,6 +4313,11 @@ msgstr "セクションを挿入できませんでした"
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower}を読み込めませんでした。"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
+
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "ダッシュボードデータを読み込めませんでした"
@@ -4386,7 +4391,7 @@ msgid "Couldn't load byline fields."
 msgstr "執筆者情報の項目を読み込めませんでした。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr "コメントを読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
 
@@ -4459,7 +4464,7 @@ msgid "Couldn't save your sidebars"
 msgstr "サイドバーを保存できませんでした"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr "保存できませんでした。もう一度お試しください。"
 
@@ -4786,7 +4791,7 @@ msgstr "CSSコード"
 msgid "current"
 msgstr "現在"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "現在のセル"
 
@@ -4895,7 +4900,7 @@ msgstr "小数"
 msgid "Declared permissions"
 msgstr "宣言された権限"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "列幅を縮小"
 
@@ -5049,11 +5054,11 @@ msgstr "執筆者「{0}」を削除"
 msgid "Delete byline field?"
 msgstr "執筆者情報の項目を削除しますか？"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "列を削除"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "列を削除"
 
@@ -5130,11 +5135,11 @@ msgstr "リダイレクト{0}を削除"
 msgid "Delete Redirect?"
 msgstr "リダイレクトを削除しますか？"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "行を削除"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "行を削除"
 
@@ -5146,7 +5151,7 @@ msgstr "セクションを削除"
 msgid "Delete Section?"
 msgstr "セクションを削除しますか？"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "テーブルを削除"
 
@@ -5186,7 +5191,7 @@ msgid "Deleted {name}"
 msgstr "{name}を削除しました"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr "削除されたユーザー"
 
@@ -5271,7 +5276,7 @@ msgid "Descending"
 msgstr "降順"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr "画像の内容を説明"
 
@@ -5497,7 +5502,7 @@ msgstr "タグクラウドを表示"
 msgid "Displayed below the image as a visible caption."
 msgstr "画像の下にキャプションとして表示されます。"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "列幅を均等にする"
 
@@ -5510,7 +5515,7 @@ msgstr "区切り線"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "文書"
 
@@ -5624,7 +5629,7 @@ msgid "Downloading the package"
 msgstr "パッケージをダウンロード中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr "下書き"
 
@@ -5937,7 +5942,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "編集モード"
 
@@ -6029,7 +6034,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "インポートが完了するまで、このサイトは編集できません。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "編集セッションの有効期限が切れました。ページを再読み込みしてください。"
 
@@ -7427,7 +7432,7 @@ msgid "Failed to load imports"
 msgstr "インポートの読み込みに失敗しました"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr "メディアの読み込みに失敗しました"
 
@@ -8306,27 +8311,27 @@ msgstr "ハンドルが利用できません"
 msgid "Has fields to fix"
 msgstr "修正が必要なフィールドがあります"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "ヘッダー列を設定しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "ヘッダー列の設定を解除しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "ヘッダー行"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "ヘッダー行を設定しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "ヘッダー行の設定を解除しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "ヘッダー"
 
@@ -8430,7 +8435,7 @@ msgid "Hide token"
 msgstr "トークンを非表示"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "ツールバーを隠す"
 
@@ -8589,7 +8594,7 @@ msgid "Iframe block options"
 msgstr "iframeブロックのオプション"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr "画像"
 
@@ -8856,7 +8861,7 @@ msgstr "投稿者に紐づく執筆者も含める"
 msgid "Incompatible"
 msgstr "非互換"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "列幅を拡大"
 
@@ -8957,11 +8962,11 @@ msgstr "画像を挿入"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "ブラウザーの指示に従って、セキュリティキーを挿入するかタッチしてください。"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "後に段落を挿入"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "前に段落を挿入"
 
@@ -8973,8 +8978,8 @@ msgstr "HTMLを直接記述"
 msgid "Insert Section"
 msgstr "セクションを挿入"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "テーブルを挿入"
 
@@ -9585,7 +9590,7 @@ msgid "Loading {pluralLower}…"
 msgstr "{pluralLower}を読み込み中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr "{siteName}を読み込み中…"
 
@@ -9742,7 +9747,7 @@ msgid "Loading..."
 msgstr "読み込み中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr "読み込み中…"
 
@@ -10016,7 +10021,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "このフォルダー内のメディアはメインライブラリに戻ります。ファイルは削除されません。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr "メディアライブラリ"
 
@@ -10148,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "メニュー管理"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "選択したセルを結合"
 
@@ -10206,7 +10211,7 @@ msgstr "分"
 msgid "Missing SMTP configuration"
 msgstr "SMTPの設定が不足しています"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "混在"
 
@@ -10273,7 +10278,7 @@ msgstr "表示サイズの説明"
 msgid "More issues were found than are listed"
 msgstr "表示されている以外にも問題があります"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "その他のテーブル操作"
 
@@ -10451,11 +10456,11 @@ msgstr "画像を移動しました"
 msgid "Moved to {0}"
 msgstr "{0}に移動しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "テーブルの後の段落に移動しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "テーブルの前の段落に移動しました"
 
@@ -10895,12 +10900,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "このコードにはiframeがありません。スクリプトを実行する埋め込みには、HTMLブロックを使用してください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr "画像が選択されていません"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr "画像が見つかりません"
 
@@ -11009,7 +11014,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "承認不要（すべて自動承認）"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr "未解決のコメントはありません"
 
@@ -11280,12 +11285,12 @@ msgid "On"
 msgstr "有効"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr "対象：{field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr "対象：ブロック"
 
@@ -11362,7 +11367,7 @@ msgid "Open folder {0}"
 msgstr "フォルダー「{0}」を開く"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "管理画面で開く"
 
@@ -11600,11 +11605,11 @@ msgstr "ページ"
 msgid "Paragraph"
 msgstr "段落"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "テーブルの後に段落を挿入しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "テーブルの前に段落を挿入しました"
 
@@ -12235,7 +12240,7 @@ msgid "Publication date"
 msgstr "公開日時"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "公開"
 
@@ -12257,7 +12262,7 @@ msgid "Publish changes?"
 msgstr "変更を公開しますか？"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "公開できませんでした。権限を確認して、もう一度お試しください。"
 
@@ -12275,7 +12280,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "コンテンツの公開、非公開化、公開予約、予約取り消し"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr "公開済み"
 
@@ -12338,7 +12343,7 @@ msgid "Publishing summary"
 msgstr "公開状況"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "公開処理中…"
 
@@ -12581,7 +12586,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "ページを再読み込み"
 
@@ -12670,6 +12675,11 @@ msgstr "リリースが新しすぎるためインストールできません"
 msgid "Release notes"
 msgstr "リリースノート"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2616
 msgid "Reload"
@@ -12692,7 +12702,7 @@ msgid "Reloading the plan…"
 msgstr "計画を再読み込み中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr "削除"
 
@@ -12962,7 +12972,7 @@ msgid "Repeating group of fields"
 msgstr "繰り返しフィールドグループ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr "置き換え"
 
@@ -13075,7 +13085,7 @@ msgid "Replacing original..."
 msgstr "元の画像を置き換え中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr "返信"
 
@@ -13162,7 +13172,7 @@ msgstr "{resendCooldown}秒後に再送信"
 msgid "Reset"
 msgstr "リセット"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "列幅をリセット"
 
@@ -13219,7 +13229,7 @@ msgid "Resize settings panel"
 msgstr "設定パネルのサイズを変更"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr "解決済みにする"
 
@@ -13509,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "ルート：{0} · 権限：{1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "上に行を追加しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "下に行を追加しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "行"
 
@@ -13603,7 +13613,7 @@ msgid "Save draft"
 msgstr "下書きを保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr "保存できませんでした"
 
@@ -13634,7 +13644,7 @@ msgid "Save Settings"
 msgstr "設定を保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr "保存済み"
 
@@ -13687,7 +13697,7 @@ msgid "Saving..."
 msgstr "保存中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr "保存中…"
 
@@ -14202,7 +14212,7 @@ msgstr "すべてのメールの送信に使用するサービスを選択し、
 msgid "Select at least one entry."
 msgstr "コンテンツを1件以上選択してください。"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "列を選択"
 
@@ -14269,11 +14279,11 @@ msgstr "ロゴを選択"
 msgid "Select media"
 msgstr "メディアを選択"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "行を選択"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "テーブルを選択"
 
@@ -14282,7 +14292,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "テキストを選択して「コメント」を押すか、コンテンツ全体にコメントしてください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr "コメントするには、1つの段落内のテキストを選択してください"
 
@@ -14333,7 +14343,7 @@ msgstr "選択中のメディア"
 msgid "Selected posts"
 msgstr "選択済みの投稿"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "選択範囲"
 
@@ -15048,7 +15058,7 @@ msgstr "スパム"
 msgid "Spam"
 msgstr "スパム"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "結合したセルを分割"
 
@@ -15266,8 +15276,8 @@ msgid "System Fields"
 msgstr "システムフィールド"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15291,16 @@ msgstr "テーブルのセルには、テキスト・リンク・書式だけを
 msgid "Table controls"
 msgstr "テーブル操作"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "テーブルを削除しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "テーブルを挿入しました"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "テーブルのサイズ"
 
@@ -15444,12 +15454,12 @@ msgid "Text here can’t take a comment"
 msgstr "この部分のテキストにはコメントできません"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr "この部分のテキストにはコメントできません。代わりにフィールド全体にコメントしてください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr "選択範囲が長すぎるためコメントできません"
 
@@ -15980,7 +15990,7 @@ msgid "This block can’t take a comment yet"
 msgstr "このブロックにはまだコメントできません"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr "このブロックにはまだコメントできません。コンテンツを保存して、もう一度お試しください。"
 
@@ -16542,11 +16552,11 @@ msgstr "今日"
 msgid "Toggle"
 msgstr "選択／解除"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "ヘッダー列を切り替え"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "ヘッダー行を切り替え"
 
@@ -16904,7 +16914,7 @@ msgid "Unknown role"
 msgstr "不明なユーザー権限"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr "不明なユーザー"
 
@@ -16928,7 +16938,7 @@ msgid "Unnamed passkey"
 msgstr "名前のないパスキー"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr "名前未設定のユーザー"
 
@@ -16962,7 +16972,7 @@ msgid "Unpublished"
 msgstr "非公開"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr "未公開の変更"
 
@@ -16975,7 +16985,7 @@ msgid "Unresolved assignment"
 msgstr "未解決の割り当て"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr "未保存"
 
@@ -17118,7 +17128,7 @@ msgid "Updating..."
 msgstr "更新中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr "アップロード"
 
@@ -17228,7 +17238,7 @@ msgid "Uploading"
 msgstr "アップロード中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr "{filename}をアップロード中…"
 
@@ -17905,7 +17915,7 @@ msgstr "ウィジェット"
 msgid "Width"
 msgstr "幅"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "列幅"
 
@@ -17951,13 +17961,13 @@ msgstr "処理中…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr "コメントを入力"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr "返信を入力"
 

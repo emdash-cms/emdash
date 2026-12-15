@@ -53,6 +53,8 @@ const EXCLUDE = new Set([
 	"node_modules",
 	"dist",
 	".astro",
+	".cloudflare",
+	".wrangler",
 	".emdash",
 	"CHANGELOG.md",
 	// AGENTS-template.md is the canonical per-template body that the

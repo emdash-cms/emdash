@@ -8,6 +8,8 @@ minimumReleaseAgeExclude:
   - "@rolldown/binding-*"
   - "@emnapi/core"
   - "@emnapi/runtime"
+  # Temporary: remove once @astrojs/cloudflare@15.0.0 passes the 24h cooldown.
+  - "@astrojs/cloudflare@15.0.0"
 trustPolicy: no-downgrade
 strictDepBuilds: true
 dangerouslyAllowAllBuilds: false
@@ -76,7 +78,7 @@ packages:
 catalog:
   "@arethetypeswrong/cli": ^0.18.2
   "@astrojs/check": ^0.9.12
-  "@astrojs/cloudflare": ^14.4.11
+  "@astrojs/cloudflare": ^15.0.0
   "@astrojs/node": ^11.2.0
   "@astrojs/react": ^7.1.10
   "@atcute/atproto": ^4.0.2
@@ -169,6 +171,7 @@ catalog:
   "@vitest/ui": 4.1.10
   astro: ^7.5.0
   astro-iconset: ^0.0.4
+  cf: ^1.1.0
   chokidar: ^5.0.0
   highlight.js: 11.11.2
   hono: 4.12.27

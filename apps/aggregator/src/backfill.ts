@@ -40,7 +40,7 @@ import {
 import { WANTED_COLLECTIONS } from "./constants.js";
 import type { DidResolver } from "./did-resolver.js";
 import type { BackfillJob, RecordsJob } from "./env.js";
-import { isPlainObject } from "./utils.js";
+import { configuredFetch, isPlainObject, publicFetch } from "./utils.js";
 
 const PAGE_SIZE = 100;
 /** Per-listRecords-page timeout. A hostile or hung publisher PDS that
@@ -114,9 +114,9 @@ export const MAX_DISCOVERED_DIDS = 1000;
  */
 export async function discoverDids(
 	relayUrl: string,
-	opts: { fetch?: typeof fetch; timeoutMs?: number } = {},
+	opts: { fetch?: typeof globalThis.fetch; timeoutMs?: number } = {},
 ): Promise<string[]> {
-	const fetchImpl = opts.fetch ?? fetch;
+	const fetchImpl = opts.fetch ?? configuredFetch(relayUrl);
 	const timeoutMs = opts.timeoutMs ?? DISCOVERY_TIMEOUT_MS;
 	const dids = new Set<string>();
 	for (const collection of WANTED_COLLECTIONS) {
@@ -142,7 +142,7 @@ export async function discoverDids(
 async function discoverCollection(
 	relayUrl: string,
 	collection: string,
-	fetchImpl: typeof fetch,
+	fetchImpl: typeof globalThis.fetch,
 	timeoutMs: number,
 	dids: Set<string>,
 ): Promise<void> {
@@ -240,8 +240,8 @@ export async function enqueueBackfillJobs(
 export interface ProcessBackfillJobDeps {
 	resolver: DidResolver;
 	queue: RecordsQueueProducer;
-	/** Inject for tests; defaults to `globalThis.fetch`. */
-	fetch?: typeof fetch;
+	/** Inject for tests; defaults to a fetch limited to public addresses. */
+	fetch?: typeof globalThis.fetch;
 	/** Override for the per-listRecords-page timeout. Defaults to
 	 * `LIST_RECORDS_TIMEOUT_MS`. Tests use a small value to exercise the
 	 * abort path without burning the production budget. */
@@ -273,7 +273,7 @@ export async function processBackfillJob(
 	deps: ProcessBackfillJobDeps,
 ): Promise<ProcessBackfillJobResult> {
 	const resolved = await deps.resolver.resolve(job.did);
-	const fetchImpl = deps.fetch ?? fetch;
+	const fetchImpl = deps.fetch ?? publicFetch;
 	const timeoutMs = deps.listRecordsTimeoutMs ?? LIST_RECORDS_TIMEOUT_MS;
 	const enqueued = await paginateAndEnqueue({
 		did: job.did,
@@ -291,7 +291,7 @@ interface PaginateOpts {
 	pds: string;
 	collection: string;
 	queue: RecordsQueueProducer;
-	fetchImpl: typeof fetch;
+	fetchImpl: typeof globalThis.fetch;
 	timeoutMs: number;
 }
 

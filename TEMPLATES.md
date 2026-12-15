@@ -103,7 +103,7 @@ The cloudflare variants share most of their code with the base templates. Only t
 
 - `astro.config.mjs` (cloudflare adapter, D1/R2 storage)
 - `package.json` (different dependencies)
-- `wrangler.jsonc` (cloudflare config)
+- `cloudflare.config.ts` (cloudflare config)
 
 Everything else is synced from the base template using a script:
 

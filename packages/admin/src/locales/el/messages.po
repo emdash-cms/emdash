@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# σχέση στην οποία συμμετέχει �
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Επιλογή: {0, plural, one {# γραμμή} other {# γραμμές}} × {1, plural, one {# στήλη} other {# στήλες}}"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Τουλάχιστον # χαρακτήρας} other {Τουλάχιστον # χαρακτήρες}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Η στήλη διαγράφηκε} other {Διαγράφηκαν # στήλες}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Να διαγραφεί οριστικά # σχόλιο; Η ενέργεια δεν αναιρείται.} other {Να διαγραφούν οριστικά # σχόλια; Η ενέργεια δεν αναιρείται.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Η γραμμή διαγράφηκε} other {Διαγράφηκαν # γραμμές}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# χαρακτήρας} other {# χαρακτ�
 msgid "{collectionLabel} pagination"
 msgstr "Περιήγηση στις σελίδες της συλλογής «{collectionLabel}»"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Η στήλη διαγράφηκε} other {Διαγράφηκαν # στήλες}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Ανοίξτε την καταχώριση
 msgid "{position} of {total}"
 msgstr "Θέση {position} από {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Πίνακας {previewRows} × {previewColumns}"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {Δεν προστέθηκε # αρχείο.
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {Ενημερώθηκε <rewrittenCount>#</rewrittenCount> URL εικόνας σε {updatedContentItems, plural, one {<contentCount>#</contentCount> στοιχείο περιεχομένου} other {<contentCount>#</contentCount> στοιχεία περιεχομένου}}} other {Ενημερώθηκαν <rewrittenCount>#</rewrittenCount> URL εικόνων σε {updatedContentItems, plural, one {<contentCount>#</contentCount> στοιχείο περιεχομένου} other {<contentCount>#</contentCount> στοιχεία περιεχομένου}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "Πίνακας με {row} γραμμές και {column} στήλες"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Η γραμμή διαγράφηκε} other {Διαγράφηκαν # γραμμές}}"
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {Στάλθηκε email σε # χρήστη} other {Στάλθηκε email σε # χρήστες}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr ""
 
@@ -1724,12 +1724,12 @@ msgstr "Προσθήκη υπογραφής συντάκτη"
 msgid "Add caption"
 msgstr "Προσθήκη λεζάντας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Προσθήκη στήλης μετά"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Προσθήκη στήλης πριν"
 
@@ -1854,11 +1854,11 @@ msgstr "Προσθήκη αναφοράς"
 msgid "Add references"
 msgstr "Προσθήκη αναφορών"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Προσθήκη γραμμής από πάνω"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Προσθήκη γραμμής από κάτω"
@@ -2213,7 +2213,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Ζητήθηκε επίσης, αλλά δεν είναι διαθέσιμο για τον ρόλο σας:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr "Εναλλακτικό κείμενο"
 
@@ -2711,7 +2711,7 @@ msgid "Avatar"
 msgstr "Εικόνα προφίλ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr "Πίσω"
 
@@ -3190,15 +3190,15 @@ msgstr "Κατηγορίες ({0})"
 msgid "Categories & Tags"
 msgstr "Κατηγορίες & Ετικέτες"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Το κελί διαιρέθηκε"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Κελιά"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Τα κελιά συγχωνεύτηκαν"
 
@@ -3675,7 +3675,7 @@ msgid "Click to copy"
 msgstr "Κάντε κλικ για να αντιγράψετε"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3801,20 +3801,20 @@ msgstr "Συλλογές και πεδία, όλο το περιεχόμενο �
 msgid "Collections created:"
 msgstr "Δημιουργήθηκαν οι ακόλουθες συλλογές:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Στήλη προστέθηκε μετά"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Προστέθηκε στήλη πριν"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Το πλάτος της στήλης μειώθηκε."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Αύξηση του πλάτους της στήλης"
 
@@ -3822,17 +3822,17 @@ msgstr "Αύξηση του πλάτους της στήλης"
 msgid "Column width resized"
 msgstr "Αλλαγή του πλάτους στήλης"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Επαναφορά των διαστάσεων των στηλών"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Στήλες"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Στήλες κατανεμημένες ομοιόμορφα"
 
@@ -3841,7 +3841,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Λέξεις-κλειδιά, διαχωρισμένες με κόμμα, για αναζήτηση."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3866,7 +3866,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3889,7 +3889,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3899,7 +3899,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3908,7 +3908,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3945,22 +3945,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Τα σχόλια από συνδεδεμένους χρήστες του CMS εγκρίνονται αυτόματα."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4313,6 +4313,11 @@ msgstr "Δεν ήταν δυνατή η εισαγωγή της ενότητας
 msgid "Could not load {pluralLower}."
 msgstr "Δεν ήταν δυνατή η φόρτωση των {pluralLower}."
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
+
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "Δεν ήταν δυνατή η φόρτωση των δεδομένων του πίνακα ελέγχου."
@@ -4386,7 +4391,7 @@ msgid "Couldn't load byline fields."
 msgstr "Δεν ήταν δυνατή η φόρτωση των πεδίων υπογραφής συντάκτη."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4459,7 +4464,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Δεν ήταν δυνατή η αποθήκευση των πλευρικών στηλών σας."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4786,7 +4791,7 @@ msgstr "Κώδικας CSS"
 msgid "current"
 msgstr "τρέχον"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Τρέχον κελί"
 
@@ -4895,7 +4900,7 @@ msgstr "Δεκαδικός αριθμός"
 msgid "Declared permissions"
 msgstr "Δηλωμένα δικαιώματα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Μειώστε το πλάτος της στήλης"
 
@@ -5049,11 +5054,11 @@ msgstr "Διαγραφή υπογραφής συντάκτη {0}"
 msgid "Delete byline field?"
 msgstr "Να διαγραφεί το πεδίο της υπογραφής συντάκτη;"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Διαγραφή στήλης"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Διαγραφή στηλών"
 
@@ -5130,11 +5135,11 @@ msgstr "Διαγραφή ανακατεύθυνσης {0}"
 msgid "Delete Redirect?"
 msgstr "Διαγραφή ανακατεύθυνσης;"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Διαγραφή γραμμής"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Διαγραφή γραμμών"
 
@@ -5146,7 +5151,7 @@ msgstr "Διαγραφή τμήματος"
 msgid "Delete Section?"
 msgstr "Διαγραφή τμήματος;"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Διαγραφή πίνακα"
 
@@ -5186,7 +5191,7 @@ msgid "Deleted {name}"
 msgstr "Διαγράφηκε: {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5271,7 +5276,7 @@ msgid "Descending"
 msgstr "Φθίνουσα σειρά"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Περιγράψτε την εικόνα"
 
@@ -5497,7 +5502,7 @@ msgstr "Εμφάνιση νέφους ετικετών"
 msgid "Displayed below the image as a visible caption."
 msgstr "Εμφανίζεται κάτω από την εικόνα ως ορατή λεζάντα."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Κατανομή των στηλών ομοιόμορφα"
 
@@ -5510,7 +5515,7 @@ msgstr "Διαχωριστικό"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Έγγραφο"
 
@@ -5624,7 +5629,7 @@ msgid "Downloading the package"
 msgstr "Λήψη του πακέτου"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr "Πρόχειρο"
 
@@ -5937,7 +5942,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "Λειτουργία επεξεργασίας"
 
@@ -6029,7 +6034,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Η επεξεργασία σε αυτόν τον ιστότοπο έχει διακοπεί μέχρι να ολοκληρωθεί η εισαγωγή."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "Η συνεδρία επεξεργασίας έληξε. Ανανεώστε τη σελίδα για να συνεχίσετε."
 
@@ -7427,7 +7432,7 @@ msgid "Failed to load imports"
 msgstr "Δεν ήταν δυνατή η φόρτωση των εισαγωγών."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Δεν ήταν δυνατή η φόρτωση των πολυμέσων."
 
@@ -8306,27 +8311,27 @@ msgstr "Το όνομα χρήστη δεν είναι διαθέσιμο"
 msgid "Has fields to fix"
 msgstr "Έχει πεδία που χρειάζονται διόρθωση."
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Προστέθηκε στήλη κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Αφαιρέθηκε η στήλη κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Γραμμή κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Προστέθηκε γραμμή κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Αφαιρέθηκε η γραμμή κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Κεφαλίδες"
 
@@ -8430,7 +8435,7 @@ msgid "Hide token"
 msgstr "Απόκρυψη token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "Απόκρυψη εργαλειοθήκης"
 
@@ -8589,7 +8594,7 @@ msgid "Iframe block options"
 msgstr "Επιλογές για μπλοκ Iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr "Εικόνα"
 
@@ -8856,7 +8861,7 @@ msgstr "Συμπερίληψη αυτόματων υπογραφών συντα�
 msgid "Incompatible"
 msgstr "Μη συμβατό"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Αυξήστε το πλάτος της στήλης"
 
@@ -8957,11 +8962,11 @@ msgstr "Εισαγάγετε εικόνα"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Τοποθετήστε ή αγγίξτε το κλειδί ασφαλείας σας όταν σας το ζητήσει το πρόγραμμα περιήγησης."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Εισαγάγετε παράγραφο μετά"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Εισαγάγετε παράγραφο πριν"
 
@@ -8973,8 +8978,8 @@ msgstr "Εισαγωγή ακατέργαστου HTML"
 msgid "Insert Section"
 msgstr "Προσθέστε ενότητα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Δημιουργήστε πίνακα"
 
@@ -9585,7 +9590,7 @@ msgid "Loading {pluralLower}…"
 msgstr "Φόρτωση {pluralLower}…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr ""
 
@@ -9742,7 +9747,7 @@ msgid "Loading..."
 msgstr "Φόρτωση…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr "Φόρτωση…"
 
@@ -10016,7 +10021,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Τα αρχεία πολυμέσων του φακέλου θα επιστρέψουν στην κύρια βιβλιοθήκη. Δεν θα διαγραφεί κανένα αρχείο."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr "Βιβλιοθήκη πολυμέσων"
 
@@ -10148,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Μενού: Διαχείριση"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Συνένωση επιλεγμένων κελιών"
 
@@ -10206,7 +10211,7 @@ msgstr "Λεπτό"
 msgid "Missing SMTP configuration"
 msgstr "Έλλειψη διαμόρφωσης SMTP"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Μικτό"
 
@@ -10273,7 +10278,7 @@ msgstr "Περισσότερες πληροφορίες σχετικά με το
 msgid "More issues were found than are listed"
 msgstr "Βρέθηκαν περισσότερα προβλήματα από αυτά που αναφέρονται."
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Περισσότερες ενέργειες για πίνακες"
 
@@ -10451,11 +10456,11 @@ msgstr "Μετακινήθηκε εικόνα"
 msgid "Moved to {0}"
 msgstr "Μετακίνηθηκε στην {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Ο δρομέας μετακινήθηκε στην παράγραφο μετά τον πίνακα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Ο δρομέας μετακινήθηκε στην παράγραφο πριν από τον πίνακα"
 
@@ -10895,12 +10900,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Δεν βρέθηκε iframe σε αυτόν τον κώδικα. Για ενσωματωμένο περιεχόμενο που εκτελεί script, χρησιμοποιήστε μπλοκ HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr "Δεν έχει επιλεγεί εικόνα"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr "Δεν βρέθηκαν εικόνες."
 
@@ -11009,7 +11014,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Χωρίς έλεγχο (αυτόματη έγκριση όλων των σχολίων)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11280,12 +11285,12 @@ msgid "On"
 msgstr "Ενεργό"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11362,7 +11367,7 @@ msgid "Open folder {0}"
 msgstr "Άνοιγμα φακέλου {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "Άνοιγμα στη διαχείριση"
 
@@ -11600,11 +11605,11 @@ msgstr "Σελίδες"
 msgid "Paragraph"
 msgstr "Παράγραφος"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Παράγραφος εισαγόμενη μετά από τον πίνακα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Παράγραφος εισαγόμενη πριν από τον πίνακα."
 
@@ -12235,7 +12240,7 @@ msgid "Publication date"
 msgstr "Ημερομηνία δημοσίευσης"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "Δημοσίευση"
 
@@ -12257,7 +12262,7 @@ msgid "Publish changes?"
 msgstr "Να δημοσιευτούν οι αλλαγές;"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "Η δημοσίευση απέτυχε. Ελέγξτε τα δικαιώματά σας και προσπαθήστε ξανά."
 
@@ -12275,7 +12280,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Δημοσίευση και απόσυρση περιεχομένου, προγραμματισμός και ακύρωση προγραμματισμένης δημοσίευσης"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr "Δημοσιευμένο"
 
@@ -12338,7 +12343,7 @@ msgid "Publishing summary"
 msgstr "Σύνοψη δημοσίευσης"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "Δημοσίευση…"
 
@@ -12581,7 +12586,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "Ανανεώστε τη σελίδα"
 
@@ -12670,6 +12675,11 @@ msgstr "Η έκδοση είναι πολύ πρόσφατη για να εγκ�
 msgid "Release notes"
 msgstr "Σημειώσεις έκδοσης"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2616
 msgid "Reload"
@@ -12692,7 +12702,7 @@ msgid "Reloading the plan…"
 msgstr "Ανανέωση του σχεδίου…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr "Αφαίρεση"
 
@@ -12962,7 +12972,7 @@ msgid "Repeating group of fields"
 msgstr "Επαναλαμβανόμενο σύνολο πεδίων"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr "Αντικατάσταση"
 
@@ -13075,7 +13085,7 @@ msgid "Replacing original..."
 msgstr "Αντικατάσταση αρχικού..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -13162,7 +13172,7 @@ msgstr "Νέα αποστολή σε {resendCooldown} δευτ."
 msgid "Reset"
 msgstr "Επαναφορά"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Επαναφορά διαστάσεων στη στήλη"
 
@@ -13219,7 +13229,7 @@ msgid "Resize settings panel"
 msgstr "Αλλαγή μεγέθους του πλαισίου ρυθμίσεων"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13509,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Διαδρομή: {0} · Άδεια: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Προστέθηκε γραμμή από πάνω"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Προστέθηκε γραμμή από κάτω"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Γραμμές"
 
@@ -13603,7 +13613,7 @@ msgid "Save draft"
 msgstr "Αποθηκεύστε το πρόχειρο"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr "Αποτυχία αποθήκευσης"
 
@@ -13634,7 +13644,7 @@ msgid "Save Settings"
 msgstr "Αποθηκεύστε τις ρυθμίσεις"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr "Αποθηκεύτηκε"
 
@@ -13687,7 +13697,7 @@ msgid "Saving..."
 msgstr "Αποθήκευση…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr "Αποθήκευση…"
 
@@ -14202,7 +14212,7 @@ msgstr "Επιλέξτε και ρυθμίστε τον πάροχο για όλ
 msgid "Select at least one entry."
 msgstr "Επιλέξτε τουλάχιστον μία καταχώριση."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Επιλέξτε στήλη"
 
@@ -14269,11 +14279,11 @@ msgstr "Επιλογή λογοτύπου"
 msgid "Select media"
 msgstr "Επιλογή πολυμέσων"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Επιλέξτε γραμμή"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Επιλέξτε πίνακα"
 
@@ -14282,7 +14292,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14333,7 +14343,7 @@ msgstr "Επιλεγμένα πολυμέσα"
 msgid "Selected posts"
 msgstr "Επιλεγμένα άρθρα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Επιλογή"
 
@@ -15048,7 +15058,7 @@ msgstr "ανεπιθύμητο"
 msgid "Spam"
 msgstr "Ανεπιθύμητο"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Διαίρεση συγχωνευμένου κελιού"
 
@@ -15266,8 +15276,8 @@ msgid "System Fields"
 msgstr "Πεδία Συστήματος"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15291,16 @@ msgstr "Τα κελιά του πίνακα δέχονται μόνο κείμε
 msgid "Table controls"
 msgstr "Έλεγχοι πίνακα"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Ο πίνακας διαγράφηκε"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Εισήχθη πίνακας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Μέγεθος πίνακα"
 
@@ -15444,12 +15454,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15980,7 +15990,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -16542,11 +16552,11 @@ msgstr "Σήμερα"
 msgid "Toggle"
 msgstr "Εναλλαγή"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Χρήση της στήλης ως κεφαλίδας"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Χρήση της γραμμής ως κεφαλίδας"
 
@@ -16904,7 +16914,7 @@ msgid "Unknown role"
 msgstr "Άγνωστος ρόλος"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16928,7 +16938,7 @@ msgid "Unnamed passkey"
 msgstr "Κλειδί πρόσβασης χωρίς όνομα"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16962,7 +16972,7 @@ msgid "Unpublished"
 msgstr "Αδημοσίευτο"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr "Αλλαγές που δεν έχουν δημοσιευτεί"
 
@@ -16975,7 +16985,7 @@ msgid "Unresolved assignment"
 msgstr "Αντιστοίχιση που εκκρεμεί"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr "Με μη αποθηκευμένες αλλαγές"
 
@@ -17118,7 +17128,7 @@ msgid "Updating..."
 msgstr "Ενημέρωση…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr "Μεταφόρτωση"
 
@@ -17228,7 +17238,7 @@ msgid "Uploading"
 msgstr "Μεταφόρτωση"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr "Μεταφόρτωση αρχείου «{filename}»…"
 
@@ -17905,7 +17915,7 @@ msgstr "Μικροεφαρμογές"
 msgid "Width"
 msgstr "Πλάτος"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Πλάτη"
 
@@ -17951,13 +17961,13 @@ msgstr "Επεξεργασία…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr ""
 

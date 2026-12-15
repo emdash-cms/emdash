@@ -91,7 +91,7 @@ await test("allows declaration-level type-only imports from admin barrels and ru
 		'export type { ContentEditorPanelContext } from "@emdash-cms/admin";',
 		'export type * from "@emdash-cms/admin";',
 		'export type AdminProps = import("@emdash-cms/admin").AdminProps;',
-		'import { loadMessages } from "@emdash-cms/admin/locales/server";',
+		'import { loadServerMessages } from "@emdash-cms/admin/locales/server";',
 		'import { resolveLocale } from "@emdash-cms/admin/locales/config";',
 		'import { AdminApp } from "@emdash-cms/admin/internal/app";',
 		'import { getEmDashCollection } from "emdash";',
