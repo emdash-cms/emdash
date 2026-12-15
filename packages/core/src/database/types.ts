@@ -655,6 +655,25 @@ export interface CommentReactionTable {
 	created_at: Generated<string>;
 }
 
+// Visual builder site layout (migration 103)
+
+export interface LayoutRevisionTable {
+	id: string;
+	kind: string; // 'header' | 'footer'
+	locale: string;
+	data: string; // JSON: validated layout document
+	author_id: string | null;
+	created_at: string;
+}
+
+export interface LayoutDocumentTable {
+	kind: string; // 'header' | 'footer'
+	locale: string;
+	live_revision_id: string | null;
+	draft_revision_id: string | null;
+	updated_at: string;
+}
+
 // Sections
 
 export interface SectionTable {
@@ -827,6 +846,8 @@ export interface Database {
 	_emdash_rooms: RoomTable;
 	_emdash_room_updates: RoomUpdateTable;
 	_emdash_editorial_threads: EditorialThreadTable;
+	_emdash_layout_revisions: LayoutRevisionTable;
+	_emdash_layout_documents: LayoutDocumentTable;
 	_emdash_editorial_comments: EditorialCommentTable;
 	_emdash_transfer_operations: TransferOperationTable;
 	_emdash_transfer_identity_map: TransferIdentityMapTable;

@@ -197,6 +197,12 @@
 		"otherEntry": ["EDITOR", "ADMIN"],
 		"unownedEntry": ["EDITOR", "ADMIN"]
 	},
+	"layout:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
 	"redirects:read": {
 		"hasPermission": ["EDITOR", "ADMIN"],
 		"ownEntry": ["EDITOR", "ADMIN"],
