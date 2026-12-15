@@ -231,6 +231,7 @@ async function syndicateContent(
 async function syncPublication(ctx: PluginContext) {
 	const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 	const siteName = await ctx.kv.get<string>("settings:siteName");
+	const siteDescription = await ctx.kv.get<string>("settings:description");
 	if (!siteUrl || !siteName)
 		return {
 			success: false,
@@ -238,7 +239,7 @@ async function syncPublication(ctx: PluginContext) {
 		};
 
 	const { accessJwt, did, pdsHost } = await ensureSession(ctx);
-	const publication = buildPublication(siteUrl, siteName);
+	const publication = buildPublication(siteUrl, siteName, siteDescription ?? undefined);
 	const existingUri = await ctx.kv.get<string>("state:publicationUri");
 
 	let result;
@@ -585,6 +586,7 @@ async function buildStatusPage(ctx: PluginContext) {
 		const pdsHost = await ctx.kv.get<string>("settings:pdsHost");
 		const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 		const siteName = await ctx.kv.get<string>("settings:siteName");
+		const siteDescription = await ctx.kv.get<string>("settings:description");
 		const collections = await ctx.kv.get<string>("settings:collections");
 		const enableBskyCrosspost =
 			(await ctx.kv.get<boolean>("settings:enableBskyCrosspost")) ??
@@ -645,6 +647,13 @@ async function buildStatusPage(ctx: PluginContext) {
 					action_id: "siteName",
 					label: "Site Name",
 					initial_value: siteName ?? "",
+				},
+				{
+					type: "text_input",
+					action_id: "description",
+					label: "Publication description",
+					placeholder: "A sentence or two about this publication",
+					initial_value: siteDescription ?? "",
 				},
 				{
 					type: "text_input",
@@ -751,6 +760,8 @@ async function saveSettings(ctx: PluginContext, values: Record<string, unknown>)
 			await ctx.kv.set("settings:pdsHost", normalizePdsHost(values.pdsHost));
 		if (typeof values.siteUrl === "string") await ctx.kv.set("settings:siteUrl", values.siteUrl);
 		if (typeof values.siteName === "string") await ctx.kv.set("settings:siteName", values.siteName);
+		if (typeof values.description === "string")
+			await ctx.kv.set("settings:description", values.description);
 		if (typeof values.collections === "string")
 			await ctx.kv.set("settings:collections", values.collections);
 		if (typeof values.enableBskyCrosspost === "boolean")

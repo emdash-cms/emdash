@@ -356,6 +356,59 @@ describe("sandbox hooks", () => {
 		},
 	);
 
+	it("persists a publication description from the settings form", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+		const admin = (plugin as any).routes.admin.handler;
+
+		await admin(
+			{
+				input: {
+					type: "form_submit",
+					page: "/status",
+					action_id: "save_settings",
+					values: { siteName: "Example", description: "Notes from the co-op" },
+				},
+			},
+			ctx,
+		);
+
+		expect(ctx.kv.set).toHaveBeenCalledWith("settings:description", "Notes from the co-op");
+	});
+
+	it("includes the description in the publication record", async () => {
+		const { default: plugin } = await import("../src/plugin.js");
+		const ctx = configuredCtx();
+		ctx.kv.get = vi.fn(async (key: string) => {
+			const values: Record<string, unknown> = {
+				"settings:siteUrl": "https://example.com",
+				"settings:siteName": "Example",
+				"settings:description": "Notes from the co-op",
+				"settings:pdsHost": "bsky.social",
+				"settings:handle": "writer.example.com",
+				"settings:appPassword": "app-password",
+				"state:accessJwt": "valid-access-jwt",
+				"state:did": "did:example",
+			};
+			return values[key];
+		});
+
+		let publication: Record<string, unknown> | undefined;
+		const baseFetch = ctx.http.fetch.getMockImplementation()!;
+		ctx.http.fetch.mockImplementation(async (input: string, init?: RequestInit) => {
+			if (String(input).endsWith("/com.atproto.repo.createRecord")) {
+				const body = JSON.parse(init?.body as string);
+				if (body.collection === "site.standard.publication") publication = body.record;
+			}
+			return baseFetch(input, init);
+		});
+
+		await (plugin as any).routes["sync-publication"].handler({}, ctx);
+
+		expect(publication?.name).toBe("Example");
+		expect(publication?.description).toBe("Notes from the co-op");
+	});
+
 	it("clears an old image warning after a successful featured image read", async () => {
 		const { default: plugin } = await import("../src/plugin.js");
 		const ctx = configuredCtx();

@@ -28,6 +28,7 @@
 			"pdsHost": { "type": "string", "label": "PDS host" },
 			"siteUrl": { "type": "url", "label": "Site URL" },
 			"siteName": { "type": "string", "label": "Publication name" },
+			"description": { "type": "string", "label": "Publication description" },
 			"collections": { "type": "string", "label": "Collections to syndicate" },
 			"enableBskyCrosspost": { "type": "boolean", "label": "Cross-post to Bluesky" },
 			"crosspostTemplate": { "type": "string", "label": "Cross-post template" },
