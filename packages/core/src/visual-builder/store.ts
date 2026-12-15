@@ -16,10 +16,12 @@ import { parseLayout, type LayoutDocument } from "@emdash-cms/visual-builder/doc
 import type { Kysely } from "kysely";
 
 import type { EmDashHandlers } from "../astro/types.js";
-import { withTransaction } from "../database/transaction.js";
-import type { Database } from "../database/types.js";
+import { layoutTag } from "../cache/chrome-tags.js";
+import { invalidateRouteCacheTagBatches, type RouteCache } from "../cache/route-cache.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { createRevisionId, RevisionRepository } from "../database/repositories/revision.js";
+import { withTransaction } from "../database/transaction.js";
+import type { Database } from "../database/types.js";
 import { SchemaRegistry } from "../schema/registry.js";
 
 /** The entry field that holds a page's layout document. */
@@ -148,6 +150,7 @@ function toStoreError(
 export function createLayoutStore(
 	db: Kysely<Database>,
 	content: LayoutContentHandlers,
+	cache?: RouteCache,
 ): LayoutStore {
 	/**
 	 * A page layout is only safe where a draft save stays off the live row, which
@@ -280,11 +283,12 @@ export function createLayoutStore(
 		assertSiteLayoutPermission(actor);
 		const document = await db
 			.selectFrom("_emdash_layout_documents")
-			.select("draft_revision_id")
+			.select(["live_revision_id", "draft_revision_id"])
 			.where("kind", "=", target.kind)
 			.where("locale", "=", locale)
 			.executeTakeFirst();
 		const draftId = document?.draft_revision_id;
+		const previousLiveId = document?.live_revision_id ?? null;
 		if (!draftId) {
 			throw new LayoutStoreError("NOTHING_TO_PUBLISH", `No ${target.kind} draft to publish`);
 		}
@@ -307,10 +311,38 @@ export function createLayoutStore(
 				`The ${target.kind} draft changed while publishing; review it and publish again`,
 			);
 		}
+		try {
+			// The purge must propagate: pages cached with the old header or footer
+			// would otherwise outlive the publish the editor was told succeeded.
+			await invalidateRouteCacheTagBatches(cache, [layoutTag(target.kind, locale)]);
+		} catch (error) {
+			await withTransaction(db, async (trx) => {
+				// Put the previous document back live, and the draft back as the draft
+				// unless a save landed in the meantime.
+				await trx
+					.updateTable("_emdash_layout_documents")
+					.set({ live_revision_id: previousLiveId })
+					.where("kind", "=", target.kind)
+					.where("locale", "=", locale)
+					.where("live_revision_id", "=", draftId)
+					.execute();
+				await trx
+					.updateTable("_emdash_layout_documents")
+					.set({ draft_revision_id: draftId })
+					.where("kind", "=", target.kind)
+					.where("locale", "=", locale)
+					.where("draft_revision_id", "is", null)
+					.execute();
+			});
+			throw error;
+		}
 		return { id: draftId };
 	}
 
-	async function readPublished(target: LayoutTarget, locale: string): Promise<LayoutDocument | null> {
+	async function readPublished(
+		target: LayoutTarget,
+		locale: string,
+	): Promise<LayoutDocument | null> {
 		assertTarget(target, locale);
 		if (!isSiteTarget(target)) {
 			await assertPageCollection(target.collection);

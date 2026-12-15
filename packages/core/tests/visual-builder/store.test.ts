@@ -1,7 +1,9 @@
 import { PermissionError, Role, type Actor } from "@emdash-cms/auth";
 import { LayoutRejected } from "@emdash-cms/visual-builder/document";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { layoutTag } from "../../src/cache/chrome-tags.js";
+import type { RouteCache } from "../../src/cache/route-cache.js";
 import { ContentRepository } from "../../src/database/repositories/content.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
@@ -104,9 +106,9 @@ describeEachDialect("visual builder store", (dialect) => {
 
 		it("denies restoring a revision without permission", async () => {
 			const saved = await store.saveDraft(EDITOR, HEADER, "en", layout("v1"));
-			await expect(
-				store.restoreRevision(AUTHOR, HEADER, "en", saved.id),
-			).rejects.toBeInstanceOf(PermissionError);
+			await expect(store.restoreRevision(AUTHOR, HEADER, "en", saved.id)).rejects.toBeInstanceOf(
+				PermissionError,
+			);
 			expect((await countRows()).revisions).toBe(1);
 		});
 
@@ -124,6 +126,56 @@ describeEachDialect("visual builder store", (dialect) => {
 
 			await store.publish(EDITOR, HEADER, "en");
 			expect(headingText(await store.readPublished(HEADER, "en"))).toBe("v2");
+		});
+
+		it("purges the layout cache tag when a header or footer is published", async () => {
+			const invalidate = vi.fn().mockResolvedValue(undefined);
+			const cached = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), {
+				enabled: true,
+				invalidate,
+			} as unknown as RouteCache);
+			await cached.saveDraft(EDITOR, HEADER, "fr", layout("v1"));
+			await cached.publish(EDITOR, HEADER, "fr");
+			await cached.saveDraft(EDITOR, FOOTER, "en", layout("v1"));
+			await cached.publish(EDITOR, FOOTER, "en");
+
+			expect(invalidate).toHaveBeenNthCalledWith(1, { tags: [layoutTag("header", "fr")] });
+			expect(invalidate).toHaveBeenNthCalledWith(2, { tags: [layoutTag("footer", "en")] });
+		});
+
+		it("fails the publish and keeps the previous header when the cache purge fails", async () => {
+			await store.saveDraft(EDITOR, HEADER, "en", layout("v1"));
+			await store.publish(EDITOR, HEADER, "en");
+			const draft = await store.saveDraft(EDITOR, HEADER, "en", layout("v2"));
+
+			const failing = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), {
+				enabled: true,
+				invalidate: vi.fn().mockRejectedValue(new Error("purge failed")),
+			} as unknown as RouteCache);
+			await expect(failing.publish(EDITOR, HEADER, "en")).rejects.toThrow("purge failed");
+
+			expect(headingText(await store.readPublished(HEADER, "en"))).toBe("v1");
+			const row = await ctx.db
+				.selectFrom("_emdash_layout_documents")
+				.select("draft_revision_id")
+				.where("kind", "=", "header")
+				.where("locale", "=", "en")
+				.executeTakeFirst();
+			expect(row?.draft_revision_id).toBe(draft.id);
+
+			// The draft is still there, so publishing again once the purge works succeeds.
+			await store.publish(EDITOR, HEADER, "en");
+			expect(headingText(await store.readPublished(HEADER, "en"))).toBe("v2");
+		});
+
+		it("keeps nothing published when the purge fails on a first publish", async () => {
+			await store.saveDraft(EDITOR, FOOTER, "en", layout("v1"));
+			const failing = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), {
+				enabled: true,
+				invalidate: vi.fn().mockRejectedValue(new Error("purge failed")),
+			} as unknown as RouteCache);
+			await expect(failing.publish(EDITOR, FOOTER, "en")).rejects.toThrow("purge failed");
+			expect(await store.readPublished(FOOTER, "en")).toBeNull();
 		});
 
 		it("restores the previously published document as a draft", async () => {
@@ -260,9 +312,9 @@ describeEachDialect("visual builder store", (dialect) => {
 				await expect(store.readPublished(page, "en")).rejects.toMatchObject({
 					code: "INVALID_TARGET",
 				});
-				await expect(
-					store.restoreRevision(EDITOR, page, "en", "anything"),
-				).rejects.toMatchObject({ code: "INVALID_TARGET" });
+				await expect(store.restoreRevision(EDITOR, page, "en", "anything")).rejects.toMatchObject({
+					code: "INVALID_TARGET",
+				});
 			}
 			await expect(
 				store.saveDraft(EDITOR, { ...PAGE, collection: "missing", id: "x" }, "en", layout("v1")),

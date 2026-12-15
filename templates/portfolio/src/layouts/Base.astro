@@ -1,9 +1,8 @@
 ---
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
-import { getSocialLinks } from "../utils/social";
 import "../styles/tokens.css";
 import "../styles/prose.css";
 import "../styles/theme.css";
@@ -29,18 +28,10 @@ const {
 	type = "website",
 	content,
 } = Astro.props;
-const [settingsResult, menuResult, footerMenuResult] = await Promise.all([
-	getSiteSettingsWithCacheHint(),
-	getMenuWithCacheHint("primary"),
-	getMenuWithCacheHint("footer"),
-]);
+const settingsResult = await getSiteSettingsWithCacheHint();
 const settings = settingsResult.data;
-const menu = menuResult.data;
-const footerMenu = footerMenuResult.data;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(settingsResult.cacheHint);
-	Astro.cache.set(menuResult.cacheHint);
-	Astro.cache.set(footerMenuResult.cacheHint);
 }
 
 const siteTitle = settings?.title || "Studio";
@@ -53,7 +44,6 @@ const fullTitle = !title
 		  title.endsWith(` ${separator} ${siteTitle}`)
 		? title
 		: `${title} ${separator} ${siteTitle}`;
-const siteLogo = settings?.logo?.url ? settings.logo : null;
 const canonicalUrl =
 	canonical ?? new URL(Astro.url.pathname, Astro.url.origin).href;
 
@@ -71,64 +61,6 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-const isLoggedIn = Boolean(Astro.locals.user);
-
-const menuItems = (menu?.items ?? []).filter((item) => item.label.trim());
-
-const TRAILING_SLASHES = /\/+$/;
-const currentPath = Astro.url.pathname.replace(TRAILING_SLASHES, "") || "/";
-
-/** True for the page itself and for pages nested under it (/work/x is in /work). */
-function isCurrent(url: string): boolean {
-	let target: URL;
-	try {
-		target = new URL(url, Astro.url);
-	} catch {
-		return false;
-	}
-	if (target.origin !== Astro.url.origin || target.hash) return false;
-	const path = target.pathname.replace(TRAILING_SLASHES, "") || "/";
-	return (
-		path === currentPath || (path !== "/" && currentPath.startsWith(`${path}/`))
-	);
-}
-
-const socialLinks = getSocialLinks(settings?.social);
-
-/** Widths relative to an average lowercase letter; anything else counts as 1. */
-const LETTER_WIDTHS: ReadonlyArray<[RegExp, number]> = [
-	[/[iljI.,:;'’!|]/, 0.3],
-	[/[frtJ ()/-]/, 0.6],
-	[/W/, 1.9],
-	[/[mwM]/, 1.6],
-	[/[\p{Lu}\p{Nd}&]/u, 1.2],
-	[/[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Hangul}]/u, 2],
-];
-const COMBINING_MARK = /\p{M}/u;
-
-/**
- * The title's width in average lowercase letters. Weighting narrow and
- * wide letters lets the footer wordmark fill the frame for any title,
- * all-caps ones included.
- */
-function letterCount(text: string): number {
-	let count = 0;
-	for (const char of text.normalize("NFD")) {
-		if (COMBINING_MARK.test(char)) continue;
-		count += LETTER_WIDTHS.find(([pattern]) => pattern.test(char))?.[1] ?? 1;
-	}
-	return Math.round(count * 100) / 100;
-}
-
-const tagline = settings?.tagline?.trim();
-// The footer menu is the call to action: its name is the heading and its
-// items are the links. It isn't repeated on the pages it links to.
-const ctaHeading = footerMenu?.label.trim();
-const ctaLinks = (footerMenu?.items ?? []).filter((item) => item.label.trim());
-const showCta =
-	ctaLinks.length > 0 && !ctaLinks.some((item) => isCurrent(item.url));
-const wordmarkChars = letterCount(siteTitle);
-const year = new Date().getFullYear();
 ---
 
 <!doctype html>
@@ -162,238 +94,11 @@ const year = new Date().getFullYear();
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
-		<header class="site-header">
-			<div class="frame">
-				<div
-					class:list={["site-header__bar", siteLogo && "site-header__bar--logo"]}
-				>
-					<a
-						href="/"
-						class="site-brand"
-						aria-current={currentPath === "/" ? "page" : undefined}
-					>
-						{
-							siteLogo ? (
-								<img
-									src={siteLogo.url}
-									alt={siteLogo.alt || siteTitle}
-									width={siteLogo.width}
-									height={siteLogo.height}
-									class="site-brand__logo"
-								/>
-							) : (
-								siteTitle
-							)
-						}
-					</a>
-					{
-						(menuItems.length > 0 || isLoggedIn) && (
-							<nav class="site-nav" aria-label="Main">
-								<ul>
-									{menuItems.map((item) => (
-										<li>
-											<a
-												href={item.url}
-												target={item.target}
-												rel={
-													item.target === "_blank"
-														? "noopener noreferrer"
-														: undefined
-												}
-												aria-current={isCurrent(item.url) ? "page" : undefined}
-											>
-												{item.label}
-											</a>
-										</li>
-									))}
-									{isLoggedIn && (
-										<li>
-											<a href="/_emdash/admin" class="site-nav__admin">
-												Admin
-											</a>
-										</li>
-									)}
-								</ul>
-							</nav>
-						)
-					}
-				</div>
-			</div>
-		</header>
-
 		<main id="main" tabindex="-1">
 			<slot />
 		</main>
 
-		<footer class="site-footer">
-			<div class="frame">
-				{
-					showCta && (
-						<div class="site-footer__cta">
-							{ctaHeading && (
-								<h2 class="site-footer__cta-title">{ctaHeading}</h2>
-							)}
-							<div class="site-footer__cta-links">
-								{ctaLinks.map((item) => (
-									<a
-										href={item.url}
-										target={item.target}
-										rel={
-											item.target === "_blank"
-												? "noopener noreferrer"
-												: undefined
-										}
-										class="arrow-link site-footer__cta-link"
-									>
-										{item.label}
-										<svg
-											viewBox="0 0 24 24"
-											fill="none"
-											stroke="currentColor"
-											stroke-width="1.5"
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											aria-hidden="true"
-										>
-											<path d="M4 12h16M13 5l7 7-7 7" />
-										</svg>
-									</a>
-								))}
-							</div>
-						</div>
-					)
-				}
-				<div class="site-footer__grid">
-					{tagline && <p class="site-footer__tagline">{tagline}</p>}
-					<div class="site-footer__cols">
-						{
-							menuItems.length > 0 && (
-								<nav class="site-footer__col" aria-labelledby="footer-index">
-									<h2 id="footer-index" class="label">
-										Index
-									</h2>
-									<ul class="site-footer__links">
-										{menuItems.map((item) => (
-											<li>
-												<a
-													href={item.url}
-													target={item.target}
-													rel={
-														item.target === "_blank"
-															? "noopener noreferrer"
-															: undefined
-													}
-												>
-													{item.label}
-												</a>
-											</li>
-										))}
-									</ul>
-								</nav>
-							)
-						}
-						{
-							socialLinks.length > 0 && (
-								<div class="site-footer__col">
-									<h2 class="label">Follow</h2>
-									<ul class="site-footer__links">
-										{socialLinks.map((link) => (
-											<li>
-												<a href={link.href} rel="me">
-													{link.label}
-												</a>
-											</li>
-										))}
-									</ul>
-								</div>
-							)
-						}
-						<div class="site-footer__col">
-							<h2 id="footer-theme" class="label">Theme</h2>
-							<div
-								class="theme-switcher"
-								role="group"
-								aria-labelledby="footer-theme"
-							>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="light"
-									aria-pressed="false">Light</button
-								>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="dark"
-									aria-pressed="false">Dark</button
-								>
-								<button
-									type="button"
-									class="theme-btn"
-									data-theme="system"
-									aria-pressed="false">System</button
-								>
-							</div>
-						</div>
-					</div>
-				</div>
-				<div class="site-footer__wordmark" aria-hidden="true">
-					<span style={`--chars: ${wordmarkChars}`}>{siteTitle}</span>
-				</div>
-				<div class="site-footer__bottom label">
-					<p>© {year} {siteTitle}</p>
-					<p>Powered by <a href="https://emdashcms.com">EmDash</a></p>
-				</div>
-			</div>
-		</footer>
 		<EmDashBodyEnd page={pageCtx} />
-
-		<script>
-			// Theme switcher
-			const THEME_REGEX = /theme=([^;]+)/;
-			const themeBtns =
-				document.querySelectorAll<HTMLButtonElement>(".theme-btn");
-			const root = document.documentElement;
-
-			function setTheme(theme: string) {
-				if (theme !== "light" && theme !== "dark" && theme !== "system") {
-					theme = "system";
-				}
-				const secure = location.protocol === "https:" ? "; Secure" : "";
-				if (theme === "system") {
-					document.cookie = `theme=; path=/; max-age=0; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-				} else {
-					document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-					root.classList.add(theme);
-				}
-				updateActiveBtn(theme);
-			}
-
-			function updateActiveBtn(theme: string) {
-				themeBtns.forEach((btn) => {
-					const active = btn.dataset.theme === theme;
-					btn.classList.toggle("active", active);
-					btn.setAttribute("aria-pressed", String(active));
-				});
-			}
-
-			function getStoredTheme(): string {
-				const match = document.cookie.match(THEME_REGEX);
-				return match ? match[1] : "system";
-			}
-
-			// Initialize - apply stored theme on load
-			const storedTheme = getStoredTheme();
-			setTheme(storedTheme);
-
-			themeBtns.forEach((btn) => {
-				btn.addEventListener("click", () => {
-					setTheme(btn.dataset.theme || "system");
-				});
-			});
-		</script>
 
 		<style is:global>
 			/*

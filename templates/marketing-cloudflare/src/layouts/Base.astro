@@ -1,6 +1,5 @@
 ---
-import { Icon } from "astro-iconset/components";
-import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
+import { getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
 import { createPublicPageContext } from "emdash/page";
 import { Font } from "astro:assets";
@@ -19,28 +18,13 @@ interface Props {
 }
 
 const { title, pageTitle, description, image, canonical, robots, content } = Astro.props;
-const [settingsResult, menuResult, footerProductResult, footerCompanyResult, footerSupportResult] =
-	await Promise.all([
-		getSiteSettingsWithCacheHint(),
-		getMenuWithCacheHint("primary"),
-		getMenuWithCacheHint("footer_product"),
-		getMenuWithCacheHint("footer_company"),
-		getMenuWithCacheHint("footer_support"),
-	]);
+const settingsResult = await getSiteSettingsWithCacheHint();
 
 if (Astro.cache?.enabled) {
-	for (const result of [
-		settingsResult,
-		menuResult,
-		footerProductResult,
-		footerCompanyResult,
-		footerSupportResult,
-	]) {
-		Astro.cache.set(result.cacheHint);
-	}
+	Astro.cache.set(settingsResult.cacheHint);
 }
 
-const { siteTitle, siteTagline, siteLogo, titleSeparator } = resolveSiteIdentity(
+const { siteTitle, siteTagline, titleSeparator } = resolveSiteIdentity(
 	settingsResult.data,
 );
 const fullTitle = title
@@ -48,18 +32,6 @@ const fullTitle = title
 		? title
 		: `${title} ${titleSeparator} ${siteTitle}`
 	: siteTitle;
-const WHITESPACE = /\s+/;
-const menuItems = menuResult.data?.items ?? [];
-const isButtonItem = (item: (typeof menuItems)[number]) =>
-	item.cssClasses?.split(WHITESPACE).includes("button") ?? false;
-const navLinks = menuItems.filter((item) => !isButtonItem(item));
-const navButtons = menuItems.filter(isButtonItem);
-const panelButtons = navButtons.slice(1);
-
-const footerColumns = [footerProductResult, footerCompanyResult, footerSupportResult]
-	.map((result) => ({ heading: result.data?.label, items: result.data?.items ?? [] }))
-	.filter((column) => column.items.length > 0);
-
 const pageCtx = createPublicPageContext({
 	Astro,
 	kind: content ? "content" : "custom",
@@ -74,10 +46,6 @@ const pageCtx = createPublicPageContext({
 	siteName: siteTitle,
 });
 
-const isLoggedIn = !!Astro.locals.user;
-const hasMenuPanel = navLinks.length > 0 || panelButtons.length > 0 || isLoggedIn;
-const year = new Date().getFullYear();
-const wordmarkLength = [...siteTitle].length;
 ---
 
 <!doctype html>
@@ -105,274 +73,11 @@ const wordmarkLength = [...siteTitle].length;
 	<body>
 		<EmDashBodyStart page={pageCtx} />
 		<a href="#main" class="skip-link">Skip to content</a>
-		<header class="site-header">
-			<div class="nav">
-				<a href="/" class="nav__logo">
-					{
-						siteLogo ? (
-							<img
-								src={siteLogo.url}
-								alt={siteLogo.alt || siteTitle}
-								width={siteLogo.width}
-								height={siteLogo.height}
-								class="nav__logo-img"
-							/>
-						) : (
-							siteTitle
-						)
-					}
-				</a>
-				{
-					navLinks.length > 0 && (
-						<nav class="nav__links" aria-label="Primary">
-							{navLinks.map((item) => (
-								<a
-									href={item.url}
-									target={item.target}
-									rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-								>
-									{item.label}
-								</a>
-							))}
-						</nav>
-					)
-				}
-				<div class="nav__actions">
-					{isLoggedIn && <a href="/_emdash/admin" class="nav__admin">Admin</a>}
-					{navButtons.map((item) => (
-						<a
-							href={item.url}
-							target={item.target}
-							rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-							class="btn btn-sm nav__cta"
-						>
-							{item.label}
-						</a>
-					))}
-					{
-						hasMenuPanel && (
-							<button
-								type="button"
-								class="nav__menu-btn"
-								aria-expanded="false"
-								aria-controls="mobile-menu"
-								aria-label="Menu"
-							>
-								<Icon name="ph:list" class="nav__menu-open" aria-hidden="true" />
-								<Icon name="ph:x" class="nav__menu-close" aria-hidden="true" />
-							</button>
-						)
-					}
-				</div>
-				{
-					hasMenuPanel && (
-						<nav id="mobile-menu" class="nav__panel" aria-label="Primary" hidden>
-							{[...navLinks, ...panelButtons].map((item) => (
-								<a
-									href={item.url}
-									target={item.target}
-									rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
-								>
-									{item.label}
-								</a>
-							))}
-							{isLoggedIn && (
-								<a href="/_emdash/admin" class="nav__panel-admin">
-									Admin
-								</a>
-							)}
-						</nav>
-					)
-				}
-			</div>
-		</header>
-
 		<main id="main" tabindex="-1">
 			<slot />
 		</main>
 
-		<footer class="site-footer">
-			<div class="container">
-				<div class="footer__grid">
-					<div class="footer__brand">
-						<a href="/" class="footer__logo">
-							{
-								siteLogo ? (
-									<img
-										src={siteLogo.url}
-										alt={siteLogo.alt || siteTitle}
-										width={siteLogo.width}
-										height={siteLogo.height}
-										class="footer__logo-img"
-									/>
-								) : (
-									siteTitle
-								)
-							}
-						</a>
-						{siteTagline && <p class="footer__tagline">{siteTagline}</p>}
-					</div>
-					{
-						footerColumns.map((column) => (
-							<div class="footer__column">
-								{column.heading && <h2 class="footer__heading">{column.heading}</h2>}
-								<ul class="footer__links">
-									{column.items.map((item) => (
-										<li>
-											<a
-												href={item.url}
-												target={item.target}
-												rel={item.target ? "noopener noreferrer" : undefined}
-												class="footer__link"
-											>
-												{item.label}
-											</a>
-										</li>
-									))}
-								</ul>
-							</div>
-						))
-					}
-				</div>
-				<div class="footer__legal">
-					<p>&copy; {year} {siteTitle}. All rights reserved.</p>
-					<div class="theme-switcher" role="group" aria-label="Theme">
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="light"
-							aria-pressed="false"
-							aria-label="Light mode">Light</button
-						>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="dark"
-							aria-pressed="false"
-							aria-label="Dark mode">Dark</button
-						>
-						<button
-							type="button"
-							class="theme-btn"
-							data-theme="system"
-							aria-pressed="false"
-							aria-label="System theme">System</button
-						>
-					</div>
-					<p class="footer__powered">
-						Powered by <a href="https://emdashcms.com">EmDash</a>
-					</p>
-				</div>
-			</div>
-			<div
-				class="footer__wordmark"
-				aria-hidden="true"
-				style={`--wordmark-length: ${wordmarkLength}`}
-			>
-				{siteTitle}
-			</div>
-		</footer>
-
 		<EmDashBodyEnd page={pageCtx} />
-
-		<script>
-			// Theme switcher
-			const THEME_REGEX = /theme=([^;]+)/;
-			const themeBtns =
-				document.querySelectorAll<HTMLButtonElement>(".theme-btn");
-			const root = document.documentElement;
-
-			function setTheme(theme: string) {
-				const secure = location.protocol === "https:" ? "; Secure" : "";
-				if (theme === "system") {
-					document.cookie = `theme=; path=/; max-age=0; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-				} else {
-					document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`;
-					root.classList.remove("light", "dark");
-					root.classList.add(theme);
-				}
-				updateActiveBtn(theme);
-			}
-
-			function updateActiveBtn(theme: string) {
-				themeBtns.forEach((btn) => {
-					const active = btn.dataset.theme === theme;
-					btn.classList.toggle("active", active);
-					btn.setAttribute("aria-pressed", String(active));
-				});
-			}
-
-			function getStoredTheme(): string {
-				const match = document.cookie.match(THEME_REGEX);
-				return match ? match[1] : "system";
-			}
-
-			// Initialize - apply stored theme on load
-			const storedTheme = getStoredTheme();
-			setTheme(storedTheme);
-
-			themeBtns.forEach((btn) => {
-				btn.addEventListener("click", () => {
-					setTheme(btn.dataset.theme || "system");
-				});
-			});
-		</script>
-
-		<script>
-			const header = document.querySelector<HTMLElement>(".site-header");
-			const menuButton =
-				header?.querySelector<HTMLButtonElement>(".nav__menu-btn");
-			const menuPanel = header?.querySelector<HTMLElement>(".nav__panel");
-
-			if (header && menuButton && menuPanel) {
-				const setOpen = (open: boolean) => {
-					menuButton.setAttribute("aria-expanded", String(open));
-					menuPanel.hidden = !open;
-				};
-
-				menuButton.addEventListener("click", () =>
-					setOpen(menuButton.getAttribute("aria-expanded") !== "true"),
-				);
-
-				menuPanel.addEventListener("click", (event) => {
-					if (event.target instanceof Element && event.target.closest("a")) {
-						setOpen(false);
-					}
-				});
-
-				document.addEventListener("click", (event) => {
-					if (
-						!menuPanel.hidden &&
-						event.target instanceof Node &&
-						!header.contains(event.target)
-					) {
-						setOpen(false);
-					}
-				});
-
-				document.addEventListener("keydown", (event) => {
-					if (event.key !== "Escape" || menuPanel.hidden) return;
-					setOpen(false);
-					menuButton.focus();
-				});
-
-				header.addEventListener("focusout", (event) => {
-					if (
-						event.relatedTarget instanceof Node &&
-						!header.contains(event.relatedTarget)
-					) {
-						setOpen(false);
-					}
-				});
-
-				window
-					.matchMedia("(max-width: 960px)")
-					.addEventListener("change", (event) => {
-						if (!event.matches) setOpen(false);
-					});
-			}
-		</script>
 
 		<style is:global>
 			/*
