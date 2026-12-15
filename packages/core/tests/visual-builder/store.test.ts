@@ -8,6 +8,7 @@ import { ContentRepository } from "../../src/database/repositories/content.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
 	createLayoutStore,
+	createRequestLayoutStore,
 	LayoutStoreError,
 	type LayoutStore,
 } from "../../src/visual-builder/store.js";
@@ -63,7 +64,7 @@ describeEachDialect("visual builder store", (dialect) => {
 
 	beforeEach(async () => {
 		ctx = await setupForDialect(dialect);
-		store = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)));
+		store = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), undefined);
 		for (const user of [CONTRIBUTOR, AUTHOR, EDITOR]) {
 			await ctx.db
 				.insertInto("users")
@@ -148,12 +149,17 @@ describeEachDialect("visual builder store", (dialect) => {
 			await store.publish(EDITOR, HEADER, "en");
 			const draft = await store.saveDraft(EDITOR, HEADER, "en", layout("v2"));
 
+			const invalidate = vi.fn().mockRejectedValue(new Error("purge failed"));
 			const failing = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), {
 				enabled: true,
-				invalidate: vi.fn().mockRejectedValue(new Error("purge failed")),
+				invalidate,
 			} as unknown as RouteCache);
+			const logged = vi.spyOn(console, "error").mockImplementation(() => {});
 			await expect(failing.publish(EDITOR, HEADER, "en")).rejects.toThrow("purge failed");
 
+			// A second, non-throwing purge follows the rollback; its own failure is only logged.
+			expect(invalidate).toHaveBeenCalledTimes(2);
+			logged.mockRestore();
 			expect(headingText(await store.readPublished(HEADER, "en"))).toBe("v1");
 			const row = await ctx.db
 				.selectFrom("_emdash_layout_documents")
@@ -166,6 +172,49 @@ describeEachDialect("visual builder store", (dialect) => {
 			// The draft is still there, so publishing again once the purge works succeeds.
 			await store.publish(EDITOR, HEADER, "en");
 			expect(headingText(await store.readPublished(HEADER, "en"))).toBe("v2");
+		});
+
+		it("surfaces the purge error when the rollback after it also fails", async () => {
+			await store.saveDraft(EDITOR, HEADER, "en", layout("v1"));
+			await store.publish(EDITOR, HEADER, "en");
+			await store.saveDraft(EDITOR, HEADER, "en", layout("v2"));
+			const invalidate = vi.fn().mockRejectedValue(new Error("purge failed"));
+			const failing = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), {
+				enabled: true,
+				invalidate,
+			} as unknown as RouteCache);
+
+			const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+			const transaction = vi.spyOn(ctx.db, "transaction").mockImplementation(() => {
+				throw new Error("rollback failed");
+			});
+			await expect(failing.publish(EDITOR, HEADER, "en")).rejects.toThrow("purge failed");
+			transaction.mockRestore();
+
+			expect(logged.mock.calls.some((call) => String(call[0]).includes("Could not undo"))).toBe(
+				true,
+			);
+			logged.mockRestore();
+			// Both purges ran, and the original error, not the rollback's, reached the caller.
+			expect(invalidate).toHaveBeenCalledTimes(2);
+		});
+
+		it("purges when a header is published through the request store", async () => {
+			const invalidate = vi.fn().mockResolvedValue(undefined);
+			const request = createRequestLayoutStore({
+				locals: { emdash: handlersFromRuntime(createTestRuntime(ctx.db)) },
+				cache: { enabled: true, invalidate } as unknown as RouteCache,
+			});
+			await request.saveDraft(EDITOR, HEADER, "en", layout("v1"));
+			await request.publish(EDITOR, HEADER, "en");
+
+			expect(invalidate).toHaveBeenCalledWith({ tags: [layoutTag("header", "en")] });
+		});
+
+		it("refuses to build a request store without the runtime", () => {
+			expect(() => createRequestLayoutStore({ locals: {} })).toThrow(
+				"EmDash runtime is not initialized",
+			);
 		});
 
 		it("keeps nothing published when the purge fails on a first publish", async () => {

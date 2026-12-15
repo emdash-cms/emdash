@@ -169,24 +169,21 @@ function chromeForRequest(request: Request, db: Kysely<Database>, locale: string
 /** A published read never writes, so no content handlers are needed. */
 function createReadStore(db: Kysely<Database>): LayoutStore {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads never reach the content handlers
-	return createLayoutStore(db, {} as Parameters<typeof createLayoutStore>[1]);
+	return createLayoutStore(db, {} as Parameters<typeof createLayoutStore>[1], undefined);
 }
 
 /**
- * Tag a response the route already put in the route cache with the layouts it
- * carries, so publishing a header or footer can purge it. A response the route
- * kept out of the cache stays out: tagging would switch caching back on.
+ * Tag an HTML response the route already put in the route cache with the header
+ * and footer layouts of its locale, so publishing either can purge it. Both tags
+ * are set even when nothing is published yet: a page cached before the first
+ * header publish has to be purged by that publish. A response the route kept out
+ * of the cache stays out: tagging would switch caching back on.
  */
-function tagRouteCache(cache: APIContext["cache"] | undefined, locale: string, chrome: SiteChrome) {
-	if (!cache?.enabled || (!chrome.header && !chrome.footer)) return;
+function tagRouteCache(cache: APIContext["cache"] | undefined, locale: string) {
+	if (!cache?.enabled) return;
 	const { maxAge, tags } = cache.options;
 	if (maxAge === undefined && tags.length === 0) return;
-	cache.set({
-		tags: [
-			...(chrome.header ? [layoutTag("header", locale)] : []),
-			...(chrome.footer ? [layoutTag("footer", locale)] : []),
-		],
-	});
+	cache.set({ tags: [layoutTag("header", locale), layoutTag("footer", locale)] });
 }
 
 // ---------------------------------------------------------------------------
@@ -331,12 +328,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const response = await next();
 	if (context.isPrerendered) return response;
 
-	const db = context.locals.emdash?.db;
-	if (!db) return response;
-
 	if (!isHtmlResponse(response)) return response;
 
 	const locale = context.currentLocale ?? getI18nConfig()?.defaultLocale ?? "en";
+	tagRouteCache(context.cache, locale);
+
+	const db = context.locals.emdash?.db;
+	if (!db) return response;
+
 	const loadChrome = () => chromeForRequest(context.request, db, locale);
 
 	// Only a 404 reaches the builder pages, so a path an Astro route answers is never replaced.
@@ -355,7 +354,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const chrome = await loadChrome();
 	const wrapped = injectChrome(html, chrome);
 	if (wrapped === html) return new Response(html, response);
-	tagRouteCache(context.cache, locale, chrome);
 	const result = new Response(wrapped, response);
 	result.headers.delete("content-length");
 	return result;

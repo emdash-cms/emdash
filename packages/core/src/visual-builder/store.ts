@@ -17,7 +17,11 @@ import type { Kysely } from "kysely";
 
 import type { EmDashHandlers } from "../astro/types.js";
 import { layoutTag } from "../cache/chrome-tags.js";
-import { invalidateRouteCacheTagBatches, type RouteCache } from "../cache/route-cache.js";
+import {
+	invalidateRouteCache,
+	invalidateRouteCacheTagBatches,
+	type RouteCache,
+} from "../cache/route-cache.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { createRevisionId, RevisionRepository } from "../database/repositories/revision.js";
 import { withTransaction } from "../database/transaction.js";
@@ -147,10 +151,25 @@ function toStoreError(
 	return new LayoutStoreError(fallback, error.message);
 }
 
+/**
+ * The store a request handler uses: the runtime's content handlers and database
+ * with the request's route cache, so a header or footer publish purges the pages
+ * cached with it. Build the store for a publish here, not with `createLayoutStore`.
+ */
+export function createRequestLayoutStore(context: {
+	locals: { emdash?: EmDashHandlers };
+	cache?: RouteCache;
+}): LayoutStore {
+	const { emdash } = context.locals;
+	if (!emdash) throw new Error("EmDash runtime is not initialized");
+	return createLayoutStore(emdash.db, emdash, context.cache);
+}
+
 export function createLayoutStore(
 	db: Kysely<Database>,
 	content: LayoutContentHandlers,
-	cache?: RouteCache,
+	/** The request's route cache, or `undefined` when there is none. Passed explicitly so a publish cannot skip the purge by omission. */
+	cache: RouteCache | undefined,
 ): LayoutStore {
 	/**
 	 * A page layout is only safe where a draft save stays off the live row, which
@@ -316,24 +335,35 @@ export function createLayoutStore(
 			// would otherwise outlive the publish the editor was told succeeded.
 			await invalidateRouteCacheTagBatches(cache, [layoutTag(target.kind, locale)]);
 		} catch (error) {
-			await withTransaction(db, async (trx) => {
-				// Put the previous document back live, and the draft back as the draft
-				// unless a save landed in the meantime.
-				await trx
-					.updateTable("_emdash_layout_documents")
-					.set({ live_revision_id: previousLiveId })
-					.where("kind", "=", target.kind)
-					.where("locale", "=", locale)
-					.where("live_revision_id", "=", draftId)
-					.execute();
-				await trx
-					.updateTable("_emdash_layout_documents")
-					.set({ draft_revision_id: draftId })
-					.where("kind", "=", target.kind)
-					.where("locale", "=", locale)
-					.where("draft_revision_id", "is", null)
-					.execute();
-			});
+			try {
+				await withTransaction(db, async (trx) => {
+					// Put the previous document back live, and the draft back as the draft
+					// unless a save landed in the meantime.
+					await trx
+						.updateTable("_emdash_layout_documents")
+						.set({ live_revision_id: previousLiveId })
+						.where("kind", "=", target.kind)
+						.where("locale", "=", locale)
+						.where("live_revision_id", "=", draftId)
+						.execute();
+					await trx
+						.updateTable("_emdash_layout_documents")
+						.set({ draft_revision_id: draftId })
+						.where("kind", "=", target.kind)
+						.where("locale", "=", locale)
+						.where("draft_revision_id", "is", null)
+						.execute();
+				});
+			} catch (rollbackError) {
+				// The purge error is the one the caller needs; the failed rollback is logged.
+				console.error(
+					`[visual-builder] Could not undo the ${target.kind} publish after its cache purge failed:`,
+					rollbackError,
+				);
+			}
+			// A page cached while the new document was live, or whichever document stays
+			// live now, must not outlive this. This purge never throws.
+			await invalidateRouteCache(cache, [layoutTag(target.kind, locale)]);
 			throw error;
 		}
 		return { id: draftId };

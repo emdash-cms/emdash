@@ -12,6 +12,7 @@ import {
 	onRequest,
 	renderChrome,
 } from "../../src/astro/middleware/visual-builder-chrome.js";
+import { layoutTag } from "../../src/cache/chrome-tags.js";
 import { ContentRepository } from "../../src/database/repositories/content.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import { createLayoutStore, type LayoutStore } from "../../src/visual-builder/store.js";
@@ -122,7 +123,7 @@ describeEachDialect("visual builder chrome", (dialect) => {
 
 	beforeEach(async () => {
 		ctx = await setupForDialect(dialect);
-		store = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)));
+		store = createLayoutStore(ctx.db, handlersFromRuntime(createTestRuntime(ctx.db)), undefined);
 		for (const user of [CONTRIBUTOR, EDITOR]) {
 			await ctx.db
 				.insertInto("users")
@@ -249,6 +250,51 @@ describeEachDialect("visual builder chrome", (dialect) => {
 
 			expect(sql.filter((table) => table.startsWith("_emdash_layout"))).toHaveLength(2);
 			expect(sql.filter((table) => !table.startsWith("_emdash_layout"))).toEqual([]);
+		});
+	});
+
+	describe("route cache tags", () => {
+		const cached = (options: { maxAge?: number; tags?: string[]; enabled?: boolean }) => {
+			const set = vi.fn();
+			return {
+				set,
+				cache: {
+					enabled: options.enabled ?? true,
+					options: { maxAge: options.maxAge, tags: options.tags ?? [] },
+					set,
+				},
+			};
+		};
+		const withCache = (pathname: string, cache: unknown) =>
+			({ ...context(pathname), cache }) as unknown as MiddlewareContext;
+
+		it("tags a cached page with both layouts when neither is published yet", async () => {
+			const { set, cache } = cached({ maxAge: 60 });
+			await onRequest(withCache("/blog/post", cache), async () => html());
+			expect(set).toHaveBeenCalledWith({
+				tags: [layoutTag("header", "en"), layoutTag("footer", "en")],
+			});
+		});
+
+		it("tags a page whose chrome is not wrapped, such as a fragment", async () => {
+			const { set, cache } = cached({ tags: ["emdash:settings"] });
+			await onRequest(withCache("/_server-islands/x", cache), async () => html("<p>island</p>"));
+			expect(set).toHaveBeenCalledOnce();
+		});
+
+		it("leaves an uncached route, a disabled cache and non-HTML responses untagged", async () => {
+			const uncached = cached({});
+			await onRequest(withCache("/blog/post", uncached.cache), async () => html());
+			const disabled = cached({ maxAge: 60, enabled: false });
+			await onRequest(withCache("/blog/post", disabled.cache), async () => html());
+			const json = cached({ maxAge: 60 });
+			await onRequest(
+				withCache("/api/data", json.cache),
+				async () => new Response("{}", { headers: { "content-type": "application/json" } }),
+			);
+			expect(uncached.set).not.toHaveBeenCalled();
+			expect(disabled.set).not.toHaveBeenCalled();
+			expect(json.set).not.toHaveBeenCalled();
 		});
 	});
 
