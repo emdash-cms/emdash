@@ -1471,7 +1471,7 @@ function SubmissionsPage() {
 															sub.status === "new"
 																? "success"
 																: sub.status === "archived"
-																	? "default"
+																	? "neutral"
 																	: "warning"
 														}
 													>
@@ -1526,7 +1526,7 @@ function SubmissionsPage() {
 									selectedSub.status === "new"
 										? "success"
 										: selectedSub.status === "archived"
-											? "default"
+											? "neutral"
 											: "warning"
 								}
 							>

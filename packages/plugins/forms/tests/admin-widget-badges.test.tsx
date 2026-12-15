@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { widgets } from "../src/admin.js";
+import { pages, widgets } from "../src/admin.js";
 
 const RecentSubmissionsWidget = widgets!["recent-submissions"]!;
+const SubmissionsPage = pages!["/submissions"]!;
 
 beforeEach(() => {
 	vi.stubGlobal(
@@ -61,8 +62,8 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("Recent Submissions widget status badges", () => {
-	it("renders every submission status without Kumo unknown-variant warnings", async () => {
+describe("submission status badges", () => {
+	it("renders every widget submission status without Kumo unknown-variant warnings", async () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 
 		render(<RecentSubmissionsWidget />);
@@ -73,6 +74,26 @@ describe("Recent Submissions widget status badges", () => {
 			expect(screen.getByText("archived")).toBeTruthy();
 		});
 
+		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
+	});
+
+	it("renders archived badges on the submissions table and detail without Kumo unknown-variant warnings", async () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+		render(<SubmissionsPage />);
+
+		await waitFor(() => {
+			expect(screen.getByText("new")).toBeTruthy();
+			expect(screen.getByText("read")).toBeTruthy();
+			expect(screen.getByText("archived")).toBeTruthy();
+		});
+		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
+
+		warn.mockClear();
+		fireEvent.click(screen.getByText("archived").closest("tr")!);
+
+		expect(screen.getByText("Submission Detail")).toBeTruthy();
+		expect(screen.getAllByText("archived")).toHaveLength(2);
 		expect(warn).not.toHaveBeenCalledWith(expect.stringContaining("Unknown variant"));
 	});
 });

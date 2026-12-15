@@ -2,4 +2,4 @@
 "@emdash-cms/plugin-forms": patch
 ---
 
-Fixes read and archived status badges in the Recent Submissions dashboard widget appearing with inverted, high-contrast styling and logging unknown-variant warnings. These statuses now use muted badges, while new submissions keep their success styling.
+Fixes inverted, high-contrast status badges and unknown-variant warnings in the Recent Submissions dashboard widget and for archived submissions in the Submissions table and detail panel. These badges now use muted styling, while new submissions keep their success styling.
