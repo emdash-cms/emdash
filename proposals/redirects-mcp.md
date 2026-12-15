@@ -8,6 +8,7 @@ champion: Ondřej Varga (@onvarga)
 sponsor: null
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/4952
+initiative: null
 created: 2026-11-18
 ---
 
@@ -34,7 +35,7 @@ A client asks for the ten most frequently requested missing paths.
 }
 ```
 
-An example item is `{ "path": "/old-events", "count": 42, "lastSeen": "2026-11-18T15:04:00.000Z" }`. The client searches `redirect_list` with `{ "search": "/old-events" }` and checks how the old URL responds. After the operator confirms that `/events` is the intended destination, the client creates the rule.
+An example item is `{ "path": "/old-events", "count": 42, "lastSeen": "2026-11-18T15:04:00.000Z" }`. The client searches `redirect_list` with `{ "search": "/old-events" }` and checks how the old URL responds. If no rule covers the path and the operator confirms that `/events` is the intended destination, the client creates the rule.
 
 ```json
 {
@@ -43,7 +44,16 @@ An example item is `{ "path": "/old-events", "count": 42, "lastSeen": "2026-11-1
 }
 ```
 
-If an existing rule needs correction, the client calls `redirect_get` with the rule ID, then sends its returned `_rev` and the changed fields in `redirect_update`. The client verifies the saved rule and the HTTP status and `Location` for the old URL.
+If the search instead finds a disabled 301 from `/old-events` to `/events`, inspect it with `redirect_get`. The 42 retained hits alone cannot tell us why the rule was disabled. Leave it unchanged until the operator confirms that the destination still works and the rule should be reactivated. Then change only `enabled`. Replace the example ID and revision below with the values from `redirect_get`.
+
+```json
+{
+  "name": "redirect_update",
+  "arguments": { "id": "rule-17", "_rev": "example-revision", "enabled": true }
+}
+```
+
+On `CONFLICT`, read the rule again and reassess the change. After a successful write, verify the saved rule and check that `/old-events` returns 301 with `Location` pointing to `/events`. If an enabled rule already produces this result, no write is needed.
 
 ## Goals
 
@@ -104,6 +114,10 @@ Return successful empty lists for unmatched filters and `NOT_FOUND` for a missin
 On an uncertain create, search by source and compare the exact saved rule with the intended rule before deciding whether to retry. On an uncertain update or a stale revision, reload the rule by ID and reconcile its fields before deciding whether another edit is needed. A saved rule and a verified public response are separate checks. Existing artifact publication and edge cache invalidation can log failures after the rule has been committed, so a stale response calls for cache diagnosis and an HTTP recheck.
 
 ## Verification
+
+A local check of the underlying EmDash 1.7.1 handlers and HTTP middleware with SQLite reproduced the example. Forty-two requests to `/old-events` produced one log entry. The rule returned 301, disabling it restored 404 and re-enabling it restored 301. A stale revision returned `CONFLICT` and preserved the other client’s edit. The historical 404 entry remained visible.
+
+The proposed MCP tools still need the following checks during implementation.
 
 - Exercise the six tools through the official MCP transport with an isolated database.
 - Assert list filters, typed booleans, default and maximum limits, pagination, invalid cursors, empty results, and missing rule handling. Compare returned rules with the REST read endpoints.
