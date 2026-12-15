@@ -22,7 +22,7 @@ The `migrate-to-emdash` skill tells the agent what a finished migration needs to
 
 A separate development dependency, `@emdash-cms/migrate`, handles repeatable work. It extracts records, runs mappings and site-specific code, loads a disposable local site, and checks the result against the source. Its commands work independently of the skill. After the owner approves the result, the existing `emdash site` commands transfer a reviewed package to an empty deployment.
 
-The first release pairs a WordPress reader with an EmDash writer. Their shared record format lets contributors add sources. [Future work at CloudFest](#future-work-at-cloudfest) will test how well that format works for other destinations.
+The first release pairs a WordPress reader with an EmDash writer. Their shared record format lets contributors add sources and could later support [other destinations](#other-destinations).
 
 The primary environment is a local checkout in a coding agent such as Claude Code, Codex, or Cursor. The same commands and playbook must also work in a [hosted assistant's code sandbox](#sandbox-compatibility).
 
@@ -142,7 +142,7 @@ The owner reviews the import plan. With explicit approval, the agent confirms th
 - Commerce data and newsletter or membership lists (Ghost members, Substack subscribers).
 - Pixel-perfect reproduction by default. Fidelity is whatever the user asks for.
 - Replacing the admin WordPress importer or `emdash import wordpress`.
-- Shipping a public writer SDK, supporting other destinations, or freezing a cross-CMS interchange standard. See [Future work at CloudFest](#future-work-at-cloudfest).
+- Shipping a public writer SDK, supporting [other destinations](#other-destinations), or freezing a cross-CMS interchange standard.
 
 ## Detailed design
 
@@ -407,18 +407,18 @@ The source can change during development. Visitors can see partial data during a
 5. Check the receipt, apply approved plugin configuration and any other target-local settings, and verify the private site against the URL inventory and agreed behavior. Check that canonical URLs use the intended public domain.
 6. Give the owner DNS and rollback instructions. With separate approval, switch traffic and check the public URLs and critical interactions on the public host. Keep the old site available until those checks pass. If they fail, restore the previous routing with the owner's approval before reopening writes.
 
-### Future work at CloudFest
+### Other destinations
 
-A team at CloudFest plans to try migrations between other CMSs. The test for the design is whether a contributor can build a writer for another CMS, consume the existing WordPress reader's output, and complete a migration without changing the reader or installing EmDash.
+A future writer for another CMS should be able to consume the WordPress reader's output and complete a migration without changing the reader or installing EmDash.
 
-The team can also try a second reader, starting with Drupal, and use fixtures from participating communities to explore differences in rich text, translations, references, and URLs. The shared parts are the records, mapping engine, converters, and progress reporting. Each writer has to demonstrate how it recovers interrupted writes and checks the result on its own target.
+A second reader, for example Drupal, could help test how well the format handles differences in rich text, translations, references, and URLs. Writers could share the records, mapping engine, converters, and progress reporting. Each writer would need to demonstrate how it recovers interrupted writes and checks the result on its own target.
 
-The public writer SDK, cross-CMS round trips, and stewardship of a shared standard belong to that follow-up. A writer for another CMS would cover content and URLs. The Astro presentation work, plugin decisions, and site-transfer cutover stay specific to EmDash.
+A writer for another CMS would cover content and URLs. The Astro presentation work, plugin decisions, and site-transfer cutover stay specific to EmDash. A public writer SDK, cross-CMS round trips, and stewardship of a shared standard would need a separate proposal.
 
 ## Compatibility and migration
 
 - `emdash import wordpress`, the admin importer, and the `ImportSource` registry retain their current interfaces. Document where the admin actually uses registered sources.
-- The toolkit records mapping and record format versions and rejects unsupported versions. The formats remain experimental while the WordPress corpus and CloudFest work test them. A stable public contract needs a separate decision.
+- The toolkit records mapping and record format versions and rejects unsupported versions. The formats remain experimental while we test them against the WordPress corpus. A stable public contract needs a separate decision.
 - The WordPress theme and plugin skills remain standalone entry points and point to `migrate-to-emdash` for full sites.
 - Any change to stored identity needs its own compatibility and transfer design. The initial workflow can recover on a new disposable site.
 
@@ -484,7 +484,7 @@ Turn each failure into an evaluation case. Fix repeatable data-handling errors i
 
 1. **WordPress to EmDash.** Build the first reader and writer, the commands, mappings and transforms, the short skill and references, and the scaffolding and WXR changes. Exercise a complete migration through private deployment and cutover before settling the interfaces.
 2. **Corpus and documentation.** Run the comparisons above, publish the prompt and instructions for supported environments, and describe outstanding limitations. Announce support once the WordPress cases pass the completion and approval criteria.
-3. **Follow-up work.** Pursue comment import and CLI transfer approvals through their own proposals. Provide draft types, fixtures, and a worked example for [CloudFest](#future-work-at-cloudfest). Further destinations and a public SDK can follow independently of the WordPress release.
+3. **Follow-up work.** Pursue comment import and CLI transfer approvals through their own proposals. Draft types, fixtures, and a worked example could help contributors explore [other destinations](#other-destinations) independently of the WordPress release.
 
 ## Alternatives
 
@@ -496,7 +496,7 @@ Turn each failure into an evaluation case. Fix repeatable data-handling errors i
 - **Migration through the MCP server only.** It works without a filesystem, but the agent sees only what tools return and can't test transforms or run the site.
 - **Seed files as the load format.** Seed entries carry no original dates or source identity. Seeds remain the schema format.
 - **Generate a site package directly.** This would reuse transfer recovery and reference handling locally. It would also couple the writer to the package representation of schema, revisions, and media, and require an empty local target for each iteration. The REST approach lets the agent update a working preview.
-- **An EmDash-specific record format.** This would simplify the first mapping. Keeping source keys and symbolic references independent of the writer lets the CloudFest team try other destinations without rewriting each reader.
+- **An EmDash-specific record format.** This would simplify the first mapping. Keeping source keys and symbolic references independent of the writer lets contributors try other destinations without rewriting each reader.
 - **Loading straight into production over REST.** This makes recovery a production concern. An empty private deployment lets the owner review the import plan and verify the result before it receives traffic.
 - **A fixed sequence of phases.** A checklist can help an agent discover unfamiliar work, but it can also delay a useful prototype or require checks before the relevant routes exist. The corpus comparison tests whether a particular sequence improves the result.
 - **A design led by the hosted sandbox.** Assistant-specific workflows would multiply the paths to test. File-based progress, explicit environment requirements, and recoverable operations also serve local users.
