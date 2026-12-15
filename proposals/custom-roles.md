@@ -172,17 +172,45 @@ The request in #2332 becomes a custom base role with the ten Subscriber permissi
 | Base role           | The user's one site-wide role: a built-in role, or the custom role in `users.role_id`. Its permissions apply in every collection. |
 | Role assignment     | A row in `_emdash_role_assignments` that gives a user a role, built-in or custom, in one collection.                              |
 | Collection-eligible | A permission that a collection assignment activates: every `content:*` permission, and `editorial:*` once it exists.              |
-| Actor               | The signed-in user together with the permissions of the base role and the user's role assignments. Every check receives an actor. |
+| Actor               | The principal a check is about: a signed-in user with the base role and the user's role assignments, possibly calling through an API token or for a plugin. Every check receives an actor; [Check](#check) defines the type. |
 
 ### Check
 
-The existing helpers in `@emdash-cms/auth` decide, with an optional resource:
+`@emdash-cms/auth` exports the actor and the resource as types, and the existing helpers decide for an actor, with an optional resource:
 
 ```ts
-hasPermission(actor: Actor | null, permission: Permission, resource?: { collection?: string }): boolean
-canActOnOwn(actor: Actor | null, ownerId: string, own: Permission, any: Permission, resource?: { collection?: string }): boolean
+export interface PermissionResource {
+	collection?: string;
+}
+
+export interface ActorRole {
+	id: string;
+	permissions: readonly Permission[];
+}
+
+export interface ActorAssignment {
+	collection: string;
+	role: RoleLevel | ActorRole;
+}
+
+export interface Actor {
+	id: string;
+	role: RoleLevel;
+	customRole?: ActorRole | null;
+	assignments?: readonly ActorAssignment[];
+	tokenScopes?: readonly string[];
+	pluginId?: string;
+}
+
+hasPermission(actor: (Partial<Actor> & Pick<Actor, "role">) | null | undefined, permission: Permission, resource?: PermissionResource): boolean
+canActOnOwn(actor: Actor | null | undefined, ownerId: string, own: Permission, any: Permission, resource?: PermissionResource): boolean
 ```
 
+- `id` is the user's id, and `role` is the base role's [compatibility level](#compatibility-level).
+- `customRole` is the custom base role with its parsed permissions, or `null` for a built-in base role. `assignments` lists the user's role assignments, each with its collection and either a built-in level or a custom role. The user lookup sets both on every actor it builds ([Loading the role](#loading-the-role)).
+- An actor without `customRole` is decided by `role` alone, like code that reads the level, and an actor without `assignments` holds none. A hand-built actor therefore never gains an assignment, but for a user whose custom base role is narrower than its level it can pass a check the role fails. Core passes the actor from the user lookup, never one built from `users.role`.
+- `tokenScopes` holds the scopes of the API token the request uses, and `pluginId` the plugin a route or hook runs for. The checks in this RFC read neither; scopes are checked as [Tokens](#tokens) describes.
+- The types and the resource argument shipped ahead of phase 1 in #5390, with no change in behavior. `customRole` and `assignments` arrive in phase 2.
 - A missing actor is a denial.
 - The base role decides first, with or without a collection. For a built-in base role, the answer is `actor.role >= Permissions[permission]`, as today. For a custom base role, the answer is whether the role holds the permission.
 - Otherwise a role assignment satisfies the check when the check names its collection in `resource.collection`, the permission is collection-eligible, and the assigned role holds it. An assigned built-in role holds the permissions the map gives its level. A check that names no collection is decided by the base role alone.
@@ -339,7 +367,7 @@ Three surfaces keep requiring `content:read_drafts`, so their queries carry no o
 
 ### Plugins
 
-The plugin route contract does not change. A route names a core permission and defaults to `plugins:manage`. The dispatcher passes the actor, so a user whose base role holds the named permission can call the route. On the entry editor's extension route (`content/{collection}/{id}/plugin-extensions/…`), the host passes the collection from its own route, after checking it against the extension's collection list and loading the entry from it, so a collection assignment can satisfy that route. The plugin's request body never supplies the collection. The general plugin route has no trusted collection, so only the base role satisfies it. `ctx.user.role` in plugin routes and `actor.role` in content hooks carry the base role's compatibility level.
+The plugin route contract does not change. A route names a core permission and defaults to `plugins:manage`. The dispatcher passes the actor, so a user whose base role holds the named permission can call the route. On the entry editor's extension route (`content/{collection}/{id}/plugin-extensions/…`), the host passes the collection from its own route, after checking it against the extension's collection list and loading the entry from it, so a collection assignment can satisfy that route. The plugin's request body never supplies the collection. The general plugin route has no trusted collection, so only the base role satisfies it. `ctx.user.role` in plugin routes and `actor.role` in content hooks, whose `ActorInfo` type stays separate from `Actor`, carry the base role's compatibility level.
 
 A plugin route runs with the plugin's capabilities, not with the caller's permissions: the plugin context is built per plugin, and a plugin that reads or writes content through its capabilities reaches every collection. The permission on the route decides who may call it; what the route then does is bounded by the plugin. A policy hook that compares `actor.role` therefore sees Sam from the example as a Subscriber.
 
@@ -497,8 +525,8 @@ The extra query on authenticated pages is the existing user lookup, which carrie
 
 | Phase | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Schema change |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 1     | Permission names replace the role comparisons in the user-management, API token and OAuth client routes, MCP and visual editing, with a new Admin-level name where none exists yet. Effective permissions in `/auth/me`, with the equivalence test. `useCan` in the admin. Plugin pages, widgets and panels visible by permission. Draft-only edits.                                                                                                                                                                                                                                    | None          |
-| 2     | `_emdash_roles`, `_emdash_role_assignments` for users in collections, the invite and allowed-domain assignment tables, and the references. The optional resource on the checks, and `requireEntryPerm` for single-entry checks. Collection scope in content routes, cross-collection reads and MCP tools. The roles and role-assignment APIs, collection access on invites and allowed domains, the seed section and the CLI. Role slugs in identity-provider mappings. Token scopes derived from the base role and assignments. Custom roles in the user role picker. The route audit. | Additive      |
+| 1     | The `Actor` and `PermissionResource` types and the optional resource on the checks, which decides nothing yet (#5390). Permission names replace the role comparisons in the user-management, API token and OAuth client routes, MCP and visual editing, with a new Admin-level name where none exists yet. Effective permissions in `/auth/me`, with the equivalence test. `useCan` in the admin. Plugin pages, widgets and panels visible by permission. Draft-only edits.                                                                                                                                                                                                                                    | None          |
+| 2     | `_emdash_roles`, `_emdash_role_assignments` for users in collections, the invite and allowed-domain assignment tables, and the references. `customRole` and `assignments` on the actor, the resource deciding in the checks, and `requireEntryPerm` for single-entry checks. Collection scope in content routes, cross-collection reads and MCP tools. The roles and role-assignment APIs, collection access on invites and allowed domains, the seed section and the CLI. Role slugs in identity-provider mappings. Token scopes derived from the base role and assignments. Custom roles in the user role picker. The route audit. | Additive      |
 | 3     | The [role editor](#role-editor): a Roles page and a permission matrix that can start from a built-in role as a template. [Collection access](#collection-access) on the user, invite and allowed-domain screens. Documentation.                                                                                                                                                                                                                                                                                                                                                         | None          |
 | 4     | `content:read_own_drafts` in the map and the role editor. The read policy, `entryReadAccess` and `entryListScope`, on the single-entry routes, the list routes and the MCP list tools.                                                                                                                                                                                                                                                                                                                                                                                                  | None          |
 
