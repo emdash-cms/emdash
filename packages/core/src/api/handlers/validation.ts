@@ -14,6 +14,7 @@
  * code and any bound that failed, so the admin can word them for editors.
  */
 
+import { LayoutRejected, parseLayout } from "@emdash-cms/visual-builder/document";
 import { sql, type Kysely } from "kysely";
 
 import type { Database } from "../../database/types.js";
@@ -26,6 +27,7 @@ import { SchemaRegistry } from "../../schema/registry.js";
 import type { CollectionWithFields, Field } from "../../schema/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
+import { holdsPageLayouts, PAGE_LAYOUT_FIELD } from "../../visual-builder/page-layout.js";
 
 export type { ContentValidationIssue } from "../../schema/content-validation.js";
 
@@ -96,6 +98,25 @@ export async function validateContentData(
 	if (!fieldResult.ok) {
 		if (fieldResult.error.code === "UNSUPPORTED_FIELD_TYPE") return fieldResult;
 		issues.push(...fieldResult.error.details.issues);
+	}
+
+	// A page layout is read on every public request, so a document the renderer's
+	// validation rejects is refused here rather than stored and served as an error.
+	if (
+		holdsPageLayouts(collectionWithFields) &&
+		Object.hasOwn(data, PAGE_LAYOUT_FIELD) &&
+		!isMissing(data[PAGE_LAYOUT_FIELD])
+	) {
+		try {
+			parseLayout(data[PAGE_LAYOUT_FIELD]);
+		} catch (error) {
+			if (!(error instanceof LayoutRejected)) throw error;
+			issues.push({
+				path: PAGE_LAYOUT_FIELD,
+				code: "invalid_layout",
+				message: error.message,
+			});
+		}
 	}
 
 	// Reference target existence. Only check fields that:

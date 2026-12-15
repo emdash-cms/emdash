@@ -13,6 +13,7 @@ import {
 	renderChrome,
 } from "../../src/astro/middleware/visual-builder-chrome.js";
 import { layoutTag } from "../../src/cache/chrome-tags.js";
+import { setI18nConfig } from "../../src/i18n/config.js";
 import { ContentRepository } from "../../src/database/repositories/content.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import { createLayoutStore, type LayoutStore } from "../../src/visual-builder/store.js";
@@ -401,6 +402,84 @@ describeEachDialect("visual builder chrome", (dialect) => {
 
 			const { result } = await run("/posts/hello", notFound);
 			expect(result.status).toBe(404);
+		});
+	});
+
+	describe("locale fallback", () => {
+		afterEach(() => setI18nConfig(null));
+
+		it("shows the published English header on a French request and tags the page with both locales", async () => {
+			setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+			await publishSiteLayouts("English header", null);
+
+			const fr = renderChrome(await loadSiteChrome(store, "fr"), "");
+			expect(fr).toContain("English header");
+
+			const set = vi.fn();
+			const cache = { enabled: true, options: { maxAge: 60, tags: [] }, set };
+			await onRequest(
+				{ ...context("/fr/blog/post"), cache, currentLocale: "fr" } as unknown as MiddlewareContext,
+				async () => html(),
+			);
+			expect(set).toHaveBeenCalledWith({
+				tags: [
+					layoutTag("header", "fr"),
+					layoutTag("footer", "fr"),
+					layoutTag("header", "en"),
+					layoutTag("footer", "en"),
+				],
+			});
+		});
+
+		it("renders no chrome when no locale of the chain has one", async () => {
+			setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+			const fr = await loadSiteChrome(store, "fr");
+			expect(fr).toEqual({ header: "", footer: "" });
+		});
+	});
+
+	describe("invalid stored layouts", () => {
+		async function corrupt(id: string) {
+			await ctx.db
+				.updateTable("_emdash_layout_revisions")
+				.set({ data: JSON.stringify({ sections: [{ nope: true }] }) })
+				.where("id", "=", id)
+				.execute();
+		}
+
+		it("does not fail a public page when the published header is invalid", async () => {
+			const saved = await store.saveDraft(EDITOR, HEADER, "en", layout("Top bar"));
+			await store.publish(EDITOR, HEADER, "en");
+			await corrupt(saved.id);
+
+			const { result } = await run("/blog/post", () => html());
+			expect(result.status).toBe(200);
+			expect(await result.text()).toBe(SITE_PAGE);
+		});
+
+		it("answers 404, not 500, for a builder page whose published layout is invalid", async () => {
+			const notFound = () => html("<!doctype html><html><body>404</body></html>", 404);
+			const page = await createBuilderPage(EDITOR.id, { slug: "broken", status: "draft" });
+			await store.saveDraft(EDITOR, page, "en", layout("Fine"));
+			await store.publish(EDITOR, page, "en");
+			await ctx.db
+				.updateTable("ec_landing" as never)
+				.set({ layout: JSON.stringify({ sections: [{ nope: true }] }) } as never)
+				.where("id" as never, "=", page.id as never)
+				.execute();
+
+			const { result } = await run("/broken", notFound);
+			expect(result.status).toBe(404);
+		});
+
+		it("refuses an invalid layout on an ordinary content save", async () => {
+			const page = await createBuilderPage(EDITOR.id, { slug: "saved", status: "draft" });
+			const runtime = handlersFromRuntime(createTestRuntime(ctx.db));
+			const result = await runtime.handleContentUpdate("landing", page.id, {
+				data: { layout: { sections: [{ nope: true }] } },
+				actor: { id: EDITOR.id, role: EDITOR.role },
+			});
+			expect(result.success).toBe(false);
 		});
 	});
 

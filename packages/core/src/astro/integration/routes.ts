@@ -1058,6 +1058,16 @@ export function injectCoreRoutes(
 	});
 
 	injectRoute({
+		pattern: "/_emdash/api/visual-builder/history",
+		entrypoint: resolveRoute("api/visual-builder/history.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/api/visual-builder/restore",
+		entrypoint: resolveRoute("api/visual-builder/restore.ts"),
+	});
+
+	injectRoute({
 		pattern: "/_emdash/api/visual-builder/fonts",
 		entrypoint: resolveRoute("api/visual-builder/fonts.ts"),
 	});

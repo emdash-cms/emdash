@@ -305,6 +305,83 @@ describe("Canvas", () => {
 		});
 	});
 
+	it("keeps what was saved on screen, and the next save sends both changes", async () => {
+		const screen = await renderCanvas();
+		await screen.getByRole("textbox", { name: "Heading text" }).fill("Welcome");
+		await screen.getByRole("button", { name: "Save draft" }).click();
+		await expect.element(screen.getByText("Draft saved")).toBeInTheDocument();
+		// Not the document the page loaded with.
+		await expect.element(screen.getByRole("textbox", { name: "Heading text" })).toHaveValue("Welcome");
+
+		await screen.getByRole("textbox", { name: "Text", exact: true }).fill("Second");
+		await screen.getByRole("button", { name: "Save draft" }).click();
+		await vi.waitFor(() => expect(writes()).toHaveLength(2));
+		expect(writes()[1]!.body).toMatchObject({
+			rev: "r2",
+			document: {
+				sections: [
+					{
+						columns: [
+							{
+								blocks: [
+									{ type: "heading", text: "Welcome" },
+									{ type: "text", text: "Second" },
+								],
+							},
+						],
+					},
+				],
+			},
+		});
+	});
+
+	it("carries the saved revision into the next save when the publish after it fails", async () => {
+		mockFetch.on(
+			"POST",
+			PUBLISH_URL,
+			{ success: false, error: { code: "FORBIDDEN", message: "Missing permission" } },
+			403,
+		);
+		const screen = await renderCanvas();
+		await screen.getByRole("textbox", { name: "Heading text" }).fill("Live");
+		await screen.getByRole("button", { name: "Publish", exact: true }).click();
+		await expect.element(screen.getByRole("alert")).toHaveTextContent("Missing permission");
+
+		await screen.getByRole("textbox", { name: "Heading text" }).fill("Live again");
+		await screen.getByRole("button", { name: "Save draft" }).click();
+		await vi.waitFor(() => expect(writes().filter((w) => w.method === "PUT")).toHaveLength(2));
+		const saves = writes().filter((w) => w.method === "PUT");
+		expect(saves[0]!.body).toMatchObject({ rev: "r1" });
+		expect(saves[1]!.body).toMatchObject({ rev: "r2" });
+	});
+
+	it("shows the error and disables editing, saving and publishing when the draft fails to load", async () => {
+		mockFetch.on(
+			"GET",
+			LAYOUT_URL,
+			{ success: false, error: { code: "LAYOUT_READ_ERROR", message: "Could not read" } },
+			500,
+		);
+		const screen = await render(<Canvas target={{ kind: "header" }} locale="en" />);
+		await expect.element(screen.getByRole("alert")).toHaveTextContent("Could not read");
+		await expect.element(screen.getByRole("button", { name: "Save draft" })).toBeDisabled();
+		await expect.element(screen.getByRole("button", { name: "Publish", exact: true })).toBeDisabled();
+		expect(document.querySelector("textarea, input[type=text]")).toBeNull();
+
+		mockFetch.on("GET", LAYOUT_URL, { data: { document: DOCUMENT, rev: "r1" } });
+		await screen.getByRole("button", { name: "Retry" }).click();
+		await expect.element(screen.getByRole("textbox", { name: "Heading text" })).toBeInTheDocument();
+	});
+
+	it("keeps the moved block selected", async () => {
+		const screen = await renderCanvas();
+		await screen.getByRole("textbox", { name: "Heading text" }).click();
+		await screen.getByRole("button", { name: "Move down" }).click();
+		// Selection followed the heading to index 1, so it can move up again but not down.
+		await expect.element(screen.getByRole("button", { name: "Move down" })).toBeDisabled();
+		await expect.element(screen.getByRole("button", { name: "Move up" })).toBeEnabled();
+	});
+
 	it("keeps the document and shows the server's message when a save is rejected", async () => {
 		mockFetch.on(
 			"PUT",

@@ -23,7 +23,7 @@ import { GENERIC_FONT_IDS, resolveDevice } from "@emdash-cms/visual-builder/styl
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import { DialogError, getMutationError } from "../components/DialogError.js";
@@ -33,7 +33,9 @@ import {
 	FONT_LIST_KEY,
 	fetchFontList,
 	fetchLayoutDraft,
+	fetchLayoutHistory,
 	publishLayout,
+	restoreLayoutRevision,
 	saveLayoutDraft,
 	type LayoutDraft,
 	type LayoutTarget,
@@ -61,6 +63,7 @@ import {
 	sectionClass,
 	setColumnCount,
 	setSplit,
+	toColorInputValue,
 	updateBlock,
 	updateDeviceStyle,
 	updateSection,
@@ -120,10 +123,17 @@ const BLOCK_NAMES: Readonly<Record<Block["type"], MessageDescriptor>> = {
 	spacer: msg`Spacer`,
 };
 
-/** Heading defaults first, so a style set on a heading overrides them. */
+/**
+ * What the browser gives a heading or a paragraph on a public page, for the
+ * canvas elements that stand in for them. It comes first, so a style set on the
+ * block overrides it the way it overrides the browser's.
+ */
 const HEADING_CSS =
-	".vbc-heading-1{font-size:2em;font-weight:700}.vbc-heading-2{font-size:1.5em;font-weight:700}" +
-	".vbc-heading-3{font-size:1.17em;font-weight:700}.vbc-heading-4{font-size:1em;font-weight:700}";
+	".vbc-heading-1{font-size:2em;font-weight:700;margin:.67em 0}" +
+	".vbc-heading-2{font-size:1.5em;font-weight:700;margin:.83em 0}" +
+	".vbc-heading-3{font-size:1.17em;font-weight:700;margin:1em 0}" +
+	".vbc-heading-4{font-size:1em;font-weight:700;margin:1.33em 0}" +
+	".vbc-text{margin:1em 0}";
 
 /** What the image picker is choosing an image for. */
 type PickerPurpose =
@@ -237,7 +247,7 @@ function ColorField({
 						type="color"
 						aria-label={label}
 						className="h-8 w-12 cursor-pointer rounded border border-kumo-line bg-transparent"
-						value={value}
+						value={toColorInputValue(value)}
 						onChange={(e) => onChange(e.target.value)}
 					/>
 					<Button variant="ghost" size="sm" aria-label={t`Clear ${label}`} onClick={() => onChange(undefined)}>
@@ -568,7 +578,8 @@ function CanvasBlock({
 		"relative cursor-pointer rounded-sm outline-offset-2",
 		selected ? "outline-2 outline-kumo-brand" : "outline-1 outline-dashed outline-transparent hover:outline-kumo-line",
 	);
-	const heading = block.type === "heading" ? `vbc-heading-${block.level}` : "";
+	const heading =
+		block.type === "heading" ? `vbc-heading-${block.level}` : block.type === "text" ? "vbc-text" : "";
 
 	let content: React.ReactNode;
 	switch (block.type) {
@@ -651,17 +662,24 @@ function mediaToRef(item: MediaItem): MediaRef | null {
 export interface CanvasProps {
 	target: LayoutTarget;
 	locale: string;
+	/** The site's locales, when it has more than one. Shows the language switcher. */
+	locales?: readonly string[];
+	onLocaleChange?: (locale: string) => void;
 }
 
-export function Canvas({ target, locale }: CanvasProps) {
+export function Canvas({ target, locale, locales, onLocaleChange }: CanvasProps) {
 	const { t, i18n } = useLingui();
+	const queryClient = useQueryClient();
 	// The site's font list, set by an Admin in settings. Typography offers only these.
 	const fontList = useQuery({ queryKey: FONT_LIST_KEY, queryFn: fetchFontList, staleTime: 60_000 });
 	const fonts = fontList.data?.fonts ?? FALLBACK_FONTS;
 	const targetKey = target.kind === "page" ? `page:${target.collection}:${target.id}` : target.kind;
 
+	const draftKey = ["visual-builder", targetKey, locale] as const;
+	const historyKey = ["visual-builder-history", targetKey, locale] as const;
+
 	const query = useQuery({
-		queryKey: ["visual-builder", targetKey, locale],
+		queryKey: draftKey,
 		queryFn: async (): Promise<LayoutDraft> => {
 			const draft = await fetchLayoutDraft(target, locale);
 			return {
@@ -675,16 +693,17 @@ export function Canvas({ target, locale }: CanvasProps) {
 	});
 
 	const [edited, setEdited] = React.useState<LayoutDocument | null>(null);
-	const [rev, setRev] = React.useState<string | undefined>();
 	const [device, setDevice] = React.useState<Device>("desktop");
+	const [historyOpen, setHistoryOpen] = React.useState(false);
 	const [previewing, setPreviewing] = React.useState(false);
 	const [selection, setSelection] = React.useState<SelectionPath | null>(null);
 	const [picker, setPicker] = React.useState<PickerPurpose | null>(null);
 	const [pickerError, setPickerError] = React.useState<string | null>(null);
 	const [status, setStatus] = React.useState<string | null>(null);
 
+	const loadFailed = query.isError && query.data === undefined;
 	const doc = edited ?? query.data?.document ?? EMPTY_DOCUMENT;
-	const currentRev = rev ?? query.data?.rev;
+	const currentRev = query.data?.rev;
 	const dirty = edited !== null;
 
 	const change = (next: LayoutDocument) => {
@@ -692,32 +711,96 @@ export function Canvas({ target, locale }: CanvasProps) {
 		setStatus(null);
 	};
 
+	/**
+	 * Record a write the server accepted: the cache holds what was sent and the
+	 * revision it returned, so the screen never falls back to the document the
+	 * page loaded with and the next write carries the new revision. The edits are
+	 * cleared only when they are still what was sent; anything typed while the
+	 * request was in flight stays.
+	 */
+	const commit = (sent: LayoutDocument | null, nextRev: string | undefined) => {
+		queryClient.setQueryData<LayoutDraft>(draftKey, (previous) => {
+			const nextRevision = nextRev ?? previous?.rev;
+			return {
+				document: sent ?? previous?.document ?? null,
+				...(nextRevision === undefined ? {} : { rev: nextRevision }),
+			};
+		});
+		if (sent) setEdited((current) => (current === sent ? null : current));
+		void queryClient.invalidateQueries({ queryKey: historyKey });
+	};
+
 	const save = useMutation({
-		mutationFn: () => saveLayoutDraft(target, locale, doc, currentRev),
-		onSuccess: (result) => {
-			setRev(result.rev ?? currentRev);
-			setEdited(null);
+		mutationFn: (sent: LayoutDocument) => saveLayoutDraft(target, locale, sent, currentRev),
+		onSuccess: (result, sent) => {
+			commit(sent, result.rev);
 			setStatus(t`Draft saved`);
 		},
 	});
 
 	const publish = useMutation({
-		mutationFn: async () => {
+		mutationFn: async (sent: LayoutDocument) => {
 			// Publishing sends what is on the canvas, so unsaved edits become the draft first.
 			let nextRev = currentRev;
-			if (dirty) nextRev = (await saveLayoutDraft(target, locale, doc, currentRev)).rev ?? nextRev;
+			if (dirty) {
+				const saved = await saveLayoutDraft(target, locale, sent, currentRev);
+				nextRev = saved.rev ?? nextRev;
+				// The draft is saved even if the publish below fails, and a page's next
+				// write has to carry the revision this save returned.
+				commit(sent, saved.rev);
+			}
 			const published = await publishLayout(target, locale, nextRev);
-			return { rev: published.rev ?? nextRev };
+			return published.rev ?? nextRev;
 		},
-		onSuccess: (result) => {
-			setRev(result.rev);
-			setEdited(null);
+		onSuccess: (nextRev) => {
+			commit(null, nextRev);
 			setStatus(t`Published`);
 		},
 	});
 
-	const busy = save.isPending || publish.isPending;
-	const error = getMutationError(save.error ?? publish.error) ?? getMutationError(query.error);
+	const restore = useMutation({
+		mutationFn: (revisionId: string) => restoreLayoutRevision(target, locale, revisionId),
+		onSuccess: () => {
+			setEdited(null);
+			setSelection(null);
+			setStatus(t`Revision restored as the draft`);
+			void queryClient.invalidateQueries({ queryKey: draftKey, exact: true });
+			void queryClient.invalidateQueries({ queryKey: historyKey });
+		},
+	});
+
+	const history = useQuery({
+		queryKey: historyKey,
+		queryFn: () => fetchLayoutHistory(target, locale),
+		enabled: historyOpen && !loadFailed,
+	});
+
+	const busy = save.isPending || publish.isPending || restore.isPending;
+	const error =
+		getMutationError(save.error ?? publish.error ?? restore.error) ?? getMutationError(query.error);
+
+	const movable = !selection
+		? null
+		: selection.column !== undefined && selection.block !== undefined
+			? {
+					index: selection.block,
+					count: doc.sections[selection.section]?.columns[selection.column]?.blocks.length ?? 0,
+				}
+			: { index: selection.section, count: doc.sections.length };
+
+	/** Move the selection's section or block, and keep the selection on it. */
+	const move = (delta: -1 | 1) => {
+		if (!selection || !movable) return;
+		const to = movable.index + delta;
+		if (to < 0 || to >= movable.count) return;
+		if (selection.column !== undefined && selection.block !== undefined) {
+			change(moveBlock(doc, { ...selection, column: selection.column, block: selection.block }, delta));
+			setSelection({ ...selection, block: to });
+		} else {
+			change(moveSection(doc, selection.section, delta));
+			setSelection({ section: to });
+		}
+	};
 
 	const selectedSection = selection ? doc.sections[selection.section] : undefined;
 	const selectedBlock =
@@ -786,11 +869,50 @@ export function Canvas({ target, locale }: CanvasProps) {
 		return <p role="status">{t`Loading`}</p>;
 	}
 
+	// Without the stored document the canvas would show an empty one that a save
+	// then writes over it, so nothing is editable until the load succeeds.
+	if (loadFailed) {
+		return (
+			<div className="grid gap-4">
+				<header className="flex flex-wrap items-center justify-between gap-3 border-b border-kumo-line pb-4">
+					<h1 className="text-2xl font-semibold leading-tight">{title}</h1>
+					<div className="flex flex-wrap items-center gap-3">
+						<Button variant="secondary" disabled>
+							{t`Save draft`}
+						</Button>
+						<Button variant="primary" disabled>
+							{t`Publish`}
+						</Button>
+					</div>
+				</header>
+				<DialogError message={error} />
+				<div>
+					<Button variant="secondary" disabled={query.isFetching} onClick={() => void query.refetch()}>
+						{t`Retry`}
+					</Button>
+				</div>
+			</div>
+		);
+	}
+
 	return (
 		<div className="grid gap-4">
 			<header className="flex flex-wrap items-center justify-between gap-3 border-b border-kumo-line pb-4">
 				<h1 className="text-2xl font-semibold leading-tight">{title}</h1>
 				<div className="flex flex-wrap items-center gap-3">
+					{locales && locales.length > 1 && (
+						<Select
+							label={t`Language`}
+							className="min-w-28"
+							value={locale}
+							// A switch reloads the canvas, so edits not saved yet would be lost.
+							disabled={dirty || busy}
+							onValueChange={(next) => {
+								if (next && next !== locale) onLocaleChange?.(next);
+							}}
+							items={Object.fromEntries(locales.map((code) => [code, code]))}
+						/>
+					)}
 					<div role="group" aria-label={t`Device`} className="flex gap-1">
 						{DEVICES.map((d) => (
 							<Button
@@ -811,10 +933,33 @@ export function Canvas({ target, locale }: CanvasProps) {
 					>
 						{t`Preview`}
 					</Button>
-					<Button variant="secondary" disabled={busy} onClick={() => save.mutate()}>
+					<Button
+						variant={historyOpen ? "primary" : "secondary"}
+						aria-pressed={historyOpen}
+						onClick={() => setHistoryOpen((open) => !open)}
+					>
+						{t`History`}
+					</Button>
+					<Button
+						variant="secondary"
+						disabled={busy}
+						onClick={() => {
+							publish.reset();
+							restore.reset();
+							save.mutate(doc);
+						}}
+					>
 						{save.isPending ? t`Saving...` : t`Save draft`}
 					</Button>
-					<Button variant="primary" disabled={busy} onClick={() => publish.mutate()}>
+					<Button
+						variant="primary"
+						disabled={busy}
+						onClick={() => {
+							save.reset();
+							restore.reset();
+							publish.mutate(doc);
+						}}
+					>
 						{publish.isPending ? t`Publishing...` : t`Publish`}
 					</Button>
 				</div>
@@ -827,9 +972,46 @@ export function Canvas({ target, locale }: CanvasProps) {
 				</p>
 			)}
 
+			{historyOpen && (
+				<section aria-label={t`History`} className="grid gap-2 rounded-md border border-kumo-line p-4">
+					<h2 className="text-base font-semibold">{t`History`}</h2>
+					{dirty && (
+						<p className="text-sm text-kumo-subtle">{t`Save your changes before restoring a revision.`}</p>
+					)}
+					{history.isPending && <p role="status">{t`Loading`}</p>}
+					{history.isError && <DialogError message={getMutationError(history.error)} />}
+					{history.data?.length === 0 && (
+						<p className="text-sm text-kumo-subtle">{t`No revisions yet.`}</p>
+					)}
+					<ul className="grid gap-1">
+						{history.data?.map((revision) => (
+							<li key={revision.id} className="flex items-center justify-between gap-3">
+								<span className="text-sm">
+									{new Date(revision.createdAt).toLocaleString(i18n.locale)}
+									{" - "}
+									{revision.author ?? t`Unknown author`}
+								</span>
+								<Button
+									size="sm"
+									variant="secondary"
+									disabled={busy || dirty}
+									onClick={() => {
+										save.reset();
+										publish.reset();
+										restore.mutate(revision.id);
+									}}
+								>
+									{t`Restore`}
+								</Button>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
 			<div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<div className="min-w-0 overflow-x-auto rounded-md border border-kumo-line bg-kumo-recessed p-4">
-					<div className="mx-auto" style={{ width: width === null ? "100%" : `${width}px`, maxWidth: "100%" }}>
+					<div className="mx-auto" style={{ width: `${width}px` }}>
 						{previewing ? (
 							<iframe
 								title={t`Preview`}
@@ -851,10 +1033,10 @@ export function Canvas({ target, locale }: CanvasProps) {
 										role="group"
 										aria-label={t`Section ${s + 1}`}
 										className={cn(
-											"relative border border-dashed",
+											"relative outline-offset-[-1px]",
 											selection?.section === s && selection.column === undefined
-												? "border-kumo-brand"
-												: "border-transparent hover:border-kumo-line",
+												? "outline-2 outline-kumo-brand"
+												: "outline-1 outline-dashed outline-transparent hover:outline-kumo-line",
 										)}
 									>
 										<div className="absolute -top-px left-0 z-10">
@@ -872,7 +1054,7 @@ export function Canvas({ target, locale }: CanvasProps) {
 										</div>
 										<div className={sectionClass(s)} onClick={() => setSelection({ section: s })}>
 											{section.columns.map((column, c) => (
-												<div key={c} className="vb-col grid min-w-0 content-start gap-2 p-2">
+												<div key={c} className="vb-col min-w-0">
 													{column.blocks.map((block, b) => (
 														<CanvasBlock
 															key={b}
@@ -944,26 +1126,16 @@ export function Canvas({ target, locale }: CanvasProps) {
 								<Button
 									size="sm"
 									variant="secondary"
-									onClick={() =>
-										selection.column !== undefined && selection.block !== undefined
-											? change(
-													moveBlock(doc, { ...selection, column: selection.column, block: selection.block }, -1),
-												)
-											: change(moveSection(doc, selection.section, -1))
-									}
+									disabled={!movable || movable.index === 0}
+									onClick={() => move(-1)}
 								>
 									{t`Move up`}
 								</Button>
 								<Button
 									size="sm"
 									variant="secondary"
-									onClick={() =>
-										selection.column !== undefined && selection.block !== undefined
-											? change(
-													moveBlock(doc, { ...selection, column: selection.column, block: selection.block }, 1),
-												)
-											: change(moveSection(doc, selection.section, 1))
-									}
+									disabled={!movable || movable.index >= movable.count - 1}
+									onClick={() => move(1)}
 								>
 									{t`Move down`}
 								</Button>

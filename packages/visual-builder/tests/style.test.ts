@@ -67,7 +67,7 @@ describe("styleToCss", () => {
 			"width:100%",
 			"max-width:1200px",
 			"gap:16px",
-			"justify-content:center",
+			"text-align:center",
 			"align-items:flex-end",
 			"min-height:300px",
 			"margin-top:8px",
@@ -94,6 +94,20 @@ describe("styleToCss", () => {
 		expect(declarations.lastIndexOf("margin-left:-4px")).toBeGreaterThan(
 			declarations.indexOf("margin-left:auto"),
 		);
+	});
+
+	it("writes horizontal alignment as properties that move the content", () => {
+		const style = (alignX: "start" | "center" | "end"): Style => ({ base: { alignX } });
+		// Text and buttons: text-align. justify-content does nothing on them.
+		expect(styleToCss(style("center"), "desktop", "block")).toBe("text-align:center");
+		expect(styleToCss(style("end"), "desktop", "block")).toBe("text-align:end");
+		// A section is a grid whose fr tracks fill it: align the text and each column's content.
+		expect(styleToCss(style("end"), "desktop", "section")).toBe("text-align:end;justify-items:end");
+		// An image is a block box: auto margins move it.
+		expect(styleToCss(style("center"), "desktop", "image")).toBe("margin-left:auto;margin-right:auto");
+		expect(styleToCss(style("end"), "desktop", "image")).toBe("margin-left:auto");
+		expect(styleToCss(style("start"), "desktop", "image")).toBe("margin-right:auto");
+		expect(styleToCss(style("center"))).not.toContain("justify-content");
 	});
 
 	it("maps full width and visibility", () => {

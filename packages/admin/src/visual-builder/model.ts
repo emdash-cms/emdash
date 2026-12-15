@@ -17,18 +17,40 @@ import type {
 	StylePartial,
 } from "@emdash-cms/visual-builder/document";
 import type { ResolveMedia } from "@emdash-cms/visual-builder/render";
-import { columnsToCss, styleToCss, type Device } from "@emdash-cms/visual-builder/style";
+import {
+	columnsToCss,
+	styleToCss,
+	type Device,
+	type StyleTarget,
+} from "@emdash-cms/visual-builder/style";
 
 export type { Device };
 
 export const DEVICES: readonly Device[] = ["desktop", "tablet", "mobile"];
 
-/** Canvas width of each device, in CSS pixels. `null` fills the available width. */
-export const DEVICE_WIDTH: Readonly<Record<Device, number | null>> = {
-	desktop: null,
+/**
+ * Canvas width of each device, in CSS pixels. The preview frame takes this as its
+ * viewport, so each width has to fall in the range the renderer's media queries
+ * give that device: above 1024 for desktop, 641 to 1024 for tablet, up to 640
+ * for mobile. A frame that does not fit the screen scrolls; it is never narrowed.
+ */
+export const DEVICE_WIDTH: Readonly<Record<Device, number>> = {
+	desktop: 1280,
 	tablet: 768,
 	mobile: 375,
 };
+
+/**
+ * The `#rrggbb` a color input shows for a stored hex color. An input accepts only
+ * that form, so `#rgb` is expanded and any alpha digits are left out of the
+ * display; the stored value is not changed until the user picks a color.
+ */
+export function toColorInputValue(value: string): string {
+	const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])[0-9a-f]?$/i.exec(value);
+	if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+	const long = /^(#[0-9a-f]{6})(?:[0-9a-f]{2})?$/i.exec(value);
+	return long ? long[1]! : value;
+}
 
 export type TextBlockType = "heading" | "text" | "button" | "spacer";
 
@@ -303,8 +325,8 @@ export function blockClass(s: number, c: number, b: number): string {
  * A hidden element stays on the canvas, dimmed, so it can be selected and shown
  * again. Public pages and the preview hide it.
  */
-function canvasDeclarations(style: Style, device: Device): string {
-	return styleToCss(style, device).replace(/(^|;)display:none(?=;|$)/, "$1opacity:0.4");
+function canvasDeclarations(style: Style, device: Device, target: StyleTarget): string {
+	return styleToCss(style, device, target).replace(/(^|;)display:none(?=;|$)/, "$1opacity:0.4");
 }
 
 function rule(selector: string, ...declarations: string[]): string {
@@ -328,7 +350,7 @@ export function canvasCss(doc: LayoutDocument, device: Device): string {
 			rule(
 				`.${sectionClass(s)}`,
 				"display:grid",
-				canvasDeclarations(section.style, device),
+				canvasDeclarations(section.style, device, "section"),
 				columnsToCss(section.columns, device),
 			),
 		);
@@ -338,7 +360,7 @@ export function canvasCss(doc: LayoutDocument, device: Device): string {
 					rule(
 						`.${blockClass(s, c, b)}`,
 						BLOCK_BASE[block.type],
-						canvasDeclarations(block.style, device),
+						canvasDeclarations(block.style, device, block.type === "image" ? "image" : "block"),
 					),
 				);
 			});

@@ -14,6 +14,16 @@ export type Device = "desktop" | "tablet" | "mobile";
 const BOXED_WIDTH = 1200;
 
 const FLEX_ALIGN = { start: "flex-start", center: "center", end: "flex-end" } as const;
+const INLINE_ALIGN = { start: "start", center: "center", end: "end" } as const;
+
+/**
+ * What a style belongs to, which decides how horizontal alignment is written:
+ * - `section`: a grid. `text-align` moves the text and buttons inside it,
+ *   `justify-items` moves each column's content within its track.
+ * - `block`: text, heading, button or spacer. `text-align` moves the text.
+ * - `image`: a block-level box. Auto margins move the box itself.
+ */
+export type StyleTarget = "section" | "block" | "image";
 
 const HEX_COLOR = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FONT_ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
@@ -124,7 +134,11 @@ function sides(property: string, value: unknown, out: string[]): void {
  * CSS declarations (no braces) for the style on one device, `desktop` by
  * default. Returns an empty string when nothing is set.
  */
-export function styleToCss(style: Style, device: Device = "desktop"): string {
+export function styleToCss(
+	style: Style,
+	device: Device = "desktop",
+	target: StyleTarget = "block",
+): string {
 	const s = resolveDevice(style, device) as Record<string, unknown>;
 	const out: string[] = [];
 
@@ -139,8 +153,15 @@ export function styleToCss(style: Style, device: Device = "desktop"): string {
 	const gap = px(s.gap);
 	if (gap !== undefined) out.push(`gap:${gap}`);
 
-	if (typeof s.alignX === "string" && Object.hasOwn(FLEX_ALIGN, s.alignX)) {
-		out.push(`justify-content:${FLEX_ALIGN[s.alignX as keyof typeof FLEX_ALIGN]}`);
+	if (typeof s.alignX === "string" && Object.hasOwn(INLINE_ALIGN, s.alignX)) {
+		const align = INLINE_ALIGN[s.alignX as keyof typeof INLINE_ALIGN];
+		if (target === "image") {
+			if (align !== "start") out.push("margin-left:auto");
+			if (align !== "end") out.push("margin-right:auto");
+		} else {
+			out.push(`text-align:${align}`);
+			if (target === "section") out.push(`justify-items:${align}`);
+		}
 	}
 	if (typeof s.alignY === "string" && Object.hasOwn(FLEX_ALIGN, s.alignY)) {
 		out.push(`align-items:${FLEX_ALIGN[s.alignY as keyof typeof FLEX_ALIGN]}`);

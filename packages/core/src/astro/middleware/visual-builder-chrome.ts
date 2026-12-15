@@ -7,7 +7,11 @@
  * - The header goes right after the page's opening `<body>` tag and the footer
  *   right before its closing `</body>`. A site route keeps its own layout,
  *   `<head>` and `<main>`.
+ * - A locale with no published header or footer uses the one of the next locale
+ *   in its fallback chain. With none in the chain, nothing is added.
  * - An empty or unpublished header or footer adds nothing, not an empty element.
+ * - A stored layout that no longer passes validation is treated as unpublished:
+ *   it never fails the page it would have wrapped.
  * - Only published documents are public. A draft page shows only to a signed-in
  *   user who can edit it, on a response that is never cached.
  * - A path an Astro route already answers is never replaced. The fallback runs
@@ -18,7 +22,11 @@
  */
 
 import { canActOnOwn } from "@emdash-cms/auth";
-import { parseLayout, type LayoutDocument } from "@emdash-cms/visual-builder/document";
+import {
+	LayoutRejected,
+	parseLayout,
+	type LayoutDocument,
+} from "@emdash-cms/visual-builder/document";
 import {
 	renderLayout,
 	type ResolvedMedia,
@@ -35,14 +43,11 @@ import { ContentRepository } from "../../database/repositories/content.js";
 import { RevisionRepository } from "../../database/repositories/revision.js";
 import type { ContentItem } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
-import { getI18nConfig } from "../../i18n/config.js";
+import { getFallbackChain, getI18nConfig } from "../../i18n/config.js";
 import { localePathPrefix } from "../../i18n/resolve.js";
 import { SchemaRegistry } from "../../schema/registry.js";
-import {
-	createLayoutStore,
-	PAGE_LAYOUT_FIELD,
-	type LayoutStore,
-} from "../../visual-builder/store.js";
+import { holdsPageLayouts, PAGE_LAYOUT_FIELD } from "../../visual-builder/page-layout.js";
+import { createLayoutStore, type LayoutStore } from "../../visual-builder/store.js";
 import { markDraftAccess } from "./response-headers.js";
 
 const HEADER_MARKER = "<!--emdash-vb-header-->";
@@ -100,16 +105,53 @@ function renderSiteBlock(
 }
 
 /**
- * Read the published header and footer of `locale`. Two reads, none for
- * anything a document does not hold.
+ * A published read that treats a stored document failing today's validation as
+ * not published, so a bad row never turns a public page into an error.
+ */
+async function readPublishedOrNull(
+	store: Pick<LayoutStore, "readPublished">,
+	target: Parameters<LayoutStore["readPublished"]>[0],
+	locale: string,
+): Promise<LayoutDocument | null> {
+	try {
+		return await store.readPublished(target, locale);
+	} catch (error) {
+		if (error instanceof LayoutRejected) {
+			console.error(
+				`[visual-builder] Ignoring an invalid published ${target.kind} for "${locale}": ${error.message}`,
+			);
+			return null;
+		}
+		throw error;
+	}
+}
+
+/** The first published document along the locale chain, or `null` when none has one. */
+async function readFirstPublished(
+	store: Pick<LayoutStore, "readPublished">,
+	kind: "header" | "footer",
+	chain: readonly string[],
+): Promise<LayoutDocument | null> {
+	for (const locale of chain) {
+		// oxlint-disable-next-line no-await-in-loop -- stop at the first locale that has one
+		const document = await readPublishedOrNull(store, { kind }, locale);
+		if (document) return document;
+	}
+	return null;
+}
+
+/**
+ * Read the published header and footer for `locale`, each from the first locale
+ * of its fallback chain that has one. One read per locale tried.
  */
 export async function loadSiteChrome(
 	store: Pick<LayoutStore, "readPublished">,
 	locale: string,
 ): Promise<SiteChrome> {
+	const chain = getFallbackChain(locale);
 	const [header, footer] = await Promise.all([
-		store.readPublished({ kind: "header" }, locale),
-		store.readPublished({ kind: "footer" }, locale),
+		readFirstPublished(store, "header", chain),
+		readFirstPublished(store, "footer", chain),
 	]);
 	return {
 		header: renderSiteBlock(header, "header", HEADER_MARKER),
@@ -131,6 +173,13 @@ const BODY_OPEN_RE = /<body\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
  * is not a whole document with a body, or that already carries the chrome
  * (`Astro.rewrite()` runs this middleware again inside one request), is
  * returned as it is.
+ *
+ * CSP limit: the renderer writes each document's CSS in an inline `<style>`
+ * whose text depends on the stored layout, so it cannot be listed in the
+ * integration's static `security.csp` style hashes (which cover the toolbar's
+ * fixed style only, see `integration/index.ts`). With Astro's CSP enabled and no
+ * `style-src 'unsafe-inline'`, the browser blocks that style element. Fixing it
+ * needs per-response hashes, which this middleware runs too late to add.
  */
 export function injectChrome(html: string, chrome: SiteChrome): string {
 	if (!DOCUMENT_START_RE.test(html)) return html;
@@ -174,16 +223,22 @@ function createReadStore(db: Kysely<Database>): LayoutStore {
 
 /**
  * Tag an HTML response the route already put in the route cache with the header
- * and footer layouts of its locale, so publishing either can purge it. Both tags
- * are set even when nothing is published yet: a page cached before the first
- * header publish has to be purged by that publish. A response the route kept out
- * of the cache stays out: tagging would switch caching back on.
+ * and footer layouts of every locale in its fallback chain, so publishing
+ * either in any of them can purge it: the page shows the first one published.
+ * Every tag is set even when nothing is published yet: a page cached before the
+ * first header publish has to be purged by that publish. A response the route
+ * kept out of the cache stays out: tagging would switch caching back on.
  */
 function tagRouteCache(cache: APIContext["cache"] | undefined, locale: string) {
 	if (!cache?.enabled) return;
 	const { maxAge, tags } = cache.options;
 	if (maxAge === undefined && tags.length === 0) return;
-	cache.set({ tags: [layoutTag("header", locale), layoutTag("footer", locale)] });
+	cache.set({
+		tags: getFallbackChain(locale).flatMap((chained) => [
+			layoutTag("header", chained),
+			layoutTag("footer", chained),
+		]),
+	});
 }
 
 // ---------------------------------------------------------------------------
@@ -210,6 +265,16 @@ interface BuilderPageMatch {
 	slug: string;
 }
 
+/** The slug a path segment names, or `undefined` when it is not valid percent-encoding. */
+function decodeSlug(segment: string): string | undefined {
+	try {
+		return decodeURIComponent(segment);
+	} catch (error) {
+		if (error instanceof URIError) return undefined;
+		throw error;
+	}
+}
+
 async function findBuilderPageMatches(
 	db: Kysely<Database>,
 	path: string,
@@ -217,11 +282,11 @@ async function findBuilderPageMatches(
 	const matches: BuilderPageMatch[] = [];
 	for (const collection of await new SchemaRegistry(db).listCollectionsWithFields()) {
 		// The same test the store applies, so a post collection never reaches the store.
-		if (!collection.supports.includes("revisions")) continue;
-		if (!collection.fields.some((f) => f.slug === PAGE_LAYOUT_FIELD && f.type === "json")) continue;
+		if (!holdsPageLayouts(collection)) continue;
 		const matcher = slugMatcher(collection.urlPattern ?? `/${collection.slug}/{slug}`);
 		const slug = matcher?.exec(path)?.[1];
-		if (slug) matches.push({ collection: collection.slug, slug: decodeURIComponent(slug) });
+		const decoded = slug ? decodeSlug(slug) : undefined;
+		if (decoded) matches.push({ collection: collection.slug, slug: decoded });
 	}
 	return matches;
 }
@@ -265,12 +330,23 @@ async function renderBuilderPage(
 		if (entry.status !== "published" && !canPreview) continue;
 
 		let layout: LayoutDocument | null;
-		if (canPreview) {
-			// oxlint-disable-next-line no-await-in-loop -- one page is served
-			layout = await readDraftLayout(db, entry);
-		} else {
-			// oxlint-disable-next-line no-await-in-loop -- one page is served
-			layout = await store.readPublished({ kind: "page", collection, id: entry.id }, locale);
+		try {
+			if (canPreview) {
+				// oxlint-disable-next-line no-await-in-loop -- one page is served
+				layout = await readDraftLayout(db, entry);
+			} else {
+				// oxlint-disable-next-line no-await-in-loop -- one page is served
+				layout = await store.readPublished({ kind: "page", collection, id: entry.id }, locale);
+			}
+		} catch (error) {
+			// A stored layout that fails today's validation is not served; the path answers 404.
+			if (error instanceof LayoutRejected) {
+				console.error(
+					`[visual-builder] Not serving ${collection}/${entry.id}: its layout is invalid: ${error.message}`,
+				);
+				continue;
+			}
+			throw error;
 		}
 
 		// oxlint-disable-next-line no-await-in-loop -- one page is served

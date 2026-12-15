@@ -28,9 +28,17 @@ import { createRevisionId, RevisionRepository } from "../database/repositories/r
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
 import { SchemaRegistry } from "../schema/registry.js";
+import { PAGE_LAYOUT_FIELD } from "./page-layout.js";
 
-/** The entry field that holds a page's layout document. */
-export const PAGE_LAYOUT_FIELD = "layout";
+/** How many revisions the canvas history lists. */
+const HISTORY_LIMIT = 50;
+
+export interface RevisionSummary {
+	id: string;
+	createdAt: string;
+	/** The author's display name, or `null` when none was recorded. */
+	author: string | null;
+}
 
 export type LayoutTarget =
 	| { kind: "header" | "footer" }
@@ -110,6 +118,15 @@ export interface LayoutStore {
 		target: LayoutTarget,
 		locale: string,
 	): Promise<DraftRead>;
+	/**
+	 * The revisions of a target, newest first, for the canvas history. Needs the
+	 * permission to save the document.
+	 */
+	listRevisions(
+		actor: Actor | null | undefined,
+		target: LayoutTarget,
+		locale: string,
+	): Promise<RevisionSummary[]>;
 	/**
 	 * Make an earlier revision the draft. The published document does not change
 	 * until the draft is published.
@@ -197,6 +214,7 @@ export function createLayoutStore(
 		if (!found) {
 			throw new LayoutStoreError("INVALID_TARGET", `Collection not found: ${collection}`);
 		}
+		// The same test as `holdsPageLayouts`, with a message for each way it fails.
 		if (!found.supports.includes("revisions")) {
 			throw new LayoutStoreError(
 				"INVALID_TARGET",
@@ -454,6 +472,48 @@ export function createLayoutStore(
 		return { document: row ? parseLayout(JSON.parse(row.data)) : null };
 	}
 
+	async function listRevisions(
+		actor: Actor | null | undefined,
+		target: LayoutTarget,
+		locale: string,
+	): Promise<RevisionSummary[]> {
+		assertTarget(target, locale);
+		if (!isSiteTarget(target)) {
+			const authorId = await pageAuthorId(target);
+			assertPagePermission(actor, authorId, "content:edit_own", "content:edit_any");
+			const revisions = await new RevisionRepository(db).findByEntry(target.collection, target.id, {
+				limit: HISTORY_LIMIT,
+			});
+			return revisions
+				.filter((revision) => revision.data[PAGE_LAYOUT_FIELD] !== undefined)
+				.map((revision) => ({
+					id: revision.id,
+					createdAt: revision.createdAt,
+					author: revision.author?.name ?? null,
+				}));
+		}
+
+		assertSiteLayoutPermission(actor);
+		const rows = await db
+			.selectFrom("_emdash_layout_revisions")
+			.leftJoin("users", "users.id", "_emdash_layout_revisions.author_id")
+			.select([
+				"_emdash_layout_revisions.id as id",
+				"_emdash_layout_revisions.created_at as created_at",
+				"users.name as author_name",
+			])
+			.where("_emdash_layout_revisions.kind", "=", target.kind)
+			.where("_emdash_layout_revisions.locale", "=", locale)
+			.orderBy("_emdash_layout_revisions.id", "desc")
+			.limit(HISTORY_LIMIT)
+			.execute();
+		return rows.map((row) => ({
+			id: row.id,
+			createdAt: row.created_at,
+			author: row.author_name?.trim() || null,
+		}));
+	}
+
 	async function restoreRevision(
 		actor: Actor | null | undefined,
 		target: LayoutTarget,
@@ -495,5 +555,5 @@ export function createLayoutStore(
 		return saveSiteDraft(actor, target, locale, parseLayout(JSON.parse(stored.data)));
 	}
 
-	return { saveDraft, publish, readPublished, readDraft, restoreRevision };
+	return { saveDraft, publish, readPublished, readDraft, listRevisions, restoreRevision };
 }

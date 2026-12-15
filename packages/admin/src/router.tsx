@@ -3425,7 +3425,15 @@ function visualBuilderSearch(search: Record<string, unknown>): { locale?: string
 	return typeof search.locale === "string" ? { locale: search.locale } : {};
 }
 
-function VisualBuilderScreen({ target, locale }: { target: LayoutTarget; locale?: string }) {
+function VisualBuilderScreen({
+	target,
+	locale,
+	onLocaleChange,
+}: {
+	target: LayoutTarget;
+	locale?: string;
+	onLocaleChange: (locale: string) => void;
+}) {
 	const { data: manifest } = useQuery({
 		queryKey: ["manifest"],
 		queryFn: fetchManifest,
@@ -3433,7 +3441,16 @@ function VisualBuilderScreen({ target, locale }: { target: LayoutTarget; locale?
 	if (!manifest) return null;
 	const resolvedLocale = locale ?? manifest.i18n?.defaultLocale ?? "en";
 	const key = target.kind === "page" ? `page:${target.collection}:${target.id}` : target.kind;
-	return <Canvas key={`${key}:${resolvedLocale}`} target={target} locale={resolvedLocale} />;
+	return (
+		<Canvas
+			key={`${key}:${resolvedLocale}`}
+			target={target}
+			locale={resolvedLocale}
+			// A page belongs to the one locale of its entry; only the header and footer switch.
+			locales={target.kind === "page" ? undefined : manifest.i18n?.locales}
+			onLocaleChange={onLocaleChange}
+		/>
+	);
 }
 
 const visualBuilderHeaderRoute = createRoute({
@@ -3446,7 +3463,16 @@ const visualBuilderHeaderRoute = createRoute({
 
 function VisualBuilderHeaderPage() {
 	const { locale } = visualBuilderHeaderRoute.useSearch();
-	return <VisualBuilderScreen target={{ kind: "header" }} locale={locale} />;
+	const navigate = useNavigate();
+	return (
+		<VisualBuilderScreen
+			target={{ kind: "header" }}
+			locale={locale}
+			onLocaleChange={(next) =>
+				void navigate({ to: "/visual-builder/header", search: { locale: next } })
+			}
+		/>
+	);
 }
 
 const visualBuilderFooterRoute = createRoute({
@@ -3459,7 +3485,16 @@ const visualBuilderFooterRoute = createRoute({
 
 function VisualBuilderFooterPage() {
 	const { locale } = visualBuilderFooterRoute.useSearch();
-	return <VisualBuilderScreen target={{ kind: "footer" }} locale={locale} />;
+	const navigate = useNavigate();
+	return (
+		<VisualBuilderScreen
+			target={{ kind: "footer" }}
+			locale={locale}
+			onLocaleChange={(next) =>
+				void navigate({ to: "/visual-builder/footer", search: { locale: next } })
+			}
+		/>
+	);
 }
 
 const visualBuilderPageRoute = createRoute({
@@ -3473,7 +3508,20 @@ const visualBuilderPageRoute = createRoute({
 function VisualBuilderPagePage() {
 	const { collection, id } = visualBuilderPageRoute.useParams();
 	const { locale } = visualBuilderPageRoute.useSearch();
-	return <VisualBuilderScreen target={{ kind: "page", collection, id }} locale={locale} />;
+	const navigate = useNavigate();
+	return (
+		<VisualBuilderScreen
+			target={{ kind: "page", collection, id }}
+			locale={locale}
+			onLocaleChange={(next) =>
+				void navigate({
+					to: "/visual-builder/page/$collection/$id",
+					params: { collection, id },
+					search: { locale: next },
+				})
+			}
+		/>
+	);
 }
 
 // Plugin manager route

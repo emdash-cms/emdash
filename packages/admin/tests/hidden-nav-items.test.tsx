@@ -79,6 +79,8 @@ const ALL = [
 	"redirects",
 	"widgets",
 	"sections",
+	"header",
+	"footer",
 	"bylines",
 	"import",
 ];
@@ -90,6 +92,8 @@ const LABELS = [
 	"Redirects",
 	"Widgets",
 	"Sections",
+	"Header",
+	"Footer",
 	"Bylines",
 	"Import",
 	"Upload Media",

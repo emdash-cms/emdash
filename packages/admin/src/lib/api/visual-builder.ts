@@ -26,6 +26,13 @@ export interface LayoutWriteResult {
 	rev?: string;
 }
 
+export interface LayoutRevision {
+	id: string;
+	createdAt: string;
+	/** The author's display name, or `null` when none was recorded. */
+	author: string | null;
+}
+
 export interface FontList {
 	/** The fonts the canvas offers. */
 	fonts: string[];
@@ -53,11 +60,9 @@ export async function saveFontList(fonts: readonly string[]): Promise<FontList> 
 }
 
 export async function fetchLayoutDraft(target: LayoutTarget, locale: string): Promise<LayoutDraft> {
-	const query =
-		target.kind === "page"
-			? { kind: target.kind, collection: target.collection, id: target.id, locale }
-			: { kind: target.kind, locale };
-	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/visual-builder/layout`, query));
+	const response = await apiFetch(
+		withQuery(apiPath`${API_BASE_PATH}/visual-builder/layout`, targetQuery(target, locale)),
+	);
 	return parseApiResponse<LayoutDraft>(response, i18n._(msg`Failed to load the layout`));
 }
 
@@ -73,6 +78,41 @@ export async function saveLayoutDraft(
 		body: JSON.stringify({ target, locale, document, rev }),
 	});
 	return parseApiResponse<LayoutWriteResult>(response, i18n._(msg`Failed to save the draft`));
+}
+
+function targetQuery(target: LayoutTarget, locale: string) {
+	return target.kind === "page"
+		? { kind: target.kind, collection: target.collection, id: target.id, locale }
+		: { kind: target.kind, locale };
+}
+
+/** The revisions of a target, newest first. */
+export async function fetchLayoutHistory(
+	target: LayoutTarget,
+	locale: string,
+): Promise<LayoutRevision[]> {
+	const response = await apiFetch(
+		withQuery(apiPath`${API_BASE_PATH}/visual-builder/history`, targetQuery(target, locale)),
+	);
+	const body = await parseApiResponse<{ revisions: LayoutRevision[] }>(
+		response,
+		i18n._(msg`Failed to load the history`),
+	);
+	return body.revisions;
+}
+
+/** Make an earlier revision the draft. Nothing is published. */
+export async function restoreLayoutRevision(
+	target: LayoutTarget,
+	locale: string,
+	revisionId: string,
+): Promise<LayoutWriteResult> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/visual-builder/restore`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ target, locale, revisionId }),
+	});
+	return parseApiResponse<LayoutWriteResult>(response, i18n._(msg`Failed to restore the revision`));
 }
 
 export async function publishLayout(

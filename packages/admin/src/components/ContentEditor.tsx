@@ -3028,6 +3028,18 @@ export function ContentEditor({
 							/>
 						</fieldset>
 					) : null}
+					{/* A collection with revisions and a JSON `layout` field holds builder page layouts. */}
+					{!isNew && item && supportsRevisions && fields.layout?.kind === "json" && (
+						<RouterLinkButton
+							to="/visual-builder/page/$collection/$id"
+							params={{ collection, id: item.id }}
+							search={{ locale: item.locale ?? entryLocale ?? undefined }}
+							variant="secondary"
+							size="sm"
+						>
+							{t`Edit layout`}
+						</RouterLinkButton>
+					)}
 					<EditorActions
 						collectionLabel={collectionLabel}
 						isNew={isNew}

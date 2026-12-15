@@ -9,6 +9,8 @@ export const HIDEABLE_ADMIN_NAV_ITEMS = [
 	"redirects",
 	"widgets",
 	"sections",
+	"header",
+	"footer",
 	"bylines",
 	"import",
 ] as const;

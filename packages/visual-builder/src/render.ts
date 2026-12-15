@@ -9,7 +9,7 @@
  */
 
 import type { Block, LayoutDocument, MediaRef, Style } from "./document.js";
-import { columnsToCss, resolveDevice, styleToCss, type Device } from "./style.js";
+import { columnsToCss, resolveDevice, styleToCss, type Device, type StyleTarget } from "./style.js";
 
 export type Chrome = "header" | "main" | "footer";
 
@@ -67,10 +67,11 @@ function addRules(
 	baseDeclarations: string,
 	display: string,
 	style: Style,
+	target: StyleTarget,
 	extra?: (device: Device) => string,
 ): void {
 	const body = (device: Device, previous: Device | undefined): string => {
-		const parts = [styleToCss(style, device), extra?.(device) ?? ""].filter(Boolean);
+		const parts = [styleToCss(style, device, target), extra?.(device) ?? ""].filter(Boolean);
 		if (previous) {
 			const wasHidden = resolveDevice(style, previous).visibility === "hidden";
 			const isHidden = resolveDevice(style, device).visibility === "hidden";
@@ -115,16 +116,16 @@ function renderBlock(
 	switch (block.type) {
 		case "heading": {
 			const tag = `h${headingLevel(block.level)}`;
-			addRules(rules, selector, "", "block", style);
+			addRules(rules, selector, "", "block", style, "block");
 			return `<${tag} class="${id}">${escapeHtml(String(block.text))}</${tag}>`;
 		}
 		case "text": {
-			addRules(rules, selector, "", "block", style);
+			addRules(rules, selector, "", "block", style, "block");
 			const text = escapeHtml(String(block.text)).replaceAll(/\r\n|\r|\n/g, "<br>");
 			return `<p class="${id}">${text}</p>`;
 		}
 		case "image": {
-			addRules(rules, selector, "display:block;max-width:100%;height:auto", "block", style);
+			addRules(rules, selector, "display:block;max-width:100%;height:auto", "block", style, "image");
 			const image: Partial<MediaRef> = block.image ?? {};
 			const resolved = typeof image.id === "string" ? resolveMedia(image.id) : null;
 			const alt = typeof image.alt === "string" && image.alt !== "" ? image.alt : (resolved?.alt ?? "");
@@ -133,13 +134,13 @@ function renderBlock(
 			return `<img class="${id}"${src} alt="${escapeHtml(alt)}" loading="lazy">`;
 		}
 		case "button": {
-			addRules(rules, selector, "display:inline-block", "inline-block", style);
+			addRules(rules, selector, "display:inline-block", "inline-block", style, "block");
 			const href = isSafeUrl(block.url, ["http", "https", "mailto", "tel"]) ? ` href="${escapeHtml(block.url)}"` : "";
 			const target = block.newTab === true ? ' target="_blank" rel="noopener noreferrer"' : "";
 			return `<a class="${id}"${href}${target}>${escapeHtml(String(block.label))}</a>`;
 		}
 		case "spacer": {
-			addRules(rules, selector, "", "block", style);
+			addRules(rules, selector, "", "block", style, "block");
 			return `<div class="${id}" aria-hidden="true"></div>`;
 		}
 		default:
@@ -156,7 +157,7 @@ export function renderLayout(doc: LayoutDocument, chrome: Chrome, resolveMedia: 
 
 	const sections = doc.sections.map((section, s) => {
 		const sectionId = `vb-${chrome}-${s}`;
-		addRules(rules, `.${sectionId}`, "display:grid", "grid", section.style, (device) =>
+		addRules(rules, `.${sectionId}`, "display:grid", "grid", section.style, "section", (device) =>
 			columnsToCss(section.columns, device),
 		);
 		const columns = section.columns.map((column, c) => {

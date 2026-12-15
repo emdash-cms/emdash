@@ -550,12 +550,14 @@ export function buildNavGroups(input: NavBuildInput): NavGroup[] {
 			label: translate(msg`Header`),
 			icon: ADMIN_NAV_ICONS.header,
 			minRole: ROLE_EDITOR,
+			navId: "header",
 		},
 		{
 			to: "/visual-builder/footer",
 			label: translate(msg`Footer`),
 			icon: ADMIN_NAV_ICONS.footer,
 			minRole: ROLE_EDITOR,
+			navId: "footer",
 		},
 		{
 			to: "/bylines",
