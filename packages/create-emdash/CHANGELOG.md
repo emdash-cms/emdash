@@ -1,5 +1,11 @@
 # create-emdash
 
+## 1.8.0
+
+### Patch Changes
+
+- [#5499](https://github.com/emdash-cms/emdash/pull/5499) [`627c623`](https://github.com/emdash-cms/emdash/commit/627c62385a3123c28e2e86f7ef73725edc446e90) Thanks [@swissky](https://github.com/swissky)! - Fixes the sandboxed plugins choice in `create-emdash` for Cloudflare templates that use `cloudflare.config.ts`. The choice now enables or comments out `LOADER: bindings.workerLoader()` under `worker.env`; templates without `cloudflare.config.ts` still get `worker_loaders` in `wrangler.jsonc`. If `cloudflare.config.ts` has no single-line `LOADER: bindings.workerLoader()` entry, `create-emdash` leaves the file unchanged and prints a warning asking you to add or remove the binding by hand.
+
 ## 1.7.1
 
 No changes in this release.

@@ -422,7 +422,7 @@ msgstr "{0, plural, one {Přidat # video} few {Přidat # videa} many {Přidat # 
 #. placeholder {0}: createdIds.length
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
 msgid "{0, plural, one {Added # item} other {Added # items}}"
-msgstr ""
+msgstr "{0, plural, one {Přidána # položka} few {Přidány # položky} many {Přidáno # položky} other {Přidáno # položek}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5140
@@ -675,7 +675,7 @@ msgstr "{completedCount} z {0} nahrávání dokončeno"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "Mezipaměť se nepodařilo vymazat. {completedPurges, plural, one {Před chybou se úspěšně dokončil # požadavek.} few {Před chybou se úspěšně dokončily # požadavky.} many {Před chybou se úspěšně dokončilo # požadavku.} other {Před chybou se úspěšně dokončilo # požadavků.}} Dříve vymazané položky zůstávají odstraněné. Hromadné obnovení opakujte jen v případě potřeby."
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -701,11 +701,11 @@ msgstr "{count, plural, one {# položka} few {# položky} many {# položky} othe
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
 msgid "{count, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{count, plural, one {Vybrána # položka} few {Vybrány # položky} many {Vybráno # položky} other {Vybráno # položek}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
 msgid "{count, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, one {Přidat # položku} few {Přidat # položky} many {Přidat # položky} other {Přidat # položek}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:201
@@ -792,7 +792,7 @@ msgstr "{label} · verze {versionNumber}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
 msgid "{label} (dark mode)"
-msgstr ""
+msgstr "{label} (tmavý režim)"
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -814,11 +814,11 @@ msgstr "Položka „{label}“ se zobrazuje vždy"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:226
 msgid "{label} is at the top level, position {position} of {count}."
-msgstr ""
+msgstr "Položka „{label}“ je na nejvyšší úrovni na pozici {position} z {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:222
 msgid "{label} is inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "Položka „{label}“ je pod položkou „{parent}“ na pozici {position} z {count}."
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1113,7 +1113,7 @@ msgstr "{sent, plural, one {E-mail odeslán # uživateli} few {E-mail odeslán #
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "Administrace webu {siteName}"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1145,7 +1145,7 @@ msgstr "{subLabel} ({label}, položka {position})"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:305
 msgid "{taxonomyLabel} · {termLabel}"
-msgstr ""
+msgstr "{taxonomyLabel} · {termLabel}"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1348,7 +1348,7 @@ msgstr "Chyby 404"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "Zaznamenávání chyb 404 je vypnuté"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -1585,7 +1585,7 @@ msgstr "Akce pro „{0}“"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:482
 msgid "Actions for {label}"
-msgstr ""
+msgstr "Akce pro položku „{label}“"
 
 #: packages/admin/src/components/ContentList.tsx:1646
 #: packages/admin/src/components/ContentList.tsx:1841
@@ -1668,7 +1668,7 @@ msgstr "Přidejte osobu nebo tým, kterým chcete přiznat autorství svého obs
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr ""
+msgstr "Chcete-li z nadpisu vytvořit odkaz, zadejte adresu URL nebo vyberte stránku."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -1676,11 +1676,11 @@ msgstr "Přidat další autorský podpis"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another heading"
-msgstr ""
+msgstr "Přidat další nadpis"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another link"
-msgstr ""
+msgstr "Přidat další odkaz"
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1797,7 +1797,7 @@ msgstr "Přidat položku níže"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:494
 msgid "Add item inside"
-msgstr ""
+msgstr "Přidat podpoložku"
 
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
@@ -1807,7 +1807,7 @@ msgstr "Přidat položku do „{label}“"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
 msgid "Add items"
-msgstr ""
+msgstr "Přidat položky"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4070
 #: packages/admin/src/components/PortableTextEditor.tsx:4902
@@ -1839,7 +1839,7 @@ msgstr "Přidat jedno nebo více tlačítek s odkazem"
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Add pages, posts, categories, or links to build this menu."
-msgstr ""
+msgstr "Vytvořte nabídku přidáním stránek, příspěvků, kategorií nebo odkazů."
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1891,7 +1891,7 @@ msgstr "Přidat termín"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr ""
+msgstr "Přidat do"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -2091,13 +2091,13 @@ msgstr "Vše"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
 msgid "All {0}"
-msgstr ""
+msgstr "{0} – vše"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:297
 #: packages/admin/src/components/menus/use-link-suggestions.ts:168
 #: packages/admin/src/components/menus/use-link-suggestions.ts:310
 msgid "All {label}"
-msgstr ""
+msgstr "{label} – vše"
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2206,7 +2206,7 @@ msgstr "Pokud položka nemá přiřazený autorský podpis, zahrnout i podpis pr
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "Obnovit také stránky se značkou <0>all</0>"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -3023,15 +3023,15 @@ msgstr "C++"
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
 #: packages/admin/src/router.tsx:3401
 msgid "Cache"
-msgstr ""
+msgstr "Mezipaměť"
 
 #: packages/admin/src/router.tsx:3400
 msgid "Cache Settings"
-msgstr ""
+msgstr "Nastavení mezipaměti"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "Na tomto webu není nastaveno ukládání do mezipaměti"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -3140,7 +3140,7 @@ msgstr "Přesun zrušen. Položka „{label}“ je zpět na pozici {position} z 
 
 #: packages/admin/src/components/menus/MenuTree.tsx:262
 msgid "Cancelled. {label} is back where it was."
-msgstr ""
+msgstr "Přesun zrušen. Položka „{label}“ je zpět na původním místě."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3236,7 +3236,7 @@ msgstr "Změňte způsob vyplňování tohoto údaje v autorském podpisu."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
-msgstr ""
+msgstr "Upravte, jak se položka zobrazí v nabídce."
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
@@ -3244,7 +3244,7 @@ msgstr "Změnit obrázek"
 
 #: packages/admin/src/components/menus/LinkField.tsx:87
 msgid "Change link"
-msgstr ""
+msgstr "Změnit odkaz"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -4316,7 +4316,7 @@ msgstr "Nepodařilo se načíst: {pluralLower}."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:17
 msgid "adminShell.loadFailed"
-msgstr ""
+msgstr "Web {siteName} se nepodařilo načíst. Zkuste stránku načíst znovu."
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4425,7 +4425,7 @@ msgstr "Plán importu se nepodařilo načíst"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
 msgid "Couldn't load this list."
-msgstr ""
+msgstr "Seznam se nepodařilo načíst."
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4457,7 +4457,7 @@ msgstr "Plán importu se nepodařilo znovu načíst"
 
 #: packages/admin/src/components/MenuEditor.tsx:197
 msgid "Couldn’t save the new order"
-msgstr ""
+msgstr "Nové pořadí se nepodařilo uložit"
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4814,7 +4814,7 @@ msgstr "Vlastní pole"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
 msgid "Custom link"
-msgstr ""
+msgstr "Vlastní odkaz"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -5730,11 +5730,11 @@ msgstr "Položka „{label}“ umístěna na pozici {position} z {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:225
 msgid "Dropped {label} at the top level, position {position} of {count}."
-msgstr ""
+msgstr "Položka „{label}“ byla přesunuta na nejvyšší úroveň na pozici {position} z {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:221
 msgid "Dropped {label} inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "Položka „{label}“ byla přesunuta pod položku „{parent}“ na pozici {position} z {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
@@ -5939,7 +5939,7 @@ msgstr "Upravit nabídku"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
 msgid "Edit menu item"
-msgstr ""
+msgstr "Upravit položku nabídky"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
@@ -6067,7 +6067,7 @@ msgstr "Sekce postranního panelu editoru"
 
 #: packages/admin/src/components/FieldEditor.tsx:1819
 msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
-msgstr ""
+msgstr "Redaktoři mohou pro každý obrázek v textu vybrat druhou variantu, kterou web zobrazí v tmavém režimu."
 
 #: packages/admin/src/components/FieldEditor.tsx:1749
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -6181,11 +6181,11 @@ msgstr "Je dostupný EmDash {latest} (používáte {0})"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "Mezipaměti EmDash byly obnoveny"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Mezipaměti obsahu a rozhraní EmDash byly obnoveny, ale stránky se značkou „all“ se obnovit nepodařilo. Další pokus obnoví pouze stránky s touto značkou."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6276,7 +6276,7 @@ msgstr "Povolit přesměrování z adresy {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "Tuto možnost zapněte, pokud pravidla ukládání do mezipaměti přidávají všem stránkám značku „all“."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6384,7 +6384,7 @@ msgstr "Zadejte číslo."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "Zadejte cestu začínající lomítkem /."
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -7357,7 +7357,7 @@ msgstr "Nepodařilo se nainstalovat plugin"
 
 #: packages/admin/src/lib/api/settings.ts:186
 msgid "Failed to invalidate cache"
-msgstr ""
+msgstr "Mezipaměť se nepodařilo vymazat"
 
 #: packages/admin/src/lib/api/users.ts:168
 msgid "Failed to invite user"
@@ -7524,7 +7524,7 @@ msgstr "Nepodařilo se načíst využití pole autorského podpisu"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "Cestu se nepodařilo obnovit"
 
 #: packages/admin/src/router.tsx:3725
 msgid "Failed to register {slug}"
@@ -8338,7 +8338,7 @@ msgstr "Záhlaví"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
 #: packages/admin/src/components/menus/menu-item-target.ts:293
 msgid "Heading"
-msgstr ""
+msgstr "Nadpis"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
@@ -8833,7 +8833,7 @@ msgstr "Importují se termíny a autorské podpisy"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
 msgid "In menu"
-msgstr ""
+msgstr "V nabídce"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
@@ -8867,7 +8867,7 @@ msgstr "Zvětšit šířku sloupce"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr ""
+msgstr "Odsadit"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9060,11 +9060,11 @@ msgstr "Neplatný port"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "Vymazat mezipaměť všech kolekcí, nastavení webu, nabídek, taxonomií a oblastí widgetů."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "Vymazat mezipaměť jedné konkrétní cesty URL s koncovým lomítkem i bez něj."
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9222,7 +9222,7 @@ msgstr "Zachovat poměr stran"
 
 #: packages/admin/src/components/menus/LinkField.tsx:289
 msgid "Keep current link"
-msgstr ""
+msgstr "Ponechat stávající odkaz"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9531,7 +9531,7 @@ msgstr "Zobrazení seznamu"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr ""
+msgstr "Stránky s výpisy"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9592,7 +9592,7 @@ msgstr "Načítá se: {pluralLower}…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
-msgstr ""
+msgstr "Načítá se {siteName}…"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9896,7 +9896,7 @@ msgstr "Ruční"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "Po změnách provedených mimo EmDash můžete stránky v mezipaměti obnovit ručně."
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Map Authors"
@@ -10147,7 +10147,7 @@ msgstr "Nabídky ({0})"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr ""
+msgstr "Nabídky obsahují odkazy v záhlaví, zápatí a postranních panelech webu. Vytvořte nabídku a přidejte do ní stránky, příspěvky a odkazy."
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10320,7 +10320,7 @@ msgstr "Přesunout {0} nahoru"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:472
 msgid "Move {label}"
-msgstr ""
+msgstr "Přesunout položku „{label}“"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
 #: packages/admin/src/components/menus/MenuTree.tsx:509
@@ -10574,7 +10574,7 @@ msgstr "Nový název: {singularLower}"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "Nové chyby 404 se nezaznamenávají, protože v konfiguraci webu je nastaveno <0>notFoundLog: false</0>."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
@@ -10783,7 +10783,7 @@ msgstr "Zatím žádné autorské podpisy"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Není nastavena žádná mezipaměť k vymazání a stránky se značkou „all“ se nepodařilo obnovit. Další pokus obnoví pouze stránky s touto značkou."
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -11167,7 +11167,7 @@ msgstr "Není kompatibilní s tímto prostředím"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "Not found"
-msgstr ""
+msgstr "Nenalezeno"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
@@ -11203,11 +11203,11 @@ msgstr "Na tento měsíc již není nic dalšího naplánováno."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
 msgid "Nothing here yet."
-msgstr ""
+msgstr "Zatím tu nic není."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr ""
+msgstr "Výrazu „{debouncedSearch}“ nic neodpovídá."
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11260,7 +11260,7 @@ msgstr "Autorizace OAuth vyžaduje HTTPS. Zadejte přihlašovací údaje ručně
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "Mezipaměť objektů byla obnovena"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11357,7 +11357,7 @@ msgstr "Otevřít {0} na nové kartě"
 
 #: packages/admin/src/components/menus/LinkField.tsx:26
 msgid "Open {name}"
-msgstr ""
+msgstr "Otevřít „{name}“"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11416,7 +11416,7 @@ msgstr "Otevřít profil ve WordPressu"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "Otevře se na nové kartě"
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11522,7 +11522,7 @@ msgstr "Jakmile budete opět online, uvidíte tu znovu úpravy ostatních."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr ""
+msgstr "Zmenšit odsazení"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11588,7 +11588,7 @@ msgstr "Číslo stránky"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "Cesta ke stránce"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11733,11 +11733,11 @@ msgstr "Cesta"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "Cesta nesmí obsahovat parametry dotazu ani fragment."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "Cesta musí začínat právě jedním lomítkem / (například /blog)."
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -11829,7 +11829,7 @@ msgstr "PHP"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
 msgid "Pick from any source, then add them all at once."
-msgstr ""
+msgstr "Vyberte položky z libovolných zdrojů a přidejte je všechny najednou."
 
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
@@ -12279,11 +12279,6 @@ msgstr "Publikovat nyní?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publikovat obsah, rušit jeho publikaci a nastavovat nebo rušit plánování"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr "Publikováno"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12295,6 +12290,11 @@ msgstr "Publikováno"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1994
 msgid "Published"
+msgstr "Publikováno"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
 msgstr "Publikováno"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12569,21 +12569,21 @@ msgstr "Odkazovaná ikona webu není dostupná."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "Obnovit konkrétní cestu"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "Obnovit všechny stránky v mezipaměti?"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "Obnovit všechny stránky"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "Obnovit stránky a objekty uložené v mezipaměti"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12592,7 +12592,7 @@ msgstr "Obnovit stránku"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "Obnovit cestu"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12608,16 +12608,16 @@ msgstr "Obnovte stránku nebo to zkuste znovu."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "Cesta {isolatedPath} byla obnovena"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "Stránky se značkou „all“ byly obnoveny"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "Obnovování…"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -12675,14 +12675,14 @@ msgstr "Toto vydání zatím nelze nainstalovat, protože je příliš nové"
 msgid "Release notes"
 msgstr "Poznámky k vydání"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:21
-msgid "adminShell.reload"
-msgstr ""
-
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2616
 msgid "Reload"
+msgstr "Načíst znovu"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
 msgstr "Načíst znovu"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13004,7 +13004,7 @@ msgstr "Nahradit"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
 msgid "Replace {darkLabel}"
-msgstr ""
+msgstr "Nahradit obrázek „{darkLabel}“"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
@@ -13023,7 +13023,7 @@ msgstr "Nahradit obrázek pro tmavý režim"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr ""
+msgstr "Nahradit variantu pro tmavý režim"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
@@ -13320,7 +13320,7 @@ msgstr "Zkusit znovu"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "Znovu obnovit stránky se značkou „all“"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13510,7 +13510,7 @@ msgstr "Dostupné přes URL"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "Na tomto webu není nastaveno ukládání cest do mezipaměti"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13669,7 +13669,7 @@ msgstr "Uložením kolekce zde se toto pole změní na výběr položek. Uložen
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "Při uložení obsahu v EmDash se dotčené stránky obnoví automaticky. Tuto možnost použijte po změnách databáze mimo EmDash, po migraci nebo po neúspěšném vymazání mezipaměti."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -14024,7 +14024,7 @@ msgstr "Pro některé kolekce bude vyhledávání vypnuto"
 
 #: packages/admin/src/components/menus/LinkField.tsx:272
 msgid "Search your site, or enter a URL"
-msgstr ""
+msgstr "Vyhledejte stránku na webu nebo zadejte adresu URL"
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14154,7 +14154,7 @@ msgstr "Výběr ze seznamu"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
 msgid "Select {darkLabel}"
-msgstr ""
+msgstr "Vybrat obrázek „{darkLabel}“"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5451
@@ -14227,7 +14227,7 @@ msgstr "Vybrat obsah"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr ""
+msgstr "Vybrat variantu pro tmavý režim"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14600,7 +14600,7 @@ msgstr "Zobrazit starší verze"
 
 #: packages/admin/src/components/menus/LinkField.tsx:274
 msgid "Show pages"
-msgstr ""
+msgstr "Zobrazit stránky"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -15523,11 +15523,11 @@ msgstr "Doklad o původu sestavení odpovídá tomuto vydání a jeho balíčku.
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "Požadavek na vymazání mezipaměti selhal."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "Požadavek na vymazání mezipaměti byl zamítnut. Zkontrolujte cíl a limity pro vymazání."
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -15959,7 +15959,7 @@ msgstr "Šablony"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr ""
+msgstr "Šablony tuto nabídku načítají pomocí getMenu(\"{0}\")"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
@@ -16043,7 +16043,7 @@ msgstr "Tuto akci nelze vrátit zpět"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "Vymažou se mezipaměti obsahu a rozhraní EmDash na celém webu. Požadavek se započítá do limitu pro vymazání mezipaměti u vašeho poskytovatele."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -16218,7 +16218,7 @@ msgstr "Toto je vlastní sekce."
 
 #: packages/admin/src/components/menus/LinkField.tsx:320
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
-msgstr ""
+msgstr "Zadali jste přímo adresu URL stránky „{matchName}“. Pokud se adresa stránky změní, odkaz přestane fungovat."
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16535,7 +16535,7 @@ msgstr "Položku uchopíte mezerníkem nebo klávesou Enter. Šipkami nahoru a d
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "Mezerníkem vyberte položku k přesunutí. Šipkami nahoru a dolů ji přesuňte, šipkami doleva a doprava změňte úroveň vnoření. Dalším stisknutím mezerníku ji umístěte. Klávesou Escape přesun zrušíte."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16596,7 +16596,7 @@ msgstr "Horní část"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
 msgid "Top level"
-msgstr ""
+msgstr "Nejvyšší úroveň"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -17384,7 +17384,7 @@ msgstr "Začněte písmenem a používejte jen malá písmena, číslice a podtr
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr ""
+msgstr "Použít stránku"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
@@ -18073,7 +18073,7 @@ msgstr "Nemáte oprávnění k úpravě tohoto média."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "Nemáte oprávnění vymazat mezipaměť."
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
