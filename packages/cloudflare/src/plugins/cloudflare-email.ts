@@ -130,8 +130,9 @@ export function createCloudflareEmailDeliver(
 		const binding = env[bindingName] as SendEmailBinding | undefined;
 		if (!binding || typeof binding.send !== "function") {
 			throw new Error(
-				`[cloudflare-email] send_email binding "${bindingName}" not found — ` +
-					`declare it in the wrangler config ("send_email": [{ "name": "${bindingName}" }]).`,
+				`[cloudflare-email] send_email binding "${bindingName}" not found. ` +
+					`Declare it in cloudflare.config.ts (\`${bindingName}: bindings.sendEmail()\`) ` +
+					`or wrangler.jsonc ("send_email": [{ "name": "${bindingName}" }]).`,
 			);
 		}
 
