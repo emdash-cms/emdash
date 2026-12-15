@@ -16,7 +16,7 @@ created: 2026-10-12
 
 ## Summary
 
-A site can define its own roles from the existing permissions, give a user a role in chosen collections, and limit a role's view of drafts to the entries it owns. A role holds only permission names; a role assignment names the collection, so one Publisher role serves Jobs for one person and Events for another. Every user keeps one base role, whose level older code reads as today. The five built-in roles and their levels stay as they are, and no permission is renamed. A request from a user without role assignments issues no additional query, and the built-in roles keep the access they have today, except that a Contributor can also discard, restore, duplicate and translate their own drafts.
+A site can define its own roles from the existing permissions, give a user a role in chosen collections, and limit a role's view of drafts to the entries it owns. A role holds only permission names; a role assignment names the collection, so one Publisher role serves Jobs for one person and Events for another. Every user keeps one base role, whose level older code reads as today. The five built-in roles and their levels stay as they are, and no permission is renamed. Loading a user's base role and role assignments adds no query, and the built-in roles keep the access they have today, except that a Contributor can also discard, restore, duplicate and translate their own drafts.
 
 The work has four phases:
 
