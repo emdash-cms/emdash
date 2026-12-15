@@ -141,7 +141,7 @@ export function CoreUpdateBanner() {
 					<bdi className="emdash-update-ticket-version leading-5 font-semibold whitespace-nowrap tabular-nums text-kumo-default">
 						{latest}
 					</bdi>
-					<LogoIcon className="emdash-update-ticket-mark size-14 opacity-16" aria-hidden="true" />
+					<LogoIcon className="emdash-update-ticket-mark size-11 opacity-16" aria-hidden="true" />
 				</div>
 
 				<div className="emdash-update-ticket-text">

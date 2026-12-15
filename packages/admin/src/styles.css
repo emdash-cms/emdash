@@ -251,10 +251,13 @@ body:has(> #admin-root) {
 	font-size: min(18px, calc((var(--stub) - 32px) / var(--ver-em)));
 }
 
+/* The faint logo starts on the version's cap height, clear of the eyebrow,
+   and sits behind the text so a long version can run over it. */
 .emdash-update-ticket-mark {
 	position: absolute;
-	inset-inline-end: -14px;
-	inset-block-end: -16px;
+	z-index: -1;
+	inset-inline-end: 8px;
+	inset-block-start: calc(50% + 4px);
 	mask-image: linear-gradient(to top, transparent, #000 85%);
 }
 
@@ -417,8 +420,8 @@ body:has(> #admin-root) {
 	}
 
 	.emdash-update-ticket-mark {
-		inset-inline-end: 8px;
-		inset-block-end: -22px;
+		inset-inline-end: 16px;
+		inset-block-start: 17px;
 	}
 
 	.emdash-update-ticket-notch {
