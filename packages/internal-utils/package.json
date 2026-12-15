@@ -1,6 +1,6 @@
 {
 	"name": "@emdash-cms/internal-utils",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"description": "Internal shared utilities for EmDash CMS packages",
 	"type": "module",
 	"sideEffects": false,
