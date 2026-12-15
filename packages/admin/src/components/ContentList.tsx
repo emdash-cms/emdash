@@ -45,6 +45,7 @@ import {
 	resolveContentListColumns,
 	type ResolvedContentListColumn,
 } from "../lib/content-list-columns.js";
+import { toDatetimeLocalInputValue } from "../lib/datetime-local.js";
 import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { useDebouncedValue } from "../lib/hooks.js";
@@ -156,6 +157,8 @@ export interface ContentListProps {
 	titleField?: string;
 	/** Collection field slug (datetime) powering the Date column (falls back to updated date). */
 	dateField?: string;
+	/** Site timezone used to display datetime fields. */
+	timezone?: string;
 	/**
 	 * Controlled sort state. When `onSortChange` is also provided, the column
 	 * headers become sort controls that invoke it. Uncontrolled sort keeps
@@ -297,6 +300,7 @@ export function ContentList({
 	urlPattern,
 	titleField,
 	dateField,
+	timezone = "UTC",
 	sort,
 	onSortChange,
 	total,
@@ -897,6 +901,7 @@ export function ContentList({
 										urlPattern={urlPattern}
 										titleField={titleField}
 										dateField={dateField}
+										timezone={timezone}
 										listColumns={listColumns}
 										selectable={bulkEnabled}
 										selected={selectedIds.has(item.id)}
@@ -1530,6 +1535,7 @@ interface ContentListItemProps {
 	urlPattern?: string;
 	titleField?: string;
 	dateField?: string;
+	timezone: string;
 	listColumns: ContentListColumn[];
 	selectable?: boolean;
 	selected?: boolean;
@@ -1549,6 +1555,7 @@ function ContentListItem({
 	urlPattern,
 	titleField,
 	dateField,
+	timezone,
 	listColumns,
 	selectable,
 	selected,
@@ -1567,7 +1574,7 @@ function ContentListItem({
 			if (!Number.isNaN(parsed.getTime())) configuredDate = parsed;
 		}
 	} else if (dateField) {
-		configuredDate = parseListDate(item.data[dateField]);
+		configuredDate = parseListDate(toDatetimeLocalInputValue(item.data[dateField], timezone));
 	}
 	const date = configuredDate ?? parseTimestamp(item.updatedAt || item.createdAt);
 	const trash = useConfirmedRequest(onDelete && (() => onDelete(item.id)));
@@ -1607,7 +1614,12 @@ function ContentListItem({
 				</RowMeta>
 			</td>
 			{listColumns.map((column) => (
-				<ContentListCustomCell key={column.slug} column={column} value={item.data[column.slug]} />
+				<ContentListCustomCell
+					key={column.slug}
+					column={column}
+					value={item.data[column.slug]}
+					timezone={timezone}
+				/>
 			))}
 			<td {...tertiaryColumn}>{statusBadge}</td>
 			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}
@@ -1707,15 +1719,18 @@ function ContentListItem({
 function ContentListCustomCell({
 	column,
 	value,
+	timezone,
 }: {
 	column: ContentListColumn;
 	value: unknown;
+	timezone: string;
 }): React.ReactNode {
 	const { i18n, t } = useLingui();
 	const text = formatListColumnValue(column, value, {
 		emptyLabel: t`Not set`,
 		falseLabel: t`No`,
 		locale: i18n.locale,
+		timezone,
 		trueLabel: t`Yes`,
 	});
 	return (
@@ -1731,13 +1746,14 @@ interface ListColumnFormatOptions {
 	emptyLabel: string;
 	falseLabel: string;
 	locale: string;
+	timezone: string;
 	trueLabel: string;
 }
 
 function formatListColumnValue(
 	column: ContentListColumn,
 	value: unknown,
-	{ emptyLabel, falseLabel, locale, trueLabel }: ListColumnFormatOptions,
+	{ emptyLabel, falseLabel, locale, timezone, trueLabel }: ListColumnFormatOptions,
 ): string {
 	if (value === null || value === undefined || value === "") return emptyLabel;
 
@@ -1777,8 +1793,8 @@ function formatListColumnValue(
 		case "datetime": {
 			const text = scalarListColumnValue(value);
 			if (text === undefined) return emptyLabel;
-			const date = new Date(text);
-			return Number.isNaN(date.getTime()) ? text : new Intl.DateTimeFormat(locale).format(date);
+			const date = parseListDate(toDatetimeLocalInputValue(text, timezone));
+			return date ? formatDate(date, locale) : text;
 		}
 		case "number": {
 			if (typeof value === "number" || typeof value === "bigint") {
