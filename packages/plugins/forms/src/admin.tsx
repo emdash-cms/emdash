@@ -26,8 +26,11 @@ import { apiFetch as baseFetch, getErrorMessage, parseApiResponse } from "emdash
 import * as React from "react";
 
 import {
+	FORMS_FORBIDDEN,
 	FORMS_LOAD_FAILED,
+	SUBMISSIONS_FORBIDDEN,
 	SUBMISSIONS_LOAD_FAILED,
+	WRITE_FORBIDDEN,
 	formsLoadError,
 	submissionsLoadError,
 	writeError,
@@ -192,7 +195,68 @@ function formatDateTime(iso: string): string {
 
 function useEditorI18n() {
 	// Older hosts may load a separate Lingui context for plugin source.
-	return React.useContext(LinguiContext)?.i18n ?? { _: (message: string) => message };
+	return (
+		React.useContext(LinguiContext)?.i18n ?? {
+			_: (message: string | { id: string; message?: string }) =>
+				typeof message === "string" ? message : (message.message ?? message.id),
+		}
+	);
+}
+
+type EditorI18n = ReturnType<typeof useEditorI18n>;
+
+function statusLabel(i18n: EditorI18n, status: string): string {
+	switch (status) {
+		case "new":
+			return i18n._("New");
+		case "read":
+			return i18n._("Read");
+		case "archived":
+			return i18n._({ id: "TdfEV7", message: "Archived" });
+		case "active":
+			return i18n._({ id: "F6pfE9", message: "Active" });
+		case "paused":
+			return i18n._("Paused");
+		default:
+			return status;
+	}
+}
+
+/** Translates the known error messages; anything else (e.g. from the server) is returned as is. */
+function localizeError(i18n: EditorI18n, message: string | null): string | null {
+	switch (message) {
+		case FORMS_LOAD_FAILED:
+			return i18n._("Failed to load forms");
+		case SUBMISSIONS_LOAD_FAILED:
+			return i18n._("Failed to load submissions");
+		case FORMS_FORBIDDEN:
+			return i18n._("You don't have permission to view forms.");
+		case SUBMISSIONS_FORBIDDEN:
+			return i18n._("You don't have permission to view submissions.");
+		case WRITE_FORBIDDEN:
+			return i18n._("You don't have permission to do this.");
+		default:
+			return message;
+	}
+}
+
+function fieldTypeItems(i18n: EditorI18n) {
+	const labels: Record<(typeof FIELD_TYPES)[number], string> = {
+		text: i18n._({ id: "xeiujy", message: "Text" }),
+		email: i18n._({ id: "O3oNi5", message: "Email" }),
+		textarea: i18n._("Text area"),
+		number: i18n._({ id: "HptUxX", message: "Number" }),
+		tel: i18n._("Phone"),
+		url: i18n._({ id: "IagCbF", message: "URL" }),
+		date: i18n._({ id: "mYGY3B", message: "Date" }),
+		select: i18n._({ id: "rG3WVm", message: "Select" }),
+		radio: i18n._("Radio"),
+		checkbox: i18n._("Checkbox"),
+		"checkbox-group": i18n._("Checkbox group"),
+		file: i18n._({ id: "J2eKUI", message: "File" }),
+		hidden: i18n._("Hidden"),
+	};
+	return FIELD_TYPES.map((t) => ({ label: labels[t], value: t }));
 }
 
 function autoName(label: string): string {
@@ -219,6 +283,7 @@ function stringifyValue(value: unknown): string {
 // =============================================================================
 
 function FormsListPage() {
+	const i18n = useEditorI18n();
 	const [forms, setForms] = React.useState<FormItem[]>([]);
 	const [loading, setLoading] = React.useState(true);
 	const [error, setError] = React.useState<string | null>(null);
@@ -251,7 +316,7 @@ function FormsListPage() {
 		const res = await apiWrite(
 			"forms/update",
 			{ id: form.id, status: newStatus },
-			"Failed to update form",
+			i18n._("Failed to update form"),
 			setActionError,
 		);
 		if (res) await loadForms();
@@ -261,18 +326,18 @@ function FormsListPage() {
 		const res = await apiWrite(
 			"forms/duplicate",
 			{ id: form.id },
-			"Failed to duplicate form",
+			i18n._("Failed to duplicate form"),
 			setActionError,
 		);
 		if (res) await loadForms();
 	};
 
 	const handleDelete = async (form: FormItem) => {
-		if (!confirm(`Delete "${form.name}" and all its submissions?`)) return;
+		if (!confirm(`${form.name}\n\n${i18n._("Delete this form and all its submissions?")}`)) return;
 		const res = await apiWrite(
 			"forms/delete",
 			{ id: form.id, deleteSubmissions: true },
-			"Failed to delete form",
+			i18n._("Failed to delete form"),
 			setActionError,
 		);
 		if (res) await loadForms();
@@ -315,11 +380,11 @@ function FormsListPage() {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div>
-					<h1 className="text-3xl font-bold">Forms</h1>
-					<p className="text-muted-foreground mt-1">Create and manage forms</p>
+					<h1 className="text-3xl font-bold">{i18n._("Forms")}</h1>
+					<p className="text-muted-foreground mt-1">{i18n._("Create and manage forms")}</p>
 				</div>
 				<Button icon={<Plus />} onClick={() => setCreating(true)}>
-					New Form
+					{i18n._("New Form")}
 				</Button>
 			</div>
 
@@ -328,18 +393,18 @@ function FormsListPage() {
 					role="alert"
 					className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive"
 				>
-					{actionError}
+					{localizeError(i18n, actionError)}
 				</div>
 			)}
 
 			{forms.length === 0 ? (
 				<EmptyState
 					icon={ListBullets}
-					title="No forms yet"
-					description="Create your first form to start collecting submissions."
+					title={i18n._("No forms yet")}
+					description={i18n._("Create your first form to start collecting submissions.")}
 					action={
 						<Button icon={<Plus />} onClick={() => setCreating(true)}>
-							Create Form
+							{i18n._("Create Form")}
 						</Button>
 					}
 				/>
@@ -348,12 +413,20 @@ function FormsListPage() {
 					<table className="w-full text-sm">
 						<thead>
 							<tr className="border-b bg-muted/50">
-								<th className="text-start p-3 font-medium">Name</th>
-								<th className="text-start p-3 font-medium">Slug</th>
-								<th className="text-start p-3 font-medium">Status</th>
-								<th className="text-end p-3 font-medium">Submissions</th>
-								<th className="text-start p-3 font-medium">Last Submission</th>
-								<th className="text-end p-3 font-medium">Actions</th>
+								<th className="text-start p-3 font-medium">
+									{i18n._({ id: "6YtxFj", message: "Name" })}
+								</th>
+								<th className="text-start p-3 font-medium">
+									{i18n._({ id: "L85WcV", message: "Slug" })}
+								</th>
+								<th className="text-start p-3 font-medium">
+									{i18n._({ id: "uAQUqI", message: "Status" })}
+								</th>
+								<th className="text-end p-3 font-medium">{i18n._("Submissions")}</th>
+								<th className="text-start p-3 font-medium">{i18n._("Last Submission")}</th>
+								<th className="text-end p-3 font-medium">
+									{i18n._({ id: "7L01XJ", message: "Actions" })}
+								</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -363,12 +436,14 @@ function FormsListPage() {
 									<td className="p-3 text-muted-foreground font-mono text-xs">{form.slug}</td>
 									<td className="p-3">
 										<Badge variant={form.status === "active" ? "success" : "warning"}>
-											{form.status}
+											{statusLabel(i18n, form.status)}
 										</Badge>
 									</td>
 									<td className="p-3 text-end tabular-nums">{form.submissionCount}</td>
 									<td className="p-3 text-muted-foreground">
-										{form.lastSubmissionAt ? formatDate(form.lastSubmissionAt) : "Never"}
+										{form.lastSubmissionAt
+											? formatDate(form.lastSubmissionAt)
+											: i18n._({ id: "qqeAJM", message: "Never" })}
 									</td>
 									<td className="p-3">
 										<div className="flex items-center justify-end gap-1">
@@ -376,7 +451,7 @@ function FormsListPage() {
 												variant="ghost"
 												shape="square"
 												onClick={() => setEditingForm(form)}
-												aria-label="Edit"
+												aria-label={i18n._({ id: "ePK91l", message: "Edit" })}
 											>
 												<PencilSimple className="h-4 w-4" />
 											</Button>
@@ -384,7 +459,7 @@ function FormsListPage() {
 												variant="ghost"
 												shape="square"
 												onClick={() => void handleToggleStatus(form)}
-												aria-label={form.status === "active" ? "Pause" : "Resume"}
+												aria-label={form.status === "active" ? i18n._("Pause") : i18n._("Resume")}
 											>
 												{form.status === "active" ? (
 													<Pause className="h-4 w-4" />
@@ -396,7 +471,7 @@ function FormsListPage() {
 												variant="ghost"
 												shape="square"
 												onClick={() => void handleDuplicate(form)}
-												aria-label="Duplicate"
+												aria-label={i18n._({ id: "euc6Ns", message: "Duplicate" })}
 											>
 												<Copy className="h-4 w-4" />
 											</Button>
@@ -404,7 +479,7 @@ function FormsListPage() {
 												variant="ghost"
 												shape="square"
 												onClick={() => void handleDelete(form)}
-												aria-label="Delete"
+												aria-label={i18n._({ id: "cnGeoo", message: "Delete" })}
 												className="text-destructive"
 											>
 												<Trash className="h-4 w-4" />
@@ -441,19 +516,6 @@ const FIELD_TYPES = [
 	"hidden",
 ] as const;
 
-const FIELD_TYPE_ITEMS = FIELD_TYPES.map((t) => ({ label: t, value: t }));
-
-const SPAM_ITEMS = [
-	{ label: "None", value: "none" },
-	{ label: "Honeypot", value: "honeypot" },
-	{ label: "Turnstile", value: "turnstile" },
-];
-
-const WIDTH_ITEMS = [
-	{ label: "Full", value: "full" },
-	{ label: "Half", value: "half" },
-];
-
 function FormEditor({
 	form,
 	onSave,
@@ -464,6 +526,11 @@ function FormEditor({
 	onCancel: () => void;
 }) {
 	const i18n = useEditorI18n();
+	const spamItems = [
+		{ label: i18n._({ id: "EdQY6l", message: "None" }), value: "none" },
+		{ label: i18n._("Honeypot"), value: "honeypot" },
+		{ label: "Turnstile", value: "turnstile" },
+	];
 	const [name, setName] = React.useState(form?.name ?? "");
 	const [slug, setSlug] = React.useState(form?.slug ?? "");
 	const [fields, setFields] = React.useState<EditorField[]>(() => {
@@ -568,16 +635,16 @@ function FormEditor({
 
 	const handleSave = async () => {
 		if (!name.trim() || !slug.trim()) {
-			setError("Name and slug are required");
+			setError(i18n._("Name and slug are required"));
 			return;
 		}
 		if (fields.length === 0) {
-			setError("At least one field is required");
+			setError(i18n._("At least one field is required"));
 			return;
 		}
 		for (const f of fields) {
 			if (!f.label.trim() || !f.name.trim()) {
-				setError("All fields must have a label and name");
+				setError(i18n._("All fields must have a label and name"));
 				return;
 			}
 		}
@@ -611,13 +678,13 @@ function FormEditor({
 					slug,
 					pages: [{ fields: savedFields }],
 					settings: {
-						confirmationMessage: "Thank you for your submission.",
+						confirmationMessage: i18n._("Thank you for your submission."),
 						notifyEmails: [],
 						digestEnabled: false,
 						digestHour: 9,
 						retentionDays: 0,
 						spamProtection: "honeypot",
-						submitLabel: "Submit",
+						submitLabel: i18n._("Submit"),
 						...savedSettings,
 					},
 				};
@@ -626,12 +693,12 @@ function FormEditor({
 			const route = form ? "forms/update" : "forms/create";
 			const res = await apiFetch(route, payload);
 			if (!res.ok) {
-				setError(await getErrorMessage(res, "Failed to save form"));
+				setError(await getErrorMessage(res, i18n._("Failed to save form")));
 				return;
 			}
 			onSave();
 		} catch {
-			setError("Failed to save form");
+			setError(i18n._("Failed to save form"));
 		} finally {
 			setSaving(false);
 		}
@@ -640,12 +707,21 @@ function FormEditor({
 	return (
 		<div className="space-y-6">
 			<div className="flex items-center gap-3">
-				<Button variant="ghost" shape="square" onClick={onCancel} aria-label="Back">
+				<Button
+					variant="ghost"
+					shape="square"
+					onClick={onCancel}
+					aria-label={i18n._({ id: "iH8pgl", message: "Back" })}
+				>
 					<ArrowLeft className="h-5 w-5 rtl:-scale-x-100" />
 				</Button>
 				<div>
-					<h1 className="text-3xl font-bold">{form ? "Edit Form" : "New Form"}</h1>
-					{form && <p className="text-muted-foreground mt-0.5 text-sm">Editing: {form.name}</p>}
+					<h1 className="text-3xl font-bold">{form ? i18n._("Edit Form") : i18n._("New Form")}</h1>
+					{form && (
+						<p className="text-muted-foreground mt-0.5 text-sm">
+							{i18n._("Editing")} {form.name}
+						</p>
+					)}
 				</div>
 			</div>
 
@@ -658,13 +734,13 @@ function FormEditor({
 			{/* Name & Slug */}
 			<div className="grid grid-cols-2 gap-4">
 				<Input
-					label="Name"
+					label={i18n._({ id: "6YtxFj", message: "Name" })}
 					value={name}
 					onChange={(e) => handleNameChange(e.target.value)}
-					placeholder="Contact Form"
+					placeholder={i18n._("Contact Form")}
 				/>
 				<Input
-					label="Slug"
+					label={i18n._({ id: "L85WcV", message: "Slug" })}
 					value={slug}
 					onChange={(e) => setSlug(e.target.value)}
 					placeholder="contact-form"
@@ -674,15 +750,15 @@ function FormEditor({
 			{/* Fields */}
 			<div>
 				<div className="flex items-center justify-between mb-3">
-					<h2 className="text-lg font-semibold">Fields</h2>
+					<h2 className="text-lg font-semibold">{i18n._({ id: "vF68cg", message: "Fields" })}</h2>
 					<Button variant="outline" icon={<Plus />} onClick={addField}>
-						Add Field
+						{i18n._({ id: "DpV70M", message: "Add Field" })}
 					</Button>
 				</div>
 
 				{fields.length === 0 ? (
 					<div className="border border-dashed rounded-lg p-8 text-center text-sm text-muted-foreground">
-						No fields yet. Click "Add Field" to get started.
+						{i18n._('No fields yet. Click "Add Field" to get started.')}
 					</div>
 				) : (
 					<div className="space-y-3">
@@ -704,11 +780,13 @@ function FormEditor({
 
 			{/* Settings */}
 			<div>
-				<h2 className="text-lg font-semibold mb-3">Settings</h2>
+				<h2 className="text-lg font-semibold mb-3">
+					{i18n._({ id: "Tz0i8g", message: "Settings" })}
+				</h2>
 				<div className="grid grid-cols-2 gap-4">
 					<Input
-						label="Confirmation Message"
-						value={settings.confirmationMessage ?? "Thank you for your submission."}
+						label={i18n._("Confirmation Message")}
+						value={settings.confirmationMessage ?? i18n._("Thank you for your submission.")}
 						onChange={(e) =>
 							setSettings((s) => ({
 								...s,
@@ -717,13 +795,13 @@ function FormEditor({
 						}
 					/>
 					<Input
-						label="Submit Button Label"
-						value={settings.submitLabel ?? "Submit"}
+						label={i18n._("Submit Button Label")}
+						value={settings.submitLabel ?? i18n._("Submit")}
 						onChange={(e) => setSettings((s) => ({ ...s, submitLabel: e.target.value }))}
 					/>
 					<div>
 						<Select
-							label="Spam Protection"
+							label={i18n._("Spam Protection")}
 							hideLabel={false}
 							value={spamProtection}
 							onValueChange={(v) =>
@@ -732,24 +810,24 @@ function FormEditor({
 									spamProtection: (v ?? "honeypot") as FormSettings["spamProtection"],
 								}))
 							}
-							items={SPAM_ITEMS}
+							items={spamItems}
 						/>
 					</div>
 					{spamProtection === "turnstile" &&
 						turnstileStatus &&
 						(!turnstileStatus.hasSiteKey || !turnstileStatus.hasSecretKey) && (
 							<div className="col-span-2 rounded-lg border border-yellow-500/50 bg-yellow-500/5 p-3 text-sm text-yellow-200">
-								Turnstile requires a site key and secret key.{" "}
+								{i18n._("Turnstile requires a site key and secret key.")}{" "}
 								{!turnstileStatus.hasSiteKey && !turnstileStatus.hasSecretKey
-									? "Neither is configured."
+									? i18n._("Neither is configured.")
 									: !turnstileStatus.hasSiteKey
-										? "Site key is missing."
-										: "Secret key is missing."}{" "}
-								Set them in the plugin settings.
+										? i18n._("Site key is missing.")
+										: i18n._("Secret key is missing.")}{" "}
+								{i18n._("Set them in the plugin settings.")}
 							</div>
 						)}
 					<Input
-						label="Retention (days, 0 = forever)"
+						label={i18n._("Retention (days, 0 = forever)")}
 						type="number"
 						value={String(settings.retentionDays ?? 0)}
 						onChange={(e) =>
@@ -821,7 +899,7 @@ function FormEditor({
 					</div>
 					<div className="col-span-2">
 						<Input
-							label="Redirect URL (optional)"
+							label={i18n._("Redirect URL (optional)")}
 							type="url"
 							value={settings.redirectUrl ?? ""}
 							onChange={(e) => setSettings((s) => ({ ...s, redirectUrl: e.target.value }))}
@@ -835,10 +913,10 @@ function FormEditor({
 			<div className="flex items-center gap-3 pt-4 border-t">
 				<Button onClick={() => void handleSave()} disabled={saving}>
 					{saving && <Loader />}
-					{form ? "Save Changes" : "Create Form"}
+					{form ? i18n._({ id: "IUwGEM", message: "Save Changes" }) : i18n._("Create Form")}
 				</Button>
 				<Button variant="outline" onClick={onCancel}>
-					Cancel
+					{i18n._({ id: "dEgA5A", message: "Cancel" })}
 				</Button>
 			</div>
 		</div>
@@ -872,6 +950,11 @@ function FieldRow({
 			f.id !== field.id &&
 			((f.name && !["checkbox-group", "file"].includes(f.type)) || f.id === field.conditionFieldId),
 	);
+	const fieldItems = fieldTypeItems(i18n);
+	const widthItems = [
+		{ label: i18n._({ id: "g2Tj8R", message: "Full" }), value: "full" },
+		{ label: i18n._("Half"), value: "half" },
+	];
 	const conditionItems = [
 		{ label: i18n._("Always visible"), value: "" },
 		...conditionFields.map((f) => ({
@@ -906,34 +989,34 @@ function FieldRow({
 				<div className="flex-1 space-y-2">
 					<div className="grid grid-cols-2 gap-2">
 						<Input
-							label="Label"
+							label={i18n._({ id: "87a/t/", message: "Label" })}
 							value={field.label}
 							onChange={(e) => handleLabelChange(e.target.value)}
 						/>
 						<Input
-							label="Name"
+							label={i18n._({ id: "6YtxFj", message: "Name" })}
 							value={field.name}
 							onChange={(e) => onChange({ name: e.target.value })}
 						/>
 					</div>
 					<div className="flex items-end gap-4">
 						<Select
-							label="Type"
+							label={i18n._({ id: "+zy2Nq", message: "Type" })}
 							hideLabel={false}
 							value={field.type}
 							onValueChange={(v) => onChange({ type: v ?? "text" })}
-							items={FIELD_TYPE_ITEMS}
+							items={fieldItems}
 						/>
 						<Select
-							label="Width"
+							label={i18n._({ id: "aFWU1n", message: "Width" })}
 							hideLabel={false}
 							value={field.width}
 							onValueChange={(v) => onChange({ width: v ?? "full" })}
-							items={WIDTH_ITEMS}
+							items={widthItems}
 						/>
 						<div className="flex h-9 items-center">
 							<Checkbox
-								label="Required"
+								label={i18n._({ id: "TMLAx2", message: "Required" })}
 								checked={field.required}
 								onCheckedChange={(checked) => onChange({ required: checked })}
 							/>
@@ -946,7 +1029,7 @@ function FieldRow({
 						shape="square"
 						onClick={() => onMove(-1)}
 						disabled={index === 0}
-						aria-label="Move up"
+						aria-label={i18n._({ id: "QyioBP", message: "Move up" })}
 					>
 						&#9650;
 					</Button>
@@ -955,7 +1038,7 @@ function FieldRow({
 						shape="square"
 						onClick={() => onMove(1)}
 						disabled={index === total - 1}
-						aria-label="Move down"
+						aria-label={i18n._({ id: "3Ib6FN", message: "Move down" })}
 					>
 						&#9660;
 					</Button>
@@ -963,7 +1046,7 @@ function FieldRow({
 						variant="ghost"
 						shape="square"
 						onClick={onRemove}
-						aria-label="Remove"
+						aria-label={i18n._({ id: "t/YqKh", message: "Remove" })}
 						className="text-destructive"
 					>
 						<Trash className="h-3.5 w-3.5" />
@@ -1066,6 +1149,7 @@ function OptionsEditor({
 	options: Array<{ label: string; value: string }>;
 	onChange: (options: Array<{ label: string; value: string }>) => void;
 }) {
+	const i18n = useEditorI18n();
 	const addOption = () => onChange([...options, { label: "", value: "" }]);
 	const updateOption = (index: number, updates: Partial<{ label: string; value: string }>) => {
 		const next = options.map((o, i) => {
@@ -1082,25 +1166,25 @@ function OptionsEditor({
 
 	return (
 		<div className="ms-8 space-y-1">
-			<span className="text-xs text-muted-foreground">Options:</span>
+			<span className="text-xs text-muted-foreground">{i18n._("Options")}</span>
 			{options.map((opt, i) => (
 				<div key={i} className="flex items-center gap-2">
 					<Input
 						value={opt.label}
 						onChange={(e) => updateOption(i, { label: e.target.value })}
-						placeholder="Label"
+						placeholder={i18n._({ id: "87a/t/", message: "Label" })}
 					/>
 					<Input
 						value={opt.value}
 						onChange={(e) => updateOption(i, { value: e.target.value })}
-						placeholder="value"
+						placeholder={i18n._("Value")}
 					/>
 					<Button
 						variant="ghost"
 						shape="square"
 						onClick={() => removeOption(i)}
 						className="text-destructive"
-						aria-label="Remove option"
+						aria-label={i18n._("Remove option")}
 					>
 						<Trash className="h-3 w-3" />
 					</Button>
@@ -1111,7 +1195,7 @@ function OptionsEditor({
 				onClick={addOption}
 				className="text-xs text-muted-foreground hover:text-foreground"
 			>
-				+ Add option
+				{i18n._("+ Add option")}
 			</button>
 		</div>
 	);
@@ -1133,6 +1217,7 @@ function latestSubmittedForm(forms: FormItem[]): FormItem | undefined {
 }
 
 function SubmissionsPage() {
+	const i18n = useEditorI18n();
 	const [forms, setForms] = React.useState<FormItem[]>([]);
 	const [selectedFormId, setSelectedFormId] = React.useState<string>("");
 	const [submissions, setSubmissions] = React.useState<SubmissionItem[]>([]);
@@ -1213,7 +1298,7 @@ function SubmissionsPage() {
 		const res = await apiWrite(
 			"submissions/update",
 			{ id: sub.id, starred: !sub.starred },
-			"Failed to update submission",
+			i18n._("Failed to update submission"),
 			setActionError,
 		);
 		if (res) {
@@ -1229,7 +1314,7 @@ function SubmissionsPage() {
 		const res = await apiWrite(
 			"submissions/update",
 			{ id: sub.id, status: newStatus },
-			"Failed to update submission",
+			i18n._("Failed to update submission"),
 			setActionError,
 		);
 		if (res) {
@@ -1241,11 +1326,11 @@ function SubmissionsPage() {
 	};
 
 	const handleDelete = async (sub: SubmissionItem) => {
-		if (!confirm("Delete this submission?")) return;
+		if (!confirm(i18n._("Delete this submission?"))) return;
 		const res = await apiWrite(
 			"submissions/delete",
 			{ id: sub.id },
-			"Failed to delete submission",
+			i18n._("Failed to delete submission"),
 			setActionError,
 		);
 		if (res) {
@@ -1259,7 +1344,7 @@ function SubmissionsPage() {
 		const res = await apiWrite(
 			"submissions/export",
 			{ formId: selectedFormId, format },
-			"Failed to export submissions",
+			i18n._("Failed to export submissions"),
 			setActionError,
 		);
 		if (!res) return;
@@ -1275,7 +1360,7 @@ function SubmissionsPage() {
 			a.click();
 			URL.revokeObjectURL(url);
 		} catch {
-			setActionError("Failed to export submissions");
+			setActionError(i18n._("Failed to export submissions"));
 		}
 	};
 
@@ -1290,7 +1375,7 @@ function SubmissionsPage() {
 	if (error) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">Submissions</h1>
+				<h1 className="text-3xl font-bold">{i18n._("Submissions")}</h1>
 				<div className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive">
 					{error}
 				</div>
@@ -1301,11 +1386,11 @@ function SubmissionsPage() {
 	if (forms.length === 0) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-3xl font-bold">Submissions</h1>
+				<h1 className="text-3xl font-bold">{i18n._("Submissions")}</h1>
 				<EmptyState
 					icon={Envelope}
-					title="No forms yet"
-					description="Create a form first, then submissions will appear here."
+					title={i18n._("No forms yet")}
+					description={i18n._("Create a form first, then submissions will appear here.")}
 				/>
 			</div>
 		);
@@ -1314,16 +1399,16 @@ function SubmissionsPage() {
 	const selectedForm = forms.find((f) => f.id === selectedFormId);
 	const formItems = forms.map((f) => ({ label: f.name, value: f.id }));
 	const statusItems = [
-		{ label: "All Status", value: "" },
-		{ label: "New", value: "new" },
-		{ label: "Read", value: "read" },
-		{ label: "Archived", value: "archived" },
+		{ label: i18n._("All Status"), value: "" },
+		{ label: statusLabel(i18n, "new"), value: "new" },
+		{ label: statusLabel(i18n, "read"), value: "read" },
+		{ label: statusLabel(i18n, "archived"), value: "archived" },
 	];
 
 	return (
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
-				<h1 className="text-3xl font-bold">Submissions</h1>
+				<h1 className="text-3xl font-bold">{i18n._("Submissions")}</h1>
 				{canManage && (
 					<div className="flex items-center gap-2">
 						<Button
@@ -1351,7 +1436,7 @@ function SubmissionsPage() {
 					role="alert"
 					className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive"
 				>
-					{actionError}
+					{localizeError(i18n, actionError)}
 				</div>
 			)}
 
@@ -1362,7 +1447,7 @@ function SubmissionsPage() {
 						value={selectedFormId}
 						onValueChange={(v) => setSelectedFormId(v ?? "")}
 						items={formItems}
-						aria-label="Select form"
+						aria-label={i18n._("Select form")}
 					/>
 				</div>
 				<div className="w-40">
@@ -1370,12 +1455,12 @@ function SubmissionsPage() {
 						value={statusFilter}
 						onValueChange={(v) => setStatusFilter(v ?? "")}
 						items={statusItems}
-						aria-label="Filter by status"
+						aria-label={i18n._({ id: "KwybLi", message: "Filter by status" })}
 					/>
 				</div>
 				{selectedForm && (
 					<span className="text-sm text-muted-foreground">
-						{selectedForm.submissionCount} total
+						{i18n._("Total submissions")} {selectedForm.submissionCount}
 					</span>
 				)}
 			</div>
@@ -1392,16 +1477,16 @@ function SubmissionsPage() {
 							role="alert"
 							className="rounded-lg border border-destructive/50 bg-destructive/5 p-4 text-sm text-destructive"
 						>
-							{subsError}
+							{localizeError(i18n, subsError)}
 						</div>
 					) : submissions.length === 0 ? (
 						<EmptyState
 							icon={Envelope}
-							title="No submissions"
+							title={i18n._("No submissions")}
 							description={
 								statusFilter
-									? "No submissions match the current filter."
-									: "This form hasn't received any submissions yet."
+									? i18n._("No submissions match the current filter.")
+									: i18n._("This form hasn't received any submissions yet.")
 							}
 						/>
 					) : (
@@ -1410,10 +1495,20 @@ function SubmissionsPage() {
 								<thead>
 									<tr className="border-b bg-muted/50">
 										<th className="w-8 p-3" />
-										<th className="text-start p-3 font-medium">Date</th>
-										<th className="text-start p-3 font-medium">Preview</th>
-										<th className="text-start p-3 font-medium">Status</th>
-										{canManage && <th className="text-end p-3 font-medium">Actions</th>}
+										<th className="text-start p-3 font-medium">
+											{i18n._({ id: "mYGY3B", message: "Date" })}
+										</th>
+										<th className="text-start p-3 font-medium">
+											{i18n._({ id: "rdUucN", message: "Preview" })}
+										</th>
+										<th className="text-start p-3 font-medium">
+											{i18n._({ id: "uAQUqI", message: "Status" })}
+										</th>
+										{canManage && (
+											<th className="text-end p-3 font-medium">
+												{i18n._({ id: "7L01XJ", message: "Actions" })}
+											</th>
+										)}
 									</tr>
 								</thead>
 								<tbody>
@@ -1441,6 +1536,7 @@ function SubmissionsPage() {
 																void handleToggleStar(sub);
 															}}
 															className="text-yellow-500 hover:text-yellow-600"
+															aria-label={i18n._("Toggle star")}
 														>
 															{sub.starred ? (
 																<StarIcon className="h-4 w-4" weight="fill" />
@@ -1462,7 +1558,9 @@ function SubmissionsPage() {
 												</td>
 												<td className="p-3 truncate max-w-xs">
 													{previewValues || (
-														<span className="text-muted-foreground italic">Empty</span>
+														<span className="text-muted-foreground italic">
+															{i18n._({ id: "N2S1rs", message: "Empty" })}
+														</span>
 													)}
 												</td>
 												<td className="p-3">
@@ -1475,7 +1573,7 @@ function SubmissionsPage() {
 																	: "warning"
 														}
 													>
-														{sub.status}
+														{statusLabel(i18n, sub.status)}
 													</Badge>
 												</td>
 												{canManage && (
@@ -1488,7 +1586,7 @@ function SubmissionsPage() {
 																	e.stopPropagation();
 																	void handleMarkRead(sub);
 																}}
-																aria-label="Toggle status"
+																aria-label={i18n._("Toggle status")}
 															>
 																<Eye className="h-4 w-4" />
 															</Button>
@@ -1500,7 +1598,7 @@ function SubmissionsPage() {
 																	e.stopPropagation();
 																	void handleDelete(sub);
 																}}
-																aria-label="Delete"
+																aria-label={i18n._({ id: "cnGeoo", message: "Delete" })}
 															>
 																<Trash className="h-4 w-4" />
 															</Button>
@@ -1520,7 +1618,7 @@ function SubmissionsPage() {
 				{selectedSub && (
 					<div className="w-80 shrink-0 border rounded-lg p-4 space-y-4 self-start sticky top-4">
 						<div className="flex items-center justify-between">
-							<h3 className="font-semibold">Submission Detail</h3>
+							<h3 className="font-semibold">{i18n._("Submission Detail")}</h3>
 							<Badge
 								variant={
 									selectedSub.status === "new"
@@ -1530,7 +1628,7 @@ function SubmissionsPage() {
 											: "warning"
 								}
 							>
-								{selectedSub.status}
+								{statusLabel(i18n, selectedSub.status)}
 							</Badge>
 						</div>
 						<p className="text-xs text-muted-foreground">{formatDateTime(selectedSub.createdAt)}</p>
@@ -1545,12 +1643,14 @@ function SubmissionsPage() {
 						</dl>
 
 						{selectedSub.meta.country && (
-							<p className="text-xs text-muted-foreground">Country: {selectedSub.meta.country}</p>
+							<p className="text-xs text-muted-foreground">
+								{i18n._("Country")} {selectedSub.meta.country}
+							</p>
 						)}
 
 						{selectedSub.notes && (
 							<div>
-								<dt className="text-xs font-medium text-muted-foreground">Notes</dt>
+								<dt className="text-xs font-medium text-muted-foreground">{i18n._("Notes")}</dt>
 								<dd className="text-sm mt-0.5">{selectedSub.notes}</dd>
 							</div>
 						)}
@@ -1566,6 +1666,16 @@ function SubmissionsPage() {
 // =============================================================================
 
 function RecentSubmissionsWidget() {
+	const i18n = useEditorI18n();
+	return (
+		<div role="region" aria-label={i18n._("Recent Submissions")}>
+			<RecentSubmissionsList />
+		</div>
+	);
+}
+
+function RecentSubmissionsList() {
+	const i18n = useEditorI18n();
 	const [forms, setForms] = React.useState<FormItem[]>([]);
 	const [submissions, setSubmissions] = React.useState<SubmissionItem[]>([]);
 	const [loading, setLoading] = React.useState(true);
@@ -1616,17 +1726,27 @@ function RecentSubmissionsWidget() {
 	}
 
 	if (error) {
-		return <div className="text-center text-sm text-muted-foreground py-4">{error}</div>;
+		return (
+			<div className="text-center text-sm text-muted-foreground py-4">
+				{localizeError(i18n, error)}
+			</div>
+		);
 	}
 
 	if (forms.length === 0) {
 		return (
-			<div className="text-center text-sm text-muted-foreground py-4">No forms configured</div>
+			<div className="text-center text-sm text-muted-foreground py-4">
+				{i18n._("No forms configured")}
+			</div>
 		);
 	}
 
 	if (submissions.length === 0) {
-		return <div className="text-center text-sm text-muted-foreground py-4">No submissions yet</div>;
+		return (
+			<div className="text-center text-sm text-muted-foreground py-4">
+				{i18n._("No submissions yet")}
+			</div>
+		);
 	}
 
 	const formMap = new Map(forms.map((f) => [f.id, f.name]));
@@ -1643,8 +1763,12 @@ function RecentSubmissionsWidget() {
 				return (
 					<div key={sub.id} className="flex items-center justify-between text-xs">
 						<div className="flex items-center gap-2 min-w-0">
-							<Badge variant={sub.status === "new" ? "success" : "default"}>{sub.status}</Badge>
-							<span className="truncate">{preview || formMap.get(sub.formId) || "Submission"}</span>
+							<Badge variant={sub.status === "new" ? "success" : "default"}>
+								{statusLabel(i18n, sub.status)}
+							</Badge>
+							<span className="truncate">
+								{preview || formMap.get(sub.formId) || i18n._("Submission")}
+							</span>
 						</div>
 						<span className="text-muted-foreground whitespace-nowrap ms-2">
 							{formatDate(sub.createdAt)}

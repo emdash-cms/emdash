@@ -334,6 +334,23 @@ describe("forms editor", () => {
 		expect(screen.getAllByLabelText("Show when field")).toHaveLength(2);
 	});
 
+	it("renders the forms list through the host catalog", async () => {
+		const zh = setupI18n({
+			locale: "zh",
+			messages: { zh: { Forms: "表单", "New Form": "新建表单", Paused: "已暂停" } },
+		});
+		render(
+			<I18nProvider i18n={zh}>
+				<>{React.createElement(page)}</>
+			</I18nProvider>,
+		);
+		await waitFor(() => expect(requests[0]?.route).toBe("forms/list"));
+		await respond(0, { items: [{ ...existing, status: "paused", lastSubmissionAt: null }] });
+		await waitFor(() => expect(screen.getByRole("heading", { name: "表单" })).toBeTruthy());
+		expect(screen.getByRole("button", { name: "新建表单" })).toBeTruthy();
+		expect(screen.getByText("已暂停")).toBeTruthy();
+	});
+
 	it("keeps a condition bound while its controller is cleared, retyped, or auto-renamed", async () => {
 		await openEditor([existing]);
 		const controllerName = screen.getAllByLabelText("Name")[1]!;
