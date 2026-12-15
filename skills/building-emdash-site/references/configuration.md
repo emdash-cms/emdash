@@ -85,44 +85,55 @@ export default defineConfig({
 });
 ```
 
-Requires a `wrangler.jsonc` with D1 and R2 bindings:
-
-```jsonc
-{
-	"name": "my-site",
-	"main": "./src/worker.ts",
-	"compatibility_date": "2026-02-24",
-	"compatibility_flags": ["nodejs_compat"],
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "my-site",
-		},
-	],
-	"r2_buckets": [
-		{
-			"binding": "MEDIA",
-			"bucket_name": "my-site-media",
-		},
-	],
-	"triggers": {
-		"crons": ["* * * * *"],
-	},
-}
-```
-
-Use the EmDash Worker entry point so scheduled publishing and maintenance run through the same deployment:
+Requires a `cloudflare.config.ts` with D1 and R2 bindings (or `wrangler.jsonc` on `@astrojs/cloudflare` 14):
 
 ```typescript
-import handler, { createScheduledHandler, PluginBridge } from "@emdash-cms/cloudflare/worker";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
-export { PluginBridge };
-
-export default {
-	...handler,
-	scheduled: createScheduledHandler(),
-} satisfies ExportedHandler;
+export default defineConfig({
+	worker: {
+		name: "my-site",
+		compatibilityDate: "2026-02-24",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "./src/worker.ts",
+		triggers: [
+			triggers.scheduled({
+				schedule: "* * * * *",
+			}),
+		],
+		env: {
+			DB: bindings.d1({
+				name: "my-site",
+			}),
+			MEDIA: bindings.r2({
+				name: "my-site-media",
+			}),
+			EMDASH_ROOMS: bindings.durableObject({
+				worker: "my-site",
+				exportName: "EmDashRoom",
+			}),
+		},
+		exports: {
+			EmDashRoom: exports.durableObject({
+				storage: "sqlite",
+			}),
+		},
+	},
+});
 ```
+
+Use the EmDash Worker entry point so scheduled publishing, maintenance, and Workers Cache purges run through the site's default entrypoint:
+
+```typescript
+export {
+	EmDashWorker as default,
+	EmDashRoom,
+	EmDashRoomSite,
+	PluginBridge,
+} from "@emdash-cms/cloudflare/worker";
+```
+
+`EmDashWorker` is required as the default export for scheduled Workers Cache purges, including when the Worker uses placement. The legacy object default export and direct `createScheduledHandler()` usage remain supported for other scheduled work.
 
 ### Plugins
 
@@ -225,7 +236,7 @@ Key dependencies for a Node.js site:
 }
 ```
 
-For Cloudflare, replace `@astrojs/node` with `@astrojs/cloudflare` and add `@emdash-cms/cloudflare`.
+For Cloudflare, replace `@astrojs/node` with `@astrojs/cloudflare`, add `@emdash-cms/cloudflare`, and add `cf` (`pnpm add -D cf@^1.1.0`) as a devDependency for `cloudflare.config.ts` and `cf deploy --prebuilt`.
 
 ## Dev Server
 

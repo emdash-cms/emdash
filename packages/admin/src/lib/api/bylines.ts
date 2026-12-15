@@ -1,8 +1,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -105,8 +106,7 @@ export async function fetchBylines(options?: {
 	if (options?.cursor) params.set("cursor", options.cursor);
 	if (options?.limit) params.set("limit", String(options.limit));
 
-	const url = `${API_BASE}/admin/bylines${params.toString() ? `?${params}` : ""}`;
-	const response = await apiFetch(url);
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/admin/bylines`, params));
 	return parseApiResponse<FindManyResult<BylineSummary>>(
 		response,
 		i18n._(msg`Failed to fetch bylines`),
@@ -114,12 +114,12 @@ export async function fetchBylines(options?: {
 }
 
 export async function fetchByline(id: string): Promise<BylineSummary> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines/${id}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines/${id}`);
 	return parseApiResponse<BylineSummary>(response, i18n._(msg`Failed to fetch byline`));
 }
 
 export async function createByline(input: BylineInput): Promise<BylineSummary> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -131,7 +131,7 @@ export async function updateByline(
 	id: string,
 	input: Partial<BylineInput>,
 ): Promise<BylineSummary> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -140,7 +140,7 @@ export async function updateByline(
 }
 
 export async function deleteByline(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete byline`));
@@ -151,7 +151,7 @@ export async function deleteByline(id: string): Promise<void> {
  * translation_group).
  */
 export async function fetchBylineTranslations(id: string): Promise<{ items: BylineSummary[] }> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines/${id}/translations`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines/${id}/translations`);
 	return parseApiResponse<{ items: BylineSummary[] }>(
 		response,
 		i18n._(msg`Failed to fetch byline translations`),
@@ -168,7 +168,7 @@ export async function createBylineTranslation(
 	id: string,
 	input: BylineTranslationInput,
 ): Promise<BylineSummary> {
-	const response = await apiFetch(`${API_BASE}/admin/bylines/${id}/translations`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/bylines/${id}/translations`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),

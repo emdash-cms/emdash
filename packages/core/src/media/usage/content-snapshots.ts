@@ -1,5 +1,8 @@
 import { sql, type Kysely } from "kysely";
 
+import type { SiteUrlConfig } from "../../api/site-origin.js";
+import { loadSiteOrigin } from "../../api/site-url.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { jsonTextValues } from "../../database/json-recordset.js";
 import type {
 	MediaUsageOccurrenceInput,
@@ -23,6 +26,20 @@ import { CONTENT_SOURCE_SCHEMA_VERSION, type ExtractedMediaUsageOccurrence } fro
 
 export { CONTENT_SOURCE_SCHEMA_VERSION } from "./types.js";
 const CONTENT_COLLECTION_ID_RESULT = "__emdash_media_usage_collection_id";
+
+async function resolveContentMediaUsageOrigin(db: Kysely<Database>): Promise<string | undefined> {
+	let config: SiteUrlConfig | undefined;
+	try {
+		const module = (await import("virtual:emdash/config")) as {
+			default?: SiteUrlConfig;
+		};
+		config = module.default;
+	} catch {
+		// Core callers outside Astro do not have the virtual config module.
+	}
+
+	return loadSiteOrigin(db, config);
+}
 
 const CONTENT_SYSTEM_COLUMNS = [
 	"id",
@@ -100,6 +117,7 @@ export async function loadContentMediaUsageSnapshotsBatch(
 	if (options.identityVersion !== undefined && !options.collectionId) {
 		throw new Error("Canonical media usage snapshots require a collection identity");
 	}
+	const siteOrigin = await resolveContentMediaUsageOrigin(db);
 	const discovery = fieldDiscovery ?? (await loadContentMediaUsageFields(db, collectionSlug));
 	const rows = await loadContentRows(
 		db,
@@ -127,6 +145,7 @@ export async function loadContentMediaUsageSnapshotsBatch(
 					discovery,
 					options,
 					revisions,
+					siteOrigin,
 				),
 			});
 		} catch (error) {
@@ -198,6 +217,7 @@ function prepareContentMediaUsageSnapshots(
 		string,
 		{ success: true; revision: RevisionSnapshotRow } | { success: false }
 	>,
+	siteOrigin: string | undefined,
 ): PreparedSnapshotsResult {
 	const collectionId = readString(row[CONTENT_COLLECTION_ID_RESULT]);
 	if (!collectionId) {
@@ -212,6 +232,7 @@ function prepareContentMediaUsageSnapshots(
 	const occurrences = extractMediaUsageOccurrences({
 		fields: discovery.extractionFields,
 		data: columnsData,
+		siteOrigin,
 	});
 	const columnsRevisionId = readNullableString(row.live_revision_id);
 	const columnsSource = buildContentSource({
@@ -269,11 +290,12 @@ function prepareContentMediaUsageSnapshots(
 			...displayData,
 			...projectPresentData(revisionData, discovery.displayFieldSlugs),
 		};
-		const draftContentSlug =
-			readNullableString(revision.data._slug) ?? readNullableString(row.slug);
+		const stagedSlug = readStagedSlug(revision.data);
+		const draftContentSlug = stagedSlug !== undefined ? stagedSlug : readNullableString(row.slug);
 		const draftOccurrences = extractMediaUsageOccurrences({
 			fields: discovery.extractionFields,
 			data: draftOverlayData,
+			siteOrigin,
 		});
 		const draftSource = buildContentSource({
 			collectionId: options.collectionId,
@@ -454,7 +476,8 @@ function buildContentSource(input: {
 		revisionId,
 	} = input;
 	const contentId = readString(row.id) ?? "";
-	const contentSlug = input.contentSlug ?? readNullableString(row.slug);
+	const contentSlug =
+		input.contentSlug !== undefined ? input.contentSlug : readNullableString(row.slug);
 	const source: MediaUsageSourceInput = {
 		sourceKey: buildContentMediaUsageSourceKey({
 			collectionId,

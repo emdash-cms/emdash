@@ -4,6 +4,7 @@
  * Export current database schema (and optionally content) as a seed file
  */
 
+import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 
 import { defineCommand } from "citty";
@@ -65,8 +66,8 @@ export const exportSeedCommand = defineCommand({
 		database: {
 			type: "string",
 			alias: "d",
-			description: "Database path",
-			default: "./data.db",
+			description:
+				"Database path (default: ./data.db or a single local Cloudflare/Wrangler D1 database)",
 		},
 		cwd: {
 			type: "string",
@@ -93,7 +94,7 @@ export const exportSeedCommand = defineCommand({
 		const cwd = resolve(args.cwd);
 
 		// Connect to database
-		const dbPath = resolve(cwd, args.database);
+		const dbPath = await resolveExportDatabase(cwd, args.database);
 		// The seed document is this command's stdout payload, so anything else
 		// written there corrupts `emdash export-seed > seed.json`. Diagnostics
 		// go to stderr, where a redirect leaves them visible.
@@ -138,6 +139,53 @@ export const exportSeedCommand = defineCommand({
 		await db.destroy();
 	},
 });
+
+const LOCAL_D1_STATE_DIRECTORIES = [
+	".cloudflare/state/v3/d1/miniflare-D1DatabaseObject",
+	".wrangler/state/v3/d1/miniflare-D1DatabaseObject",
+] as const;
+
+async function resolveExportDatabase(cwd: string, database?: string): Promise<string> {
+	if (database !== undefined) return resolve(cwd, database);
+
+	const defaultPath = resolve(cwd, "data.db");
+	try {
+		await stat(defaultPath);
+		return defaultPath;
+	} catch (error) {
+		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+	}
+
+	const d1Directories = LOCAL_D1_STATE_DIRECTORIES.map((relativeDir) => resolve(cwd, relativeDir));
+	const candidates: string[] = [];
+	for (const d1Directory of d1Directories) {
+		try {
+			const entries = await readdir(d1Directory, { withFileTypes: true });
+			candidates.push(
+				...entries
+					.filter(
+						(entry) =>
+							entry.isFile() && entry.name.endsWith(".sqlite") && entry.name !== "metadata.sqlite",
+					)
+					.map((entry) => resolve(d1Directory, entry.name))
+					.toSorted(),
+			);
+		} catch (error) {
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+		}
+	}
+
+	if (candidates.length === 1) return candidates[0];
+	if (candidates.length > 1) {
+		throw new Error(
+			`Found multiple local D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,
+		);
+	}
+	throw new Error(
+		`No local database found at ${defaultPath} or in ${d1Directories.join(" or ")}. Run your site's dev server to initialize local D1, or select a SQLite file with --database <path>.`,
+	);
+}
 
 export interface ExportSeedOptions {
 	/**
@@ -529,6 +577,7 @@ async function exportTaxonomies(
 	// Taxonomy name -> seed-local id of the first def emitted for it. Every locale
 	// of a name is one taxonomy, whatever translation_group its rows carry.
 	const anchorByName = new Map<string, string>();
+	const termAnchorByGroup = new Map<string, string>();
 
 	for (const def of defs) {
 		const defSeedId =
@@ -541,9 +590,6 @@ async function exportTaxonomies(
 		// `parentId` stores the parent's translation_group, not a row id.
 		const groupToSlug = new Map<string, string>();
 		for (const term of terms) groupToSlug.set(term.translationGroup ?? term.id, term.slug);
-
-		// translation_group -> seed id of the anchor term.
-		const termGroupToSeedId = new Map<string, string>();
 
 		const seedTerms: SeedTaxonomyTerm[] = [];
 		for (const term of terms) {
@@ -564,9 +610,10 @@ async function exportTaxonomies(
 			if (i18nEnabled && term.locale) {
 				seedTerm.locale = term.locale;
 				if (term.translationGroup) {
-					const anchor = termGroupToSeedId.get(term.translationGroup);
+					const key = `${def.name}\u0000${term.translationGroup}`;
+					const anchor = termAnchorByGroup.get(key);
 					if (anchor) seedTerm.translationOf = anchor;
-					else termGroupToSeedId.set(term.translationGroup, termSeedId);
+					else termAnchorByGroup.set(key, termSeedId);
 				}
 			}
 
@@ -1367,8 +1414,9 @@ async function addReferenceLinks(
 }
 
 /**
- * Convert a stored media value (image or file) to `$media` syntax. Values that
- * don't point at a known media row are kept as they are.
+ * Convert a stored media value (image or file) to `$media` syntax, including an
+ * image's `darkVariant`. Values that don't point at a known media row are kept
+ * as they are.
  */
 function toSeedMedia(
 	value: unknown,
@@ -1376,9 +1424,19 @@ function toSeedMedia(
 	mediaCounter: { count: number },
 ): unknown {
 	if (!value || typeof value !== "object") return value;
-	const mediaValue = value as { id?: unknown; alt?: unknown; caption?: unknown; meta?: unknown };
+	const mediaValue = value as {
+		id?: unknown;
+		alt?: unknown;
+		caption?: unknown;
+		meta?: unknown;
+		darkVariant?: unknown;
+	};
+	const darkVariant =
+		mediaValue.darkVariant == null
+			? undefined
+			: toSeedMedia(mediaValue.darkVariant, mediaMap, mediaCounter);
 	const mediaInfo = typeof mediaValue.id === "string" ? mediaMap.get(mediaValue.id) : undefined;
-	if (!mediaInfo) return value;
+	if (!mediaInfo) return darkVariant === undefined ? value : { ...mediaValue, darkVariant };
 
 	mediaCounter.count++;
 	return {
@@ -1389,7 +1447,56 @@ function toSeedMedia(
 			caption: getMediaCaption(mediaValue) ?? mediaInfo.caption,
 			libraryCaption: mediaInfo.caption ?? null,
 		},
+		...(darkVariant === undefined ? {} : { darkVariant }),
 	};
+}
+
+function exportNestedMedia(
+	value: unknown,
+	mediaMap: Map<string, MediaInfo>,
+	mediaCounter: { count: number },
+	isImageAssetContainer = false,
+): unknown {
+	if (Array.isArray(value)) {
+		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
+	}
+	if (!value || typeof value !== "object") return value;
+
+	const record = value as Record<string, unknown>;
+	if (
+		typeof record.provider === "string" &&
+		typeof record.id === "string" &&
+		mediaMap.has(record.id)
+	) {
+		return toSeedMedia(record, mediaMap, mediaCounter);
+	}
+
+	const result: Record<string, unknown> = {};
+	for (const [key, nested] of Object.entries(record)) {
+		result[key] =
+			record._type === "gallery" && key === "images" && Array.isArray(nested)
+				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
+				: exportNestedMedia(
+						nested,
+						mediaMap,
+						mediaCounter,
+						record._type === "image" && key === "darkVariant",
+					);
+	}
+	const asset = result.asset;
+	// Only image assets have their reference shape restored by the seed importer.
+	if (
+		(record._type === "image" || isImageAssetContainer) &&
+		asset &&
+		typeof asset === "object" &&
+		"_ref" in asset &&
+		typeof asset._ref === "string"
+	) {
+		result.asset = mediaMap.has(asset._ref)
+			? toSeedMedia({ id: asset._ref }, mediaMap, mediaCounter)
+			: asset;
+	}
+	return result;
 }
 
 /** Slugs of a repeater field's `image` sub-fields. */
@@ -1441,7 +1548,7 @@ function processDataForExport(
 				for (const [subKey, subValue] of Object.entries(row)) {
 					exportedRow[subKey] = imageSubFields.has(subKey)
 						? toSeedMedia(subValue, mediaMap, mediaCounter)
-						: subValue;
+						: exportNestedMedia(subValue, mediaMap, mediaCounter);
 				}
 				return exportedRow;
 			});
@@ -1451,7 +1558,7 @@ function processDataForExport(
 			// against nothing on apply.
 			continue;
 		} else {
-			result[key] = value;
+			result[key] = exportNestedMedia(value, mediaMap, mediaCounter);
 		}
 	}
 

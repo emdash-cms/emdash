@@ -7,10 +7,13 @@
  * astro-portabletext passes `node` (not `value`) for custom type components.
  * Accepts either `id` or `url` field for compatibility with different content sources.
  */
+import { configuredOrigin, hostFetch } from "emdash/internal/egress";
 import sanitizeHtml from "sanitize-html";
 
 import type { BlueskyBlock } from "../schemas.js";
 import { resolveBlueskyPostUrl } from "./bluesky-url.js";
+
+const OEMBED_ORIGIN = configuredOrigin("https://embed.bsky.app");
 
 interface Props {
 	node: BlueskyBlock & { url?: string };
@@ -26,8 +29,9 @@ if (postUrl) {
 	const timeout = setTimeout(() => controller.abort(), 5000);
 	let warning: string | null = null;
 	try {
-		const response = await fetch(
+		const response = await hostFetch(
 			`https://embed.bsky.app/oembed?url=${encodeURIComponent(postUrl)}&format=json`,
+			OEMBED_ORIGIN,
 			{ signal: controller.signal },
 		);
 		if (!response.ok) {

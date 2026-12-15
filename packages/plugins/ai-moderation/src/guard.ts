@@ -45,15 +45,23 @@ Provide your safety assessment for the User message. First line must be 'safe' o
  * Parse a Llama Guard response into a structured result.
  * Handles both text mode ("safe"/"unsafe\nS1,S6") and structured JSON mode
  * ({ safe, categories }) as returned by Workers AI.
+ *
+ * Throws when the response does not contain an explicit verdict.
  */
 export function parseGuardResponse(output: Ai_Cf_Meta_Llama_Guard_3_8B_Output): GuardResult {
 	const resp = output.response;
 	// Structured JSON mode — Workers AI returns { safe, categories } directly
 	if (typeof resp === "object" && resp !== null) {
-		return {
-			safe: resp.safe ?? true,
-			categories: resp.categories ?? [],
-		};
+		if (typeof resp.safe !== "boolean") {
+			throw new Error("Guard response is missing a verdict");
+		}
+		if (resp.safe) {
+			return { safe: true, categories: [] };
+		}
+		const categories = Array.isArray(resp.categories)
+			? resp.categories.filter((c): c is string => typeof c === "string" && c.length > 0)
+			: [];
+		return { safe: false, categories };
 	}
 
 	// Text mode — "safe" or "unsafe\nS1,S6"
@@ -61,9 +69,13 @@ export function parseGuardResponse(output: Ai_Cf_Meta_Llama_Guard_3_8B_Output): 
 		const lines = resp.trim().split("\n");
 		const firstLine = lines[0]?.trim().toLowerCase();
 
-		if (firstLine === "unsafe" && lines.length > 1) {
-			const categoryLine = lines[1]!.trim();
-			const categories = categoryLine
+		if (firstLine === "safe") {
+			return { safe: true, categories: [] };
+		}
+
+		if (firstLine === "unsafe") {
+			const categories = (lines[1] ?? "")
+				.trim()
 				.split(CATEGORY_SPLIT_PATTERN)
 				.map((c) => c.trim())
 				.filter((c) => c.length > 0);
@@ -71,8 +83,7 @@ export function parseGuardResponse(output: Ai_Cf_Meta_Llama_Guard_3_8B_Output): 
 		}
 	}
 
-	// Default: safe (including undefined or unexpected responses)
-	return { safe: true, categories: [] };
+	throw new Error("Guard response is missing a verdict");
 }
 
 /**

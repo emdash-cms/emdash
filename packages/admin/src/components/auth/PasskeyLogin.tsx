@@ -13,7 +13,9 @@ import { Button } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
-import { apiFetch, parseApiResponse } from "../../lib/api/client";
+import type { ApiPath } from "../../api-path.js";
+// oxlint-disable-next-line emdash/admin-internal-fetch -- endpoint props accept the plain strings plugin and site code passes
+import { parseApiResponse, publicApiFetch } from "../../lib/api/client";
 import {
 	isPasskeyEnvironmentUsable,
 	isWebAuthnSecureContext,
@@ -59,9 +61,9 @@ interface AuthenticationResponse {
 
 export interface PasskeyLoginProps {
 	/** Endpoint to get authentication options */
-	optionsEndpoint: string;
+	optionsEndpoint: string | ApiPath;
 	/** Endpoint to verify authentication */
-	verifyEndpoint: string;
+	verifyEndpoint: string | ApiPath;
 	/** Called on successful authentication */
 	onSuccess: (response: unknown) => void;
 	/** Called on error */
@@ -162,7 +164,7 @@ export function PasskeyLogin({
 				// Step 1: Get authentication options from server
 				setState({ status: "loading", message: t`Preparing...` });
 
-				const optionsResponse = await apiFetch(optionsEndpoint, {
+				const optionsResponse = await publicApiFetch(optionsEndpoint, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({}),
@@ -234,7 +236,7 @@ export function PasskeyLogin({
 					authenticatorAttachment,
 				};
 
-				const verifyResponse = await apiFetch(verifyEndpoint, {
+				const verifyResponse = await publicApiFetch(verifyEndpoint, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({ credential: authenticationResponse }),

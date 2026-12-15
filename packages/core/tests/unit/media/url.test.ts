@@ -4,6 +4,7 @@ import {
 	buildRenderMediaUrl,
 	createPublicMediaUrlResolver,
 	resolvePublicMediaUrl,
+	storageKeyFromLocalMediaFileUrl,
 } from "../../../src/media/url.js";
 import type { Storage } from "../../../src/storage/types.js";
 
@@ -107,12 +108,31 @@ describe("buildRenderMediaUrl", () => {
 		).toBe("/_emdash/api/media/file-list/01ABC.jpg");
 	});
 
-	it("passes an internal url through when the captured key contains a slash", () => {
+	it("rewrites an internal url with a nested storage key via resolve", () => {
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/site/01ABC.jpg",
+				id: "01ABC",
+			}),
+		).toBe("https://media.example.com/site/01ABC.jpg");
+	});
+
+	it("passes an internal url through when the captured key contains traversal or private prefixes", () => {
 		expect(
 			buildRenderMediaUrl(resolveCdn, {
 				url: "/_emdash/api/media/file/../other-tenant/secret.pdf",
 			}),
 		).toBe("/_emdash/api/media/file/../other-tenant/secret.pdf");
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/backups/archive.json",
+			}),
+		).toBe("/_emdash/api/media/file/backups/archive.json");
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/transfers/imports/x/file.jpg",
+			}),
+		).toBe("/_emdash/api/media/file/transfers/imports/x/file.jpg");
 	});
 
 	it("passes an internal url through when the captured key contains a query string", () => {
@@ -129,5 +149,29 @@ describe("buildRenderMediaUrl", () => {
 				url: "/_emdash/api/media/file/01%2FABC.jpg",
 			}),
 		).toBe("/_emdash/api/media/file/01%2FABC.jpg");
+	});
+});
+
+describe("storageKeyFromLocalMediaFileUrl", () => {
+	it("accepts absolute Copy URL links only for the trusted site origin", () => {
+		const url =
+			"https://SITE.example:443/_emdash/api/media/file/uploads/a%20file.pdf?download=1#page=2";
+		expect(storageKeyFromLocalMediaFileUrl(url, "https://site.example")).toBe("uploads/a file.pdf");
+		expect(storageKeyFromLocalMediaFileUrl(url)).toBeNull();
+		expect(storageKeyFromLocalMediaFileUrl("/_emdash/api/media/file/a.pdf?x#y")).toBe("a.pdf");
+	});
+
+	it.each([
+		"https://elsewhere.example/_emdash/api/media/file/a.pdf",
+		"https://site.example.evil.test/_emdash/api/media/file/a.pdf",
+		"https://site.example:8443/_emdash/api/media/file/a.pdf",
+		"http://site.example/_emdash/api/media/file/a.pdf",
+		"//site.example/_emdash/api/media/file/a.pdf",
+		"https://user:password@site.example/_emdash/api/media/file/a.pdf",
+		"https://site.example/not-media/a.pdf",
+		"https://site.example/_emdash/api/media/file/%ZZ",
+		"See https://site.example/_emdash/api/media/file/a.pdf",
+	])("rejects unrelated or malformed URLs: %s", (url) => {
+		expect(storageKeyFromLocalMediaFileUrl(url, "https://site.example")).toBeNull();
 	});
 });

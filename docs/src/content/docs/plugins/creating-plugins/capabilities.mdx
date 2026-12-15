@@ -40,7 +40,7 @@ Declare only what the plugin actually needs. The registry shows these capabiliti
 | `hooks.content-policy:register`     | `content:beforePublish`, `content:beforeSchedule`, and `content:beforeUnpublish` policy hooks |
 | `taxonomies:read`                   | `ctx.taxonomies.getAll()`, `ctx.taxonomies.getTerms()`, `ctx.taxonomies.getEntryTerms()` |
 | `taxonomies:write`                  | `ctx.taxonomies.createTerm()`, `ctx.taxonomies.addEntryTerms()`, `ctx.taxonomies.removeEntryTerms()` (implies `taxonomies:read`) |
-| `bylines:read`                      | `ctx.bylines.get()`, `ctx.bylines.list()`, `ctx.bylines.getEntriesBylines()`, and the `byline:afterSave` and `byline:afterDelete` hooks |
+| `bylines:read`                      | `ctx.bylines.get()`, `ctx.bylines.list()`, `ctx.bylines.getEntriesBylines()`, the `byline:afterSave` and `byline:afterDelete` hooks, and the `byline` and `bylines` of entries in content hook events |
 | `redirects:read`                    | `ctx.redirects.list()`, `ctx.redirects.get()`                                |
 | `redirects:write`                   | `ctx.redirects.create()`, `ctx.redirects.update()`, `ctx.redirects.delete()` (implies `redirects:read`) |
 | `media:read`                        | `ctx.media.get()`, `ctx.media.list()`                                             |
@@ -136,7 +136,7 @@ try {
 
 `schedule()` accepts `{ scheduledAt, _rev }`; the other publication methods accept `{ _rev }`. These methods do not accept a `publishedAt` override.
 
-Declare `content:restore` separately to read and restore trashed entries. `getTrashedVersioned()` returns `null` for a live or missing entry. Pass its `_rev` to `restore()` so a concurrent change returns a conflict instead of restoring stale state.
+Declare `content:restore` separately to read and restore trashed entries. `getTrashedVersioned()` returns `null` for a live or missing entry, and `restore()` fails with `NOT_FOUND` for either. Pass its `_rev` to `restore()` so a concurrent change returns a conflict instead of restoring stale state.
 
 ### Creating and assigning taxonomy terms
 
@@ -242,6 +242,8 @@ Plugins with `network:request` can only fetch hosts listed in `allowedHosts`. A 
 ```
 
 The bridge checks the request URL's host against the allowlist before forwarding the request. A request to a host that wasn't declared throws inside the plugin without ever leaving the sandbox.
+
+An entry can be a hostname, an IP address (an IPv6 address goes in brackets, such as `[2001:db8::1]`), a `*.` pattern followed by a hostname, or `*`, which allows every host. Any other entry, such as one with a scheme, path, port or whitespace, matches no host.
 
 `network:request:unrestricted` skips the manifest host allowlist. The sandbox bridge still accepts only HTTP and HTTPS, blocks known internal hosts and private literal addresses, rechecks every redirect, and removes credential headers when a redirect crosses origins. Use unrestricted access only when an operator supplies the destination at runtime. For fixed destinations, declare `network:request` with explicit hosts so the consent dialog names them.
 

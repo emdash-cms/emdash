@@ -212,7 +212,15 @@ describe("HookPipeline", () => {
 
 			const pipeline = new HookPipeline([plugin], { db });
 
-			const { content } = await pipeline.runContentBeforeSave({ title: "Hello" }, "posts", true);
+			const { content } = await pipeline.runContentBeforeSave(
+				{ title: "Hello" },
+				"posts",
+				true,
+				undefined,
+				undefined,
+				{},
+				new Set(["title", "modified"]),
+			);
 
 			expect(handler).toHaveBeenCalledOnce();
 			expect(content).toEqual({ title: "Hello", modified: true });
@@ -246,7 +254,15 @@ describe("HookPipeline", () => {
 
 			const pipeline = new HookPipeline([plugin1, plugin2], { db });
 
-			const { content } = await pipeline.runContentBeforeSave({ title: "x" }, "posts", true);
+			const { content } = await pipeline.runContentBeforeSave(
+				{ title: "x" },
+				"posts",
+				true,
+				undefined,
+				undefined,
+				{},
+				new Set(["title", "step1", "step2"]),
+			);
 
 			// Both transformations land, and handler2 received handler1's output.
 			expect(content).toEqual({ title: "x", step1: true, step2: true });

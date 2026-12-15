@@ -89,9 +89,19 @@ export function SocialSettings() {
 	const title = t`Social Links`;
 	const description = t`Social media profile links`;
 
+	const saveAction = (
+		<SaveButton
+			type="submit"
+			form="social-settings-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+			announce={!isLoading}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveAction}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -117,18 +127,7 @@ export function SocialSettings() {
 	}
 
 	return (
-		<SettingsFrame
-			title={title}
-			description={description}
-			actions={
-				<SaveButton
-					type="submit"
-					form="social-settings-form"
-					isDirty={isDirty}
-					isSaving={saveMutation.isPending}
-				/>
-			}
-		>
+		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="social-settings-form" onSubmit={handleSubmit} className="grid gap-8">
 				<SettingsSection
 					title={t`Social Profiles`}

@@ -490,14 +490,19 @@ describe("MCP drafts — slug updates (bug #9)", () => {
 		await teardownTestDatabase(db);
 	});
 
-	it("content_update with a new slug actually changes the slug visible on read", async () => {
+	it("content_update stages a published entry's slug until publish", async () => {
 		const created = await harness.client.callTool({
 			name: "content_create",
 			arguments: { collection: "post", data: { title: "Original" }, slug: "original-slug" },
 		});
 		const id = extractJson<ItemEnvelope>(created).item.id;
+		const initialPublish = await harness.client.callTool({
+			name: "content_publish",
+			arguments: { collection: "post", id, _rev: await currentRev(harness.client, "post", id) },
+		});
+		expect(initialPublish.isError, extractText(initialPublish)).toBeFalsy();
 
-		await harness.client.callTool({
+		const updated = await harness.client.callTool({
 			name: "content_update",
 			arguments: {
 				collection: "post",
@@ -507,7 +512,13 @@ describe("MCP drafts — slug updates (bug #9)", () => {
 			},
 		});
 
-		// After publish, slug change should be visible.
+		expect(updated.isError, extractText(updated)).toBeFalsy();
+		const stored = await sql<{ slug: string; draft_revision_id: string | null }>`
+			SELECT slug, draft_revision_id FROM ec_post WHERE id = ${id} AND locale = 'en'
+		`.execute(db);
+		expect(stored.rows[0]?.slug).toBe("original-slug");
+		expect(stored.rows[0]?.draft_revision_id).toBeTruthy();
+
 		await harness.client.callTool({
 			name: "content_publish",
 			arguments: { collection: "post", id, _rev: await currentRev(harness.client, "post", id) },
@@ -850,6 +861,60 @@ describe("MCP drafts — liveData hydration (F13)", () => {
 			expect(item.data.title).toBe("published title");
 			expect(item.liveData).toBeUndefined();
 			expect(item.draftRevisionId).toBeUndefined();
+		} finally {
+			await subscriber.cleanup();
+		}
+	});
+
+	it("a Subscriber's reads don't change when a draft is saved", async () => {
+		const created = await harness.client.callTool({
+			name: "content_create",
+			arguments: { collection: "post", data: { title: "published title" } },
+		});
+		const id = extractJson<{ item: { id: string } }>(created).item.id;
+		await harness.client.callTool({
+			name: "content_publish",
+			arguments: { collection: "post", id, _rev: await currentRev(harness.client, "post", id) },
+		});
+
+		const subscriber = await connectMcpHarness({
+			db,
+			userId: "user_subscriber",
+			userRole: Role.SUBSCRIBER,
+		});
+		try {
+			const read = async () => ({
+				got: extractJson<{ item: Record<string, unknown>; _rev?: string }>(
+					await subscriber.client.callTool({
+						name: "content_get",
+						arguments: { collection: "post", id },
+					}),
+				),
+				listed: extractJson<{ items: Array<Record<string, unknown>> }>(
+					await subscriber.client.callTool({
+						name: "content_list",
+						arguments: { collection: "post" },
+					}),
+				),
+			});
+
+			const before = await read();
+			const staffRev = await currentRev(harness.client, "post", id);
+			await harness.client.callTool({
+				name: "content_update",
+				arguments: { collection: "post", id, data: { title: "draft title" }, _rev: staffRev },
+			});
+			expect(await currentRev(harness.client, "post", id)).not.toBe(staffRev);
+			const after = await read();
+
+			expect(after).toEqual(before);
+			expect(after.got.item.data).toMatchObject({ title: "published title" });
+			expect(after.got).not.toHaveProperty("_rev");
+			expect(after.got.item).not.toHaveProperty("version");
+			const listed = after.listed.items.find((item) => item.id === id);
+			expect(listed).toMatchObject({ status: "published" });
+			expect(listed).not.toHaveProperty("draftRevisionId");
+			expect(listed).not.toHaveProperty("version");
 		} finally {
 			await subscriber.cleanup();
 		}

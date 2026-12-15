@@ -170,6 +170,12 @@ export interface MediaPickerElement {
 	mime_type_filter?: string;
 	initial_value?: string;
 	placeholder?: string;
+	/**
+	 * Action ID used to store a second image for dark color schemes. Setting this
+	 * enables the dark mode variant slot and stores the variant URL beside the
+	 * primary value under this key.
+	 */
+	dark_action_id?: string;
 }
 
 export type Element =

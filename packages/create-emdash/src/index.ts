@@ -28,11 +28,12 @@ import {
 	wantsHelp,
 } from "./flags.js";
 import {
+	formatWorkerLoaderMessage,
 	isDirNonEmpty,
 	replacePackageManagerCommands,
 	runCommand,
 	sanitizePackageName,
-	setWorkerLoader,
+	setWorkerLoaderDetailed,
 	writeEncryptionKey,
 } from "./utils.js";
 
@@ -419,7 +420,7 @@ async function main() {
 		const secretsFile = ".env";
 		const keyResult = writeEncryptionKey(projectDir, secretsFile);
 		ensureGitignored(projectDir, secretsFile);
-		const loaderResult = setWorkerLoader(projectDir, enableSandboxedPlugins);
+		const loaderResult = setWorkerLoaderDetailed(projectDir, enableSandboxedPlugins);
 
 		s.stop("Project created!");
 
@@ -444,14 +445,14 @@ async function main() {
 			p.log.info(`Wrote ${pc.cyan("EMDASH_ENCRYPTION_KEY")} to ${pc.cyan(secretsFile)}.`);
 		}
 
-		if (loaderResult === "enabled") {
-			p.log.info(
-				`Enabled sandboxed plugins (${pc.cyan("worker_loaders")} in ${pc.cyan("wrangler.jsonc")}; requires a Workers paid plan).`,
-			);
-		} else if (loaderResult === "disabled") {
-			p.log.info(
-				`Sandboxed plugins are disabled. Uncomment ${pc.cyan("worker_loaders")} in ${pc.cyan("wrangler.jsonc")} to enable them later on a Workers paid plan.`,
-			);
+		const hasCfConfig = existsSync(resolve(projectDir, "cloudflare.config.ts"));
+		const loaderMessage = formatWorkerLoaderMessage(
+			loaderResult,
+			enableSandboxedPlugins,
+			hasCfConfig,
+		);
+		if (loaderMessage) {
+			p.log[loaderMessage.level](loaderMessage.text);
 		}
 
 		if (shouldInstall) {

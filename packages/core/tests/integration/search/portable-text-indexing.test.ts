@@ -37,8 +37,6 @@ describe("Portable Text FTS indexing", () => {
 			labelSingular: "Page",
 			supports: ["drafts", "revisions", "search"],
 		});
-		// content first: searchSingleCollection snippets the first searchable
-		// field (FTS column 2), and these tests assert content snippets.
 		await registry.createField("pages", {
 			slug: "content",
 			label: "Content",

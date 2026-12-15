@@ -38,10 +38,17 @@ import {
 	type StoredSession,
 	type StoredState,
 } from "@atcute/oauth-node-client";
+import { configuredOrigin, createGuardedFetch, publicHosts } from "emdash/internal/egress";
 
 import { createDbStore } from "./db-store.js";
 
 type Did = `did:${string}:${string}`;
+
+const DOH_URL = "https://cloudflare-dns.com/dns-query";
+const PLC_DIRECTORY_URL = "https://plc.directory";
+const dohFetch = createGuardedFetch(configuredOrigin(DOH_URL));
+const plcFetch = createGuardedFetch(configuredOrigin(PLC_DIRECTORY_URL));
+const publicFetch = createGuardedFetch(publicHosts({ dns: "system", devLoopback: true }));
 
 interface StorageCollectionLike<T = unknown> {
 	get(id: string): Promise<T | null>;
@@ -94,44 +101,36 @@ export async function getAtprotoOAuthClient(
 	const actorResolver = new LocalActorResolver({
 		handleResolver: new CompositeHandleResolver({
 			methods: {
-				dns: new DohJsonHandleResolver({ dohUrl: "https://cloudflare-dns.com/dns-query" }),
-				http: new WellKnownHandleResolver(),
+				dns: new DohJsonHandleResolver({ dohUrl: DOH_URL, fetch: dohFetch }),
+				http: new WellKnownHandleResolver({ fetch: publicFetch }),
 			},
 		}),
 		didDocumentResolver: new CompositeDidDocumentResolver({
 			methods: {
-				plc: new PlcDidDocumentResolver(),
-				web: new WebDidDocumentResolver(),
+				plc: new PlcDidDocumentResolver({ apiUrl: PLC_DIRECTORY_URL, fetch: plcFetch }),
+				web: new WebDidDocumentResolver({ fetch: publicFetch }),
 			},
 		}),
 	});
 
-	// Use plugin storage when available (required for multi-instance deployments
-	// like Cloudflare Workers where in-memory state doesn't survive across
-	// requests). Fall back to MemoryStore for local dev.
-	const stores = storage
-		? {
-				sessions: createDbStore<Did, StoredSession>(
-					() =>
-						// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- plugin storage collections match StorageCollectionLike shape
-						storage.sessions as StorageCollectionLike<{
-							value: StoredSession;
-							expiresAt: number | null;
-						}>,
-				),
-				states: createDbStore<string, StoredState>(
+	// States must survive from the login request to the callback, so they use
+	// plugin storage when available (in-memory state doesn't survive across
+	// requests on multi-instance deployments like Cloudflare Workers). The
+	// session is only used within the callback request and never restored
+	// later, so it stays in memory.
+	const stores = {
+		sessions: new MemoryStore<Did, StoredSession>(),
+		states: storage
+			? createDbStore<string, StoredState>(
 					() =>
 						// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- plugin storage collections match StorageCollectionLike shape
 						storage.states as StorageCollectionLike<{
 							value: StoredState;
 							expiresAt: number | null;
 						}>,
-				),
-			}
-		: {
-				sessions: new MemoryStore<Did, StoredSession>(),
-				states: new MemoryStore<string, StoredState>(),
-			};
+				)
+			: new MemoryStore<string, StoredState>(),
+	};
 
 	if (isLoopback(baseUrl)) {
 		// Loopback public client for local development.
@@ -146,6 +145,7 @@ export async function getAtprotoOAuthClient(
 			},
 			stores,
 			actorResolver,
+			fetch: publicFetch,
 		});
 	}
 
@@ -160,6 +160,7 @@ export async function getAtprotoOAuthClient(
 		},
 		stores,
 		actorResolver,
+		fetch: publicFetch,
 	});
 }
 
