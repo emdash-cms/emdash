@@ -47,7 +47,7 @@ import type {
 import {
 	fetchReferenceChildren,
 	fetchReferenceParents,
-	getPreviewUrl,
+	requestPreviewUrl,
 	getDraftStatus,
 } from "../lib/api";
 import {
@@ -2667,7 +2667,7 @@ export function ContentEditor({
 		const entry = item;
 		// Opening the public URL without a token would show the published page as if it were the draft.
 		const previewUrl = async () => {
-			const result = await getPreviewUrl(collection, entry.id);
+			const result = await requestPreviewUrl(collection, entry.id);
 			if (!result?.url) throw new Error(t`Preview links aren’t available on this site.`);
 			return result.url;
 		};

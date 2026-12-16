@@ -478,13 +478,12 @@ export async function unscheduleContent(
 }
 
 /**
- * Get a preview URL for content
+ * Get the caller's share link for the entry's draft.
  *
- * Returns the caller's share link for the entry's draft. Returns null if the
- * EmDash runtime isn't initialized on the server (responds with
- * NOT_CONFIGURED), and throws on any other failure.
+ * Returns null if the EmDash runtime isn't initialized on the server
+ * (responds with NOT_CONFIGURED), and throws on any other failure.
  */
-export async function getPreviewUrl(
+export async function requestPreviewUrl(
 	collection: string,
 	id: string,
 	options?: {
@@ -508,6 +507,26 @@ export async function getPreviewUrl(
 	} catch (error) {
 		if (error instanceof ApiResponseError && error.code === "NOT_CONFIGURED") return null;
 		throw error;
+	}
+}
+
+/**
+ * Get a preview URL for content
+ *
+ * Like `requestPreviewUrl()`, but returns null instead of throwing on failure.
+ */
+export async function getPreviewUrl(
+	collection: string,
+	id: string,
+	options?: {
+		expiresIn?: string;
+		pathPattern?: string;
+	},
+): Promise<PreviewUrlResponse | null> {
+	try {
+		return await requestPreviewUrl(collection, id, options);
+	} catch {
+		return null;
 	}
 }
 

@@ -25,9 +25,6 @@ const DAY = 24 * HOUR;
 /** Lifetimes the admin offers, in seconds: 1 hour, 1 day, 7, 14 and 30 days. */
 export const PREVIEW_LINK_LIFETIMES = [HOUR, DAY, 7 * DAY, 14 * DAY, 30 * DAY] as const;
 
-/** No setting or request can make a link last longer than this. */
-export const PREVIEW_LINK_LIFETIME_CEILING = 30 * DAY;
-
 export const DEFAULT_PREVIEW_LINK_LIFETIME = 7 * DAY;
 export const DEFAULT_PREVIEW_LINK_MAX_LIFETIME = 30 * DAY;
 

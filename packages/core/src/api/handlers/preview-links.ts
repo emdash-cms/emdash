@@ -398,13 +398,9 @@ async function fetchEntryTitles(
 
 export async function handlePreviewLinkSettingsGet(
 	db: Kysely<Database>,
-): Promise<ApiResult<PreviewLinkSettings & { activeCount: number }>> {
+): Promise<ApiResult<PreviewLinkSettings>> {
 	try {
-		const [settings, activeCount] = await Promise.all([
-			getPreviewLinkSettings(db),
-			new PreviewLinkRepository(db).countActive(new Date()),
-		]);
-		return { success: true, data: { ...settings, activeCount } };
+		return { success: true, data: await getPreviewLinkSettings(db) };
 	} catch (error) {
 		return unexpected(error, "Failed to read preview link settings");
 	}

@@ -160,6 +160,22 @@ describe("share links dialog", () => {
 		await expect.element(page.getByRole("button", { name: "Copied" })).toBeInTheDocument();
 	});
 
+	it("offers Turn off all for a single link only someone else can manage", async () => {
+		links = [link({ id: "theirs", createdBy: { id: "u2", name: "Grace" }, canManage: false })];
+		await renderDialog();
+
+		await expect.element(page.getByRole("row", { name: /Preview link/ })).toBeInTheDocument();
+		await expect.element(page.getByRole("button", { name: "Turn off all" })).toBeInTheDocument();
+	});
+
+	it("leaves a single manageable link to its own menu", async () => {
+		links = [link({ id: "mine", label: "Legal review" })];
+		await renderDialog();
+
+		await expect.element(page.getByRole("row", { name: /Legal review/ })).toBeInTheDocument();
+		expect(page.getByRole("button", { name: "Turn off all" }).elements()).toHaveLength(0);
+	});
+
 	it("turns a link off after confirming", async () => {
 		await renderDialog();
 

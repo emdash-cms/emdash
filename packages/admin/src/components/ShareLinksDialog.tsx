@@ -128,13 +128,22 @@ export function ShareLinksDialog({
 
 	const extendMutation = useMutation({
 		mutationFn: (link: PreviewLink) => extendPreviewLink(link.id),
-		onSuccess: async (result) => {
+		onSuccess: async (result, link) => {
 			await refresh();
-			toastManager.add({
-				title: t`Link extended`,
-				description: t`It now expires ${formatTimeUntil(result.expiresAt, i18n.locale)}.`,
-				variant: "success",
-			});
+			const expires = formatTimeUntil(result.expiresAt, i18n.locale);
+			toastManager.add(
+				Date.parse(result.expiresAt) > Date.parse(link.expiresAt)
+					? {
+							title: t`Link extended`,
+							description: t`It now expires ${expires}.`,
+							variant: "success",
+						}
+					: {
+							title: t`Link unchanged`,
+							description: t`It already expires ${expires}.`,
+							variant: "info",
+						},
+			);
 		},
 		onError: (error) => {
 			toastManager.add({
@@ -251,7 +260,7 @@ export function ShareLinksDialog({
 											</span>
 										)}
 									</h3>
-									{canTurnOffAll && links.length > 1 && (
+									{canTurnOffAll && (links.length > 1 || links.some((link) => !link.canManage)) && (
 										<Button
 											type="button"
 											variant="ghost"

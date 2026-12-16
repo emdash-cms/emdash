@@ -18,7 +18,7 @@ import {
 	fetchReferenceChildren,
 	fetchRevisionEditors,
 	fetchRevisions,
-	getPreviewUrl,
+	requestPreviewUrl,
 	restoreRevision,
 } from "../../src/lib/api";
 import type {
@@ -225,7 +225,7 @@ vi.mock("../../src/lib/api", async () => {
 	const actual = await vi.importActual("../../src/lib/api");
 	return {
 		...actual,
-		getPreviewUrl: vi.fn().mockResolvedValue({ url: "https://example.com/preview" }),
+		requestPreviewUrl: vi.fn().mockResolvedValue({ url: "https://example.com/preview" }),
 		fetchBylines: vi.fn(async () => ({ items: [], nextCursor: null })),
 		fetchReferenceChildren: vi.fn(async () => ({ children: [] })),
 		fetchRevisionEditors: vi.fn(),
@@ -2987,7 +2987,7 @@ describe("ContentEditor", () => {
 		it("Preview reports a failed preview link instead of opening the published page", async () => {
 			const open = vi.spyOn(window, "open").mockReturnValue(null);
 			const failure = new Error('expiresIn must be a duration such as "1h", up to 30 days');
-			vi.mocked(getPreviewUrl).mockRejectedValueOnce(failure);
+			vi.mocked(requestPreviewUrl).mockRejectedValueOnce(failure);
 			try {
 				const onPreviewFailed = vi.fn();
 				const item = makeItem({ status: "draft" });

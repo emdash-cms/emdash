@@ -875,6 +875,12 @@ const SCOPE_RULES: Array<[prefix: string, method: string, scope: string | readon
 	["/_emdash/api/content", "GET", "content:read"],
 	["/_emdash/api/content", "WRITE", "content:write"],
 
+	// Preview links. Turning off every link on the site must precede the
+	// per-link rule, which a content-write token passes.
+	["/_emdash/api/preview-links/revoke", "WRITE", "settings:manage"],
+	["/_emdash/api/preview-links", "GET", "settings:read"],
+	["/_emdash/api/preview-links", "WRITE", "content:write"],
+
 	// Media routes (excluding /file/ which is public)
 	["/_emdash/api/media/file", "*", "media:read"], // public anyway, but scope if token-authed
 	["/_emdash/api/media", "GET", "media:read"],

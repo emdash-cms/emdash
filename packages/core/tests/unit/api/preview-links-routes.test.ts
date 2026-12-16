@@ -11,7 +11,10 @@ import {
 	POST as createEntryLink,
 } from "../../../src/astro/routes/api/content/[collection]/[id]/preview-links/index.js";
 import { POST as revokeEntryLinks } from "../../../src/astro/routes/api/content/[collection]/[id]/preview-links/revoke.js";
-import { DELETE as revokeLink } from "../../../src/astro/routes/api/preview-links/[linkId].js";
+import {
+	DELETE as revokeLink,
+	PATCH as extendLink,
+} from "../../../src/astro/routes/api/preview-links/[linkId].js";
 import { GET as listSiteLinks } from "../../../src/astro/routes/api/preview-links/index.js";
 import { POST as revokeSiteLinks } from "../../../src/astro/routes/api/preview-links/revoke.js";
 import {
@@ -143,6 +146,21 @@ describe("share link routes", () => {
 		expect(response.status).toBe(403);
 	});
 
+	it("lets an API token extend a link only with content:read", async () => {
+		const link = await createLink(users.admin);
+		const extend = (tokenScopes: string[]) =>
+			call(extendLink, {
+				user: users.admin,
+				method: "PATCH",
+				params: { linkId: link.id },
+				body: {},
+				tokenScopes,
+			});
+
+		expect((await extend(["content:write"])).status).toBe(403);
+		expect((await extend(["content:read", "content:write"])).status).toBe(200);
+	});
+
 	it("returns 404 for an entry that doesn't exist", async () => {
 		const response = await call(createEntryLink, {
 			user: users.admin,
@@ -258,7 +276,7 @@ describe("share link routes", () => {
 
 	it("lets editors read the lifetime settings and only admins change them", async () => {
 		const read = await call(getSettings, { user: users.editor });
-		expect((await read.json()).data).toMatchObject({ defaultLifetime: 604_800, activeCount: 0 });
+		expect((await read.json()).data).toEqual({ defaultLifetime: 604_800, maxLifetime: 2_592_000 });
 
 		const body = { defaultLifetime: 86_400, maxLifetime: 604_800 };
 		const denied = await call(putSettings, { user: users.editor, method: "PUT", body });

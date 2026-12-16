@@ -14,6 +14,7 @@ import { apiError, unwrapResult } from "#api/error.js";
 import { handlePreviewLinkExtend, handlePreviewLinkRevoke } from "#api/handlers/preview-links.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 import { previewLinkExtendBody } from "#api/schemas.js";
+import { requireScope } from "#auth/scopes.js";
 
 export const prerender = false;
 
@@ -23,7 +24,8 @@ function authorize(locals: App.Locals): Response | null {
 }
 
 export const PATCH: APIRoute = async ({ params, request, locals }) => {
-	const denied = authorize(locals);
+	// A longer link is more draft access, so a token needs content:read as it does to create one.
+	const denied = authorize(locals) ?? requireScope(locals, "content:read");
 	if (denied) return denied;
 	const body = await parseOptionalBody(request, previewLinkExtendBody, {});
 	if (isParseError(body)) return body;

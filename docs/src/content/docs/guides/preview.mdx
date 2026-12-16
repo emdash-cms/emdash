@@ -24,7 +24,7 @@ To create a link, enter who it is for (optional), choose how long it lasts, and 
 
 **Preview** opens your own link for the entry in a new tab. Select it again while more than half of that link's lifetime remains, and it opens the same link. You can copy that tab's URL and share it like any other link.
 
-Anyone who can read drafts (Contributor and above) can create links and see an entry's links. Only the person who created a link, or an Editor or Administrator, can copy it, or extend it or turn it off from its **…** menu. Extending a link sets its expiry to the site's default lifetime from now, and never makes it shorter. The entry's author and Editors can turn off all of an entry's links at once.
+Anyone who can read drafts (Contributor and above) can create links and see an entry's links. Only the person who created a link, or an Editor or Administrator, can copy it, or extend it or turn it off from its **…** menu. Extending a link sets its expiry to the site's default lifetime from now, and never makes it shorter. The entry's author (Author role and above) and Editors can turn off all of an entry's links at once.
 
 A link stops working when any of the following happens:
 
@@ -208,7 +208,7 @@ await getPreviewUrl({ ...preview, expiresIn: 3600 });
 
 Supported units: `s` (seconds), `m` (minutes), `h` (hours), `d` (days), `w` (weeks).
 
-The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to the site's **Longest allowed** lifetime (30 days unless an administrator lowers it). Without `expiresIn`, the link lasts the site's **New links last** lifetime. The endpoint responds with a `400` validation error for a longer, zero, negative, or unrecognized value.
+The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to the site's **Maximum** lifetime (30 days unless an administrator lowers it). Without `expiresIn`, the link lasts the site's **Default** lifetime. The endpoint responds with a `400` validation error for a longer, zero, negative, or unrecognized value.
 
 `getPreviewUrl()` and `generatePreviewToken()` apply no maximum, and their tokens stay valid until they expire, even if the account that requested them is later disabled. Keep their lifetimes short.
 
@@ -312,7 +312,7 @@ const { collection, id } = parseContentId("posts:my-draft-post");
 
 Preview tokens are signed and time-limited. The admin, the endpoint, and the helper functions generate and verify them for you; you do not construct or parse them by hand. A token identifies one entry and stops working after it expires. A preview link created in the admin also stops working when it is turned off.
 
-EmDash stores a record of each admin-created link, but not its token. The token is derived from the record and the preview secret, so a copy of the database alone can't produce a working link.
+EmDash stores a record of each admin-created link, but not its token. The token is derived from the record and the preview secret. Unless `EMDASH_PREVIEW_SECRET` is set in the environment, EmDash keeps the preview secret in the same database, so anyone with a copy of the database can produce working links. After a database leak, [rotate the preview secret](/deployment/secrets/#preview-secret).
 
 <Aside type="caution">
 	Keep your `EMDASH_PREVIEW_SECRET` secret. Anyone who has it can generate a

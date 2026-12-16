@@ -28,6 +28,7 @@ import { ContentRepository } from "../../../src/database/repositories/content.js
 import { PreviewLinkRepository } from "../../../src/database/repositories/preview-links.js";
 import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import type { Database } from "../../../src/database/types.js";
+import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
 import { generatePreviewToken } from "../../../src/preview/tokens.js";
 import { getEmDashEntry } from "../../../src/query.js";
 import { runWithContext } from "../../../src/request-context.js";
@@ -124,7 +125,7 @@ describe("share links in the request context middleware", () => {
 		const link = await shareLink();
 
 		await open(link.token, { document: true, user: { id: "editor", role: Role.EDITOR } });
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await waitForDeferredTasks();
 
 		expect((await new PreviewLinkRepository(db).findById(link.id))?.viewCount).toBe(0);
 	});

@@ -120,9 +120,7 @@ export async function revokeAllPreviewLinks(): Promise<{ count: number }> {
 	return parseApiResponse(response, i18n._(msg`Failed to turn off the preview links`));
 }
 
-export async function fetchPreviewLinkSettings(): Promise<
-	PreviewLinkSettings & { activeCount: number }
-> {
+export async function fetchPreviewLinkSettings(): Promise<PreviewLinkSettings> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/settings/preview-links`);
 	return parseApiResponse(response, i18n._(msg`Failed to load preview link settings`));
 }

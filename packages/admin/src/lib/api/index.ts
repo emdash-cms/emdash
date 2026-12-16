@@ -52,6 +52,7 @@ export {
 	scheduleContent,
 	unscheduleContent,
 	getPreviewUrl,
+	requestPreviewUrl,
 	publishContent,
 	unpublishContent,
 	discardDraft,

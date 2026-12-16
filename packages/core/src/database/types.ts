@@ -368,7 +368,7 @@ export interface PreviewLinkTable {
 	id: string;
 	collection: string;
 	entry_id: string;
-	/** `null` for a link the Preview button made. */
+	/** `null` when the link has no label. The Preview button reuses its creator's unlabelled links. */
 	label: string | null;
 	created_by: string;
 	created_at: string;

@@ -83,7 +83,7 @@ vi.mock("../../src/lib/api", async () => {
 		fetchBylines: vi.fn(async () => ({ items: [], nextCursor: null })),
 		fetchReferenceChildren: vi.fn(async () => ({ children: [] })),
 		fetchRevisions: vi.fn(async () => ({ items: [], total: 0 })),
-		getPreviewUrl: vi.fn(async () => ({ url: "/posts/my-post?_preview=token" })),
+		requestPreviewUrl: vi.fn(async () => ({ url: "/posts/my-post?_preview=token" })),
 	};
 });
 

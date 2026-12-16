@@ -26,7 +26,7 @@ import type { AdminManifest } from "../../lib/api/client.js";
 import {
 	fetchContent,
 	fetchTranslations,
-	getPreviewUrl,
+	requestPreviewUrl,
 	publishContent,
 	scheduleContent,
 	unscheduleContent,
@@ -259,7 +259,7 @@ function CalendarEntryPanelContent({
 	const openPreview = async () => {
 		setPreviewing(true);
 		try {
-			const result = await getPreviewUrl(item.collection, item.id);
+			const result = await requestPreviewUrl(item.collection, item.id);
 			if (!result?.url) throw new Error(t`Preview links aren’t available on this site.`);
 			openPreviewWindow(result.url, item.collection, item.id);
 		} catch (error) {
