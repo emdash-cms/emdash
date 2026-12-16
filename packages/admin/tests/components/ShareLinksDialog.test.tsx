@@ -75,6 +75,9 @@ describe("share links dialog", () => {
 				const method = init?.method ?? "GET";
 				const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
 				requests.push({ method, url: input, body });
+				if (input.endsWith("/auth/me")) {
+					return respond({ id: "u1", email: "ada@example.com", name: "Ada", role: 50 });
+				}
 				if (input.endsWith("/preview-links") && method === "GET") {
 					return respond({
 						items: links,
@@ -108,16 +111,18 @@ describe("share links dialog", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("lists active links with when they expire and whether anyone opened them", async () => {
+	it("lists active links with when they expire, whether anyone opened them, and who else made them", async () => {
 		await renderDialog();
 
 		await expect.element(page.getByText("Legal review")).toBeInTheDocument();
 		await expect
-			.element(page.getByText("Expires in 6 days · Opened 3 times, last 2 hours ago · by Ada"))
+			.element(page.getByText("Expires in 6 days · 3 views Last opened 2 hours ago"))
 			.toBeInTheDocument();
-		await expect.element(page.getByText("Preview link · Grace")).toBeInTheDocument();
-		await expect.element(page.getByText("Expires in 6 days · Not opened yet")).toBeInTheDocument();
-		expect(page.getByRole("button", { name: "Turn off link" }).elements()).toHaveLength(1);
+		await expect.element(page.getByText("Preview link")).toBeInTheDocument();
+		await expect
+			.element(page.getByText("Expires in 6 days · Not opened · by Grace"))
+			.toBeInTheDocument();
+		expect(page.getByRole("button", { name: /^More actions for/ }).elements()).toHaveLength(1);
 		expect(page.getByRole("button", { name: "Copy" }).elements()).toHaveLength(1);
 	});
 
@@ -134,7 +139,7 @@ describe("share links dialog", () => {
 	it("creates a labelled link with the chosen lifetime", async () => {
 		await renderDialog();
 
-		await page.getByRole("textbox", { name: "Who is it for?" }).fill("Agency");
+		await page.getByRole("textbox", { name: "Who the link is for" }).fill("Agency");
 		await page.getByRole("combobox", { name: "Expires after" }).click();
 		await page.getByRole("option", { name: "1 day" }).click();
 		await page.getByRole("button", { name: "Create link" }).click();
@@ -159,7 +164,8 @@ describe("share links dialog", () => {
 	it("turns a link off after confirming", async () => {
 		await renderDialog();
 
-		await page.getByRole("button", { name: "Turn off link" }).click();
+		await page.getByRole("button", { name: "More actions for Legal review" }).click();
+		await page.getByRole("menuitem", { name: "Turn off" }).click();
 		await page.getByRole("alertdialog").getByRole("button", { name: "Turn off" }).click();
 
 		await expect.element(page.getByText("Legal review")).not.toBeInTheDocument();

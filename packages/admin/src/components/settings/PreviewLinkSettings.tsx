@@ -1,12 +1,21 @@
-import { Banner, Button, Loader, Select, useKumoToastManager } from "@cloudflare/kumo";
+import {
+	Banner,
+	Button,
+	DropdownMenu,
+	Label,
+	Loader,
+	Select,
+	useKumoToastManager,
+} from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
-import { LinkBreak } from "@phosphor-icons/react";
+import { useLingui } from "@lingui/react/macro";
+import { ClockClockwise, LinkBreak } from "@phosphor-icons/react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import {
+	extendPreviewLink,
 	fetchPreviewLinkSettings,
 	fetchSitePreviewLinks,
 	revokeAllPreviewLinks,
@@ -16,16 +25,30 @@ import {
 	type SitePreviewLink,
 } from "../../lib/api";
 import { formatTimeUntil, previewLinkLifetimeOptions } from "../../lib/preview-links.js";
-import { formatRelativeTime } from "../../lib/utils.js";
+import { cn, formatRelativeTime } from "../../lib/utils.js";
 import { ConfirmDialog } from "../ConfirmDialog.js";
+import {
+	DataTable,
+	DataTableMessage,
+	RowActionsMenu,
+	RowMeta,
+	rowTitleClassName,
+	secondaryColumn,
+	tertiaryColumn,
+} from "../DataTable.js";
 import { getMutationError } from "../DialogError.js";
+import { UserAvatar } from "../UserAvatar.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
 
 const SETTINGS_KEY = ["preview-link-settings"];
 const SITE_LINKS_KEY = ["preview-links", "site"];
 
+const COLUMN_COUNT = 6;
+
 export function PreviewLinkSettings() {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
+	const defaultLifetimeId = React.useId();
+	const maxLifetimeId = React.useId();
 	const toastManager = useKumoToastManager();
 	const queryClient = useQueryClient();
 	const [pendingTurnOff, setPendingTurnOff] = React.useState<
@@ -70,6 +93,25 @@ export function PreviewLinkSettings() {
 		},
 	});
 
+	const extendMutation = useMutation({
+		mutationFn: (link: SitePreviewLink) => extendPreviewLink(link.id),
+		onSuccess: async (result) => {
+			await refreshLinks();
+			toastManager.add({
+				title: t`Link extended`,
+				description: t`It now expires ${formatTimeUntil(result.expiresAt, i18n.locale)}.`,
+				variant: "success",
+			});
+		},
+		onError: (error) => {
+			toastManager.add({
+				title: t`Couldn’t extend the link`,
+				description: getMutationError(error),
+				variant: "error",
+			});
+		},
+	});
+
 	const turnOffMutation = useMutation({
 		mutationFn: async (pending: NonNullable<typeof pendingTurnOff>) => {
 			if (pending.kind === "one") await revokePreviewLink(pending.link.id);
@@ -91,7 +133,7 @@ export function PreviewLinkSettings() {
 	};
 
 	const title = t`Preview links`;
-	const description = t`Share links let people without an account see a draft. Choose how long they last, and turn off any that are still active.`;
+	const description = t`Let people without an account see a draft.`;
 
 	if (settingsQuery.isPending) {
 		return (
@@ -124,14 +166,14 @@ export function PreviewLinkSettings() {
 	return (
 		<SettingsFrame title={title} description={description}>
 			<div className="grid gap-8">
-				<SettingsSection
-					title={t`Link lifetime`}
-					description={t`Turning a link off ends access right away, so links can last longer than a sign-in would.`}
-				>
-					<SettingRow className="grid gap-4 sm:grid-cols-2">
+				<SettingsSection title={t`Link lifetime`}>
+					<SettingRow className="flex items-center justify-between gap-6">
+						<div className="grid gap-1">
+							<Label htmlFor={defaultLifetimeId}>{t`Default`}</Label>
+							<p className="text-sm text-kumo-subtle">{t`For new links`}</p>
+						</div>
 						<Select
-							label={t`New links last`}
-							description={t`Used by the Preview button and preselected in the Share dialog.`}
+							id={defaultLifetimeId}
 							value={String(settings.defaultLifetime)}
 							onValueChange={(value) =>
 								value !== null &&
@@ -139,6 +181,7 @@ export function PreviewLinkSettings() {
 							}
 							items={itemsFor(defaultOptions)}
 							disabled={saveMutation.isPending}
+							className="w-32 shrink-0"
 						>
 							{defaultOptions.map((option) => (
 								<Select.Option key={option.seconds} value={String(option.seconds)}>
@@ -146,9 +189,14 @@ export function PreviewLinkSettings() {
 								</Select.Option>
 							))}
 						</Select>
+					</SettingRow>
+					<SettingRow className="flex items-center justify-between gap-6">
+						<div className="grid gap-1">
+							<Label htmlFor={maxLifetimeId}>{t`Maximum`}</Label>
+							<p className="text-sm text-kumo-subtle">{t`Longest anyone can pick`}</p>
+						</div>
 						<Select
-							label={t`Longest allowed`}
-							description={t`The longest lifetime anyone can choose for a link.`}
+							id={maxLifetimeId}
 							value={String(settings.maxLifetime)}
 							onValueChange={(value) => {
 								if (value === null) return;
@@ -160,6 +208,7 @@ export function PreviewLinkSettings() {
 							}}
 							items={itemsFor(maxOptions)}
 							disabled={saveMutation.isPending}
+							className="w-32 shrink-0"
 						>
 							{maxOptions.map((option) => (
 								<Select.Option key={option.seconds} value={String(option.seconds)}>
@@ -171,72 +220,97 @@ export function PreviewLinkSettings() {
 				</SettingsSection>
 
 				<SettingsSection
-					title={t`Active links`}
-					description={
-						total === 0
-							? t`No preview links are active.`
-							: plural(total, {
-									one: "# link can open a draft right now.",
-									other: "# links can open a draft right now.",
-								})
+					title={
+						<span className="flex items-baseline gap-2">
+							{t`Active links`}
+							{total > 0 && (
+								<span className="font-normal text-kumo-subtle tabular-nums">
+									{i18n.number(total)}
+								</span>
+							)}
+						</span>
 					}
 					actions={
-						total > 0 ? (
+						total > 1 ? (
 							<Button
 								type="button"
-								variant="secondary-destructive"
+								variant="secondary"
 								size="sm"
 								onClick={() => {
 									turnOffMutation.reset();
 									setPendingTurnOff({ kind: "all" });
 								}}
 							>
-								{t`Turn off all preview links`}
+								{t`Turn off all`}
 							</Button>
 						) : undefined
 					}
+					contentClassName="grid gap-3 overflow-visible rounded-none border-0 bg-transparent divide-y-0"
 				>
-					<SettingRow className="p-0">
-						{linksQuery.isPending ? (
-							<div className="flex justify-center py-8">
-								<Loader />
-							</div>
-						) : linksQuery.isError ? (
-							<p className="px-4 py-6 text-sm text-kumo-danger" role="alert">
-								{getMutationError(linksQuery.error)}
-							</p>
-						) : links.length === 0 ? (
-							<p className="px-4 py-8 text-center text-sm text-kumo-subtle">
-								{t`Links people create from the Share dialog or the Preview button show here.`}
-							</p>
-						) : (
-							<ul className="divide-y divide-kumo-line">
-								{links.map((link) => (
+					<DataTable>
+						<thead>
+							<tr>
+								<th scope="col" className="min-w-48">
+									{t`Draft`}
+								</th>
+								<th scope="col" className="min-w-40" {...secondaryColumn}>
+									{t`Label`}
+								</th>
+								<th scope="col" className="min-w-40" {...tertiaryColumn}>
+									{t`Created by`}
+								</th>
+								<th scope="col" {...secondaryColumn}>
+									{t`Expires`}
+								</th>
+								<th scope="col" className="text-end" {...tertiaryColumn}>
+									{t`Views`}
+								</th>
+								<th scope="col" className="w-0">
+									<span className="sr-only">{t`Actions`}</span>
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{linksQuery.isPending ? (
+								<DataTableMessage colSpan={COLUMN_COUNT}>
+									<Loader />
+								</DataTableMessage>
+							) : linksQuery.isError ? (
+								<DataTableMessage colSpan={COLUMN_COUNT}>
+									<span className="text-kumo-danger" role="alert">
+										{getMutationError(linksQuery.error)}
+									</span>
+								</DataTableMessage>
+							) : links.length === 0 ? (
+								<DataTableMessage colSpan={COLUMN_COUNT}>{t`No active links`}</DataTableMessage>
+							) : (
+								links.map((link) => (
 									<SiteLinkRow
 										key={link.id}
 										link={link}
+										onExtend={() => extendMutation.mutate(link)}
 										onTurnOff={() => {
 											turnOffMutation.reset();
 											setPendingTurnOff({ kind: "one", link });
 										}}
 									/>
-								))}
-							</ul>
-						)}
-						{linksQuery.hasNextPage && (
-							<div className="flex justify-center border-t border-kumo-line px-4 py-3">
-								<Button
-									type="button"
-									variant="ghost"
-									size="sm"
-									loading={linksQuery.isFetchingNextPage}
-									onClick={() => void linksQuery.fetchNextPage()}
-								>
-									{t`Load more`}
-								</Button>
-							</div>
-						)}
-					</SettingRow>
+								))
+							)}
+						</tbody>
+					</DataTable>
+					{linksQuery.hasNextPage && (
+						<div className="flex justify-center">
+							<Button
+								type="button"
+								variant="secondary"
+								size="sm"
+								loading={linksQuery.isFetchingNextPage}
+								onClick={() => void linksQuery.fetchNextPage()}
+							>
+								{t`Load more`}
+							</Button>
+						</div>
+					)}
 				</SettingsSection>
 			</div>
 			<ConfirmDialog
@@ -251,11 +325,10 @@ export function PreviewLinkSettings() {
 				description={
 					pendingTurnOff?.kind === "all"
 						? plural(total, {
-								one: "# link on this site will stop working right away. Anyone who opens it sees a page saying it was turned off.",
-								other:
-									"# links on this site will stop working right away. Anyone who opens one sees a page saying it was turned off.",
+								one: "# link on this site stops working right away.",
+								other: "# links on this site stop working right away.",
 							})
-						: t`It stops working right away. Anyone who opens it sees a page saying it was turned off.`
+						: t`It stops working right away.`
 				}
 				confirmLabel={pendingTurnOff?.kind === "all" ? t`Turn off all` : t`Turn off`}
 				pendingLabel={t`Turning off…`}
@@ -267,59 +340,89 @@ export function PreviewLinkSettings() {
 	);
 }
 
-function SiteLinkRow({ link, onTurnOff }: { link: SitePreviewLink; onTurnOff: () => void }) {
+function SiteLinkRow({
+	link,
+	onExtend,
+	onTurnOff,
+}: {
+	link: SitePreviewLink;
+	onExtend: () => void;
+	onTurnOff: () => void;
+}) {
 	const { t, i18n } = useLingui();
 	const creator = link.createdBy.name ?? t`Unnamed user`;
 	const entryTitle = link.entry.title?.trim() || t`Untitled`;
-	const name = link.label ?? t`Preview link`;
-	const expires = t`Expires ${formatTimeUntil(link.expiresAt, i18n.locale)}`;
-	const views =
-		link.viewCount === 0
-			? t`Not opened yet`
-			: plural(link.viewCount, {
-					one: `Opened # time, last ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`,
-					other: `Opened # times, last ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`,
-				});
+	const expires = formatTimeUntil(link.expiresAt, i18n.locale);
+	const lastOpened = link.lastViewedAt
+		? t`Last opened ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`
+		: undefined;
+	const label = link.label ? (
+		<bdi>{link.label}</bdi>
+	) : (
+		<span className="text-kumo-subtle">{t`No label`}</span>
+	);
 
 	return (
-		<li className="flex items-center gap-3 px-4 py-3">
-			<div className="min-w-0 flex-1">
-				<p
-					className="line-clamp-2 text-sm font-medium wrap-anywhere"
-					title={`${entryTitle} · ${link.entry.collectionLabel}`}
+		<tr>
+			<td className="text-sm">
+				<Link
+					to="/content/$collection/$id"
+					params={{ collection: link.entry.collection, id: link.entry.id }}
+					className={cn(rowTitleClassName, "line-clamp-2 wrap-anywhere")}
+					title={entryTitle}
 				>
-					<Link
-						to="/content/$collection/$id"
-						params={{ collection: link.entry.collection, id: link.entry.id }}
-						className="hover:underline focus-visible:underline"
-					>
-						<bdi>{entryTitle}</bdi>
-					</Link>
-					<span className="text-kumo-subtle">
-						{" · "}
-						<bdi>{link.entry.collectionLabel}</bdi>
-					</span>
+					<bdi>{entryTitle}</bdi>
+				</Link>
+				<p className="mt-0.5 text-kumo-subtle wrap-anywhere @max-md:hidden">
+					<bdi>{link.entry.collectionLabel}</bdi>
 				</p>
-				<p className="text-xs text-pretty text-kumo-subtle wrap-anywhere">
-					<Trans>
-						<bdi className="text-kumo-default">{name}</bdi> by <bdi>{creator}</bdi> · {expires} ·{" "}
-						{views}
-					</Trans>
+				<RowMeta>
+					{link.label && <bdi className="text-kumo-default wrap-anywhere">{link.label}</bdi>}
+					<span>{t`Expires ${expires}`}</span>
+				</RowMeta>
+			</td>
+			<td className="text-sm" {...secondaryColumn}>
+				<p className="line-clamp-2 wrap-anywhere" title={link.label ?? undefined}>
+					{label}
 				</p>
-			</div>
-			{link.canManage && (
-				<Button
-					type="button"
-					size="sm"
-					variant="ghost"
-					shape="square"
-					className="-me-2"
-					aria-label={t`Turn off link`}
-					title={t`Turn off link`}
-					icon={<LinkBreak />}
-					onClick={onTurnOff}
-				/>
-			)}
-		</li>
+			</td>
+			<td className="text-sm" {...tertiaryColumn}>
+				<span className="flex items-center gap-2">
+					<UserAvatar user={link.createdBy} size={20} />
+					<bdi className="line-clamp-2 min-w-0 wrap-anywhere" title={creator}>
+						{creator}
+					</bdi>
+				</span>
+			</td>
+			<td className="text-sm whitespace-nowrap" {...secondaryColumn}>
+				{expires}
+			</td>
+			<td className="text-end text-sm tabular-nums" title={lastOpened} {...tertiaryColumn}>
+				{i18n.number(link.viewCount)}
+				{lastOpened && <span className="sr-only"> {lastOpened}</span>}
+			</td>
+			<td>
+				{link.canManage && (
+					<div className="flex justify-end">
+						<RowActionsMenu label={t`More actions for ${link.label ?? entryTitle}`}>
+							<DropdownMenu.Item
+								icon={<ClockClockwise className="size-4" aria-hidden="true" />}
+								onClick={onExtend}
+							>
+								{t`Extend`}
+							</DropdownMenu.Item>
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item
+								variant="danger"
+								icon={<LinkBreak className="size-4" aria-hidden="true" />}
+								onClick={onTurnOff}
+							>
+								{t`Turn off`}
+							</DropdownMenu.Item>
+						</RowActionsMenu>
+					</div>
+				)}
+			</td>
+		</tr>
 	);
 }

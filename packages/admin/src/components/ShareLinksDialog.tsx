@@ -1,7 +1,15 @@
-import { Button, Input, LayerDialog, Loader, Select, useKumoToastManager } from "@cloudflare/kumo";
+import {
+	Button,
+	DropdownMenu,
+	Input,
+	LayerDialog,
+	Loader,
+	Select,
+	useKumoToastManager,
+} from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { ClockClockwise, Copy, Check, LinkBreak } from "@phosphor-icons/react";
+import { Check, ClockClockwise, Copy, LinkBreak, LinkSimple, Timer } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
@@ -13,9 +21,11 @@ import {
 	revokePreviewLink,
 	type PreviewLink,
 } from "../lib/api";
+import { useCurrentUser } from "../lib/api/current-user.js";
 import { formatTimeUntil, previewLinkLifetimeOptions } from "../lib/preview-links.js";
-import { formatRelativeTime } from "../lib/utils.js";
+import { cn, formatRelativeTime } from "../lib/utils.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
+import { RowActionsMenu } from "./DataTable.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 
 const LABEL_MAX_LENGTH = 80;
@@ -44,6 +54,7 @@ export function ShareLinksDialog({
 	const queryClient = useQueryClient();
 	const queryKey = ["preview-links", collection, entryId];
 	const formId = React.useId();
+	const { data: currentUser } = useCurrentUser();
 
 	const [label, setLabel] = React.useState("");
 	const [lifetime, setLifetime] = React.useState<number | null>(null);
@@ -161,62 +172,84 @@ export function ShareLinksDialog({
 				}}
 			>
 				<LayerDialog.Content size="base" closeLabel={t`Close`}>
-					<LayerDialog.Title>{t`Share draft preview`}</LayerDialog.Title>
+					<LayerDialog.Title>{t`Share draft`}</LayerDialog.Title>
 					<LayerDialog.Description>
-						{t`Anyone with a link sees the latest saved draft until the link expires or is turned off.`}
+						{t`Anyone with a link can see the latest saved draft.`}
 					</LayerDialog.Description>
 					<LayerDialog.Body>
-						<div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-							<form
-								id={formId}
-								onSubmit={submit}
-								className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_auto]"
-							>
-								<Input
-									label={t`Who is it for?`}
-									placeholder={t`Optional, such as “Legal review”`}
-									value={label}
-									maxLength={LABEL_MAX_LENGTH}
-									onChange={(event) => setLabel(event.target.value)}
-									disabled={createMutation.isPending}
-								/>
-								<Select
-									label={t`Expires after`}
-									value={selectedLifetime === null ? null : String(selectedLifetime)}
-									onValueChange={(value) => value !== null && setLifetime(Number(value))}
-									items={lifetimeItems}
-									disabled={!settings || createMutation.isPending}
-								>
-									{lifetimeOptions.map((option) => (
-										<Select.Option key={option.seconds} value={String(option.seconds)}>
-											{t(option.label)}
-										</Select.Option>
-									))}
-								</Select>
-								<Button
-									type="submit"
-									variant="primary"
-									disabled={!settings}
-									loading={createMutation.isPending}
-								>
-									{t`Create link`}
-								</Button>
-							</form>
-							<DialogError message={getMutationError(createMutation.error)} />
+						<div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+							<div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+								<form id={formId} onSubmit={submit} className="flex flex-wrap gap-2">
+									<Input
+										aria-label={t`Who the link is for`}
+										placeholder={t`Who’s it for? (optional)`}
+										value={label}
+										maxLength={LABEL_MAX_LENGTH}
+										onChange={(event) => setLabel(event.target.value)}
+										disabled={createMutation.isPending}
+										className="min-w-0 flex-[1_1_12rem]"
+									/>
+									<div className="flex flex-[1_0_auto] gap-2 sm:flex-none">
+										<div className="min-w-32 flex-1">
+											<Select
+												aria-label={t`Expires after`}
+												value={selectedLifetime === null ? null : String(selectedLifetime)}
+												onValueChange={(value) => value !== null && setLifetime(Number(value))}
+												items={lifetimeItems}
+												renderValue={(value) => (
+													<span className="flex items-center gap-2">
+														<Timer
+															className="size-4 shrink-0 text-kumo-subtle"
+															aria-hidden="true"
+														/>
+														{lifetimeItems[String(value)]}
+													</span>
+												)}
+												disabled={!settings || createMutation.isPending}
+												className="w-full"
+											>
+												{lifetimeOptions.map((option) => (
+													<Select.Option key={option.seconds} value={String(option.seconds)}>
+														{t(option.label)}
+													</Select.Option>
+												))}
+											</Select>
+										</div>
+										<Button
+											type="submit"
+											variant="primary"
+											disabled={!settings}
+											loading={createMutation.isPending}
+										>
+											{t`Create link`}
+										</Button>
+									</div>
+								</form>
+								<DialogError message={getMutationError(createMutation.error)} />
+							</div>
 
 							<section
 								aria-labelledby={`${formId}-links`}
 								className="grid grid-cols-[minmax(0,1fr)] gap-2"
 							>
 								<div className="flex min-h-8 items-center justify-between gap-3">
-									<h3 id={`${formId}-links`} className="text-sm font-medium">
-										{t`Active links`}
+									<h3
+										id={`${formId}-links`}
+										className="flex items-baseline gap-2 text-sm font-medium"
+									>
+										{t`Links`}
+										{links.length > 0 && (
+											<span className="font-normal text-kumo-subtle tabular-nums">
+												{i18n.number(links.length)}
+											</span>
+										)}
 									</h3>
 									{canTurnOffAll && links.length > 1 && (
 										<Button
 											type="button"
-											variant="secondary-destructive"
+											variant="ghost"
 											size="sm"
+											className="-me-2 text-kumo-subtle"
 											onClick={() => {
 												turnOffMutation.reset();
 												setTurnOff({ kind: "all" });
@@ -233,21 +266,19 @@ export function ShareLinksDialog({
 								) : linksQuery.isError ? (
 									<DialogError message={getMutationError(linksQuery.error)} />
 								) : links.length === 0 ? (
-									<p className="rounded-lg border border-dashed border-kumo-line px-4 py-6 text-center text-sm text-kumo-subtle">
-										{t`No active links. Create one to share this draft with someone who doesn’t have an account.`}
+									<p className="rounded-xl bg-kumo-tint px-4 py-6 text-center text-sm text-kumo-subtle">
+										{t`No links yet`}
 									</p>
 								) : (
-									<ul className="divide-y divide-kumo-line rounded-lg border border-kumo-line">
+									<ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
 										{links.map((link) => (
 											<ShareLinkRow
 												key={link.id}
 												link={link}
+												mine={link.createdBy.id === currentUser?.id}
 												copied={copiedId === link.id}
 												onCopy={() => void copy(link)}
 												onExtend={() => extendMutation.mutate(link)}
-												extending={
-													extendMutation.isPending && extendMutation.variables?.id === link.id
-												}
 												onTurnOff={() => {
 													turnOffMutation.reset();
 													setTurnOff({ kind: "one", link });
@@ -271,11 +302,10 @@ export function ShareLinksDialog({
 				description={
 					turnOff?.kind === "all"
 						? plural(links.length, {
-								one: "# link will stop working right away. Anyone who opens it sees a page saying it was turned off.",
-								other:
-									"# links will stop working right away. Anyone who opens one sees a page saying it was turned off.",
+								one: "# link stops working right away.",
+								other: "# links stop working right away.",
 							})
-						: t`It stops working right away. Anyone who opens it sees a page saying it was turned off.`
+						: t`It stops working right away.`
 				}
 				confirmLabel={turnOff?.kind === "all" ? t`Turn off all` : t`Turn off`}
 				pendingLabel={t`Turning off…`}
@@ -289,49 +319,59 @@ export function ShareLinksDialog({
 
 function ShareLinkRow({
 	link,
+	mine,
 	copied,
 	onCopy,
 	onExtend,
-	extending,
 	onTurnOff,
 }: {
 	link: PreviewLink;
+	/** Whether the current user made the link, which leaves out who made it. */
+	mine: boolean;
 	copied: boolean;
 	onCopy: () => void;
 	onExtend: () => void;
-	extending: boolean;
 	onTurnOff: () => void;
 }) {
 	const { t, i18n } = useLingui();
 	const creator = link.createdBy.name ?? t`Unnamed user`;
-	const title = link.label ?? t`Preview link · ${creator}`;
+	const title = link.label ?? t`Preview link`;
 	const expires = t`Expires ${formatTimeUntil(link.expiresAt, i18n.locale)}`;
+	const lastOpened = link.lastViewedAt
+		? t`Last opened ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`
+		: undefined;
 	const views =
 		link.viewCount === 0
-			? t`Not opened yet`
-			: plural(link.viewCount, {
-					one: `Opened # time, last ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`,
-					other: `Opened # times, last ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`,
-				});
+			? t`Not opened`
+			: plural(link.viewCount, { one: "# view", other: "# views" });
 
 	return (
-		<li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
-			<div className="min-w-0 flex-[1_1_16rem]">
+		<li className="flex items-center gap-3 py-1.5">
+			<span
+				className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-kumo-tint text-kumo-subtle"
+				aria-hidden="true"
+			>
+				<LinkSimple className="size-4" />
+			</span>
+			<div className="min-w-0 flex-1">
 				<p className="line-clamp-2 text-sm font-medium wrap-anywhere" title={title}>
 					<bdi>{title}</bdi>
 				</p>
-				<p className="text-xs text-pretty text-kumo-subtle wrap-anywhere">
-					{link.label ? (
-						<Trans>
-							{expires} · {views} · by <bdi>{creator}</bdi>
-						</Trans>
+				<p className="text-xs text-kumo-subtle wrap-anywhere">
+					{mine ? (
+						<>
+							{expires} · <span title={lastOpened}>{views}</span>
+						</>
 					) : (
-						t`${expires} · ${views}`
+						<Trans>
+							{expires} · <span title={lastOpened}>{views}</span> · by <bdi>{creator}</bdi>
+						</Trans>
 					)}
+					{lastOpened && <span className="sr-only"> {lastOpened}</span>}
 				</p>
 			</div>
 			{link.canManage && (
-				<div className="-me-2 ms-auto flex shrink-0 items-center gap-1">
+				<div className="-me-1.5 flex shrink-0 items-center gap-1">
 					<Button
 						type="button"
 						size="sm"
@@ -339,29 +379,31 @@ function ShareLinkRow({
 						icon={copied ? <Check /> : <Copy />}
 						onClick={onCopy}
 					>
-						{copied ? t`Copied` : t`Copy`}
+						<span className="grid">
+							<span className={cn("col-start-1 row-start-1", copied && "invisible")}>
+								{t`Copy`}
+							</span>
+							<span className={cn("col-start-1 row-start-1", !copied && "invisible")}>
+								{t`Copied`}
+							</span>
+						</span>
 					</Button>
-					<Button
-						type="button"
-						size="sm"
-						variant="ghost"
-						shape="square"
-						aria-label={t`Extend link`}
-						title={t`Extend link`}
-						icon={<ClockClockwise />}
-						loading={extending}
-						onClick={onExtend}
-					/>
-					<Button
-						type="button"
-						size="sm"
-						variant="ghost"
-						shape="square"
-						aria-label={t`Turn off link`}
-						title={t`Turn off link`}
-						icon={<LinkBreak />}
-						onClick={onTurnOff}
-					/>
+					<RowActionsMenu label={t`More actions for ${title}`}>
+						<DropdownMenu.Item
+							icon={<ClockClockwise className="size-4" aria-hidden="true" />}
+							onClick={onExtend}
+						>
+							{t`Extend`}
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item
+							variant="danger"
+							icon={<LinkBreak className="size-4" aria-hidden="true" />}
+							onClick={onTurnOff}
+						>
+							{t`Turn off`}
+						</DropdownMenu.Item>
+					</RowActionsMenu>
 				</div>
 			)}
 		</li>
