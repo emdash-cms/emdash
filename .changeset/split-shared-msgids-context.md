@@ -9,3 +9,4 @@ Fixes admin labels that could not be translated correctly because they shared a 
 - The "Comments" heading in the editor margin
 - The "Code" column in the redirects table
 - The "Full" image alignment option
+- The "Published" option in the date field menus of content lists and content type settings
