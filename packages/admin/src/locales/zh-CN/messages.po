@@ -181,7 +181,7 @@ msgstr "（已同步）"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:622
 msgid "(too new)"
-msgstr "（发布时间过短）"
+msgstr "（版本太新）"
 
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
@@ -1451,7 +1451,7 @@ msgstr "关联关系定义了两个内容类型之间的链接方式。两侧的
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:366
 msgid "A short description of your site"
-msgstr "你站点的简短描述"
+msgstr "你的站点的简短描述"
 
 #: packages/admin/src/components/RelationForm.tsx:81
 msgid "A slug cannot be generated from these role names. Type one manually using lowercase letters, numbers, and underscores."
@@ -1908,7 +1908,7 @@ msgstr "添加小部件区域"
 
 #: packages/admin/src/components/settings/SocialSettings.tsx:134
 msgid "Add your social media profiles. These are available to your site's theme and can be displayed in headers, footers, or author bios."
-msgstr "添加你的社交媒体资料。这些可供你站点的主题使用，并可以显示在页眉、页脚或作者简介中。"
+msgstr "添加你的社交媒体资料。这些可供你的站点的主题使用，并可以显示在页眉、页脚或作者简介中。"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:66
 msgid "Added"
@@ -8533,7 +8533,7 @@ msgstr "HTML 代码"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:202
 msgid "HTML only, cleaned, using your site's styles."
-msgstr "仅 HTML，经过清理，使用你站点的样式。"
+msgstr "仅 HTML，经过清理，使用你的站点的样式。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:446
 msgid "https://example.com"
@@ -8897,7 +8897,7 @@ msgstr "内联"
 
 #: packages/admin/src/components/editor/HtmlBlockPreview.tsx:129
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
-msgstr "内联区块使用你站点的样式。你的站点会移除脚本、style 标签和 style 属性，并清空除 YouTube 和 Vimeo 之外的 iframe。"
+msgstr "内联区块使用你的站点的样式。你的站点会移除脚本、style 标签和 style 属性，并清空除 YouTube 和 Vimeo 之外的 iframe。"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3795
 #: packages/admin/src/components/PortableTextEditor.tsx:5417
@@ -9868,7 +9868,7 @@ msgstr "管理已安装的插件。启用或禁用插件以控制其功能。"
 
 #: packages/admin/src/components/MenuList.tsx:170
 msgid "Manage navigation menus for your site"
-msgstr "管理你站点的导航菜单"
+msgstr "管理你的站点的导航菜单"
 
 #: packages/admin/src/routes/bylines.tsx:304
 msgid "Manage the people and teams credited on your content."
@@ -15696,7 +15696,7 @@ msgstr "菜单现已命名为“{0}”。"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:358
 msgid "The name of your site, used in the header and metadata"
-msgstr "你站点的名称，用于页眉和元数据"
+msgstr "你的站点的名称，用于页眉和元数据"
 
 #: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
@@ -15813,7 +15813,7 @@ msgstr "插件结果已过时，因为编辑器在其运行期间发生了更改
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:374
 msgid "The public address of your site, used for links in emails and plugins, sitemaps, and absolute URLs in search and social metadata"
-msgstr "你站点的公开地址，用于邮件和插件中的链接、站点地图，以及搜索和社交元数据中的绝对 URL"
+msgstr "你的站点的公开地址，用于邮件和插件中的链接、站点地图，以及搜索和社交元数据中的绝对 URL"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
 #: packages/admin/src/components/RegistryPluginDetail.tsx:550
@@ -16350,7 +16350,7 @@ msgstr "此重定向已被删除。"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:721
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
-msgstr "此版本需要比你站点当前运行的更新版本的环境。请在安装前升级。"
+msgstr "你的站点当前的运行环境版本过低，无法运行此版本。请升级后再安装。"
 
 #: packages/admin/src/routes/bylines.tsx:538
 msgid "This removes the byline profile. Content byline links are removed and lead pointers are cleared."
@@ -18226,12 +18226,12 @@ msgstr "你的设备不支持所需的安全功能。"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:211
 msgid "Your device's credential manager saves it and will show you where before creating it."
-msgstr "你设备的凭据管理器会保存它，并在创建前向你显示保存位置。"
+msgstr "你的设备上的凭据管理器会保存它，并在创建前向你显示保存位置。"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:195
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:209
 msgid "your device's passkey prompt"
-msgstr "你设备的通行密钥提示"
+msgstr "你的设备上的通行密钥提示"
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:129
 msgid "Your draft will be replaced with the version from {when}. Your current draft stays in Revisions, and the live site won't change until you publish."
