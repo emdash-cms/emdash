@@ -1,6 +1,6 @@
 import { Banner, Button, Loader, Select, useKumoToastManager } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { LinkBreak } from "@phosphor-icons/react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -284,7 +284,10 @@ function SiteLinkRow({ link, onTurnOff }: { link: SitePreviewLink; onTurnOff: ()
 	return (
 		<li className="flex items-center gap-3 px-4 py-3">
 			<div className="min-w-0 flex-1">
-				<p className="truncate text-sm font-medium">
+				<p
+					className="line-clamp-2 text-sm font-medium wrap-anywhere"
+					title={`${entryTitle} · ${link.entry.collectionLabel}`}
+				>
 					<Link
 						to="/content/$collection/$id"
 						params={{ collection: link.entry.collection, id: link.entry.id }}
@@ -297,8 +300,11 @@ function SiteLinkRow({ link, onTurnOff }: { link: SitePreviewLink; onTurnOff: ()
 						<bdi>{link.entry.collectionLabel}</bdi>
 					</span>
 				</p>
-				<p className="text-xs text-pretty text-kumo-subtle">
-					{t`${name} by ${creator} · ${expires} · ${views}`}
+				<p className="text-xs text-pretty text-kumo-subtle wrap-anywhere">
+					<Trans>
+						<bdi className="text-kumo-default">{name}</bdi> by <bdi>{creator}</bdi> · {expires} ·{" "}
+						{views}
+					</Trans>
 				</p>
 			</div>
 			{link.canManage && (
@@ -307,6 +313,7 @@ function SiteLinkRow({ link, onTurnOff }: { link: SitePreviewLink; onTurnOff: ()
 					size="sm"
 					variant="ghost"
 					shape="square"
+					className="-me-2"
 					aria-label={t`Turn off link`}
 					title={t`Turn off link`}
 					icon={<LinkBreak />}

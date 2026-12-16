@@ -264,6 +264,7 @@ h1 {
 	text-wrap: balance;
 }
 p { margin: 0; color: var(--muted); text-wrap: pretty; }
+.site, h1, p { overflow-wrap: anywhere; }
 .action {
 	display: inline-block;
 	margin-block-start: 24px;
@@ -272,6 +273,7 @@ p { margin: 0; color: var(--muted); text-wrap: pretty; }
 	background: var(--heat);
 	color: #fffbf5;
 	font-size: 14px;
+	line-height: 1.4;
 	font-weight: 500;
 	text-decoration: none;
 	box-shadow: inset 0 0 0 1px #0000000f, 0 1px 2px #0000000a;
@@ -283,7 +285,7 @@ footer {
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	padding: 12px 20px;
+	padding: 12px 32px;
 	border-block-start: 1px solid var(--line);
 	font: 500 12px/1 var(--mono);
 	color: var(--faint);
@@ -293,6 +295,7 @@ footer {
 @media (max-width: 480px) {
 	body { padding: 16px; }
 	.copy { padding: 24px 20px 28px; }
+	footer { padding-inline: 20px; }
 	h1 { font-size: 22px; }
 }
 </style>

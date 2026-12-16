@@ -1,6 +1,6 @@
 import { Button, Input, LayerDialog, Loader, Select, useKumoToastManager } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { ClockClockwise, Copy, Check, LinkBreak } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
@@ -315,51 +315,55 @@ function ShareLinkRow({
 				});
 
 	return (
-		<li className="flex items-center gap-3 px-3 py-2.5">
-			<div className="min-w-0 flex-1">
-				<p dir="auto" className="truncate text-sm font-medium">
-					{title}
+		<li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
+			<div className="min-w-0 flex-[1_1_16rem]">
+				<p className="line-clamp-2 text-sm font-medium wrap-anywhere" title={title}>
+					<bdi>{title}</bdi>
 				</p>
-				<p className="text-xs text-pretty text-kumo-subtle">
-					{link.label ? t`${expires} · ${views} · by ${creator}` : t`${expires} · ${views}`}
+				<p className="text-xs text-pretty text-kumo-subtle wrap-anywhere">
+					{link.label ? (
+						<Trans>
+							{expires} · {views} · by <bdi>{creator}</bdi>
+						</Trans>
+					) : (
+						t`${expires} · ${views}`
+					)}
 				</p>
 			</div>
-			<div className="flex shrink-0 items-center gap-1">
-				{link.canManage && (
-					<>
-						<Button
-							type="button"
-							size="sm"
-							variant="secondary"
-							icon={copied ? <Check /> : <Copy />}
-							onClick={onCopy}
-						>
-							{copied ? t`Copied` : t`Copy`}
-						</Button>
-						<Button
-							type="button"
-							size="sm"
-							variant="ghost"
-							shape="square"
-							aria-label={t`Extend link`}
-							title={t`Extend link`}
-							icon={<ClockClockwise />}
-							loading={extending}
-							onClick={onExtend}
-						/>
-						<Button
-							type="button"
-							size="sm"
-							variant="ghost"
-							shape="square"
-							aria-label={t`Turn off link`}
-							title={t`Turn off link`}
-							icon={<LinkBreak />}
-							onClick={onTurnOff}
-						/>
-					</>
-				)}
-			</div>
+			{link.canManage && (
+				<div className="-me-2 ms-auto flex shrink-0 items-center gap-1">
+					<Button
+						type="button"
+						size="sm"
+						variant="secondary"
+						icon={copied ? <Check /> : <Copy />}
+						onClick={onCopy}
+					>
+						{copied ? t`Copied` : t`Copy`}
+					</Button>
+					<Button
+						type="button"
+						size="sm"
+						variant="ghost"
+						shape="square"
+						aria-label={t`Extend link`}
+						title={t`Extend link`}
+						icon={<ClockClockwise />}
+						loading={extending}
+						onClick={onExtend}
+					/>
+					<Button
+						type="button"
+						size="sm"
+						variant="ghost"
+						shape="square"
+						aria-label={t`Turn off link`}
+						title={t`Turn off link`}
+						icon={<LinkBreak />}
+						onClick={onTurnOff}
+					/>
+				</div>
+			)}
 		</li>
 	);
 }
