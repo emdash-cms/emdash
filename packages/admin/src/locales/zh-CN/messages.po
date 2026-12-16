@@ -13515,7 +13515,7 @@ msgstr "角色"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:533
 msgid "Routable"
-msgstr "独立页面"
+msgstr "启用路由"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
