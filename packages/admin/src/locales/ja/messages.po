@@ -17394,7 +17394,7 @@ msgstr "先頭は半角英小文字にし、半角英小文字・数字・アン
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr "ページを使用"
+msgstr "ページにリンク"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
