@@ -2,4 +2,10 @@
 "@emdash-cms/admin": patch
 ---
 
-Gives some admin labels that shared one translation despite meaning different things their own translation context: the theme screenshot viewer's "Next", the "Spam" and "Trash" comment actions, the editorial margin's "Comments" heading, the redirect table's "Code" column, and the "Full" image alignment option.
+Fixes admin labels that could not be translated correctly because they shared a translation with an unrelated label. The following can now be translated separately, and appear in English until they are:
+
+- "Next" in the theme screenshot viewer
+- The "Spam" and "Trash" comment actions
+- The "Comments" heading in the editor margin
+- The "Code" column in the redirects table
+- The "Full" image alignment option
