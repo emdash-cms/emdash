@@ -1411,6 +1411,10 @@ msgstr "包中缺少某个媒体文件"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "无法从此标签生成名称。请手动输入一个仅包含小写字母、数字和下划线的名称。"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "此数字对于本站点的数据库来说太大"
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "贡献者"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4274,6 +4279,11 @@ msgstr "立即复制此令牌 — 它将不再显示。"
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "复制令牌"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -5440,7 +5450,7 @@ msgstr "放弃草稿更改？"
 msgid "Discarding..."
 msgstr "正在放弃……"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -6173,11 +6183,6 @@ msgstr "嵌入"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:269
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
-
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} 可用（您当前运行的是 {0}）"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
@@ -10658,6 +10663,10 @@ msgstr "新建分类法"
 msgid "New Taxonomy"
 msgstr "新分类"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "较新的版本"
@@ -11414,6 +11423,7 @@ msgstr "打开 Windows 设置"
 msgid "Open WordPress Profile"
 msgstr "打开 WordPress 个人资料"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -12671,7 +12681,7 @@ msgstr "发行版 CID"
 msgid "Release is too new to install"
 msgstr "版本太新，无法安装"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "发行说明"
 
@@ -17077,10 +17087,6 @@ msgstr "更新网站设置"
 msgid "Update the {0} details"
 msgstr "更新{0}详情"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "更新项目中的 emdash 包并重新部署以获取最新修复。"
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17109,6 +17115,10 @@ msgstr "更新时间"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "正在更新内容 URL……"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -18144,6 +18154,10 @@ msgstr "您将以 <0>{roleName}</0> 身份注册"
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
 msgstr "您已离线"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
+msgstr ""
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399

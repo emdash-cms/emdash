@@ -1412,6 +1412,10 @@ msgstr "קובץ מדיה חסר בחבילה"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr ""
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "מספר גדול מדי עבור מסד הנתונים של האתר הזה"
@@ -4222,6 +4226,7 @@ msgid "Contributor"
 msgstr "תורם/ת"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4275,6 +4280,11 @@ msgstr "העתיקו את האסימון הזה כעת — הוא לא יוצג 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "העתקת אסימון"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -5441,7 +5451,7 @@ msgstr "לבטל שינויים בטיוטה?"
 msgid "Discarding..."
 msgstr "בביטול..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -6174,11 +6184,6 @@ msgstr "הטמעות"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:269
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
-
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} זמין (הגרסה שלכם היא {0})"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
@@ -10659,6 +10664,10 @@ msgstr "טקסונומיה חדשה"
 msgid "New Taxonomy"
 msgstr "טקסונומיה חדשה"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr ""
@@ -11415,6 +11424,7 @@ msgstr "פתיחת הגדרות Windows"
 msgid "Open WordPress Profile"
 msgstr "פתיחת פרופיל WordPress"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -12672,7 +12682,7 @@ msgstr "CID של גרסה"
 msgid "Release is too new to install"
 msgstr "הגרסה חדשה מדי להתקנה"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "הערות גרסה"
 
@@ -17078,10 +17088,6 @@ msgstr "עדכון הגדרות אתר"
 msgid "Update the {0} details"
 msgstr "עדכון פרטי {0}"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "עדכנו את החבילה emdash בפרויקט שלכם ופרסו מחדש כדי לקבל את התיקונים האחרונים."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17110,6 +17116,10 @@ msgstr "עודכן בתאריך"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "מתבצע עדכון כתובות URL של תוכן..."
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -18144,6 +18154,10 @@ msgstr "תירשמו בתור <0>{roleName}</0>"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
+msgstr ""
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
 msgstr ""
 
 #. placeholder {0}: window.location.host
