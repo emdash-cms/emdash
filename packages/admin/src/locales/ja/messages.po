@@ -6190,7 +6190,7 @@ msgstr "EmDashのキャッシュを更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr "EmDashのコンテンツとサイト共通要素のキャッシュは更新しましたが、「all」タグが付いたページの更新に失敗しました。もう一度実行すると、「all」タグのみを再試行します。"
+msgstr "EmDashのコンテンツとサイト共通要素のキャッシュは更新しましたが、「all」タグが付いたページの更新に失敗しました。もう一度実行すると、「all」タグが付いたページの更新だけを再試行します。"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -10792,7 +10792,7 @@ msgstr "執筆者はまだいません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr "クリアするキャッシュが設定されておらず、「all」タグが付いたページの更新にも失敗しました。もう一度実行すると、「all」タグのみを再試行します。"
+msgstr "クリアするキャッシュが設定されておらず、「all」タグが付いたページの更新にも失敗しました。もう一度実行すると、「all」タグが付いたページの更新だけを再試行します。"
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -13330,7 +13330,7 @@ msgstr "再試行"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr "「all」タグを再試行"
+msgstr "「all」タグのページの更新を再試行"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
