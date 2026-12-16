@@ -111,17 +111,16 @@ describe("share links dialog", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("lists active links with when they expire, whether anyone opened them, and who else made them", async () => {
+	it("lists active links with when they expire, how often they were opened, and who else made them", async () => {
 		await renderDialog();
 
-		await expect.element(page.getByText("Legal review")).toBeInTheDocument();
+		const mine = page.getByRole("row", { name: /Legal review/ });
+		await expect.element(mine).toHaveTextContent("in 6 days");
+		await expect.element(mine).toHaveTextContent("Last opened 2 hours ago");
+		await expect.element(mine).not.toHaveTextContent("by Ada");
 		await expect
-			.element(page.getByText("Expires in 6 days · 3 views Last opened 2 hours ago"))
-			.toBeInTheDocument();
-		await expect.element(page.getByText("Preview link")).toBeInTheDocument();
-		await expect
-			.element(page.getByText("Expires in 6 days · Not opened · by Grace"))
-			.toBeInTheDocument();
+			.element(page.getByRole("row", { name: /Preview link/ }))
+			.toHaveTextContent("by Grace");
 		expect(page.getByRole("button", { name: /^More actions for/ }).elements()).toHaveLength(1);
 		expect(page.getByRole("button", { name: "Copy" }).elements()).toHaveLength(1);
 	});
@@ -144,7 +143,7 @@ describe("share links dialog", () => {
 		await page.getByRole("option", { name: "1 day" }).click();
 		await page.getByRole("button", { name: "Create link" }).click();
 
-		await expect.element(page.getByText("Agency", { exact: true })).toBeInTheDocument();
+		await expect.element(page.getByRole("row", { name: /Agency/ })).toBeInTheDocument();
 		expect(requests.find((request) => request.method === "POST")?.body).toEqual({
 			label: "Agency",
 			expiresIn: DAY,

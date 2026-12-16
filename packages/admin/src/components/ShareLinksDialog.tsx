@@ -9,7 +9,7 @@ import {
 } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Check, ClockClockwise, Copy, LinkBreak, LinkSimple, Timer } from "@phosphor-icons/react";
+import { Check, ClockClockwise, Copy, LinkBreak, Timer } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
@@ -25,10 +25,17 @@ import { useCurrentUser } from "../lib/api/current-user.js";
 import { formatTimeUntil, previewLinkLifetimeOptions } from "../lib/preview-links.js";
 import { cn, formatRelativeTime } from "../lib/utils.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
-import { RowActionsMenu } from "./DataTable.js";
+import {
+	DataTable,
+	DataTableMessage,
+	RowActionsMenu,
+	RowMeta,
+	secondaryColumn,
+} from "./DataTable.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 
 const LABEL_MAX_LENGTH = 80;
+const COLUMN_COUNT = 4;
 const COPIED_RESET_MS = 2000;
 
 export interface ShareLinksDialogProps {
@@ -259,34 +266,52 @@ export function ShareLinksDialog({
 										</Button>
 									)}
 								</div>
-								{linksQuery.isPending ? (
-									<div className="flex justify-center py-6">
-										<Loader />
-									</div>
-								) : linksQuery.isError ? (
-									<DialogError message={getMutationError(linksQuery.error)} />
-								) : links.length === 0 ? (
-									<p className="rounded-xl bg-kumo-tint px-4 py-6 text-center text-sm text-kumo-subtle">
-										{t`No links yet`}
-									</p>
-								) : (
-									<ul className="grid grid-cols-[minmax(0,1fr)] gap-1">
-										{links.map((link) => (
-											<ShareLinkRow
-												key={link.id}
-												link={link}
-												mine={link.createdBy.id === currentUser?.id}
-												copied={copiedId === link.id}
-												onCopy={() => void copy(link)}
-												onExtend={() => extendMutation.mutate(link)}
-												onTurnOff={() => {
-													turnOffMutation.reset();
-													setTurnOff({ kind: "one", link });
-												}}
-											/>
-										))}
-									</ul>
-								)}
+								<DataTable aria-labelledby={`${formId}-links`}>
+									<thead>
+										<tr>
+											<th scope="col">{t`Link`}</th>
+											<th scope="col" {...secondaryColumn}>
+												{t`Expires`}
+											</th>
+											<th scope="col" className="text-end" {...secondaryColumn}>
+												{t`Views`}
+											</th>
+											<th scope="col" className="w-0">
+												<span className="sr-only">{t`Actions`}</span>
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										{linksQuery.isPending ? (
+											<DataTableMessage colSpan={COLUMN_COUNT}>
+												<Loader />
+											</DataTableMessage>
+										) : linksQuery.isError ? (
+											<DataTableMessage colSpan={COLUMN_COUNT}>
+												<span className="text-kumo-danger" role="alert">
+													{getMutationError(linksQuery.error)}
+												</span>
+											</DataTableMessage>
+										) : links.length === 0 ? (
+											<DataTableMessage colSpan={COLUMN_COUNT}>{t`No links yet`}</DataTableMessage>
+										) : (
+											links.map((link) => (
+												<ShareLinkRow
+													key={link.id}
+													link={link}
+													mine={link.createdBy.id === currentUser?.id}
+													copied={copiedId === link.id}
+													onCopy={() => void copy(link)}
+													onExtend={() => extendMutation.mutate(link)}
+													onTurnOff={() => {
+														turnOffMutation.reset();
+														setTurnOff({ kind: "one", link });
+													}}
+												/>
+											))
+										)}
+									</tbody>
+								</DataTable>
 							</section>
 						</div>
 					</LayerDialog.Body>
@@ -336,76 +361,76 @@ function ShareLinkRow({
 	const { t, i18n } = useLingui();
 	const creator = link.createdBy.name ?? t`Unnamed user`;
 	const title = link.label ?? t`Preview link`;
-	const expires = t`Expires ${formatTimeUntil(link.expiresAt, i18n.locale)}`;
+	const expires = formatTimeUntil(link.expiresAt, i18n.locale);
 	const lastOpened = link.lastViewedAt
 		? t`Last opened ${formatRelativeTime(link.lastViewedAt, i18n.locale)}`
 		: undefined;
-	const views =
-		link.viewCount === 0
-			? t`Not opened`
-			: plural(link.viewCount, { one: "# view", other: "# views" });
 
 	return (
-		<li className="flex items-center gap-3 py-1.5">
-			<span
-				className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-kumo-tint text-kumo-subtle"
-				aria-hidden="true"
-			>
-				<LinkSimple className="size-4" />
-			</span>
-			<div className="min-w-0 flex-1">
-				<p className="line-clamp-2 text-sm font-medium wrap-anywhere" title={title}>
+		<tr>
+			<td className="text-sm">
+				<p className="line-clamp-2 font-medium wrap-anywhere" title={title}>
 					<bdi>{title}</bdi>
 				</p>
-				<p className="text-xs text-kumo-subtle wrap-anywhere">
-					{mine ? (
-						<>
-							{expires} · <span title={lastOpened}>{views}</span>
-						</>
-					) : (
+				{!mine && (
+					<p className="mt-0.5 line-clamp-1 text-kumo-subtle wrap-anywhere" title={creator}>
 						<Trans>
-							{expires} · <span title={lastOpened}>{views}</span> · by <bdi>{creator}</bdi>
+							by <bdi>{creator}</bdi>
 						</Trans>
-					)}
-					{lastOpened && <span className="sr-only"> {lastOpened}</span>}
-				</p>
-			</div>
-			{link.canManage && (
-				<div className="-me-1.5 flex shrink-0 items-center gap-1">
-					<Button
-						type="button"
-						size="sm"
-						variant="secondary"
-						icon={copied ? <Check /> : <Copy />}
-						onClick={onCopy}
-					>
-						<span className="grid">
-							<span className={cn("col-start-1 row-start-1", copied && "invisible")}>
-								{t`Copy`}
-							</span>
-							<span className={cn("col-start-1 row-start-1", !copied && "invisible")}>
-								{t`Copied`}
-							</span>
-						</span>
-					</Button>
-					<RowActionsMenu label={t`More actions for ${title}`}>
-						<DropdownMenu.Item
-							icon={<ClockClockwise className="size-4" aria-hidden="true" />}
-							onClick={onExtend}
+					</p>
+				)}
+				<RowMeta>
+					<span>{t`Expires ${expires}`}</span>
+					<span title={lastOpened}>
+						{plural(link.viewCount, { one: "# view", other: "# views" })}
+					</span>
+				</RowMeta>
+			</td>
+			<td className="text-sm whitespace-nowrap" {...secondaryColumn}>
+				{expires}
+			</td>
+			<td className="text-end text-sm tabular-nums" title={lastOpened} {...secondaryColumn}>
+				{i18n.number(link.viewCount)}
+				{lastOpened && <span className="sr-only"> {lastOpened}</span>}
+			</td>
+			<td>
+				{link.canManage && (
+					<div className="flex items-center justify-end gap-1">
+						<Button
+							type="button"
+							size="sm"
+							variant="secondary"
+							icon={copied ? <Check /> : <Copy />}
+							onClick={onCopy}
 						>
-							{t`Extend`}
-						</DropdownMenu.Item>
-						<DropdownMenu.Separator />
-						<DropdownMenu.Item
-							variant="danger"
-							icon={<LinkBreak className="size-4" aria-hidden="true" />}
-							onClick={onTurnOff}
-						>
-							{t`Turn off`}
-						</DropdownMenu.Item>
-					</RowActionsMenu>
-				</div>
-			)}
-		</li>
+							<span className="grid">
+								<span className={cn("col-start-1 row-start-1", copied && "invisible")}>
+									{t`Copy`}
+								</span>
+								<span className={cn("col-start-1 row-start-1", !copied && "invisible")}>
+									{t`Copied`}
+								</span>
+							</span>
+						</Button>
+						<RowActionsMenu label={t`More actions for ${title}`}>
+							<DropdownMenu.Item
+								icon={<ClockClockwise className="size-4" aria-hidden="true" />}
+								onClick={onExtend}
+							>
+								{t`Extend`}
+							</DropdownMenu.Item>
+							<DropdownMenu.Separator />
+							<DropdownMenu.Item
+								variant="danger"
+								icon={<LinkBreak className="size-4" aria-hidden="true" />}
+								onClick={onTurnOff}
+							>
+								{t`Turn off`}
+							</DropdownMenu.Item>
+						</RowActionsMenu>
+					</div>
+				)}
+			</td>
+		</tr>
 	);
 }
