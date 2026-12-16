@@ -1411,6 +1411,10 @@ msgstr "Un fichier multimédia est absent du paquet"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Impossible de générer un nom à partir de ce libellé. Saisissez-en un avec des lettres minuscules, des chiffres et des traits de soulignement."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "Un nombre est trop grand pour la base de données de ce site"
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "Contributeur"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4274,6 +4279,11 @@ msgstr "Copiez ce jeton maintenant — il ne sera plus affiché."
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "Copier le jeton"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -5440,7 +5450,7 @@ msgstr "Supprimer les brouillons de modifications ?"
 msgid "Discarding..."
 msgstr "En cours d'abandon..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -6173,11 +6183,6 @@ msgstr "Intégrations"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:269
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
-
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} est disponible (vous utilisez {0})"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
@@ -10658,6 +10663,10 @@ msgstr "Nouvelle taxonomie"
 msgid "New Taxonomy"
 msgstr "Nouvelle taxonomie"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr ""
@@ -11414,6 +11423,7 @@ msgstr "Ouvrir les paramètres Windows"
 msgid "Open WordPress Profile"
 msgstr "Ouvrir le profil WordPress"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -12671,7 +12681,7 @@ msgstr "CID de la version"
 msgid "Release is too new to install"
 msgstr "La version est trop récente pour être installée"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "Notes de version"
 
@@ -17077,10 +17087,6 @@ msgstr "Mettre à jour les paramètres du site"
 msgid "Update the {0} details"
 msgstr "Mettre à jour les détails de {0}"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "Mettez à jour le paquet emdash de votre projet et redéployez pour obtenir les derniers correctifs."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17109,6 +17115,10 @@ msgstr "Modifié le"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "En cours de mise à jour des URL de contenu..."
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -18143,6 +18153,10 @@ msgstr "Vous vous inscrirez en tant que <0>{roleName}</0>"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
+msgstr ""
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
 msgstr ""
 
 #. placeholder {0}: window.location.host
