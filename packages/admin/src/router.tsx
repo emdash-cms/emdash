@@ -678,15 +678,16 @@ function ContentListPage() {
 		};
 	}, [bylineFilter]);
 
-	// The date inputs yield calendar dates; widen them to UTC day boundaries so
-	// the inclusive `dateTo` covers the whole day (timestamps are stored in UTC).
+	// Match the Date column's browser-local days, then serialize the bounds as UTC instants.
 	const dateApiParams = React.useMemo(() => {
 		const hasRange = !!dateFilter.from || !!dateFilter.to;
 		if (!hasRange) return undefined;
 		return {
 			dateField: dateFilter.field,
-			dateFrom: dateFilter.from ? `${dateFilter.from}T00:00:00.000Z` : undefined,
-			dateTo: dateFilter.to ? `${dateFilter.to}T23:59:59.999Z` : undefined,
+			dateFrom: dateFilter.from
+				? new Date(`${dateFilter.from}T00:00:00.000`).toISOString()
+				: undefined,
+			dateTo: dateFilter.to ? new Date(`${dateFilter.to}T23:59:59.999`).toISOString() : undefined,
 		};
 	}, [dateFilter]);
 
@@ -918,6 +919,7 @@ function ContentListPage() {
 			urlPattern={collectionConfig.urlPattern}
 			titleField={collectionConfig.titleField}
 			dateField={collectionConfig.dateField}
+			timezone={manifest.timezone ?? "UTC"}
 			sort={sort}
 			onSortChange={setSortOverride}
 			onSearchChange={setSearchTerm}

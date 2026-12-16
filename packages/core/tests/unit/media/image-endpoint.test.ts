@@ -52,27 +52,54 @@ describe("matchInternalMediaKey", () => {
 		expect(matchInternalMediaKey("/_emdash/api/media/file/")).toBeNull();
 	});
 
-	it("rejects traversal and unsafe key characters", () => {
+	it("extracts nested storage keys from relative and absolute internal media URLs", () => {
+		expect(matchInternalMediaKey("/_emdash/api/media/file/site/01J5ABC.webp")).toBe(
+			"site/01J5ABC.webp",
+		);
+		expect(matchInternalMediaKey("https://example.com/_emdash/api/media/file/a/b/01J5.png")).toBe(
+			"a/b/01J5.png",
+		);
+	});
+
+	it("rejects traversal, private prefixes, and unsafe key characters", () => {
 		// ".." collapses the path back out of the media prefix
 		expect(matchInternalMediaKey("/_emdash/api/media/file/../secret")).toBeNull();
-		// a slash in the key (sub-path) is not the flat storage-key shape
-		expect(matchInternalMediaKey("/_emdash/api/media/file/a/b.jpg")).toBeNull();
-		// percent-encoding is rejected by the safe-key charset
+		// private storage prefixes must never be served through the image endpoint
+		expect(matchInternalMediaKey("/_emdash/api/media/file/backups/archive.png")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/transfers/imports/x/img.png")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/BACKUPS/archive.png")).toBeNull();
+		// empty segments and percent-encoding are rejected
+		expect(matchInternalMediaKey("/_emdash/api/media/file/a//b.jpg")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/a/b.jpg/")).toBeNull();
 		expect(matchInternalMediaKey("/_emdash/api/media/file/x%2e%2e")).toBeNull();
 	});
 });
 
 describe("isSafeTransformKey", () => {
-	it("accepts flat ulid+ext keys", () => {
+	it("accepts flat and nested storage keys", () => {
 		expect(isSafeTransformKey("01J5ABC.webp")).toBe(true);
 		expect(isSafeTransformKey("a-b_c.1.png")).toBe(true);
+		expect(isSafeTransformKey("site/01J5ABC.webp")).toBe(true);
+		expect(isSafeTransformKey("a/b/c-1_2.png")).toBe(true);
+		expect(isSafeTransformKey("media/backups/photo.png")).toBe(true);
 	});
 
-	it("rejects slashes, query chars, and whitespace", () => {
-		expect(isSafeTransformKey("a/b")).toBe(false);
+	it("rejects private prefixes, traversal, empty segments, query chars, and whitespace", () => {
+		expect(isSafeTransformKey("")).toBe(false);
+		expect(isSafeTransformKey("/a.png")).toBe(false);
+		expect(isSafeTransformKey("a/")).toBe(false);
+		expect(isSafeTransformKey("a//b.png")).toBe(false);
+		expect(isSafeTransformKey("./a.png")).toBe(false);
 		expect(isSafeTransformKey("../secret")).toBe(false);
+		expect(isSafeTransformKey("a/../b.png")).toBe(false);
+		expect(isSafeTransformKey("a\\b.png")).toBe(false);
+		expect(isSafeTransformKey("backups/archive.json")).toBe(false);
+		expect(isSafeTransformKey("BACKUPS/archive.png")).toBe(false);
+		expect(isSafeTransformKey("transfers/imports/x/img.png")).toBe(false);
+		expect(isSafeTransformKey("Transfers/exports/x/img.png")).toBe(false);
 		expect(isSafeTransformKey("x?y")).toBe(false);
 		expect(isSafeTransformKey("x y")).toBe(false);
+		expect(isSafeTransformKey("a/b,c.png")).toBe(false);
 	});
 });
 

@@ -1574,7 +1574,7 @@ function SubmissionsPage() {
 															sub.status === "new"
 																? "success"
 																: sub.status === "archived"
-																	? "default"
+																	? "neutral"
 																	: "warning"
 														}
 													>
@@ -1629,7 +1629,7 @@ function SubmissionsPage() {
 									selectedSub.status === "new"
 										? "success"
 										: selectedSub.status === "archived"
-											? "default"
+											? "neutral"
 											: "warning"
 								}
 							>
@@ -1765,6 +1765,8 @@ function RecentSubmissionsWidget() {
 							<span className="truncate">
 								{preview || formMap.get(sub.formId) || i18n._("Submission")}
 							</span>
+							<Badge variant={sub.status === "new" ? "success" : "neutral"}>{sub.status}</Badge>
+							<span className="truncate">{preview || formMap.get(sub.formId) || "Submission"}</span>
 						</div>
 						<span className="text-muted-foreground whitespace-nowrap ms-2">
 							{formatDate(sub.createdAt)}

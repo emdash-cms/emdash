@@ -218,7 +218,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# hozzászólás importálva} other {# hozzászólás importálva}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3166
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# hozzászólás frissítve} other {# hozzászólás frissítve}}"
 
@@ -579,17 +579,17 @@ msgid "{0} of {1} steps · {2} of {3}"
 msgstr "{0} / {1} lépés · {2} / {3}"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:848
+#: packages/admin/src/router.tsx:849
 msgid "{0} of {total} could not be deleted"
 msgstr "{total} elemből {0} nem törölhető"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:805
 msgid "{0} of {total} could not be published"
 msgstr "{total} elemből {0} nem publikálható"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:827
+#: packages/admin/src/router.tsx:828
 msgid "{0} of {total} could not be updated"
 msgstr "{total} elemből {0} nem frissíthető"
 
@@ -926,7 +926,7 @@ msgstr "{name} · Szerkeszti a(z) {field} mezőt"
 msgid "{name} · Viewing"
 msgstr "{name} · Megtekinti a bejegyzést"
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1286
 msgid "{name} changed this entry"
 msgstr "{name} módosította ezt a bejegyzést"
 
@@ -1078,31 +1078,31 @@ msgstr "{rows} × {columns} méretű táblázat beillesztve"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# kijelölve} other {# kijelölve}}"
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Lomtárba helyezel # elemet? Később visszaállíthatod.} other {Lomtárba helyezel # elemet? Később visszaállíthatod őket.}}"
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:667
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:632
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:673
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:636
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:678
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1528,7 +1528,7 @@ msgstr "Meghívás elfogadása"
 msgid "Access denied"
 msgstr "Hozzáférés megtagadva"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3188
 msgid "Access Denied"
 msgstr "Hozzáférés megtagadva"
 
@@ -1559,7 +1559,7 @@ msgstr "ACF-mezők"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
+#: packages/admin/src/components/ContentList.tsx:839
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
@@ -1587,8 +1587,8 @@ msgstr "{0} műveletei"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1655
+#: packages/admin/src/components/ContentList.tsx:1854
 msgid "Actions for {title}"
 msgstr "{title} műveletei"
 
@@ -1626,7 +1626,7 @@ msgstr "Hozzáadás"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:717
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1819,7 +1819,7 @@ msgstr "Link hozzáadása"
 msgid "Add MIME type or extension"
 msgstr "MIME-típus vagy kiterjesztés hozzáadása"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:546
 msgid "Add New"
 msgstr "Új hozzáadása"
 
@@ -1884,7 +1884,7 @@ msgstr "Almező hozzáadása"
 msgid "Add tag"
 msgstr "Címke hozzáadása"
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:718
 msgid "Add term"
 msgstr "Kifejezés hozzáadása"
 
@@ -2084,7 +2084,7 @@ msgstr "Jobbra igazítás"
 msgid "Alignment"
 msgstr "Igazítás"
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:558
 msgid "All"
 msgstr "Összes"
 
@@ -2176,7 +2176,7 @@ msgid "Allowed block types"
 msgstr "Engedélyezett blokktípusok"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "Allowed Domains"
 msgstr "Engedélyezett domainek"
 
@@ -2294,21 +2294,21 @@ msgstr "Titkosított digitális kulcs, amelyet ujjlenyomattal, arcfelismeréssel
 #: packages/admin/src/components/TaxonomySidebar.tsx:721
 #: packages/admin/src/components/TaxonomySidebar.tsx:884
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
-#: packages/admin/src/router.tsx:758
-#: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:759
+#: packages/admin/src/router.tsx:780
+#: packages/admin/src/router.tsx:1007
+#: packages/admin/src/router.tsx:1231
+#: packages/admin/src/router.tsx:1397
+#: packages/admin/src/router.tsx:1465
+#: packages/admin/src/router.tsx:1824
+#: packages/admin/src/router.tsx:2002
+#: packages/admin/src/router.tsx:2027
+#: packages/admin/src/router.tsx:2114
+#: packages/admin/src/router.tsx:2146
+#: packages/admin/src/router.tsx:3138
+#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3728
+#: packages/admin/src/router.tsx:3923
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Hiba történt"
@@ -2411,7 +2411,7 @@ msgstr "A visszaállítás közben a módosított mezőkbe írt szöveg elvész.
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "API Tokens"
 msgstr "API tokenek"
 
@@ -2680,7 +2680,7 @@ msgstr "Automatikus biztonsági mentések"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Az automatikus biztonsági mentéshez tárhely szükséges (R2, S3 vagy helyi tárhely). Az engedélyezéshez állíts be tárhelyet az EmDash konfigurációjában."
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1969
 msgid "Autosave failed"
 msgstr "Az automatikus mentés sikertelen"
 
@@ -2785,7 +2785,7 @@ msgstr "Biztonsági mentés beállításai mentve"
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3317
 msgid "Backups"
 msgstr "Biztonsági mentések"
 
@@ -2987,7 +2987,7 @@ msgid "Byline schema"
 msgstr "Szerző sémája"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
 msgstr "Szerzői séma"
 
@@ -3002,7 +3002,7 @@ msgstr "Szerző frissítve"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3649
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Szerzők"
@@ -3021,11 +3021,11 @@ msgstr "C++"
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3403
 msgid "Cache"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
 msgstr ""
 
@@ -3342,7 +3342,7 @@ msgstr "Változásnapló"
 msgid "Changes apply everywhere this byline appears."
 msgstr "A módosítások mindenhol érvényesek, ahol ez a szerző megjelenik."
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2045
 msgid "Changes discarded"
 msgstr "Módosítások elvetve"
 
@@ -3774,9 +3774,9 @@ msgstr "A(z) „{0}” gyűjtemény tartalmaz bejegyzéseket"
 msgid "Collection “{0}” was created on this site"
 msgstr "A(z) „{0}” gyűjtemény ezen a weboldalon jött létre"
 
-#: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:869
+#: packages/admin/src/router.tsx:1074
+#: packages/admin/src/router.tsx:2568
 msgid "Collection \"{collection}\" not found"
 msgstr "A(z) „{collection}” gyűjtemény nem található"
 
@@ -3928,7 +3928,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3063
 msgid "Comments"
 msgstr "Hozzászólások"
 
@@ -4086,7 +4086,7 @@ msgstr "Tartalmi hibák ({0})"
 msgid "Content found:"
 msgstr "Talált tartalom:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2095
 msgid "Content has been scheduled for publishing"
 msgstr "A tartalom publikálása ütemezve"
 
@@ -4094,7 +4094,7 @@ msgstr "A tartalom publikálása ütemezve"
 msgid "Content ID:"
 msgstr "Tartalom ID:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Content is now live"
 msgstr "A tartalom élesítve"
 
@@ -4119,11 +4119,11 @@ msgstr "A tartalom érvénytelen módon hivatkozik médiára"
 msgid "Content refers to media that is not in the package"
 msgstr "A tartalom a csomagban nem szereplő médiára hivatkozik"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Content removed from public view"
 msgstr "A tartalom eltávolítva a nyilvános nézetből"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2107
 msgid "Content reverted to draft"
 msgstr "A tartalom visszaállítva vázlatra"
 
@@ -4150,7 +4150,7 @@ msgstr "Tartalomtípusok"
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3668
 msgid "Content Types"
 msgstr "Tartalomtípusok"
 
@@ -4672,7 +4672,7 @@ msgstr "Fiók létrehozása"
 msgid "Create your first content type"
 msgstr "Első tartalomtípus létrehozása"
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:875
 msgid "Create your first one"
 msgstr "Hozd létre az elsőt"
 
@@ -4716,7 +4716,7 @@ msgid "Created {0}"
 msgstr "{0} létrehozva"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "Created {0} translation"
 msgstr "{0} fordítás létrehozva"
 
@@ -4862,8 +4862,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Az adatbázisban tárolt, blokkmezőkben használható definíciók."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:827
 msgid "Date"
 msgstr "Dátum"
 
@@ -5112,17 +5112,17 @@ msgid "Delete menu item?"
 msgstr "Törlöd a menüelemet?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Delete permanently"
 msgstr "Végleges törlés"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1874
 msgid "Delete Permanently"
 msgstr "Végleges törlés"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 msgid "Delete Permanently?"
 msgstr "Végleges törlés?"
 
@@ -5213,7 +5213,7 @@ msgstr "\"{0}\" törlése az összes szerzői leírásból eltávolítja a hozz�
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1875
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5741,7 +5741,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "{label} letéve."
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1691
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5792,7 +5792,7 @@ msgstr "Egy útvonalszegmens legfeljebb egy helyőrzőt tartalmazhat, pl. {0}"
 msgid "Earliest saved version"
 msgstr "Legkorábbi mentett verzió"
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1667
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5876,12 +5876,12 @@ msgstr "Képaláírás szerkesztése"
 msgid "Edit comment"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1118
 msgid "Edit content"
 msgstr "Tartalom szerkesztése"
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3869
+#: packages/admin/src/router.tsx:3888
 msgid "Edit content type"
 msgstr "Tartalomtípus szerkesztése"
 
@@ -5933,7 +5933,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Média helyettesítő szövegének, képaláírásának és fókuszpontjának szerkesztése"
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3563
 msgid "Edit menu"
 msgstr "Menü szerkesztése"
 
@@ -5960,7 +5960,7 @@ msgid "Edit role"
 msgstr "Szerepkör szerkesztése"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3613
 msgid "Edit section"
 msgstr "Szakasz szerkesztése"
 
@@ -6082,7 +6082,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3304
 msgid "Email"
 msgstr "E-mail"
 
@@ -6123,7 +6123,7 @@ msgstr "E-mail szolgáltató aktív"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Email Settings"
 msgstr "E-mail beállítások"
 
@@ -6219,7 +6219,7 @@ msgstr "Az EmDash átvizsgálja a meglévő tartalmat."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "Az EmDash soha nem kapja meg a PIN-kódodat, jelszavadat vagy biometrikus adataidat."
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2610
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "A bejegyzés megnyitása óta megváltozott az EmDash vagy a bejegyzés mezőszerkezete."
 
@@ -6538,7 +6538,7 @@ msgstr "bejegyzés a hivatkozó oldalon"
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4210
 msgid "Error"
 msgstr "Hiba"
 
@@ -6878,7 +6878,7 @@ msgid "Failed to create term translation"
 msgstr "Nem sikerült létrehozni a kifejezés fordítását"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2143
 msgid "Failed to create translation"
 msgstr "Nem sikerült fordítást létrehozni"
 
@@ -6890,7 +6890,7 @@ msgstr "Nem sikerült létrehozni a widgetet"
 msgid "Failed to create widget area"
 msgstr "Nem sikerült létrehozni a widgetterületet"
 
-#: packages/admin/src/router.tsx:847
+#: packages/admin/src/router.tsx:848
 msgid "Failed to delete"
 msgstr "Nem sikerült törölni"
 
@@ -7020,7 +7020,7 @@ msgstr "Nem sikerült üdvözlést bezárni"
 msgid "Failed to download a package file"
 msgstr "Nem sikerült letölteni a csomag egyik fájlját"
 
-#: packages/admin/src/router.tsx:778
+#: packages/admin/src/router.tsx:779
 msgid "Failed to duplicate"
 msgstr "Nem sikerült duplikálni"
 
@@ -7290,7 +7290,7 @@ msgstr "Nem sikerült lekérni a frissítés állapotát"
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3084
 msgid "Failed to fetch user"
 msgstr "Nem sikerült felhasználót lekérni"
 
@@ -7491,7 +7491,7 @@ msgid "Failed to lock the entry"
 msgstr "Nem sikerült zárolni a bejegyzést"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3173
 msgid "Failed to perform bulk action"
 msgstr "Nem sikerült tömeges műveletet végrehajtani"
 
@@ -7508,9 +7508,9 @@ msgstr "Nem sikerült importot előkészíteni"
 msgid "Failed to probe URL"
 msgstr "Nem sikerült ellenőrizni az URL-címet"
 
-#: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2353
 msgid "Failed to publish"
 msgstr "Nem sikerült publikálni"
 
@@ -7526,7 +7526,7 @@ msgstr "Nem sikerült a szerző mezőhasználatát olvasni"
 msgid "Failed to refresh path"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
 msgstr "Nem sikerült regisztrálni: {slug}"
 
@@ -7585,7 +7585,7 @@ msgstr "Nem sikerült lecserélni a médiaképet"
 msgid "Failed to reply"
 msgstr ""
 
-#: packages/admin/src/router.tsx:757
+#: packages/admin/src/router.tsx:758
 msgid "Failed to restore"
 msgstr "A visszaállítás nem sikerült"
 
@@ -7609,9 +7609,9 @@ msgstr "URL-ek átírása nem sikerült"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:3922
 msgid "Failed to save"
 msgstr "Nem sikerült a mentés"
 
@@ -7687,8 +7687,8 @@ msgstr "Nem sikerült elindítani az importálást"
 msgid "Failed to uninstall plugin"
 msgstr "Nem sikerült a plugin eltávolítása"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2401
 msgid "Failed to unpublish"
 msgstr "Nem sikerült a közzététel visszavonása"
 
@@ -7696,8 +7696,8 @@ msgstr "Nem sikerült a közzététel visszavonása"
 msgid "Failed to unpublish content"
 msgstr "Nem sikerült visszavonni a tartalom közzétételét"
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2495
 msgid "Failed to unschedule"
 msgstr "Nem sikerült az ütemezés törlése"
 
@@ -7705,7 +7705,7 @@ msgstr "Nem sikerült az ütemezés törlése"
 msgid "Failed to unschedule content"
 msgstr "Nem sikerült törölni a tartalom ütemezését"
 
-#: packages/admin/src/router.tsx:826
+#: packages/admin/src/router.tsx:827
 msgid "Failed to update"
 msgstr "Nem sikerült frissíteni"
 
@@ -7800,7 +7800,7 @@ msgstr "Nem sikerült a szakasz frissítése"
 msgid "Failed to update settings"
 msgstr "Nem sikerült frissíteni a beállításokat"
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3137
 msgid "Failed to update status"
 msgstr "Nem sikerült frissíteni az állapotot"
 
@@ -8016,7 +8016,7 @@ msgstr "Szerző típus szűrése"
 msgid "Filter: {activeCount} selected"
 msgstr "Szűrő: {activeCount} kijelölve"
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1242
 msgid "Find it in this entry’s revisions."
 msgstr "A bejegyzés verziói között találod."
 
@@ -8071,7 +8071,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Fókuszpont. A nyílbillentyűkkel mozgathatod."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2991
 msgid "Folder"
 msgstr "Mappa"
 
@@ -8079,7 +8079,7 @@ msgstr "Mappa"
 msgid "Folder deleted"
 msgstr "Mappa törölve"
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2778
 msgid "Folder no longer exists"
 msgstr "A mappa már nem létezik"
 
@@ -8182,12 +8182,12 @@ msgid "Gallery settings"
 msgstr "Galéria beállításai"
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "General"
 msgstr "Általános"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3358
 msgid "General Settings"
 msgstr "Általános beállítások"
 
@@ -8236,7 +8236,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Ugrás a vezérlőpultra"
 
@@ -8744,7 +8744,7 @@ msgid "Import failed"
 msgstr "Az import sikertelen"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Importálás WordPressből"
 
@@ -9127,7 +9127,7 @@ msgstr "A biztonságos rendszerablakban kiválasztott hitelesítő vagy hiteles�
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Máshol indították el, ezért a terve már nem módosítható. A folyamat állapota itt jelenik meg."
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2631
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "A bejegyzés csak olvasható. Ha a Kukában van, onnan visszaállíthatod."
 
@@ -9581,7 +9581,7 @@ msgstr "Előnézet betöltése"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4185
 msgid "Loading"
 msgstr "Betöltés"
 
@@ -9616,8 +9616,8 @@ msgstr "Gyűjtemények betöltése..."
 msgid "Loading comments..."
 msgstr "Hozzászólások betöltése..."
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4187
+#: packages/admin/src/router.tsx:4199
 msgid "Loading configuration..."
 msgstr "Konfiguráció betöltése..."
 
@@ -9715,7 +9715,7 @@ msgstr "Felhasználási helyek betöltése"
 msgid "Loading widgets..."
 msgstr "Widgetek betöltése..."
 
-#: packages/admin/src/components/ContentList.tsx:860
+#: packages/admin/src/components/ContentList.tsx:859
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:992
 #: packages/admin/src/components/ContentList.tsx:1016
@@ -9762,8 +9762,8 @@ msgstr "Helyi idő"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:819
 #: packages/admin/src/components/ContentList.tsx:976
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
@@ -9929,11 +9929,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Piactér"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3536
 msgid "Marketplace browsing is no longer available."
 msgstr "A piactér böngészése már nem érhető el."
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "A piactér böngészése már nem érhető el. A telepített plugineket a Pluginek menüpontban kezelheted."
 
@@ -9985,7 +9985,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Média"
 
@@ -10047,13 +10047,13 @@ msgstr "Média olvasása"
 msgid "Media results"
 msgstr "Médiatalálatok"
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3241
 msgid "Media Usage"
 msgstr "Médiahasználat"
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3242
 msgid "Media usage tracking"
 msgstr "Médiahasználat követése"
 
@@ -10136,7 +10136,7 @@ msgstr "Menü átnevezve"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Menük"
 
@@ -10290,7 +10290,7 @@ msgstr "Több bejegyzés is megfelel ennek a hivatkozásnak"
 msgid "Most Popular"
 msgstr "Legnépszerűbb"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Áthelyezed a kukába ezt: \"{title}\"? Később visszaállíthatod."
 
@@ -10350,21 +10350,21 @@ msgstr "Mozgatás a lista végére"
 msgid "Move to top"
 msgstr "Mozgatás a lista elejére"
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:738
+#: packages/admin/src/components/ContentList.tsx:1700
 msgid "Move to trash"
 msgstr "Lomtárba helyezés"
 
+#: packages/admin/src/components/ContentList.tsx:747
 #: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:1708
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Áthelyezés a kukába"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:1706
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Áthelyezés a kukába?"
@@ -10395,11 +10395,11 @@ msgstr "{moved} áthelyezve a(z) {position}. helyre, összesen {total} helyből"
 msgid "Moved {name} to position {position} of {total}"
 msgstr "{name} áthelyezve a(z) {position}. helyre, összesen {total} helyből"
 
-#: packages/admin/src/router.tsx:823
+#: packages/admin/src/router.tsx:824
 msgid "Moved {total} items to draft"
 msgstr "{total} elem visszaállítva vázlatra"
 
-#: packages/admin/src/router.tsx:844
+#: packages/admin/src/router.tsx:845
 msgid "Moved {total} items to trash"
 msgstr "{total} elem lomtárba helyezve"
 
@@ -10479,7 +10479,7 @@ msgstr "{label} mozgatása megszakítva."
 msgid "Moving from another EmDash site?"
 msgstr "Másik EmDash-weboldalról költözöl?"
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1709
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Lomtárba helyezés..."
@@ -10555,7 +10555,7 @@ msgstr "Beavatkozást igényel"
 msgid "Never"
 msgstr "Soha"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "new"
 msgstr "új"
 
@@ -10590,11 +10590,11 @@ msgstr "Új szerzői sor mező"
 msgid "New collection"
 msgstr "Új gyűjtemény"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:954
 msgid "New content"
 msgstr "Új tartalom"
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3771
 msgid "New content type"
 msgstr "Új tartalomtípus"
 
@@ -10701,7 +10701,7 @@ msgstr "Következő lépésként megnyílik: {0}"
 msgid "Next, the browser's passkey window will open"
 msgstr "Következő lépésként megnyílik a böngésző passkey-ablaka"
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1728
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10712,7 +10712,7 @@ msgid "No (shared across translations)"
 msgstr "Nem (közös a fordítások között)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:868
 msgid "No {0} yet."
 msgstr "Még nincs {0}."
 
@@ -11079,8 +11079,8 @@ msgstr "Még nincsenek kapcsolatok."
 msgid "No results"
 msgstr "Nincs találat"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:865
+#: packages/admin/src/components/ContentList.tsx:882
 msgid "No results for \"{activeSearch}\""
 msgstr "Nincs találat erre: \"{activeSearch}\""
 
@@ -11191,7 +11191,7 @@ msgstr "Nincs mentve"
 msgid "Not saved yet"
 msgstr "Még nincs mentve"
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1727
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11573,11 +11573,11 @@ msgstr "Csomag ellenőrzőösszege"
 msgid "Package downloaded"
 msgstr "Csomag letöltve"
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4096
 msgid "Page not found"
 msgstr "Az oldal nem található"
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4225
 msgid "Page Not Found"
 msgstr "Az oldal nem található"
 
@@ -11807,7 +11807,7 @@ msgstr "Oldalanként"
 msgid "Period"
 msgstr "Időszak"
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Véglegesen törlöd ezt: \"{title}\"? Ez nem vonható vissza."
 
@@ -11885,7 +11885,7 @@ msgid "Please enter a valid URL"
 msgstr "Adj meg érvényes URL-t"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -11923,8 +11923,8 @@ msgid "Plugin details"
 msgstr "Plugin részletei"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3478
+#: packages/admin/src/router.tsx:3486
 msgid "Plugin Details"
 msgstr "Plugin részletei"
 
@@ -11949,7 +11949,7 @@ msgstr "Pluginhiba ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "A plugin telepítéséhez kifejezett jóváhagyás szükséges"
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3470
 msgid "Plugin Marketplace"
 msgstr "Pluginek piactere"
 
@@ -11989,7 +11989,7 @@ msgid "Plugin Permissions"
 msgstr "Plugin engedélyei"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Plugin Registry"
 msgstr "Pluginregiszter"
 
@@ -11998,8 +11998,8 @@ msgstr "Pluginregiszter"
 msgid "Plugin registry configuration error"
 msgstr "Pluginregiszter konfigurációs hibája"
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3463
+#: packages/admin/src/router.tsx:3500
 msgid "Plugin registry is not configured."
 msgstr "A pluginregiszter nincs beállítva."
 
@@ -12009,7 +12009,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "A plugin válasza: {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4057
 msgid "Plugin Settings"
 msgstr "Pluginbeállítások"
 
@@ -12040,7 +12040,7 @@ msgstr "Plugin widgethiba"
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3412
 msgid "Plugins"
 msgstr "Pluginek"
 
@@ -12156,7 +12156,7 @@ msgstr "Vázlat előnézete"
 msgid "Preview of {0}"
 msgstr "{0} előnézete"
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1474
 msgid "Preview opens once your edits are saved"
 msgstr "Az előnézet a módosításaid mentése után nyílik meg"
 
@@ -12244,9 +12244,9 @@ msgstr "Publikálás dátuma"
 msgid "visualEditing.publish"
 msgstr "Publikálás"
 
-#: packages/admin/src/components/ContentList.tsx:622
+#: packages/admin/src/components/ContentList.tsx:621
+#: packages/admin/src/components/ContentList.tsx:641
 #: packages/admin/src/components/ContentList.tsx:642
-#: packages/admin/src/components/ContentList.tsx:643
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12293,7 +12293,7 @@ msgstr "Publikálva"
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "Publikálva"
 
@@ -12306,7 +12306,7 @@ msgstr "Publikálva: {0}"
 msgid "Published {liveSince}"
 msgstr "Publikálva: {liveSince}"
 
-#: packages/admin/src/router.tsx:800
+#: packages/admin/src/router.tsx:801
 msgid "Published {total} items"
 msgstr "{total} elem publikálva"
 
@@ -12446,7 +12446,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Taxonómiák és kifejezések olvasása"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2593
 msgid "Read-only"
 msgstr "Csak olvasható"
 
@@ -12537,7 +12537,7 @@ msgstr "Átirányítás a bejelentkezéshez..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3598
 msgid "Redirects"
 msgstr "Átirányítások"
 
@@ -12643,7 +12643,7 @@ msgstr "A regisztráció megszakadt vagy időtúllépés történt. Próbáld ú
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Registry"
 msgstr "Regiszter"
 
@@ -12652,7 +12652,7 @@ msgstr "Regiszter"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3807
 msgid "Relations"
 msgstr "Kapcsolatok"
 
@@ -12681,7 +12681,7 @@ msgid "adminShell.reload"
 msgstr ""
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
+#: packages/admin/src/router.tsx:2618
 msgid "Reload"
 msgstr "Újratöltés"
 
@@ -12693,7 +12693,7 @@ msgstr "Az EmDash frissítése után töltsd újra az oldalt, mielőtt újrapró
 msgid "Reload page"
 msgstr "Oldal újratöltése"
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2609
 msgid "Reloading the admin"
 msgstr "Az adminfelület újratöltése"
 
@@ -13255,7 +13255,7 @@ msgstr "Kiadó felhasználónevének feloldása..."
 msgid "Restart numbering"
 msgstr "Számozás újrakezdése"
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1859
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13312,7 +13312,7 @@ msgstr "Kivezetve"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4213
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13367,7 +13367,7 @@ msgstr "Újrapróbálás…"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Bármely tartalomba beszúrható újrahasznosítható tartalomblokkok"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2046
 msgid "Reverted to published version"
 msgstr "Visszaállítva a publikált verzióra"
 
@@ -13744,7 +13744,7 @@ msgstr "Ütemezés eltávolítva"
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
 #: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
 msgstr "Ütemezve"
 
@@ -13842,12 +13842,12 @@ msgid "Search"
 msgstr "Keresés"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:580
 msgid "Search {0}"
 msgstr "{0} keresése"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:579
 msgid "Search {0}..."
 msgstr "{0} keresése..."
 
@@ -14074,7 +14074,7 @@ msgstr "Szakasz címe"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3605
 msgid "Sections"
 msgstr "Szakaszok"
 
@@ -14090,7 +14090,7 @@ msgstr "Fiók biztonságossá tétele"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3253
 msgid "Security"
 msgstr "Biztonság"
 
@@ -14132,7 +14132,7 @@ msgstr "Biztonsági hiba. Ellenőrizd, hogy biztonságos kapcsolaton vagy-e."
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3252
 msgid "Security Settings"
 msgstr "Biztonsági beállítások"
 
@@ -14166,7 +14166,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "{label} kiválasztása"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1594
 msgid "Select {title}"
 msgstr "{title} kijelölése"
 
@@ -14200,7 +14200,7 @@ msgid "Select a release before verifying it"
 msgstr "Az ellenőrzés előtt válassz egy kiadást"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:790
 msgid "Select all on this page"
 msgstr "Az oldalon lévők összes kijelölése"
 
@@ -14301,7 +14301,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:723
 msgid "Select up to 50 posts at a time."
 msgstr "Egyszerre legfeljebb 50 bejegyzést válassz ki."
 
@@ -14354,7 +14354,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3277
 msgid "Self-Signup Domains"
 msgstr "Engedélyezett regisztrációs domainek"
 
@@ -14420,7 +14420,7 @@ msgstr "Küldés..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3389
 msgid "SEO"
 msgstr "SEO"
 
@@ -14431,7 +14431,7 @@ msgid "SEO settings"
 msgstr "SEO-beállítások"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3388
 msgid "SEO Settings"
 msgstr "SEO beállítások"
 
@@ -14473,9 +14473,9 @@ msgstr "Szerepkör beállítása"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Állítsd 0-ra, ha soha ne záródjanak le automatikusan a hozzászólások."
 
-#: packages/admin/src/components/ContentList.tsx:664
+#: packages/admin/src/components/ContentList.tsx:663
+#: packages/admin/src/components/ContentList.tsx:683
 #: packages/admin/src/components/ContentList.tsx:684
-#: packages/admin/src/components/ContentList.tsx:685
 msgid "Set to draft"
 msgstr "Vázlatra állítás"
 
@@ -14513,7 +14513,7 @@ msgstr "Beállítás..."
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Beállítások"
 
@@ -14649,7 +14649,7 @@ msgstr "Gombot jelenít meg új bejegyzés létrehozásához"
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3338
 msgid "Sidebars"
 msgstr "Oldalsávok"
 
@@ -14928,7 +14928,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "Social Links"
 msgstr "Közösségi linkek"
 
@@ -14945,7 +14945,7 @@ msgstr "Közösségimédia-profil linkek"
 msgid "Social Profiles"
 msgstr "Közösségi profilok"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3373
 msgid "Social Settings"
 msgstr "Közösségimédia-beállítások"
 
@@ -14990,7 +14990,7 @@ msgstr "Néhány médiahivatkozást nem sikerült fájlhoz rendelni"
 msgid "Some references point to content that is not in the package"
 msgstr "Egyes hivatkozások a csomagban nem szereplő tartalomra mutatnak"
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1284
 msgid "Someone"
 msgstr "Valaki"
 
@@ -15148,8 +15148,8 @@ msgstr "STARTTLS (587-es port)"
 msgid "State"
 msgstr "Állapot"
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:511
+#: packages/admin/src/components/ContentList.tsx:811
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15341,7 +15341,7 @@ msgstr "Célnyelv"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3576
 msgid "Taxonomies"
 msgstr "Taxonómiák"
 
@@ -15487,7 +15487,7 @@ msgstr "a(z) {1} tartalomtípus {0} mezője, amely az erre hivatkozó bejegyzés
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "a(z) {1} tartalomtípus {0} mezője, amely az általa hivatkozott bejegyzéseket választja ki"
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1217
 msgid "The admin was updated"
 msgstr "Az adminfelület frissült"
 
@@ -15768,7 +15768,7 @@ msgstr "A csomag tartalma erre a weboldalra lesz írva. Az importálás elindít
 msgid "The package’s file index is not valid."
 msgstr "A csomag fájljegyzéke érvénytelen."
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4227
 msgid "The page you're looking for doesn't exist."
 msgstr "A keresett oldal nem létezik."
 
@@ -15923,7 +15923,7 @@ msgstr "Téma"
 msgid "Theme \"{id}\" not found"
 msgstr "A(z) „{id}” téma nem található"
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3527
 msgid "Theme Details"
 msgstr "Téma részletei"
 
@@ -15932,7 +15932,7 @@ msgstr "Téma részletei"
 msgid "Theme ID: {0}"
 msgstr "Téma ID: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3519
 msgid "Theme Marketplace"
 msgstr "Témák piactere"
 
@@ -15977,7 +15977,7 @@ msgstr ""
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "Ezek az eszközök a telepítés után is letiltva maradnak, amíg kifejezetten nem engedélyezed az ágenshozzáférést."
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1287
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr "Módosította a publikálási állapotot vagy az ütemezést, esetleg lecserélte a vázlatot."
 
@@ -16090,15 +16090,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr "Ez a bejegyzés máshol módosult, miután megnyitottad."
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1590
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Ez a bejegyzés máshol módosult. Mentsd mindenképpen, vagy töltsd újra az újabb verzióhoz."
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Ez a bejegyzés nem létezik, vagy nincs publikálva. A szerepköröddel csak publikált tartalmat nézhetsz meg."
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2581
 msgid "This entry doesn't exist or was deleted."
 msgstr "Ez a bejegyzés nem létezik, vagy törölték."
 
@@ -16122,7 +16122,7 @@ msgstr "A bejegyzés még betöltés alatt áll."
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Ennek a bejegyzésnek a publikálása {lateness} késésben van. Lehet, hogy az ütemezett publikálás nem működik."
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
 msgstr "A bejegyzés a Kukába került vagy törölték"
 
@@ -16504,8 +16504,8 @@ msgstr "Az időpontok a(z) {zoneName} időzónában értendők. A böngésződ a
 msgid "Timezone"
 msgstr "Időzóna"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
+#: packages/admin/src/components/ContentList.tsx:510
+#: packages/admin/src/components/ContentList.tsx:800
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
@@ -16613,7 +16613,7 @@ msgstr "Kövesd nyomon, hol használják a médiát a tartalmaidban."
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Transfer"
 msgstr "Átvitel"
 
@@ -16642,7 +16642,7 @@ msgstr "Fordítás..."
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2137
 msgid "Translation created"
 msgstr "Fordítás létrehozva"
 
@@ -16663,7 +16663,7 @@ msgstr "kuka"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:564
 msgid "Trash"
 msgstr "Kuka"
 
@@ -16723,7 +16723,7 @@ msgstr "Próbáld újra"
 msgid "Try Again"
 msgstr "Próbáld újra"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1475
 msgid "Try again in a moment."
 msgstr "Próbáld újra egy pillanat múlva."
 
@@ -16967,7 +16967,7 @@ msgstr "{itemLabel} közzétételének visszavonása"
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Unpublished"
 msgstr "Nincs publikálva"
 
@@ -16998,7 +16998,7 @@ msgstr "Nem mentett módosítások"
 msgid "Unsaved content may leave your site"
 msgstr "A nem mentett tartalom elhagyhatja a weboldaladat"
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2106
 msgid "Unscheduled"
 msgstr "Nincs ütemezve"
 
@@ -17468,7 +17468,7 @@ msgstr "Felhasználónév"
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3627
 msgid "Users"
 msgstr "Felhasználók"
 
@@ -17601,7 +17601,7 @@ msgstr "Éles változat megtekintése"
 msgid "View mode"
 msgstr "Nézetmód"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1683
 msgid "View published"
 msgstr "Publikált változat megtekintése"
 
@@ -17906,7 +17906,7 @@ msgstr "Widget frissítve"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widgetek"
 
@@ -18015,7 +18015,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Évente"
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1731
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18103,7 +18103,7 @@ msgstr "A weboldal átviteléhez adminisztrátori jogosultság szükséges."
 msgid "You need admin permissions to view this page."
 msgstr "Az oldal megtekintéséhez adminisztrátori jogosultság szükséges."
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3189
 msgid "You need Editor permissions to moderate comments."
 msgstr "A hozzászólások moderálásához szerkesztői jogosultság szükséges."
 
@@ -18231,11 +18231,11 @@ msgstr "A vázlatodat a(z) {when} időpontban készült verzió váltja fel. A j
 msgid "Your earlier edits weren’t kept"
 msgstr "A korábbi módosításaid nem maradtak meg"
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1218
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr "A módosításaid továbbra is itt vannak az oldalon. Töltsd újra az oldalt a közös szerkesztéshez."
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1439
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr "Nem sikerült menteni a módosításaidat, ezért a művelet nem futott le. Próbáld újra."
 
@@ -18259,7 +18259,7 @@ msgstr "Instagram felhasználóneved"
 msgid "Your last edits weren’t saved"
 msgstr "Az utolsó módosításaid nem lettek mentve"
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1251
 msgid "Your latest edits couldn’t be saved"
 msgstr "Nem sikerült menteni a legutóbbi módosításaidat"
 
@@ -18285,11 +18285,11 @@ msgstr "Neved (opcionális)"
 msgid "Your Role"
 msgstr "Szerepköröd"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "A szerepköröddel csak addig szerkesztheted a saját bejegyzéseidet, amíg vázlatok."
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2597
 msgid "Your role can't edit this entry."
 msgstr "A szerepköröddel nem szerkesztheted ezt a bejegyzést."
 
@@ -18324,15 +18324,15 @@ msgstr "Twitter/X felhasználóneved (pl. @username)"
 msgid "Your unsaved changes will be lost."
 msgstr "A nem mentett módosításaid elvesznek."
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1241
 msgid "Your unsaved edits are in a recovery revision"
 msgstr "A nem mentett módosításaid egy helyreállítási verzióban találhatók"
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1226
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr "A nem mentett módosításaid egy helyreállítási verzióban találhatók. Töltsd újra az oldalt a közös szerkesztéshez."
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1230
 msgid "Your unsaved edits couldn’t be kept"
 msgstr "Nem sikerült megőrizni a nem mentett módosításaidat"
 

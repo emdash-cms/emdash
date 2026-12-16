@@ -150,7 +150,7 @@ Some deletes are not purged:
 - Files removed directly from the storage bucket.
 - On Cloudflare, `ctx.media.delete()` called from a plugin hook or cron job before a Cron Trigger has run in that Worker isolate.
 - On Cloudflare, a sandboxed `ctx.media.delete()` that finishes after its plugin route exceeded the wall-time limit, when the route never completes.
-- Media whose storage key exceeds 1,011 characters or contains characters other than ASCII letters, digits, `.`, `_` and `-`. EmDash serves these files without automatic route caching. The full `emdash:media:<storageKey>` tag must fit Cloudflare's [1,024-character purge limit](https://developers.cloudflare.com/workers/cache/purge/#attach-tags-on-write).
+- Media whose storage key exceeds 1,011 characters, starts with a private prefix (`backups/` or `transfers/`), or has a `/`-separated path segment that is empty, `.`, `..`, or contains characters other than ASCII letters, digits, `.`, `_` and `-`. EmDash serves safe nested keys (for example `site/01JD6Z8Y7Q0RJ4W1X2K3M5N6P7.jpg`) with automatic route caching and tag purging, and skips automatic route caching for keys outside these rules. The full `emdash:media:<storageKey>` tag must fit Cloudflare's [1,024-character purge limit](https://developers.cloudflare.com/workers/cache/purge/#attach-tags-on-write).
 
 Audio, video, and other non-image files are not cached. A file URL with a query string, including the admin's `_emdash_media` preview parameter, is not stored in the cache.
 

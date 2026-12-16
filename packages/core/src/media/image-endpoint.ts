@@ -14,6 +14,7 @@
 
 import mime from "mime/lite";
 
+import { isRefusedStorageKey } from "../storage/key-guard.js";
 import { INTERNAL_MEDIA_PREFIX } from "./normalize.js";
 
 /** Output formats the wrapped endpoint can produce on Cloudflare. */
@@ -320,17 +321,23 @@ export function originalMediaHeaders(
 	};
 }
 
-/** Storage keys safe to serve: the flat `{ulid}{ext}` shape, no slashes/traversal. */
-const SAFE_STORAGE_KEY = /^[A-Za-z0-9._-]+$/;
+/** Safe single path segment inside a storage key. */
+const SAFE_STORAGE_KEY_SEGMENT = /^[A-Za-z0-9._-]+$/;
 
 /** Plain decimal digits only -- rejects "1e3", "0x10", "+5", whitespace. */
 const DECIMAL_DIGITS = /^\d+$/;
 const NUMERIC_QUALITY = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i;
 const QUALITY_PRESETS: Record<string, number> = { low: 25, mid: 50, high: 80, max: 100 };
 
-/** Whether a storage key is safe to resolve against the storage backend. */
+/**
+ * Whether a storage key is safe to resolve against the storage backend and
+ * serve from the image endpoint. Allows flat keys (`01J5ABC.webp`) and nested
+ * keys (`site/01J5ABC.webp`) while refusing private prefixes (`backups/`,
+ * `transfers/`), traversal, empty segments, and unsafe characters.
+ */
 export function isSafeTransformKey(key: string): boolean {
-	return SAFE_STORAGE_KEY.test(key);
+	if (isRefusedStorageKey(key)) return false;
+	return key.split("/").every((segment) => SAFE_STORAGE_KEY_SEGMENT.test(segment));
 }
 
 /**
