@@ -474,9 +474,15 @@ export function MarginComments({
 
 	return (
 		<UnsentTextContext.Provider value={unsent}>
-			<aside ref={marginRef} aria-label={t`Comments`} className="flex flex-col gap-3">
+			<aside
+				ref={marginRef}
+				aria-label={t({ message: "Comments", context: "editorial comment" })}
+				className="flex flex-col gap-3"
+			>
 				<div className="flex items-center justify-between gap-2">
-					<h2 className="text-sm font-semibold">{t`Comments`}</h2>
+					<h2 className="text-sm font-semibold">
+						{t({ message: "Comments", context: "editorial comment" })}
+					</h2>
 					<div className="flex items-center gap-1">
 						{resolvedCount > 0 && (
 							<Button

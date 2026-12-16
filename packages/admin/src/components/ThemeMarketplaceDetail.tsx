@@ -313,7 +313,7 @@ function Lightbox({
 						<button
 							onClick={onNext}
 							className="absolute end-2 top-1/2 -translate-y-1/2 rounded-full bg-kumo-base/80 p-2 shadow hover:bg-kumo-base"
-							aria-label={t`Next`}
+							aria-label={t({ message: "Next", context: "theme screenshot" })}
 						>
 							<CaretNext className="h-5 w-5" />
 						</button>
