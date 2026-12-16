@@ -1759,14 +1759,12 @@ function RecentSubmissionsWidget() {
 				return (
 					<li key={sub.id} className="flex items-center justify-between text-xs">
 						<div className="flex items-center gap-2 min-w-0">
-							<Badge variant={sub.status === "new" ? "success" : "default"}>
+							<Badge variant={sub.status === "new" ? "success" : "neutral"}>
 								{statusLabel(i18n, sub.status)}
 							</Badge>
 							<span className="truncate">
 								{preview || formMap.get(sub.formId) || i18n._("Submission")}
 							</span>
-							<Badge variant={sub.status === "new" ? "success" : "neutral"}>{sub.status}</Badge>
-							<span className="truncate">{preview || formMap.get(sub.formId) || "Submission"}</span>
 						</div>
 						<span className="text-muted-foreground whitespace-nowrap ms-2">
 							{formatDate(sub.createdAt)}
