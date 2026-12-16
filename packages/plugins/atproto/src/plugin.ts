@@ -18,6 +18,7 @@ import {
 	normalizePdsHost,
 } from "./atproto.js";
 import { buildBskyPost } from "./bluesky.js";
+import { uploadPublicationIcon, PublicationIconError } from "./publication-icon.js";
 import { uploadCoverImage } from "./cover-image.js";
 import { buildPublication, buildDocument } from "./standard-site.js";
 
@@ -231,6 +232,7 @@ async function syndicateContent(
 async function syncPublication(ctx: PluginContext) {
 	const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 	const siteName = await ctx.kv.get<string>("settings:siteName");
+	const siteDescription = await ctx.kv.get<string>("settings:description");
 	if (!siteUrl || !siteName)
 		return {
 			success: false,
@@ -238,7 +240,34 @@ async function syncPublication(ctx: PluginContext) {
 		};
 
 	const { accessJwt, did, pdsHost } = await ensureSession(ctx);
-	const publication = buildPublication(siteUrl, siteName);
+	let publicationIcon;
+	const iconUrl = await ctx.kv.get<string>("settings:iconUrl");
+	if (iconUrl?.trim()) {
+		try {
+			publicationIcon = await uploadPublicationIcon(
+				ctx,
+				iconUrl.trim(),
+				siteUrl,
+				pdsHost,
+				accessJwt,
+			);
+		} catch (error) {
+			// The icon is decoration on the record; a failure must not block the sync.
+			ctx.log.warn(
+				error instanceof PublicationIconError
+					? `Publication icon skipped: ${error.message}`
+					: "Publication icon upload failed",
+				error,
+			);
+		}
+	}
+
+	const publication = buildPublication(
+		siteUrl,
+		siteName,
+		siteDescription ?? undefined,
+		publicationIcon,
+	);
 	const existingUri = await ctx.kv.get<string>("state:publicationUri");
 
 	let result;
@@ -581,6 +610,8 @@ async function buildStatusPage(ctx: PluginContext) {
 		const pdsHost = await ctx.kv.get<string>("settings:pdsHost");
 		const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 		const siteName = await ctx.kv.get<string>("settings:siteName");
+		const siteDescription = await ctx.kv.get<string>("settings:description");
+		const iconUrl = await ctx.kv.get<string>("settings:iconUrl");
 		const collections = await ctx.kv.get<string>("settings:collections");
 		const enableBskyCrosspost =
 			(await ctx.kv.get<boolean>("settings:enableBskyCrosspost")) ??
@@ -641,6 +672,21 @@ async function buildStatusPage(ctx: PluginContext) {
 					action_id: "siteName",
 					label: "Site Name",
 					initial_value: siteName ?? "",
+				},
+				{
+					type: "text_input",
+					action_id: "description",
+					label: "Publication description",
+					placeholder: "A sentence or two about this publication",
+					initial_value: siteDescription ?? "",
+					multiline: true,
+				},
+				{
+					type: "text_input",
+					action_id: "iconUrl",
+					label: "Publication icon URL",
+					placeholder: "https://example.com/icon.png (square, at least 256×256)",
+					initial_value: iconUrl ?? "",
 				},
 				{
 					type: "text_input",
@@ -738,8 +784,34 @@ async function buildStatusPage(ctx: PluginContext) {
 	}
 }
 
+/** `site.standard.publication.description` maxLength */
+const MAX_DESCRIPTION_LENGTH = 30_000;
+
 async function saveSettings(ctx: PluginContext, values: Record<string, unknown>) {
 	try {
+		if (
+			typeof values.description === "string" &&
+			values.description.length > MAX_DESCRIPTION_LENGTH
+		) {
+			return settingsError(
+				"Publication description is too long",
+				"The AT Protocol limit for a publication description is 30,000 characters.",
+			);
+		}
+		if (typeof values.iconUrl === "string" && values.iconUrl.trim()) {
+			let icon: URL | undefined;
+			try {
+				icon = new URL(values.iconUrl.trim());
+			} catch {
+				icon = undefined;
+			}
+			if (!icon || (icon.protocol !== "http:" && icon.protocol !== "https:")) {
+				return settingsError(
+					"Invalid publication icon URL",
+					"The icon URL must be an http:// or https:// URL.",
+				);
+			}
+		}
 		if (typeof values.handle === "string") await ctx.kv.set("settings:handle", values.handle);
 		if (typeof values.appPassword === "string" && values.appPassword)
 			await ctx.kv.set("settings:appPassword", values.appPassword);
@@ -747,6 +819,10 @@ async function saveSettings(ctx: PluginContext, values: Record<string, unknown>)
 			await ctx.kv.set("settings:pdsHost", normalizePdsHost(values.pdsHost));
 		if (typeof values.siteUrl === "string") await ctx.kv.set("settings:siteUrl", values.siteUrl);
 		if (typeof values.siteName === "string") await ctx.kv.set("settings:siteName", values.siteName);
+		if (typeof values.description === "string")
+			await ctx.kv.set("settings:description", values.description);
+		if (typeof values.iconUrl === "string")
+			await ctx.kv.set("settings:iconUrl", values.iconUrl.trim());
 		if (typeof values.collections === "string")
 			await ctx.kv.set("settings:collections", values.collections);
 		if (typeof values.enableBskyCrosspost === "boolean")
@@ -763,6 +839,16 @@ async function saveSettings(ctx: PluginContext, values: Record<string, unknown>)
 			toast: { message: "Failed to save settings", type: "error" },
 		};
 	}
+}
+
+function settingsError(title: string, message: string) {
+	return {
+		blocks: [
+			{ type: "banner", variant: "error", title },
+			{ type: "section", text: message },
+		],
+		toast: { message: title, type: "error" },
+	};
 }
 
 async function testConnection(ctx: PluginContext) {
