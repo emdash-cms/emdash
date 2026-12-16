@@ -675,7 +675,7 @@ msgstr "{completedCount} dari {0} unggahan selesai"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "{completedPurges, plural, other {Invalidasi simpanan gagal setelah # permintaan penghapusan sudah selesai. Penghapusan sebelumnya tetap dibersihkan; hindari mengulangi pemuatan ulang secara luas kecuali diperlukan.}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -2206,7 +2206,7 @@ msgstr "Juga cocokkan byline yang ditautkan ke penulis entri saat entri tidak me
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "Muat ulang juga halaman bertag <0>all</0>"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -3023,15 +3023,15 @@ msgstr "C++"
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
 #: packages/admin/src/router.tsx:3403
 msgid "Cache"
-msgstr ""
+msgstr "Simpanan"
 
 #: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
-msgstr ""
+msgstr "Pengaturan Simpanan"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "Simpanan tidak dikonfigurasikan pada situs ini"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -4316,7 +4316,7 @@ msgstr "Tidak dapat memuat {pluralLower}."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:17
 msgid "adminShell.loadFailed"
-msgstr ""
+msgstr "Tidak dapat memuat {siteName}. Muat ulang halaman untuk mencoba lagi."
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -6181,11 +6181,11 @@ msgstr "EmDash {latest} tersedia (Anda menjalankan {0})"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "Simpanan EmDash dimuat ulang"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Simpanan konten dan chrome EmDash telah dimuat ulang, tetapi memuat ulang halaman bertag \"all\" gagal. Coba lagi untuk mengulangi hanya tag \"all\"."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6276,7 +6276,7 @@ msgstr "Aktifkan pengalihan {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "Aktifkan ini jika aturan simpanan rute Anda menambahkan tag \"all\" ke setiap halaman."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6384,7 +6384,7 @@ msgstr "Masukkan angka."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "Masukkan jalur dimulai dengan /."
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -7357,7 +7357,7 @@ msgstr "Gagal memasang pengaya"
 
 #: packages/admin/src/lib/api/settings.ts:186
 msgid "Failed to invalidate cache"
-msgstr ""
+msgstr "Gagal menginvalidasikan simpanan"
 
 #: packages/admin/src/lib/api/users.ts:168
 msgid "Failed to invite user"
@@ -7524,7 +7524,7 @@ msgstr "Gagal membaca penggunaan kolom byline"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "Gagal memuat ulang jalur"
 
 #: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
@@ -9060,11 +9060,11 @@ msgstr "Port tidak valid"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "Invalidasikan setiap simpanan koleksi, pengaturan situs, menu, taksonomi, dan area widget."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "Invalidasikan satu jalur URL persis (baik dengan maupun tanpa garis miring di akhir)."
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9896,7 +9896,7 @@ msgstr "Manual"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "Muat ulang secara manual halaman disimpan setelah perubahan dibuat di luar EmDash."
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Map Authors"
@@ -10783,7 +10783,7 @@ msgstr "Belum ada byline"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Tidak ada simpanan yang dikonfigurasikan untuk dibersihkan, dan memuat ulang halaman bertag \"all\" gagal. Coba lagi untuk mengulangi hanya tag \"all\"."
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -11260,7 +11260,7 @@ msgstr "Otorisasi OAuth memerlukan HTTPS. Silakan gunakan kredensial manual."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "Simpanan objek dimuat ulang"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11588,7 +11588,7 @@ msgstr "Nomor halaman"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "Jalur halaman"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11733,11 +11733,11 @@ msgstr "Jalur"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "Jalur tidak dapat menyertakan string kueri atau fragmen."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "Jalur harus dimulai dengan satu / (contohnya /blog)."
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -12569,21 +12569,21 @@ msgstr "Favicon yang dirujuk tidak tersedia."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "Muat ulang jalur"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "Muat ulang semua halaman disimpan?"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "Muat ulang semua halaman"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "Muat ulang halaman disimpan dan entri simpanan objek"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12592,7 +12592,7 @@ msgstr "Muat ulang halaman"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "Muat ulang jalur"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12608,16 +12608,16 @@ msgstr "Muat ulang halaman atau coba lagi."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "Dimuat ulang {isolatedPath}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "Halaman bertag \"all\" dimuat ulang"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "Memuat ulang…"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -12678,7 +12678,7 @@ msgstr "Catatan rilis"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
-msgstr ""
+msgstr "Muat ulang"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2618
@@ -13320,7 +13320,7 @@ msgstr "Ulangi"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "Ulangi tag \"all\""
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13510,7 +13510,7 @@ msgstr "Dapat dirutekan"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "Simpanan rute tidak dikonfigurasikan pada situs ini"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13669,7 +13669,7 @@ msgstr "Menyimpan koleksi di sini mengubah kolom ini menjadi pemilih entri. ID e
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "Menyimpan konten di EmDash sudah memuat ulang halaman terdampak secara otomatis. Gunakan ini setelah pembaruan basis data eksternal, migrasi, atau penghapusan yang gagal."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -15523,11 +15523,11 @@ msgstr "Bukti build cocok rilis ini dan paketnya."
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "Permintaan invalidasi simpanan gagal."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "Permintaan invalidasi simpanan telah ditolak. Periksa target dan batas penghapusan."
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -16043,7 +16043,7 @@ msgstr "Ini tidak dapat dibatalkan"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "Ini membersihkan simpanan konten dan chrome EmDash di seluruh situs dan dihitung terhadap batas laju penghapusan penyedia simpanan Anda."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -18073,7 +18073,7 @@ msgstr "Anda tidak memiliki izin untuk menyunting aset ini."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "Anda tidak memiliki izin untuk menginvalidasikan simpanan."
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
