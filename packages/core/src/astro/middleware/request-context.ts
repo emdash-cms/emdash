@@ -6,7 +6,7 @@
  * object cache must be fenced off during a route-cache render.
  *
  * Handles:
- * - Preview tokens: _preview query param with signed HMAC token
+ * - Preview tokens: _preview query param with a share link or a signed HMAC token
  * - Edit mode: emdash-edit-mode cookie (for visual editing)
  * - Toolbar injection: floating pill for authenticated editors
  * - Client toolbar mode (`toolbar: "client"`): cache-identical HTML with a
@@ -14,19 +14,28 @@
  *   renders; the backend verifies the `_edit` param and redirects non-editors
  */
 
+import { hasPermission } from "@emdash-cms/auth";
 import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
-import { stripBasePath } from "#api/public-url.js";
+import { stripBasePath, withBase } from "#api/public-url.js";
 import { resolveSecretsCached } from "#config/secrets.js";
 
+import { after } from "../../after.js";
+import { PreviewLinkRepository } from "../../database/repositories/preview-links.js";
 import type { Database } from "../../database/types.js";
 import { matchInternalMediaKey } from "../../media/image-endpoint.js";
-import { verifyPreviewToken, parseContentId } from "../../preview/tokens.js";
+import {
+	isDocumentRequest,
+	isPrefetchRequest,
+	renderPreviewLinkPage,
+} from "../../preview/expired-page.js";
+import { resolvePreviewLink, type PreviewTarget } from "../../preview/links.js";
 import { getRequestContext, runWithContext } from "../../request-context.js";
+import { getSiteSettingWithDb } from "../../settings/index.js";
 import { generateVisualEditingActionToken } from "../../visual-editing/action-token.js";
 import { EDIT_PARAM, renderToolbarBootstrap } from "../../visual-editing/toolbar-bootstrap.js";
 import { renderToolbar } from "../../visual-editing/toolbar.js";
@@ -42,6 +51,11 @@ const toolbarMode: ToolbarMode = virtualConfig?.toolbar ?? "server";
  * such as the 404 page for a URL that matches no route.
  */
 type RouteCache = APIContext["cache"] | undefined;
+
+async function loadPreviewLinkPageLabels(request: Request) {
+	const labels = await import("@emdash-cms/admin/locales/server");
+	return labels.loadPreviewLinkPageLabels(request);
+}
 
 async function loadToolbarLabels(request: Request) {
 	const { loadVisualEditingToolbarLabels } = await import("@emdash-cms/admin/locales/server");
@@ -74,17 +88,57 @@ function optOutOfRouteCache(cache: RouteCache): void {
 }
 
 /**
- * The content a valid `_preview` token grants draft access to. The preview
- * secret is resolved via `resolveSecretsCached`: env wins, otherwise a
- * DB-stored value is read (or generated on first need).
+ * What the request's `_preview` value grants: the content whose draft it may
+ * see, or, for a browser opening a link that has expired or been turned off,
+ * the page that says so. A malformed or forged value grants nothing, so the
+ * visitor gets the published page.
  */
-async function verifyPreview(
+async function resolvePreview(
+	context: APIContext,
 	db: Kysely<Database>,
-	url: URL,
-): Promise<{ collection: string; id: string } | undefined> {
+): Promise<{ preview?: PreviewTarget; stopped?: Response }> {
+	const token = context.url.searchParams.get("_preview");
+	if (!token) return {};
 	const { previewSecret } = await resolveSecretsCached(db);
-	const result = await verifyPreviewToken({ url, secret: previewSecret });
-	return result.valid ? parseContentId(result.payload.cid) : undefined;
+	const resolution = await resolvePreviewLink(db, token, previewSecret, new Date());
+	const { user } = context.locals;
+	const isTeamMember = !!user && hasPermission(user, "content:read_drafts");
+	const isDocument = isDocumentRequest(context.request);
+
+	if (resolution.status === "valid") {
+		const { linkId } = resolution;
+		const isView =
+			isDocument && context.request.method === "GET" && !isPrefetchRequest(context.request);
+		if (linkId && isView && !isTeamMember) {
+			after(async () => {
+				try {
+					await new PreviewLinkRepository(db).recordView(linkId, new Date());
+				} catch (error) {
+					console.error("[preview-links] recording a view failed:", error);
+				}
+			});
+		}
+		return { preview: resolution.target };
+	}
+	if (resolution.status === "invalid" || !isDocument) return {};
+
+	const { target } = resolution;
+	const [labels, siteTitle] = await Promise.all([
+		loadPreviewLinkPageLabels(context.request),
+		getSiteSettingWithDb("title", db).catch(() => undefined),
+	]);
+	return {
+		stopped: renderPreviewLinkPage({
+			status: resolution.status,
+			labels,
+			siteTitle,
+			adminUrl: isTeamMember
+				? withBase(
+						`/_emdash/admin/content/${encodeURIComponent(target.collection)}/${encodeURIComponent(target.id)}`,
+					)
+				: undefined,
+		}),
+	};
 }
 
 /**
@@ -268,10 +322,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const hasEditCookie =
 			!context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true";
 		const hasPreviewToken = url.searchParams.has("_preview");
-		let preview: { collection: string; id: string } | undefined;
+		let preview: PreviewTarget | undefined;
 		if (hasPreviewToken) {
 			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the playground middleware stores a Kysely instance for the session database
-			preview = await verifyPreview(playgroundDb as Kysely<Database>, url);
+			const resolved = await resolvePreview(context, playgroundDb as Kysely<Database>);
+			if (resolved.stopped) {
+				optOutOfRouteCache(context.cache);
+				return resolved.stopped;
+			}
+			preview = resolved.preview;
 		}
 		return runWithContext(
 			{ editMode: hasEditCookie, preview, db: playgroundDb, dbIsIsolated: true },
@@ -351,11 +410,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// `emdash.db` is set by the runtime middleware which runs first; it is
 	// missing after a runtime-init failure and on signed-out requests to the
 	// image endpoint EmDash installs, which skip runtime init.
-	let preview: { collection: string; id: string } | undefined;
+	let preview: PreviewTarget | undefined;
 	if (hasPreviewToken) {
 		const db = context.locals.emdash?.db;
 		if (db) {
-			preview = await verifyPreview(db, url);
+			const resolved = await resolvePreview(context, db);
+			if (resolved.stopped) {
+				optOutOfRouteCache(routeCache);
+				return resolved.stopped;
+			}
+			preview = resolved.preview;
 		} else {
 			console.warn(
 				"[emdash] Preview token present but EmDash runtime not initialized; preview disabled.",

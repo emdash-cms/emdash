@@ -542,6 +542,7 @@ export const NON_PORTABLE_TABLES: Readonly<Record<string, string>> = Object.free
 	_emdash_oauth_clients: "auth",
 	_emdash_authorization_codes: "auth",
 	_emdash_device_codes: "auth",
+	_emdash_preview_links: "auth",
 	_emdash_rate_limits: "runtime",
 	_emdash_entry_locks: "runtime",
 	_emdash_rooms: "runtime",

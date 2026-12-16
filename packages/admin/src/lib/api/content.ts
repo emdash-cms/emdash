@@ -9,6 +9,7 @@ import { apiPath, withQuery } from "../../api-path.js";
 import type { BylineCreditInput, BylineSummary } from "./bylines.js";
 import {
 	API_BASE_PATH,
+	ApiResponseError,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -165,6 +166,8 @@ export interface TrashedContentItem extends ContentItem {
 export interface PreviewUrlResponse {
 	url: string;
 	expiresAt: number;
+	/** The share link's id. */
+	id?: string;
 }
 
 /**
@@ -477,10 +480,9 @@ export async function unscheduleContent(
 /**
  * Get a preview URL for content
  *
- * Returns a signed URL that allows viewing draft content.
- * Returns null if the EmDash runtime isn't initialized on the server
- * (responds with NOT_CONFIGURED). The preview secret itself no longer
- * needs to be set explicitly — it auto-generates on first use.
+ * Returns the caller's share link for the entry's draft. Returns null if the
+ * EmDash runtime isn't initialized on the server (responds with
+ * NOT_CONFIGURED), and throws on any other failure.
  */
 export async function getPreviewUrl(
 	collection: string,
@@ -490,38 +492,22 @@ export async function getPreviewUrl(
 		pathPattern?: string;
 	},
 ): Promise<PreviewUrlResponse | null> {
+	const response = await apiFetch(
+		apiPath`${API_BASE_PATH}/content/${collection}/${id}/preview-url`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(options || {}),
+		},
+	);
 	try {
-		const response = await apiFetch(
-			apiPath`${API_BASE_PATH}/content/${collection}/${id}/preview-url`,
-			{
-				method: "POST",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(options || {}),
-			},
+		return await parseApiResponse<PreviewUrlResponse>(
+			response,
+			i18n._(msg`Failed to get the preview link`),
 		);
-
-		if (response.status === 500) {
-			// Preview not configured — check error code without consuming body for parseApiResponse
-			const body: unknown = await response.json().catch(() => ({}));
-			if (
-				typeof body === "object" &&
-				body !== null &&
-				"error" in body &&
-				typeof body.error === "object" &&
-				body.error !== null &&
-				"code" in body.error &&
-				body.error.code === "NOT_CONFIGURED"
-			) {
-				return null;
-			}
-			// Some other 500 error
-			throw new Error("Failed to get preview URL");
-		}
-
-		return parseApiResponse<PreviewUrlResponse>(response, "Failed to get preview URL");
-	} catch {
-		// If preview endpoint doesn't exist or fails, return null
-		return null;
+	} catch (error) {
+		if (error instanceof ApiResponseError && error.code === "NOT_CONFIGURED") return null;
+		throw error;
 	}
 }
 

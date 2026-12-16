@@ -1,7 +1,7 @@
 import { setupI18n, type MessageDescriptor, type Messages } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { DEFAULT_LOCALE, resolveLocale } from "./config.js";
+import { DEFAULT_LOCALE, getLocaleDir, resolveLocale } from "./config.js";
 import { loadServerMessages } from "./loadServerMessages.js";
 
 export interface AdminShellStrings {
@@ -376,6 +376,39 @@ export function translateVisualEditingToolbarLabels(
 }
 
 export { loadServerMessages } from "./loadServerMessages.js";
+
+/** Text for the page a share link shows once it has expired or been turned off. */
+export interface PreviewLinkPageLabels {
+	locale: string;
+	dir: "ltr" | "rtl";
+	expired: string;
+	revoked: string;
+	askForNewLink: string;
+	openInAdmin: string;
+}
+
+const PREVIEW_LINK_PAGE_MESSAGES = {
+	expired: msg({ id: "previewLinkPage.expired", message: "This preview link has expired" }),
+	revoked: msg({ id: "previewLinkPage.revoked", message: "This preview link was turned off" }),
+	askForNewLink: msg({
+		id: "previewLinkPage.askForNewLink",
+		message: "Ask the person who shared it for a new link.",
+	}),
+	openInAdmin: msg({ id: "previewLinkPage.openInAdmin", message: "Open in EmDash" }),
+} satisfies Record<keyof Omit<PreviewLinkPageLabels, "locale" | "dir">, MessageDescriptor>;
+
+export async function loadPreviewLinkPageLabels(request: Request): Promise<PreviewLinkPageLabels> {
+	const locale = resolveLocale(request);
+	const messages: Messages = await loadServerMessages(locale);
+	return {
+		locale,
+		dir: getLocaleDir(locale),
+		expired: resolveToolbarMessage(messages, PREVIEW_LINK_PAGE_MESSAGES.expired),
+		revoked: resolveToolbarMessage(messages, PREVIEW_LINK_PAGE_MESSAGES.revoked),
+		askForNewLink: resolveToolbarMessage(messages, PREVIEW_LINK_PAGE_MESSAGES.askForNewLink),
+		openInAdmin: resolveToolbarMessage(messages, PREVIEW_LINK_PAGE_MESSAGES.openInAdmin),
+	};
+}
 
 export async function loadVisualEditingToolbarLabels(
 	request: Request,

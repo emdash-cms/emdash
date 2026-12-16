@@ -10,7 +10,7 @@
  * we know setup is complete and users exist.
  */
 
-import { toRoleLevel, type User, type RoleLevel } from "@emdash-cms/auth";
+import { hasPermission, toRoleLevel, type User, type RoleLevel } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { defineMiddleware } from "astro:middleware";
 import { ulid } from "ulidx";
@@ -42,6 +42,7 @@ import { DEFAULT_SESSION_COOKIE, deleteUnprefixedSessionCookie } from "../../aut
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
 import { startUserSession } from "../../auth/start-user-session.js";
 import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
+import { PreviewLinkRepository } from "../../database/repositories/preview-links.js";
 import { getRegistryConfigInput } from "../../registry/config.js";
 import { resolveSessionUser } from "../session-user.js";
 import type { EmDashHandlers } from "../types.js";
@@ -678,6 +679,17 @@ async function handleExternalAuth(
 			if (Object.keys(updates).length > 0) {
 				updates.updated_at = new Date().toISOString();
 				await emdash.db.updateTable("users").set(updates).where("id", "=", user.id).execute();
+				if (newRole !== undefined && !hasPermission({ role: newRole }, "content:read_drafts")) {
+					try {
+						await new PreviewLinkRepository(emdash.db).revokeForCreator(
+							user.id,
+							user.id,
+							new Date(),
+						);
+					} catch (error) {
+						console.error("[external-auth] Failed to turn off preview links:", error);
+					}
+				}
 
 				user = {
 					...user,

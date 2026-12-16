@@ -489,3 +489,20 @@ export {
 	setEditorialThreadStatus,
 	updateEditorialAnchors,
 } from "./editorial-threads.js";
+
+// Share links
+export {
+	PREVIEW_LINK_LIFETIMES,
+	createPreviewLink,
+	extendPreviewLink,
+	fetchPreviewLinks,
+	fetchPreviewLinkSettings,
+	fetchSitePreviewLinks,
+	revokeAllPreviewLinks,
+	revokeEntryPreviewLinks,
+	revokePreviewLink,
+	updatePreviewLinkSettings,
+	type PreviewLink,
+	type PreviewLinkSettings,
+	type SitePreviewLink,
+} from "./preview-links.js";

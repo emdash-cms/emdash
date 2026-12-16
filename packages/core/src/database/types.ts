@@ -364,6 +364,21 @@ export interface ApiTokenTable {
 	created_at: Generated<string>;
 }
 
+export interface PreviewLinkTable {
+	id: string;
+	collection: string;
+	entry_id: string;
+	/** `null` for a link the Preview button made. */
+	label: string | null;
+	created_by: string;
+	created_at: string;
+	expires_at: string;
+	revoked_at: string | null;
+	revoked_by: string | null;
+	last_viewed_at: string | null;
+	view_count: Generated<number>;
+}
+
 export interface OAuthTokenTable {
 	token_hash: string; // SHA-256 hash (PK)
 	token_type: string; // 'access' | 'refresh'
@@ -801,6 +816,7 @@ export interface Database {
 	_emdash_widgets: WidgetTable;
 	_emdash_sections: SectionTable;
 	_emdash_api_tokens: ApiTokenTable;
+	_emdash_preview_links: PreviewLinkTable;
 	_emdash_oauth_tokens: OAuthTokenTable;
 	_emdash_device_codes: DeviceCodeTable;
 	_emdash_authorization_codes: AuthorizationCodeTable;

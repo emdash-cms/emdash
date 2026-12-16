@@ -15,7 +15,7 @@ import { setI18nConfig } from "../../../src/i18n/config.js";
 import { _resetAstroI18nCacheForTests } from "../../../src/i18n/resolve.js";
 import { createHookPipeline } from "../../../src/plugins/hooks.js";
 import type { ResolvedPlugin } from "../../../src/plugins/types.js";
-import { parseContentId, verifyPreviewToken } from "../../../src/preview/index.js";
+import { resolvePreviewLink, type PreviewTarget } from "../../../src/preview/links.js";
 import { getEmDashEntry } from "../../../src/query.js";
 import { runWithContext } from "../../../src/request-context.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
@@ -121,8 +121,21 @@ describe("preview-url route — respects collection url_pattern", () => {
 		return response;
 	};
 
+	/** The entry whose draft a returned preview URL opens. */
+	const previewTarget = async (url: string): Promise<PreviewTarget> => {
+		const token = new URL(url, "http://localhost").searchParams.get("_preview") ?? "";
+		const { previewSecret } = await resolveSecretsCached(db);
+		const resolution = await resolvePreviewLink(db, token, previewSecret, new Date());
+		if (resolution.status !== "valid") throw new Error(`preview link is ${resolution.status}`);
+		return resolution.target;
+	};
+
 	beforeEach(async () => {
 		db = await setupTestDatabaseWithCollections();
+		await db
+			.insertInto("users")
+			.values({ id: "u1", email: "admin@example.com", role: Role.ADMIN, email_verified: 1 })
+			.execute();
 		runtime = buildRuntime();
 	});
 
@@ -161,8 +174,8 @@ describe("preview-url route — respects collection url_pattern", () => {
 		expect(readAndWrite.status).toBe(200);
 	});
 
-	describe("token lifetime", () => {
-		it.each(["8d", "5200w", 60 * 60 * 24 * 365, -60, 0, "junk"])(
+	describe("link lifetime", () => {
+		it.each(["31d", "5200w", 60 * 60 * 24 * 365, -60, 0, "junk"])(
 			"rejects an expiresIn of %s",
 			async (expiresIn) => {
 				const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
@@ -175,26 +188,61 @@ describe("preview-url route — respects collection url_pattern", () => {
 			},
 		);
 
-		it("signs the longest allowed lifetime and reports its expiry", async () => {
+		it("accepts the 336h lifetime site middleware asks for", async () => {
 			const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
 			const id = created.data!.item.id;
 
 			const before = Math.floor(Date.now() / 1000);
-			const response = await call("post", id, { expiresIn: "7d" });
+			const response = await call("post", id, { expiresIn: "336h" });
 			expect(response.status).toBe(200);
-			const { url, expiresAt } = (await response.json()).data as {
+			const {
+				url,
+				expiresAt,
+				id: linkId,
+			} = (await response.json()).data as {
 				url: string;
 				expiresAt: number;
+				id: string;
 			};
-			const { previewSecret } = await resolveSecretsCached(db);
-			const token = await verifyPreviewToken({
-				url: new URL(url, "http://localhost"),
-				secret: previewSecret,
+			expect(expiresAt - before).toBeGreaterThanOrEqual(336 * 60 * 60);
+			expect(expiresAt - before).toBeLessThanOrEqual(336 * 60 * 60 + 2);
+			expect(await previewTarget(url)).toEqual({ collection: "post", id });
+			const row = await db
+				.selectFrom("_emdash_preview_links")
+				.selectAll()
+				.where("id", "=", linkId)
+				.executeTakeFirstOrThrow();
+			expect(row).toMatchObject({
+				collection: "post",
+				entry_id: id,
+				created_by: "u1",
+				label: null,
 			});
-			expect(token.valid).toBe(true);
-			if (!token.valid) return;
-			expect(token.payload.exp - before).toBeGreaterThanOrEqual(7 * 24 * 60 * 60);
-			expect(Math.abs(token.payload.exp - expiresAt)).toBeLessThanOrEqual(1);
+		});
+
+		it("defaults to the site's lifetime, 7 days", async () => {
+			const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
+			const before = Math.floor(Date.now() / 1000);
+			const response = await call("post", created.data!.item.id);
+			const { expiresAt } = (await response.json()).data as { expiresAt: number };
+			expect(expiresAt - before).toBeGreaterThanOrEqual(7 * 24 * 60 * 60);
+			expect(expiresAt - before).toBeLessThanOrEqual(7 * 24 * 60 * 60 + 2);
+		});
+
+		it("returns the caller's existing link while more than half its lifetime is left", async () => {
+			const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
+			const id = created.data!.item.id;
+
+			const first = (await (await call("post", id)).json()).data as { url: string; id: string };
+			const again = (await (await call("post", id)).json()).data as { url: string; id: string };
+			expect(again).toEqual(first);
+
+			const longer = (await (await call("post", id, { expiresIn: "30d" })).json()).data as {
+				id: string;
+			};
+			expect(longer.id).not.toBe(first.id);
+			const rows = await db.selectFrom("_emdash_preview_links").select("id").execute();
+			expect(rows).toHaveLength(2);
 		});
 	});
 
@@ -216,14 +264,7 @@ describe("preview-url route — respects collection url_pattern", () => {
 			const response = await call("post", "shared-slug", body);
 			expect(response.status).toBe(200);
 			const { url } = (await response.json()).data as { url: string };
-			const { previewSecret } = await resolveSecretsCached(db);
-			const token = await verifyPreviewToken({
-				url: new URL(url, "http://localhost"),
-				secret: previewSecret,
-			});
-			expect(token.valid).toBe(true);
-			if (!token.valid) return;
-			const preview = parseContentId(token.payload.cid);
+			const preview = await previewTarget(url);
 
 			const renamed = await runtime.handleContentUpdate("post", created.data.item.id, {
 				slug: "moved",
@@ -436,14 +477,10 @@ describe("preview-url route — respects collection url_pattern", () => {
 			const { url } = (await response.json()).data as { url: string };
 			const resolvedUrl = new URL(url, "http://localhost");
 			expect(resolvedUrl.pathname).toBe("/blog/new-slug");
-			const { previewSecret } = await resolveSecretsCached(db);
-			const token = await verifyPreviewToken({ url: resolvedUrl, secret: previewSecret });
-			expect(token.valid).toBe(true);
-			if (!token.valid) return;
+			const preview = await previewTarget(resolvedUrl.href);
 
-			const result = await runWithContext(
-				{ db, editMode: false, preview: parseContentId(token.payload.cid) },
-				() => getEmDashEntry("post", resolvedUrl.pathname.slice("/blog/".length)),
+			const result = await runWithContext({ db, editMode: false, preview }, () =>
+				getEmDashEntry("post", resolvedUrl.pathname.slice("/blog/".length)),
 			);
 			expect(result.entry).toMatchObject({ data: { slug: "new-slug", title: "Draft title" } });
 			expect(result.isPreview).toBe(true);
@@ -467,13 +504,9 @@ describe("preview-url route — respects collection url_pattern", () => {
 				const { url } = (await response.json()).data as { url: string };
 				const resolvedUrl = new URL(url, "http://localhost");
 				expect(resolvedUrl.pathname).toBe(path);
-				const { previewSecret } = await resolveSecretsCached(db);
-				const token = await verifyPreviewToken({ url: resolvedUrl, secret: previewSecret });
-				expect(token.valid).toBe(true);
-				if (!token.valid) return;
-				const result = await runWithContext(
-					{ db, editMode: false, preview: parseContentId(token.payload.cid) },
-					() => getEmDashEntry("post", resolvedUrl.pathname.split("/").at(-1)!),
+				const preview = await previewTarget(resolvedUrl.href);
+				const result = await runWithContext({ db, editMode: false, preview }, () =>
+					getEmDashEntry("post", resolvedUrl.pathname.split("/").at(-1)!),
 				);
 				expect(result.entry).toMatchObject({ data: { slug: "old-slug", title: "Old" } });
 				expect(result.isPreview).toBe(true);
@@ -495,13 +528,9 @@ describe("preview-url route — respects collection url_pattern", () => {
 			const { url } = (await response.json()).data as { url: string };
 			const resolvedUrl = new URL(url, "http://localhost");
 			expect(resolvedUrl.pathname).toBe(`/blog/${id}`);
-			const { previewSecret } = await resolveSecretsCached(db);
-			const token = await verifyPreviewToken({ url: resolvedUrl, secret: previewSecret });
-			expect(token.valid).toBe(true);
-			if (!token.valid) return;
-			const result = await runWithContext(
-				{ db, editMode: false, preview: parseContentId(token.payload.cid) },
-				() => getEmDashEntry("post", id),
+			const preview = await previewTarget(resolvedUrl.href);
+			const result = await runWithContext({ db, editMode: false, preview }, () =>
+				getEmDashEntry("post", id),
 			);
 			expect(result.entry).toMatchObject({ data: { slug: null, title: "Draft" } });
 		});

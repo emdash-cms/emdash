@@ -260,19 +260,14 @@ function CalendarEntryPanelContent({
 		setPreviewing(true);
 		try {
 			const result = await getPreviewUrl(item.collection, item.id);
-			const fallback = contentUrl(
-				item.collection,
-				entry?.slug || item.id,
-				urlPatterns[item.collection],
-				{
-					locale: item.locale,
-					i18n,
-					id: item.id,
-					date: entry?.publishedAt,
-					basePath,
-				},
-			);
-			openPreviewWindow(result?.url ?? fallback, item.collection, item.id);
+			if (!result?.url) throw new Error(t`Preview links aren’t available on this site.`);
+			openPreviewWindow(result.url, item.collection, item.id);
+		} catch (error) {
+			toastManager.add({
+				title: t`Couldn’t open the preview`,
+				description: getMutationError(error),
+				variant: "error",
+			});
 		} finally {
 			setPreviewing(false);
 		}
