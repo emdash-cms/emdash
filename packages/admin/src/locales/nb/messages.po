@@ -218,7 +218,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr ""
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3165
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# kommentar oppdatert} other {# kommentarer oppdatert}}"
 
@@ -926,7 +926,7 @@ msgstr ""
 msgid "{name} · Viewing"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1285
 msgid "{name} changed this entry"
 msgstr ""
 
@@ -1078,31 +1078,31 @@ msgstr ""
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:667
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:632
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:673
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:636
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:678
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1528,7 +1528,7 @@ msgstr "Godta invitasjon"
 msgid "Access denied"
 msgstr "Tilgang nektet"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3187
 msgid "Access Denied"
 msgstr "Tilgang nektet"
 
@@ -1559,7 +1559,7 @@ msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
+#: packages/admin/src/components/ContentList.tsx:839
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
@@ -1587,8 +1587,8 @@ msgstr ""
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1655
+#: packages/admin/src/components/ContentList.tsx:1854
 msgid "Actions for {title}"
 msgstr ""
 
@@ -1626,7 +1626,7 @@ msgstr "Legg til"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:717
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1819,7 +1819,7 @@ msgstr "Legg til lenke"
 msgid "Add MIME type or extension"
 msgstr "Legg til MIME-type eller filendelse"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:546
 msgid "Add New"
 msgstr "Legg til ny"
 
@@ -1884,7 +1884,7 @@ msgstr "Legg til underfelt"
 msgid "Add tag"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:718
 msgid "Add term"
 msgstr ""
 
@@ -2084,7 +2084,7 @@ msgstr ""
 msgid "Alignment"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:558
 msgid "All"
 msgstr "Alle"
 
@@ -2176,7 +2176,7 @@ msgid "Allowed block types"
 msgstr ""
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3275
 msgid "Allowed Domains"
 msgstr "Tillatte domener"
 
@@ -2296,19 +2296,19 @@ msgstr ""
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
 #: packages/admin/src/router.tsx:758
 #: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:1006
+#: packages/admin/src/router.tsx:1230
+#: packages/admin/src/router.tsx:1396
+#: packages/admin/src/router.tsx:1464
+#: packages/admin/src/router.tsx:1823
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2145
+#: packages/admin/src/router.tsx:3137
+#: packages/admin/src/router.tsx:3173
+#: packages/admin/src/router.tsx:3727
+#: packages/admin/src/router.tsx:3922
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Det oppstod en feil"
@@ -2411,7 +2411,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3289
 msgid "API Tokens"
 msgstr "API-tokener"
 
@@ -2680,7 +2680,7 @@ msgstr ""
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1968
 msgid "Autosave failed"
 msgstr "Autolagring mislyktes"
 
@@ -2785,7 +2785,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3316
 msgid "Backups"
 msgstr ""
 
@@ -2987,7 +2987,7 @@ msgid "Byline schema"
 msgstr "Byline-skjema"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3659
 msgid "Byline Schema"
 msgstr ""
 
@@ -3002,7 +3002,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3648
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Bylines"
@@ -3021,11 +3021,11 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3402
 msgid "Cache"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3401
 msgid "Cache Settings"
 msgstr ""
 
@@ -3342,7 +3342,7 @@ msgstr "Endringslogg"
 msgid "Changes apply everywhere this byline appears."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2044
 msgid "Changes discarded"
 msgstr "Endringene ble forkastet"
 
@@ -3775,8 +3775,8 @@ msgid "Collection “{0}” was created on this site"
 msgstr ""
 
 #: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:1073
+#: packages/admin/src/router.tsx:2567
 msgid "Collection \"{collection}\" not found"
 msgstr ""
 
@@ -3928,7 +3928,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3062
 msgid "Comments"
 msgstr "Kommentarer"
 
@@ -4086,7 +4086,7 @@ msgstr "Innholdsfeil ({0})"
 msgid "Content found:"
 msgstr "Innhold funnet:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2094
 msgid "Content has been scheduled for publishing"
 msgstr "Innholdet er planlagt for publisering"
 
@@ -4094,7 +4094,7 @@ msgstr "Innholdet er planlagt for publisering"
 msgid "Content ID:"
 msgstr "Innholds-ID:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1995
 msgid "Content is now live"
 msgstr "Innholdet er nå publisert"
 
@@ -4119,11 +4119,11 @@ msgstr ""
 msgid "Content refers to media that is not in the package"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2020
 msgid "Content removed from public view"
 msgstr "Innholdet er fjernet fra offentlig visning"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2106
 msgid "Content reverted to draft"
 msgstr "Innholdet er tilbakestilt til kladd"
 
@@ -4150,7 +4150,7 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3667
 msgid "Content Types"
 msgstr "Innholdstyper"
 
@@ -4672,7 +4672,7 @@ msgstr "Opprett kontoen din"
 msgid "Create your first content type"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:875
 msgid "Create your first one"
 msgstr "Opprett din første"
 
@@ -4716,7 +4716,7 @@ msgid "Created {0}"
 msgstr "Opprettet {0}"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2137
 msgid "Created {0} translation"
 msgstr "Opprettet {0}-oversettelse"
 
@@ -4862,8 +4862,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:827
 msgid "Date"
 msgstr "Dato"
 
@@ -5112,17 +5112,17 @@ msgid "Delete menu item?"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Delete permanently"
 msgstr "Slett permanent"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1874
 msgid "Delete Permanently"
 msgstr "Slett permanent"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 msgid "Delete Permanently?"
 msgstr "Slette permanent?"
 
@@ -5213,7 +5213,7 @@ msgstr "Sletting av \"{0}\" fjerner også {1, plural, one {# lagret verdi} other
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1875
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5741,7 +5741,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1691
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5792,7 +5792,7 @@ msgstr ""
 msgid "Earliest saved version"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1667
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5876,12 +5876,12 @@ msgstr ""
 msgid "Edit comment"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1117
 msgid "Edit content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3868
+#: packages/admin/src/router.tsx:3887
 msgid "Edit content type"
 msgstr ""
 
@@ -5933,7 +5933,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr ""
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3562
 msgid "Edit menu"
 msgstr ""
 
@@ -5960,7 +5960,7 @@ msgid "Edit role"
 msgstr ""
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3612
 msgid "Edit section"
 msgstr ""
 
@@ -6082,7 +6082,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3303
 msgid "Email"
 msgstr "E-post"
 
@@ -6123,7 +6123,7 @@ msgstr "E-postleverandør aktiv"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3302
 msgid "Email Settings"
 msgstr "E-postinnstillinger"
 
@@ -6219,7 +6219,7 @@ msgstr ""
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2609
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr ""
 
@@ -6538,7 +6538,7 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4209
 msgid "Error"
 msgstr "Feil"
 
@@ -6878,7 +6878,7 @@ msgid "Failed to create term translation"
 msgstr ""
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2142
 msgid "Failed to create translation"
 msgstr "Kunne ikke opprette oversettelse"
 
@@ -7290,7 +7290,7 @@ msgstr ""
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3083
 msgid "Failed to fetch user"
 msgstr "Kunne ikke hente bruker"
 
@@ -7491,7 +7491,7 @@ msgid "Failed to lock the entry"
 msgstr ""
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3172
 msgid "Failed to perform bulk action"
 msgstr "Kunne ikke utføre masseoperasjon"
 
@@ -7509,8 +7509,8 @@ msgid "Failed to probe URL"
 msgstr ""
 
 #: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:2000
+#: packages/admin/src/router.tsx:2352
 msgid "Failed to publish"
 msgstr "Kunne ikke publisere"
 
@@ -7526,7 +7526,7 @@ msgstr "Kunne ikke lese bruk av byline-felt"
 msgid "Failed to refresh path"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3726
 msgid "Failed to register {slug}"
 msgstr ""
 
@@ -7609,9 +7609,9 @@ msgstr "Kunne ikke skrive om URL-er"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1001
+#: packages/admin/src/router.tsx:1818
+#: packages/admin/src/router.tsx:3921
 msgid "Failed to save"
 msgstr "Kunne ikke lagre"
 
@@ -7687,8 +7687,8 @@ msgstr ""
 msgid "Failed to uninstall plugin"
 msgstr "Kunne ikke avinstallere utvidelse"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2025
+#: packages/admin/src/router.tsx:2400
 msgid "Failed to unpublish"
 msgstr "Kunne ikke avpublisere"
 
@@ -7696,8 +7696,8 @@ msgstr "Kunne ikke avpublisere"
 msgid "Failed to unpublish content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2112
+#: packages/admin/src/router.tsx:2494
 msgid "Failed to unschedule"
 msgstr "Kunne ikke oppheve planlegging"
 
@@ -7800,7 +7800,7 @@ msgstr ""
 msgid "Failed to update settings"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3136
 msgid "Failed to update status"
 msgstr "Kunne ikke oppdatere status"
 
@@ -8016,7 +8016,7 @@ msgstr "Filtrer byline-type"
 msgid "Filter: {activeCount} selected"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1241
 msgid "Find it in this entry’s revisions."
 msgstr ""
 
@@ -8071,7 +8071,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2990
 msgid "Folder"
 msgstr ""
 
@@ -8079,7 +8079,7 @@ msgstr ""
 msgid "Folder deleted"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2777
 msgid "Folder no longer exists"
 msgstr ""
 
@@ -8182,12 +8182,12 @@ msgid "Gallery settings"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3358
 msgid "General"
 msgstr "Generelt"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3357
 msgid "General Settings"
 msgstr "Generelle innstillinger"
 
@@ -8236,7 +8236,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4229
 msgid "Go to Dashboard"
 msgstr "Gå til dashbordet"
 
@@ -8744,7 +8744,7 @@ msgid "Import failed"
 msgstr "Import mislyktes"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3547
 msgid "Import from WordPress"
 msgstr "Importer fra WordPress"
 
@@ -9127,7 +9127,7 @@ msgstr ""
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2630
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
@@ -9581,7 +9581,7 @@ msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4184
 msgid "Loading"
 msgstr ""
 
@@ -9616,8 +9616,8 @@ msgstr "Laster samlinger..."
 msgid "Loading comments..."
 msgstr "Laster kommentarer..."
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4186
+#: packages/admin/src/router.tsx:4198
 msgid "Loading configuration..."
 msgstr "Laster konfigurasjon..."
 
@@ -9715,7 +9715,7 @@ msgstr ""
 msgid "Loading widgets..."
 msgstr "Laster moduler..."
 
-#: packages/admin/src/components/ContentList.tsx:860
+#: packages/admin/src/components/ContentList.tsx:859
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:992
 #: packages/admin/src/components/ContentList.tsx:1016
@@ -9762,8 +9762,8 @@ msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:819
 #: packages/admin/src/components/ContentList.tsx:976
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
@@ -9929,11 +9929,11 @@ msgstr ""
 msgid "Marketplace"
 msgstr "Markedsplass"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3535
 msgid "Marketplace browsing is no longer available."
 msgstr ""
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3508
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr ""
 
@@ -9985,7 +9985,7 @@ msgstr ""
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2736
 msgid "Media"
 msgstr "Medier"
 
@@ -10047,13 +10047,13 @@ msgstr "Lese medier"
 msgid "Media results"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3240
 msgid "Media Usage"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3241
 msgid "Media usage tracking"
 msgstr ""
 
@@ -10136,7 +10136,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3555
 msgid "Menus"
 msgstr "Menyer"
 
@@ -10290,7 +10290,7 @@ msgstr ""
 msgid "Most Popular"
 msgstr "Mest populære"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Vil du flytte «{title}» til papirkurven? Du kan gjenopprette det senere."
 
@@ -10350,21 +10350,21 @@ msgstr ""
 msgid "Move to top"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:738
+#: packages/admin/src/components/ContentList.tsx:1700
 msgid "Move to trash"
 msgstr ""
 
+#: packages/admin/src/components/ContentList.tsx:747
 #: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:1708
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Flytt til papirkurven"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:1706
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Flytte til papirkurven?"
@@ -10479,7 +10479,7 @@ msgstr ""
 msgid "Moving from another EmDash site?"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1709
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
@@ -10555,7 +10555,7 @@ msgstr ""
 msgid "Never"
 msgstr "Aldri"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2137
 msgid "new"
 msgstr "ny"
 
@@ -10590,11 +10590,11 @@ msgstr "Nytt bylinjefelt"
 msgid "New collection"
 msgstr "Ny samling"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:953
 msgid "New content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3770
 msgid "New content type"
 msgstr ""
 
@@ -10701,7 +10701,7 @@ msgstr ""
 msgid "Next, the browser's passkey window will open"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1728
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10712,7 +10712,7 @@ msgid "No (shared across translations)"
 msgstr "Nei (delt på tvers av oversettelser)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:868
 msgid "No {0} yet."
 msgstr "Ingen {0} ennå."
 
@@ -11079,8 +11079,8 @@ msgstr ""
 msgid "No results"
 msgstr "Ingen resultater"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:865
+#: packages/admin/src/components/ContentList.tsx:882
 msgid "No results for \"{activeSearch}\""
 msgstr "Ingen resultater for \"{activeSearch}\""
 
@@ -11191,7 +11191,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1727
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11573,11 +11573,11 @@ msgstr ""
 msgid "Package downloaded"
 msgstr ""
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4095
 msgid "Page not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4224
 msgid "Page Not Found"
 msgstr "Fant ikke siden"
 
@@ -11807,7 +11807,7 @@ msgstr ""
 msgid "Period"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Slette «{title}» permanent? Dette kan ikke angres."
 
@@ -11885,7 +11885,7 @@ msgid "Please enter a valid URL"
 msgstr "Skriv inn en gyldig URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4071
 msgid "Plugin"
 msgstr "Utvidelse"
 
@@ -11923,8 +11923,8 @@ msgid "Plugin details"
 msgstr "Detaljer om utvidelse"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3477
+#: packages/admin/src/router.tsx:3485
 msgid "Plugin Details"
 msgstr ""
 
@@ -11949,7 +11949,7 @@ msgstr "Feil i utvidelse ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3469
 msgid "Plugin Marketplace"
 msgstr ""
 
@@ -11989,7 +11989,7 @@ msgid "Plugin Permissions"
 msgstr "Tillatelser for utvidelse"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3426
 msgid "Plugin Registry"
 msgstr "Utvidelsesregister"
 
@@ -11998,8 +11998,8 @@ msgstr "Utvidelsesregister"
 msgid "Plugin registry configuration error"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3462
+#: packages/admin/src/router.tsx:3499
 msgid "Plugin registry is not configured."
 msgstr ""
 
@@ -12009,7 +12009,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Utvidelsen svarte med {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4056
 msgid "Plugin Settings"
 msgstr ""
 
@@ -12040,7 +12040,7 @@ msgstr ""
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3411
 msgid "Plugins"
 msgstr "Utvidelser"
 
@@ -12156,7 +12156,7 @@ msgstr "Forhåndsvis kladd"
 msgid "Preview of {0}"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1473
 msgid "Preview opens once your edits are saved"
 msgstr ""
 
@@ -12244,9 +12244,9 @@ msgstr ""
 msgid "visualEditing.publish"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:622
+#: packages/admin/src/components/ContentList.tsx:621
+#: packages/admin/src/components/ContentList.tsx:641
 #: packages/admin/src/components/ContentList.tsx:642
-#: packages/admin/src/components/ContentList.tsx:643
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12279,11 +12279,6 @@ msgstr ""
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr ""
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr ""
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12293,9 +12288,14 @@ msgstr ""
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1995
 msgid "Published"
 msgstr "Publisert"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12446,7 +12446,7 @@ msgid "Read your taxonomies and terms"
 msgstr ""
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2592
 msgid "Read-only"
 msgstr ""
 
@@ -12537,7 +12537,7 @@ msgstr "Omdirigerer til innlogging …"
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3597
 msgid "Redirects"
 msgstr "Omdirigeringer"
 
@@ -12643,7 +12643,7 @@ msgstr "Registreringen ble avbrutt eller fikk tidsavbrudd. Prøv på nytt."
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3426
 msgid "Registry"
 msgstr "Register"
 
@@ -12652,7 +12652,7 @@ msgstr "Register"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3806
 msgid "Relations"
 msgstr ""
 
@@ -12675,14 +12675,14 @@ msgstr "Utgivelsen er for ny til å installeres"
 msgid "Release notes"
 msgstr ""
 
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2617
+msgid "Reload"
+msgstr ""
+
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
-msgstr ""
-
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
-msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -12693,7 +12693,7 @@ msgstr ""
 msgid "Reload page"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2608
 msgid "Reloading the admin"
 msgstr ""
 
@@ -13255,7 +13255,7 @@ msgstr ""
 msgid "Restart numbering"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1859
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13312,7 +13312,7 @@ msgstr ""
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4212
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13367,7 +13367,7 @@ msgstr ""
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Gjenbrukbare innholdsblokker du kan sette inn i hvilket som helst innhold"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2045
 msgid "Reverted to published version"
 msgstr "Tilbakestilt til publisert versjon"
 
@@ -13744,7 +13744,7 @@ msgstr ""
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
 #: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2093
 msgid "Scheduled"
 msgstr "Planlagt"
 
@@ -13842,12 +13842,12 @@ msgid "Search"
 msgstr "Søk"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:580
 msgid "Search {0}"
 msgstr "Søk i {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:579
 msgid "Search {0}..."
 msgstr "Søk i {0} …"
 
@@ -14074,7 +14074,7 @@ msgstr "Seksjonstittel"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3604
 msgid "Sections"
 msgstr "Seksjoner"
 
@@ -14090,7 +14090,7 @@ msgstr "Sikre kontoen din"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3252
 msgid "Security"
 msgstr "Sikkerhet"
 
@@ -14132,7 +14132,7 @@ msgstr "Sikkerhetsfeil. Sørg for at du er på en sikker tilkobling."
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3251
 msgid "Security Settings"
 msgstr "Sikkerhetsinnstillinger"
 
@@ -14166,7 +14166,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "Velg {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1594
 msgid "Select {title}"
 msgstr ""
 
@@ -14200,7 +14200,7 @@ msgid "Select a release before verifying it"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:790
 msgid "Select all on this page"
 msgstr ""
 
@@ -14301,7 +14301,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:723
 msgid "Select up to 50 posts at a time."
 msgstr ""
 
@@ -14354,7 +14354,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3276
 msgid "Self-Signup Domains"
 msgstr "Domener for selvregistrering"
 
@@ -14420,7 +14420,7 @@ msgstr "Sender …"
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3388
 msgid "SEO"
 msgstr "SEO"
 
@@ -14431,7 +14431,7 @@ msgid "SEO settings"
 msgstr ""
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3387
 msgid "SEO Settings"
 msgstr "SEO-innstillinger"
 
@@ -14473,9 +14473,9 @@ msgstr ""
 msgid "Set to 0 to never close comments automatically."
 msgstr "Sett til 0 for å aldri lukke kommentarer automatisk."
 
-#: packages/admin/src/components/ContentList.tsx:664
+#: packages/admin/src/components/ContentList.tsx:663
+#: packages/admin/src/components/ContentList.tsx:683
 #: packages/admin/src/components/ContentList.tsx:684
-#: packages/admin/src/components/ContentList.tsx:685
 msgid "Set to draft"
 msgstr ""
 
@@ -14513,7 +14513,7 @@ msgstr "Setter opp …"
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3232
 msgid "Settings"
 msgstr "Innstillinger"
 
@@ -14649,7 +14649,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3337
 msgid "Sidebars"
 msgstr ""
 
@@ -14928,7 +14928,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3373
 msgid "Social Links"
 msgstr "Sosiale lenker"
 
@@ -14945,7 +14945,7 @@ msgstr "Lenker til profiler på sosiale medier"
 msgid "Social Profiles"
 msgstr "Sosiale profiler"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3372
 msgid "Social Settings"
 msgstr ""
 
@@ -14990,7 +14990,7 @@ msgstr ""
 msgid "Some references point to content that is not in the package"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1283
 msgid "Someone"
 msgstr ""
 
@@ -15148,8 +15148,8 @@ msgstr ""
 msgid "State"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:511
+#: packages/admin/src/components/ContentList.tsx:811
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15341,7 +15341,7 @@ msgstr "Målspråk"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3575
 msgid "Taxonomies"
 msgstr "Taksonomier"
 
@@ -15487,7 +15487,7 @@ msgstr ""
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1216
 msgid "The admin was updated"
 msgstr ""
 
@@ -15768,7 +15768,7 @@ msgstr ""
 msgid "The package’s file index is not valid."
 msgstr ""
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4226
 msgid "The page you're looking for doesn't exist."
 msgstr "Siden du leter etter, finnes ikke."
 
@@ -15923,7 +15923,7 @@ msgstr "Tema"
 msgid "Theme \"{id}\" not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3526
 msgid "Theme Details"
 msgstr ""
 
@@ -15932,7 +15932,7 @@ msgstr ""
 msgid "Theme ID: {0}"
 msgstr "Tema-ID: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3518
 msgid "Theme Marketplace"
 msgstr ""
 
@@ -15977,7 +15977,7 @@ msgstr ""
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1286
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr ""
 
@@ -16090,15 +16090,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr ""
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1589
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2579
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or was deleted."
 msgstr ""
 
@@ -16122,7 +16122,7 @@ msgstr ""
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2629
 msgid "This entry was moved to Trash or deleted"
 msgstr ""
 
@@ -16504,8 +16504,8 @@ msgstr ""
 msgid "Timezone"
 msgstr "Tidssone"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
+#: packages/admin/src/components/ContentList.tsx:510
+#: packages/admin/src/components/ContentList.tsx:800
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
@@ -16613,7 +16613,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3323
 msgid "Transfer"
 msgstr ""
 
@@ -16642,7 +16642,7 @@ msgstr "Oversetter …"
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2136
 msgid "Translation created"
 msgstr "Oversettelse opprettet"
 
@@ -16663,7 +16663,7 @@ msgstr "papirkurv"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:564
 msgid "Trash"
 msgstr "Papirkurv"
 
@@ -16723,7 +16723,7 @@ msgstr "Prøv igjen"
 msgid "Try Again"
 msgstr "Prøv igjen"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1474
 msgid "Try again in a moment."
 msgstr ""
 
@@ -16967,7 +16967,7 @@ msgstr ""
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2020
 msgid "Unpublished"
 msgstr "Avpublisert"
 
@@ -16998,7 +16998,7 @@ msgstr ""
 msgid "Unsaved content may leave your site"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2105
 msgid "Unscheduled"
 msgstr "Ikke planlagt"
 
@@ -17468,7 +17468,7 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3626
 msgid "Users"
 msgstr "Brukere"
 
@@ -17601,7 +17601,7 @@ msgstr ""
 msgid "View mode"
 msgstr "Visningsmodus"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1683
 msgid "View published"
 msgstr ""
 
@@ -17906,7 +17906,7 @@ msgstr "Widget oppdatert"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3589
 msgid "Widgets"
 msgstr "Widgeter"
 
@@ -18015,7 +18015,7 @@ msgstr ""
 msgid "Yearly"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1731
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18103,7 +18103,7 @@ msgstr ""
 msgid "You need admin permissions to view this page."
 msgstr ""
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3188
 msgid "You need Editor permissions to moderate comments."
 msgstr "Du trenger redaktørtillatelser for å moderere kommentarer."
 
@@ -18231,11 +18231,11 @@ msgstr ""
 msgid "Your earlier edits weren’t kept"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1217
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1438
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr ""
 
@@ -18259,7 +18259,7 @@ msgstr "Instagram-brukernavnet ditt"
 msgid "Your last edits weren’t saved"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1250
 msgid "Your latest edits couldn’t be saved"
 msgstr ""
 
@@ -18285,11 +18285,11 @@ msgstr "Navnet ditt (valgfritt)"
 msgid "Your Role"
 msgstr "Rollen din"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2595
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can't edit this entry."
 msgstr ""
 
@@ -18324,15 +18324,15 @@ msgstr "Twitter/X-brukernavnet ditt (f.eks. @username)"
 msgid "Your unsaved changes will be lost."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1240
 msgid "Your unsaved edits are in a recovery revision"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1225
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1229
 msgid "Your unsaved edits couldn’t be kept"
 msgstr ""
 
