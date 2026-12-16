@@ -918,6 +918,7 @@ function ContentListPage() {
 			urlPattern={collectionConfig.urlPattern}
 			titleField={collectionConfig.titleField}
 			dateField={collectionConfig.dateField}
+			timezone={manifest.timezone ?? "UTC"}
 			sort={sort}
 			onSortChange={setSortOverride}
 			onSearchChange={setSearchTerm}

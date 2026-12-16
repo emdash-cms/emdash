@@ -242,7 +242,11 @@ describe("ContentList", () => {
 				.element(screen.getByText(new Intl.NumberFormat("en").format(12345.67)))
 				.toBeInTheDocument();
 			await expect
-				.element(screen.getByText(new Intl.DateTimeFormat("en").format(new Date(openedAt))))
+				.element(
+					screen.getByText(
+						new Intl.DateTimeFormat("en", { timeZone: "UTC" }).format(new Date(openedAt)),
+					),
+				)
 				.toBeInTheDocument();
 			await expect.element(screen.getByText("No", { exact: true })).toBeInTheDocument();
 			await expect.element(screen.getByText("Not set")).toBeInTheDocument();
@@ -1466,6 +1470,74 @@ describe("ContentList", () => {
 	});
 
 	describe("date column sources", () => {
+		it.each([
+			["UTC", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Not/AZone", "2026-11-25T02:32:22.335Z", "11/25/2026"],
+			["Asia/Tokyo", "2026-11-24T20:00", "11/24/2026"],
+			["America/Los_Angeles", "2018-07-04", "7/4/2018"],
+			["America/New_York", "2026-11-25T02:32:22.335Z", "11/24/2026"],
+			["America/New_York", "2026-07-01T02:30:00Z", "6/30/2026"],
+			["America/Los_Angeles", "2026-11-25T06:32:22.335Z", "11/24/2026"],
+			["Asia/Tokyo", "2026-07-01T23:30:00Z", "7/2/2026"],
+		])("formats datetime fields in site timezone %s", async (timezone, value, expected) => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone={timezone}
+					dateField="event_date"
+					listColumns={[{ slug: "event_date", label: "Event date", kind: "datetime" }]}
+					items={[makeItem({ data: { title: "Event", event_date: value } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Event date")).toHaveTextContent(expected);
+			await expect.element(firstRowCell("Date")).toHaveTextContent(expected);
+		});
+
+		it("uses UTC by default for a datetime Date source without a custom column", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2026-11-25T02:32:22Z" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("11/25/2026");
+		});
+
+		it.each([undefined, "createdAt", "updatedAt", "publishedAt", "event_date"])(
+			"keeps system dates in browser timezone for %s",
+			async (dateField) => {
+				await render(
+					<ContentList
+						{...defaultProps}
+						timezone="Asia/Tokyo"
+						dateField={dateField}
+						items={[
+							makeItem({
+								createdAt: "2026-11-25T02:32:22Z",
+								updatedAt: "2026-11-25T02:32:22Z",
+								publishedAt: "2026-11-25T02:32:22Z",
+								data: { title: "Event", event_date: "invalid" },
+							}),
+						]}
+					/>,
+				);
+				await expect.element(firstRowCell("Date")).toHaveTextContent("11/24/2026");
+			},
+		);
+
+		it("preserves a date-only Date source when the site timezone differs", async () => {
+			await render(
+				<ContentList
+					{...defaultProps}
+					timezone="America/Los_Angeles"
+					dateField="event_date"
+					items={[makeItem({ data: { title: "Event", event_date: "2018-07-04" } })]}
+				/>,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("7/4/2018");
+		});
+
 		it.each([
 			["publishedAt", "3/14/2015"],
 			["createdAt", "1/1/2020"],
