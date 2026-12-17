@@ -20,7 +20,11 @@ export class InstallPlanError extends Error {
 	override readonly name = "InstallPlanError";
 
 	constructor(
-		readonly code: "PROJECT_MISSING" | "LOCKFILE_MISSING" | "PACKAGE_MANAGER_CONFLICT",
+		readonly code:
+			| "PROJECT_MISSING"
+			| "LOCKFILE_MISSING"
+			| "PACKAGE_MANAGER_CONFLICT"
+			| "PACKAGE_MANAGER_MISSING",
 		message: string,
 	) {
 		super(message);
@@ -31,7 +35,7 @@ export interface InstallPlan {
 	manager: PackageManager;
 	/** The directory that holds the lockfile, where the install runs. */
 	installRoot: string;
-	/** The lockfile's path inside the repository. */
+	/** The lockfile's path inside the repository. A first install writes it. */
 	lockfile: string;
 	/** Installs exactly what the lockfile pins, and fails when it doesn't match the manifests. */
 	command: { command: string; args: string[] };
@@ -155,5 +159,67 @@ export async function planInstall(repositoryDir: string, projectDir: string): Pr
 		installRoot,
 		lockfile: relative(repositoryDir, join(installRoot, lockfile)),
 		command: { command: manager, args: args[manager] },
+	};
+}
+
+const FIRST_LOCKFILE: Record<PackageManager, string> = {
+	npm: "package-lock.json",
+	pnpm: "pnpm-lock.yaml",
+	yarn: "yarn.lock",
+	bun: "bun.lock",
+};
+const FIRST_INSTALL: Record<PackageManager, string[]> = {
+	npm: ["install"],
+	pnpm: ["install", "--no-frozen-lockfile"],
+	yarn: ["install"],
+	bun: ["install"],
+};
+
+function isManager(name: string): name is PackageManager {
+	return MANAGERS.has(name);
+}
+
+/**
+ * Finds how to install a project that may have no lockfile yet, as a template
+ * has none. With a lockfile it is `planInstall`. Without one, the package
+ * manager is the one `packageManager` names in the nearest `package.json`
+ * from the project's directory up to the repository's root, and the install
+ * runs beside that file and writes the lockfile. Stops when the repository
+ * has neither.
+ */
+export async function planFirstInstall(
+	repositoryDir: string,
+	projectDir: string,
+): Promise<InstallPlan & { first: boolean }> {
+	try {
+		return { ...(await planInstall(repositoryDir, projectDir)), first: false };
+	} catch (error) {
+		if (!(error instanceof InstallPlanError) || error.code !== "LOCKFILE_MISSING") throw error;
+	}
+	const directories: string[] = [];
+	for (let current = projectDir; ; current = dirname(current)) {
+		directories.push(current);
+		if (current === repositoryDir || dirname(current) === current) break;
+	}
+	const declared = await declaredManager(repositoryDir, directories);
+	if (!declared) {
+		throw new InstallPlanError(
+			"PACKAGE_MANAGER_MISSING",
+			"the template has no lockfile and names no package manager, so there is nothing to install it with. Name one in `packageManager` in its package.json",
+		);
+	}
+	if (!isManager(declared.manager)) {
+		throw new InstallPlanError(
+			"PACKAGE_MANAGER_CONFLICT",
+			`${declared.source} names ${declared.manager} as the package manager, which \`provision\` can't install with: it runs npm, pnpm, Yarn and Bun`,
+		);
+	}
+	const installRoot = join(repositoryDir, dirname(declared.source));
+	return {
+		manager: declared.manager,
+		installRoot,
+		lockfile: relative(repositoryDir, join(installRoot, FIRST_LOCKFILE[declared.manager])),
+		command: { command: declared.manager, args: FIRST_INSTALL[declared.manager] },
+		first: true,
 	};
 }

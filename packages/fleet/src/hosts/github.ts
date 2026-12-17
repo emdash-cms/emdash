@@ -47,6 +47,7 @@ export interface GitHubDependencies {
 }
 
 const repositorySchema = z.object({ default_branch: z.string().regex(BRANCH_NAME_PATTERN) });
+const userSchema = z.object({ login: z.string() });
 
 const pullRequestSchema = z.object({
 	number: z.number().int().positive(),
@@ -69,7 +70,10 @@ const checkRunsSchema = z.object({
 	),
 });
 
-const errorSchema = z.object({ message: z.string() });
+const errorSchema = z.object({
+	message: z.string(),
+	errors: z.array(z.object({ message: z.string().optional() })).optional(),
+});
 
 type Checks = PullRequestState["checks"];
 type PullRequest = z.infer<typeof pullRequestSchema>;
@@ -284,6 +288,50 @@ class GitHubHost implements RepositoryHost {
 		};
 	}
 
+	/**
+	 * Creates the repository private and without a first commit. An
+	 * organization's repositories and a user's own are created on different
+	 * routes, and GitHub answers the first with 404 for a user's name.
+	 */
+	async createRepository(site: SiteSpec): Promise<RepositoryRef> {
+		const { owner, name } = parseRepository(site);
+		const body = { name, private: true, auto_init: false };
+		let created = await this.#request("POST", `/orgs/${owner}/repos`, [201, 404, 422], body);
+		if (created.status === 404) {
+			const user = userSchema.safeParse((await this.#request("GET", "/user", [200])).body);
+			if (!user.success || user.data.login.toLowerCase() !== owner.toLowerCase()) {
+				throw new RepositoryHostError(
+					"CREDENTIAL_REFUSED",
+					`The token in ${this.#tokenEnv} sees no organization ${owner} on GitHub, and ${owner} isn't the token's own account, so it can't create ${owner}/${name}.`,
+				);
+			}
+			created = await this.#request("POST", "/user/repos", [201, 422], body);
+		}
+		if (created.status === 422) {
+			// Another run of the same site may have created it since this one looked.
+			const existing = await this.findRepository(site);
+			if (existing) return existing;
+			const said = errorSchema.safeParse(created.body);
+			const reasons = said.success
+				? [said.data.message, ...(said.data.errors ?? []).map((error) => error.message ?? "")]
+						.filter((reason) => reason !== "")
+						.join(" ")
+				: "";
+			throw new RepositoryHostError(
+				"HOST_ERROR",
+				`GitHub didn't create ${owner}/${name}${reasons ? `: ${reasons.slice(0, MAX_MESSAGE_LENGTH)}` : ""}`,
+			);
+		}
+		const repository = repositorySchema.safeParse(created.body);
+		if (!repository.success) throw this.#unreadable("the new repository");
+		return {
+			repository: `${ORIGIN}/${owner}/${name}`,
+			cloneUrl: `${ORIGIN}/${owner}/${name}.git`,
+			defaultBranch: repository.data.default_branch,
+			empty: true,
+		};
+	}
+
 	async #statuses(repository: Repository, sha: string): Promise<Checks> {
 		const { owner, name } = repository;
 		const answer = await this.#request(
@@ -402,9 +450,9 @@ export function createGitHubHost(
 }
 
 /**
- * The repository host for repositories on github.com. It finds a repository
- * and opens, updates and reads pull requests through GitHub's API, with the
- * token in `GITHUB_TOKEN`.
+ * The repository host for repositories on github.com. It finds a repository,
+ * creates one for a new site, and opens, updates and reads pull requests
+ * through GitHub's API, with the token in `GITHUB_TOKEN`.
  */
 export function github(options: GitHubOptions = {}): RepositoryHost {
 	return createGitHubHost(options);

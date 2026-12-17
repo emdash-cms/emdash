@@ -70,10 +70,18 @@ export interface BuildInfo {
 	version: string;
 }
 
+/** What a provider wrote into the checkout of a site's repository. */
+export interface RepositoryConfig {
+	/** The files it changed, as paths inside the project. Empty: the config already was current. */
+	files: string[];
+	/** The storage it ensured for the other bindings the project's config declares. */
+	otherStorage: ResourceRef[];
+}
+
 export interface ProviderContext {
 	/** Where the provider looks up the variables in its `credentialEnv`. */
 	env: FleetEnv;
-	/** Directory of the fleet config. Generated files go below `.emdash/fleet/` in it. */
+	/** Where generated files go, below `.emdash/fleet/`: the fleet config's directory, or a directory of the run's own. */
 	fleetDir: string;
 	/**
 	 * The environment for a process the provider starts: the tool's own, without
@@ -120,6 +128,26 @@ export interface FleetProvider {
 	 * Carries the custom domain once it's attached, so a deploy keeps it.
 	 */
 	writeDeployConfig(site: SiteSpec, build: BuildInfo): Promise<{ path: string }>;
+	/**
+	 * Writes the deployment config a `repo` site's own pipeline deploys with
+	 * into the project's source: the site's resources, and the custom domain
+	 * once it's attached. The file is committed, so it holds no secret. Calling
+	 * it again on its own result changes nothing. Without it, the provider
+	 * can't provision `repo` sites.
+	 */
+	writeRepositoryConfig?(site: SiteSpec, projectDir: string): Promise<RepositoryConfig>;
+	/**
+	 * Called after a `repo` site's checkout is built and before anything is
+	 * pushed. A provider whose deployment config is code that the build runs
+	 * checks here that the build deploys what `writeRepositoryConfig` wrote,
+	 * and throws `BUILD_INVALID` when it doesn't.
+	 */
+	checkRepositoryBuild?(site: SiteSpec, build: BuildInfo): Promise<void>;
+	/**
+	 * What the operator sets up so the repository's pipeline can deploy the
+	 * site: one line each, such as the token it needs and what that token may do.
+	 */
+	pipelineSetup?(site: SiteSpec): string[];
 	/** The arguments `emdash migrate` needs to reach the site's database. */
 	migrationTarget(site: SiteSpec, configPath: string): Promise<string[]>;
 	/**
@@ -304,7 +332,8 @@ export interface ProviderRun {
 export function requireProvider(
 	fleet: LoadedFleet,
 	command: string,
-	context: Omit<ProviderContext, "fleetDir" | "processEnv">,
+	context: Omit<ProviderContext, "fleetDir" | "processEnv"> &
+		Partial<Pick<ProviderContext, "fleetDir" | "processEnv">>,
 ): ProviderRun {
 	const provider = fleet.provider;
 	if (!provider) {
@@ -327,8 +356,8 @@ export function requireProvider(
 	return {
 		provider: provider.withContext({
 			...context,
-			fleetDir: dirname(fleet.configPath),
-			processEnv: childEnvironment(fleet, context.env, []),
+			fleetDir: context.fleetDir ?? dirname(fleet.configPath),
+			processEnv: context.processEnv ?? childEnvironment(fleet, context.env, []),
 		}),
 		credentials,
 	};

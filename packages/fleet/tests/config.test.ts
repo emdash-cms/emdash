@@ -254,6 +254,7 @@ describe("resolveFleetConfig", () => {
 				resources: { database: "harbour-db" },
 				repository: "https://github.com/example-agency/harbour-site",
 				ref: "main",
+				template: "github:emdash-cms/templates/starter-cloudflare",
 			},
 		]);
 		expect(fleet.namePrefix).toBe("client");

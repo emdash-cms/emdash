@@ -1,11 +1,15 @@
+import { mkdir, readdir, readFile } from "node:fs/promises";
+import { isAbsolute, join } from "node:path";
+
 import { getMigrationStatus, runMigrations } from "emdash/db";
-import { expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { otherStorageName, type ResourceKind } from "../provider.js";
 import { HEALTH_PATH } from "../site-http.js";
 import { OTHER_STORAGE, type ConformanceRun } from "./harness.js";
 import { FIXTURE_VERSION } from "./project.js";
 
+const PATH_SEPARATOR_PATTERN = /[\\/]/;
 const EVERY_KIND: ResourceKind[] = [
 	"domain",
 	"schedule",
@@ -405,5 +409,115 @@ export function providerContractTests(run: ConformanceRun): void {
 		expect(await run.inspect(fleet)).toEqual(before);
 		expect(await storage.exists("seed/logo.png")).toBe(true);
 		expect(lines.join("\n")).toContain(site.names.deployment);
+	});
+
+	describe("the deployment config in a site's repository", () => {
+		const projectDir = () => join(run.root, "repository");
+		const contents = async (files: string[]) =>
+			Promise.all(files.map((file) => readFile(join(projectDir(), file), "utf8")));
+
+		beforeEach(async (test) => {
+			if (!run.platform.provider.writeRepositoryConfig || !run.platform.prepareRepositoryProject) {
+				test.skip();
+				return;
+			}
+			await mkdir(projectDir(), { recursive: true });
+			await run.platform.prepareRepositoryProject(projectDir(), { otherStorage: OTHER_STORAGE });
+		});
+
+		it("writes files inside the project, without a credential, and the site's other storage", async () => {
+			const fleet = run.fleet();
+			const site = run.spec(fleet);
+			const provider = run.provider();
+			await provider.ensureDatabase(site);
+			await provider.ensureMediaStorage(site);
+			await provider.ensureSessionStore(site);
+
+			const written = await provider.writeRepositoryConfig!(site, projectDir());
+
+			expect(written.files.length).toBeGreaterThan(0);
+			for (const file of written.files) {
+				expect(isAbsolute(file) || file.split(PATH_SEPARATOR_PATTERN).includes("..")).toBe(false);
+			}
+			const text = (await contents(written.files)).join("\n");
+			for (const variable of provider.credentialEnv) {
+				expect(text).not.toContain(run.platform.env[variable]);
+			}
+			expect(written.otherStorage).toMatchObject([
+				{
+					kind: "otherStorage",
+					binding: OTHER_STORAGE,
+					name: otherStorageName(site, OTHER_STORAGE),
+					created: true,
+				},
+			]);
+		});
+
+		it("changes nothing when it is called again, until the site's domain is attached", async () => {
+			const fleet = run.fleet();
+			const site = run.spec(fleet);
+			const provider = run.provider();
+			await run.createSite(fleet);
+			await provider.detachDomain(site);
+			const first = await provider.writeRepositoryConfig!(site, projectDir());
+			const before = await contents(first.files);
+
+			const again = await provider.writeRepositoryConfig!(site, projectDir());
+
+			expect(again.files).toEqual([]);
+			expect(again.otherStorage.every((ref) => !ref.created)).toBe(true);
+			expect(await contents(first.files)).toEqual(before);
+
+			await provider.attachDomain(site);
+			const withDomain = await provider.writeRepositoryConfig!(site, projectDir());
+
+			expect(withDomain.files.length).toBeGreaterThan(0);
+			expect((await contents(withDomain.files)).join("\n")).toContain(site.names.domain);
+			expect((await provider.writeRepositoryConfig!(site, projectDir())).files).toEqual([]);
+		});
+
+		it("writes nothing in a dry run, and reports what it would write", async () => {
+			const fleet = run.fleet();
+			const site = run.spec(fleet);
+			const lines: string[] = [];
+			const before = await readdir(projectDir(), { recursive: true });
+
+			const written = await run.provider({ dryRun: true, log: (line) => lines.push(line) })
+				.writeRepositoryConfig!(site, projectDir());
+
+			expect(written.files.length).toBeGreaterThan(0);
+			expect(await readdir(projectDir(), { recursive: true })).toEqual(before);
+			expect((await run.inspect(fleet)).found).toEqual({});
+			expect(lines.join("\n")).toContain(site.names.deployment);
+		});
+
+		it("says in a dry run which of the site's other storage exists, and creates none", async () => {
+			const fleet = run.fleet();
+			const site = run.spec(fleet);
+			const planned = async () => {
+				const provider = run.provider({ dryRun: true, log: () => {} });
+				return (await provider.writeRepositoryConfig!(site, projectDir())).otherStorage;
+			};
+
+			expect(await planned()).toMatchObject([{ binding: OTHER_STORAGE, created: true }]);
+
+			const [created] = await run.provider().ensureOtherStorage(site, run.build);
+			expect(created).toMatchObject({ binding: OTHER_STORAGE, created: true });
+			expect(await planned()).toMatchObject([
+				{ binding: OTHER_STORAGE, name: created!.name, created: false },
+			]);
+		});
+
+		it("says what the repository's pipeline needs without a credential's value", () => {
+			const provider = run.provider();
+			if (!provider.pipelineSetup) return;
+
+			const lines = provider.pipelineSetup(run.spec(run.fleet()));
+
+			expect(lines.length).toBeGreaterThan(0);
+			for (const variable of provider.credentialEnv) {
+				expect(lines.join("\n")).not.toContain(run.platform.env[variable]);
+			}
+		});
 	});
 }

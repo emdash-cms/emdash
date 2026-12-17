@@ -307,6 +307,95 @@ describe("the GitHub repository host", () => {
 		});
 	});
 
+	describe("creating a repository", () => {
+		const NEW = "https://github.com/example-agency/lantern-site";
+
+		it("creates an organization's repository private and without a first commit", async () => {
+			const created = await host.createRepository!(site(NEW));
+
+			expect(created).toEqual({
+				repository: NEW,
+				cloneUrl: `${NEW}.git`,
+				defaultBranch: "main",
+				empty: true,
+			});
+			expect(api.calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+				"POST /orgs/example-agency/repos",
+			]);
+			expect(api.calls[0]?.body).toEqual({
+				name: "lantern-site",
+				private: true,
+				auto_init: false,
+			});
+			expect(api.repositories.get("example-agency/lantern-site")).toMatchObject({
+				private: true,
+			});
+			expect(await host.findRepository(site(NEW))).toEqual(created);
+		});
+
+		it("creates a repository under the token's own account, whatever case the URL writes it in", async () => {
+			const created = await host.createRepository!(
+				site("https://github.com/Harbour-Dev/lantern-site"),
+			);
+
+			expect(created.empty).toBe(true);
+			expect(api.calls.map((call) => `${call.method} ${call.path}`)).toEqual([
+				"POST /orgs/Harbour-Dev/repos",
+				"GET /user",
+				"POST /user/repos",
+			]);
+			expect([...api.repositories.keys()]).toContain("harbour-dev/lantern-site");
+		});
+
+		it("creates nothing under an account that is neither an organization of the token nor its own", async () => {
+			const error = await failure(
+				host.createRepository!(site("https://github.com/someone-else/lantern-site")),
+			);
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("someone-else");
+			expect(error.message).not.toContain(GITHUB_TOKEN);
+			expect(api.calls.some((call) => call.path === "/user/repos")).toBe(false);
+			expect([...api.repositories.keys()]).toEqual([REPOSITORY]);
+		});
+
+		it("returns the repository another run created meanwhile, with what it holds", async () => {
+			const existing = await host.createRepository!(site());
+
+			expect(existing).toMatchObject({
+				repository: `https://github.com/${REPOSITORY}`,
+				empty: false,
+			});
+			expect(api.repositories.size).toBe(1);
+		});
+
+		it("says which permission is missing when the token may not create repositories", async () => {
+			api.repositoriesCreatable = false;
+
+			const error = await failure(host.createRepository!(site(NEW)));
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("GITHUB_TOKEN");
+			expect(error.message).toContain("/orgs/example-agency/repos");
+			expect(api.repositories.has("example-agency/lantern-site")).toBe(false);
+		});
+
+		it("reports a refusal it can't explain with GitHub's own words", async () => {
+			api.next = new Response(
+				JSON.stringify({
+					message: "Repository creation failed.",
+					errors: [{ resource: "Repository", field: "name", message: "name is too long" }],
+				}),
+				{ status: 422, headers: { "Content-Type": "application/json" } },
+			);
+
+			const error = await failure(host.createRepository!(site(NEW)));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).toContain("Repository creation failed. name is too long");
+		});
+	});
+
 	describe("errors", () => {
 		it("says how long the rate limit lasts, from the reset time", async () => {
 			api.next = rateLimited({ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1800000090" });
