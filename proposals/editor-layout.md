@@ -1,13 +1,13 @@
 ---
 title: Editor layout
 type: rfc
-status: proposed
+status: implemented
 authors:
   - Noah Pham (@khoinguyenpham04)
 champion: Noah Pham (@khoinguyenpham04)
-sponsor: null
+sponsor: Noah Pham (@khoinguyenpham04)
 discussions:
-  - https://github.com/emdash-cms/emdash/discussions/XXX
+  - https://github.com/emdash-cms/emdash/discussions/5200
 created: 2026-11-30
 ---
 
