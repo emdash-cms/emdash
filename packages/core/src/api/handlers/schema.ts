@@ -6,12 +6,17 @@ import type { Kysely } from "kysely";
 
 import { backfillReferenceEdges } from "../../database/reference-backfill.js";
 import { RelationRepository, type Relation } from "../../database/repositories/relation.js";
+import {
+	parseTaxonomyCollections,
+	selectTaxonomyDefs,
+} from "../../database/repositories/taxonomy-def.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
 import {
 	invalidateCollectionCache,
 	invalidateSchemaObjectCache,
 } from "../../object-cache/index.js";
+import { resolveEditorLayout, type ResolvedEditorLayout } from "../../schema/editor-layout.js";
 import {
 	SchemaRegistry,
 	SchemaError,
@@ -25,6 +30,7 @@ import {
 	type CollectionWithFields,
 	expandCollectionBlockFields,
 } from "../../schema/index.js";
+import { isMissingTableError } from "../../utils/db-errors.js";
 import type { ApiResult } from "../types.js";
 import { fieldsBoundToRelation, handleRelationDelete } from "./relations.js";
 
@@ -166,8 +172,56 @@ export interface CollectionResponse {
 	item: Collection;
 }
 
+export type WithResolvedEditorLayout<T> = T & { resolvedEditorLayout: ResolvedEditorLayout };
+
+export interface CollectionWithLayoutResponse {
+	item: WithResolvedEditorLayout<Collection>;
+}
+
 export interface CollectionWithFieldsResponse {
-	item: CollectionWithFields;
+	item: WithResolvedEditorLayout<CollectionWithFields>;
+}
+
+const RESOLVED_EDITOR_LAYOUT_READ_ONLY =
+	"resolvedEditorLayout is read-only. Set editorLayout instead.";
+
+function invalidEditorLayout(message: string) {
+	return { success: false as const, error: { code: "INVALID_EDITOR_LAYOUT", message } };
+}
+
+/** Names of the taxonomies that apply to a collection, in any locale. */
+async function collectionTaxonomyNames(db: Kysely<Database>, slug: string): Promise<string[]> {
+	try {
+		const rows = await selectTaxonomyDefs(db).execute();
+		const names = rows
+			.filter((row) => parseTaxonomyCollections(row.collections).includes(slug))
+			.map((row) => row.name);
+		return [...new Set(names)];
+	} catch (error) {
+		if (isMissingTableError(error)) return [];
+		throw error;
+	}
+}
+
+/** Add the collection's resolved editor layout, loading its fields unless given. */
+export async function withResolvedEditorLayout<T extends Collection>(
+	db: Kysely<Database>,
+	collection: T,
+	fields?: readonly Field[],
+): Promise<WithResolvedEditorLayout<T>> {
+	const [layoutFields, taxonomies] = await Promise.all([
+		fields ?? new SchemaRegistry(db).listFields(collection.id),
+		collectionTaxonomyNames(db, collection.slug),
+	]);
+	return {
+		...collection,
+		resolvedEditorLayout: resolveEditorLayout({
+			titleField: collection.titleField,
+			editorLayout: collection.editorLayout,
+			fields: layoutFields,
+			taxonomies,
+		}),
+	};
 }
 
 export interface FieldListResponse {
@@ -210,14 +264,14 @@ export async function handleSchemaCollectionGet(
 	db: Kysely<Database>,
 	slug: string,
 	options?: { includeFields?: boolean },
-): Promise<ApiResult<CollectionResponse | CollectionWithFieldsResponse>> {
+): Promise<ApiResult<CollectionWithLayoutResponse | CollectionWithFieldsResponse>> {
 	try {
 		const registry = new SchemaRegistry(db);
 
 		if (options?.includeFields) {
 			const stored = await registry.getCollectionWithFields(slug);
-			const item = stored ? await expandCollectionBlockFields(db, stored) : null;
-			if (!item) {
+			const expanded = stored ? await expandCollectionBlockFields(db, stored) : null;
+			if (!expanded) {
 				return {
 					success: false,
 					error: {
@@ -228,12 +282,12 @@ export async function handleSchemaCollectionGet(
 			}
 			return {
 				success: true,
-				data: { item },
+				data: { item: await withResolvedEditorLayout(db, expanded, expanded.fields) },
 			};
 		}
 
-		const item = await registry.getCollection(slug);
-		if (!item) {
+		const collection = await registry.getCollection(slug);
+		if (!collection) {
 			return {
 				success: false,
 				error: {
@@ -245,7 +299,7 @@ export async function handleSchemaCollectionGet(
 
 		return {
 			success: true,
-			data: { item },
+			data: { item: await withResolvedEditorLayout(db, collection) },
 		};
 	} catch (error) {
 		if (error instanceof SchemaError) {
@@ -269,11 +323,20 @@ export async function handleSchemaCollectionGet(
  */
 export async function handleSchemaCollectionCreate(
 	db: Kysely<Database>,
-	input: CreateCollectionInput,
+	input: CreateCollectionInput & { editorLayout?: unknown; resolvedEditorLayout?: unknown },
 ): Promise<ApiResult<CollectionResponse>> {
+	const { editorLayout, resolvedEditorLayout, ...collectionInput } = input;
+	if (editorLayout !== undefined) {
+		return invalidEditorLayout(
+			"Set editorLayout after the collection's fields exist, with an update.",
+		);
+	}
+	if (resolvedEditorLayout !== undefined) {
+		return invalidEditorLayout(RESOLVED_EDITOR_LAYOUT_READ_ONLY);
+	}
 	try {
 		const registry = new SchemaRegistry(db);
-		const item = await registry.createCollection(input);
+		const item = await registry.createCollection(collectionInput);
 
 		return {
 			success: true,
@@ -307,15 +370,19 @@ export async function handleSchemaCollectionCreate(
 export async function handleSchemaCollectionUpdate(
 	db: Kysely<Database>,
 	slug: string,
-	input: UpdateCollectionInput,
-): Promise<ApiResult<CollectionResponse>> {
+	input: UpdateCollectionInput & { resolvedEditorLayout?: unknown },
+): Promise<ApiResult<CollectionWithLayoutResponse>> {
+	const { resolvedEditorLayout, ...collectionInput } = input;
+	if (resolvedEditorLayout !== undefined) {
+		return invalidEditorLayout(RESOLVED_EDITOR_LAYOUT_READ_ONLY);
+	}
 	try {
 		const registry = new SchemaRegistry(db);
-		const item = await registry.updateCollection(slug, input);
+		const collection = await registry.updateCollection(slug, collectionInput);
 
 		return {
 			success: true,
-			data: { item },
+			data: { item: await withResolvedEditorLayout(db, collection) },
 		};
 	} catch (error) {
 		if (error instanceof SchemaError) {

@@ -199,6 +199,19 @@ const fieldWidgetOptions = z.record(z.string(), z.unknown()).optional();
 /** Admin sidebar folder label; an empty string clears it like `null`. */
 const navGroupValue = z.string().trim().max(MAX_COLLECTION_GROUP_LENGTH);
 
+/**
+ * Passed through as sent: `applyEditorLayoutUpdate` rejects anything but an
+ * object or null with INVALID_EDITOR_LAYOUT, naming the field and the fix.
+ */
+const editorLayoutInput = z.unknown().meta({
+	description:
+		"An object or null: where each field shows in the content editor, as `header`, `page` and `panel` lists and the `body` field. Each key sent replaces that key; a key set to null returns to its default; null removes the whole setting. Any other value fails with INVALID_EDITOR_LAYOUT.",
+});
+
+const readOnlyResolvedEditorLayout = z.unknown().meta({
+	description: "Read-only. Sending it fails with INVALID_EDITOR_LAYOUT; set editorLayout instead.",
+});
+
 export const createCollectionBody = z
 	.object({
 		slug: z.string().min(1).max(63).regex(slugPattern, "Invalid slug format"),
@@ -216,6 +229,11 @@ export const createCollectionBody = z
 		sortOrder: z.number().int().nullish(),
 		editLocking: z.boolean().optional(),
 		group: navGroupValue.nullish(),
+		editorLayout: editorLayoutInput.optional().meta({
+			description:
+				"Not accepted on create, because the fields don't exist yet. Set it with an update.",
+		}),
+		resolvedEditorLayout: readOnlyResolvedEditorLayout.optional(),
 	})
 	.meta({ id: "CreateCollectionBody" });
 
@@ -241,6 +259,8 @@ export const updateCollectionBody = z
 		titleField: z.string().min(1).max(63).regex(slugPattern, "Invalid field slug format").nullish(),
 		/** Datetime field slug or a system timestamp for the admin list Date column. */
 		dateField: collectionDateField.nullish(),
+		editorLayout: editorLayoutInput.optional(),
+		resolvedEditorLayout: readOnlyResolvedEditorLayout.optional(),
 	})
 	.meta({ id: "UpdateCollectionBody" });
 
@@ -411,8 +431,37 @@ export const collectionSchema = z
 		updatedAt: z.string(),
 		titleField: z.string().nullish(),
 		dateField: z.string().nullish(),
+		editorLayout: z.record(z.string(), z.unknown()).optional(),
 	})
 	.meta({ id: "Collection" });
+
+const editorLayoutItemSchema = z.union([
+	z.string(),
+	z
+		.object({ id: z.string(), label: z.string(), fields: z.array(z.string()) })
+		.meta({ id: "EditorLayoutGroup" }),
+]);
+const editorLayoutSourceSchema = z.enum(["explicit", "default"]);
+
+export const resolvedEditorLayoutSchema = z
+	.object({
+		title: z.string().nullable(),
+		body: z.string().nullable(),
+		header: z.array(z.string()),
+		page: z.array(editorLayoutItemSchema),
+		panel: z.array(editorLayoutItemSchema),
+		source: z.object({
+			header: editorLayoutSourceSchema,
+			page: editorLayoutSourceSchema,
+			panel: editorLayoutSourceSchema,
+			body: editorLayoutSourceSchema,
+		}),
+	})
+	.meta({ id: "ResolvedEditorLayout" });
+
+const collectionWithLayoutSchema = collectionSchema.extend({
+	resolvedEditorLayout: resolvedEditorLayoutSchema,
+});
 
 export const fieldSchema = z
 	.object({
@@ -444,9 +493,13 @@ export const collectionResponseSchema = z
 
 export const collectionWithFieldsResponseSchema = z
 	.object({
-		item: collectionSchema.extend({ fields: z.array(fieldSchema) }),
+		item: collectionWithLayoutSchema.extend({ fields: z.array(fieldSchema) }),
 	})
 	.meta({ id: "CollectionWithFieldsResponse" });
+
+export const collectionWithLayoutResponseSchema = z
+	.object({ item: collectionWithLayoutSchema })
+	.meta({ id: "CollectionWithLayoutResponse" });
 
 export const collectionListResponseSchema = z
 	.object({ items: z.array(collectionSchema) })

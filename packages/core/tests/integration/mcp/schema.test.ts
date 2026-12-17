@@ -602,6 +602,117 @@ describe("schema_update_collection", () => {
 	});
 });
 
+describe("collection editor layout tools", () => {
+	let db: Kysely<Database>;
+	let harness: McpHarness;
+
+	beforeEach(async () => {
+		db = await setupTestDatabase();
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "projects", label: "Projects" });
+		for (const [slug, type] of [
+			["title", "string"],
+			["summary", "text"],
+			["client", "string"],
+			["featured", "boolean"],
+			["content", "portableText"],
+		] as const) {
+			await registry.createField("projects", { slug, label: slug, type });
+		}
+		harness = await connectMcpHarness({ db, userId: ADMIN_ID, userRole: Role.ADMIN });
+	});
+
+	afterEach(async () => {
+		if (harness) await harness.cleanup();
+		await teardownTestDatabase(db);
+	});
+
+	it("sets a layout, and schema_get_collection reads back the setting and the resolved layout", async () => {
+		const editorLayout = { header: ["title", "summary", "client"], panel: ["featured"] };
+		const resolvedEditorLayout = {
+			title: "title",
+			body: "content",
+			header: ["title", "summary", "client"],
+			page: ["content"],
+			panel: ["featured"],
+			source: { header: "explicit", page: "default", panel: "explicit", body: "default" },
+		};
+
+		const updated = await harness.client.callTool({
+			name: "schema_update_collection",
+			arguments: { slug: "projects", editorLayout },
+		});
+		expect(updated.isError, extractText(updated)).toBeFalsy();
+		expect(extractJson<{ item: unknown }>(updated).item).toMatchObject({
+			editorLayout,
+			resolvedEditorLayout,
+		});
+
+		const read = await harness.client.callTool({
+			name: "schema_get_collection",
+			arguments: { slug: "projects" },
+		});
+		expect(read.isError, extractText(read)).toBeFalsy();
+		expect(extractJson(read)).toMatchObject({ editorLayout, resolvedEditorLayout });
+	});
+
+	it("returns resolvedEditorLayout from schema_get_collection before a layout is set", async () => {
+		const read = await harness.client.callTool({
+			name: "schema_get_collection",
+			arguments: { slug: "projects" },
+		});
+		const collection = extractJson<Record<string, unknown>>(read);
+		expect(collection.editorLayout).toBeUndefined();
+		expect(collection.resolvedEditorLayout).toMatchObject({
+			header: ["title", "bylines", "publishedAt", "readingTime"],
+			page: ["summary", "client", "featured", "content"],
+		});
+	});
+
+	it("returns the full validation message when a write fails", async () => {
+		const result = await harness.client.callTool({
+			name: "schema_update_collection",
+			arguments: { slug: "projects", editorLayout: { panel: ["featurd"] } },
+		});
+		expect(result.isError).toBe(true);
+		expect(extractText(result)).toBe(
+			'[INVALID_EDITOR_LAYOUT] editorLayout.panel "featurd" is not a field on "projects" (fields: title, summary, client, featured, content)',
+		);
+		expect((await new SchemaRegistry(db).getCollection("projects"))?.editorLayout).toBeUndefined();
+	});
+
+	it("rejects resolvedEditorLayout on update, as the REST API does", async () => {
+		const result = await harness.client.callTool({
+			name: "schema_update_collection",
+			arguments: { slug: "projects", label: "Work", resolvedEditorLayout: { header: ["title"] } },
+		});
+		expect(result.isError).toBe(true);
+		expect(extractText(result)).toBe(
+			"[INVALID_EDITOR_LAYOUT] resolvedEditorLayout is read-only. Set editorLayout instead.",
+		);
+		expect((await new SchemaRegistry(db).getCollection("projects"))?.label).toBe("Projects");
+	});
+
+	it.each([
+		{
+			key: "editorLayout",
+			message: "Set editorLayout after the collection's fields exist, with an update.",
+		},
+		{
+			key: "resolvedEditorLayout",
+			message: "resolvedEditorLayout is read-only. Set editorLayout instead.",
+		},
+	])("rejects $key on create, as the REST API does", async ({ key, message }) => {
+		const result = await harness.client.callTool({
+			name: "schema_create_collection",
+			arguments: { slug: "events", label: "Events", [key]: { header: ["title"] } },
+		});
+		expect(result.isError).toBe(true);
+		expect(extractText(result)).toBe(`[INVALID_EDITOR_LAYOUT] ${message}`);
+		expect(await new SchemaRegistry(db).getCollection("events")).toBeNull();
+	});
+});
+
 // ---------------------------------------------------------------------------
 // schema_delete_collection
 // ---------------------------------------------------------------------------

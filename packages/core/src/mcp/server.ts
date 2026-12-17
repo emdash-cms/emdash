@@ -313,7 +313,20 @@ const schemaUpdateCollectionToolSchema = z.object({
 	dateField: updateCollectionBody.shape.dateField.describe(
 		"Datetime field slug or system timestamp (publishedAt, createdAt, updatedAt) to use as the Date column and default sort in admin lists; pass null to fall back to last-updated",
 	),
+	editorLayout: updateCollectionBody.shape.editorLayout.describe(
+		"Where each field shows in the content editor: { header?: string[], page?: (string | { id, label, fields })[], panel?: (string | { id, label, fields })[], body?: string | false }. " +
+			"header holds field slugs and the header parts terms, terms:<taxonomy>, bylines, publishedAt and readingTime; page and panel hold field slugs and groups. " +
+			"Each key sent replaces that key, a key set to null returns to its default, and null removes the whole setting. " +
+			"To move a field between places, send both keys in one call.",
+	),
 });
+
+const EDITOR_LAYOUT_GUIDANCE =
+	"Editor layout: list in header what the entry's own page shows above the body, in the same order, using field slugs and the header parts terms, terms:<taxonomy>, bylines, publishedAt and readingTime. " +
+	"Keep the body and the rest of that page's content on the page. " +
+	"Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. " +
+	"When you change the template, update the layout in the same change. " +
+	"Confirm a layout write by checking that the response includes resolvedEditorLayout; a site on an older version accepts the call and ignores the setting.";
 
 const schemaCreateFieldToolSchema = z.object({
 	...createFieldBody.shape,
@@ -2385,7 +2398,9 @@ export function createMcpServer(
 				"boolean, datetime, portableText, image, reference, json, select, " +
 				"multiSelect, slug, blocks), constraints, and validation rules. Blocks fields " +
 				"include every allowed and retired block type version. Use this to " +
-				"understand what data content_create and content_update expect.",
+				"understand what data content_create and content_update expect. " +
+				"resolvedEditorLayout says where each field shows in the content editor; " +
+				"editorLayout is the stored setting, present only when set.",
 			inputSchema: z.object({
 				slug: z
 					.string()
@@ -2401,12 +2416,14 @@ export function createMcpServer(
 			const ec = getEmDash(extra);
 			try {
 				const { SchemaRegistry, expandCollectionBlockFields } = await import("../schema/index.js");
+				const { withResolvedEditorLayout } = await import("../api/handlers/schema.js");
 				const registry = new SchemaRegistry(ec.db);
 				const collection = await registry.getCollectionWithFields(args.slug);
 				if (!collection) {
 					return respondError("NOT_FOUND", `Collection '${args.slug}' not found`);
 				}
-				return jsonResult(await expandCollectionBlockFields(ec.db, collection));
+				const expanded = await expandCollectionBlockFields(ec.db, collection);
+				return jsonResult(await withResolvedEditorLayout(ec.db, expanded, expanded.fields));
 			} catch (error) {
 				return respondHandlerError(error, "SCHEMA_GET_ERROR");
 			}
@@ -2541,6 +2558,8 @@ export function createMcpServer(
 				group: createCollectionBody.shape.group.describe(
 					"Admin sidebar folder shared with other collections of the same group",
 				),
+				editorLayout: createCollectionBody.shape.editorLayout,
+				resolvedEditorLayout: createCollectionBody.shape.resolvedEditorLayout,
 			}),
 		},
 		async (args, extra) => {
@@ -2548,23 +2567,11 @@ export function createMcpServer(
 			requireRole(extra, Role.ADMIN);
 			const ec = getEmDash(extra);
 			try {
-				const { SchemaRegistry } = await import("../schema/index.js");
-				const registry = new SchemaRegistry(ec.db);
-				const collection = await registry.createCollection({
-					slug: args.slug,
-					label: args.label,
-					labelSingular: args.labelSingular,
-					description: args.description,
-					icon: args.icon,
-					// SchemaRegistry.createCollection now defaults `supports` to
-					// ['drafts', 'revisions'] when undefined; pass through verbatim.
-					supports: args.supports,
-					routable: args.routable,
-					editLocking: args.editLocking,
-					group: args.group,
-				});
+				const { handleSchemaCollectionCreate } = await import("../api/handlers/schema.js");
+				const result = await handleSchemaCollectionCreate(ec.db, args);
+				if (!result.success) return unwrap(result);
 				ec.invalidateUrlPatternCache();
-				return jsonResult(collection);
+				return jsonResult(result.data.item);
 			} catch (error) {
 				return respondHandlerError(error, "SCHEMA_CREATE_ERROR");
 			}
@@ -2610,7 +2617,8 @@ export function createMcpServer(
 			description:
 				"Update an existing collection without deleting its table, fields, or content. " +
 				"Only provided settings change; omitted settings keep their current values. " +
-				"The collection slug cannot be changed.",
+				"The collection slug cannot be changed. The response includes resolvedEditorLayout. " +
+				EDITOR_LAYOUT_GUIDANCE,
 			inputSchema: schemaUpdateCollectionToolSchema,
 			annotations: { destructiveHint: false },
 		},

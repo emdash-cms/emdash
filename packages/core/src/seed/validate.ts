@@ -8,6 +8,7 @@ import { getI18nConfig, resolveConfiguredLocale } from "../i18n/config.js";
 import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
+import { applyEditorLayoutUpdate, type EditorLayoutField } from "../schema/editor-layout.js";
 import {
 	FIELD_TYPES,
 	isIndexableFieldType,
@@ -287,6 +288,27 @@ export function validateSeed(
 					) {
 						errors.push(`${prefix}.admin.quickCreate: must be a boolean`);
 					}
+				}
+
+				if (collection.editorLayout !== undefined) {
+					const layoutFields: EditorLayoutField[] = Array.isArray(collection.fields)
+						? collection.fields.flatMap((field) =>
+								isRecord(field) &&
+								typeof field.slug === "string" &&
+								(FIELD_TYPES as readonly string[]).includes(field.type)
+									? [{ slug: field.slug, type: field.type, widget: field.widget }]
+									: [],
+							)
+						: [];
+					const layout = applyEditorLayoutUpdate({
+						collection: collection.slug,
+						stored: undefined,
+						update: collection.editorLayout,
+						titleField:
+							typeof collection.titleField === "string" ? collection.titleField : undefined,
+						fields: layoutFields,
+					});
+					if (!layout.ok) errors.push(`${prefix}: ${layout.message}`);
 				}
 
 				// Validate fields

@@ -18,6 +18,17 @@
 			"urlPattern": "/posts/{slug}",
 			"supports": ["drafts", "revisions", "preview", "search", "seo"],
 			"commentsEnabled": true,
+			"editorLayout": {
+				"header": [
+					"terms:tag",
+					"title",
+					"excerpt",
+					"bylines",
+					"publishedAt",
+					"readingTime",
+					"featured_image"
+				]
+			},
 			"fields": [
 				{
 					"slug": "title",
