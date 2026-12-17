@@ -15,6 +15,8 @@ import type { ConformanceRun } from "./harness.js";
 
 export const EXPORT_TOKEN = "ec_pat_conformance_export_7d2e";
 const REMOVED_AT = "2026-11-29T10:00:00.000Z";
+const CONFIG_FAILURE_PATTERN =
+	/bakery-cache.*has no domain.*--restore again.*create it on the platform/;
 
 /** What the removal tests use in place of a site's API and of `emdash site export`. */
 export interface Removal {
@@ -492,9 +494,7 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect(result.sites[0]?.steps.at(-1)).toMatchObject({ name: "config", status: "failed" });
 		expect(result.sites[0]?.error).toMatchObject({
 			code: "PLATFORM_ERROR",
-			message: expect.stringMatching(
-				/bakery-cache.*has no domain.*--restore again.*create it on the platform/,
-			),
+			message: expect.stringMatching(CONFIG_FAILURE_PATTERN),
 		});
 		expect(run.observed.calls).not.toContain("ensureSchedule");
 		expect(run.observed.calls).not.toContain("attachDomain");
