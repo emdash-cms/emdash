@@ -36,7 +36,7 @@ export default defineFleet({
 });
 ```
 
-- `name` identifies the fleet. Don't change it once a site is provisioned: each site's database records it, and `provision` and `reconcile` leave a database that records another name alone.
+- `name` identifies the fleet. It can't hold a control character. Don't change it once a site is provisioned: each site's database records it, and `provision` and `reconcile` leave a database that records another name alone.
 - `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter. Don't rename a key or reuse it for another site: a site's resources are named after its key, and its database records it.
 - `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
@@ -247,7 +247,7 @@ for (const site of result.sites) {
 
 `loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value it finds, such as `sites.bakery.url`. A process imports a config file once, so a second call for the same path returns the config as it was first loaded, even if the file has changed.
 
-`provision()`, `reconcile()`, `abandon()` and `adopt()` take the same fleet and return the command result. `provision()` returns the sign-in link in the result only when `signInLink` is set.
+`provision()`, `reconcile()`, `abandon()` and `adopt()` take the same fleet and return the command result. `provision()` returns the sign-in link in the result only when `signInLink` is set. It trims `admin`, and throws a `FleetUsageError` with the code `OPTION_INVALID` for a value that isn't an email address.
 
 ## Write a provider
 
