@@ -385,6 +385,15 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		}
 	}
 
+	async function deleteUsers(fleet: LoadedFleet): Promise<void> {
+		const db = await run.provider().connectDatabase(run.spec(fleet));
+		try {
+			await db.deleteFrom("users").execute();
+		} finally {
+			await db.destroy();
+		}
+	}
+
 	it("brings a removed site back: its schedule, its domain, and then the marker", async () => {
 		const loaded = await removed();
 
@@ -494,14 +503,19 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect((await run.provider().boundDatabase(run.spec(original)))?.id).toBe(bound?.id);
 	});
 
-	it("doesn't restore a site when setup never finished in its database", async () => {
+	it.for([
+		["setup never finished in its database", undoSetup, "setup never finished in the database"],
+		["its database has no user", deleteUsers, "has no user"],
+	] as const)("doesn't restore a site when %s", async ([, change, reason]) => {
 		const loaded = await removed();
-		await undoSetup(loaded);
+		await change(loaded);
 		run.observed.calls.length = 0;
 
 		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
 			code: "RESTORE_REFUSED",
-			message: expect.stringContaining("would publish a site that anyone can claim"),
+			message: expect.stringMatching(
+				new RegExp(`${reason}.*would publish a site that anyone can claim`),
+			),
 		});
 		expect(run.observed.calls).not.toContain("ensureSchedule");
 		expect(run.observed.calls).not.toContain("attachDomain");
