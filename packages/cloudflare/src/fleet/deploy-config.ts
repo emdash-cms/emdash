@@ -100,14 +100,20 @@ export function consumedQueues(config: WranglerConfig): string[] {
 	return bindingEntries(queues, "consumers").map((entry) => String(entry.queue));
 }
 
-/** The R2 bindings that name a jurisdiction. */
-export function r2Jurisdictions(
+/** The D1 and R2 bindings that name a jurisdiction. */
+export function storageJurisdictions(
 	config: WranglerConfig,
-): { binding: string; jurisdiction: string }[] {
-	return bindingEntries(config, "r2_buckets").flatMap((entry) =>
-		typeof entry.binding === "string" && typeof entry.jurisdiction === "string"
-			? [{ binding: entry.binding, jurisdiction: entry.jurisdiction }]
-			: [],
+): { type: "d1" | "r2"; binding: string; jurisdiction: string }[] {
+	const fields = [
+		["d1_databases", "d1"],
+		["r2_buckets", "r2"],
+	] as const;
+	return fields.flatMap(([field, type]) =>
+		bindingEntries(config, field).flatMap((entry) =>
+			typeof entry.binding === "string" && typeof entry.jurisdiction === "string"
+				? [{ type, binding: entry.binding, jurisdiction: entry.jurisdiction }]
+				: [],
+		),
 	);
 }
 
