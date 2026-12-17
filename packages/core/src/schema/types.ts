@@ -6,6 +6,7 @@
  */
 
 import type { BlockType } from "./block-types.js";
+import type { StoredEditorLayout } from "./editor-layout.js";
 
 /**
  * Supported field types
@@ -287,6 +288,11 @@ export interface Collection {
 	 * (`publishedAt`, `createdAt`, or `updatedAt`). Defaults to last-updated.
 	 */
 	dateField?: string;
+	/**
+	 * Where each field shows in the content editor, as stored. Present only
+	 * when set; `resolveEditorLayout()` turns it into the full layout.
+	 */
+	editorLayout?: StoredEditorLayout;
 	/** URL pattern with {slug} placeholder (e.g. "/{slug}", "/blog/{slug}") */
 	urlPattern?: string;
 	/** Whether published entries require a public slug. Defaults to true. */
@@ -412,6 +418,13 @@ export interface UpdateCollectionInput {
 	 * `updatedAt`) for the Date column; `null`/`""` clears back to the default.
 	 */
 	dateField?: string | null;
+	/**
+	 * Editor layout keys to set. A key set to `null` returns to its default;
+	 * `null` removes the whole setting. Validated against the collection's fields.
+	 */
+	editorLayout?: unknown;
+	/** Replace the whole stored editor layout with `editorLayout` instead of merging by key. */
+	replaceEditorLayout?: boolean;
 }
 
 /**

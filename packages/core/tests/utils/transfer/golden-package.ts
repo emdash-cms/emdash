@@ -338,6 +338,7 @@ export function goldenRecords(
 		routable: true,
 		editLocking: true,
 		navGroup: "Content",
+		editorLayout: { header: ["title", "bylines"], panel: [] },
 		createdAt: T0,
 		updatedAt: T0,
 	});
