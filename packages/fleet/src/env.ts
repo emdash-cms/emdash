@@ -85,8 +85,9 @@ export async function gitTracking(
 	file: string,
 	options: { timeoutMs?: number } = {},
 ): Promise<Tracking> {
-	// Git is asked about the real path: it has the name in the case Git stored
-	// it in, and for a link it is the file whose text is read.
+	// Git is asked about the real path. For a link, that is the file whose text
+	// is read. It also spells the name as the file system stored it, and
+	// `ls-files` matches names case-sensitively even where the file system doesn't.
 	const real = await realpath(file);
 	const directory = dirname(real);
 	if (!insideRepository(directory)) return "untracked";
