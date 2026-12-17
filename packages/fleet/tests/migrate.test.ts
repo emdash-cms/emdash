@@ -62,6 +62,21 @@ describe("the emdash migrate runner", () => {
 		});
 	});
 
+	it("keeps a fixed length of each line emdash migrate printed", async () => {
+		await installEmdash(
+			`console.error("Migration failed: " + "x".repeat(10_000));\nprocess.exit(1);\n`,
+		);
+
+		const failure = await cliMigrator
+			.status(migration(projectDir))
+			.catch((error: unknown) => error);
+
+		expect(failure).toBeInstanceOf(Error);
+		const { message } = failure as Error;
+		expect(message).toMatch(/^emdash migrate failed: Migration failed: x+…$/);
+		expect(message.length).toBeLessThan(1_000);
+	});
+
 	it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
 		"stops emdash migrate on %s, then passes the signal on",
 		async (signal) => {

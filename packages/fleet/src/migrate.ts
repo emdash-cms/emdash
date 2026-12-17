@@ -9,6 +9,7 @@ import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
+const STDERR_LINE_CHARACTERS = 500;
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const RATE_LIMIT_PATTERN = /(?<![\w.])429(?![\w.])|rate limit|too many requests/i;
 
@@ -41,7 +42,14 @@ const reportSchema = z.object({
 });
 
 function tail(text: string): string {
-	return text.trim().split("\n").slice(-STDERR_TAIL_LINES).join("\n");
+	return text
+		.trim()
+		.split("\n")
+		.slice(-STDERR_TAIL_LINES)
+		.map((line) =>
+			line.length > STDERR_LINE_CHARACTERS ? `${line.slice(0, STDERR_LINE_CHARACTERS)}…` : line,
+		)
+		.join("\n");
 }
 
 const PROJECT_ROOT_MARKERS = [
