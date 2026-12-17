@@ -898,6 +898,18 @@ export async function provision(
 	if (site.layout === "repo") {
 		return commandResult("provision", [await provisionRepoSite(fleet, site, options)]);
 	}
+	const repoOption =
+		options.template !== undefined
+			? "--template"
+			: (options.passEnv ?? []).length > 0
+				? "--pass-env"
+				: undefined;
+	if (repoOption) {
+		throw new FleetUsageError(
+			"OPTION_INVALID",
+			`${repoOption} is for a site in the repo layout, and "${site.key}" is in the shared layout.`,
+		);
+	}
 	const { provider, credentials } = requireProvider(fleet, "provision", {
 		env,
 		dryRun,

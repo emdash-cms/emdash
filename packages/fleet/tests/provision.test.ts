@@ -10,7 +10,7 @@ import { ADMIN, statuses, useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { FIXTURE_VERSION } from "../src/conformance/project.js";
 import { FleetProviderError, type FleetProvider, type ProviderContext } from "../src/provider.js";
-import { ENCRYPTION_KEY_SECRET, provision } from "../src/provision.js";
+import { ENCRYPTION_KEY_SECRET, provision, type ProvisionOptions } from "../src/provision.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
 
 /** Wraps a provider so that one operation fails with `message` built from its arguments. */
@@ -234,6 +234,22 @@ describe("provision", () => {
 			await expect(
 				provision(fleet, "bakery", commands.options({ linkTtlSeconds })),
 			).rejects.toMatchObject({ code: "OPTION_INVALID" });
+			expect((await run.inspect(fleet)).found).toEqual({});
+		},
+	);
+
+	it.each<[string, Partial<ProvisionOptions>]>([
+		["--template", { template: "github:example-agency/templates/site" }],
+		["--pass-env", { passEnv: ["NPM_TOKEN"] }],
+	])(
+		"refuses %s for a site in the shared layout before it changes anything",
+		async (option, extra) => {
+			const fleet = run.fleet();
+
+			await expect(provision(fleet, "bakery", commands.options(extra))).rejects.toMatchObject({
+				code: "OPTION_INVALID",
+				message: expect.stringContaining(`${option} is for a site in the repo layout`),
+			});
 			expect((await run.inspect(fleet)).found).toEqual({});
 		},
 	);
