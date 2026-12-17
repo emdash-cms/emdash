@@ -72,8 +72,11 @@ const checkRunsSchema = z.object({
 
 const errorSchema = z.object({
 	message: z.string(),
-	errors: z.array(z.object({ message: z.string().optional() })).optional(),
+	// Some routes list plain strings here.
+	errors: z.array(z.unknown()).optional(),
 });
+
+const errorItemSchema = z.object({ message: z.string() });
 
 type Checks = PullRequestState["checks"];
 type PullRequest = z.infer<typeof pullRequestSchema>;
@@ -313,7 +316,14 @@ class GitHubHost implements RepositoryHost {
 			if (existing) return existing;
 			const said = errorSchema.safeParse(created.body);
 			const reasons = said.success
-				? [said.data.message, ...(said.data.errors ?? []).map((error) => error.message ?? "")]
+				? [
+						said.data.message,
+						...(said.data.errors ?? []).map((error) => {
+							if (typeof error === "string") return error;
+							const item = errorItemSchema.safeParse(error);
+							return item.success ? item.data.message : "";
+						}),
+					]
 						.filter((reason) => reason !== "")
 						.join(" ")
 				: "";

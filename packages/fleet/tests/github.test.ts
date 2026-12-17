@@ -380,20 +380,23 @@ describe("the GitHub repository host", () => {
 			expect(api.repositories.has("example-agency/lantern-site")).toBe(false);
 		});
 
-		it("reports a refusal it can't explain with GitHub's own words", async () => {
-			api.next = new Response(
-				JSON.stringify({
-					message: "Repository creation failed.",
-					errors: [{ resource: "Repository", field: "name", message: "name is too long" }],
-				}),
-				{ status: 422, headers: { "Content-Type": "application/json" } },
-			);
+		it.each<[string, unknown[]]>([
+			["objects", [{ resource: "Repository", field: "name", message: "name is too long" }]],
+			["plain strings", ["name is too long"]],
+		])(
+			"reports a refusal it can't explain with GitHub's own words, from errors listed as %s",
+			async (_, errors) => {
+				api.next = new Response(
+					JSON.stringify({ message: "Repository creation failed.", errors }),
+					{ status: 422, headers: { "Content-Type": "application/json" } },
+				);
 
-			const error = await failure(host.createRepository!(site(NEW)));
+				const error = await failure(host.createRepository!(site(NEW)));
 
-			expect(error.code).toBe("HOST_ERROR");
-			expect(error.message).toContain("Repository creation failed. name is too long");
-		});
+				expect(error.code).toBe("HOST_ERROR");
+				expect(error.message).toContain("Repository creation failed. name is too long");
+			},
+		);
 	});
 
 	describe("errors", () => {
@@ -464,6 +467,18 @@ describe("the GitHub repository host", () => {
 			api.next = new Response(JSON.stringify({ full_name: REPOSITORY }), { status: 200 });
 
 			expect((await failure(host.findRepository(site()))).code).toBe("HOST_ERROR");
+		});
+
+		it("keeps GitHub's message when the answer lists its errors as plain strings", async () => {
+			api.next = new Response(
+				JSON.stringify({ message: "Validation Failed", errors: ["The name is reserved"] }),
+				{ status: 422 },
+			);
+
+			const error = await failure(host.findRepository(site()));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).toContain("Validation Failed");
 		});
 
 		it("keeps a long or hostile error message short", async () => {
