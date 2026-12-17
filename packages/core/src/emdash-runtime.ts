@@ -73,8 +73,7 @@ import {
 	type RuntimeMigrationMode,
 } from "./database/migrations/policy.js";
 import {
-	getAppliedMigrationCount,
-	isMigrationCountCurrent,
+	isLatestMigrationApplied,
 	MIGRATION_RACE_WAIT_MS,
 	MigrationFailedError,
 	MigrationLockHeldError,
@@ -123,7 +122,11 @@ import {
 	toScheduledRejectionReason,
 	type ScheduledPolicyRejection,
 } from "./plugins/content-policy.js";
-import { createCommentAccess, createTaxonomyAccessWithWrite } from "./plugins/context.js";
+import {
+	createCommentAccess,
+	createTaxonomyAccessWithWrite,
+	normalizeHostPattern,
+} from "./plugins/context.js";
 import type { ContentActionCallbacks, ContentWriteGuard } from "./plugins/context.js";
 import type { PluginContentCacheInvalidator } from "./plugins/routes.js";
 import {
@@ -196,6 +199,16 @@ function assertPluginCommentStatus(
 	}
 }
 
+function refusePluginStatusWrite(input: ContentWriteInput): void {
+	if (!Object.hasOwn(input, "status")) return;
+	throw Object.assign(
+		new Error(
+			"status cannot be set in content data; use content.publish(), content.unpublish() or content.schedule()",
+		),
+		{ name: "VALIDATION_ERROR", code: "VALIDATION_ERROR" },
+	);
+}
+
 function getLocaleCasingRepairVersion(locales: readonly string[]): string | null {
 	if (locales.length === 0) return null;
 	return `1:${locales.toSorted().join(",")}`;
@@ -222,6 +235,12 @@ function isModerationDecision(value: unknown): value is ModerationDecision {
 	}
 	return !("reason" in value) || value.reason === undefined || typeof value.reason === "string";
 }
+
+type StorageIndexRegistryRow = {
+	plugin_id: string;
+	collection: string;
+	index_name: string;
+};
 
 /** Combined result from a single-pass page contribution collection */
 interface PageContributions {
@@ -474,6 +493,14 @@ function hasDraftDataChanged(params: {
 const ARRAY_FIELD_TYPES = new Set<string>(["portableText", "multiSelect", "repeater"]);
 const MAX_DRAFT_STAGE_ATTEMPTS = 32;
 const PLUGIN_INVOCATION_RELEASE_GRACE_MS = 60_000;
+
+function isContentSaveHook(hookName: string | undefined): boolean {
+	return hookName === "content:beforeSave" || hookName === "content:afterSave";
+}
+
+function isContentDeleteHook(hookName: string | undefined): boolean {
+	return hookName === "content:beforeDelete" || hookName === "content:afterDelete";
+}
 /** Publish errors a scheduled retry cannot clear: the entry has to change first. */
 const SCHEDULED_REFUSAL_CODES: ReadonlySet<string> = new Set(["VALIDATION_ERROR", "SLUG_CONFLICT"]);
 
@@ -1003,7 +1030,7 @@ function allowedBrowserImageHosts(
 		return ["*"];
 	}
 	if (capabilities.includes("network:request") || capabilities.includes("network:fetch")) {
-		return allowedHosts;
+		return allowedHosts.flatMap((pattern) => normalizeHostPattern(pattern) ?? []);
 	}
 	return [];
 }
@@ -1056,6 +1083,8 @@ export class EmDashRuntime {
 		string,
 		PluginContentCacheInvalidator
 	>();
+	/** The hook each running sandbox hook invocation was started for, by invocation key. */
+	private readonly pluginInvocationHooks = new Map<string, string>();
 	private pluginContentCacheInvalidator?: PluginContentCacheInvalidator;
 
 	/**
@@ -1345,7 +1374,7 @@ export class EmDashRuntime {
 
 	/**
 	 * Time-gated maintenance pass shared by Cloudflare `scheduled()` and the
-	 * Node timer scheduler. Scheduled publishing and the heartbeat run every
+	 * Node timer scheduler. Scheduled publishing and the heartbeat check run every
 	 * tick; the heavier bookkeeping cleanups run only on the top of the hour so
 	 * per-minute work stays proportional to what is actually due. This keeps the
 	 * cold-start CPU budget on Workers Free from being consumed by cleanup
@@ -1470,6 +1499,7 @@ export class EmDashRuntime {
 		pluginId: string,
 		isCurrentClaim: () => boolean,
 		syncState: { needsReconciliation: boolean; pendingDrops: number },
+		readRegistry?: () => Promise<StorageIndexRegistryRow[]>,
 	): Promise<StorageIndexSyncResult> {
 		const candidates = [...this.getStorageIndexPlugins().values()].filter(
 			(plugin) => !this.storageIndexesReady.has(plugin.id) && plugin.id === pluginId,
@@ -1492,11 +1522,13 @@ export class EmDashRuntime {
 
 		for (const plugin of candidates) {
 			try {
-				const stored = await db
-					.selectFrom("_plugin_indexes")
-					.select(["collection", "index_name"])
-					.where("plugin_id", "=", plugin.id)
-					.execute();
+				const stored = readRegistry
+					? (await readRegistry()).filter((row) => row.plugin_id === plugin.id)
+					: await db
+							.selectFrom("_plugin_indexes")
+							.select(["collection", "index_name"])
+							.where("plugin_id", "=", plugin.id)
+							.execute();
 				// A reclaimed owner must not resume DDL after its replacement has synchronized.
 				if (!isCurrentClaim()) continue;
 				const storage = { ...plugin.storage };
@@ -1574,14 +1606,28 @@ export class EmDashRuntime {
 	 * another request's promise, which can be stranded by cancellation on Workers.
 	 */
 	async ensureStorageIndexesSynced(pluginId?: string): Promise<boolean> {
-		if (!pluginId) {
-			const results = await Promise.all(
-				Array.from(this.getStorageIndexPlugins().keys(), (id) =>
-					this.ensureStorageIndexesSynced(id),
-				),
-			);
-			return results.every(Boolean);
-		}
+		if (pluginId) return this.ensurePluginStorageIndexesSynced(pluginId);
+
+		// Keep the snapshot local to this pass so later retries and version
+		// changes cannot reuse its registry rows.
+		let registry: Promise<StorageIndexRegistryRow[]> | undefined;
+		const readRegistry = () =>
+			(registry ??= this.db
+				.selectFrom("_plugin_indexes")
+				.select(["plugin_id", "collection", "index_name"])
+				.execute());
+		const results = await Promise.all(
+			Array.from(this.getStorageIndexPlugins().keys(), (id) =>
+				this.ensurePluginStorageIndexesSynced(id, readRegistry),
+			),
+		);
+		return results.every(Boolean);
+	}
+
+	private async ensurePluginStorageIndexesSynced(
+		pluginId: string,
+		readRegistry?: () => Promise<StorageIndexRegistryRow[]>,
+	): Promise<boolean> {
 		if (this.storageIndexesReady.has(pluginId)) return true;
 
 		const declaration = this.getStorageIndexPlugins().get(pluginId);
@@ -1615,7 +1661,7 @@ export class EmDashRuntime {
 					// An issued DROP can still execute even if its request never resumes.
 					// Reclaiming the JS lock cannot fence that database-side operation.
 					if (syncState.pendingDrops > 0) return false;
-					await this.runStorageIndexSync(pluginId, isCurrentClaim, syncState);
+					await this.runStorageIndexSync(pluginId, isCurrentClaim, syncState, readRegistry);
 					const ready = isReady();
 					if (isCurrentClaim() && !ready) syncState.lastFailure = { declaration };
 					return ready;
@@ -2780,24 +2826,24 @@ export class EmDashRuntime {
 			return reads;
 		};
 
-		// The applied-migration count rides in the cold-start batch on the
+		// The latest-migration check rides in the cold-start batch on the
 		// coalescing connection instead of costing its own round trip first. In
 		// auto mode the policy uses it for its fast path. Reads in a batch whose
-		// count was current saw a fully migrated schema; otherwise they run again
+		// check passed saw a fully migrated schema; otherwise they run again
 		// once the policy has finished.
 		let migrationsCurrent = false;
 		let foldedColdStartReads: ReturnType<typeof runColdStartReads> | undefined;
-		let appliedMigrationCount: Promise<number | null | undefined> | undefined;
+		let latestMigrationApplied: Promise<boolean | null | undefined> | undefined;
 		// Only fold when getDatabase will actually initialize: a cached db needs
-		// no count, and during a backoff getDatabase throws without touching the
+		// no check, and during a backoff getDatabase throws without touching the
 		// database, so neither should the reads.
 		if (
 			coalescingDb &&
 			(deps.migrationMode ?? "auto") === "auto" &&
 			EmDashRuntime.databaseNeedsInit(deps)
 		) {
-			// A read error leaves the policy to read the count itself.
-			appliedMigrationCount = getAppliedMigrationCount(coalescingDb).catch(() => undefined);
+			// A read error leaves the policy to retry the check itself.
+			latestMigrationApplied = isLatestMigrationApplied(coalescingDb).catch(() => undefined);
 			foldedColdStartReads = runColdStartReads(coalescingDb);
 		}
 
@@ -2805,9 +2851,9 @@ export class EmDashRuntime {
 		let db: Kysely<Database>;
 		try {
 			db = await phase("rt.db", "DB init + migration policy", async () => {
-				const count = await appliedMigrationCount;
-				migrationsCurrent = isMigrationCountCurrent(count);
-				return EmDashRuntime.getDatabase(deps, { appliedMigrationCount: count });
+				const latestApplied = await latestMigrationApplied;
+				migrationsCurrent = latestApplied === true;
+				return EmDashRuntime.getDatabase(deps, { latestMigrationApplied: latestApplied });
 			});
 		} catch (error) {
 			// Drain the folded reads without letting a secondary read failure
@@ -3372,12 +3418,12 @@ export class EmDashRuntime {
 	/**
 	 * Get or create database instance
 	 *
-	 * `appliedMigrationCount` is a count the caller already read from this
+	 * `latestMigrationApplied` is a check the caller already ran against this
 	 * database; the migration policy uses it rather than reading its own.
 	 */
 	private static async getDatabase(
 		deps: RuntimeDependencies,
-		options?: { appliedMigrationCount?: number | null },
+		options?: { latestMigrationApplied?: boolean | null },
 	): Promise<Kysely<Database>> {
 		// Only use the per-request `ctx.db` when it's an isolated instance
 		// (playground / DO preview). Plain D1 Sessions set `ctx.db` on every
@@ -3441,7 +3487,7 @@ export class EmDashRuntime {
 				try {
 					await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto", {
 						contentRowLimit: autoMigrationContentRowLimit(),
-						appliedCount: options?.appliedMigrationCount,
+						latestMigrationApplied: options?.latestMigrationApplied,
 					});
 				} catch (error) {
 					// Only a failed migration run, a lock its holder left behind, or
@@ -3620,6 +3666,7 @@ export class EmDashRuntime {
 				createSandboxRunnerOptions(
 					{
 						db,
+						database: deps.config.database,
 						beforeContentWrite: () => assertSiteWriteAllowed(db),
 						taxonomyWrite: createTaxonomyAccessWithWrite(db),
 						now: deps.now,
@@ -3777,6 +3824,7 @@ export class EmDashRuntime {
 				createSandboxRunnerOptions(
 					{
 						db,
+						database: deps.config.database,
 						beforeContentWrite: () => assertSiteWriteAllowed(db),
 						taxonomyWrite: createTaxonomyAccessWithWrite(db),
 						now: deps.now,
@@ -5288,17 +5336,24 @@ export class EmDashRuntime {
 	}
 
 	async handleContentDelete(collection: string, id: string, options: { actor?: ActorInfo } = {}) {
-		return this.withRoomHold({ collection, id }, options, () => this.trashEntry(collection, id));
+		return this.withRoomHold({ collection, id }, options, () =>
+			this.trashEntry(collection, id, options),
+		);
 	}
 
 	private async trashEntry(
 		collection: string,
 		id: string,
-		options: { skipHooks?: boolean; exactId?: boolean } = {},
+		options: {
+			skipHooks?: boolean;
+			skipAfterDelete?: boolean;
+			exactId?: boolean;
+			actor?: ActorInfo;
+		} = {},
 	) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
-			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
+			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection, options.actor);
 			if (!allowed) {
 				return {
 					success: false as const,
@@ -5322,8 +5377,8 @@ export class EmDashRuntime {
 		}
 
 		// Run afterDelete hooks (deferred past the response via after())
-		if (!options.skipHooks && result.success) {
-			this.runAfterDeleteHooks(id, collection, false);
+		if (!options.skipHooks && !options.skipAfterDelete && result.success) {
+			this.runAfterDeleteHooks(id, collection, false, options.actor);
 		}
 
 		return result;
@@ -5338,8 +5393,13 @@ export class EmDashRuntime {
 		currentRuntime: () => EmDashRuntime | null = requireRuntime,
 	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
 		const contentActions: ContentActionCallbacks = {
-			begin: (pluginId, invocationId, invalidateContentCache) =>
-				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
+			begin: (pluginId, invocationId, invalidateContentCache, hookName) =>
+				requireRuntime().beginPluginInvocation(
+					pluginId,
+					invocationId,
+					invalidateContentCache,
+					hookName,
+				),
 			flush: (pluginId, invocationId, final) =>
 				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
 			invalidateMedia: async (pluginId, storageKey, invocationId, invalidateContentCache) =>
@@ -5391,8 +5451,8 @@ export class EmDashRuntime {
 				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
 			update: (pluginId, collection, id, data) =>
 				requireRuntime().pluginContentUpdate(pluginId, collection, id, data),
-			delete: (pluginId, collection, id) =>
-				requireRuntime().pluginContentDelete(pluginId, collection, id),
+			delete: (pluginId, collection, id, invocationId) =>
+				requireRuntime().pluginContentDelete(pluginId, collection, id, invocationId),
 			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
 				requireRuntime().pluginRestore(
 					pluginId,
@@ -5415,6 +5475,7 @@ export class EmDashRuntime {
 		input: ContentWriteInput,
 		options?: Parameters<PluginContentCreateCallback>[3],
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		const { seo, ...data } = input;
 		const result = await this.handleContentCreate(
 			collection,
@@ -5426,7 +5487,7 @@ export class EmDashRuntime {
 			},
 			{
 				skipSaveHooks: options?.sandboxOrigin
-					? options.originHook !== undefined
+					? isContentSaveHook(this.pluginInvocationHook(pluginId, options.invocationId))
 					: getActiveContentSaveHookName() != null,
 				excludeAfterSavePluginId: pluginId,
 			},
@@ -5456,9 +5517,9 @@ export class EmDashRuntime {
 
 	/**
 	 * Save a sandboxed plugin's update to an entry the way the REST API saves
-	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
-	 * is the entry's status; a `status` of another type is ignored. Every other
-	 * key, including `seo`, is a field value. Content save hooks do not run.
+	 * one. `slug` in the plugin's data is the entry's slug. `status` is refused:
+	 * publication state changes only through the publish operations. Every
+	 * other key, including `seo`, is a field value. Content save hooks do not run.
 	 */
 	async pluginContentUpdate(
 		_pluginId: string,
@@ -5466,20 +5527,20 @@ export class EmDashRuntime {
 		id: string,
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		if (!(await this.pluginWriteTargetExists(collection, id))) {
 			throw Object.assign(new Error(`Content item not found: ${id}`), {
 				name: "NOT_FOUND",
 				code: "NOT_FOUND",
 			});
 		}
-		const { slug, status, ...data } = input;
+		const { slug, ...data } = input;
 		const result = await this.handleContentUpdate(
 			collection,
 			id,
 			{
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
-				...(typeof status === "string" ? { status } : {}),
 			},
 			{ skipSaveHooks: true, exactId: true },
 		);
@@ -5493,13 +5554,23 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Move an entry to Trash for a sandboxed plugin the way the REST API does.
-	 * Resolves `false` when there is no such entry. Content delete hooks do not run.
+	 * Move an entry to Trash for a sandboxed plugin the way the REST API does,
+	 * running the `content:beforeDelete` hooks so they can stop it. Resolves
+	 * `false` when there is no such entry. `content:afterDelete` hooks don't run:
+	 * they act with other plugins' credentials, such as removing syndicated
+	 * copies, which `content:write` alone must not trigger. When the host started
+	 * the calling invocation for a content delete hook, no delete hooks run.
 	 */
-	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
+	async pluginContentDelete(
+		pluginId: string,
+		collection: string,
+		id: string,
+		invocationId?: string,
+	): Promise<boolean> {
 		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const skipHooks = isContentDeleteHook(this.pluginInvocationHook(pluginId, invocationId));
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
-			this.trashEntry(collection, id, { skipHooks: true, exactId: true }),
+			this.trashEntry(collection, id, { skipHooks, skipAfterDelete: true, exactId: true }),
 		);
 		if (result.success) return true;
 		if (result.error.code === "NOT_FOUND") return false;
@@ -5525,6 +5596,7 @@ export class EmDashRuntime {
 		id: string,
 		options: {
 			_rev?: string;
+			actor?: ActorInfo;
 			origin?: ContentActionOrigin;
 			pluginInvocationId?: string;
 		} = {},
@@ -5541,13 +5613,14 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
 		return result;
 	}
 
-	async handleContentPermanentDelete(collection: string, id: string) {
+	async handleContentPermanentDelete(collection: string, id: string, actor?: ActorInfo) {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 		const result = await handleContentPermanentDelete(this.db, collection, id);
 		if (result.success) {
@@ -5557,7 +5630,7 @@ export class EmDashRuntime {
 
 		// Run afterDelete hooks so plugins (e.g. AI Search) can clean up
 		if (result.success) {
-			this.runAfterDeleteHooks(id, collection, true);
+			this.runAfterDeleteHooks(id, collection, true, actor);
 		}
 
 		return result;
@@ -5793,7 +5866,7 @@ export class EmDashRuntime {
 			async (resolvedId) =>
 				this.pluginVersionedResult(
 					await this.handleContentUnschedule(collection, resolvedId, {
-						...options,
+						_rev: options._rev,
 						origin: { source: "plugin", pluginId },
 						pluginInvocationId: invocationId,
 					}),
@@ -5819,7 +5892,7 @@ export class EmDashRuntime {
 			async (resolvedId) =>
 				this.pluginVersionedResult(
 					await this.handleContentRestore(collection, resolvedId, {
-						...options,
+						_rev: options._rev,
 						origin: { source: "plugin", pluginId },
 						pluginInvocationId: invocationId,
 					}),
@@ -6097,7 +6170,13 @@ export class EmDashRuntime {
 				});
 				if (!unscheduled.success) return unscheduled;
 				await this.refreshContentUsageAfterSuccessfulWrite(collection, [unscheduled.data.item.id]);
-				this.runAfterUnscheduleHooks(contentItemToRecord(unscheduled.data.item), collection);
+				this.runAfterUnscheduleHooks(
+					contentItemToRecord(unscheduled.data.item),
+					collection,
+					undefined,
+					undefined,
+					options.actor,
+				);
 			}
 			return { success: false as const, error: policy.error };
 		}
@@ -6141,6 +6220,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -6185,6 +6265,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -6243,6 +6324,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -6276,6 +6358,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -6337,7 +6420,7 @@ export class EmDashRuntime {
 		return handleMediaGet(this.db, id);
 	}
 
-	async handleMediaUpload(input: MediaUploadInput) {
+	async handleMediaUpload(input: MediaUploadInput, actor?: ActorInfo) {
 		if (!this.storage) {
 			return {
 				success: false as const,
@@ -6357,19 +6440,25 @@ export class EmDashRuntime {
 		);
 		if (result.success && !result.data.deduplicated && this.hooks.hasHooks("media:afterUpload")) {
 			const item = result.data.item;
-			await this.hooks.runMediaAfterUpload({
-				id: item.id,
-				filename: item.filename,
-				mimeType: item.mimeType,
-				size: item.size,
-				url: item.url,
-				createdAt: item.createdAt,
-			});
+			await this.hooks.runMediaAfterUpload(
+				{
+					id: item.id,
+					filename: item.filename,
+					mimeType: item.mimeType,
+					size: item.size,
+					url: item.url,
+					createdAt: item.createdAt,
+				},
+				actor,
+			);
 		}
 		return result;
 	}
 
-	async handleMediaRegisterUpload(input: { storageKey: string; authorId?: string }) {
+	async handleMediaRegisterUpload(
+		input: { storageKey: string; authorId?: string },
+		actor?: ActorInfo,
+	) {
 		if (!this.storage) {
 			return {
 				success: false as const,
@@ -6388,27 +6477,30 @@ export class EmDashRuntime {
 				url: `/media/${item.id}/${item.filename}`,
 				createdAt: item.createdAt,
 			};
-			this.runMediaAfterUploadHook(mediaItem);
+			this.runMediaAfterUploadHook(mediaItem, actor);
 		}
 
 		return result;
 	}
 
-	async handleMediaCreate(input: {
-		filename: string;
-		mimeType: string;
-		size?: number;
-		width?: number;
-		height?: number;
-		alt?: string;
-		caption?: string;
-		storageKey: string;
-		contentHash?: string;
-		blurhash?: string;
-		dominantColor?: string;
-		authorId?: string;
-		folderId?: string | null;
-	}) {
+	async handleMediaCreate(
+		input: {
+			filename: string;
+			mimeType: string;
+			size?: number;
+			width?: number;
+			height?: number;
+			alt?: string;
+			caption?: string;
+			storageKey: string;
+			contentHash?: string;
+			blurhash?: string;
+			dominantColor?: string;
+			authorId?: string;
+			folderId?: string | null;
+		},
+		actor?: ActorInfo,
+	) {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
@@ -6447,7 +6539,7 @@ export class EmDashRuntime {
 				url: `/media/${item.id}/${item.filename}`,
 				createdAt: item.createdAt,
 			};
-			this.runMediaAfterUploadHook(mediaItem);
+			this.runMediaAfterUploadHook(mediaItem, actor);
 		}
 
 		return result;
@@ -6486,6 +6578,7 @@ export class EmDashRuntime {
 		id: string,
 		expectedStorageKey: string,
 		input: { size: number; width: number; height: number; contentHash: string },
+		actor?: ActorInfo,
 	) {
 		const result = await handleMediaReplaceMetadata(this.db, id, expectedStorageKey, input);
 		if (result.success) {
@@ -6500,7 +6593,7 @@ export class EmDashRuntime {
 					url: `/media/${item.id}/${item.filename}`,
 					createdAt: item.createdAt,
 				};
-				this.runMediaAfterUploadHook(mediaItem);
+				this.runMediaAfterUploadHook(mediaItem, actor);
 			}
 		}
 		return result;
@@ -7356,8 +7449,13 @@ export class EmDashRuntime {
 		if (!actions || !invalidateContentCache) return actions;
 		return {
 			...actions,
-			begin: (pluginId, invocationId, invocationInvalidator) =>
-				actions.begin?.(pluginId, invocationId, invocationInvalidator ?? invalidateContentCache),
+			begin: (pluginId, invocationId, invocationInvalidator, hookName) =>
+				actions.begin?.(
+					pluginId,
+					invocationId,
+					invocationInvalidator ?? invalidateContentCache,
+					hookName,
+				),
 			invalidateMedia: (pluginId, storageKey, invocationId) =>
 				actions.invalidateMedia?.(pluginId, storageKey, invocationId, invalidateContentCache) ??
 				Promise.resolve(),
@@ -7826,12 +7924,17 @@ export class EmDashRuntime {
 		});
 	}
 
-	private runAfterDeleteHooks(id: string, collection: string, permanent: boolean): void {
+	private runAfterDeleteHooks(
+		id: string,
+		collection: string,
+		permanent: boolean,
+		actor?: ActorInfo,
+	): void {
 		after(async () => {
 			// Trusted plugins
 			if (this.hooks.hasHooks("content:afterDelete")) {
 				try {
-					await this.hooks.runContentAfterDelete(id, collection, permanent);
+					await this.hooks.runContentAfterDelete(id, collection, permanent, actor);
 				} catch (err) {
 					console.error("EmDash afterDelete hook error:", err);
 				}
@@ -7839,10 +7942,10 @@ export class EmDashRuntime {
 		});
 	}
 
-	private runMediaAfterUploadHook(mediaItem: MediaItem): void {
+	private runMediaAfterUploadHook(mediaItem: MediaItem, actor?: ActorInfo): void {
 		after(async () => {
 			try {
-				await this.hooks.runMediaAfterUpload(mediaItem);
+				await this.hooks.runMediaAfterUpload(mediaItem, actor);
 			} catch (err) {
 				console.error("EmDash afterUpload hook error:", err);
 			}
@@ -7860,6 +7963,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		const label = name.slice("content:".length);
 
@@ -7869,19 +7973,19 @@ export class EmDashRuntime {
 				try {
 					switch (name) {
 						case "content:afterPublish":
-							await this.hooks.runContentAfterPublish(content, collection);
+							await this.hooks.runContentAfterPublish(content, collection, actor);
 							break;
 						case "content:afterUnpublish":
-							await this.hooks.runContentAfterUnpublish(content, collection);
+							await this.hooks.runContentAfterUnpublish(content, collection, actor);
 							break;
 						case "content:afterRestore":
-							await this.hooks.runContentAfterRestore(content, collection);
+							await this.hooks.runContentAfterRestore(content, collection, actor);
 							break;
 						case "content:afterSchedule":
-							await this.hooks.runContentAfterSchedule(content, collection);
+							await this.hooks.runContentAfterSchedule(content, collection, actor);
 							break;
 						case "content:afterUnschedule":
-							await this.hooks.runContentAfterUnschedule(content, collection);
+							await this.hooks.runContentAfterUnschedule(content, collection, actor);
 							break;
 					}
 				} catch (err) {
@@ -7952,6 +8056,7 @@ export class EmDashRuntime {
 		pluginId: string,
 		invocationId: string,
 		invalidateContentCache?: PluginContentCacheInvalidator,
+		hookName?: string,
 	): void {
 		const key = this.pluginInvocationKey(pluginId, invocationId);
 		this.pendingPluginAfterHooks.delete(key);
@@ -7959,7 +8064,22 @@ export class EmDashRuntime {
 		if (invalidateContentCache)
 			this.pluginInvocationCacheInvalidators.set(key, invalidateContentCache);
 		else this.pluginInvocationCacheInvalidators.delete(key);
+		if (hookName) this.pluginInvocationHooks.set(key, hookName);
+		else this.pluginInvocationHooks.delete(key);
 		this.activePluginInvocations.add(key);
+	}
+
+	/**
+	 * The hook the host started a running sandbox invocation for. Undefined for
+	 * a route invocation, or an invocation ID the host did not start.
+	 */
+	private pluginInvocationHook(
+		pluginId: string,
+		invocationId: string | undefined,
+	): string | undefined {
+		if (!invocationId) return undefined;
+		const key = this.pluginInvocationKey(pluginId, invocationId);
+		return this.activePluginInvocations.has(key) ? this.pluginInvocationHooks.get(key) : undefined;
 	}
 
 	private flushPluginAfterHooks(
@@ -7977,6 +8097,7 @@ export class EmDashRuntime {
 			this.releasedPluginInvocations.delete(key);
 			this.activePluginInvocations.delete(key);
 			this.pluginInvocationCacheInvalidators.delete(key);
+			this.pluginInvocationHooks.delete(key);
 		} else {
 			const timer = setTimeout(() => {
 				const late = this.pendingPluginAfterHooks.get(key) ?? [];
@@ -7985,6 +8106,7 @@ export class EmDashRuntime {
 				this.releasedPluginInvocations.delete(key);
 				this.activePluginInvocations.delete(key);
 				this.pluginInvocationCacheInvalidators.delete(key);
+				this.pluginInvocationHooks.delete(key);
 			}, PLUGIN_INVOCATION_RELEASE_GRACE_MS);
 			if (typeof timer === "object") timer.unref();
 		}
@@ -7996,6 +8118,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterPublish",
@@ -8003,6 +8126,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -8011,6 +8135,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterUnpublish",
@@ -8018,6 +8143,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -8026,6 +8152,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterRestore",
@@ -8033,6 +8160,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -8041,6 +8169,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterSchedule",
@@ -8048,6 +8177,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -8056,6 +8186,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterUnschedule",
@@ -8063,6 +8194,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 

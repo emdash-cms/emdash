@@ -66,7 +66,8 @@ export const exportSeedCommand = defineCommand({
 		database: {
 			type: "string",
 			alias: "d",
-			description: "Database path (default: ./data.db or a single local Wrangler D1 database)",
+			description:
+				"Database path (default: ./data.db or a single local Cloudflare/Wrangler D1 database)",
 		},
 		cwd: {
 			type: "string",
@@ -139,6 +140,11 @@ export const exportSeedCommand = defineCommand({
 	},
 });
 
+const LOCAL_D1_STATE_DIRECTORIES = [
+	".cloudflare/state/v3/d1/miniflare-D1DatabaseObject",
+	".wrangler/state/v3/d1/miniflare-D1DatabaseObject",
+] as const;
+
 async function resolveExportDatabase(cwd: string, database?: string): Promise<string> {
 	if (database !== undefined) return resolve(cwd, database);
 
@@ -150,29 +156,34 @@ async function resolveExportDatabase(cwd: string, database?: string): Promise<st
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 	}
 
-	const d1Directory = resolve(cwd, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject");
-	let candidates: string[] = [];
-	try {
-		const entries = await readdir(d1Directory, { withFileTypes: true });
-		candidates = entries
-			.filter(
-				(entry) =>
-					entry.isFile() && entry.name.endsWith(".sqlite") && entry.name !== "metadata.sqlite",
-			)
-			.map((entry) => resolve(d1Directory, entry.name))
-			.toSorted();
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+	const d1Directories = LOCAL_D1_STATE_DIRECTORIES.map((relativeDir) => resolve(cwd, relativeDir));
+	const candidates: string[] = [];
+	for (const d1Directory of d1Directories) {
+		try {
+			const entries = await readdir(d1Directory, { withFileTypes: true });
+			candidates.push(
+				...entries
+					.filter(
+						(entry) =>
+							entry.isFile() && entry.name.endsWith(".sqlite") && entry.name !== "metadata.sqlite",
+					)
+					.map((entry) => resolve(d1Directory, entry.name))
+					.toSorted(),
+			);
+		} catch (error) {
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+		}
 	}
 
 	if (candidates.length === 1) return candidates[0];
 	if (candidates.length > 1) {
 		throw new Error(
-			`Found multiple local Wrangler D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,
+			`Found multiple local D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,
 		);
 	}
 	throw new Error(
-		`No local database found at ${defaultPath} or in ${d1Directory}. Run your site's dev server to initialize local D1, or select a SQLite file with --database <path>.`,
+		`No local database found at ${defaultPath} or in ${d1Directories.join(" or ")}. Run your site's dev server to initialize local D1, or select a SQLite file with --database <path>.`,
 	);
 }
 
@@ -1403,8 +1414,9 @@ async function addReferenceLinks(
 }
 
 /**
- * Convert a stored media value (image or file) to `$media` syntax. Values that
- * don't point at a known media row are kept as they are.
+ * Convert a stored media value (image or file) to `$media` syntax, including an
+ * image's `darkVariant`. Values that don't point at a known media row are kept
+ * as they are.
  */
 function toSeedMedia(
 	value: unknown,
@@ -1412,9 +1424,19 @@ function toSeedMedia(
 	mediaCounter: { count: number },
 ): unknown {
 	if (!value || typeof value !== "object") return value;
-	const mediaValue = value as { id?: unknown; alt?: unknown; caption?: unknown; meta?: unknown };
+	const mediaValue = value as {
+		id?: unknown;
+		alt?: unknown;
+		caption?: unknown;
+		meta?: unknown;
+		darkVariant?: unknown;
+	};
+	const darkVariant =
+		mediaValue.darkVariant == null
+			? undefined
+			: toSeedMedia(mediaValue.darkVariant, mediaMap, mediaCounter);
 	const mediaInfo = typeof mediaValue.id === "string" ? mediaMap.get(mediaValue.id) : undefined;
-	if (!mediaInfo) return value;
+	if (!mediaInfo) return darkVariant === undefined ? value : { ...mediaValue, darkVariant };
 
 	mediaCounter.count++;
 	return {
@@ -1425,6 +1447,7 @@ function toSeedMedia(
 			caption: getMediaCaption(mediaValue) ?? mediaInfo.caption,
 			libraryCaption: mediaInfo.caption ?? null,
 		},
+		...(darkVariant === undefined ? {} : { darkVariant }),
 	};
 }
 
@@ -1432,7 +1455,7 @@ function exportNestedMedia(
 	value: unknown,
 	mediaMap: Map<string, MediaInfo>,
 	mediaCounter: { count: number },
-	isGalleryImage = false,
+	isImageAssetContainer = false,
 ): unknown {
 	if (Array.isArray(value)) {
 		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
@@ -1453,12 +1476,17 @@ function exportNestedMedia(
 		result[key] =
 			record._type === "gallery" && key === "images" && Array.isArray(nested)
 				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
-				: exportNestedMedia(nested, mediaMap, mediaCounter);
+				: exportNestedMedia(
+						nested,
+						mediaMap,
+						mediaCounter,
+						record._type === "image" && key === "darkVariant",
+					);
 	}
 	const asset = result.asset;
 	// Only image assets have their reference shape restored by the seed importer.
 	if (
-		(record._type === "image" || isGalleryImage) &&
+		(record._type === "image" || isImageAssetContainer) &&
 		asset &&
 		typeof asset === "object" &&
 		"_ref" in asset &&

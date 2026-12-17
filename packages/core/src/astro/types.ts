@@ -438,9 +438,17 @@ export interface EmDashHandlers {
 		params?: { cursor?: string; page?: number; limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
-	handleContentRestore: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentRestore: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
+	) => Promise<HandlerResponse>;
 
-	handleContentPermanentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentPermanentDelete: (
+		collection: string,
+		id: string,
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleContentCountTrashed: (
 		collection: string,
@@ -499,7 +507,7 @@ export interface EmDashHandlers {
 	handleContentUnschedule: (
 		collection: string,
 		id: string,
-		options?: { _rev?: string; actor?: ActorInfo },
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
 	) => Promise<HandlerResponse>;
 
 	handleContentCountScheduled: (collection: string) => Promise<HandlerResponse>;
@@ -526,33 +534,42 @@ export interface EmDashHandlers {
 
 	handleMediaGet: (id: string) => Promise<HandlerResponse<MediaResponse>>;
 
-	handleMediaUpload: (input: MediaUploadInput) => Promise<
+	handleMediaUpload: (
+		input: MediaUploadInput,
+		actor?: ActorInfo,
+	) => Promise<
 		HandlerResponse<{
 			item: import("../index.js").MediaItem & { url: string };
 			deduplicated?: boolean;
 		}>
 	>;
 
-	handleMediaCreate: (input: {
-		filename: string;
-		mimeType: string;
-		size?: number;
-		width?: number;
-		height?: number;
-		alt?: string;
-		caption?: string;
-		storageKey: string;
-		contentHash?: string;
-		blurhash?: string;
-		dominantColor?: string;
-		authorId?: string;
-		folderId?: string | null;
-	}) => Promise<HandlerResponse<MediaResponse>>;
+	handleMediaCreate: (
+		input: {
+			filename: string;
+			mimeType: string;
+			size?: number;
+			width?: number;
+			height?: number;
+			alt?: string;
+			caption?: string;
+			storageKey: string;
+			contentHash?: string;
+			blurhash?: string;
+			dominantColor?: string;
+			authorId?: string;
+			folderId?: string | null;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse<MediaResponse>>;
 
-	handleMediaRegisterUpload: (input: {
-		storageKey: string;
-		authorId?: string;
-	}) => Promise<HandlerResponse>;
+	handleMediaRegisterUpload: (
+		input: {
+			storageKey: string;
+			authorId?: string;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleMediaUpdate: (
 		id: string,
@@ -571,6 +588,7 @@ export interface EmDashHandlers {
 		id: string,
 		expectedStorageKey: string,
 		input: { size: number; width: number; height: number; contentHash: string },
+		actor?: ActorInfo,
 	) => Promise<HandlerResponse<MediaResponse>>;
 
 	handleMediaDelete: (id: string) => Promise<

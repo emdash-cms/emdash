@@ -26,6 +26,8 @@ export type ParseResult<T> = T | Response;
 export interface ParseBodyOptions {
 	/** Budget for the body in bytes. Defaults to `DEFAULT_REQUEST_BODY_BYTES`. */
 	maxBytes?: number;
+	/** Custom 400 `VALIDATION_ERROR` message when the request body is empty or whitespace. */
+	emptyBodyMessage?: string;
 }
 
 /**
@@ -40,12 +42,31 @@ export async function parseBody<T extends z.ZodType>(
 	schema: T,
 	options: ParseBodyOptions = {},
 ): Promise<ParseResult<z.infer<T>>> {
+	const maxBytes = options.maxBytes ?? DEFAULT_REQUEST_BODY_BYTES;
 	let raw: unknown;
-	try {
-		raw = await readRequestJson(request, options.maxBytes ?? DEFAULT_REQUEST_BODY_BYTES);
-	} catch (error) {
-		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
-		return apiError("INVALID_JSON", "Request body must be valid JSON", 400);
+	if (options.emptyBodyMessage !== undefined) {
+		let text: string;
+		try {
+			text = await readRequestText(request, maxBytes);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
+			return apiError("INVALID_JSON", "Request body must be valid JSON", 400);
+		}
+		if (!text.trim()) {
+			return apiError("VALIDATION_ERROR", options.emptyBodyMessage, 400);
+		}
+		try {
+			raw = JSON.parse(text);
+		} catch {
+			return apiError("INVALID_JSON", "Request body must be valid JSON", 400);
+		}
+	} else {
+		try {
+			raw = await readRequestJson(request, maxBytes);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
+			return apiError("INVALID_JSON", "Request body must be valid JSON", 400);
+		}
 	}
 
 	return validate(schema, raw);

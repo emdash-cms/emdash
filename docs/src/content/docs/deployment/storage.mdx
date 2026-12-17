@@ -36,16 +36,24 @@ export default defineConfig({
 
 ### Configuration
 
-| Option      | Type     | Description                           |
-| ----------- | -------- | ------------------------------------- |
-| `binding`   | `string` | R2 binding name from `wrangler.jsonc` |
-| `publicUrl` | `string` | Optional public URL for the bucket    |
+| Option      | Type     | Description                                                       |
+| ----------- | -------- | ----------------------------------------------------------------- |
+| `binding`   | `string` | R2 binding name from `cloudflare.config.ts` (or `wrangler.jsonc`) |
+| `publicUrl` | `string` | Optional public URL for the bucket                                |
 
 ### Setup
 
-Add the R2 binding to your Wrangler configuration:
+Add the R2 binding to your Cloudflare configuration:
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    MEDIA: bindings.r2({
+      name: "emdash-media",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {

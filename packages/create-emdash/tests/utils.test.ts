@@ -6,12 +6,13 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
 	PROJECT_NAME_PATTERN,
+	formatWorkerLoaderMessage,
 	generateEncryptionKey,
 	isDirNonEmpty,
 	parseTargetArg,
 	replacePackageManagerCommands,
 	sanitizePackageName,
-	setWorkerLoader,
+	setWorkerLoaderDetailed,
 	writeEncryptionKey,
 } from "../src/utils.js";
 
@@ -306,7 +307,7 @@ describe("writeEncryptionKey", () => {
 	});
 });
 
-describe("setWorkerLoader", () => {
+describe("setWorkerLoaderDetailed", () => {
 	let tempDir: string;
 	const fileName = "wrangler.jsonc";
 	const legacy = `{
@@ -343,14 +344,23 @@ describe("setWorkerLoader", () => {
 	}
 
 	it("does nothing when wrangler.jsonc is absent", () => {
-		expect(setWorkerLoader(tempDir, true)).toBe("absent");
-		expect(setWorkerLoader(tempDir, false)).toBe("absent");
+		expect(setWorkerLoaderDetailed(tempDir, true)).toEqual({
+			status: "absent",
+			updatedFiles: [],
+		});
+		expect(setWorkerLoaderDetailed(tempDir, false)).toEqual({
+			status: "absent",
+			updatedFiles: [],
+		});
 	});
 
 	it("disables the legacy multi-line binding", () => {
 		write(legacy);
 
-		expect(setWorkerLoader(tempDir, false)).toBe("disabled");
+		expect(setWorkerLoaderDetailed(tempDir, false)).toEqual({
+			status: "disabled",
+			updatedFiles: ["wrangler.jsonc"],
+		});
 		expect(read()).not.toMatch(/^\s*"worker_loaders"\s*:/m);
 		expect(read()).toMatch(/^\s*\/\/\s*"worker_loaders"\s*:/m);
 		expect(read()).toContain(`"crons": ["* * * * *"]`);
@@ -359,7 +369,10 @@ describe("setWorkerLoader", () => {
 	it("enables the canonical commented binding", () => {
 		write(commented);
 
-		expect(setWorkerLoader(tempDir, true)).toBe("enabled");
+		expect(setWorkerLoaderDetailed(tempDir, true)).toEqual({
+			status: "enabled",
+			updatedFiles: ["wrangler.jsonc"],
+		});
 		expect(read()).toMatch(/^\s*"worker_loaders"\s*:/m);
 		expect(read()).not.toMatch(/^\s*\/\/\s*"worker_loaders"\s*:/m);
 	});
@@ -367,11 +380,161 @@ describe("setWorkerLoader", () => {
 	it("round-trips without duplicating the declaration", () => {
 		write(commented);
 
-		setWorkerLoader(tempDir, true);
-		setWorkerLoader(tempDir, false);
+		setWorkerLoaderDetailed(tempDir, true);
+		setWorkerLoaderDetailed(tempDir, false);
 
 		expect(read().match(/worker_loaders/g)).toHaveLength(1);
 		expect(read().endsWith("\n")).toBe(true);
+	});
+
+	describe("cloudflare.config.ts", () => {
+		const cfFileName = "cloudflare.config.ts";
+		const cfCommented = `import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-emdash-site",
+		env: {
+			DB: bindings.d1({ name: "my-emdash-site" }),
+			// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
+			// LOADER: bindings.workerLoader(),
+		},
+	},
+});
+`;
+
+		function writeCf(content: string): void {
+			writeFileSync(join(tempDir, cfFileName), content);
+		}
+
+		function readCf(): string {
+			return readFileSync(join(tempDir, cfFileName), "utf-8");
+		}
+
+		it("enables the commented LOADER binding in cloudflare.config.ts", () => {
+			writeCf(cfCommented);
+
+			expect(setWorkerLoaderDetailed(tempDir, true)).toEqual({
+				status: "enabled",
+				updatedFiles: ["cloudflare.config.ts"],
+			});
+			expect(readCf()).toMatch(/^\t\t\tLOADER: bindings\.workerLoader\(\),$/m);
+			expect(readCf()).not.toMatch(/^\s*\/\/\s*LOADER:/m);
+		});
+
+		it("disables an active LOADER binding in cloudflare.config.ts", () => {
+			writeCf(cfCommented);
+			setWorkerLoaderDetailed(tempDir, true);
+
+			expect(setWorkerLoaderDetailed(tempDir, false)).toEqual({
+				status: "disabled",
+				updatedFiles: ["cloudflare.config.ts"],
+			});
+			expect(readCf()).not.toMatch(/^\s*LOADER:/m);
+			expect(readCf()).toMatch(/^\t\t\t\/\/ LOADER: bindings\.workerLoader\(\),$/m);
+		});
+
+		it("disables an active LOADER binding with a trailing inline comment", () => {
+			writeCf(`import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-emdash-site",
+		env: {
+			LOADER: bindings.workerLoader(), // enabled
+		},
+	},
+});
+`);
+
+			expect(setWorkerLoaderDetailed(tempDir, false)).toEqual({
+				status: "disabled",
+				updatedFiles: ["cloudflare.config.ts"],
+			});
+			expect(readCf()).not.toMatch(/^\s*LOADER:/m);
+			expect(readCf()).toMatch(/^\t\t\t\/\/ LOADER: bindings\.workerLoader\(\),$/m);
+		});
+
+		it("round-trips without duplicating the LOADER declaration", () => {
+			writeCf(cfCommented);
+
+			setWorkerLoaderDetailed(tempDir, true);
+			setWorkerLoaderDetailed(tempDir, false);
+
+			expect(readCf().match(/workerLoader\(\)/g)).toHaveLength(1);
+			expect(readCf().endsWith("\n")).toBe(true);
+		});
+
+		it("updates only cloudflare.config.ts and leaves wrangler.jsonc untouched when both exist", () => {
+			writeCf(cfCommented);
+			write(commented);
+
+			const enabledResult = setWorkerLoaderDetailed(tempDir, true);
+			expect(enabledResult).toEqual({
+				status: "enabled",
+				updatedFiles: ["cloudflare.config.ts"],
+			});
+			expect(readCf()).toMatch(/^\t\t\tLOADER: bindings\.workerLoader\(\),$/m);
+			expect(read()).toBe(commented);
+
+			const disabledResult = setWorkerLoaderDetailed(tempDir, false);
+			expect(disabledResult).toEqual({
+				status: "disabled",
+				updatedFiles: ["cloudflare.config.ts"],
+			});
+			expect(readCf()).toMatch(/^\t\t\t\/\/ LOADER: bindings\.workerLoader\(\),$/m);
+			expect(read()).toBe(commented);
+		});
+
+		it("leaves both files untouched when cloudflare.config.ts is present without a canonical LOADER line", () => {
+			const cfWithoutLoader = `import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-emdash-site",
+		env: {
+			DB: bindings.d1({ name: "my-emdash-site" }),
+		},
+	},
+});
+`;
+			writeCf(cfWithoutLoader);
+			write(commented);
+
+			const result = setWorkerLoaderDetailed(tempDir, true);
+			expect(result).toEqual({
+				status: "absent",
+				updatedFiles: [],
+			});
+			expect(readCf()).toBe(cfWithoutLoader);
+			expect(read()).toBe(commented);
+		});
+
+		it("leaves a non-canonical line with trailing code untouched and emits a disable warning", () => {
+			const cfWithTrailingCode = `import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		name: "my-emdash-site",
+		env: {
+			LOADER: bindings.workerLoader(), DB: bindings.d1({ name: "my-emdash-site" }),
+		},
+	},
+});
+`;
+			writeCf(cfWithTrailingCode);
+
+			const result = setWorkerLoaderDetailed(tempDir, false);
+			expect(result).toEqual({
+				status: "absent",
+				updatedFiles: [],
+			});
+			expect(readCf()).toBe(cfWithTrailingCode);
+
+			const message = formatWorkerLoaderMessage(result, false, true);
+			expect(message?.level).toBe("warn");
+			expect(message?.text).toContain("Remove or comment it out manually");
+		});
 	});
 });
 

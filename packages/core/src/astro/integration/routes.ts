@@ -556,6 +556,11 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/settings.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/settings/cache/invalidate",
+		entrypoint: resolveRoute("api/settings/cache/invalidate.ts"),
+	});
+
 	// Email settings route
 	injectRoute({
 		pattern: "/_emdash/api/settings/email",

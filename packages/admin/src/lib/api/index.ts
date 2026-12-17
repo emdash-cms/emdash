@@ -143,16 +143,23 @@ export {
 } from "./plugins.js";
 
 // Settings
+export type {
+	SiteSettings,
+	SiteSettingsUpdate,
+	SiteDomain,
+	CacheInvalidateRequest,
+	CacheInvalidateResult,
+	CacheRouteLayerStatus,
+	CacheObjectLayerStatus,
+} from "./settings.js";
 export {
-	type SiteSettings,
-	type SiteSettingsUpdate,
-	type SiteDomain,
 	fetchSettings,
 	updateSettings,
 	fetchSiteDomain,
 	changeSiteDomain,
 	createSignInHandover,
 	notifyUsersOfDomain,
+	invalidateCache,
 } from "./settings.js";
 
 // Users, passkeys, allowed domains

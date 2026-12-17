@@ -180,24 +180,24 @@ function contentWriteCases(): Case[] {
 			expect: { error: "nope" },
 		},
 		{
-			name: "update sets the status",
+			name: "update refuses status in data",
 			op: "content/update",
-			kind: "success",
+			kind: "unknown-field",
 			args: (fx) => ({
 				collection: "post",
 				id: fx.draftId,
 				data: { title: "Updated", status: "published" },
 			}),
 			rpc: (fx) => ["post", fx.draftId, { title: "Updated", status: "published" }],
-			expect: "ok",
+			expect: { error: "status", code: "VALIDATION_ERROR" },
 		},
 		{
-			name: "update ignores a status that is not a string",
+			name: "update refuses a status that is not a string",
 			op: "content/update",
-			kind: "success",
+			kind: "unknown-field",
 			args: (fx) => ({ collection: "post", id: fx.draftId, data: { status: 1 } }),
 			rpc: (fx) => ["post", fx.draftId, { status: 1 }],
-			expect: "ok",
+			expect: { error: "status", code: "VALIDATION_ERROR" },
 		},
 		{
 			name: "update refuses authorId in data",
@@ -1688,9 +1688,8 @@ function isDeclaredObject(op: PluginOperationName, key: string, value: Record<st
 
 /**
  * Arguments whose schema takes a value of any type, or a page size outside
- * 1–100: open values, request options the handler parses, arguments the
- * operation coerces, ignores or clamps, and `originHook`, which `content/create`
- * checks after the site write fence.
+ * 1–100: open values, request options the handler parses, and arguments the
+ * operation coerces, ignores or clamps.
  */
 const ACCEPTS_ANY_VALUE = [
 	'kv/set value: ["not-an-object"]',
@@ -1710,7 +1709,6 @@ const ACCEPTS_ANY_VALUE = [
 	"content/list limit: 101",
 	"content/list limit: 1.5",
 	'content/listRevisions options.limit: ["12"]',
-	'content/create originHook: [12345,"wrong"]',
 	"redirect/list limit: 0",
 	"redirect/list limit: 101",
 	"redirect/list limit: 1.5",

@@ -10,6 +10,7 @@ import {
 	Key,
 	Envelope,
 	DownloadSimple,
+	ArrowsClockwise,
 	ArrowsLeftRight,
 	CaretDown,
 	Images,
@@ -67,6 +68,12 @@ export function Settings() {
 							icon={<MagnifyingGlass className="h-5 w-5" />}
 							title={t`SEO`}
 							description={t`Search engine optimization and verification`}
+						/>
+						<SettingsNavRow
+							to="/settings/cache"
+							icon={<ArrowsClockwise className="h-5 w-5" />}
+							title={t`Cache`}
+							description={t`Refresh cached pages and object cache entries`}
 						/>
 					</SettingsSection>
 				) : null}

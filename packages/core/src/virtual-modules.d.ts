@@ -22,6 +22,7 @@ declare module "virtual:emdash/config" {
 		authProviders?: AuthProviderDescriptor[];
 		i18n?: I18nConfig | null;
 		toolbar?: "server" | "client" | false;
+		generator?: boolean;
 		notFoundLog?: boolean;
 		/** Whether an object-cache adapter was configured at build time. */
 		objectCacheEnabled?: boolean;
@@ -41,6 +42,8 @@ declare module "virtual:emdash/config" {
 		imageEndpointRoute?: string;
 		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
 		imageRoute?: string;
+		/** `routePattern` of Astro's internal server islands route, absent when Astro did not inject one. */
+		serverIslandRoute?: string;
 	}
 
 	const config: VirtualConfig;

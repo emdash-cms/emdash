@@ -72,6 +72,9 @@ function fakeD1WithLastMigrationPending(
 			if (/count\(\*\)/i.test(request.sql)) {
 				return queryResponse([{ count: applied.size }]);
 			}
+			if (/\bwhere\s+["`]?name["`]?\s*=\s*\?/i.test(request.sql)) {
+				return queryResponse(applied.has(String(request.params[0])) ? [{ ok: 1 }] : []);
+			}
 			return queryResponse(
 				Array.from(applied, (name, index) => ({
 					name,
