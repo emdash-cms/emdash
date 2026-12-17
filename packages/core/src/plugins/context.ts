@@ -56,6 +56,7 @@ import { enrichImageMetadata } from "../media/enrich.js";
 import { isRouteCachedMedia } from "../media/image-endpoint.js";
 import { matchesMimeAllowlist, normalizeMime } from "../media/mime.js";
 import { markContentMediaUsageCollectionStaleSafely } from "../media/usage/content-refresh.js";
+import { SITE_READ_ONLY_CODE } from "../read-only.js";
 import { SchemaRegistry } from "../schema/registry.js";
 import { invalidateSiteSettingsCache } from "../settings/index.js";
 import type { Storage } from "../storage/types.js";
@@ -63,7 +64,7 @@ import { readOnlyGuardBlockedError } from "../transfer/fence.js";
 import { createBylineAccess } from "./byline-access.js";
 import { assertStorageKey } from "./conditional-storage.js";
 import { createContentAccess } from "./content-access.js";
-import { CronAccessImpl, isSiteReadOnly, siteReadOnlyRefusal } from "./cron.js";
+import { CronAccessImpl, siteReadOnlyRefusal } from "./cron.js";
 import type { EmailPipeline } from "./email.js";
 import {
 	bufferPluginHttpRequest,
@@ -556,26 +557,8 @@ async function readVersionedRedirect(
 }
 
 function throwRedirectResult(error: { code: string; message: string }): never {
+	if (error.code === SITE_READ_ONLY_CODE) throw siteReadOnlyRefusal();
 	throw new RedirectAccessError(error.code, error.message);
-}
-
-/**
- * Throw for a handler's failure. A handler that catches its own errors reports
- * a write refused by a read-only guard trigger under its generic failure code,
- * so while the mode is on that code means the site is read-only.
- */
-async function throwWriteFailure(
-	db: Kysely<Database>,
-	error: { code: string; message: string },
-	genericCode: string,
-	toError: (error: { code: string; message: string }) => Error,
-): Promise<never> {
-	if (error.code === genericCode && (await isSiteReadOnly(db))) throw siteReadOnlyRefusal();
-	throw toError(error);
-}
-
-function redirectAccessError(error: { code: string; message: string }): RedirectAccessError {
-	return new RedirectAccessError(error.code, error.message);
 }
 
 function assertNoAutomaticRedirectMarker(input: object): void {
@@ -623,9 +606,7 @@ export function createRedirectAccess(
 				);
 			}
 			const result = await handleRedirectCreate(db, parsed.data);
-			if (!result.success) {
-				return throwWriteFailure(db, result.error, "REDIRECT_CREATE_ERROR", redirectAccessError);
-			}
+			if (!result.success) return throwRedirectResult(result.error);
 			const current = await readVersionedRedirect(repo, result.data.id);
 			if (!current) throw new RedirectAccessError("NOT_FOUND", "Created redirect not found");
 			return current;
@@ -642,9 +623,7 @@ export function createRedirectAccess(
 				);
 			}
 			const result = await handleRedirectUpdate(db, id, parsed.data, { expectedRevision });
-			if (!result.success) {
-				return throwWriteFailure(db, result.error, "REDIRECT_UPDATE_ERROR", redirectAccessError);
-			}
+			if (!result.success) return throwRedirectResult(result.error);
 			const current = await readVersionedRedirect(repo, result.data.id);
 			if (!current) throw new RedirectAccessError("NOT_FOUND", "Updated redirect not found");
 			return current;
@@ -655,9 +634,7 @@ export function createRedirectAccess(
 			}
 			const expectedRevision = decodeRedirectRevision(id, options._rev);
 			const result = await handleRedirectDelete(db, id, { expectedRevision });
-			if (!result.success) {
-				return throwWriteFailure(db, result.error, "REDIRECT_DELETE_ERROR", redirectAccessError);
-			}
+			if (!result.success) return throwRedirectResult(result.error);
 			return result.data.deleted;
 		},
 	};
@@ -666,6 +643,7 @@ export function createRedirectAccess(
 const MAX_TAXONOMY_DELTA_TERMS = 64;
 
 function taxonomyAccessError(code: string, message: string): Error {
+	if (code === SITE_READ_ONLY_CODE) return siteReadOnlyRefusal();
 	return Object.assign(new Error(message), { code });
 }
 
@@ -746,11 +724,7 @@ export function createTaxonomyAccessWithWrite(db: Kysely<Database>): TaxonomyAcc
 		...createTaxonomyAccess(db),
 		async createTerm(taxonomy: string, input: TaxonomyTermCreateInput) {
 			const result = await handleTermCreate(db, taxonomy, input);
-			if (!result.success) {
-				return throwWriteFailure(db, result.error, "TERM_CREATE_ERROR", ({ code, message }) =>
-					taxonomyAccessError(code, message),
-				);
-			}
+			if (!result.success) throw taxonomyAccessError(result.error.code, result.error.message);
 			const { term } = result.data;
 			return {
 				id: term.id,

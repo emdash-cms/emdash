@@ -22,6 +22,12 @@ export const SITE_READ_ONLY_CODE = "SITE_READ_ONLY";
 /** The only message a refused write reports; the administrator's message travels separately. */
 export const SITE_READ_ONLY_MESSAGE = "This site is read-only";
 
+/** A handler's result for a write that a read-only guard trigger refused. */
+export const SITE_READ_ONLY_FAILURE = {
+	success: false,
+	error: { code: SITE_READ_ONLY_CODE, message: SITE_READ_ONLY_MESSAGE },
+} as const;
+
 /** Present = on. Fields are null when the stored value is malformed; a malformed row still counts as on. */
 export interface ReadOnlyState {
 	message: string | null;
