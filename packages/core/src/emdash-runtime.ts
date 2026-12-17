@@ -1398,7 +1398,7 @@ export class EmDashRuntime {
 			console.error("[scheduled-publish] Sweep failed:", error);
 		}
 
-		// Runs alongside the maintenance below so slow cleanup or backups cannot
+		// Runs alongside the maintenance below so slow cleanup cannot
 		// delay content scheduled within the window.
 		const upcoming =
 			options.upcomingUntil && sweep.nextScheduledAt

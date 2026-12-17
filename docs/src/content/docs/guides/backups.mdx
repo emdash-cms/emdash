@@ -230,6 +230,16 @@ Under **Settings → Backups**, **Download backup** generates a fresh JSON file.
 
 To schedule JSON backups, enable **Daily automatic backups** under **Settings → Backups** and choose a retention of 1–30 files. They run during scheduled maintenance. On Cloudflare, the Worker needs a cron trigger; on Node, the built-in scheduler runs the task.
 
+Scheduled attempts are at least 23 hours apart. If an attempt fails or is interrupted, including by an out-of-memory termination, EmDash waits at least 23 hours from the start of that attempt before retrying. Disabling and re-enabling **Daily automatic backups** does not reset this waiting period.
+
+<Aside type="caution">
+	JSON backups build the entire archive in memory. On large D1 sites, this can exhaust the shared
+	Worker isolate's memory and interrupt other work in that isolate. Disable **Daily automatic
+	backups** for these sites and use [D1 Time Travel](#recover-a-d1-database-with-time-travel) and
+	[offsite D1 dumps](#create-an-offsite-d1-dump) with `wrangler d1 export` instead. Manual JSON
+	backups have the same memory limitation.
+</Aside>
+
 If the bucket has a public R2 domain or content delivery network origin, restrict that origin to media objects or serve media through EmDash. The EmDash media route refuses to serve `backups/`, but a public bucket origin can expose every object by URL.
 
 To copy content, settings, and media into a new EmDash site, use a [site package](/guides/site-transfer/). A site package does not restore users, API tokens, plugin data, or secrets, so it does not replace a database recovery point.
