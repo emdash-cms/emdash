@@ -19,7 +19,7 @@ Every preview link that the admin or the preview URL endpoint creates becomes a 
 
 A link stops working when it expires, when someone turns it off, or when its creator is disabled, deleted, or loses draft access. A browser that opens a link that has expired or was turned off gets an HTTP `410` page that says so, instead of the published page.
 
-Because links can now be turned off, the admin's **Preview** button makes 7-day links instead of 1-hour ones, and the preview URL endpoint accepts lifetimes up to the site's maximum (30 days unless an administrator lowers it) instead of 7 days.
+Because links can now be turned off, the admin's **Preview** button makes 7-day links instead of 1-hour ones, The maximum lifetime stays 7 days by default, and administrators can raise it to 14 or 30 days in **Settings** > **Preview links**.
 
 ## Problem and user case
 
@@ -38,17 +38,17 @@ The 7-day cap exists because "a preview token names no user and cannot be revoke
 
 ## Example
 
-An editor working on a draft selects **Share** in the editor bar. The **Share draft** dialog says "Anyone with a link can see the latest saved draft." They type "Legal review" into the "Who’s it for? (optional)" field, choose **14 days** in the lifetime select, and select **Create link**. The link's URL, which its **Copy** button puts on the clipboard, looks like this:
+An editor working on a draft selects **Share** in the editor bar. The **Share draft** dialog says "Anyone with a link can see the latest saved draft." They type "Legal review" into the "Who’s it for? (optional)" field, keep **7 days** in the lifetime select, and select **Create link**. The link's URL, which its **Copy** button puts on the clipboard, looks like this:
 
 ```text
 https://example.com/posts/launch?_preview=pl_01JFQ8Z6V3N4T2X9M7K5R1C8DW.cG9zdHM6MDFKRjhBQjJDRDNFNEY1RzZIN0o4SzlNME4.<signature>
 ```
 
-The dialog's table lists the link with "in 14 days" under **Expires** and `0` under **Views**. When the reviewer opens it, **Views** shows `1`, and hovering the number shows when it was last opened.
+The dialog's table lists the link with "in 7 days" under **Expires** and `0` under **Views**. When the reviewer opens it, **Views** shows `1`, and hovering the number shows when it was last opened.
 
-A week later the review is done. The editor opens the link's **…** menu and selects **Turn off**. The reviewer's next visit gets a page with the site's title, "This preview link was turned off", and "Ask the person who shared it for a new link.", served with status `410`.
+A few days later the review is done. The editor opens the link's **…** menu and selects **Turn off**. The reviewer's next visit gets a page with the site's title, "This preview link was turned off", and "Ask the person who shared it for a new link.", served with status `410`.
 
-An administrator who wants new links to last one day opens **Settings** > **Preview links** and sets **Default** to **1 day**. The **Preview** button then makes 1-day links, and the dialog preselects **1 day**. Anyone creating a link in the dialog can still pick a longer lifetime, up to **Maximum**.
+An administrator who wants new links to last one day opens **Settings** > **Preview links** and sets **Default** to **1 day**. The **Preview** button then makes 1-day links, and the dialog preselects **1 day**. Anyone creating a link in the dialog can still pick a longer lifetime, up to **Maximum**, which an administrator can raise to 30 days for long reviews.
 
 ## Goals
 
@@ -91,12 +91,12 @@ A token from `generatePreviewToken()` is base64url JSON and starts with `eyJ`, s
 
 `resolvePreviewLink(db, token, secret, now)` in `preview/links.ts` replaces the middleware's `verifyPreview()` and returns one of four outcomes:
 
-| Outcome   | When                                                                                                                                   | Result                                                      |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `valid`   | A share link passes every check below, or a legacy token verifies                                                                      | The page renders the entry's draft, as today                |
-| `expired` | A share link's signature verifies but it has expired or its row was deleted, or a legacy token's signature verifies but it has expired | `410` page for a document request                           |
-| `revoked` | The link was turned off, or its creator is deleted, disabled, or can't read drafts                                                     | `410` page for a document request                           |
-| `invalid` | A malformed token, a bad signature, or a row whose entry doesn't match the signed `contentId`                                          | Treated as if the request had no `_preview` value, as today |
+| Outcome   | When                                                                                                                                        | Result                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `valid`   | A share link passes every check below, or a legacy token verifies                                                                           | The page renders the entry's draft, as today               |
+| `expired` | A share link's signature verifies but it has expired or its row was deleted, or a legacy token's signature verifies but it has expired     | `410` page for a document request                          |
+| `revoked` | The link was turned off, or its creator is deleted, disabled, or can't read drafts                                                          | `410` page for a document request                          |
+| `invalid` | A malformed token, a bad signature, or a row whose entry doesn't match the signed `contentId`                                               | Treated as if the request had no `_preview` value, as today |
 
 The checks run in this order:
 
@@ -137,19 +137,19 @@ The strings have stable message ids: `previewLinkPage.expired`, `previewLinkPage
 
 Migration `103_preview_links` creates `_emdash_preview_links`:
 
-| Column           | Type    | Notes                                                                  |
-| ---------------- | ------- | ---------------------------------------------------------------------- |
-| `id`             | text    | Primary key; a ULID that is part of the token                          |
-| `collection`     | text    | Not null                                                               |
-| `entry_id`       | text    | Not null; the per-locale row id                                        |
+| Column           | Type    | Notes                                                          |
+| ---------------- | ------- | -------------------------------------------------------------- |
+| `id`             | text    | Primary key; a ULID that is part of the token                  |
+| `collection`     | text    | Not null                                                       |
+| `entry_id`       | text    | Not null; the per-locale row id                                |
 | `label`          | text    | `null` when the link has no label; the API accepts up to 80 characters |
-| `created_by`     | text    | Not null; no foreign key                                               |
-| `created_at`     | text    | Not null; ISO timestamp                                                |
-| `expires_at`     | text    | Not null; ISO timestamp                                                |
-| `revoked_at`     | text    | Set when the link is turned off                                        |
-| `revoked_by`     | text    | Who turned it off                                                      |
-| `last_viewed_at` | text    | When it was last opened                                                |
-| `view_count`     | integer | Not null, default `0`                                                  |
+| `created_by`     | text    | Not null; no foreign key                                       |
+| `created_at`     | text    | Not null; ISO timestamp                                        |
+| `expires_at`     | text    | Not null; ISO timestamp                                        |
+| `revoked_at`     | text    | Set when the link is turned off                                |
+| `revoked_by`     | text    | Who turned it off                                              |
+| `last_viewed_at` | text    | When it was last opened                                        |
+| `view_count`     | integer | Not null, default `0`                                          |
 
 Indexes: `idx__emdash_preview_links_entry` on `(collection, entry_id)`, `idx__emdash_preview_links_created_by` on `created_by`, and `idx__emdash_preview_links_expires_at` on `expires_at`.
 
@@ -164,13 +164,13 @@ Snapshots exclude the table (`EXCLUDED_PREFIXES` in `api/handlers/snapshot.ts`),
 The option `emdash:preview_links` holds `{ defaultLifetime, maxLifetime }` in seconds. It isn't a `site:` setting, so it stays out of `getSiteSettings()` and snapshots.
 
 - Both values come from one list: 1 hour, 1 day, 7 days, 14 days, and 30 days. `defaultLifetime` can't exceed `maxLifetime`.
-- The defaults are 7 days for `defaultLifetime` and 30 days for `maxLifetime`.
+- The defaults are 7 days for both `defaultLifetime` and `maxLifetime`, so out of the box no link lasts longer than the 7-day cap from #5092. Administrators can raise `maxLifetime` to 14 or 30 days.
 - A missing or invalid stored value falls back to the defaults.
 - Changing either value doesn't change the expiry of existing links.
 
 ### Lifetimes
 
-`expiresIn` is a positive whole number of seconds, or a string such as `"1h"`, `"7d"`, or `"2w"` (units `s`, `m`, `h`, `d`, and `w`). Without `expiresIn`, a link lasts `defaultLifetime`. A value that doesn't parse, or that exceeds `maxLifetime`, returns `400 VALIDATION_ERROR` with a message that names the current maximum, for example `expiresIn must be a duration such as "1h" or a whole number of seconds, up to 30 days`. Because `maxLifetime` can't exceed 30 days, no link expires more than 30 days after it was created or last extended. Its creator or an Editor or Administrator can extend it again, so the limit applies to each period, not to the link's total life.
+`expiresIn` is a positive whole number of seconds, or a string such as `"1h"`, `"7d"`, or `"2w"` (units `s`, `m`, `h`, `d`, and `w`). Without `expiresIn`, a link lasts `defaultLifetime`. A value that doesn't parse, or that exceeds `maxLifetime`, returns `400 VALIDATION_ERROR` with a message that names the current maximum, for example `expiresIn must be a duration such as "1h" or a whole number of seconds, up to 7 days`. Because `maxLifetime` can't exceed 30 days, no link expires more than 30 days after it was created or last extended. Its creator or an Editor or Administrator can extend it again, so the limit applies to each period, not to the link's total life.
 
 ### Permissions
 
@@ -184,11 +184,11 @@ This adds no permission strings.
 
 API token scope rules in `astro/middleware/auth.ts`, placed so the first match wins:
 
-| Path prefix                         | Method | Scope             |
-| ----------------------------------- | ------ | ----------------- |
-| `/_emdash/api/preview-links/revoke` | Write  | `settings:manage` |
-| `/_emdash/api/preview-links`        | `GET`  | `settings:read`   |
-| `/_emdash/api/preview-links`        | Write  | `content:write`   |
+| Path prefix                          | Method | Scope             |
+| ------------------------------------ | ------ | ----------------- |
+| `/_emdash/api/preview-links/revoke`  | Write  | `settings:manage` |
+| `/_emdash/api/preview-links`         | `GET`  | `settings:read`   |
+| `/_emdash/api/preview-links`         | Write  | `content:write`   |
 
 The entry routes fall under the existing `/_emdash/api/content` rules, and the settings routes under the existing `/_emdash/api/settings` rules.
 
@@ -262,7 +262,7 @@ This is a minor release for `emdash` and `@emdash-cms/admin`. It adds features a
 - **Existing preview URLs** keep working until they expire. A browser that opens an expired one now gets the `410` page instead of the published page.
 - **`getPreviewUrl()`, `generatePreviewToken()`, and `verifyPreviewToken()`** in `emdash` are unchanged. `verifyPreviewToken()` doesn't check share links and reports a `pl_` value as `malformed`. Site code that verified a URL from the admin's **Preview** button should use the `isPreview` value that `getEmDashEntry()` returns. Code running outside EmDash's middleware, such as a separate Worker, can't check share links.
 - **Changed default: the Preview button** makes 7-day links instead of 1-hour ones. Administrators who want 1-hour links set **Default** to 1 hour.
-- **Changed default: the preview URL endpoint** returns a stored link and adds `id` to its response. Without `expiresIn`, the link lasts the site default instead of 1 hour, and `expiresIn` accepts up to the site maximum (30 days unless lowered) instead of 7 days. Middleware that sets `expiresIn`, such as `"336h"`, keeps working while the value doesn't exceed the site's **Maximum**.
+- **Changed default: the preview URL endpoint** returns a stored link and adds `id` to its response. Without `expiresIn`, the link lasts the site default instead of 1 hour. `expiresIn` accepts up to the site maximum: 7 days, as before, until an administrator raises it to 14 or 30 days. Middleware that asks for longer, such as `"336h"`, works once **Maximum** allows it.
 - **`getPreviewUrl()` in `@emdash-cms/admin`** still returns `null` on failure.
 - **Migration.** `103_preview_links` only creates a table and its indexes, so code from before the migration is unaffected by it.
 - **Rollback.** After a downgrade, the table is unused. Share links stop working, because older code reads a `pl_` value as malformed and renders the published page. Tokens from the helpers keep working.
@@ -273,7 +273,7 @@ This is a minor release for `emdash` and `@emdash-cms/admin`. It adds features a
 - **Who can make links.** Only users who can read drafts. A link dies with its creator's draft access, so a user's links stop working as soon as EmDash disables or demotes them. With external auth and `syncRoles: true` (off by default), a role lowered in the identity provider reaches EmDash at the user's next authenticated request. Otherwise, and for a user removed from the provider, the links keep working until an administrator disables or demotes the user in EmDash, or they expire.
 - **Forgery.** The HMAC is checked, in constant time, before any database read, so guessing tokens costs no queries. A row must also match the signed entry.
 - **Stored data.** The table stores no token. Unless `EMDASH_PREVIEW_SECRET` is set in the environment, the preview secret lives in the same database's `options` table, so a copy of the database can produce working links. The docs tell operators to rotate the preview secret after a database leak.
-- **Longer lifetimes.** The maximum rises from 7 to 30 days. Links can now be turned off one at a time, per entry, or site-wide, and they die with their creator's access, which answers the reasons for the cap in #5092. Administrators can lower the maximum to 1 hour. Extending a link starts a new period of at most the maximum, so a link that someone keeps extending has no total limit.
+- **Longer lifetimes.** The maximum stays 7 days by default, as #5092 set it. Administrators can raise it to 14 or 30 days: links can now be turned off one at a time, per entry, or site-wide, and they die with their creator's access, which answers the reasons for the cap in #5092. Administrators can also lower it to 1 hour. Extending a link starts a new period of at most the maximum, so a link that someone keeps extending has no total limit.
 - **URL exposure.** Only a link's creator and users with `content:edit_any` get its URL from the API. Other users with draft access see that the link exists, with its label, creator, expiry, and views. The site-wide list never includes URLs.
 - **Caching and indexing.** The `410` page is `private, no-store` and `noindex`. Every response to a request with `_preview` opts out of the route cache, as today.
 - **Escaping.** Labels render as text in the admin. The `410` page shows no label, and escapes the site title and every other dynamic value.
@@ -298,7 +298,7 @@ This is a minor release for `emdash` and `@emdash-cms/admin`. It adds features a
 ## Verification
 
 - **Integration on every dialect** (`tests/integration/preview/share-links.test.ts`): running the migration again after it completed; create, reuse, extend, turn off, turn off per entry and site-wide; cleanup; creator deletion, disabling, and demotion; settings validation, and lifetime validation against the settings; resolving a forged signature, a missing row under and over two minutes old, and a valid legacy token.
-- **Routes** (`preview-links-routes.test.ts`, `preview-url-route.test.ts`): permissions for each role, ownership, token scopes, turning off a user's links when they are disabled or demoted and keeping them off after the user is enabled again, who may read and change the settings, a lowered maximum, the 30-day maximum, reuse, and the response shape.
+- **Routes** (`preview-links-routes.test.ts`, `preview-url-route.test.ts`): permissions for each role, ownership, token scopes, turning off a user's links when they are disabled or demoted and keeping them off after the user is enabled again, who may read and change the settings, a lowered maximum, the 7-day default maximum, a raised maximum, the 30-day limit, reuse, and the response shape.
 - **Middleware** (`request-context-share-links.test.ts`): `valid` renders the draft and counts a document view; team members' visits aren't counted; a turned-off link returns the `410` page for a document and the published page for other requests; an expired legacy token returns the `410` page, with **Open in EmDash** for a team member; a malformed token returns the published page.
 - **Token scopes** (`preview-links-token-scope.test.ts`) and external auth role sync (`external-auth-provider-role.test.ts`).
 - **Admin** (`ShareLinksDialog.test.tsx`, `PreviewLinkSettings.test.tsx`, `ContentEditor.test.tsx`): listing, creating, copying, extending, turning off, when **Turn off all** appears, and the Preview error path.
@@ -327,5 +327,5 @@ One implementation pull request, [#5574](https://github.com/emdash-cms/emdash/pu
 ## Open questions
 
 - No Ideas Discussion exists yet. One should be opened before this RFC leaves draft.
-- The 30-day maximum needs support from the Maintainer who set the 7-day cap in #5092.
+- Letting administrators raise the maximum above 7 days needs support from the Maintainer who set the 7-day cap in #5092.
 - The pending [read-only mode RFC](https://github.com/emdash-cms/emdash/pull/5079) keeps `POST /content/{collection}/{id}/preview-url` available during a freeze because it "Signs a preview URL". With this RFC, that route can insert a row, and the share links routes add writes of their own. `_emdash_preview_links` is classified `auth`, so #5079's triggers don't guard it. Only its request fence and allowlist decide which share-link routes a freeze allows. View counts, cleanup and the revocations on disable and role sync keep writing without an exemption, and `PUT /settings/preview-links` stays frozen like other settings. Whichever proposal is accepted second should say which share-link routes a freeze allows. A reasonable split: keep **Preview** working, allow turning links off as an access removal, refuse creating and extending links from the dialog and the API, and let view counts and cleanup continue as bookkeeping that reads cause.
