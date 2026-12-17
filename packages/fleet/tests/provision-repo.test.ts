@@ -11,6 +11,7 @@ import {
 	localProvider,
 	templateFixtureFiles,
 } from "../src/conformance/index.js";
+import { EXPORT_TOKEN } from "../src/conformance/remove.js";
 import { FleetUsageError } from "../src/errors.js";
 import { github } from "../src/hosts/github.js";
 import type { Migrator } from "../src/migrate.js";
@@ -24,7 +25,9 @@ import {
 	type SiteSpec,
 } from "../src/provider.js";
 import { provision, type ProvisionedSite, type ProvisionOptions } from "../src/provision.js";
+import { remove } from "../src/remove.js";
 import { RepositoryHostError } from "../src/repository-host.js";
+import { restore } from "../src/restore.js";
 import { readSiteDatabase } from "../src/site-database.js";
 import {
 	ADMIN,
@@ -1231,5 +1234,43 @@ describe("provision, repo layout: a branch that refuses the domain commit", () =
 		);
 		expect(await test.git.branch(REPOSITORY, PROVISION_BRANCH)).toBe(theirs);
 		expect(await test.git.stored()).toHaveLength(1);
+	});
+});
+
+describe("provision, repo layout: a site that was removed", () => {
+	it("comes back without a build in the fleet's directory, and leaves a schedule of its own to the repository's pipeline", async () => {
+		await test.git.createRepository(REPOSITORY);
+		const fleet = test.fleet({ harbour: { tokenEnv: "SITE_TOKEN" } });
+		const env = { ...test.env, SITE_TOKEN: EXPORT_TOKEN };
+		await provision(fleet, "harbour", test.options({ env }));
+		const siteFetch = test.dependencies.fetch!;
+		const removed = await remove(fleet, "harbour", {
+			out: "exports",
+			cwd: root,
+			env,
+			dependencies: {
+				fetch: async (input, init) =>
+					new URL(input instanceof Request ? input.url : input).pathname ===
+					"/_emdash/api/admin/transfer/exports"
+						? Response.json({ data: { items: [] } })
+						: siteFetch(input, init),
+				exporter: { export: (site) => writeFile(site.output, "package") },
+			},
+		});
+		expect(removed.sites[0]?.status).toBe("done");
+		expect((await test.platform()).domains).toEqual({});
+
+		const result = await restore(fleet, "harbour", { env });
+
+		const [site] = result.sites;
+		expect(site?.error).toBeUndefined();
+		expect(site?.steps.map((step) => [step.name, step.status])).toEqual([
+			["database", "done"],
+			["schedule", "done"],
+			["domain", "done"],
+			["marker", "done"],
+		]);
+		expect(site?.next).toEqual([expect.stringContaining("pipeline")]);
+		expect((await test.platform()).domains["harbour.example.com"]).toBe("emdash-harbour");
 	});
 });
