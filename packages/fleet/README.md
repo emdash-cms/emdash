@@ -242,6 +242,8 @@ A `shared` site's steps are **limits**, **database**, **media**, **sessions**, *
 | `--template <template>` | `repo` layout: the template for an empty repository, in place of the entry's `template`.                               |
 | `--pass-env <name>`     | `repo` layout: passes this variable on to the install and the build of the new checkout. Repeatable.                   |
 
+For a `shared` site, `--template` and `--pass-env` stop the command with exit code 2.
+
 The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the **sign-in-link** step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
 
 The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
@@ -278,17 +280,19 @@ The steps are **limits**, **database**, **media**, **sessions**, **repository**,
 - **repository** finds the repository, or creates it private and empty where the repository host can. With `git()`, create the empty repository yourself.
 - **checkout** downloads the template for a repository without commits. Otherwise it clones the repository, and says so when `--template` names a template it then didn't use.
 - **storage** gives every other storage binding in the template's config a resource of the site's own. The step fails, before it creates any, when such a resource was there before this run created the site's database and the entry doesn't name it under `resources.otherStorage`. Rename or delete it, or name it in the entry, before you run `provision` again: another run finds the database and uses the resource. A second run of the same new site that started at the same time can fail here at a resource the first has just created; run `provision` again once the first has finished.
-- **files** writes the deployment config into the project, for Cloudflare into its `cloudflare.config.ts` or its Wrangler config, and sets the package name to the site key.
+- **files** writes the deployment config into the project, for Cloudflare into its `cloudflare.config.ts` or its Wrangler config, and sets the package name to the site key. The step fails when that config, or a template's `package.json`, is a symbolic link.
 - **build** installs the dependencies with the package manager that `packageManager` in `package.json` names, or else the one the lockfile belongs to, and runs the `build` script. The step fails, and the run pushes nothing, when the build is of another `emdash` release than the tool's or has another version of the provider's package than the fleet config. It also fails when the provider finds that the build doesn't deploy what **files** wrote, which the Cloudflare provider checks for a `cloudflare.config.ts`.
 - **push** commits the template, the deployment config and the lockfile, and pushes to the entry's `ref` or the repository's default branch.
 - **domain** attaches the custom domain and commits it to the deployment config.
 - **handover** lists what you set up for later deploys: the pipeline, and the token it needs. The tool creates no pipeline and stores no credential in the repository.
 
-Every commit carries the trailer `Emdash-Fleet: <key>`. Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when every commit on every branch and tag is one the tool made for this site. Any other repository stops the command with exit code 2 before it creates anything. Once setup is complete, the repository is yours. A later run leaves its commits alone. It commits the custom domain only while the branch still holds nothing but the tool's own commits. Once the branch has commits of yours, the tool leaves the deployment config to you, and the **domain** step tells you to check that the config names the domain.
+The tool's commits carry the trailers `Emdash-Fleet: <key>` and `Emdash-Fleet-Tree: <tree>`. Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when every commit on every branch and tag carries them for this site. Any other repository stops the command with exit code 2 before it creates anything. Once setup is complete, the repository is yours. A later run leaves its commits alone. It commits the custom domain only while every commit on the branch still carries the trailers. Once the branch has commits of yours, the tool leaves the deployment config to you, and the **domain** step tells you to check that the config names the domain.
+
+The trailers keep the tool out of a repository that already holds someone's work. They don't prove who wrote a commit: anyone who can push to the repository can write them.
 
 The tool never replaces a commit that isn't its own. When the branch refuses the first commit, the site fails at **push** before anything is deployed. When it refuses the commit with the custom domain, the tool pushes that commit to the branch `emdash-provision`, opens a pull request where the repository host can, and the command exits with code 3. Merge the pull request before the first deploy from the repository, so that the repository's deploys keep the domain as it is attached.
 
-The install and the build run the template's code without any of the fleet's credentials in their environment. `emdash migrate` and the deploy then run from the checkout with the provider's credentials, so a template is code you have to trust.
+The install and the build run the template's code without any of the fleet's credentials in their environment. `emdash migrate` and the deploy then run from the checkout with the provider's credentials, so a template is code you have to trust. So is what the site's repository holds: a run that still has to set the site up or deploy it builds the repository's branch. Give push access only to people whose code you would run with those credentials.
 
 ### `deploy`
 

@@ -415,6 +415,8 @@ To finish a run that stopped, run `provision harbour` again. It continues from t
 
 `provision` deploys the site once. It creates no pipeline and stores no token in the repository, so until you connect a pipeline, a merged pull request doesn't deploy.
 
+A template can bring a pipeline of its own, such as a GitHub workflow. Its files are part of the first push, so the Git host can run them from that push on, with the secrets and variables that your organization gives a new repository. The **handover** step lists them.
+
 - For a template with `cloudflare.config.ts`, add a workflow that builds the project and then runs `cf deploy --prebuilt --no-provision`. With [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set that as the deploy command: its default, `npx wrangler deploy`, doesn't read `cloudflare.config.ts`.
 - For a template with a Wrangler config, connect Workers Builds to the repository, or add a workflow that runs `wrangler deploy`.
 - Give a workflow a Cloudflare API token of its own, as the repository secret `CLOUDFLARE_API_TOKEN`, with Account: Workers Scripts: Edit, plus Account: D1: Edit if the workflow runs migrations. Set `CLOUDFLARE_ACCOUNT_ID` to the account's ID.
@@ -442,13 +444,21 @@ When the file doesn't fit, the site fails at its **files** step, and the message
 
 Code elsewhere in the project can still change the Worker config after the edit, for example an integration that runs during the build. For that reason the command compares the build's Worker config with what it wrote. When they differ, the site fails at its **build** step, the message names the first setting that differs, and nothing is pushed.
 
-A template with both a `cloudflare.config.ts` and a Wrangler config, or with a `wrangler.toml`, also fails at the **files** step.
+A template with both a `cloudflare.config.ts` and a Wrangler config, or with a `wrangler.toml`, also fails at the **files** step. So do a deployment config that is a symbolic link and a template whose `package.json` is one: the command writes into the file itself, never through a link.
 
 ### The repository holds other commits
 
-Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when the tool made every commit on every branch and tag for this site. Any other repository stops the command with exit code 2 before it creates anything, and the message names the first commit that isn't the tool's. Name another repository in the entry, or remove those commits.
+The tool marks its commits with two trailers, `Emdash-Fleet: harbour` and `Emdash-Fleet-Tree` with the commit's tree. Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when every commit on every branch and tag carries those trailers for this site. Any other repository stops the command with exit code 2 before it creates anything, and the message names the first commit without them. Name another repository in the entry, or remove those commits.
 
-Once setup is complete, the repository is yours. A later `provision` run leaves its commits alone. It commits the custom domain only while the branch still holds nothing but the tool's own commits. Once the branch has commits of yours, the command leaves the deployment config to you, and its **domain** line tells you to check that the config names the domain.
+Once setup is complete, the repository is yours. A later `provision` run leaves its commits alone. It commits the custom domain only while every commit on the branch still carries the tool's trailers. Once the branch has commits of yours, the command leaves the deployment config to you, and its **domain** line tells you to check that the config names the domain.
+
+The trailers keep the command out of a repository that already holds someone's work. They don't prove who wrote a commit: anyone who can push to the repository can write them.
+
+<Aside type="caution">
+	Give push access to a site's repository only to people whose code you would run with the
+	Cloudflare token. A run that still has to set the site up or deploy it builds what the repository
+	holds, and runs its `emdash migrate` and its deploy tool with that token.
+</Aside>
 
 ### Storage that existed before the site
 
