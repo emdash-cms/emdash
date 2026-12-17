@@ -482,6 +482,36 @@ describe("provision", () => {
 		expect(await commands.siteDatabase(fleet)).toMatchObject({ setupComplete: false, users: [] });
 	});
 
+	it.each([
+		["sessionStore", "sessions", "the session store"],
+		["otherStorage", "storage", "the storage"],
+	] as const)(
+		"fails the deploy step when it creates the deployed site's %s anew, and doesn't deploy",
+		async (kind, step, named) => {
+			const fleet = run.fleet();
+			await provision(fleet, "bakery", commands.options());
+			await run.provider().deleteResources(run.spec(fleet), [kind]);
+			const calls = run.observed.calls.length;
+
+			const planned = await provision(fleet, "bakery", commands.options({ dryRun: true }));
+			const result = await provision(fleet, "bakery", commands.options());
+
+			expect(planned.sites[0]?.steps.find((entry) => entry.name === "deploy")).toMatchObject({
+				status: "skipped",
+				detail: expect.stringContaining(`before this run would create ${named}`),
+			});
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: {
+					message: expect.stringContaining(`created ${named}`),
+				},
+			});
+			expect(result.sites[0]?.error?.message).toContain('Run `deploy` for "bakery" to bind it');
+			expect(statuses(result.sites[0]!)).toMatchObject({ [step]: "done", deploy: "failed" });
+			expect(run.observed.calls.slice(calls)).not.toContain("deploy");
+		},
+	);
+
 	it("issues no link on a site with external authentication, and creates the Admin by email", async () => {
 		const fleet = run.fleet();
 
