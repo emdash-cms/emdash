@@ -56,6 +56,7 @@ import { menuTag, siteSettingsTag, taxonomyTag } from "../cache/chrome-tags.js";
 import { invalidateRouteCache } from "../cache/route-cache.js";
 import { convertDataForRead, convertDataForWrite } from "../client/portable-text.js";
 import type { FieldSchema } from "../client/portable-text.js";
+import { isReadOnlyGuardError } from "../database/read-only-guard.js";
 import type { EditorialAnchor } from "../database/repositories/editorial-threads.js";
 import { decodeCursor, InvalidCursorError } from "../database/repositories/types.js";
 import {
@@ -65,6 +66,7 @@ import {
 import { resolveConfiguredLocale } from "../i18n/config.js";
 import { isRouteCachedMedia, mediaCacheTag } from "../media/image-endpoint.js";
 import type { RouteCallerInput } from "../plugins/routes.js";
+import { SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../read-only.js";
 import {
 	TRANSFER_SCOPES,
 	type TransferApprovalAction,
@@ -532,6 +534,7 @@ class EmDashAuthError extends Error {
  * ignored — the field is reserved for stable string codes.
  */
 function respondHandlerError(error: unknown, fallbackCode = "INTERNAL_ERROR"): ErrorEnvelope {
+	if (isReadOnlyGuardError(error)) return respondError(SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE);
 	let code = fallbackCode;
 	let message: string;
 	let details: Record<string, unknown> | undefined;

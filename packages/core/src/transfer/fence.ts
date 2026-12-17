@@ -12,14 +12,17 @@ import { sql, type Kysely } from "kysely";
 
 import { apiError } from "../api/error.js";
 import { findMediaUsageActivationWriteFenceError } from "../api/media-usage-write-fence.js";
+import { isReadOnlyGuardError } from "../database/read-only-guard.js";
 import type { Database } from "../database/types.js";
+import { SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../read-only.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 
 export type SiteWriteFenceCode =
 	| "MEDIA_USAGE_ACTIVATION_IN_PROGRESS"
 	| "MEDIA_USAGE_ACTIVATION_CHECK_FAILED"
 	| "TRANSFER_IMPORT_IN_PROGRESS"
-	| "TRANSFER_FENCE_CHECK_FAILED";
+	| "TRANSFER_FENCE_CHECK_FAILED"
+	| "SITE_READ_ONLY";
 
 export interface SiteWriteFenceError {
 	code: SiteWriteFenceCode;
@@ -34,13 +37,28 @@ export class SiteWriteBlockedError extends Error {
 	readonly status: 503;
 	readonly operationId: string | undefined;
 
-	constructor(error: SiteWriteFenceError) {
-		super(error.message);
+	constructor(error: SiteWriteFenceError, options?: { cause?: unknown }) {
+		super(error.message, options);
 		this.name = error.code;
 		this.code = error.code;
 		this.status = error.status;
 		this.operationId = error.operationId;
 	}
+}
+
+const READ_ONLY: SiteWriteFenceError = {
+	code: SITE_READ_ONLY_CODE,
+	message: SITE_READ_ONLY_MESSAGE,
+	status: 503,
+};
+
+/**
+ * {@link SiteWriteBlockedError} for a database error raised by a read-only
+ * guard trigger, or null for any other error.
+ */
+export function readOnlyGuardBlockedError(error: unknown): SiteWriteBlockedError | null {
+	if (error instanceof SiteWriteBlockedError || !isReadOnlyGuardError(error)) return null;
+	return new SiteWriteBlockedError(READ_ONLY, { cause: error });
 }
 
 /** Which fences apply to a write. Both apply unless one is turned off. */
