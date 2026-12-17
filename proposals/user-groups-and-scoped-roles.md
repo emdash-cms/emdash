@@ -106,14 +106,14 @@ Two further changes land first:
 
 ### Terms
 
-| Term             | Meaning                                                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Group            | A named set of users (`_emdash_groups`). Holds no permissions of its own.                                                  |
-| Subject          | Either a user (`user:{userId}`) or a group (`group:{groupId}`).                                                            |
-| Scope            | A target resource identified by `scope_type` and `scope_id`: a collection or an entry.                                     |
-| Role assignment  | A binding `(subject, role, scope)` granting the role's scope-eligible permissions to the subject on that scope.            |
-| Entry assignment | A role assignment whose scope is one entry, across all of its locales.                                                     |
-| Base role        | The user's single site role from `users.role` / `users.role_id` (`#4156`). The only source of site-wide permissions.       |
+| Term             | Meaning                                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Group            | A named set of users (`_emdash_groups`). Holds no permissions of its own.                                            |
+| Subject          | Either a user (`user:{userId}`) or a group (`group:{groupId}`).                                                      |
+| Scope            | A target resource identified by `scope_type` and `scope_id`: a collection or an entry.                               |
+| Role assignment  | A binding `(subject, role, scope)` granting the role's scope-eligible permissions to the subject on that scope.      |
+| Entry assignment | A role assignment whose scope is one entry, across all of its locales.                                               |
+| Base role        | The user's single site role from `users.role` / `users.role_id` (`#4156`). The only source of site-wide permissions. |
 
 ### Scopes and eligible permissions
 
