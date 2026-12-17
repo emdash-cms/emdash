@@ -262,6 +262,8 @@ Runs after content is successfully deleted.
 
 **Event:** `{ id, collection, permanent, actor? }` — **Returns:** `Promise<void>`. `permanent` is `false` when the entry was moved to trash and `true` when the entry was removed permanently. Authenticated deletions include `actor` with `id`, numeric `role`, and optional `source`; internal deletions omit it.
 
+A sandboxed plugin's `ctx.content.delete()` runs `content:beforeDelete`, so a hook can still stop it, but doesn't run `content:afterDelete`.
+
 Declare `hooks.content-policy:register` to inspect and reject publication, scheduling, or unpublication without receiving content read, write, or publication-action access.
 
 Return `void` to allow the action or `{ cancel: true, reason }` to reject it. The reason must contain 1–500 plain-text characters. Invalid decisions and unexpected errors abort by default without exposing the exception. Explicit rejections return `PUBLISH_REJECTED`, `SCHEDULE_REJECTED`, or `UNPUBLISH_REJECTED`.

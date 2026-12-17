@@ -5,7 +5,7 @@
  * Vite-specific configuration for EmDash.
  */
 
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, relative, resolve, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -20,8 +20,10 @@ import {
 	createAdminLocaleResolverPlugin,
 	readAdminDateLocaleManifest,
 	readAdminLocaleManifest,
+	readAdminServerLocaleManifest,
 } from "./admin-locales.js";
 import type { EmDashConfig, PluginDescriptor } from "./runtime.js";
+import { createCoreUiDistResolverPlugin } from "./ui-dist-resolver.js";
 import {
 	VIRTUAL_CONFIG_ID,
 	RESOLVED_VIRTUAL_CONFIG_ID,
@@ -92,7 +94,7 @@ const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
 
-const LOCALE_MESSAGES_RE = /[/\\]([a-z]{2}(?:-[A-Z]{2})?)[/\\]messages\.mjs$/;
+const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
 export function pathToImportUrl(path: string): string {
 	return pathToFileURL(path, { windows: win32.isAbsolute(path) }).href;
@@ -127,8 +129,8 @@ export function linguiMacroPlugin(adminSourcePath: string, adminDistPath: string
 			// lingui compile only runs during build — not in dev watch mode.
 			if (!importer?.startsWith(adminSourceVitePath)) return;
 			const match = id.match(LOCALE_MESSAGES_RE);
-			if (match?.[1]) {
-				return resolve(adminDistPath, "locales", match[1], "messages.mjs");
+			if (match?.[1] && match[2]) {
+				return resolve(adminDistPath, "locales", match[1], match[2]);
 			}
 		},
 		async transform(code, id) {
@@ -154,6 +156,37 @@ export function resolveAdminDist(): string {
 	const adminPath = require.resolve("@emdash-cms/admin");
 	// Return the directory containing the built package (dist/)
 	return dirname(adminPath);
+}
+
+/**
+ * Resolve the `emdash` package root directory by walking up from this module
+ * until `package.json` with `name === "emdash"` is found (handles both
+ * compiled `dist/astro/index.mjs` and source `src/astro/integration/vite-config.ts`).
+ */
+export function resolveCorePackageRoot(): string | undefined {
+	let dir = dirname(fileURLToPath(import.meta.url));
+	for (let i = 0; i < 6; i++) {
+		const pkgPath = resolve(dir, "package.json");
+		if (existsSync(pkgPath)) {
+			try {
+				const parsed: unknown = JSON.parse(readFileSync(pkgPath, "utf8"));
+				if (
+					typeof parsed === "object" &&
+					parsed !== null &&
+					"name" in parsed &&
+					parsed.name === "emdash"
+				) {
+					return dir;
+				}
+			} catch {
+				// Ignore unreadable package.json files while walking upward.
+			}
+		}
+		const parent = dirname(dir);
+		if (parent === dir) break;
+		dir = parent;
+	}
+	return undefined;
 }
 
 /**
@@ -585,6 +618,7 @@ export function createViteConfig(
 
 	const adminSourcePath = isDev ? resolveAdminSource(projectRoot) : undefined;
 	const useSource = adminSourcePath !== undefined;
+	const corePackageRoot = resolveCorePackageRoot();
 	const adminLocales = options.resolvedConfig.admin?.locales;
 	const useSyncExternalStoreShimPath = resolveIntegrationShim("use-sync-external-store.js");
 	const useSyncExternalStoreWithSelectorShimPath = resolveIntegrationShim(
@@ -660,6 +694,7 @@ export function createViteConfig(
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
 			createVirtualModulesPlugin(options, isDev),
+			...(corePackageRoot ? [createCoreUiDistResolverPlugin({ corePackageRoot })] : []),
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
 				: []),
@@ -673,6 +708,7 @@ export function createViteConfig(
 							adminSourcePath,
 							locales: adminLocales,
 							manifest: readAdminLocaleManifest(adminDistPath),
+							serverManifest: readAdminServerLocaleManifest(adminDistPath),
 							dateLocales: readAdminDateLocaleManifest(adminDistPath),
 						}),
 					]

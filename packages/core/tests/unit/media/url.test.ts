@@ -108,12 +108,31 @@ describe("buildRenderMediaUrl", () => {
 		).toBe("/_emdash/api/media/file-list/01ABC.jpg");
 	});
 
-	it("passes an internal url through when the captured key contains a slash", () => {
+	it("rewrites an internal url with a nested storage key via resolve", () => {
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/site/01ABC.jpg",
+				id: "01ABC",
+			}),
+		).toBe("https://media.example.com/site/01ABC.jpg");
+	});
+
+	it("passes an internal url through when the captured key contains traversal or private prefixes", () => {
 		expect(
 			buildRenderMediaUrl(resolveCdn, {
 				url: "/_emdash/api/media/file/../other-tenant/secret.pdf",
 			}),
 		).toBe("/_emdash/api/media/file/../other-tenant/secret.pdf");
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/backups/archive.json",
+			}),
+		).toBe("/_emdash/api/media/file/backups/archive.json");
+		expect(
+			buildRenderMediaUrl(resolveCdn, {
+				url: "/_emdash/api/media/file/transfers/imports/x/file.jpg",
+			}),
+		).toBe("/_emdash/api/media/file/transfers/imports/x/file.jpg");
 	});
 
 	it("passes an internal url through when the captured key contains a query string", () => {

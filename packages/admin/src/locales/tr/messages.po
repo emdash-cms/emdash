@@ -218,7 +218,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# yorum içe aktarıldı} other {# yorum içe aktarıldı}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3166
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# yorum güncellendi} other {# yorum güncellendi}}"
 
@@ -368,8 +368,8 @@ msgstr "{0, plural, one {Bu içerik türünün dahil olduğu # ilişki} other {B
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# satır} other {# satır}} × {1, plural, one {# sütun} other {# sütun}} seçildi"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {En az # karakter} other {En az # karakter}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Sütun silindi} other {# sütun silindi}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Satır silindi} other {# satır silindi}}"
 
@@ -579,17 +579,17 @@ msgid "{0} of {1} steps · {2} of {3}"
 msgstr "{0}/{1} adım · {2}/{3}"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:848
+#: packages/admin/src/router.tsx:849
 msgid "{0} of {total} could not be deleted"
 msgstr "{total} öğeden {0} tanesi silinemedi"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:805
 msgid "{0} of {total} could not be published"
 msgstr "{total} öğeden {0} tanesi yayınlanamadı"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:827
+#: packages/admin/src/router.tsx:828
 msgid "{0} of {total} could not be updated"
 msgstr "{total} öğeden {0} tanesi güncellenemedi"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# karakter} other {# karakter}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} sayfaları"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Sütun silindi} other {# sütun silindi}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -926,7 +926,7 @@ msgstr ""
 msgid "{name} · Viewing"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1286
 msgid "{name} changed this entry"
 msgstr ""
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position}/{total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} tablo"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# dosya eklenmedi.} other {# dosya eklenmed
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {{updatedContentItems, plural, one {<contentCount>#</contentCount> içerik öğesinde} other {<contentCount>#</contentCount> içerik öğesinde}} <rewrittenCount>#</rewrittenCount> görsel URL'si güncellendi} other {{updatedContentItems, plural, one {<contentCount>#</contentCount> içerik öğesinde} other {<contentCount>#</contentCount> içerik öğesinde}} <rewrittenCount>#</rewrittenCount> görsel URL'si güncellendi}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} tablo"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Satır silindi} other {# satır silindi}}"
 
@@ -1078,31 +1078,31 @@ msgstr "{rows} satır × {columns} sütunlu tablo yapıştırıldı"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# seçildi} other {# seçildi}}"
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {# öğe çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz.} other {# öğe çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz.}}"
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:667
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:632
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:673
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:636
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:678
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {# kullanıcıya e-posta gönderildi} other {# kullanıcıya e-posta gönderildi}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr ""
 
@@ -1411,6 +1411,10 @@ msgstr "Pakette bir medya dosyası eksik"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Bu etiketten ad oluşturulamıyor. Küçük harf, rakam ve alt çizgi kullanarak kendiniz girin."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "Bir sayı bu sitenin veritabanı için çok büyük"
@@ -1528,7 +1532,7 @@ msgstr "Daveti Kabul Et"
 msgid "Access denied"
 msgstr "Erişim engellendi"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3188
 msgid "Access Denied"
 msgstr "Erişim engellendi"
 
@@ -1559,7 +1563,7 @@ msgstr "ACF Alanları"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
+#: packages/admin/src/components/ContentList.tsx:839
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
@@ -1587,8 +1591,8 @@ msgstr ""
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1655
+#: packages/admin/src/components/ContentList.tsx:1854
 msgid "Actions for {title}"
 msgstr ""
 
@@ -1626,7 +1630,7 @@ msgstr "Ekle"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:717
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1724,12 +1728,12 @@ msgstr "Yazar bilgisi ekle"
 msgid "Add caption"
 msgstr "Resim yazısı ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Sonrasına sütun ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Öncesine sütun ekle"
 
@@ -1819,7 +1823,7 @@ msgstr "Bağlantı ekle"
 msgid "Add MIME type or extension"
 msgstr "MIME türü veya uzantısı ekleyin"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:546
 msgid "Add New"
 msgstr "Yeni Ekle"
 
@@ -1854,11 +1858,11 @@ msgstr "Referans ekle"
 msgid "Add references"
 msgstr "Referans ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Üste satır ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Alta satır ekle"
@@ -1884,7 +1888,7 @@ msgstr "Alt Alan Ekle"
 msgid "Add tag"
 msgstr "Etiket ekle"
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:718
 msgid "Add term"
 msgstr "Terim ekle"
 
@@ -2084,7 +2088,7 @@ msgstr "Sağa hizala"
 msgid "Alignment"
 msgstr "Hizalama"
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:558
 msgid "All"
 msgstr "Tüm"
 
@@ -2176,7 +2180,7 @@ msgid "Allowed block types"
 msgstr "İzin verilen blok türleri"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "Allowed Domains"
 msgstr "İzin Verilen Alanlar"
 
@@ -2213,7 +2217,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "İstenen ancak rolünüzün kapsamadığı diğer izinler:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr "Alt metin"
 
@@ -2294,21 +2298,21 @@ msgstr "Parmak izi, yüz tanıma, PIN veya cihaz parolasıyla açabildiğiniz ş
 #: packages/admin/src/components/TaxonomySidebar.tsx:721
 #: packages/admin/src/components/TaxonomySidebar.tsx:884
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
-#: packages/admin/src/router.tsx:758
-#: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:759
+#: packages/admin/src/router.tsx:780
+#: packages/admin/src/router.tsx:1007
+#: packages/admin/src/router.tsx:1231
+#: packages/admin/src/router.tsx:1397
+#: packages/admin/src/router.tsx:1465
+#: packages/admin/src/router.tsx:1824
+#: packages/admin/src/router.tsx:2002
+#: packages/admin/src/router.tsx:2027
+#: packages/admin/src/router.tsx:2114
+#: packages/admin/src/router.tsx:2146
+#: packages/admin/src/router.tsx:3138
+#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3728
+#: packages/admin/src/router.tsx:3923
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Bir hata oluştu"
@@ -2411,7 +2415,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "API Tokens"
 msgstr "API Belirteçleri"
 
@@ -2680,7 +2684,7 @@ msgstr "Otomatik Yedeklemeler"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Otomatik yedeklemeler için bir depolama arka ucu (R2, S3 veya yerel depolama) gerekir. Bunları etkinleştirmek için EmDash yapılandırmanızda depolamayı ayarlayın."
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1969
 msgid "Autosave failed"
 msgstr "Otomatik kaydetme başarısız oldu"
 
@@ -2711,7 +2715,7 @@ msgid "Avatar"
 msgstr "avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr "Geri"
 
@@ -2785,7 +2789,7 @@ msgstr "Yedekleme ayarları kaydedildi"
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3317
 msgid "Backups"
 msgstr "Yedekler"
 
@@ -2987,7 +2991,7 @@ msgid "Byline schema"
 msgstr "Yazar bilgisi şeması"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
 msgstr "Yazar bilgisi şeması"
 
@@ -3002,7 +3006,7 @@ msgstr "Yazar bilgisi güncellendi"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3649
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Yazar bilgileri"
@@ -3021,11 +3025,11 @@ msgstr "C++"
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3403
 msgid "Cache"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
 msgstr ""
 
@@ -3190,15 +3194,15 @@ msgstr "Kategoriler ({0})"
 msgid "Categories & Tags"
 msgstr "Kategoriler ve Etiketler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Hücre bölündü"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Hücreler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Hücreler birleştirildi"
 
@@ -3342,7 +3346,7 @@ msgstr "Değişiklik günlüğü"
 msgid "Changes apply everywhere this byline appears."
 msgstr "Değişiklikler bu yazar bilgisinin göründüğü her yere uygulanır."
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2045
 msgid "Changes discarded"
 msgstr "Değişikliklerden vazgeçildi"
 
@@ -3675,7 +3679,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3774,9 +3778,9 @@ msgstr "“{0}” koleksiyonunda içerik kayıtları var"
 msgid "Collection “{0}” was created on this site"
 msgstr "“{0}” koleksiyonu bu sitede oluşturuldu"
 
-#: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:869
+#: packages/admin/src/router.tsx:1074
+#: packages/admin/src/router.tsx:2568
 msgid "Collection \"{collection}\" not found"
 msgstr ""
 
@@ -3801,20 +3805,20 @@ msgstr "Koleksiyonlar ve alanlar; taslaklar, sürümler, zamanlanmış gönderil
 msgid "Collections created:"
 msgstr "Oluşturulan koleksiyonlar:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Sonrasına sütun eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Öncesine sütun eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Sütun genişliği azaltıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Sütun genişliği artırıldı"
 
@@ -3822,17 +3826,17 @@ msgstr "Sütun genişliği artırıldı"
 msgid "Column width resized"
 msgstr "Sütun genişliği değiştirildi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Sütun genişlikleri varsayılana döndürüldü"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Sütunlar"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Sütun genişlikleri eşitlendi"
 
@@ -3841,7 +3845,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Arama için virgülle ayrılmış anahtar kelimeler."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3866,7 +3870,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3889,7 +3893,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3899,7 +3903,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3908,7 +3912,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3928,7 +3932,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3063
 msgid "Comments"
 msgstr "Yorumlar"
 
@@ -3945,22 +3949,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Oturum açmış CMS kullanıcılarının yorumları otomatik olarak onaylanır"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4086,7 +4090,7 @@ msgstr "İçerik Hataları ({0})"
 msgid "Content found:"
 msgstr "Bulunan içerik:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2095
 msgid "Content has been scheduled for publishing"
 msgstr "İçeriğin yayınlanması planlandı"
 
@@ -4094,7 +4098,7 @@ msgstr "İçeriğin yayınlanması planlandı"
 msgid "Content ID:"
 msgstr "İçerik Kimliği:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Content is now live"
 msgstr "İçerik artık yayında"
 
@@ -4119,11 +4123,11 @@ msgstr "İçerik medyaya geçersiz bir şekilde referans veriyor"
 msgid "Content refers to media that is not in the package"
 msgstr "İçerik, pakette bulunmayan medyaya referans veriyor"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Content removed from public view"
 msgstr "İçerik herkese açık görünümden kaldırıldı"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2107
 msgid "Content reverted to draft"
 msgstr "İçerik taslağa geri döndürüldü"
 
@@ -4150,7 +4154,7 @@ msgstr "İçerik türleri"
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3668
 msgid "Content Types"
 msgstr "İçerik Türleri"
 
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "Katkıda Bulunan"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4275,6 +4280,11 @@ msgstr "Bu belirteci şimdi kopyalayın. Daha sonra tekrar gösterilmeyecek."
 msgid "Copy token"
 msgstr "Belirteci kopyala"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
+
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
 #: packages/admin/src/components/MediaDetailPanel.tsx:1396
@@ -4312,6 +4322,11 @@ msgstr "Bölüm eklenemedi"
 #: packages/admin/src/components/BulkTagDialog.tsx:365
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} yüklenemedi."
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4386,7 +4401,7 @@ msgid "Couldn't load byline fields."
 msgstr "Yazar bilgisi alanları yüklenemedi."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4459,7 +4474,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4667,7 +4682,7 @@ msgstr "Hesabınızı oluşturun"
 msgid "Create your first content type"
 msgstr "İlk içerik türünüzü oluşturun"
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:875
 msgid "Create your first one"
 msgstr "İlkini oluştur"
 
@@ -4711,7 +4726,7 @@ msgid "Created {0}"
 msgstr "{0} oluşturuldu"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "Created {0} translation"
 msgstr "{0} çevirisi oluşturuldu"
 
@@ -4786,7 +4801,7 @@ msgstr "CSS kodu"
 msgid "current"
 msgstr "geçerli"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Geçerli hücre"
 
@@ -4857,8 +4872,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Veritabanında saklanan ve blok alanlarının kullanabildiği tanımlar."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:827
 msgid "Date"
 msgstr "Tarih"
 
@@ -4895,7 +4910,7 @@ msgstr "Ondalık sayı"
 msgid "Declared permissions"
 msgstr "Bildirilen izinler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Sütun genişliğini azalt"
 
@@ -5049,11 +5064,11 @@ msgstr "{0} adlı yazar bilgisini sil"
 msgid "Delete byline field?"
 msgstr "Yazar bilgisi alanı silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Sütunu sil"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Sütunları sil"
 
@@ -5107,17 +5122,17 @@ msgid "Delete menu item?"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Delete permanently"
 msgstr "Kalıcı olarak sil"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1874
 msgid "Delete Permanently"
 msgstr "Kalıcı Olarak Sil"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 msgid "Delete Permanently?"
 msgstr "Kalıcı Olarak Silinsin mi?"
 
@@ -5130,11 +5145,11 @@ msgstr "{0} yönlendirmesini sil"
 msgid "Delete Redirect?"
 msgstr "Yönlendirme silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Satırı sil"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Satırları sil"
 
@@ -5146,7 +5161,7 @@ msgstr "Bölümü sil"
 msgid "Delete Section?"
 msgstr "Bölüm Silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Tabloyu sil"
 
@@ -5186,7 +5201,7 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5208,7 +5223,7 @@ msgstr "\"{0}\" silindiğinde tüm yazar bilgilerinde {1, plural, one {# saklana
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1875
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5271,7 +5286,7 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Görseli açıklayın"
 
@@ -5435,7 +5450,7 @@ msgstr "Taslak değişikliklerinden vazgeçilsin mi?"
 msgid "Discarding..."
 msgstr "Değişikliklerden vazgeçiliyor..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -5497,7 +5512,7 @@ msgstr "Etiket bulutunu göster"
 msgid "Displayed below the image as a visible caption."
 msgstr "Görselin altında resim yazısı olarak gösterilir."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Sütun genişliklerini eşitle"
 
@@ -5510,7 +5525,7 @@ msgstr "Bölücü"
 msgid "Dockerfile"
 msgstr "Docker dosyası"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Belge"
 
@@ -5624,7 +5639,7 @@ msgid "Downloading the package"
 msgstr "Paket indiriliyor"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr "Taslak"
 
@@ -5736,7 +5751,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1691
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5787,7 +5802,7 @@ msgstr "Her yol bölümünde en fazla bir yer tutucu bulunabilir, ör. {0}"
 msgid "Earliest saved version"
 msgstr "Kaydedilen en eski sürüm"
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1667
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5871,12 +5886,12 @@ msgstr "Resim yazısını düzenle"
 msgid "Edit comment"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1118
 msgid "Edit content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3869
+#: packages/admin/src/router.tsx:3888
 msgid "Edit content type"
 msgstr ""
 
@@ -5928,7 +5943,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Medya alt metinlerini, resim yazılarını ve odak noktalarını düzenleyin"
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3563
 msgid "Edit menu"
 msgstr ""
 
@@ -5937,7 +5952,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "Düzenleme modu"
 
@@ -5955,7 +5970,7 @@ msgid "Edit role"
 msgstr "Rolü düzenle"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3613
 msgid "Edit section"
 msgstr ""
 
@@ -6029,7 +6044,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "İçe aktarma bitene kadar bu sitede düzenleme duraklatılır."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "Düzenleme oturumunun süresi doldu. Devam etmek için sayfayı yenileyin."
 
@@ -6077,7 +6092,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3304
 msgid "Email"
 msgstr "E-posta"
 
@@ -6118,7 +6133,7 @@ msgstr "E-posta sağlayıcısı etkin"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Email Settings"
 msgstr "E-posta Ayarları"
 
@@ -6169,11 +6184,6 @@ msgstr "Gömülü içerikler"
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
 
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} kullanılabilir (şu an {0} kullanılıyor)"
-
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
 msgstr ""
@@ -6214,7 +6224,7 @@ msgstr "EmDash mevcut içeriği tarıyor."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash PIN'inizi, parolanızı veya biyometrik bilgilerinizi hiçbir zaman almaz."
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2610
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr ""
 
@@ -6533,7 +6543,7 @@ msgstr "bağlantı veren taraftaki kayıt"
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4210
 msgid "Error"
 msgstr "Hata"
 
@@ -6873,7 +6883,7 @@ msgid "Failed to create term translation"
 msgstr "Terim çevirisi oluşturulamadı"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2143
 msgid "Failed to create translation"
 msgstr "Çeviri oluşturulamadı"
 
@@ -6885,7 +6895,7 @@ msgstr "Widget oluşturulamadı"
 msgid "Failed to create widget area"
 msgstr "Widget alanı oluşturulamadı"
 
-#: packages/admin/src/router.tsx:847
+#: packages/admin/src/router.tsx:848
 msgid "Failed to delete"
 msgstr "Silinemedi"
 
@@ -7015,7 +7025,7 @@ msgstr "Hoş geldiniz reddedilemedi"
 msgid "Failed to download a package file"
 msgstr "Bir paket dosyası indirilemedi"
 
-#: packages/admin/src/router.tsx:778
+#: packages/admin/src/router.tsx:779
 msgid "Failed to duplicate"
 msgstr "Kopyalanamadı"
 
@@ -7285,7 +7295,7 @@ msgstr "Güncelleme durumu getirilemedi"
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3084
 msgid "Failed to fetch user"
 msgstr "Kullanıcı getirilemedi"
 
@@ -7427,7 +7437,7 @@ msgid "Failed to load imports"
 msgstr "İçe aktarmalar yüklenemedi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Medya yüklenemedi"
 
@@ -7486,7 +7496,7 @@ msgid "Failed to lock the entry"
 msgstr "Kayıt kilitlenemedi"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3173
 msgid "Failed to perform bulk action"
 msgstr "Toplu işlem gerçekleştirilemedi"
 
@@ -7503,9 +7513,9 @@ msgstr "İçe aktarma hazırlanamadı"
 msgid "Failed to probe URL"
 msgstr "URL denetlenemedi"
 
-#: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2353
 msgid "Failed to publish"
 msgstr "Yayınlanamadı"
 
@@ -7521,7 +7531,7 @@ msgstr "Yazar bilgisi alanı kullanımı okunamadı"
 msgid "Failed to refresh path"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
 msgstr "{slug} kaydedilemedi"
 
@@ -7580,7 +7590,7 @@ msgstr "Medya görseli değiştirilemedi"
 msgid "Failed to reply"
 msgstr ""
 
-#: packages/admin/src/router.tsx:757
+#: packages/admin/src/router.tsx:758
 msgid "Failed to restore"
 msgstr "Geri yüklenemedi"
 
@@ -7604,9 +7614,9 @@ msgstr "URL'ler yeniden yazılamadı"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:3922
 msgid "Failed to save"
 msgstr "Kaydedilemedi"
 
@@ -7682,8 +7692,8 @@ msgstr "İçe aktarma başlatılamadı"
 msgid "Failed to uninstall plugin"
 msgstr "Eklenti kaldırılamadı"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2401
 msgid "Failed to unpublish"
 msgstr "Yayından kaldırılamadı"
 
@@ -7691,8 +7701,8 @@ msgstr "Yayından kaldırılamadı"
 msgid "Failed to unpublish content"
 msgstr "İçerik yayından kaldırılamadı"
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2495
 msgid "Failed to unschedule"
 msgstr "Planlama iptal edilemedi"
 
@@ -7700,7 +7710,7 @@ msgstr "Planlama iptal edilemedi"
 msgid "Failed to unschedule content"
 msgstr "İçerik zamanlaması kaldırılamadı"
 
-#: packages/admin/src/router.tsx:826
+#: packages/admin/src/router.tsx:827
 msgid "Failed to update"
 msgstr "Güncelleme başarısız oldu"
 
@@ -7795,7 +7805,7 @@ msgstr "Bölüm güncellenemedi"
 msgid "Failed to update settings"
 msgstr "Ayarlar güncellenemedi"
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3137
 msgid "Failed to update status"
 msgstr "Durum güncellenemedi"
 
@@ -8011,7 +8021,7 @@ msgstr "Yazar bilgisi türünü filtrele"
 msgid "Filter: {activeCount} selected"
 msgstr "Filtre: {activeCount} seçili"
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1242
 msgid "Find it in this entry’s revisions."
 msgstr ""
 
@@ -8066,7 +8076,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Odak noktası. Taşımak için ok tuşlarını kullanın."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2991
 msgid "Folder"
 msgstr "Klasör"
 
@@ -8074,7 +8084,7 @@ msgstr "Klasör"
 msgid "Folder deleted"
 msgstr "Klasör silindi"
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2778
 msgid "Folder no longer exists"
 msgstr "Klasör artık mevcut değil"
 
@@ -8177,12 +8187,12 @@ msgid "Gallery settings"
 msgstr "Galeri ayarları"
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "General"
 msgstr "Genel"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3358
 msgid "General Settings"
 msgstr "Genel Ayarlar"
 
@@ -8231,7 +8241,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Kontrol Paneline Git"
 
@@ -8306,27 +8316,27 @@ msgstr "Tanıtıcı kullanılamıyor"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Başlık sütunu eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Başlık sütunu kaldırıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Başlık satırı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Başlık satırı eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Başlık satırı kaldırıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Başlıklar"
 
@@ -8430,7 +8440,7 @@ msgid "Hide token"
 msgstr "Belirteci gizle"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "Araç çubuğunu gizle"
 
@@ -8589,7 +8599,7 @@ msgid "Iframe block options"
 msgstr "Iframe bloğu seçenekleri"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr "Görsel"
 
@@ -8739,7 +8749,7 @@ msgid "Import failed"
 msgstr "İçe aktarma başarısız oldu"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "WordPress'ten içe aktar"
 
@@ -8856,7 +8866,7 @@ msgstr "Otomatik belirlenen yazar bilgilerini dahil et"
 msgid "Incompatible"
 msgstr "Uyumsuz"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Sütun genişliğini artır"
 
@@ -8957,11 +8967,11 @@ msgstr "Görsel ekle"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Tarayıcı istediğinde güvenlik anahtarınızı takın veya ona dokunun."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Sonrasına paragraf ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Öncesine paragraf ekle"
 
@@ -8973,8 +8983,8 @@ msgstr "Ham HTML ekle"
 msgid "Insert Section"
 msgstr "Bölüm Ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Tablo ekle"
 
@@ -9122,7 +9132,7 @@ msgstr "Seçtiğiniz kimlik doğrulayıcı veya kimlik bilgisi yöneticisi, geç
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Başka bir yerden başlatıldığı için planı artık değiştirilemez. İlerlemesi burada görünecek."
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2631
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
@@ -9576,7 +9586,7 @@ msgstr "Önizlemeyi yükle"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4185
 msgid "Loading"
 msgstr "Yükleniyor"
 
@@ -9585,7 +9595,7 @@ msgid "Loading {pluralLower}…"
 msgstr "{pluralLower} yükleniyor…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr ""
 
@@ -9611,8 +9621,8 @@ msgstr "Koleksiyonlar yükleniyor..."
 msgid "Loading comments..."
 msgstr "Yorumlar yükleniyor..."
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4187
+#: packages/admin/src/router.tsx:4199
 msgid "Loading configuration..."
 msgstr "Yapılandırma yükleniyor..."
 
@@ -9710,7 +9720,7 @@ msgstr "Kullanım bilgileri yükleniyor"
 msgid "Loading widgets..."
 msgstr "Widget'lar yükleniyor..."
 
-#: packages/admin/src/components/ContentList.tsx:860
+#: packages/admin/src/components/ContentList.tsx:859
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:992
 #: packages/admin/src/components/ContentList.tsx:1016
@@ -9742,7 +9752,7 @@ msgid "Loading..."
 msgstr "Yükleniyor..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr "Yükleniyor…"
 
@@ -9757,8 +9767,8 @@ msgstr "Yerel saat"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:819
 #: packages/admin/src/components/ContentList.tsx:976
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
@@ -9924,11 +9934,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Pazar yeri"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3536
 msgid "Marketplace browsing is no longer available."
 msgstr "Pazar yerinde gezinme artık kullanılamıyor."
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Pazar yerinde gezinme artık kullanılamıyor. Yüklü eklentileri Eklentiler bölümünden yönetin."
 
@@ -9980,7 +9990,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Medya"
 
@@ -10016,7 +10026,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Bu klasördeki medya Ana kitaplığa geri dönecek. Hiçbir dosya silinmeyecek."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr "Medya kitaplığı"
 
@@ -10042,13 +10052,13 @@ msgstr "Medya Okuma"
 msgid "Media results"
 msgstr "Medya sonuçları"
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3241
 msgid "Media Usage"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3242
 msgid "Media usage tracking"
 msgstr "Medya kullanım takibi"
 
@@ -10131,7 +10141,7 @@ msgstr "Menü yeniden adlandırıldı"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Menüler"
 
@@ -10148,7 +10158,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Menüler Yönet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Seçili hücreleri birleştir"
 
@@ -10206,7 +10216,7 @@ msgstr "Dakika"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Karışık"
 
@@ -10273,7 +10283,7 @@ msgstr "Görüntü boyutu hakkında daha fazla bilgi"
 msgid "More issues were found than are listed"
 msgstr "Listelenenden daha fazla sorun bulundu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Diğer tablo işlemleri"
 
@@ -10285,7 +10295,7 @@ msgstr "Bu bağlantıyla birden fazla gönderi eşleşiyor"
 msgid "Most Popular"
 msgstr "En Popüler"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "\"{title}\" çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz."
 
@@ -10345,21 +10355,21 @@ msgstr ""
 msgid "Move to top"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:738
+#: packages/admin/src/components/ContentList.tsx:1700
 msgid "Move to trash"
 msgstr "Çöp kutusuna taşı"
 
+#: packages/admin/src/components/ContentList.tsx:747
 #: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:1708
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Çöp Kutusuna Taşı"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:1706
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Çöp Kutusu'na taşınsın mı?"
@@ -10390,11 +10400,11 @@ msgstr ""
 msgid "Moved {name} to position {position} of {total}"
 msgstr ""
 
-#: packages/admin/src/router.tsx:823
+#: packages/admin/src/router.tsx:824
 msgid "Moved {total} items to draft"
 msgstr "{total} öğe taslağa taşındı"
 
-#: packages/admin/src/router.tsx:844
+#: packages/admin/src/router.tsx:845
 msgid "Moved {total} items to trash"
 msgstr "{total} öğe çöp kutusuna taşındı"
 
@@ -10451,11 +10461,11 @@ msgstr "Görsel taşındı"
 msgid "Moved to {0}"
 msgstr "{0} klasörüne taşındı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Tablodan sonraki paragrafa geçildi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Tablodan önceki paragrafa geçildi"
 
@@ -10474,7 +10484,7 @@ msgstr "{label} için taşıma işlemi iptal edildi."
 msgid "Moving from another EmDash site?"
 msgstr "Başka bir EmDash sitesinden mi taşınıyorsunuz?"
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1709
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
@@ -10550,7 +10560,7 @@ msgstr "Dikkat gerektiriyor"
 msgid "Never"
 msgstr "Asla"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "new"
 msgstr "yeni"
 
@@ -10585,11 +10595,11 @@ msgstr "Yeni yazar bilgisi alanı"
 msgid "New collection"
 msgstr "Yeni koleksiyon"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:954
 msgid "New content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3771
 msgid "New content type"
 msgstr ""
 
@@ -10653,6 +10663,10 @@ msgstr "Yeni sınıflandırma"
 msgid "New Taxonomy"
 msgstr "Yeni Taksonomi"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "Daha yeni sürüm"
@@ -10696,7 +10710,7 @@ msgstr "Ardından {0} açılacak"
 msgid "Next, the browser's passkey window will open"
 msgstr "Ardından tarayıcının geçiş anahtarı penceresi açılacak"
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1728
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10707,7 +10721,7 @@ msgid "No (shared across translations)"
 msgstr "Hayır (tüm çevirilerde ortak)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:868
 msgid "No {0} yet."
 msgstr "Henüz {0} yok."
 
@@ -10895,12 +10909,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Bu kodda iframe bulunamadı. Betik çalıştıran gömülü içerikler için HTML bloğu kullanın."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr "Görsel seçilmedi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr "Görsel bulunamadı"
 
@@ -11009,7 +11023,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Denetleme yok (tümünü otomatik onayla)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11074,8 +11088,8 @@ msgstr "Henüz ilişki yok."
 msgid "No results"
 msgstr "Sonuç yok"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:865
+#: packages/admin/src/components/ContentList.tsx:882
 msgid "No results for \"{activeSearch}\""
 msgstr "\"{activeSearch}\" için sonuç yok"
 
@@ -11186,7 +11200,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1727
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11280,12 +11294,12 @@ msgid "On"
 msgstr "Açık"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11362,7 +11376,7 @@ msgid "Open folder {0}"
 msgstr "{0} klasörünü aç"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "Yönetim panelinde aç"
 
@@ -11409,6 +11423,7 @@ msgstr "Windows ayarlarını aç"
 msgid "Open WordPress Profile"
 msgstr "WordPress Profilini Aç"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -11568,11 +11583,11 @@ msgstr "Paket karma değeri"
 msgid "Package downloaded"
 msgstr "Paket indirildi"
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4096
 msgid "Page not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4225
 msgid "Page Not Found"
 msgstr "Sayfa Bulunamadı"
 
@@ -11600,11 +11615,11 @@ msgstr "Sayfalar"
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Tablodan sonra paragraf eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Tablodan önce paragraf eklendi"
 
@@ -11802,7 +11817,7 @@ msgstr "Sayfa başına"
 msgid "Period"
 msgstr "Günün bölümü"
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "\"{title}\" kalıcı olarak silinsin mi? Bu geri alınamaz."
 
@@ -11880,7 +11895,7 @@ msgid "Please enter a valid URL"
 msgstr "Lütfen geçerli bir URL girin"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Eklenti"
 
@@ -11918,8 +11933,8 @@ msgid "Plugin details"
 msgstr "Eklenti ayrıntıları"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3478
+#: packages/admin/src/router.tsx:3486
 msgid "Plugin Details"
 msgstr ""
 
@@ -11944,7 +11959,7 @@ msgstr "Eklenti hatası ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Eklenti yüklemek için açık onay gerekir"
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3470
 msgid "Plugin Marketplace"
 msgstr ""
 
@@ -11984,7 +11999,7 @@ msgid "Plugin Permissions"
 msgstr "Eklenti İzinleri"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Plugin Registry"
 msgstr "Eklenti kataloğu"
 
@@ -11993,8 +12008,8 @@ msgstr "Eklenti kataloğu"
 msgid "Plugin registry configuration error"
 msgstr "Eklenti kataloğu yapılandırma hatası"
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3463
+#: packages/admin/src/router.tsx:3500
 msgid "Plugin registry is not configured."
 msgstr "Eklenti kataloğu yapılandırılmamış."
 
@@ -12004,7 +12019,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Eklenti {0} ile yanıt verdi: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4057
 msgid "Plugin Settings"
 msgstr ""
 
@@ -12035,7 +12050,7 @@ msgstr "Eklenti widget'ı hatası"
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3412
 msgid "Plugins"
 msgstr "Eklentiler"
 
@@ -12151,7 +12166,7 @@ msgstr "Taslağı önizleyin"
 msgid "Preview of {0}"
 msgstr "{0} önizlemesi"
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1474
 msgid "Preview opens once your edits are saved"
 msgstr ""
 
@@ -12235,13 +12250,13 @@ msgid "Publication date"
 msgstr "Yayın tarihi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "Yayınla"
 
-#: packages/admin/src/components/ContentList.tsx:622
+#: packages/admin/src/components/ContentList.tsx:621
+#: packages/admin/src/components/ContentList.tsx:641
 #: packages/admin/src/components/ContentList.tsx:642
-#: packages/admin/src/components/ContentList.tsx:643
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12257,7 +12272,7 @@ msgid "Publish changes?"
 msgstr "Değişiklikler yayınlansın mı?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "Yayınlama başarısız oldu. İzinlerinizi kontrol edip yeniden deneyin."
 
@@ -12275,7 +12290,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamasını kaldırın"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr "Yayınlandı"
 
@@ -12288,7 +12303,7 @@ msgstr "Yayınlandı"
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "Yayınlandı"
 
@@ -12301,7 +12316,7 @@ msgstr "{0} yayınlandı"
 msgid "Published {liveSince}"
 msgstr "Yayınlandı: {liveSince}"
 
-#: packages/admin/src/router.tsx:800
+#: packages/admin/src/router.tsx:801
 msgid "Published {total} items"
 msgstr "{total} öğe yayınlandı"
 
@@ -12338,7 +12353,7 @@ msgid "Publishing summary"
 msgstr "Yayınlama özeti"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "Yayınlanıyor…"
 
@@ -12441,7 +12456,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Sınıflandırmalarınızı ve terimlerini okuyun"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2593
 msgid "Read-only"
 msgstr "Salt okunur"
 
@@ -12532,7 +12547,7 @@ msgstr "Giriş yapmaya yönlendiriliyorsunuz..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3598
 msgid "Redirects"
 msgstr "Yönlendirmeler"
 
@@ -12581,7 +12596,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "Sayfayı yenile"
 
@@ -12638,7 +12653,7 @@ msgstr "Kayıt iptal edildi veya zaman aşımına uğradı. Lütfen tekrar deney
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Registry"
 msgstr "Eklenti kataloğu"
 
@@ -12647,7 +12662,7 @@ msgstr "Eklenti kataloğu"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3807
 msgid "Relations"
 msgstr "İlişkiler"
 
@@ -12666,12 +12681,17 @@ msgstr "Sürüm CID'si"
 msgid "Release is too new to install"
 msgstr "Sürüm yüklenemeyecek kadar yeni"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "Sürüm notları"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
+#: packages/admin/src/router.tsx:2618
 msgid "Reload"
 msgstr ""
 
@@ -12683,7 +12703,7 @@ msgstr "Tekrar denemeden önce EmDash güncellendikten sonra sayfayı yeniden y�
 msgid "Reload page"
 msgstr "Sayfayı yeniden yükle"
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2609
 msgid "Reloading the admin"
 msgstr ""
 
@@ -12692,7 +12712,7 @@ msgid "Reloading the plan…"
 msgstr "Plan yeniden yükleniyor…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr "Kaldır"
 
@@ -12962,7 +12982,7 @@ msgid "Repeating group of fields"
 msgstr "Tekrarlanan alan grubu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr "Değiştir"
 
@@ -13075,7 +13095,7 @@ msgid "Replacing original..."
 msgstr "Orijinal değiştiriliyor..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -13162,7 +13182,7 @@ msgstr "{resendCooldown} saniye sonra yeniden gönder"
 msgid "Reset"
 msgstr "Sıfırla"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Sütun genişliklerini varsayılana döndür"
 
@@ -13219,7 +13239,7 @@ msgid "Resize settings panel"
 msgstr "Ayarlar panelini yeniden boyutlandır"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13245,7 +13265,7 @@ msgstr "Yayıncı tanıtıcısı çözümleniyor..."
 msgid "Restart numbering"
 msgstr "Numaralandırmayı yeniden başlat"
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1859
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13302,7 +13322,7 @@ msgstr "Kullanımdan kaldırıldı"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4213
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13357,7 +13377,7 @@ msgstr "Yeniden deneniyor…"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Herhangi bir içeriğe ekleyebileceğiniz yeniden kullanılabilir içerik blokları"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2046
 msgid "Reverted to published version"
 msgstr "Yayınlanan sürüme geri dönüldü"
 
@@ -13509,17 +13529,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Yol: {0} · İzin: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Üste satır eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Alta satır eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Satırlar"
 
@@ -13603,7 +13623,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr "Kaydedilemedi"
 
@@ -13634,7 +13654,7 @@ msgid "Save Settings"
 msgstr "Ayarları Kaydet"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr "Kaydedildi"
 
@@ -13687,7 +13707,7 @@ msgid "Saving..."
 msgstr "Kaydediliyor..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr "Kaydediliyor…"
 
@@ -13734,7 +13754,7 @@ msgstr "Zamanlama kaldırıldı"
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
 #: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
 msgstr "Zamanlandı"
 
@@ -13832,12 +13852,12 @@ msgid "Search"
 msgstr "Ara"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:580
 msgid "Search {0}"
 msgstr "{0}'te arama yapın"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:579
 msgid "Search {0}..."
 msgstr "{0}'i arayın..."
 
@@ -14064,7 +14084,7 @@ msgstr "Bölüm başlığı"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3605
 msgid "Sections"
 msgstr "Bölümler"
 
@@ -14080,7 +14100,7 @@ msgstr "Hesabınızı güvence altına alın"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3253
 msgid "Security"
 msgstr "Güvenlik"
 
@@ -14122,7 +14142,7 @@ msgstr "Güvenlik hatası. Güvenli bir bağlantıda olduğunuzdan emin olun."
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3252
 msgid "Security Settings"
 msgstr "Güvenlik Ayarları"
 
@@ -14156,7 +14176,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "{label}'i seçin"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1594
 msgid "Select {title}"
 msgstr "{title} öğesini seç"
 
@@ -14190,7 +14210,7 @@ msgid "Select a release before verifying it"
 msgstr "Doğrulamadan önce bir sürüm seçin"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:790
 msgid "Select all on this page"
 msgstr "Bu sayfadakilerin tümünü seç"
 
@@ -14202,7 +14222,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "En az bir içerik kaydı seçin."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Sütunu seç"
 
@@ -14269,11 +14289,11 @@ msgstr "Logo Seç"
 msgid "Select media"
 msgstr "Medya seçin"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Satırı seç"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Tabloyu seç"
 
@@ -14282,7 +14302,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14291,7 +14311,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:723
 msgid "Select up to 50 posts at a time."
 msgstr "Tek seferde en fazla 50 gönderi seçin."
 
@@ -14333,7 +14353,7 @@ msgstr "Seçilen medya"
 msgid "Selected posts"
 msgstr "Seçilen gönderiler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Seçim"
 
@@ -14344,7 +14364,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3277
 msgid "Self-Signup Domains"
 msgstr "Kendi Kendine Kayıt Alan Adları"
 
@@ -14410,7 +14430,7 @@ msgstr "Gönderiliyor..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3389
 msgid "SEO"
 msgstr "SEO"
 
@@ -14421,7 +14441,7 @@ msgid "SEO settings"
 msgstr "SEO ayarları"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3388
 msgid "SEO Settings"
 msgstr "SEO Ayarları"
 
@@ -14463,9 +14483,9 @@ msgstr "Rol belirle"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Yorumların hiçbir zaman otomatik olarak kapanmaması için 0 olarak ayarlayın."
 
-#: packages/admin/src/components/ContentList.tsx:664
+#: packages/admin/src/components/ContentList.tsx:663
+#: packages/admin/src/components/ContentList.tsx:683
 #: packages/admin/src/components/ContentList.tsx:684
-#: packages/admin/src/components/ContentList.tsx:685
 msgid "Set to draft"
 msgstr "Taslağa dönüştür"
 
@@ -14503,7 +14523,7 @@ msgstr "Kurulum..."
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Ayarlar"
 
@@ -14639,7 +14659,7 @@ msgstr "Yeni kayıt oluşturmak için bir düğme gösterir"
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3338
 msgid "Sidebars"
 msgstr ""
 
@@ -14918,7 +14938,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "Social Links"
 msgstr "Sosyal Bağlantılar"
 
@@ -14935,7 +14955,7 @@ msgstr "Sosyal medya profil bağlantıları"
 msgid "Social Profiles"
 msgstr "Sosyal Profiller"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3373
 msgid "Social Settings"
 msgstr ""
 
@@ -14980,7 +15000,7 @@ msgstr "Bazı medya bağlantıları dosyalarla eşleştirilemedi"
 msgid "Some references point to content that is not in the package"
 msgstr "Bazı referanslar pakette bulunmayan içeriğe işaret ediyor"
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1284
 msgid "Someone"
 msgstr ""
 
@@ -15048,7 +15068,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Birleştirilmiş hücreyi böl"
 
@@ -15138,8 +15158,8 @@ msgstr ""
 msgid "State"
 msgstr "Durum"
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:511
+#: packages/admin/src/components/ContentList.tsx:811
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15266,8 +15286,8 @@ msgid "System Fields"
 msgstr "Sistem Alanları"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15301,16 @@ msgstr "Tablo hücreleri yalnızca metin, bağlantı ve biçimlendirme kabul ede
 msgid "Table controls"
 msgstr "Tablo kontrolleri"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Tablo silindi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tablo eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Tablo boyutu"
 
@@ -15331,7 +15351,7 @@ msgstr "Hedef dil"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3576
 msgid "Taxonomies"
 msgstr "Sınıflandırmalar"
 
@@ -15444,12 +15464,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15477,7 +15497,7 @@ msgstr "{1} içindeki {0} alanı (kendisine bağlantı veren kayıtları listele
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "{1} içindeki {0} alanı (bağlandığı kayıtları seçer)"
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1217
 msgid "The admin was updated"
 msgstr ""
 
@@ -15758,7 +15778,7 @@ msgstr "Paketin içeriği bu siteye yazılır. İçe aktarma başladıktan sonra
 msgid "The package’s file index is not valid."
 msgstr "Paketin dosya dizini geçerli değil."
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4227
 msgid "The page you're looking for doesn't exist."
 msgstr "Aradığınız sayfa mevcut değil."
 
@@ -15913,7 +15933,7 @@ msgstr "Tema"
 msgid "Theme \"{id}\" not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3527
 msgid "Theme Details"
 msgstr ""
 
@@ -15922,7 +15942,7 @@ msgstr ""
 msgid "Theme ID: {0}"
 msgstr "Tema Kimliği: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3519
 msgid "Theme Marketplace"
 msgstr ""
 
@@ -15967,7 +15987,7 @@ msgstr ""
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "Bu araçlar, ajan erişimini açıkça etkinleştirene kadar yüklemeden sonra devre dışı kalır."
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1287
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr ""
 
@@ -15980,7 +16000,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -16080,15 +16100,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr "Bu kayıt siz açtıktan sonra başka bir yerde değiştirildi."
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1590
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Bu kayıt başka bir yerde değiştirildi. Yine de kaydedin veya yeni sürümü almak için yeniden yükleyin."
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Bu kayıt mevcut değil veya yayınlanmamış. Rolünüz yalnızca yayınlanmış içerikleri görüntülemeye izin veriyor."
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2581
 msgid "This entry doesn't exist or was deleted."
 msgstr "Bu kayıt mevcut değil veya silinmiş."
 
@@ -16112,7 +16132,7 @@ msgstr ""
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Bu kaydın {lateness} yayınlanması gerekiyordu, ancak hâlâ yayınlanmadı. Zamanlanmış yayınlama çalışmıyor olabilir."
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
 msgstr ""
 
@@ -16494,8 +16514,8 @@ msgstr "Saatler {zoneName} saat dilimindedir. Tarayıcınız {viewerZoneName} sa
 msgid "Timezone"
 msgstr "Saat dilimi"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
+#: packages/admin/src/components/ContentList.tsx:510
+#: packages/admin/src/components/ContentList.tsx:800
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
@@ -16542,11 +16562,11 @@ msgstr "Bugün"
 msgid "Toggle"
 msgstr "Seçimi değiştir"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Başlık sütununu aç veya kapat"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Başlık satırını değiştir"
 
@@ -16603,7 +16623,7 @@ msgstr "Medyanın içeriğinizde nerede kullanıldığını takip edin."
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Transfer"
 msgstr "Aktarım"
 
@@ -16632,7 +16652,7 @@ msgstr "Çeviri..."
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2137
 msgid "Translation created"
 msgstr "Çeviri oluşturuldu"
 
@@ -16653,7 +16673,7 @@ msgstr "çöp"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:564
 msgid "Trash"
 msgstr "Çöp"
 
@@ -16713,7 +16733,7 @@ msgstr "Tekrar deneyin"
 msgid "Try Again"
 msgstr "Tekrar deneyin"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1475
 msgid "Try again in a moment."
 msgstr ""
 
@@ -16904,7 +16924,7 @@ msgid "Unknown role"
 msgstr "Bilinmeyen rol"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16928,7 +16948,7 @@ msgid "Unnamed passkey"
 msgstr "Adsız geçiş anahtarı"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16957,12 +16977,12 @@ msgstr "{itemLabel} öğesini yayından kaldır"
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Unpublished"
 msgstr "Yayımlanmamış"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr "Yayınlanmamış değişiklikler"
 
@@ -16975,7 +16995,7 @@ msgid "Unresolved assignment"
 msgstr "Çevirisi eksik atama"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr "Kaydedilmedi"
 
@@ -16988,7 +17008,7 @@ msgstr ""
 msgid "Unsaved content may leave your site"
 msgstr "Kaydedilmemiş içerik sitenizin dışına çıkabilir"
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2106
 msgid "Unscheduled"
 msgstr "Zamanlanmamış"
 
@@ -17067,10 +17087,6 @@ msgstr "Site ayarlarını güncelle"
 msgid "Update the {0} details"
 msgstr "{0} ayrıntılarını güncelleyin"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "En son düzeltmeleri almak için projenizdeki emdash paketini güncelleyip yeniden dağıtın."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17100,6 +17116,10 @@ msgstr "Güncelleme Tarihi:"
 msgid "Updating content URLs..."
 msgstr "İçerik URL'leri güncelleniyor..."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
 msgstr "Plan güncelleniyor…"
@@ -17118,7 +17138,7 @@ msgid "Updating..."
 msgstr "Güncelleniyor..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr "Yükle"
 
@@ -17228,7 +17248,7 @@ msgid "Uploading"
 msgstr "Yükleniyor"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} yükleniyor…"
 
@@ -17458,7 +17478,7 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3627
 msgid "Users"
 msgstr "Kullanıcılar"
 
@@ -17591,7 +17611,7 @@ msgstr "Yayındaki içeriği görüntüle"
 msgid "View mode"
 msgstr "Görünüm modu"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1683
 msgid "View published"
 msgstr ""
 
@@ -17896,7 +17916,7 @@ msgstr "Widget güncellendi"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widget'lar"
 
@@ -17905,7 +17925,7 @@ msgstr "Widget'lar"
 msgid "Width"
 msgstr "Genişlik"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Genişlikler"
 
@@ -17951,13 +17971,13 @@ msgstr "İşleniyor…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -18005,7 +18025,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Yıllık"
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1731
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18093,7 +18113,7 @@ msgstr "Bu siteyi aktarmak için Yönetici yetkisine ihtiyacınız var."
 msgid "You need admin permissions to view this page."
 msgstr ""
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3189
 msgid "You need Editor permissions to moderate comments."
 msgstr "Yorumları denetlemek için Editör izinlerine ihtiyacınız var."
 
@@ -18133,6 +18153,10 @@ msgstr "<0>{roleName}</0> olarak kaydolacaksınız"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
+msgstr ""
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
 msgstr ""
 
 #. placeholder {0}: window.location.host
@@ -18221,11 +18245,11 @@ msgstr "Taslağınız {when} tarihli sürümle değiştirilecek. Mevcut taslağ�
 msgid "Your earlier edits weren’t kept"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1218
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1439
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr ""
 
@@ -18249,7 +18273,7 @@ msgstr "Instagram kullanıcı adınız"
 msgid "Your last edits weren’t saved"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1251
 msgid "Your latest edits couldn’t be saved"
 msgstr ""
 
@@ -18275,11 +18299,11 @@ msgstr "Adınız (isteğe bağlı)"
 msgid "Your Role"
 msgstr "Rolünüz"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "Rolünüz yalnızca size ait taslak kayıtları düzenlemeye izin veriyor."
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2597
 msgid "Your role can't edit this entry."
 msgstr "Rolünüz bu kaydı düzenlemeye izin vermiyor."
 
@@ -18314,15 +18338,15 @@ msgstr "Twitter/X kullanıcı adınız (ör. @username)"
 msgid "Your unsaved changes will be lost."
 msgstr "Kaydedilmemiş değişiklikleriniz kaybolacak."
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1241
 msgid "Your unsaved edits are in a recovery revision"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1226
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr ""
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1230
 msgid "Your unsaved edits couldn’t be kept"
 msgstr ""
 

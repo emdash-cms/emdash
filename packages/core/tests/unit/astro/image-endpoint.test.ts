@@ -209,6 +209,24 @@ describe("GET /_image over EmDash media", () => {
 		expect(response.headers.get("ETag")).toBe(etag);
 	});
 
+	it("transforms and caches a nested storage key", async () => {
+		transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+		const download = pngDownload();
+		const cache = routeCache();
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fsite%2F01ABC.png&w=150",
+		);
+
+		const response = await GET(buildContext(request, { download }, cache));
+
+		expect(response.status).toBe(200);
+		expect(download).toHaveBeenCalledWith("site/01ABC.png");
+		expect(cache.set).toHaveBeenCalledWith({
+			maxAge: 31_536_000,
+			tags: ["emdash:media:site/01ABC.png"],
+		});
+	});
+
 	it("stores a transformed variant in the route cache under its storage key", async () => {
 		transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
 		const cache = routeCache();
@@ -1117,10 +1135,10 @@ describe("GET /_image outside EmDash storage", () => {
 	});
 
 	it.each([
-		"https://attacker.example/_emdash/api/media/file/nested/key.png",
-		"//attacker.example/_emdash/api/media/file/nested/key.png",
-		"http:attacker.example/_emdash/api/media/file/nested/key.png",
-		"http:/attacker.example/_emdash/api/media/file/nested/key.png",
+		"https://attacker.example/_emdash/api/media/file/key%20space.png",
+		"//attacker.example/_emdash/api/media/file/key%20space.png",
+		"http:attacker.example/_emdash/api/media/file/key%20space.png",
+		"http:/attacker.example/_emdash/api/media/file/key%20space.png",
 	])("does not load internal media from another host (%s)", async (href) => {
 		const request = new Request(
 			`https://site.example/_image?href=${encodeURIComponent(href)}&w=150`,
@@ -1133,8 +1151,10 @@ describe("GET /_image outside EmDash storage", () => {
 	});
 
 	it.each([
-		"/_emdash/api/media/file/nested/key.png",
-		"http://127.0.0.1:9000/_emdash/api/media/file/nested/key.png",
+		"/_emdash/api/media/file/key%20space.png",
+		"http://127.0.0.1:9000/_emdash/api/media/file/key%20space.png",
+		"/_emdash/api/media/file/backups/archive.png",
+		"/_emdash/api/media/file/transfers/imports/x/img.png",
 	])("does not fetch internal media it cannot read from storage (%s)", async (href) => {
 		const request = new Request(
 			`http://127.0.0.1:9000/_image?href=${encodeURIComponent(href)}&w=150`,
@@ -1144,6 +1164,7 @@ describe("GET /_image outside EmDash storage", () => {
 
 		expect(response.status).toBe(404);
 		expect(stockGET).not.toHaveBeenCalled();
+		expect(download).not.toHaveBeenCalled();
 	});
 
 	it.each(["/_astro/logo.png"])(

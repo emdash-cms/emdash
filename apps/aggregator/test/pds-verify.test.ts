@@ -182,6 +182,16 @@ describe("fetchAndVerifyRecord — HTTP path", () => {
 		expect(err.reason).toBe("INVALID_PROOF");
 		expect(err.cause).toBeDefined();
 	});
+
+	it.each(["http://127.0.0.1:2583", "http://10.0.0.5", "http://[::1]:2583"])(
+		"refuses a PDS at the non-public address %s without sending a request",
+		async (pds) => {
+			const { fetch: _fetch, ...opts } = buildOpts({ fetch: () => Promise.reject(new Error()) });
+			const err = await captureRejection(fetchAndVerifyRecord({ ...opts, pds }));
+			expect(err.reason).toBe("PDS_NETWORK_ERROR");
+			expect(err.cause).toMatchObject({ name: "SsrfError" });
+		},
+	);
 });
 
 describe("isTransient policy", () => {

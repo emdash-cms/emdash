@@ -39,15 +39,25 @@ export default defineConfig({
 
 ### Setup
 
-Create a KV namespace and add the binding to your Wrangler configuration.
+Create a KV namespace and add the binding to your Cloudflare configuration.
 
 ```sh
+pnpm exec cf kv namespaces create --title CACHE
+# or on @astrojs/cloudflare 14:
 npx wrangler kv namespace create CACHE
 ```
 
 The command prints a namespace `id`. Add it under the binding name used in `kvCache`:
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    CACHE: bindings.kv({
+      id: "<namespace-id>",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -73,7 +83,7 @@ The command prints a namespace `id`. Add it under the binding name used in `kvCa
 
 | Option       | Type     | Default  | Description                                                                       |
 | ------------ | -------- | -------- | --------------------------------------------------------------------------------- |
-| `binding`    | `string` | —        | KV binding name from your Wrangler configuration. Required.                       |
+| `binding`    | `string` | —        | KV binding name from `cloudflare.config.ts` (or `wrangler.jsonc`). Required.      |
 | `defaultTtl` | `number` | `3600`   | Time-to-live for cached entries, in seconds. KV enforces a 60-second minimum.     |
 | `revalidate` | `number` | `1000`   | Isolate-local epoch-reuse window, in milliseconds. See [Freshness](#freshness).   |
 | `timeout`    | `number` | `2000`   | Maximum time, in milliseconds, to wait for a KV read or epoch write. A timed-out read is treated as a cache miss or uses the last known epoch; a timed-out epoch write is logged without failing the mutation. Also bounds how long widget API mutations wait for epoch persistence. Set to `0` to disable. |

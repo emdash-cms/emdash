@@ -162,6 +162,288 @@ body:has(> #admin-root) {
 	}
 }
 
+/*
+ * Core update banner: a ticket whose version stub is torn off along a
+ * perforation. The paper layer behind the content draws the surface, the
+ * stub's tint and the perforation; its mask cuts a notch at each end of the
+ * perforation, and the notch spans draw their rings. The mask stays off the
+ * content because it would also clip Kumo's fixed-position "Copied" toast.
+ * The mask can only use physical positions, so --perf mirrors the
+ * perforation's x in RTL.
+ */
+.emdash-update-ticket-frame {
+	container: emdash-update-ticket / inline-size;
+}
+
+.emdash-update-ticket {
+	--stub: 116px;
+	--perf: var(--stub);
+	--notch: 7px;
+	--pad-block: 14px;
+	--ring: light-dark(var(--color-kumo-line), var(--color-kumo-hairline));
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto auto;
+	grid-template-areas: "stub text actions dismiss";
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 12px;
+	min-height: 64px;
+	padding-block: var(--pad-block);
+	padding-inline: 0 16px;
+}
+
+.emdash-update-ticket:dir(rtl) {
+	--perf: calc(100% - var(--stub));
+}
+
+.emdash-update-ticket-paper {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: inherit;
+	overflow: hidden;
+	background: var(--color-kumo-base);
+	box-shadow: inset 0 0 0 1px var(--ring);
+	mask:
+		radial-gradient(
+			circle at var(--perf) 0,
+			transparent calc(var(--notch) - 0.5px),
+			#000 var(--notch)
+		),
+		radial-gradient(
+			circle at var(--perf) 100%,
+			transparent calc(var(--notch) - 0.5px),
+			#000 var(--notch)
+		);
+	mask-composite: intersect;
+}
+
+.emdash-update-ticket-paper::before {
+	content: "";
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: var(--stub);
+	border-inline-end: 1px dashed var(--color-kumo-line);
+	background: linear-gradient(
+		135deg,
+		light-dark(rgb(255 233 203 / 0.55), rgb(246 130 31 / 0.12)),
+		light-dark(rgb(255 247 236 / 0.2), rgb(206 47 85 / 0.04)) 70%
+	);
+}
+
+.emdash-update-ticket-stub {
+	grid-area: stub;
+	position: relative;
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	width: var(--stub);
+	margin-block: calc(var(--pad-block) * -1);
+	padding-inline: 16px;
+	overflow: hidden;
+}
+
+/* The faint logo starts on the version's cap height, clear of the eyebrow,
+   and sits behind the text so a long version can run over it. */
+.emdash-update-ticket-mark {
+	position: absolute;
+	z-index: -1;
+	inset-inline-end: 8px;
+	inset-block-start: calc(50% + 5px);
+	mask-image: linear-gradient(to top, transparent, #000 85%);
+}
+
+.emdash-update-ticket-notch {
+	position: absolute;
+	inset-inline-start: calc(var(--stub) - var(--notch) - 1px);
+	width: calc(var(--notch) * 2 + 2px);
+	height: calc(var(--notch) * 2 + 2px);
+	border-radius: 999px;
+	box-shadow: inset 0 0 0 1px var(--ring);
+	pointer-events: none;
+}
+
+.emdash-update-ticket-notch-before {
+	top: calc(var(--notch) * -1 - 1px);
+}
+
+.emdash-update-ticket-notch-after {
+	bottom: calc(var(--notch) * -1 - 1px);
+}
+
+.emdash-update-ticket-text {
+	grid-area: text;
+	min-width: 0;
+}
+
+.emdash-update-ticket-actions {
+	grid-area: actions;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+}
+
+.emdash-update-ticket-command {
+	min-width: 0;
+	background-color: light-dark(var(--color-kumo-tint), var(--color-kumo-recessed));
+	font-size: 13px;
+	line-height: 20px;
+}
+
+.emdash-update-ticket-dismiss {
+	grid-area: dismiss;
+}
+
+.emdash-update-ticket-foot {
+	grid-area: foot;
+	display: none;
+}
+
+/* Each item carries its own leading "·"; the row starts one separator early
+   and the wrapper clips it, so no separator dangles at a line edge. */
+.emdash-update-ticket-meta {
+	--sep: 17px;
+	min-width: 0;
+	overflow-x: clip;
+	padding-inline: 4px;
+	margin-inline: -4px;
+}
+
+.emdash-update-ticket-meta-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	margin-inline-start: calc(var(--sep) * -1);
+}
+
+.emdash-update-ticket-meta-item {
+	display: flex;
+	min-width: 0;
+}
+
+.emdash-update-ticket-meta-item::before {
+	content: "·";
+	content: "·" / "";
+	flex: none;
+	width: var(--sep);
+	text-align: center;
+	color: var(--text-color-kumo-inactive);
+}
+
+@container emdash-update-ticket (width < 760px) {
+	.emdash-update-ticket {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		grid-template-areas:
+			"stub text dismiss"
+			"stub actions actions"
+			"stub foot foot";
+		align-items: start;
+	}
+
+	.emdash-update-ticket-sub-link {
+		display: none;
+	}
+
+	.emdash-update-ticket-foot {
+		display: block;
+		margin-block-start: -2px;
+	}
+
+	.emdash-update-ticket-dismiss {
+		margin-block: -8px;
+	}
+
+	.emdash-update-ticket-command {
+		flex: 1;
+	}
+}
+
+/* The stub becomes a strip across the top, with the perforation along its
+   bottom edge and the notches on the left and right. */
+@container emdash-update-ticket (width < 520px) {
+	.emdash-update-ticket {
+		--stub-h: 46px;
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			"stub stub"
+			"text dismiss"
+			"actions actions"
+			"foot foot";
+		padding-inline-start: 16px;
+	}
+
+	.emdash-update-ticket-paper {
+		mask:
+			radial-gradient(
+				circle at 0 var(--stub-h),
+				transparent calc(var(--notch) - 0.5px),
+				#000 var(--notch)
+			),
+			radial-gradient(
+				circle at 100% var(--stub-h),
+				transparent calc(var(--notch) - 0.5px),
+				#000 var(--notch)
+			);
+		mask-composite: intersect;
+	}
+
+	.emdash-update-ticket-paper::before {
+		inset-inline: 0;
+		inset-block-end: auto;
+		width: auto;
+		height: var(--stub-h);
+		border-inline-end: 0;
+		border-block-end: 1px dashed var(--color-kumo-line);
+	}
+
+	.emdash-update-ticket-stub {
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		width: auto;
+		height: var(--stub-h);
+		margin-block: calc(var(--pad-block) * -1) 0;
+		margin-inline: -16px;
+	}
+
+	.emdash-update-ticket-mark {
+		inset-inline-end: 16px;
+		inset-block-start: 17px;
+	}
+
+	.emdash-update-ticket-notch {
+		top: calc(var(--stub-h) - var(--notch) - 1px);
+		bottom: auto;
+	}
+
+	.emdash-update-ticket-notch-before {
+		inset-inline-start: calc(var(--notch) * -1 - 1px);
+	}
+
+	.emdash-update-ticket-notch-after {
+		inset-inline-start: auto;
+		inset-inline-end: calc(var(--notch) * -1 - 1px);
+	}
+}
+
+@container emdash-update-ticket (width < 420px) {
+	.emdash-update-ticket {
+		column-gap: 12px;
+	}
+}
+
+@container emdash-update-ticket (width < 306px) {
+	.emdash-update-ticket-command {
+		font-size: 12px;
+	}
+}
+
 /* Keep editor menu choices visibly distinct from their dropdown surfaces. */
 [data-emdash-heading-item][data-highlighted] {
 	background-color: var(--color-kumo-interact) !important;
