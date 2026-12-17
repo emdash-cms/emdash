@@ -370,7 +370,7 @@ npx emdash-fleet reconcile --site bakery --restore
 
 The command sets the Cron Trigger, attaches the custom domain, and then takes the removal out of the site's database. It deploys nothing. To bring the site to the current build, run `deploy --site bakery` afterwards.
 
-Build the shared project before you restore a `shared` site. The command takes the site's Cron Triggers from the build. It creates no resources: if the build binds storage that the site doesn't have, the command stops and names the missing resource. Create it in the Cloudflare dashboard under that name, then run the command again. For a `repo` site it sets the default Cron Trigger: run the repository's deploy pipeline afterwards if its config names other ones.
+Build the shared project before you restore a `shared` site. The command takes the site's Cron Triggers from the build. It creates no storage: if the build binds storage that the site doesn't have, the command stops and names what is missing. Create it in the Cloudflare dashboard under that name, then run the command again. For a `repo` site it sets the default Cron Trigger: run the repository's deploy pipeline afterwards if its config names other ones.
 
 When the account has no Cron Trigger left, the command stops before it attaches the domain, and the site stays removed. Free a Cron Trigger and run the command again.
 

@@ -196,11 +196,7 @@ export async function restore(
 			}
 		} catch (error) {
 			const reason = redact(errorMessage(error));
-			const state = `The site is still marked as removed${current === "config" || current === "schedule" ? " and has no domain" : ""}`;
-			const message =
-				current === "config"
-					? `${reason}${reason.endsWith(".") ? "" : "."} ${state}. A restore creates none of the site's resources: if the build names one that the site doesn't have, create it on the platform under the name above, then run reconcile --site ${key} --restore again.`
-					: `${reason}${reason.endsWith(".") ? "" : "."} ${state}: run reconcile --site ${key} --restore again to finish.`;
+			const message = `${reason}${reason.endsWith(".") ? "" : "."} The site is still marked as removed${current === "config" || current === "schedule" ? " and has no domain" : ""}: run reconcile --site ${key} --restore again to finish.${current === "config" ? " A restore creates no storage: if storage that the site doesn't have is named above, create it on the platform under that name first." : ""}`;
 			record(current, "failed", message);
 			restored.status = "failed";
 			restored.error = {

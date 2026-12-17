@@ -478,7 +478,7 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
 
-	it("stops before the schedule when the deploy config can't be written, and says that it creates no resource", async () => {
+	it("stops before the schedule when the deploy config can't be written, and says that it creates no storage", async () => {
 		const loaded = await removed();
 		const before = await run.inspect(loaded);
 		run.observed.failNext = "writeDeployConfig";
@@ -493,7 +493,7 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect(result.sites[0]?.error).toMatchObject({
 			code: "PLATFORM_ERROR",
 			message: expect.stringMatching(
-				/bakery-cache.*has no domain.*create it on the platform.*--restore again/,
+				/bakery-cache.*has no domain.*--restore again.*create it on the platform/,
 			),
 		});
 		expect(run.observed.calls).not.toContain("ensureSchedule");
