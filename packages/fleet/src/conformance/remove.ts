@@ -6,6 +6,7 @@ import { runMigrations } from "emdash/db";
 import { expect, it } from "vitest";
 
 import type { LoadedFleet } from "../config.js";
+import { FleetProviderError } from "../provider.js";
 import { provision } from "../provision.js";
 import { remove, type RemoveOptions, type SiteExport } from "../remove.js";
 import { restore } from "../restore.js";
@@ -470,6 +471,30 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 
 		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
 			code: "BUILD_MISSING",
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("stops before the schedule when the deploy config can't be written, and says that it creates no resource", async () => {
+		const loaded = await removed();
+		const before = await run.inspect(loaded);
+		run.observed.failNext = "writeDeployConfig";
+		run.observed.failure = new FleetProviderError(
+			"PLATFORM_ERROR",
+			"bakery-cache, the site's resource for the binding CACHE, doesn't exist yet.",
+		);
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({ name: "config", status: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "PLATFORM_ERROR",
+			message: expect.stringMatching(
+				/bakery-cache.*has no domain.*create it on the platform.*--restore again/,
+			),
 		});
 		expect(run.observed.calls).not.toContain("ensureSchedule");
 		expect(run.observed.calls).not.toContain("attachDomain");
