@@ -189,9 +189,9 @@ export async function restore(
 			current = "marker";
 			await clearRemoved(db);
 			record("marker", "done", `back in service; it was removed on ${marker.removedAt}`);
-			if (site.layout === "repo" && schedule?.created) {
+			if (site.layout === "repo" && schedule) {
 				restored.next = [
-					"Run the deploy pipeline of the site's repository if its config names a schedule of its own: until that run, the site has the provider's default schedule.",
+					"Run the deploy pipeline of the site's repository if its config names a schedule of its own: for a repo site, this command sets only the provider's default schedule.",
 				];
 			}
 		} catch (error) {

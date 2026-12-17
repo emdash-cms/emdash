@@ -687,6 +687,23 @@ describe("reconcile --restore of a repo site", () => {
 		expect(existsSync(join(run.root, ".emdash", "fleet"))).toBe(false);
 		expect(result.sites[0]?.next).toEqual([expect.stringContaining("deploy pipeline")]);
 	});
+
+	it("names the pipeline again on the run that finishes after the domain couldn't be attached", async () => {
+		const shared = removal.fleet();
+		await provision(shared, "bakery", commands.options());
+		await remove(shared, "bakery", removal.options());
+		const loaded = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
+		run.observed.failNext = "attachDomain";
+
+		const first = await restore(loaded, "bakery", { env: run.platform.env });
+		const second = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(first.sites[0]?.status).toBe("failed");
+		expect(first.sites[0]?.next).toBeUndefined();
+		expect(second.sites[0]?.status).toBe("done");
+		expect(second.sites[0]?.steps.find((step) => step.name === "schedule")?.status).toBe("skipped");
+		expect(second.sites[0]?.next).toEqual([expect.stringContaining("deploy pipeline")]);
+	});
 });
 
 describe("reconcile --restore on a platform without schedules", () => {
