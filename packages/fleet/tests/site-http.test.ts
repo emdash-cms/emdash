@@ -10,7 +10,7 @@ function answering() {
 }
 
 describe("send", () => {
-	it.each([
+	it.each<{ name: string; init: RequestInit }>([
 		{ name: "a token", init: { headers: { Authorization: "Bearer secret" } } },
 		{ name: "a stored header", init: { headers: { "CF-Access-Client-Secret": "secret" } } },
 		{ name: "a body", init: { method: "POST", body: "{}" } },
