@@ -38,7 +38,7 @@ export default defineFleet({
 
 - `name` identifies the fleet.
 - `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter.
-- `url` is the site's address, `http` or `https`.
+- `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups.

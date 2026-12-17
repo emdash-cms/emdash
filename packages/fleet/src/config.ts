@@ -77,13 +77,25 @@ function isHttpUrl(value: string): boolean {
 	}
 }
 
+function holdsNoCredentials(value: string): boolean {
+	try {
+		const { username, password } = new URL(value);
+		return username === "" && password === "";
+	} catch {
+		return true;
+	}
+}
+
 const layoutSchema = z.enum(["shared", "repo"]);
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
 
 // Loose objects keep fields that later versions of the config add, so a config
 // written for a newer command still loads here.
 const siteEntrySchema = z.looseObject({
-	url: z.string().refine(isHttpUrl, "must be an http or https URL"),
+	url: z
+		.string()
+		.refine(isHttpUrl, "must be an http or https URL")
+		.refine(holdsNoCredentials, "must not hold a user name or a password"),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
 });
