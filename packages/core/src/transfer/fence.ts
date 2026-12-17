@@ -269,8 +269,11 @@ export async function assertSiteWriteAllowed(db: Kysely<Database>): Promise<Reco
  * Records nothing: for the plugin lifecycle routes that call it, the fence
  * middleware records a successful response's write.
  */
-export async function checkSiteWriteFence(db: Kysely<Database>): Promise<Response | null> {
-	const status = await readSiteWriteFence(db);
+export async function checkSiteWriteFence(
+	db: Kysely<Database>,
+	scope: SiteWriteFenceScope = {},
+): Promise<Response | null> {
+	const status = await readSiteWriteFence(db, scope);
 	if (status.error) return apiError(status.error.code, status.error.message, status.error.status);
 	return null;
 }
