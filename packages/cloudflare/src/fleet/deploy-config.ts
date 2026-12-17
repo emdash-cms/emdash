@@ -94,6 +94,12 @@ export function definedWorkflows(config: WranglerConfig): string[] {
 	);
 }
 
+/** The queues the Worker consumes. */
+export function consumedQueues(config: WranglerConfig): string[] {
+	const queues = isRecord(config.queues) ? config.queues : {};
+	return bindingEntries(queues, "consumers").map((entry) => String(entry.queue));
+}
+
 export function cronExpressions(config: WranglerConfig): string[] {
 	const crons = isRecord(config.triggers) ? config.triggers.crons : undefined;
 	const expressions = Array.isArray(crons)

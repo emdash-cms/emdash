@@ -41,6 +41,7 @@ import {
 	siteWorkerConfig,
 	usesBuildOutput,
 	workerConfigPath,
+	workerConsumedQueues,
 	workerCronExpressions,
 	workerStorageBindings,
 	workerUncopiedBindings,
@@ -49,6 +50,7 @@ import {
 	type BuildOutput,
 } from "./build-output.js";
 import {
+	consumedQueues,
 	cronExpressions,
 	definedWorkflows,
 	readBuildConfig,
@@ -684,6 +686,16 @@ class CloudflareProvider implements FleetProvider {
 			throw new FleetProviderError(
 				"BUILD_INVALID",
 				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't share one, and this provider doesn't give each site its own.`,
+			);
+		}
+		const [queue] =
+			build.format === "wrangler"
+				? consumedQueues(build.config)
+				: workerConsumedQueues(build.output.worker);
+		if (queue !== undefined) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project consumes the queue ${queue}. A queue has one consumer, so the sites can't share one, and this provider doesn't give each site its own.`,
 			);
 		}
 		const uncopied = (

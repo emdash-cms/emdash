@@ -816,6 +816,31 @@ describe("the Cloudflare fleet provider", () => {
 			}
 		});
 
+		it("stops at a queue consumer, also when the entry shares the queue's binding", async () => {
+			await writeBuildConfig({
+				queues: {
+					producers: [{ binding: "JOBS", queue: "jobs" }],
+					consumers: [{ queue: "jobs", max_batch_size: 10 }],
+				},
+			});
+			const site = spec("bakery", { bakery: { sharedBindings: ["JOBS"] } });
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+
+			for (const refused of [
+				() => cloudflare.ensureOtherStorage(site, build()),
+				() => cloudflare.writeDeployConfig(site, build()),
+			]) {
+				// oxlint-disable-next-line no-await-in-loop -- two assertions
+				await expect(refused()).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining("consumes the queue jobs"),
+				});
+			}
+		});
+
 		it("keeps a binding to another Worker's Workflow", async () => {
 			const workflow = {
 				binding: "PUBLISH",
@@ -1426,6 +1451,20 @@ describe("the Cloudflare fleet provider", () => {
 			).rejects.toMatchObject({
 				code: "BUILD_INVALID",
 				message: expect.stringContaining("defines the Workflow publish"),
+			});
+		});
+
+		it("stops at a queue consumer", async () => {
+			await writeBuildOutput(join(root, "site"), {
+				triggers: [
+					{ type: "scheduled", schedule: "* * * * *" },
+					{ type: "queue", name: "jobs", maxBatchSize: 10 },
+				],
+			});
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("consumes the queue jobs"),
 			});
 		});
 

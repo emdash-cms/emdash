@@ -179,6 +179,13 @@ function triggers(worker: WorkerConfig): Record<string, unknown>[] {
 	return Array.isArray(worker.triggers) ? worker.triggers.filter(isRecord) : [];
 }
 
+/** The queues the Worker consumes. */
+export function workerConsumedQueues(worker: WorkerConfig): string[] {
+	return triggers(worker).flatMap((trigger) =>
+		trigger.type === "queue" ? [String(trigger.name)] : [],
+	);
+}
+
 export function workerCronExpressions(worker: WorkerConfig): string[] {
 	const expressions = triggers(worker).flatMap((trigger) =>
 		trigger.type === "scheduled" && typeof trigger.schedule === "string" ? [trigger.schedule] : [],
