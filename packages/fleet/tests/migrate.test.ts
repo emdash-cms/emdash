@@ -77,17 +77,36 @@ describe("the emdash migrate runner", () => {
 		});
 	});
 
-	it("runs the emdash installed in a node_modules above the project", async () => {
-		await installEmdash(
-			`console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`,
-		);
+	const STATUS_REPORT = `console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`;
+
+	async function nestedProject(marker?: string): Promise<string> {
 		const nested = join(projectDir, "sites", "shop");
 		await mkdir(nested, { recursive: true });
 		await writeFile(join(nested, "package.json"), JSON.stringify({ name: "shop" }));
+		if (marker) await writeFile(join(nested, marker), "");
+		return nested;
+	}
+
+	it("runs the emdash hoisted to the root of the project's workspace", async () => {
+		await installEmdash(STATUS_REPORT);
+		await writeFile(join(projectDir, "pnpm-lock.yaml"), "");
+		const nested = await nestedProject();
 
 		await expect(cliMigrator.status(migration(nested))).resolves.toEqual({
 			pending: 1,
 			fingerprint: "db-1",
 		});
 	});
+
+	it.each(["package-lock.json", ".git"])(
+		"doesn't run an emdash above the project's %s",
+		async (marker) => {
+			await installEmdash(STATUS_REPORT);
+			const nested = await nestedProject(marker);
+
+			await expect(cliMigrator.status(migration(nested))).rejects.toThrow(
+				`${nested} has no \`emdash\` installed`,
+			);
+		},
+	);
 });
