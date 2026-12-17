@@ -139,6 +139,22 @@ describeEachDialect("collection editor layout storage", (dialect) => {
 		});
 	});
 
+	it.each([null, ""])(
+		"removes the default title field from the panel when titleField is cleared with %j",
+		async (cleared) => {
+			await registry.updateCollection("projects", {
+				titleField: "client",
+				editorLayout: { page: ["summary"], panel: ["title", "year"] },
+			});
+
+			await registry.updateCollection("projects", { titleField: cleared });
+
+			const collection = await registry.getCollection("projects");
+			expect(collection?.titleField).toBeUndefined();
+			expect(collection?.editorLayout).toEqual({ page: ["summary"], panel: ["year"] });
+		},
+	);
+
 	it("removes a field from the panel when a type change makes it the title", async () => {
 		await registry.createCollection({ slug: "notes", label: "Notes" });
 		await registry.createField("notes", { slug: "title", label: "Title", type: "text" });

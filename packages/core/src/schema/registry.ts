@@ -1149,7 +1149,7 @@ export class SchemaRegistry {
 			if (input.editLocking !== undefined) updates.edit_locking = input.editLocking ? 1 : 0;
 
 			updates.updated_at = new Date().toISOString();
-			if (input.editorLayout !== undefined || input.titleField) {
+			if (input.editorLayout !== undefined || input.titleField !== undefined) {
 				await this.writeFromEditorLayout(trx, existingRow, async (current) => {
 					const editorLayout = await this.nextEditorLayout(
 						trx,
@@ -1208,12 +1208,12 @@ export class SchemaRegistry {
 	): Promise<StoredEditorLayout | null> {
 		const fields = await this.listLayoutFields(existing.id, trx);
 		let stored = existing.editorLayout;
-		if (input.titleField) {
-			const type = fields.find((field) => field.slug === input.titleField)?.type;
+		if (input.titleField !== undefined) {
+			const titleField = input.titleField || "title";
+			const type = fields.find((field) => field.slug === titleField)?.type;
 			if (type) {
 				stored =
-					pruneEditorLayout(stored, { kind: "titleFieldSet", slug: input.titleField, type }) ??
-					undefined;
+					pruneEditorLayout(stored, { kind: "titleFieldSet", slug: titleField, type }) ?? undefined;
 			}
 		}
 		if (input.editorLayout === undefined) return stored ?? null;
