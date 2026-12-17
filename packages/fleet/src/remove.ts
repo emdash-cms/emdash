@@ -377,13 +377,24 @@ export async function remove(
 		}
 		let token: SiteToken | undefined;
 		if (!removedBefore) {
-			await requireEmdashSite(site, options.dependencies?.fetch);
-			token = await resolveSiteToken(site, env, {
-				timeoutMs: REQUEST_TIMEOUT_MS,
-				fetch: options.dependencies?.fetch,
-			});
-			if (token.source !== "none") redact.add(token.token);
-			await requireExportToken(site, token, options.dependencies?.fetch);
+			for (const value of Object.values(getCredentials(site.url)?.customHeaders ?? {})) {
+				redact.add(value);
+			}
+			try {
+				await requireEmdashSite(site, options.dependencies?.fetch);
+				token = await resolveSiteToken(site, env, {
+					timeoutMs: REQUEST_TIMEOUT_MS,
+					fetch: options.dependencies?.fetch,
+				});
+				if (token.source !== "none") redact.add(token.token);
+				await requireExportToken(site, token, options.dependencies?.fetch);
+			} catch (error) {
+				// A refusal quotes why a request failed, and that reason can quote a header the request carried.
+				if (error instanceof FleetUsageError) {
+					throw new FleetUsageError(error.code, redact(error.message));
+				}
+				throw error;
+			}
 			if (existsSync(exportPath)) {
 				throw refusal(
 					"EXPORT_EXISTS",

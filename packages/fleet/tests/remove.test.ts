@@ -350,6 +350,47 @@ describe("remove", () => {
 		expect(JSON.stringify(result)).not.toContain(EXPORT_TOKEN);
 	});
 
+	/** Builds each request as `fetch` does, which refuses a header value with a line break in it. */
+	function validating(fetch: typeof globalThis.fetch): typeof globalThis.fetch {
+		return async (input, init) => {
+			void new Request(input, init);
+			return fetch(input, init);
+		};
+	}
+
+	it("keeps a token with a line break in it out of the refusal", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		options.env = { ...options.env, SITE_TOKEN: "ec_pat_first_line\nOTHER_SECRET=second_line" };
+		options.dependencies!.fetch = validating(options.dependencies!.fetch!);
+
+		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
+
+		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(String(refused)).not.toContain("ec_pat_first_line");
+		expect(String(refused)).not.toContain("second_line");
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("keeps a stored header with a line break in it out of the refusal", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "bakery-secret\nwrapped-line" },
+		});
+		const options = removal.options();
+		options.dependencies!.fetch = validating(options.dependencies!.fetch!);
+
+		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
+
+		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(String(refused)).not.toContain("bakery-secret");
+		expect(String(refused)).not.toContain("wrapped-line");
+		expect(removal.exports).toEqual([]);
+	});
+
 	it("tells the operator of a repo site to disable its pipeline", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		const repo = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
