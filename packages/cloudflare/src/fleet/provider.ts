@@ -683,7 +683,7 @@ class CloudflareProvider implements FleetProvider {
 		if (workflow !== undefined) {
 			throw new FleetProviderError(
 				"BUILD_INVALID",
-				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't each have their own, and this provider can't deploy a project that defines one.`,
+				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't share one, and this provider doesn't give each site its own.`,
 			);
 		}
 		const uncopied = (
