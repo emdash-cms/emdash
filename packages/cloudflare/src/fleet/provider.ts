@@ -77,9 +77,9 @@ const MIN_MIGRATION_REQUESTS = 20;
 const DEPLOY_REQUESTS = 50;
 const CRON_LIMIT_PATTERN = /cron trigger|schedule/i;
 const LIMIT_PATTERN = /limit|exceed|maximum|too many/i;
-// Only the forms Wrangler and the Cloudflare CLI print for the API's rate limit: a
-// bare 429, 971 or "rate limit" also turns up in a deploy's normal output, such as
-// a Rate Limiting binding in the bindings table or "Uploaded 971 files".
+// Only phrasings that name the API's rate limit: a bare 429, 971 or "rate limit" also
+// turns up in a deploy's normal output, such as a Rate Limiting binding in the
+// bindings table or "Uploaded 971 files".
 const RATE_LIMIT_PATTERN =
 	/\b(?:HTTP|status)"?:? ?429\b|\[code: 971\]|Cloudflare API rate limit reached|rate limit exceeded|too many requests|throttling your request speed/i;
 const API_PATH_PATTERN = /\(\/(?:accounts|zones)\/[^)\s]*\)/g;
