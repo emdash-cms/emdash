@@ -24,7 +24,7 @@ import type {
 	EditorLayoutGroup,
 	SchemaCollectionWithFields,
 	SchemaField,
-} from "../../lib/api";
+} from "../../lib/api.js";
 import { fetchManifest } from "../../lib/api/client.js";
 import {
 	addableHeaderParts,
@@ -133,7 +133,7 @@ interface LayoutListContext {
 const LayoutContext = React.createContext<LayoutListContext | null>(null);
 
 function useLayoutContext(): LayoutListContext {
-	const context = React.use(LayoutContext);
+	const context = React.useContext(LayoutContext);
 	if (!context) throw new Error("Layout rows render inside FieldLayoutList");
 	return context;
 }
@@ -513,7 +513,7 @@ export function FieldLayoutList({
 	const addableParts = addableHeaderParts(arrangement, taxonomyNames);
 
 	return (
-		<LayoutContext value={context}>
+		<LayoutContext.Provider value={context}>
 			<div ref={containerRef}>
 				{error && (
 					<div role="alert" className="border-b p-4">
@@ -613,7 +613,7 @@ export function FieldLayoutList({
 					onSubmit={submitGroupLabel}
 				/>
 			</div>
-		</LayoutContext>
+		</LayoutContext.Provider>
 	);
 }
 
