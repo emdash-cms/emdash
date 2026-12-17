@@ -1,12 +1,14 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
 import { FleetUsageError } from "./errors.js";
+import { findOnPath } from "./executable.js";
 
 const DEFAULT_ENV_FILES = [".env", ".env.local"];
+const GIT_TIMEOUT_MS = 10_000;
 
 export type FleetEnv = Record<string, string | undefined>;
 
@@ -65,20 +67,32 @@ function environmentWithoutGitVariables(): NodeJS.ProcessEnv {
 	);
 }
 
-function gitTracking(file: string): Promise<Tracking> {
-	const directory = dirname(file);
-	if (!insideRepository(directory)) return Promise.resolve("untracked");
+/** Whether Git tracks the file that `file` is, or leads to. */
+export async function gitTracking(
+	file: string,
+	options: { timeoutMs?: number } = {},
+): Promise<Tracking> {
+	// Git is asked about the real path: it has the name in the case Git stored
+	// it in, and for a link it is the file whose text is read.
+	const real = await realpath(file);
+	const directory = dirname(real);
+	if (!insideRepository(directory)) return "untracked";
+	const git = await findOnPath("git");
+	if (!git) return "unchecked";
+	const timeoutMs = options.timeoutMs ?? GIT_TIMEOUT_MS;
 	return new Promise((resolveTracking, reject) => {
 		execFile(
-			"git",
-			["ls-files", "--error-unmatch", "--", basename(file)],
-			{ cwd: directory, env: environmentWithoutGitVariables() },
+			git,
+			["ls-files", "--error-unmatch", "--", basename(real)],
+			{ cwd: directory, env: environmentWithoutGitVariables(), timeout: timeoutMs },
 			(error, _stdout, stderr) => {
 				if (!error) return resolveTracking("tracked");
 				// `ls-files --error-unmatch` exits with 1 for a path that isn't in the index.
 				if (error.code === 1) return resolveTracking("untracked");
 				if (error.code === "ENOENT") return resolveTracking("unchecked");
-				const reason = stderr.trim().split("\n")[0] || error.message;
+				const reason = error.killed
+					? `Git didn't answer within ${timeoutMs / 1000} seconds`
+					: stderr.trim().split("\n")[0] || error.message;
 				reject(
 					new FleetUsageError(
 						"ENV_FILE_UNCHECKED",
