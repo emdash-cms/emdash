@@ -257,6 +257,28 @@ describe("editor header", () => {
 		expect(precedes(terms.element(), year.element())).toBe(true);
 	});
 
+	it("shows a taxonomy's terms row once when the manifest lists it in two locales", async () => {
+		const layout = resolvedLayout({ title: "title", header: ["title", "client", "terms"] });
+		const screen = await renderEditor(layout, {
+			manifest: layoutManifest(layout, {
+				taxonomies: [
+					{ ...TAG_TAXONOMY, locale: "en", translationGroup: "tg_tag" },
+					{
+						...TAG_TAXONOMY,
+						id: "tax_tag_fr",
+						label: "Disciplines (fr)",
+						locale: "fr",
+						translationGroup: "tg_tag",
+					},
+				],
+			}),
+		});
+
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		await expect.element(terms.getByRole("button", { name: "Design" })).toBeVisible();
+		expect(terms.elements()).toHaveLength(1);
+	});
+
 	it("shows an empty terms row among property rows, with a link to the Taxonomies section", async () => {
 		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
 			data: {

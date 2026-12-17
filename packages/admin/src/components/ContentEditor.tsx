@@ -2966,10 +2966,14 @@ export function ContentEditor({
 	);
 
 	const collectionTaxonomies = React.useMemo(
-		() =>
-			(manifest?.taxonomies ?? [])
-				.filter((taxonomy) => taxonomy.collections.includes(collection))
-				.map((taxonomy) => taxonomy.name),
+		() => [
+			// The manifest lists a taxonomy once per locale.
+			...new Set(
+				(manifest?.taxonomies ?? [])
+					.filter((taxonomy) => taxonomy.collections.includes(collection))
+					.map((taxonomy) => taxonomy.name),
+			),
+		],
 		[manifest?.taxonomies, collection],
 	);
 	const headerBlocks = React.useMemo(
