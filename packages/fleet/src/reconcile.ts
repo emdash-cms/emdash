@@ -174,7 +174,12 @@ async function reconcileSite(
 				);
 			}
 			const hasKey = (await provider.listSecretNames(spec)).includes(ENCRYPTION_KEY_SECRET);
-			if (state.setupComplete && hasKey && report.missing.length === 0) {
+			if (
+				state.setupComplete &&
+				hasKey &&
+				report.missing.length === 0 &&
+				report.otherStorage !== undefined
+			) {
 				return notify({
 					key: site.key,
 					status: "done",

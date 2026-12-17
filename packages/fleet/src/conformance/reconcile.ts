@@ -149,6 +149,21 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(run.observed.calls).not.toContain("deploy");
 	});
 
+	it("doesn't let reconcile call a site complete when the provider can't tell its other storage", async () => {
+		await provision(run.fleet(), "bakery", commands.options());
+		const neighbour = `bakery-${OTHER_STORAGE.toLowerCase()}`;
+		const loaded = run.fleet({ bakery: {}, [neighbour]: {} });
+		expect((await run.inspect(loaded, "bakery")).otherStorage).toBeUndefined();
+
+		const result = await reconcile(loaded, {
+			select: { sites: ["bakery"] },
+			env: run.platform.env,
+			dependencies: commands.dependencies,
+		});
+
+		expect(result.sites[0]).toMatchObject({ status: "failed", error: { code: "NAME_CONFLICT" } });
+	});
+
 	it("starts no further site after the platform refused a request for its rate", async () => {
 		const loaded = run.fleet({ bakery: {}, corner: {} });
 		await provision(loaded, "bakery", commands.options());
