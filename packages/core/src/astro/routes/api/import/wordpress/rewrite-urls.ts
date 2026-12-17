@@ -34,6 +34,8 @@ import {
 } from "./rewrite-url-helpers.js";
 import type { PortableTextBlock } from "./rewrite-url-helpers.js";
 
+const QUERY_OR_FRAGMENT = /[?#]/;
+
 export interface RewriteUrlsResult {
 	/** Total items updated */
 	updated: number;
@@ -207,7 +209,7 @@ export async function rewriteUrls(
 							// Normalize into a proper MediaValue instead of storing a bare URL
 							try {
 								const normalized = localMedia
-									? withEntryDescriptions(localMedia, value)
+									? withEntryMetadata(localMedia, value, source)
 									: await normalizeMediaValue(newUrl, getProvider);
 								updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
 							} catch {
@@ -264,22 +266,27 @@ export async function rewriteUrls(
 	return result;
 }
 
-function withEntryDescriptions(media: MediaValue, value: unknown): MediaValue {
+function withEntryMetadata(media: MediaValue, value: unknown, source: string): MediaValue {
+	const filename = source.split(QUERY_OR_FRAGMENT, 1)[0]?.split("/").at(-1) || "imported-media";
+	const result = { ...media, filename };
 	if (typeof value === "string") {
 		try {
 			value = JSON.parse(value);
 		} catch {
-			return media;
+			return result;
 		}
 	}
-	if (!value || typeof value !== "object" || Array.isArray(value)) return media;
+	if (!value || typeof value !== "object" || Array.isArray(value)) return result;
 	const alt = "alt" in value && typeof value.alt === "string" ? value.alt : undefined;
 	const caption = getMediaCaption({
 		caption: "caption" in value ? value.caption : undefined,
 		meta: "meta" in value ? value.meta : undefined,
 	});
 	return {
-		...media,
+		...result,
+		...("filename" in value && typeof value.filename === "string" && value.filename
+			? { filename: value.filename }
+			: {}),
 		...(alt === undefined ? {} : { alt }),
 		...(caption === undefined ? {} : { caption }),
 	};
@@ -300,16 +307,7 @@ async function loadImportedMedia(
 	for (const batch of chunks(storageKeys, SQL_BATCH_SIZE)) {
 		const rows = await db
 			.selectFrom("media")
-			.select([
-				"id",
-				"filename",
-				"mime_type",
-				"width",
-				"height",
-				"blurhash",
-				"dominant_color",
-				"storage_key",
-			])
+			.select(["id", "mime_type", "width", "height", "blurhash", "dominant_color", "storage_key"])
 			.where("storage_key", "in", batch)
 			.where("status", "=", "ready")
 			.execute();
@@ -317,7 +315,6 @@ async function loadImportedMedia(
 			const value: MediaValue = {
 				provider: "local",
 				id: row.id,
-				filename: row.filename,
 				mimeType: row.mime_type,
 				width: row.width ?? undefined,
 				height: row.height ?? undefined,

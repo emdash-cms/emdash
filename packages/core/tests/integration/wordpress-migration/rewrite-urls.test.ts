@@ -197,6 +197,34 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		);
 	});
 
+	it("preserves an explicit featured-image filename when hydrating local media", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "library-name.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		await sql`INSERT INTO ec_posts (id, slug, hero)
+			VALUES ('explicit-filename', 'explicit-filename', ${JSON.stringify({
+				...media,
+				filename: "entry-name.jpg",
+			})})`.execute(ctx.db);
+
+		const result = await rewriteUrls(ctx.db, urlMap, () => undefined);
+		expect(result.errors).toEqual([]);
+		const { rows } = await sql<{
+			hero: unknown;
+		}>`SELECT hero FROM ec_posts WHERE id = 'explicit-filename'`.execute(ctx.db);
+		expect(decode(rows[0].hero)).toMatchObject({
+			provider: "local",
+			id: item.id,
+			filename: "entry-name.jpg",
+			width: 1200,
+			height: 800,
+		});
+	});
+
 	it("hydrates external URL blocks but leaves third-party image references untouched", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "hero.jpg",

@@ -101,7 +101,6 @@ describe("normalizeMediaValue", () => {
 				height: 800,
 				blurhash: "hash",
 				dominantColor: "#112233",
-				filename: "photo.jpg",
 				mimeType: "image/jpeg",
 				meta: {
 					preserveDescriptions: true,
@@ -111,6 +110,7 @@ describe("normalizeMediaValue", () => {
 			});
 			if (expectedAlt === undefined) expect(result).not.toHaveProperty("alt");
 			else expect(result?.alt).toBe(expectedAlt);
+			expect(result).not.toHaveProperty("filename");
 			if (expectedCaption === undefined) expect(result).not.toHaveProperty("caption");
 			else expect(result?.caption).toBe(expectedCaption);
 			expect(result?.meta).not.toHaveProperty("caption", "Provider meta caption");
@@ -119,10 +119,33 @@ describe("normalizeMediaValue", () => {
 			expect(repeated).toMatchObject({ meta: { preserveDescriptions: true } });
 			if (expectedAlt === undefined) expect(repeated).not.toHaveProperty("alt");
 			else expect(repeated?.alt).toBe(expectedAlt);
+			expect(repeated).not.toHaveProperty("filename");
 			if (expectedCaption === undefined) expect(repeated).not.toHaveProperty("caption");
 			else expect(repeated?.caption).toBe(expectedCaption);
 		},
 	);
+
+	it("preserves an explicit entry filename and does not backfill it on refresh", async () => {
+		const local = mockProvider({
+			id: "01ABC",
+			filename: "library-name.jpg",
+			mimeType: "image/jpeg",
+			width: 1200,
+			height: 800,
+			meta: { storageKey: "01ABC.jpg" },
+		});
+		const input = {
+			provider: "local",
+			id: "01ABC",
+			filename: "entry-name.jpg",
+			meta: { preserveDescriptions: true },
+		};
+
+		const result = await normalizeMediaValue(input, getProvider({ local }));
+		expect(result).toMatchObject({ filename: "entry-name.jpg", mimeType: "image/jpeg" });
+		const repeated = await normalizeMediaValue(result, getProvider({ local }));
+		expect(repeated).toMatchObject({ filename: "entry-name.jpg" });
+	});
 
 	it.each(["Usage credit", ""])(
 		"keeps legacy metadata consistent with caller caption %j",

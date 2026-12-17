@@ -207,7 +207,7 @@ async function resolveLocalId(
 /**
  * Fill missing media metadata from a provider.
  * Caller captions, including empty strings, take priority over provider captions.
- * Provider descriptions fill missing values unless meta.preserveDescriptions is set.
+ * Provider descriptions and filename fill missing values unless meta.preserveDescriptions is set.
  * Otherwise provider alt text also fills empty caller alt text.
  */
 function mergeProviderData(existing: MediaValue, item: MediaProviderItem): MediaValue {
@@ -223,12 +223,11 @@ function mergeProviderData(existing: MediaValue, item: MediaProviderItem): Media
 		result.dominantColor = item.dominantColor;
 	}
 
-	// Fill missing file info
-	if (!result.filename && item.filename) result.filename = item.filename;
+	// Imported files may reuse library bytes without sharing their descriptive metadata.
+	const preserveDescriptions = result.meta?.preserveDescriptions === true;
+	if (!preserveDescriptions && !result.filename && item.filename) result.filename = item.filename;
 	if (!result.mimeType && item.mimeType) result.mimeType = item.mimeType;
 
-	// Imported files may reuse library bytes without sharing their descriptions.
-	const preserveDescriptions = result.meta?.preserveDescriptions === true;
 	if (!preserveDescriptions) {
 		if (!result.alt && item.alt) result.alt = item.alt;
 		if (result.caption == null && item.caption != null) result.caption = item.caption;

@@ -85,7 +85,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 					{
 						id: 1,
 						url: firstUrl,
-						filename: "logo.gif",
+						filename: "private-library-name.gif",
 						mimeType: "image/gif",
 						alt: "Library alt",
 						caption: "Library caption",
@@ -124,6 +124,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(beforeSave).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
+				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },
@@ -141,6 +142,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(saved).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
+				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },
@@ -164,6 +166,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(revisionImage).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
+				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },

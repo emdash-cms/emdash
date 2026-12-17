@@ -294,8 +294,8 @@ export interface MediaValue {
 
 	/**
 	 * Provider-specific data needed for embedding.
-	 * `preserveDescriptions: true` prevents provider alt/caption backfill during
-	 * metadata refreshes, including the legacy `meta.caption` alias.
+	 * `preserveDescriptions: true` prevents provider filename/alt/caption backfill
+	 * during metadata refreshes, including the legacy `meta.caption` alias.
 	 */
 	meta?: Record<string, unknown>;
 }
