@@ -152,6 +152,22 @@ export function providerContractTests(run: ConformanceRun): void {
 		expect(report.otherStorage).toBeUndefined();
 	});
 
+	it("refuses a derived storage name that another site's entry gives its storage", async () => {
+		const named = `emdash-corner-${OTHER_STORAGE.toLowerCase()}`;
+		const fleet = run.fleet({
+			bakery: { resources: { otherStorage: { [OTHER_STORAGE]: named } } },
+			corner: {},
+		});
+		const provider = run.provider();
+
+		expect(await provider.ensureOtherStorage(run.spec(fleet), run.build)).toEqual([
+			expect.objectContaining({ name: named, created: true }),
+		]);
+		await expect(
+			provider.ensureOtherStorage(run.spec(fleet, "corner"), run.build),
+		).rejects.toMatchObject({ code: "NAME_CONFLICT" });
+	});
+
 	it("opens each site's own database", async () => {
 		const fleet = run.fleet({ bakery: {}, corner: {} });
 		const provider = run.provider();

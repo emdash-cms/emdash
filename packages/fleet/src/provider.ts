@@ -57,7 +57,9 @@ export interface SiteSpec extends SiteEntry {
 	names: Record<Exclude<ResourceKind, "otherStorage">, string>;
 	/**
 	 * The database, media storage and session store names of the fleet's other
-	 * sites, each with its site's key. `otherStorageName` never returns one.
+	 * sites, and the other storage their entries name outside `sharedBindings`
+	 * that this site's entry doesn't name too, each with its site's key.
+	 * `otherStorageName` never returns one.
 	 */
 	reservedNames: Record<string, string>;
 }
@@ -157,8 +159,8 @@ export type FleetProviderErrorCode =
 	| "BUILD_INVALID"
 	/**
 	 * The site's other storage would use the name of another site's database,
-	 * media storage or session store, or a name that a site with a longer key
-	 * can derive.
+	 * media storage or session store, a derived name would be other storage
+	 * another site's entry names, or a site with a longer key can derive the name.
 	 */
 	| "NAME_CONFLICT"
 	| "NAME_TOO_LONG"
@@ -193,10 +195,11 @@ const MAX_NAME_LENGTH = 63;
  * `<prefix>-<key>-<binding>`, with the binding in lower case and `_` as `-`.
  * Throws when that is the name of another site's database, media storage or
  * session store, as with the sites `shop` and `shop-analytics` and a binding
- * `ANALYTICS`; when it is one that a site with a longer key can derive, as
- * `bakery`'s `TWO_CACHE` and `bakery-two`'s `CACHE` would both be
- * `emdash-bakery-two-cache`; and when the derived name is longer than a
- * resource name can be.
+ * `ANALYTICS`, or, unless this site's entry names it too, of other storage
+ * another site's entry names; when it is one
+ * that a site with a longer key can derive, as `bakery`'s `TWO_CACHE` and
+ * `bakery-two`'s `CACHE` would both be `emdash-bakery-two-cache`; and when the
+ * derived name is longer than a resource name can be.
  */
 export function otherStorageName(site: SiteSpec, binding: string): string {
 	const named = site.resources.otherStorage?.[binding];
@@ -234,7 +237,7 @@ export function namePrefix(fleet: LoadedFleet): string {
 	return fleet.namePrefix ?? DEFAULT_NAME_PREFIX;
 }
 
-function resourceNames(fleet: LoadedFleet, site: FleetSite): SiteSpec["names"] {
+export function resourceNames(fleet: LoadedFleet, site: FleetSite): SiteSpec["names"] {
 	const base = `${namePrefix(fleet)}-${site.key}`;
 	const deployment = site.resources.worker ?? base;
 	return {
@@ -249,12 +252,18 @@ function resourceNames(fleet: LoadedFleet, site: FleetSite): SiteSpec["names"] {
 
 /** Resolves a site's resource names: the entry's `resources` where it names one, derived from the key otherwise. */
 export function siteSpec(fleet: LoadedFleet, site: FleetSite): SiteSpec {
+	const named = new Set(Object.values(site.resources.otherStorage ?? {}));
 	const reservedNames: Record<string, string> = {};
 	for (const other of fleet.sites) {
 		if (other.key === site.key) continue;
 		const names = resourceNames(fleet, other);
 		for (const name of [names.database, names.mediaStorage, names.sessionStore]) {
 			reservedNames[name] = other.key;
+		}
+		for (const [binding, name] of Object.entries(other.resources.otherStorage ?? {})) {
+			if (!other.sharedBindings.includes(binding) && !named.has(name)) {
+				reservedNames[name] = other.key;
+			}
 		}
 	}
 	return {
