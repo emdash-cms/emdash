@@ -1050,6 +1050,22 @@ describe("the Cloudflare fleet provider", () => {
 			},
 		);
 
+		it("stops at a deployment config that is a symbolic link, and writes nothing through it", async () => {
+			const { site, cloudflare } = await repository();
+			const target = join(root, "another-project.jsonc");
+			await writeFile(target, STARTER);
+			await rm(join(checkout(), "wrangler.jsonc"));
+			symlinkSync(target, join(checkout(), "wrangler.jsonc"));
+			const created = account.changes().length;
+
+			const error = await failureOf(cloudflare.writeRepositoryConfig!(site, checkout()));
+
+			expect(error.code).toBe("BUILD_INVALID");
+			expect(error.message).toContain("wrangler.jsonc is a symbolic link");
+			expect(readFileSync(target, "utf8")).toBe(STARTER);
+			expect(account.changes()).toHaveLength(created);
+		});
+
 		it("stops at a binding every site would share, and writes nothing, until the entry shares it", async () => {
 			const text = JSON.stringify({
 				d1_databases: [{ binding: "DB" }],

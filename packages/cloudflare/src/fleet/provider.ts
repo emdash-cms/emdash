@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 
 import {
@@ -819,6 +819,12 @@ class CloudflareProvider implements FleetProvider {
 			);
 		}
 		const path = join(projectDir, file);
+		if ((await lstat(path)).isSymbolicLink()) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project's ${file} is a symbolic link. The tool writes a site's resources into the file itself, never through a link. Replace the link with the file.`,
+			);
+		}
 		const current = await readFile(path, "utf8");
 		const own = this.#bindings;
 		const project: ProjectBuild =
