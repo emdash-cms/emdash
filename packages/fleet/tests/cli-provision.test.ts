@@ -48,7 +48,7 @@ console.log(JSON.stringify({
 }
 
 // Each test starts the built CLI several times, which can take more than 5 seconds on a busy runner.
-describe("emdash-fleet provision and adopt", { timeout: 30_000 }, () => {
+describe("emdash-fleet provision, adopt and reconcile", { timeout: 30_000 }, () => {
 	let dir: string;
 	let site: TestServer;
 	let migrateLog: string;
@@ -225,6 +225,8 @@ export default defineFleet({
 		{ args: ["provision", "harbour", "--admin", "owner@example.com"], message: "repo layout" },
 		{ args: ["provision", "mill", "--admin", "owner@example.com"], message: 'no site "mill"' },
 		{ args: ["adopt"], message: "Missing the site's key" },
+		{ args: ["reconcile"], message: "--site" },
+		{ args: ["reconcile", "--abandon", "bakery", "--all"], message: "--abandon names its site" },
 	])("exits with 2 and changes nothing for $args", async ({ args, message }) => {
 		const result = await fleet(args);
 
@@ -246,7 +248,7 @@ export default defineFleet({
 		await writeConfig({ provider: false });
 
 		expect((await fleet(["list"])).code).toBe(0);
-		for (const args of [PROVISION, ["adopt", "bakery"]]) {
+		for (const args of [PROVISION, ["reconcile", "--all"], ["adopt", "bakery"]]) {
 			// oxlint-disable-next-line no-await-in-loop -- one command at a time
 			const result = await fleet(args);
 			expect(result.stderr).toContain("names no provider");
@@ -292,5 +294,46 @@ export default defineFleet({
 			),
 		).toEqual(["health", "resources", "database", "marker"]);
 		expect(readFileSync(join(dir, "platform", "platform.json"), "utf8")).toBe(before);
+	});
+
+	it("reconciles the selected sites and lists resources no entry names", async () => {
+		await fleet(PROVISION);
+
+		const result = await fleet(["reconcile", "--all", "--json"]);
+
+		expect(result.code).toBe(0);
+		expect(JSON.parse(result.stdout)).toMatchObject({
+			command: "reconcile",
+			sites: [
+				{ key: "bakery", status: "done" },
+				{ key: "harbour", status: "skipped" },
+			],
+			unnamed: [],
+		});
+	});
+
+	it("prints the resources that no entry names, with the fleet in their marker", async () => {
+		await fleet(PROVISION);
+		const config = join(dir, "fleet.config.ts");
+		await writeFile(config, readFileSync(config, "utf8").replace("bakery: {", "mill: {"));
+
+		const result = await fleet(["reconcile", "--all"]);
+
+		expect(result.code).toBe(0);
+		expect(result.stdout).toContain("Resources that no entry names:\n  bakery (fleet agency)");
+	});
+
+	it("abandons only with --yes when there's no terminal to ask on", async () => {
+		await fleet(PROVISION);
+
+		const refused = await fleet(["reconcile", "--abandon", "bakery"]);
+		expect(refused.code).toBe(2);
+		expect(refused.stderr).toContain("Pass --yes");
+		expect(platform().databases).toHaveProperty("emdash-bakery");
+
+		const result = await fleet(["reconcile", "--abandon", "bakery", "--yes"]);
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });
 	});
 });

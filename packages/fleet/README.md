@@ -2,7 +2,7 @@
 
 Run many EmDash sites from one site list. Each site stays an ordinary EmDash site with its own deployment, database, media storage and users. `fleet.config.ts` names every site, and the `emdash-fleet` command reads it.
 
-This release has two commands, `list` and `status`.
+`list` and `status` read the fleet. `provision` creates a site on the platform the config names, `reconcile` finishes a run that stopped, and `adopt` checks the entry of a site that already exists. [Run Many Sites with emdash-fleet](https://docs.emdashcms.com/deployment/fleet/) walks through creating a site on Cloudflare.
 
 ## Requirements
 
@@ -36,13 +36,37 @@ export default defineFleet({
 });
 ```
 
-- `name` identifies the fleet.
-- `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter.
+- `name` identifies the fleet. Don't change it once a site is provisioned: each site's database records it, and `provision` and `reconcile` leave a database that records another name alone.
+- `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter. Don't rename a key or reuse it for another site: a site's resources are named after its key, and its database records it.
 - `url` is the site's address, `http` or `https`.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
 - `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. See [Credentials](#credentials).
-- `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups.
+- `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups. It takes `layout`, `groups`, `project` and `sharedBindings`.
+
+`provision`, `reconcile` and `adopt` read further fields. The following config adds a provider and the shared project:
+
+```ts title="fleet.config.ts"
+import { cloudflare } from "@emdash-cms/cloudflare/fleet";
+import { defineFleet } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	provider: cloudflare({ accountId: "0123456789abcdef0123456789abcdef", d1Location: "weur" }),
+	defaults: { layout: "shared", project: "./site" },
+	sites: {
+		bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "BAKERY_ENCRYPTION_KEY" },
+		corner: { url: "https://corner.example.com", resources: { database: "corner-db" } },
+	},
+});
+```
+
+- `provider` is the platform the sites run on. `list` and `status` run without one. Every other command stops with exit code 2 when the config names none, except `adopt` for a `repo` site.
+- `namePrefix` replaces `emdash` in the resource names the tool derives from a site key, such as `emdash-bakery` and `emdash-bakery-media`. It is up to 14 lower-case letters, digits and hyphens.
+- `project` is the path of the site's Astro project, relative to the config.
+- `encryptionKeyEnv` names the environment variable that holds the encryption key `provision` gives a new site. Without it, `provision` generates the key. The variable can't be `EMDASH_ENCRYPTION_KEY`, which a project's own build reads.
+- `sharedBindings` lists the storage bindings every site shares. Every other storage binding of the build gets a resource per site.
+- `resources` names the resources of an existing site that don't have the derived names: `worker`, `database`, `mediaStorage`, `sessionStore`, and `otherStorage` by binding name.
 
 The config is a TypeScript module, so it can compute sites, import a list from another file or read environment variables. An import of another TypeScript file names its extension, as in `./sites.ts`, because Node.js loads the file as it is. Loading the config runs its code.
 
@@ -133,14 +157,64 @@ The command sends a site's token only after the site answered as EmDash, and it 
 
 `--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status.
 
+### `provision <key>`
+
+Creates a new site in the `shared` layout from its entry and the shared project's existing build, or finishes a run that stopped. Each step looks for its result first and skips what exists.
+
+The project has to be built with the `emdash` release that `@emdash-cms/fleet` depends on, because setup runs with the tool's `emdash` and the migrations with the project's. The command stops with exit code 2 before it changes anything when the two versions differ.
+
+```sh
+npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
+```
+
+The steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address.
+
+| Option                  | Effect                                                                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--admin <email>`       | Email of the site's first Admin. Required until the site has one. On a site that is set up, the Admin the link is for. |
+| `--title <text>`        | The site's title. Default: the seed's title, or the site key.                                                          |
+| `--tagline <text>`      | The site's tagline. Default: the seed's.                                                                               |
+| `--dry-run`             | Reads the platform, changes nothing and prints each change the command would make.                                     |
+| `--print-sign-in-link`  | Prints the Admin's one-time sign-in link when the output isn't an interactive terminal.                                |
+| `--link-ttl <duration>` | How long the link is valid, such as `30m` or `4h`. Default: `1h`. At most `24h`.                                       |
+| `--external-auth`       | The project signs users in through an external provider, such as Cloudflare Access. The command then issues no link.   |
+
+The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the last step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
+
+The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
+
+### `reconcile`
+
+Compares the selected entries with the platform. It needs a selection.
+
+```sh
+npx emdash-fleet reconcile --all
+```
+
+`reconcile` finishes the provisioning of a site that `provision` started, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
+
+`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet. It lists them and asks first; without a terminal it needs `--yes`. It keeps the storage that the entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a deployment under the site's name that runs on another database or on none. When it can't tell which other storage the site has, because neither the project's build nor the site's generated config is there, it deletes nothing.
+
+### `adopt <key>`
+
+Checks the entry of a site that already exists, and changes nothing.
+
+```sh
+npx emdash-fleet adopt bakery
+```
+
+The command reads the site's health route and stops unless the URL answers as EmDash. For a `shared` site it then checks that the site's deployment and database exist under the derived names or the names in `resources`, that the database it found is the one the running site is bound to, and that the database carries no other fleet's name.
+
 ### Exit codes
 
-| Code | Meaning                                                                                                                            |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished.                                                                                                              |
-| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, or failed to report its newest version.                        |
-| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file. |
-| 3    | `status`: no site failed, but at least one site refused its token. Sign in again with `emdash login`, or replace the token.        |
+| Code | Meaning                                                                                                                                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished, and every site it worked on reached the target state.                                                                                                                                                                                                                 |
+| 1    | At least one site failed: for `status`, it didn't answer, didn't answer as EmDash, or failed to report its newest version; for the other commands, a step failed.                                                                                                                           |
+| 2    | The command stopped before changing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file, a missing provider, credential or build, a build from another `emdash` release than the tool's, a limit reached, or a database the fleet doesn't own. |
+| 3    | No site failed, but at least one waits for a person: `status` got its token refused, `provision` or `reconcile` didn't print the Admin's sign-in link, or `reconcile` found a site without its Admin.                                                                                       |
+
+`reconcile` reports a site it can't work on as failed, with exit code 1, where `provision` would stop with code 2. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
 
 ## Library
 
@@ -170,3 +244,37 @@ for (const site of result.sites) {
 `loadFleetEnv()` returns the variables and never changes `process.env`. It throws a `FleetUsageError` with a `code` for an env file that is missing or tracked by Git, as `status()` does for a selection that matches no site.
 
 `loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.
+
+`provision()`, `reconcile()`, `abandon()` and `adopt()` take the same fleet and return the command result. `provision()` returns the sign-in link in the result only when `signInLink` is set.
+
+## Write a provider
+
+A provider implements `FleetProvider` from `@emdash-cms/fleet`: it finds or creates a site's database, media storage and session store by name, deploys a build, and attaches the site's hostname. Name a site's other storage with `otherStorageName()`, which refuses a name that belongs to another site of the fleet. `@emdash-cms/cloudflare/fleet` is the provider for Cloudflare.
+
+`@emdash-cms/fleet/conformance` holds the tests a provider has to pass. It needs `vitest`. The following test file runs them against the local test provider, which keeps its platform in a directory:
+
+```ts title="tests/conformance.test.ts"
+import {
+	describeProviderConformance,
+	localProvider,
+	localSiteFetch,
+	type LocalProviderOptions,
+} from "@emdash-cms/fleet/conformance";
+
+describeProviderConformance("local", {
+	async create(root) {
+		const options: LocalProviderOptions = { root };
+		return {
+			provider: localProvider(options),
+			env: { EMDASH_FLEET_LOCAL_TOKEN: "local-token" },
+			fetchSite: localSiteFetch(root),
+			siteUrl: (key) => `https://${key}.example.com`,
+			async prepareProject(_projectDir, build) {
+				options.otherStorage = [build.otherStorage];
+			},
+		};
+	},
+});
+```
+
+The harness creates an empty platform for each test. `prepareProject` adds the provider's own build output to the fixture project, and `fetchSite` answers the health route of the sites the platform serves.

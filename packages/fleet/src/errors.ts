@@ -18,7 +18,8 @@ export type FleetUsageErrorCode =
 	| "ENCRYPTION_KEY_INVALID"
 	| "LIMIT_REACHED"
 	| "SITE_NOT_OWNED"
-	| "SITE_REMOVED";
+	| "SITE_REMOVED"
+	| "ABANDON_REFUSED";
 
 /**
  * A command stopped before it changed anything: a wrong selection or option,
