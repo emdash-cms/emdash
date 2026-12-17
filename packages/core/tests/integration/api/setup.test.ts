@@ -574,6 +574,17 @@ describeEachDialect("runSetup run again", (dialect) => {
 		},
 	);
 
+	it("keeps the process's locales when it gets none", async () => {
+		const running = { defaultLocale: "fr", locales: ["fr", "en"] };
+		setI18nConfig(running);
+
+		await runSetup(ctx.db, setupInput());
+
+		const posts = await sql<{ locale: string }>`SELECT locale FROM ec_posts`.execute(ctx.db);
+		expect(posts.rows).toEqual([{ locale: "fr" }, { locale: "fr" }]);
+		expect(getI18nConfig()).toBe(running);
+	});
+
 	it("puts the process's locales back when setup throws", async () => {
 		const before = { defaultLocale: "en", locales: ["en"] };
 		setI18nConfig(before);
