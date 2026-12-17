@@ -169,7 +169,7 @@ export function rewritePortableTextUrls(
 				) {
 					const source = asset.url || asset._ref || "";
 					const newUrl = findMatchingUrl(source, exactMap, baseMap);
-					const media = importedMedia.get(newUrl ?? source) ?? importedMedia.get(asset._ref ?? "");
+					const media = importedMedia.get(newUrl ?? source);
 					let imageChanged = false;
 					if (media) {
 						const values = {

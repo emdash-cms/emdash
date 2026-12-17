@@ -408,6 +408,35 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		});
 	});
 
+	it.each([
+		"https://images.example.com/explicit-crop.jpg",
+		"/_emdash/api/media/file/another-rendition.jpg",
+	])("does not replace an unmatched explicit rendition %s based on its media ID", async (url) => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const body = [
+			{ _type: "image", asset: { provider: "local", _ref: item.id, url }, width: 300, height: 200 },
+		];
+		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('rendition', 'rendition', 'published', ${JSON.stringify(body)})`.execute(
+			ctx.db,
+		);
+		expect(await rewriteUrls(ctx.db, urlMap, () => undefined)).toEqual({
+			updated: 0,
+			byCollection: {},
+			urlsRewritten: 0,
+			errors: [],
+		});
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'rendition'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+	});
+
 	it("hydrates an ID-only inline reference from the imported media map", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "id-only.jpg",
