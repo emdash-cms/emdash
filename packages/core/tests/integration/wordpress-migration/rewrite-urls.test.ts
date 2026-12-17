@@ -272,6 +272,67 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		},
 	);
 
+	it.each([oldUrl, newUrl])(
+		"does not replace explicit third-party image/file values with source %s",
+		async (src) => {
+			if (dialect === "postgres") {
+				await sql`ALTER TABLE ec_posts ALTER COLUMN hero TYPE json USING hero::json`.execute(
+					ctx.db,
+				);
+				await sql`ALTER TABLE ec_posts ALTER COLUMN attachment TYPE json USING attachment::json`.execute(
+					ctx.db,
+				);
+			}
+			await new MediaRepository(ctx.db).create({
+				filename: "hero.jpg",
+				mimeType: "image/jpeg",
+				storageKey: "imported/hero.jpg",
+				width: 1200,
+				height: 800,
+			});
+			const value = JSON.stringify({
+				provider: "cloudflare-images",
+				id: "approved-image",
+				src,
+				caption: "Entry caption",
+			});
+			await sql`INSERT INTO ec_posts (id, slug, status, hero, attachment) VALUES ('provider-fields', 'provider-fields', 'published', ${value}, ${value})`.execute(
+				ctx.db,
+			);
+			expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+			const { rows } = await sql<{
+				hero: unknown;
+				attachment: unknown;
+			}>`SELECT hero, attachment FROM ec_posts WHERE id = 'provider-fields'`.execute(ctx.db);
+			expect(decode(rows[0].hero)).toEqual(JSON.parse(value));
+			expect(decode(rows[0].attachment)).toEqual(JSON.parse(value));
+		},
+	);
+
+	it("still hydrates legacy external-url media fields", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const value = JSON.stringify({ provider: "external-url", id: "", src: oldUrl });
+		await sql`INSERT INTO ec_posts (id, slug, hero) VALUES ('legacy-provider', 'legacy-provider', ${value})`.execute(
+			ctx.db,
+		);
+		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(1);
+		const { rows } = await sql<{
+			hero: unknown;
+		}>`SELECT hero FROM ec_posts WHERE id = 'legacy-provider'`.execute(ctx.db);
+		expect(decode(rows[0].hero)).toMatchObject({
+			provider: "local",
+			id: item.id,
+			width: 1200,
+			height: 800,
+		});
+	});
+
 	it("preserves an explicit featured-image filename when hydrating local media", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "library-name.jpg",

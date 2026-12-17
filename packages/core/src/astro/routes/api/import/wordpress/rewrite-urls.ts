@@ -196,7 +196,7 @@ export async function rewriteUrls(
 					// Handle image/file fields - normalize to MediaValue objects
 					for (const field of mediaFields) {
 						const value = row[field.slug];
-						if (!value) continue;
+						if (!value || hasThirdPartyProvider(value)) continue;
 						const raw = typeof value === "string" ? value : JSON.stringify(value);
 
 						// Values are stored as JSON MediaValue objects (e.g. featured_image from
@@ -264,6 +264,23 @@ export async function rewriteUrls(
 	}
 
 	return result;
+}
+
+function hasThirdPartyProvider(value: unknown): boolean {
+	if (typeof value === "string") {
+		try {
+			value = JSON.parse(value);
+		} catch {
+			return false;
+		}
+	}
+	if (!value || typeof value !== "object" || !("provider" in value)) return false;
+	const provider = value.provider;
+	return (
+		typeof provider === "string" &&
+		provider !== "" &&
+		!["local", "external", "external-url"].includes(provider)
+	);
 }
 
 function withEntryMetadata(media: MediaValue, value: unknown, source: string): MediaValue {
