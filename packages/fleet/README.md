@@ -179,7 +179,7 @@ The steps are **limits**, **database**, **media**, **sessions**, **storage**, **
 | `--link-ttl <duration>` | How long the link is valid, such as `30m` or `4h`. Default: `1h`. At most `24h`.                                       |
 | `--external-auth`       | The project signs users in through an external provider, such as Cloudflare Access. The command then issues no link.   |
 
-The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the last step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
+The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the last step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link. For a site whose `url` uses plain `http`, other than on `localhost` or a loopback address, the command issues no link and the step reports `waiting`: the link's token would travel unencrypted, and a browser adds no passkey on such a site.
 
 The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
 
@@ -193,7 +193,7 @@ npx emdash-fleet reconcile --all
 
 `reconcile` finishes the provisioning of a site that `provision` started, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
 
-`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet. It lists them and asks first; without a terminal it needs `--yes`. It keeps the storage that the entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a deployment under the site's name that runs on another database or on none. When it can't tell which other storage the site has, because neither the project's build nor the site's generated config is there, it deletes nothing.
+`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet. It lists them and asks first; without a terminal it needs `--yes`. It keeps the storage that the entry names under `resources`, because something else can use it: another entry can name the same other storage, and storage the entry names can be in use outside the fleet. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a deployment under the site's name that runs on another database or on none. When it can't tell which other storage the site has, because neither the project's build nor the site's generated config is there, it deletes nothing.
 
 ### `adopt <key>`
 

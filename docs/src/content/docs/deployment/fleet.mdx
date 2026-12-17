@@ -131,6 +131,8 @@ Setup is complete before the site has a public address: the Worker gets its cust
 
 The link lets anyone who reads it sign in as the Admin until it is used or expires. `provision` prints it only on an interactive terminal. In a CI job, the step reports `waiting` and the command exits with code 3. Pass `--print-sign-in-link` to print the link there, or run `provision <key>` again on a terminal: while the Admin has no passkey, each run issues a new link.
 
+When the site's `url` uses plain `http`, other than on `localhost` or a loopback address, `provision` issues no link and the step reports `waiting`: opening the link would send its token unencrypted, and a browser adds no passkey on such a site. Give the site an `https` URL and run `provision <key>` again.
+
 Right after the domain is attached, the computer that runs `provision` can get the answer that the hostname doesn't exist, from an earlier lookup or from the command's own first request, and keep it for up to the zone's negative caching time. `provision` then reaches the site through the zone's nameservers and says so in the health step. A browser on that computer opens the link once that answer has expired.
 
 On a site that is set up, the link is for the site's first Admin. To issue it for another Admin, pass that Admin's address as `--admin`. The command stops when the site has no Admin with that address.
@@ -185,7 +187,7 @@ To delete the resources of a site nobody has used yet, run `reconcile --abandon`
 npx emdash-fleet reconcile --abandon bakery
 ```
 
-The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the storage that the site's entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, it can't tell which other storage the site has and deletes nothing: build the project first.
+The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the storage that the site's entry names under `resources`, because something else can use it: another site's entry can name the same other storage, and storage the entry names can be in use outside the fleet. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, it can't tell which other storage the site has and deletes nothing: build the project first.
 
 ### A database that belongs to another site
 
