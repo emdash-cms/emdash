@@ -158,7 +158,11 @@ export function siteRepositoryConfig(text: string, input: SiteRepositoryConfigIn
 	if (Array.isArray(durableObjects)) {
 		for (const [index, binding] of durableObjects.entries()) {
 			// The class is the Worker's own, so the binding follows the Worker's name.
-			if (isRecord(binding) && binding.script_name === config.name) {
+			if (
+				isRecord(binding) &&
+				typeof config.name === "string" &&
+				binding.script_name === config.name
+			) {
 				set(["durable_objects", "bindings", index, "script_name"], input.workerName);
 			}
 		}

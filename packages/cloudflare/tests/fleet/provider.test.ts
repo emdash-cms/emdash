@@ -952,6 +952,23 @@ describe("the Cloudflare fleet provider", () => {
 			]);
 		});
 
+		it("leaves a Durable Object binding that names no Worker as it is, in a config that names none either", async () => {
+			const { site, cloudflare } = await repository(
+				JSON.stringify({
+					d1_databases: [{ binding: "DB" }],
+					durable_objects: { bindings: [{ name: "ROOMS", class_name: "Room" }] },
+				}),
+				"wrangler.json",
+			);
+
+			await cloudflare.writeRepositoryConfig!(site, checkout());
+
+			expect(parsed("wrangler.json").name).toBe("emdash-bakery");
+			expect(parsed("wrangler.json").durable_objects.bindings).toEqual([
+				{ name: "ROOMS", class_name: "Room" },
+			]);
+		});
+
 		it("creates a per-site copy for another binding, and leaves a shared one as it is", async () => {
 			const text = JSON.stringify(
 				{
