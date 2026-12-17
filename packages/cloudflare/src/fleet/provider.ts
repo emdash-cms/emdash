@@ -519,8 +519,15 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	async #settings(site: SiteSpec): Promise<Record<string, unknown>[] | undefined> {
+		return this.#workerBindings(site.names.deployment);
+	}
+
+	async #workerBindings(worker: string): Promise<Record<string, unknown>[] | undefined> {
 		const found = await this.#api.request(
-			{ method: "GET", path: `${this.#script(site)}/settings` },
+			{
+				method: "GET",
+				path: `${this.#account}/workers/scripts/${encodeURIComponent(worker)}/settings`,
+			},
 			{ notFound: "null" },
 		);
 		if (!found) return undefined;
@@ -1018,17 +1025,34 @@ class CloudflareProvider implements FleetProvider {
 			path: `${this.#account}/d1/database`,
 			query: { name: prefix },
 		});
-		const candidates = new Set([
-			...workers,
-			...keysOf(records(databases).map((database) => text(database.name))),
-		]);
-		// A site's extra database is named `<prefix>-<key>-<binding>`, which reads
-		// like a key of its own. It isn't one when a shorter candidate leads it.
-		return [...candidates].filter(
-			(key) =>
-				workers.has(key) ||
-				![...candidates].some((other) => other !== key && key.startsWith(`${other}-`)),
-		);
+		const bound = new Map<string, Set<string>>();
+		const keys = [...workers];
+		for (const database of records(databases)) {
+			const [key] = keysOf([text(database.name)]);
+			const id = text(database.uuid);
+			if (key === undefined || workers.has(key)) continue;
+			// A site's extra database is named `<prefix>-<key>-<binding>`, which reads
+			// like a key of its own. It isn't one when that site's Worker binds it.
+			let extra = false;
+			for (const worker of workers) {
+				if (extra || !id || !key.startsWith(`${worker}-`)) continue;
+				if (!bound.has(worker)) {
+					// oxlint-disable-next-line no-await-in-loop -- one Worker at a time, within the request budget
+					const bindings = (await this.#workerBindings(`${prefix}${worker}`)) ?? [];
+					bound.set(
+						worker,
+						new Set(
+							bindings
+								.filter((binding) => binding.type === "d1")
+								.flatMap((binding) => text(binding.database_id) ?? text(binding.id) ?? []),
+						),
+					);
+				}
+				extra = bound.get(worker)!.has(id);
+			}
+			if (!extra) keys.push(key);
+		}
+		return keys;
 	}
 
 	async #deleteStorage(type: StorageType, name: string): Promise<void> {

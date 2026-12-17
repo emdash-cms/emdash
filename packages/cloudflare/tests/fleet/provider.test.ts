@@ -324,6 +324,23 @@ describe("the Cloudflare fleet provider", () => {
 				new Uint8Array([137, 80, 78, 71]),
 			);
 		});
+
+		it("lists a database whose key continues a site's key, unless that site's Worker binds it", async () => {
+			await writeBuildConfig({
+				d1_databases: [
+					{ binding: "DB", database_name: "shared-project" },
+					{ binding: "ANALYTICS", database_name: "shared-analytics" },
+				],
+			});
+			const cloudflare = provider();
+			await deployed(cloudflare, spec());
+			account.createDatabase("emdash-bakery-two");
+
+			expect((await cloudflare.listSiteKeys("emdash")).toSorted()).toEqual([
+				"bakery",
+				"bakery-two",
+			]);
+		});
 	});
 
 	describe("limits", () => {
