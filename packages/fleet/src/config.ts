@@ -266,6 +266,12 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	const resolved: FleetSite[] = [];
 	const variableOwners = new Map<string, { key: string; holds: string }>();
 	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
+		if (provider?.credentialEnv.includes(variable)) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
+			);
+		}
 		const owner = variableOwners.get(variable);
 		if (owner) {
 			throw new FleetConfigError(

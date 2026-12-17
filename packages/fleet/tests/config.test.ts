@@ -398,6 +398,22 @@ describe("resolveFleetConfig", () => {
 			},
 			path: "sites.harbour.encryptionKeyEnv: EMDASH_TOKEN_BAKERY is already the token variable of sites.bakery",
 		},
+		...(["tokenEnv", "encryptionKeyEnv"] as const).map((field) => ({
+			case: `${field} naming the provider's credential`,
+			config: {
+				name: "agency",
+				provider: {
+					name: "cloudflare",
+					credentialEnv: ["CLOUDFLARE_API_TOKEN"],
+					withContext: () => ({}),
+				},
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", [field]: "CLOUDFLARE_API_TOKEN" },
+				},
+			},
+			path: `sites.bakery.${field}: CLOUDFLARE_API_TOKEN is the credential of the provider "cloudflare"; name a variable of the site's own`,
+		})),
 		{
 			case: "a database that a second site names",
 			config: {
