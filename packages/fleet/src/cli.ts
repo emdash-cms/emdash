@@ -6,6 +6,7 @@ import { defineCommand, renderUsage, runCommand, showUsage, type CommandDef } fr
 
 import { adopt } from "./adopt.js";
 import { CONFIG_FILE_NAME, FleetConfigError, loadFleetConfig, type LoadedFleet } from "./config.js";
+import { deploy, type DeployResult } from "./deploy.js";
 import { loadFleetEnv, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { list, type ListedSite } from "./list.js";
@@ -13,8 +14,11 @@ import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
+import { remove, type RemovedSite } from "./remove.js";
+import { restore } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
-import { status, type StatusSite } from "./status.js";
+import { status, type StatusResult, type StatusSite } from "./status.js";
+import { parseWaveSize, readSiteOrder } from "./waves.js";
 
 const EXIT_DONE = 0;
 const EXIT_FAILED = 1;
@@ -93,6 +97,23 @@ const signInArgs = {
 
 const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file"]);
 const LINK_TTL_PATTERN = /^(\d{1,4})(m|h)$/;
+const TIMEOUT_PATTERN = /^([1-9]\d{0,4})(s|m|h)$/;
+const TIMEOUT_UNIT_SECONDS = { s: 1, m: 60, h: 3600 };
+const MAX_TIMEOUT_SECONDS = 24 * 60 * 60;
+
+const waveArgs = {
+	"wave-size": {
+		type: "string",
+		valueHint: "count",
+		description: "How many sites run at the same time (default: 1)",
+	},
+	order: {
+		type: "string",
+		valueHint: "file",
+		description:
+			"A file with one site key per line: those sites go first, in that order (default: the config's order)",
+	},
+} as const;
 
 type OptionValues = Record<string, string | boolean | (string | boolean)[] | undefined>;
 
@@ -122,6 +143,20 @@ function linkTtlSeconds(value: string | undefined): number | undefined {
 		);
 	}
 	return Number(match[1]) * (match[2] === "h" ? 3600 : 60);
+}
+
+function timeoutMilliseconds(value: string | undefined): number | undefined {
+	if (value === undefined) return undefined;
+	const match = TIMEOUT_PATTERN.exec(value);
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the pattern allows only these units
+	const seconds = match ? Number(match[1]) * TIMEOUT_UNIT_SECONDS[match[2] as "s" | "m" | "h"] : 0;
+	if (seconds < 1 || seconds > MAX_TIMEOUT_SECONDS) {
+		throw new FleetUsageError(
+			"OPTION_INVALID",
+			`--timeout takes seconds, minutes or hours, such as 90s, 5m or 1h, up to 24h, not "${value}".`,
+		);
+	}
+	return seconds * 1000;
 }
 
 async function loadEnv(fleet: LoadedFleet, data: unknown): Promise<FleetEnv> {
@@ -178,14 +213,36 @@ function oneLine(value: string | undefined): string {
 
 function statusNote(site: StatusSite): string {
 	if (site.error) return site.error.message;
-	if (site.updateAvailable) return "update available";
-	return site.steps.find((step) => step.name === "latest")?.detail ?? "";
+	if (site.removed && site.status === "skipped") return "removed, not in service";
+	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
+	const latest = site.updateAvailable ? "update available" : detail("latest");
+	return [latest, detail("health")].filter(Boolean).join("; ");
 }
 
-function formatStatus(result: CommandResult<StatusSite>, configPath: string): string {
+function pendingMigrations(site: StatusSite): string {
+	if (site.pendingMigrations === undefined) return "-";
+	return site.pendingMigrations === 0 ? "none" : `${site.pendingMigrations} pending`;
+}
+
+function removedOn(site: StatusSite): string {
+	if (site.removed === undefined) return "-";
+	return site.removed ? printable(site.removedAt?.slice(0, 10)) : "no";
+}
+
+function formatStatus(result: StatusResult, configPath: string): string {
 	if (result.sites.length === 0) return `${configPath} lists no sites.`;
+	const platform = result.provider !== undefined;
 	return formatTable([
-		["KEY", "VERSION", "LATEST", "DEPLOYMENT", "REACHABLE", "HTTP", "NOTE"],
+		[
+			"KEY",
+			"VERSION",
+			"LATEST",
+			"DEPLOYMENT",
+			"REACHABLE",
+			"HTTP",
+			...(platform ? ["MIGRATIONS", "REMOVED"] : []),
+			"NOTE",
+		],
 		...result.sites.map((site) => [
 			site.key,
 			printable(site.version),
@@ -197,6 +254,7 @@ function formatStatus(result: CommandResult<StatusSite>, configPath: string): st
 			),
 			site.reachable ? "yes" : "no",
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
+			...(platform ? [pendingMigrations(site), removedOn(site)] : []),
 			statusNote(site),
 		]),
 	]);
@@ -241,6 +299,29 @@ function formatReconcile(result: ReconcileResult): string {
 	}
 	if (result.unnamedIncomplete) {
 		lines.push("", `Resources that no entry names: ${printable(result.unnamedIncomplete)}`);
+	}
+	return lines.join("\n");
+}
+
+function formatDeploy(result: DeployResult): string {
+	const lines = [formatSites(result)];
+	if (result.stoppedAfter !== undefined) {
+		const unreached = result.sites.filter(
+			(site) => site.layout === "shared" && site.wave === undefined,
+		).length;
+		lines.push(
+			"",
+			`No wave started after wave ${result.stoppedAfter}: ${unreached} ${unreached === 1 ? "site wasn't" : "sites weren't"} reached.`,
+		);
+	}
+	return lines.join("\n");
+}
+
+function formatRemove(result: CommandResult<RemovedSite>): string {
+	const lines = [formatSites(result)];
+	for (const site of result.sites) {
+		if (!site.next) continue;
+		lines.push("", `Left to do for ${site.key}:`, ...site.next.map((line) => `  - ${line}`));
 	}
 	return lines.join("\n");
 }
@@ -359,6 +440,99 @@ const provisionCommand = defineCommand({
 	},
 });
 
+const deployCommand = defineCommand({
+	meta: {
+		name: "deploy",
+		description: "Deploy the project's existing build to the selected shared sites, in waves",
+	},
+	args: {
+		...commonArgs,
+		...selectionArgs,
+		...envArgs,
+		...waveArgs,
+		"accept-database": {
+			type: "string",
+			valueHint: "id",
+			description:
+				"Deploy the site whose database, found by name, has this ID, although the site runs on another one",
+		},
+		timeout: {
+			type: "string",
+			valueHint: "duration",
+			description:
+				"How long a site may take to report the new deployment, such as 90s or 5m (default: 2m)",
+		},
+		"dry-run": {
+			type: "boolean",
+			description: "Show the steps and the pending migrations, and change nothing",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const waveSize = parseWaveSize(args["wave-size"]);
+		const timeoutMs = timeoutMilliseconds(args.timeout);
+		const order = args.order === undefined ? undefined : await readSiteOrder(fleet, args.order);
+		const result = await deploy(fleet, {
+			select: { sites: repeated(data, "site"), groups: repeated(data, "group"), all: args.all },
+			env: await loadEnv(fleet, data),
+			waveSize,
+			order,
+			acceptDatabase: args["accept-database"],
+			timeoutMs,
+			dryRun: args["dry-run"],
+			onStep: reportStep,
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatDeploy(result)}\n`);
+		if (!args["dry-run"] && result.sites.every((site) => site.status === "skipped")) {
+			process.stderr.write(
+				"emdash-fleet: Nothing was deployed: every selected site was skipped.\n",
+			);
+			return EXIT_USAGE;
+		}
+		return exitCode(result);
+	},
+});
+
+const removeCommand = defineCommand({
+	meta: {
+		name: "remove",
+		description: "Take a site out of service: export it, detach its domain and keep its data",
+	},
+	args: {
+		...commonArgs,
+		...envArgs,
+		...keyArgs,
+		out: {
+			type: "string",
+			valueHint: "dir",
+			description: "The directory the site's export is written into, as <key>.emdash",
+		},
+		"accept-database": {
+			type: "string",
+			valueHint: "id",
+			description:
+				"Remove the site whose database, found by name, has this ID, although the site runs on another one",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		if (args.out === undefined) {
+			throw new FleetUsageError(
+				"OPTION_INVALID",
+				"remove exports the site before it changes anything. Pass --out <dir> for the export.",
+			);
+		}
+		const result = await remove(fleet, siteKey(data), {
+			out: args.out,
+			acceptDatabase: args["accept-database"],
+			env: await loadEnv(fleet, data),
+			onStep: reportStep,
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatRemove(result)}\n`);
+		return exitCode(result);
+	},
+});
+
 const reconcileCommand = defineCommand({
 	meta: {
 		name: "reconcile",
@@ -376,6 +550,10 @@ const reconcileCommand = defineCommand({
 			description: "Delete the resources of a provisioned site nobody has used yet",
 		},
 		yes: { type: "boolean", description: "With --abandon: delete without asking" },
+		restore: {
+			type: "boolean",
+			description: "With exactly one --site: bring a removed site back into service",
+		},
 	},
 	async run({ args, data }) {
 		const fleet = await loadFleetConfig({ config: args.config });
@@ -384,6 +562,27 @@ const reconcileCommand = defineCommand({
 			groups: repeated(data, "group"),
 			all: args.all,
 		};
+		if (args.restore) {
+			if (
+				select.sites.length !== 1 ||
+				select.groups.length > 0 ||
+				select.all ||
+				args.abandon !== undefined
+			) {
+				throw new FleetUsageError(
+					"SELECTION_CONFLICT",
+					"--restore brings back one site. Pass exactly one --site <key>, and leave out --group, --all and --abandon.",
+				);
+			}
+			const result = await restore(fleet, select.sites[0]!, {
+				env: await loadEnv(fleet, data),
+				onStep: reportStep,
+			});
+			process.stdout.write(
+				`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`,
+			);
+			return exitCode(result);
+		}
 		if (args.abandon !== undefined) {
 			if (select.sites.length > 0 || select.groups.length > 0 || select.all) {
 				throw new FleetUsageError(
@@ -440,6 +639,10 @@ const subCommands: Record<string, CommandDef> = {
 	adopt: adoptCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	provision: provisionCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	deploy: deployCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	remove: removeCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	reconcile: reconcileCommand as CommandDef,
 };

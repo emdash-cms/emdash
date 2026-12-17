@@ -155,7 +155,22 @@ harbour  -        -       -           no         -     no answer from https://ha
 
 The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example from `http://` to `https://`, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
 
-`--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status.
+The computer that ran `provision` can still hold the answer that a new site's hostname doesn't exist, for up to the zone's negative caching time. `status` then reaches the site through the zone's nameservers, as `provision` and `deploy` do, and says so in `NOTE`. It doesn't renew an expired stored token that way: until the computer's DNS cache entry expires, that site fails with `the stored token couldn't be renewed: ENOTFOUND`.
+
+When the config names a provider and the provider's credential is set, for Cloudflare `CLOUDFLARE_API_TOKEN`, the table has two more columns before `NOTE`:
+
+```txt
+KEY     VERSION  LATEST  DEPLOYMENT  REACHABLE  HTTP  MIGRATIONS  REMOVED     NOTE
+bakery  1.5.0    1.6.0   3f2a9c1e    yes        200   2 pending   no          update available
+corner  -        -       -           no         -     none        2026-11-29  removed, not in service
+```
+
+- `MIGRATIONS` says how many core migrations of the project's build the database of a `shared` site lacks, or `none`. It is `-` for a `repo` site and for a project that isn't built.
+- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1.
+
+Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable.
+
+`--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status. With the two columns, the result names the `provider`, and each site has the step `platform` and, where they were read, `removed`, `removedAt` and `pendingMigrations`.
 
 ### `provision <key>`
 
@@ -183,6 +198,54 @@ The sign-in link lets anyone who reads it sign in as the Admin until it is used 
 
 The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
 
+### `deploy`
+
+Deploys the shared project's existing build to the selected `shared` sites. It needs a selection, and it doesn't build: run the project's build first.
+
+```sh
+npx emdash-fleet deploy --group clients --wave-size 2
+```
+
+For each site, the steps are **marker**, **database**, **config**, **migrate**, **deploy**, **check** and **health**:
+
+1. The command reads the site's marker and skips a site that was removed.
+2. It checks that the database it found by name is the one the running site is bound to.
+3. It writes the site's deployment config and applies the build's pending core migrations with the project's `emdash migrate`.
+4. It deploys the build.
+5. It runs `emdash migrate --check`, then waits until the site's health route reports the build's EmDash version and the new deployment.
+
+A site whose migration fails keeps its old deployment, and so does a site whose database has a migration the build doesn't know: build the project with the newer `emdash` first. While it waits for the health route, the command sends the custom headers that `emdash login --header` stored for the site. A `repo` site in the selection is skipped, because its own pipeline deploys it, and so is a site that `provision` hasn't created yet.
+
+| Option                   | Effect                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `--wave-size <count>`    | How many sites are deployed at the same time. Default: `1`.                                                       |
+| `--order <file>`         | A file that names the sites to deploy first. See [Waves](#waves).                                                 |
+| `--accept-database <id>` | Deploys the site whose database, found by name, has this ID, although the site runs on another one.               |
+| `--timeout <duration>`   | How long a site may take to report the new deployment, such as `90s`, `5m` or `1h`. Default: `2m`. At most `24h`. |
+| `--dry-run`              | Reads every selected site, prints the steps and the names of the pending migrations, and changes nothing.         |
+
+When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases. Check the one found by name, then run the command again with `--accept-database <id>`: the deploy binds the site to that database. A database in which setup never finished can't be accepted, because the deploy would publish a site that anyone can claim.
+
+A site whose deployment the provider won't replace also reports `waiting`, at its **deploy** step, with the build's pending migrations applied. The Cloudflare provider does that for a Worker whose traffic a gradual deployment splits. Finish or roll back that deployment on the platform, then run the command again.
+
+When the config's provider names the package it comes from, as the Cloudflare provider does, `deploy` stops with exit code 2 unless the project has the same version of that package installed.
+
+The command exits with code 2 when it skipped every selected site.
+
+#### Waves
+
+The command deploys the sites in waves of `--wave-size` sites, one wave after another, in the order of the config. When a site fails or reports `waiting`, the other sites of its wave finish and no further wave starts. The sites that weren't reached keep their old deployment and are listed as `skipped`.
+
+`--order <file>` names a text file with one site key per line. Blank lines and lines that start with `#` are skipped. The sites it names are deployed first, in the file's order, and the other selected sites follow in the order of the config. The file doesn't select sites: a key that isn't in the selection is ignored. The command stops with exit code 2 when the file names a key the config doesn't have, or names a key twice.
+
+The following order file deploys two canary sites before the rest:
+
+```txt title="canaries.txt"
+# Sites that get every build first
+harbour
+bakery
+```
+
 ### `reconcile`
 
 Compares the selected entries with the platform. It needs a selection.
@@ -191,9 +254,36 @@ Compares the selected entries with the platform. It needs a selection.
 npx emdash-fleet reconcile --all
 ```
 
-`reconcile` finishes the provisioning of a site that `provision` started, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
+`reconcile` finishes the provisioning of a site that `provision` started, skips a site that was removed, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
+
+`reconcile --site <key> --restore` brings back a site that `remove` took out of service. It sets the site's schedule, attaches its custom domain, and then takes the removal out of the site's database. It takes exactly one `--site`, and the site's entry has to be in the config. When the platform has no schedule left for the site, the command stops before it attaches the domain, and the site stays removed: free a schedule and run the command again. To bring the site to the current build afterwards, run `deploy --site <key>`.
 
 `reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet. It lists them and asks first; without a terminal it needs `--yes`. It keeps the storage that the entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a deployment under the site's name that runs on another database or on none. When it can't tell which other storage the site has, because neither the project's build nor the site's generated config is there, it deletes nothing.
+
+### `remove <key>`
+
+Takes a site out of service and keeps its data. The site's database, media storage, session store, other storage and deployment stay on the platform.
+
+```sh
+npx emdash-fleet remove bakery --out ./exports
+```
+
+Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. After the **database** step, which reports that check, the steps are:
+
+1. **export:** writes the site to `<dir>/<key>.emdash` with `emdash site export`. `--out <dir>` is required.
+2. **marker:** records in the site's database that the site was removed. From then on `deploy` and `reconcile` skip it.
+3. **domain:** detaches the custom domain, so the site stops serving.
+4. **schedule:** removes the site's schedule, so it no longer counts against the account's limit.
+
+The command then lists what is left for you: delete the entry from the config, and delete the database, the media storage, the session store, any other storage and the deployment once you no longer need the data. For a `repo` site, also disable the repository's deploy pipeline, because its next run would deploy the site again.
+
+The export holds the site's content and its users' personal data. Keep it like a backup.
+
+When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is changed, and the command exits with code 3. The export holds what the running site serves, and the removal is recorded in the database found by name. Check both, then run the command again with `--accept-database <id>`. The closing list then names both databases. A database in which setup never finished can't be accepted. The command also stops with exit code 2 when the site's deployment is gone and the site isn't marked as removed, because it can't compare the databases.
+
+When the **domain** or **schedule** step fails, run the command again. A site that is already marked as removed isn't exported a second time, and the run finishes the steps that are missing.
+
+When the **export** or **marker** step fails, the site is still in service. The command never writes over an export: when `<dir>/<key>.emdash` exists and the site isn't marked as removed, it stops with exit code 2. Move the file away, or pass another directory to `--out`, and run the command again. It then exports the site again.
 
 ### `adopt <key>`
 
@@ -207,12 +297,12 @@ The command reads the site's health route and stops unless the URL answers as Em
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                                                                                                                                                                                     |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished, and every site it worked on reached the target state.                                                                                                                                                                                                                 |
-| 1    | At least one site failed: for `status`, it didn't answer, didn't answer as EmDash, or failed to report its newest version; for the other commands, a step failed.                                                                                                                           |
-| 2    | The command stopped before changing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file, a missing provider, credential or build, a build from another `emdash` release than the tool's, a limit reached, or a database the fleet doesn't own. |
-| 3    | No site failed, but at least one waits for a person: `status` got its token refused, `provision` or `reconcile` didn't print the Admin's sign-in link, or `reconcile` found a site without its Admin.                                                                                       |
+| Code | Meaning                                                                                                                                                                                                                                                                                                                                                                             |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished, and every site it worked on reached the target state.                                                                                                                                                                                                                                                                                                         |
+| 1    | At least one site failed: for `status`, it didn't answer, didn't answer as EmDash, or failed to report its newest version; for the other commands, a step failed.                                                                                                                                                                                                                   |
+| 2    | The command stopped before changing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file, a missing provider, credential or build, a build from another `emdash` release than the tool's, a limit reached, a database the fleet doesn't own, a `deploy` that skipped every selected site, or a `remove` without a token for the export. |
+| 3    | No site failed, but at least one waits for a person: `status` got its token refused, `provision` or `reconcile` didn't print the Admin's sign-in link, `reconcile` found a site without its Admin, `deploy` or `remove` found a site that runs on another database than the one found by name, or `deploy` found a deployment that the provider won't replace.                      |
 
 `reconcile` reports a site it can't work on as failed, with exit code 1, where `provision` would stop with code 2. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
 
@@ -245,7 +335,7 @@ for (const site of result.sites) {
 
 `loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.
 
-`provision()`, `reconcile()`, `abandon()` and `adopt()` take the same fleet and return the command result. `provision()` returns the sign-in link in the result only when `signInLink` is set.
+`provision()`, `deploy()`, `remove()`, `restore()`, `reconcile()`, `abandon()` and `adopt()` take the same fleet and return the command result. `runWaves()` runs any per-site function in waves, as `deploy()` does. `provision()` returns the sign-in link in the result only when `signInLink` is set.
 
 ## Write a provider
 

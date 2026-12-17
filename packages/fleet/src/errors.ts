@@ -19,7 +19,15 @@ export type FleetUsageErrorCode =
 	| "LIMIT_REACHED"
 	| "SITE_NOT_OWNED"
 	| "SITE_REMOVED"
-	| "ABANDON_REFUSED";
+	| "ABANDON_REFUSED"
+	| "WAVE_SIZE_INVALID"
+	| "ORDER_FILE_UNREADABLE"
+	| "ORDER_FILE_INVALID"
+	| "EXPORT_TOKEN_MISSING"
+	| "EXPORT_TOKEN_REFUSED"
+	| "EXPORT_EXISTS"
+	| "REMOVE_REFUSED"
+	| "RESTORE_REFUSED";
 
 /**
  * A command stopped before it changed anything: a wrong selection or option,

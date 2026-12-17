@@ -22,6 +22,10 @@ export interface MigrationRun {
 
 export interface MigrationState {
 	pending: number;
+	/** The pending migrations, in the order they would run. */
+	names: string[];
+	/** Migrations in the database that the build doesn't know. Left out when the migrator can't tell. */
+	unknownApplied?: string[];
 	/** Identifies the database; `apply` passes it back so it can't run against another one. */
 	fingerprint?: string;
 }
@@ -30,11 +34,25 @@ export interface MigrationState {
 export interface Migrator {
 	status(run: MigrationRun): Promise<MigrationState>;
 	apply(run: MigrationRun, state: MigrationState): Promise<{ applied: number }>;
+	/** Compares the database with the build after a deploy, and changes nothing. */
+	check(run: MigrationRun): Promise<MigrationCheck>;
 }
+
+export interface MigrationCheck {
+	/** Migrations of the build that the database doesn't have. */
+	pending: string[];
+	/** Migrations in the database that the build doesn't know. */
+	unknownApplied: string[];
+}
+
+/** The exit codes of `emdash migrate --check` that come with a report. */
+const CHECK_PENDING = 2;
+const CHECK_UNKNOWN_APPLIED = 3;
 
 const reportSchema = z.object({
 	target: z.object({ fingerprint: z.string().min(1) }),
 	pending: z.array(z.string()),
+	unknownApplied: z.array(z.string()).default([]),
 	executed: z.array(z.string()),
 });
 
@@ -58,6 +76,7 @@ function installedPackage(directory: string, name: string): string | undefined {
 function runEmdashMigrate(
 	run: MigrationRun,
 	args: string[],
+	reportingExitCodes: number[] = [],
 ): Promise<z.infer<typeof reportSchema>> {
 	let cli: string;
 	try {
@@ -77,7 +96,7 @@ function runEmdashMigrate(
 			[cli, "migrate", ...args, ...run.target, "--json"],
 			{ cwd: run.projectDir, env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
 			(error, stdout, stderr) => {
-				if (error) {
+				if (error && !reportingExitCodes.some((code) => code === error.code)) {
 					reject(new Error(`emdash migrate failed: ${tail(stderr) || error.message}`));
 					return;
 				}
@@ -95,7 +114,12 @@ function runEmdashMigrate(
 export const cliMigrator: Migrator = {
 	async status(run) {
 		const report = await runEmdashMigrate(run, ["--status"]);
-		return { pending: report.pending.length, fingerprint: report.target.fingerprint };
+		return {
+			pending: report.pending.length,
+			names: report.pending,
+			unknownApplied: report.unknownApplied,
+			fingerprint: report.target.fingerprint,
+		};
 	},
 	async apply(run, state) {
 		const report = await runEmdashMigrate(
@@ -103,5 +127,9 @@ export const cliMigrator: Migrator = {
 			state.fingerprint ? ["--expected-target-fingerprint", state.fingerprint] : [],
 		);
 		return { applied: report.executed.length };
+	},
+	async check(run) {
+		const report = await runEmdashMigrate(run, ["--check"], [CHECK_PENDING, CHECK_UNKNOWN_APPLIED]);
+		return { pending: report.pending, unknownApplied: report.unknownApplied };
 	},
 };

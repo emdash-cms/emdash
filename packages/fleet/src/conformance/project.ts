@@ -58,10 +58,16 @@ export function connectionMigrator(
 	};
 	return {
 		status: ({ site }) =>
-			withDatabase(site, async (db) => ({
-				pending: (await getMigrationStatus(db)).pending.length,
-			})),
+			withDatabase(site, async (db) => {
+				const { pending } = await getMigrationStatus(db);
+				return { pending: pending.length, names: pending };
+			}),
 		apply: ({ site }) =>
 			withDatabase(site, async (db) => ({ applied: (await runMigrations(db)).applied.length })),
+		check: ({ site }) =>
+			withDatabase(site, async (db) => ({
+				pending: (await getMigrationStatus(db)).pending,
+				unknownApplied: [],
+			})),
 	};
 }

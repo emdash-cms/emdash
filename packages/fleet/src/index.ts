@@ -24,7 +24,7 @@ export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.j
 export { selectSites } from "./selection.js";
 export type { SelectSitesOptions, SiteSelection } from "./selection.js";
 export { status } from "./status.js";
-export type { StatusOptions, StatusSite, TokenSource } from "./status.js";
+export type { StatusOptions, StatusResult, StatusSite, TokenSource } from "./status.js";
 export type { SiteResources } from "./config.js";
 export { FleetProviderError, otherStorageName, siteSpec } from "./provider.js";
 export type {
@@ -38,6 +38,8 @@ export type {
 	ResourceReport,
 	SiteSpec,
 } from "./provider.js";
+export { deploy } from "./deploy.js";
+export type { DeployedSite, DeployOptions, DeployResult } from "./deploy.js";
 export { adopt } from "./adopt.js";
 export type { AdoptedSite, AdoptOptions } from "./adopt.js";
 export { provision } from "./provision.js";
@@ -48,7 +50,7 @@ export type {
 	RunOptions,
 	SiteSetupOptions,
 } from "./provision.js";
-export type { MigrationRun, MigrationState, Migrator } from "./migrate.js";
+export type { MigrationCheck, MigrationRun, MigrationState, Migrator } from "./migrate.js";
 export { abandon, reconcile } from "./reconcile.js";
 export type {
 	AbandonOptions,
@@ -56,3 +58,9 @@ export type {
 	ReconcileResult,
 	UnnamedSite,
 } from "./reconcile.js";
+export { restore } from "./restore.js";
+export type { RestoredSite, RestoreOptions } from "./restore.js";
+export { cliExporter, remove } from "./remove.js";
+export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.js";
+export { orderSites, readSiteOrder, runWaves } from "./waves.js";
+export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";

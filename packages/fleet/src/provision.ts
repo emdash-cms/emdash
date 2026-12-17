@@ -125,7 +125,7 @@ export interface SiteRun {
 	dependencies: CommandDependencies;
 }
 
-function shortId(id: string): string {
+export function shortId(id: string): string {
 	return UUID_PATTERN.test(id) ? id.slice(0, 8) : id;
 }
 
@@ -246,13 +246,19 @@ function recordUploadFailures(storage: Storage, failures: unknown[]): Storage {
 	});
 }
 
-interface HealthTarget {
+export interface HealthTarget {
 	/** Left out when this run didn't deploy: the site then runs whatever build it got last. */
 	version?: string;
 	deploymentId: string;
+	/** Sent with each request, for a site behind a proxy that asks for them. */
+	headers?: Record<string, string>;
 }
 
-async function waitForHealth(run: SiteRun, target: HealthTarget): Promise<string | undefined> {
+/** Polls the site's health route. Returns its last answer when the site never reported `target` in time. */
+export async function waitForHealth(
+	run: SiteRun,
+	target: HealthTarget,
+): Promise<string | undefined> {
 	const fetch = run.dependencies.fetch ?? globalThis.fetch;
 	const sleep =
 		run.dependencies.sleep ??
@@ -262,7 +268,12 @@ async function waitForHealth(run: SiteRun, target: HealthTarget): Promise<string
 	let last = "no answer";
 	while (true) {
 		// oxlint-disable-next-line no-await-in-loop -- polls until the site reports the deployment
-		const answer = await send(url, {}, HEALTH_REQUEST_TIMEOUT_MS, fetch);
+		const answer = await send(
+			url,
+			target.headers ? { headers: target.headers } : {},
+			HEALTH_REQUEST_TIMEOUT_MS,
+			fetch,
+		);
 		if ("failure" in answer) {
 			last = answer.failure;
 		} else {

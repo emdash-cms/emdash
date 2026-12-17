@@ -1,0 +1,321 @@
+import { existsSync, readFileSync } from "node:fs";
+import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { runMigrations } from "emdash/db";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { resolveFleetConfig, type LoadedFleet } from "../src/config.js";
+import { localProvider, writeProjectFixture } from "../src/conformance/index.js";
+import {
+	FleetProviderError,
+	siteSpec,
+	type FleetProvider,
+	type ProviderContext,
+} from "../src/provider.js";
+import { markRemoved } from "../src/site-database.js";
+import { status } from "../src/status.js";
+import { serve, stopServers, type TestServer } from "./helpers/sites.js";
+
+const ENV = { LOCAL_PLATFORM_TOKEN: "local-token-5f1c0d9e7a" };
+const REMOVED_AT = "2026-11-29T10:00:00.000Z";
+
+/** Fails every `connectDatabase` with `failure` while it is set. */
+function refusing(provider: FleetProvider, state: { failure?: Error }): FleetProvider {
+	return new Proxy(provider, {
+		get(target, property) {
+			if (property === "withContext") {
+				return (context: ProviderContext) => refusing(target.withContext(context), state);
+			}
+			if (property === "connectDatabase" && state.failure) {
+				return async () => {
+					throw state.failure;
+				};
+			}
+			const value: unknown = Reflect.get(target, property, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+}
+
+describe("status with a provider", () => {
+	let root: string;
+	let configHome: string;
+	let sites: Record<"bakery" | "corner" | "harbour", TestServer>;
+	const refusal: { failure?: Error } = {};
+
+	beforeEach(async () => {
+		root = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-status-")));
+		configHome = await mkdtemp(join(tmpdir(), "emdash-fleet-credentials-"));
+		vi.stubEnv("XDG_CONFIG_HOME", configHome);
+		refusal.failure = undefined;
+		await writeProjectFixture(join(root, "site"));
+		const emdash = () =>
+			serve((_request, response) => {
+				response.writeHead(200, { "Content-Type": "application/json" });
+				response.end(JSON.stringify({ data: { product: "emdash", version: "1.6.0" } }));
+			});
+		sites = { bakery: await emdash(), corner: await emdash(), harbour: await emdash() };
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		await stopServers();
+		await rm(root, { recursive: true, force: true });
+		await rm(configHome, { recursive: true, force: true });
+	});
+
+	function fleet(options: { provider?: boolean } = {}): LoadedFleet {
+		return resolveFleetConfig(
+			{
+				name: "agency",
+				...(options.provider === false
+					? {}
+					: {
+							provider: refusing(
+								localProvider({
+									root: join(root, "platform"),
+									credentialEnv: ["LOCAL_PLATFORM_TOKEN"],
+								}),
+								refusal,
+							),
+						}),
+				defaults: { layout: "shared", project: "./site" },
+				sites: {
+					bakery: { url: sites.bakery.url },
+					corner: { url: sites.corner.url },
+					harbour: { url: sites.harbour.url, layout: "repo" },
+				},
+			},
+			join(root, "fleet.config.ts"),
+		);
+	}
+
+	/** Creates the databases of the two `shared` sites, with every core migration applied. */
+	async function createDatabases(removed: string[] = []): Promise<void> {
+		const loaded = fleet();
+		const provider = loaded.provider!.withContext({
+			env: ENV,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		for (const key of ["bakery", "corner"]) {
+			const spec = siteSpec(
+				loaded,
+				loaded.sites.find((site) => site.key === key)!,
+			);
+			// oxlint-disable-next-line no-await-in-loop -- two databases
+			await provider.ensureDatabase(spec);
+			// oxlint-disable-next-line no-await-in-loop -- as above
+			const db = await provider.connectDatabase(spec);
+			try {
+				// oxlint-disable-next-line no-await-in-loop -- as above
+				await runMigrations(db);
+				// oxlint-disable-next-line no-await-in-loop -- as above
+				if (removed.includes(key)) await markRemoved(db, spec, REMOVED_AT);
+			} finally {
+				// oxlint-disable-next-line no-await-in-loop -- as above
+				await db.destroy();
+			}
+		}
+	}
+
+	async function addToBuild(names: string[]): Promise<void> {
+		const path = join(root, "site", ".emdash", "migrations.json");
+		const manifest = JSON.parse(await readFile(path, "utf8"));
+		manifest.migrationSet.names.push(...names);
+		await writeFile(path, JSON.stringify(manifest));
+	}
+
+	it("says for each shared site that no migration is pending and that it isn't removed", async () => {
+		await createDatabases();
+		const before = readFileSync(join(root, "platform", "platform.json"), "utf8");
+
+		const result = await status(fleet(), { env: ENV });
+
+		expect(result.provider).toBe("local");
+		expect(
+			result.sites.map((site) => [site.key, site.status, site.pendingMigrations, site.removed]),
+		).toEqual([
+			["bakery", "done", 0, false],
+			["corner", "done", 0, false],
+			["harbour", "done", undefined, undefined],
+		]);
+		expect(result.sites[2]?.steps.at(-1)).toMatchObject({ name: "platform", status: "skipped" });
+		expect(readFileSync(join(root, "platform", "platform.json"), "utf8")).toBe(before);
+		expect(existsSync(join(root, ".emdash"))).toBe(false);
+	});
+
+	it("counts the migrations of the build that a site's database lacks", async () => {
+		await createDatabases();
+		await addToBuild(["900_reviews", "901_ratings"]);
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]?.pendingMigrations).toBe(2);
+		expect(result.sites[0]?.status).toBe("done");
+	});
+
+	it("leaves the migrations out for a project that isn't built", async () => {
+		await createDatabases();
+		await rm(join(root, "site", ".emdash", "migrations.json"));
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]).toMatchObject({ status: "done", removed: false });
+		expect(result.sites[0]).not.toHaveProperty("pendingMigrations");
+	});
+
+	it("reports a removed site that doesn't answer as skipped, and one that still answers as removed", async () => {
+		await createDatabases(["bakery", "corner"]);
+		const loaded = fleet();
+		await sites.corner.close();
+
+		const result = await status(loaded, { env: ENV, timeoutMs: 2000 });
+
+		expect(result.sites[0]).toMatchObject({
+			key: "bakery",
+			status: "done",
+			reachable: true,
+			removed: true,
+			removedAt: REMOVED_AT,
+		});
+		expect(result.sites[1]).toMatchObject({
+			key: "corner",
+			status: "skipped",
+			reachable: false,
+			removed: true,
+			removedAt: REMOVED_AT,
+		});
+		expect(result.sites[1]).not.toHaveProperty("error");
+		expect(result.sites[1]?.steps[0]).toEqual({
+			name: "health",
+			status: "skipped",
+			detail: `removed on ${REMOVED_AT}`,
+		});
+		expect(result.summary).toMatchObject({ failed: 0, skipped: 1 });
+	});
+
+	it("reports a removed site as skipped when something else answers at its URL", async () => {
+		await createDatabases(["corner"]);
+		const loaded = fleet();
+		await sites.corner.close();
+		const parked = await serve((_request, response) => {
+			response.writeHead(200, { "Content-Type": "text/html" });
+			response.end("<h1>Domain for sale</h1>");
+		});
+		loaded.sites.find((site) => site.key === "corner")!.url = parked.url;
+
+		const result = await status(loaded, { env: ENV, select: { sites: ["corner"] } });
+
+		expect(result.sites[0]).toMatchObject({ status: "skipped", reachable: true, removed: true });
+		expect(result.sites[0]).not.toHaveProperty("error");
+		expect(result.summary).toMatchObject({ failed: 0, skipped: 1 });
+	});
+
+	it.each([
+		{ fleet: "another-agency", key: "corner" },
+		{ fleet: "agency", key: "bakery" },
+	])("doesn't take a removal from the marker of $fleet/$key", async (owner) => {
+		await createDatabases();
+		const loaded = fleet();
+		const provider = loaded.provider!.withContext({
+			env: ENV,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		const corner = loaded.sites.find((site) => site.key === "corner")!;
+		const db = await provider.connectDatabase(siteSpec(loaded, corner));
+		try {
+			await db
+				.insertInto("options")
+				.values({
+					name: "emdash:fleet",
+					value: JSON.stringify({ ...owner, origin: "provisioned", removedAt: REMOVED_AT }),
+				})
+				.execute();
+		} finally {
+			await db.destroy();
+		}
+		await sites.corner.close();
+
+		const result = await status(loaded, {
+			env: ENV,
+			select: { sites: ["corner"] },
+			timeoutMs: 2000,
+		});
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			removed: false,
+			error: { code: "SITE_UNREACHABLE" },
+		});
+		expect(result.sites[0]).not.toHaveProperty("removedAt");
+	});
+
+	it.each([
+		["without the provider's credential", {}, {}],
+		["without a provider in the config", { provider: false }, ENV],
+	])(
+		"leaves both values out %s, and a removed site that doesn't answer fails",
+		async (_name, config, env) => {
+			await createDatabases(["corner"]);
+			const loaded = fleet(config);
+			await sites.corner.close();
+
+			const result = await status(loaded, { env, timeoutMs: 2000 });
+
+			expect(result).not.toHaveProperty("provider");
+			for (const site of result.sites) {
+				expect(site).not.toHaveProperty("removed");
+				expect(site).not.toHaveProperty("pendingMigrations");
+				expect(site.steps.map((step) => step.name)).not.toContain("platform");
+			}
+			expect(result.sites[1]).toMatchObject({
+				status: "failed",
+				error: { code: "SITE_UNREACHABLE" },
+			});
+		},
+	);
+
+	it("doesn't fail a site whose database it can't read", async () => {
+		await createDatabases();
+		refusal.failure = new Error(`denied for ${ENV.LOCAL_PLATFORM_TOKEN}`);
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps.at(-1)).toEqual({
+			name: "platform",
+			status: "skipped",
+			detail: "couldn't read the site's database: denied for [redacted]",
+		});
+		expect(result.sites[0]).not.toHaveProperty("removed");
+	});
+
+	it("stops reading the platform after it refused a request for its rate", async () => {
+		await createDatabases();
+		refusal.failure = new FleetProviderError("RATE_LIMITED", "The platform refused it.", {
+			retryAfterSeconds: 30,
+		});
+
+		const result = await status(fleet(), { env: ENV, concurrency: 1 });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			version: "1.6.0",
+			error: { code: "RATE_LIMITED" },
+		});
+		expect(result.sites[1]?.status).toBe("done");
+		expect(result.sites[1]?.steps.at(-1)).toEqual({
+			name: "platform",
+			status: "skipped",
+			detail: "not read after the rate limit",
+		});
+	});
+});

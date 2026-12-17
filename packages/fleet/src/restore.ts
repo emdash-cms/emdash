@@ -1,0 +1,134 @@
+import type { LoadedFleet, SiteLayout } from "./config.js";
+import type { FleetEnv } from "./env.js";
+import { FleetUsageError } from "./errors.js";
+import { FleetProviderError, requireProvider, siteSpec } from "./provider.js";
+import { createRedactor, errorMessage } from "./redact.js";
+import {
+	commandResult,
+	type CommandResult,
+	type SiteResult,
+	type SiteStatus,
+	type SiteStep,
+} from "./result.js";
+import { checkOwnership, clearRemoved, readSiteDatabase } from "./site-database.js";
+
+export interface RestoreOptions {
+	/** The variables that credentials are read from. Default: `process.env`. */
+	env?: FleetEnv;
+	onStep?: (key: string, step: SiteStep) => void;
+}
+
+export interface RestoredSite extends SiteResult {
+	url: string;
+	layout: SiteLayout;
+}
+
+/**
+ * Brings a removed site back into service: sets its schedule, attaches its
+ * domain, and then takes the removal out of the site's marker. The marker
+ * goes last, so a run that stopped can run again. A site without its schedule
+ * gets no domain.
+ */
+export async function restore(
+	fleet: LoadedFleet,
+	key: string,
+	options: RestoreOptions = {},
+): Promise<CommandResult<RestoredSite>> {
+	const site = fleet.sites.find((candidate) => candidate.key === key);
+	if (!site) {
+		throw new FleetUsageError("SITE_UNKNOWN", `${fleet.configPath} has no site "${key}".`);
+	}
+	const redact = createRedactor();
+	const { provider, credentials } = requireProvider(fleet, "reconcile --restore", {
+		env: options.env ?? process.env,
+		dryRun: false,
+		log: () => {},
+	});
+	for (const credential of credentials) redact.add(credential);
+	const spec = siteSpec(fleet, site);
+	const refuse = (reason: string) =>
+		new FleetUsageError(
+			"RESTORE_REFUSED",
+			`"${key}" wasn't restored: ${reason}. Nothing was changed.`,
+		);
+
+	const report = await provider.inspect(spec);
+	if (!report.found.database) throw refuse(`the database ${spec.names.database} doesn't exist`);
+	const db = await provider.connectDatabase(spec);
+	try {
+		const state = await readSiteDatabase(db);
+		const { marker } = state;
+		if (
+			state.foreign ||
+			marker === "invalid" ||
+			(marker && (marker.fleet !== fleet.name || marker.key !== key))
+		) {
+			const ownership = checkOwnership(spec, state);
+			throw refuse(
+				`the database ${spec.names.database} ${ownership.owned ? "isn't this site's" : ownership.reason}`,
+			);
+		}
+
+		const steps: SiteStep[] = [];
+		const record = (name: string, status: SiteStatus, detail: string) => {
+			const step: SiteStep = { name, status, detail: redact(detail) };
+			steps.push(step);
+			options.onStep?.(key, step);
+		};
+		const restored: RestoredSite = {
+			key,
+			status: "done",
+			steps,
+			url: site.url,
+			layout: site.layout,
+		};
+		if (!marker?.removedAt) {
+			record("marker", "skipped", "the site isn't marked as removed");
+			restored.status = "skipped";
+			return commandResult("reconcile", [restored]);
+		}
+		if (!report.found.deployment) {
+			throw refuse(
+				`the deployment ${spec.names.deployment} doesn't exist any more, so there is nothing to give the domain to`,
+			);
+		}
+
+		let current = "schedule";
+		try {
+			const schedule = await provider.ensureSchedule(spec);
+			if (!schedule) {
+				record("schedule", "skipped", "the site runs its scheduled work itself");
+			} else {
+				record(
+					"schedule",
+					schedule.created ? "done" : "skipped",
+					`${schedule.created ? "set" : "found"} ${schedule.name}`,
+				);
+			}
+
+			current = "domain";
+			if (report.found.domain) {
+				record("domain", "skipped", `found ${spec.names.domain}`);
+			} else {
+				await provider.attachDomain(spec);
+				record("domain", "done", `attached ${spec.names.domain}`);
+			}
+
+			current = "marker";
+			await clearRemoved(db);
+			record("marker", "done", `back in service; it was removed on ${marker.removedAt}`);
+		} catch (error) {
+			const reason = redact(errorMessage(error));
+			const message = `${reason}${reason.endsWith(".") ? "" : "."} The site is still marked as removed${current === "schedule" ? " and has no domain" : ""}: run reconcile --site ${key} --restore again to finish.`;
+			record(current, "failed", message);
+			restored.status = "failed";
+			restored.error = {
+				code: error instanceof FleetProviderError ? error.code : `${current.toUpperCase()}_FAILED`,
+				message,
+			};
+		}
+		return commandResult("reconcile", [restored]);
+	} finally {
+		await db.destroy();
+	}
+}
