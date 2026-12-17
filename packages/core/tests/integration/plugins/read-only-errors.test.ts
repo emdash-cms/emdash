@@ -1,5 +1,5 @@
 import { Role } from "@emdash-cms/auth";
-import { sql, type Kysely } from "kysely";
+import { CompiledQuery, sql, type Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { handleError, unwrapResult } from "../../../src/api/error.js";
@@ -154,15 +154,50 @@ describe("read-only refusals in MCP tools", () => {
 
 	beforeEach(async () => {
 		db = await setupTestDatabaseWithCollections();
-		await freeze(db);
 	});
 
 	afterEach(async () => {
 		await teardownTestDatabase(db);
 	});
 
-	it("returns SITE_READ_ONLY as the tool error", async () => {
-		const harness = await connectMcpHarness({ db, userId: "user_admin", userRole: Role.ADMIN });
+	/**
+	 * `db`, turning read-only mode on as soon as the site write fence has been
+	 * read, so the tool's writes reach the guard triggers.
+	 */
+	async function freezingAfterFence(): Promise<Kysely<Database>> {
+		// The SQLite connection is still held while a result is transformed, so
+		// the freeze goes straight to it rather than through `db`.
+		const connection = await db.getExecutor().provideConnection(async (c) => c);
+		const fenceQueries = new Set<unknown>();
+		return db.withPlugin({
+			transformQuery(args) {
+				if (
+					args.node.kind === "RawNode" &&
+					args.node.sqlFragments.join("").includes("AS read_only")
+				) {
+					fenceQueries.add(args.queryId);
+				}
+				return args.node;
+			},
+			async transformResult(args) {
+				if (fenceQueries.has(args.queryId)) {
+					await connection.executeQuery(
+						CompiledQuery.raw("INSERT INTO options (name, value) VALUES (?, '{}')", [
+							READ_ONLY_OPTION,
+						]),
+					);
+				}
+				return args.result;
+			},
+		});
+	}
+
+	it("returns a write refused after the fence passed as SITE_READ_ONLY", async () => {
+		const harness = await connectMcpHarness({
+			db: await freezingAfterFence(),
+			userId: "user_admin",
+			userRole: Role.ADMIN,
+		});
 		try {
 			const result = await harness.client.callTool({
 				name: "schema_create_collection",
@@ -172,6 +207,12 @@ describe("read-only refusals in MCP tools", () => {
 			expect(result.isError).toBe(true);
 			expect(extractText(result)).toBe("[SITE_READ_ONLY] This site is read-only");
 			expect(result._meta).toMatchObject({ code: "SITE_READ_ONLY" });
+			const frozen = await db
+				.selectFrom("options")
+				.select("name")
+				.where("name", "=", READ_ONLY_OPTION)
+				.executeTakeFirst();
+			expect(frozen).toBeDefined();
 		} finally {
 			await harness.cleanup();
 		}

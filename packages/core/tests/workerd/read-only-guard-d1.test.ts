@@ -9,6 +9,7 @@ import { isReadOnlyGuardError, readOnlyGuardKind } from "../../src/database/read
 import type { Database } from "../../src/database/types.js";
 import { READ_ONLY_BYPASS_OPTION, READ_ONLY_OPTION } from "../../src/read-only.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
+import { readSiteWriteFence } from "../../src/transfer/fence.js";
 import { resetD1Schema } from "./d1-schema.js";
 
 declare module "cloudflare:test" {
@@ -102,6 +103,22 @@ describe("read-only guard triggers on D1", () => {
 			"D1_ERROR: EMDASH_SITE_READ_ONLY: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)",
 		);
 		expect(isReadOnlyGuardError(error)).toBe(true);
+	});
+
+	it("reports read-only mode from the site write fence", async () => {
+		await sql`
+			INSERT INTO options (name, value)
+			VALUES (${READ_ONLY_OPTION}, ${JSON.stringify({ message: "Backing up", enabledAt: "2026-12-17T10:00:00.000Z" })})
+		`.execute(db);
+
+		const status = await readSiteWriteFence(db);
+
+		expect(status.error).toEqual({
+			code: "SITE_READ_ONLY",
+			message: "This site is read-only",
+			status: 503,
+			readOnly: { message: "Backing up", enabledAt: "2026-12-17T10:00:00.000Z" },
+		});
 	});
 
 	it("lets the migration runner write guarded tables while frozen", async () => {
