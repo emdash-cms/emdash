@@ -15969,7 +15969,7 @@ msgstr "Teman"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr "Teman läser in menyn med getMenu("{0}")"
+msgstr "Teman läser in menyn med getMenu(\"{0}\")"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
