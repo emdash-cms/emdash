@@ -374,7 +374,13 @@ import { SchemaError, SchemaRegistry } from "./schema/registry.js";
 import { FTSManager } from "./search/fts-manager.js";
 import { invalidateSiteSettingsCache } from "./settings/index.js";
 import type { Storage } from "./storage/types.js";
-import { assertSiteWriteAllowed } from "./transfer/fence.js";
+import {
+	assertSiteWriteAllowed,
+	readSiteWriteFence,
+	recordSiteWrite,
+	SiteWriteBlockedError,
+	type SiteWriteFenceStatus,
+} from "./transfer/fence.js";
 
 const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"data",
@@ -791,7 +797,7 @@ function createSchedulerReadOnlyLog(): (readOnly: boolean) => void {
 		if (readOnly === previous) return;
 		if (readOnly) {
 			console.log(
-				"[scheduler] The site is read-only: plugin cron, scheduled publishing, revision pruning and pending media removal are paused",
+				"[scheduler] The site is read-only: plugin cron, scheduled publishing, revision pruning and pending media removal are paused, and scheduled backups take one archive",
 			);
 		} else if (previous) {
 			console.log("[scheduler] The site is no longer read-only: paused scheduled work resumes");
@@ -1263,12 +1269,18 @@ export class EmDashRuntime {
 		return published;
 	}
 
+	/**
+	 * @param fence The site write fence, when the caller has just read it;
+	 *   read here otherwise.
+	 */
 	private async publishScheduledWithFence(
 		onPublished?: (refs: PublishedRef[]) => Promise<void>,
 		upcomingUntil?: Date,
 		currentTime: Date = this.runtimeDeps.now?.() ?? new Date(),
+		fence?: SiteWriteFenceStatus,
 	): Promise<ScheduledSweepResult> {
-		const recordWrite = await assertSiteWriteAllowed(this.db);
+		const status = fence ?? (await readSiteWriteFence(this.db));
+		if (status.error) throw new SiteWriteBlockedError(status.error);
 		const invalidate = this.pluginContentCacheInvalidator;
 		const result = await sweepScheduledContent(this.db, {
 			publish: (collection, id, options) =>
@@ -1285,7 +1297,7 @@ export class EmDashRuntime {
 			currentTime,
 			upcomingUntil,
 		});
-		if (result.published.length > 0) await recordWrite();
+		if (result.published.length > 0 && status.exportRunning) await recordSiteWrite(this.db);
 		return result;
 	}
 
@@ -1314,7 +1326,12 @@ export class EmDashRuntime {
 				currentTime = now();
 			}
 			if (currentTime < next) break;
-			const result = await this.publishScheduledWithFence(onPublished, until, currentTime);
+			const fence = await readSiteWriteFence(this.db);
+			if (fence.readOnly) {
+				this.noteSchedulerReadOnly(true);
+				break;
+			}
+			const result = await this.publishScheduledWithFence(onPublished, until, currentTime, fence);
 			published.push(...result.published);
 			// A `scheduled_at` stored in a non-canonical format can sort after the
 			// current time while parsing to a time at or before it.
@@ -1415,15 +1432,23 @@ export class EmDashRuntime {
 		},
 		currentTime: Date,
 	): Promise<{ published: PublishedRef[] }> {
+		const fence = await readSiteWriteFence(this.db);
+		const { readOnly } = fence;
+		if (fence.error?.code !== "TRANSFER_FENCE_CHECK_FAILED") {
+			this.noteSchedulerReadOnly(readOnly !== null);
+		}
 		let sweep: ScheduledSweepResult = { published: [], nextScheduledAt: null };
-		try {
-			sweep = await this.publishScheduledWithFence(
-				options.onPublished,
-				options.upcomingUntil,
-				currentTime,
-			);
-		} catch (error) {
-			console.error("[scheduled-publish] Sweep failed:", error);
+		if (!readOnly) {
+			try {
+				sweep = await this.publishScheduledWithFence(
+					options.onPublished,
+					options.upcomingUntil,
+					currentTime,
+					fence,
+				);
+			} catch (error) {
+				console.error("[scheduled-publish] Sweep failed:", error);
+			}
 		}
 
 		// Runs alongside the maintenance below so slow cleanup or backups cannot
@@ -1440,7 +1465,7 @@ export class EmDashRuntime {
 					})
 				: undefined;
 
-		await this.runSystemCleanupIfDue(currentTime);
+		await this.runSystemCleanupIfDue(currentTime, readOnly !== null);
 
 		// Retry any plugin storage-index sync that did not complete earlier in
 		// this tick or in a previous tick.
@@ -1451,7 +1476,7 @@ export class EmDashRuntime {
 		}
 
 		// Never throws; no-op unless scheduled backups are enabled and due.
-		await maybeRunScheduledBackup(this.db, this.storage ?? undefined);
+		await maybeRunScheduledBackup(this.db, this.storage ?? undefined, readOnly);
 		await recordSchedulerHeartbeatSafely(this.db, currentTime);
 
 		const published = [...sweep.published];
@@ -1465,7 +1490,7 @@ export class EmDashRuntime {
 		return shouldRunSystemCleanupNow(currentTime, this.lastSystemCleanupAt);
 	}
 
-	private async runSystemCleanupIfDue(currentTime: Date): Promise<void> {
+	private async runSystemCleanupIfDue(currentTime: Date, readOnly: boolean): Promise<void> {
 		if (!this.shouldRunSystemCleanup(currentTime)) return;
 		this.lastSystemCleanupAt = currentTime;
 		try {
@@ -1473,6 +1498,7 @@ export class EmDashRuntime {
 				this.db,
 				this.storage ?? undefined,
 				this.pluginContentCacheInvalidator,
+				{ readOnly },
 			);
 		} catch (error) {
 			console.error("[cleanup] System cleanup failed:", error);
