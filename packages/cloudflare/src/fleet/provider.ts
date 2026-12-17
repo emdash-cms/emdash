@@ -73,6 +73,8 @@ const MIN_MIGRATION_REQUESTS = 20;
 const DEPLOY_REQUESTS = 50;
 const CRON_LIMIT_PATTERN = /cron trigger|schedule/i;
 const LIMIT_PATTERN = /limit|exceed|maximum|too many/i;
+const RATE_LIMIT_PATTERN =
+	/(?<![\w.])(?:429|971)(?![\w.])|rate limit|too many requests|throttling your request speed/i;
 const API_PATH_PATTERN = /\(\/(?:accounts|zones)\/[^)\s]*\)/g;
 const WRANGLER_OUTPUT_TAIL = 12;
 const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
@@ -898,11 +900,17 @@ class CloudflareProvider implements FleetProvider {
 			// Worker's name can read like a limit.
 			const said = output.replace(API_PATH_PATTERN, "").replaceAll(site.names.deployment, "");
 			if (isCronLimit(said)) throw scheduleLimit(site.names.deployment);
-			const intro = `${tool} deploy failed for ${site.names.deployment}:\n`;
+			const rateLimited = RATE_LIMIT_PATTERN.test(said);
+			const intro = rateLimited
+				? `${tool} deploy of ${site.names.deployment} was refused because the API's rate limit is used up. Run the command again in five minutes. ${tool} printed:\n`
+				: `${tool} deploy failed for ${site.names.deployment}:\n`;
 			const tail = this.#api
 				.redact(output.trim().split("\n").slice(-WRANGLER_OUTPUT_TAIL).join("\n"), Infinity)
 				.slice(-(MAX_ERROR_LENGTH - intro.length));
-			throw new FleetProviderError("PLATFORM_ERROR", `${intro}${tail}`);
+			throw new FleetProviderError(
+				rateLimited ? "RATE_LIMITED" : "PLATFORM_ERROR",
+				`${intro}${tail}`,
+			);
 		} finally {
 			await rm(secretsPath, { force: true });
 			for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);

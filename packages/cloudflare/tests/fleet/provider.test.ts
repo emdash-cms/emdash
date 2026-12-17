@@ -1001,6 +1001,42 @@ describe("the Cloudflare fleet provider", () => {
 			});
 		});
 
+		it.each([
+			"✘ [ERROR] A request to the Cloudflare API failed with HTTP 429",
+			"✘ [ERROR] Rate limit exceeded, please wait",
+			"✘ [ERROR] Too Many Requests",
+			"✘ [ERROR] A request to the Cloudflare API failed. [code: 971]",
+			"✘ [ERROR] Please wait and consider THROTTLING YOUR REQUEST SPEED",
+		])("stops for the rate limit when Wrangler says %s", async (said) => {
+			const cloudflare = provider({}, {}, async () => {
+				throw new Error(`Total Upload: 512.40 KiB\n${said}`);
+			});
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			const error = await failureOf(cloudflare.deploy(site, config.path));
+
+			expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: undefined });
+			expect(error.message).toContain("rate limit is used up");
+			expect(error.message).toContain(said);
+		});
+
+		it("reports a failed deploy whose output has 429 or 971 in a number as it is", async () => {
+			const cloudflare = provider({}, {}, async () => {
+				throw new Error(
+					"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c\n✘ [ERROR] Authentication error [code: 10000]",
+				);
+			});
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			await expect(cloudflare.deploy(site, config.path)).rejects.toMatchObject({
+				code: "PLATFORM_ERROR",
+			});
+		});
+
 		it("keeps the end of a long Wrangler output, where the reason is", async () => {
 			const cloudflare = provider({}, {}, async (run) => {
 				throw new Error(
