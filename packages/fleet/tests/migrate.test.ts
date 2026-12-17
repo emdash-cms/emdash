@@ -1,8 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
 import { cliMigrator, type MigrationRun } from "../src/migrate.js";
@@ -60,6 +61,36 @@ describe("the emdash migrate runner", () => {
 			message: expect.stringContaining(said),
 		});
 	});
+
+	it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+		"stops emdash migrate on %s, then passes the signal on",
+		async (signal) => {
+			const pidFile = join(projectDir, "migrate.pid");
+			await installEmdash(
+				`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetTimeout(() => {}, 10_000);\n`,
+			);
+			const realKill = process.kill.bind(process);
+			const kill = vi
+				.spyOn(process, "kill")
+				.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+			const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+			const listeners = signals.map((name) => process.listenerCount(name));
+			try {
+				const migrating = cliMigrator.status(migration(projectDir));
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				const pid = Number(readFileSync(pidFile, "utf8"));
+
+				process.emit(signal, signal);
+
+				await expect(migrating).rejects.toThrow("emdash migrate failed");
+				await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+				expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				expect(signals.map((name) => process.listenerCount(name))).toEqual(listeners);
+			} finally {
+				kill.mockRestore();
+			}
+		},
+	);
 
 	it("reports any other failure with what emdash migrate printed", async () => {
 		await installEmdash(

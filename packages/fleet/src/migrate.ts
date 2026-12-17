@@ -9,6 +9,7 @@ import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const RATE_LIMIT_PATTERN = /(?<![\w.])429(?![\w.])|rate limit|too many requests/i;
 
 export interface MigrationRun {
@@ -94,11 +95,23 @@ function runEmdashMigrate(
 		);
 	}
 	return new Promise((resolveReport, reject) => {
+		const running = new AbortController();
+		const stopOnSignal = (signal: NodeJS.Signals) => {
+			running.abort();
+			process.kill(process.pid, signal);
+		};
+		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
 		execFile(
 			process.execPath,
 			[cli, "migrate", ...args, ...run.target, "--json"],
-			{ cwd: run.projectDir, env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
+			{
+				cwd: run.projectDir,
+				env: run.env,
+				maxBuffer: MAX_OUTPUT_BYTES,
+				signal: running.signal,
+			},
 			(error, stdout, stderr) => {
+				for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 				if (error) {
 					const said = tail(stderr);
 					reject(
