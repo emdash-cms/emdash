@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { runMigrations } from "emdash/db";
+import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig, type LoadedFleet } from "../src/config.js";
@@ -197,6 +198,39 @@ describe("status with a provider", () => {
 			detail: `removed on ${REMOVED_AT}`,
 		});
 		expect(result.summary).toMatchObject({ failed: 0, skipped: 1 });
+	});
+
+	it("asks a removed site without its stored headers and its token", async () => {
+		await createDatabases(["bakery"]);
+		const loaded = fleet();
+		for (const site of [sites.bakery, sites.corner]) {
+			saveCredentials(site.url, {
+				accessToken: "ec_pat_stored_token",
+				refreshToken: "ec_refresh_1",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+				customHeaders: { "CF-Access-Client-Secret": "stored-secret" },
+			});
+		}
+
+		const result = await status(loaded, { env: ENV, select: { sites: ["bakery", "corner"] } });
+
+		expect(result.sites[0]).toMatchObject({ key: "bakery", status: "done", removed: true });
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "health", status: "done" },
+			{
+				name: "latest",
+				status: "skipped",
+				detail: "the site is marked as removed, so its token isn't sent",
+			},
+			{ name: "platform", status: "done" },
+		]);
+		expect(sites.bakery.requests.map((request) => request.path)).toEqual(["/_emdash/api/health"]);
+		for (const request of sites.bakery.requests) {
+			expect(request.headers).not.toHaveProperty("cf-access-client-secret");
+			expect(request.headers).not.toHaveProperty("authorization");
+		}
+		expect(sites.corner.requests[0]?.headers["cf-access-client-secret"]).toBe("stored-secret");
+		expect(sites.corner.requests.at(-1)?.headers.authorization).toBe("Bearer ec_pat_stored_token");
 	});
 
 	it("counts every migration of the build as pending for a database that was never migrated", async () => {

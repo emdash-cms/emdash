@@ -134,11 +134,13 @@ async function readLatest(
 	};
 }
 
+/** `removed`: the site's marker says so, and the site is asked without its stored headers and token. */
 async function siteStatus(
 	site: FleetSite,
 	env: FleetEnv,
 	timeoutMs: number,
 	dependencies: SiteRequests,
+	removed: boolean,
 ): Promise<StatusSite> {
 	const { origin, hostname } = new URL(site.url);
 	const credential = siteTokenSource(site, env);
@@ -163,7 +165,7 @@ async function siteStatus(
 	);
 	const health = await send(
 		new URL(HEALTH_PATH, origin),
-		{ headers: credential.headers },
+		{ headers: removed ? {} : credential.headers },
 		timeoutMs,
 		reach.fetch,
 	);
@@ -198,6 +200,10 @@ async function siteStatus(
 			: {}),
 	});
 
+	if (removed) {
+		result.steps.push(latestSkipped("the site is marked as removed, so its token isn't sent"));
+		return result;
+	}
 	if (credential.source === "none") {
 		result.steps.push(latestSkipped("no token"));
 		return result;
@@ -250,7 +256,9 @@ async function mapConcurrently<Item, Result>(
  * through its zone's nameservers. When the config names a provider and its
  * credential is set, each site also says whether it was removed and how many
  * migrations are pending, and a removed site that doesn't answer as EmDash is
- * `skipped`, not `failed`.
+ * `skipped`, not `failed`. The site's database is read first: a removed site
+ * is asked without its stored headers and its token, because its hostname may
+ * be someone else's by now.
  */
 export async function status(
 	fleet: LoadedFleet,
@@ -262,7 +270,8 @@ export async function status(
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 	const platform = platformReader(fleet, env);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
-		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {});
+		const removed = (await platform?.removed(site)) ?? false;
+		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, removed);
 		await platform?.read(site, result);
 		return result;
 	});
