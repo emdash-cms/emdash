@@ -160,10 +160,15 @@ function refusal(
 	return new FleetUsageError(code, `"${key}" wasn't removed: ${reason} Nothing was changed.`);
 }
 
-/** Stops unless the URL answers as EmDash, so the site's token goes to nothing else. */
+/**
+ * Stops unless the URL answers as EmDash, so the site's token goes to nothing
+ * else. Stops too when the answer names another deployment ID than the one
+ * `deployment` runs.
+ */
 async function requireEmdashSite(
 	site: FleetSite,
 	fetch: typeof globalThis.fetch | undefined,
+	deployment: { name: string; id: string } | undefined,
 ): Promise<void> {
 	const origin = new URL(site.url).origin;
 	const answer = await send(
@@ -179,11 +184,22 @@ async function requireEmdashSite(
 			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
 		);
 	}
-	if (answer.status !== 200 || !healthSchema.safeParse(answer.body).success) {
+	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
+	if (!health?.success) {
 		throw refusal(
 			"REMOVE_REFUSED",
 			site.key,
 			`${origin} didn't answer as an EmDash site (HTTP ${answer.status}), so the site's token wasn't sent and the site can't be exported.`,
+		);
+	}
+	const reported = health.data.data.deploymentId;
+	// A provider that can't tell which deployment is running gives the deployment's name as its ID.
+	const running = deployment && deployment.id !== deployment.name ? deployment.id : undefined;
+	if (reported !== undefined && running !== undefined && reported !== running) {
+		throw refusal(
+			"REMOVE_REFUSED",
+			site.key,
+			`${origin} reports another deployment ID than the one ${deployment?.name} runs (${running}), so the site's token wasn't sent and the site can't be exported. Check that the entry's URL is this site's. If a gradual deployment splits the deployment's traffic, finish it first.`,
 		);
 	}
 }
@@ -427,7 +443,7 @@ export async function remove(
 				redact.add(value);
 			}
 			try {
-				await requireEmdashSite(site, options.dependencies?.fetch);
+				await requireEmdashSite(site, options.dependencies?.fetch, report.found.deployment);
 				token = await resolveSiteToken(site, env, {
 					timeoutMs: REQUEST_TIMEOUT_MS,
 					fetch: options.dependencies?.fetch,

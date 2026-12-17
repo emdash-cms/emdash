@@ -210,6 +210,46 @@ describe("remove", () => {
 		expect(removal.exports).toEqual([]);
 	});
 
+	it("sends no token to a URL that reports another deployment ID than the site's deployment", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const running = (await run.inspect(loaded)).found.deployment!;
+		const before = await run.inspect(loaded);
+		const options = removal.options();
+		const sent: (string | null)[] = [];
+		options.dependencies!.fetch = async (_input, init) => {
+			sent.push(new Headers(init?.headers).get("authorization"));
+			return Response.json({
+				data: { product: "emdash", version: "1.6.0", deploymentId: `${running.id}-other` },
+			});
+		};
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining(
+				`reports another deployment ID than the one ${running.name} runs (${running.id})`,
+			),
+		});
+		expect(sent).toEqual([null]);
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("removes a site that reports no deployment ID", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		options.dependencies!.fetch = async (input, init) =>
+			new URL(input instanceof Request ? input.url : input).pathname === "/_emdash/api/health"
+				? Response.json({ data: { product: "emdash", version: "1.6.0" } })
+				: site(input, init);
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+	});
+
 	it("changes nothing when the site answers for its exports with an error", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		const options = removal.options();
