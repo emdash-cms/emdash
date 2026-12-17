@@ -3,11 +3,15 @@ import { parseArgs } from "node:util";
 
 import { defineCommand, renderUsage, runCommand, showUsage, type CommandDef } from "citty";
 
-import { CONFIG_FILE_NAME, FleetConfigError, loadFleetConfig } from "./config.js";
-import { loadFleetEnv } from "./env.js";
+import { adopt } from "./adopt.js";
+import { CONFIG_FILE_NAME, FleetConfigError, loadFleetConfig, type LoadedFleet } from "./config.js";
+import { loadFleetEnv, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { list, type ListedSite } from "./list.js";
-import type { CommandResult } from "./result.js";
+import { FleetProviderError } from "./provider.js";
+import { provision } from "./provision.js";
+import { withoutControlCharacters } from "./redact.js";
+import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
 
 const EXIT_DONE = 0;
@@ -18,6 +22,7 @@ const EXIT_WAITING = 3;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // A site chooses its own version and deployment ID, so neither reaches the terminal unfiltered.
 const UNPRINTABLE_PATTERN = /[^\x20-\x7e]/g;
+const WHITESPACE_PATTERN = /\s+/g;
 
 const commonArgs = {
 	config: {
@@ -57,14 +62,82 @@ const envArgs = {
 	},
 } as const;
 
+const keyArgs = {
+	key: {
+		type: "positional",
+		valueHint: "key",
+		description: "The site's key in the fleet config",
+		required: false,
+	},
+} as const;
+
+const signInArgs = {
+	"external-auth": {
+		type: "boolean",
+		description:
+			"The project signs users in through an external provider, such as Cloudflare Access, so the Admin gets no sign-in link",
+	},
+	"print-sign-in-link": {
+		type: "boolean",
+		description:
+			"Print the Admin's one-time sign-in link when the output isn't an interactive terminal",
+	},
+	"link-ttl": {
+		type: "string",
+		valueHint: "duration",
+		description: "How long the sign-in link is valid, such as 30m or 4h (default: 1h, at most 24h)",
+	},
+} as const;
+
 const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file"]);
+const LINK_TTL_PATTERN = /^(\d{1,4})(m|h)$/;
 
 type OptionValues = Record<string, string | boolean | (string | boolean)[] | undefined>;
 
-function repeated(values: unknown, name: string): string[] {
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- run() passes the parsed options as the command's data
-	const value = (values as OptionValues | undefined)?.[name];
+interface ParsedArgs {
+	values: OptionValues;
+	positionals: string[];
+}
+
+function repeated(data: unknown, name: string): string[] {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- run() passes the parsed arguments as the command's data
+	const value = (data as ParsedArgs | undefined)?.values[name];
 	return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+}
+
+function siteKey(data: unknown): string {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- run() passes the parsed arguments as the command's data
+	return (data as ParsedArgs).positionals[0]!;
+}
+
+function linkTtlSeconds(value: string | undefined): number | undefined {
+	if (value === undefined) return undefined;
+	const match = LINK_TTL_PATTERN.exec(value);
+	if (!match) {
+		throw new FleetUsageError(
+			"OPTION_INVALID",
+			`--link-ttl takes minutes or hours, such as 30m or 4h, not "${value}".`,
+		);
+	}
+	return Number(match[1]) * (match[2] === "h" ? 3600 : 60);
+}
+
+async function loadEnv(fleet: LoadedFleet, data: unknown): Promise<FleetEnv> {
+	const loaded = await loadFleetEnv(fleet, { envFiles: repeated(data, "env-file") });
+	if (loaded.files.length > 0) {
+		process.stderr.write(`emdash-fleet: loaded ${loaded.files.join(", ")}\n`);
+	}
+	if (loaded.unchecked.length > 0) {
+		process.stderr.write(
+			`emdash-fleet: Git isn't installed, so ${loaded.unchecked.join(", ")} wasn't checked for being tracked\n`,
+		);
+	}
+	return loaded.env;
+}
+
+function reportStep(key: string, step: SiteStep): void {
+	const detail = step.detail ? `: ${oneLine(step.detail)}` : "";
+	process.stderr.write(`emdash-fleet: ${key}: ${step.name} ${step.status}${detail}\n`);
 }
 
 function formatTable(rows: string[][]): string {
@@ -96,6 +169,11 @@ function printable(value: string | undefined): string {
 	return value ? value.replace(UNPRINTABLE_PATTERN, "?") : "-";
 }
 
+// A step's detail can carry a tool's output of several lines.
+function oneLine(value: string | undefined): string {
+	return printable(value?.replace(WHITESPACE_PATTERN, " ").trim());
+}
+
 function statusNote(site: StatusSite): string {
 	if (site.error) return site.error.message;
 	if (site.updateAvailable) return "update available";
@@ -120,6 +198,27 @@ function formatStatus(result: CommandResult<StatusSite>, configPath: string): st
 			statusNote(site),
 		]),
 	]);
+}
+
+function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>): string {
+	const lines = [
+		formatTable([
+			["KEY", "STATUS", "NOTE"],
+			...result.sites.map((site) => [
+				site.key,
+				site.status,
+				oneLine(
+					site.error?.message ??
+						site.steps.find((step) => step.status === "waiting")?.detail ??
+						site.steps.at(-1)?.detail,
+				),
+			]),
+		]),
+	];
+	for (const site of result.sites) {
+		if (site.signInLink) lines.push("", `Sign-in link for ${site.key}:`, site.signInLink);
+	}
+	return lines.join("\n");
 }
 
 function exitCode(result: CommandResult): number {
@@ -148,18 +247,9 @@ const statusCommand = defineCommand({
 	args: { ...commonArgs, ...selectionArgs, ...envArgs },
 	async run({ args, data }) {
 		const fleet = await loadFleetConfig({ config: args.config });
-		const loaded = await loadFleetEnv(fleet, { envFiles: repeated(data, "env-file") });
-		if (loaded.files.length > 0) {
-			process.stderr.write(`emdash-fleet: loaded ${loaded.files.join(", ")}\n`);
-		}
-		if (loaded.unchecked.length > 0) {
-			process.stderr.write(
-				`emdash-fleet: Git isn't installed, so ${loaded.unchecked.join(", ")} wasn't checked for being tracked\n`,
-			);
-		}
 		const result = await status(fleet, {
 			select: { sites: repeated(data, "site"), groups: repeated(data, "group"), all: args.all },
-			env: loaded.env,
+			env: await loadEnv(fleet, data),
 		});
 		for (const site of result.sites) {
 			if (site.tokenUnsaved) {
@@ -176,11 +266,74 @@ const statusCommand = defineCommand({
 	},
 });
 
+const adoptCommand = defineCommand({
+	meta: {
+		name: "adopt",
+		description: "Check the entry of a site that already exists; changes nothing",
+	},
+	args: { ...commonArgs, ...envArgs, ...keyArgs },
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const result = await adopt(fleet, siteKey(data), {
+			env: await loadEnv(fleet, data),
+			onStep: args.json ? undefined : reportStep,
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`);
+		return exitCode(result);
+	},
+});
+
+const provisionCommand = defineCommand({
+	meta: {
+		name: "provision",
+		description: "Create a new site from its entry, or finish a run that stopped",
+	},
+	args: {
+		...commonArgs,
+		...envArgs,
+		...keyArgs,
+		admin: {
+			type: "string",
+			valueHint: "email",
+			description: "Email of the site's first Admin; needed until the site has one",
+		},
+		title: { type: "string", valueHint: "text", description: "The site's title" },
+		tagline: { type: "string", valueHint: "text", description: "The site's tagline" },
+		...signInArgs,
+		"dry-run": {
+			type: "boolean",
+			description: "Show what the command would do, and change nothing",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const output = args.json ? process.stderr : process.stdout;
+		const result = await provision(fleet, siteKey(data), {
+			env: await loadEnv(fleet, data),
+			admin: args.admin,
+			title: args.title,
+			tagline: args.tagline,
+			externalAuth: args["external-auth"],
+			signInLink: args["print-sign-in-link"] || process.stdout.isTTY,
+			linkTtlSeconds: linkTtlSeconds(args["link-ttl"]),
+			dryRun: args["dry-run"],
+			onStep: reportStep,
+			log: (line) => output.write(`${line}\n`),
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`);
+		return exitCode(result);
+	},
+});
+
 const subCommands: Record<string, CommandDef> = {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	list: listCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	status: statusCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	adopt: adoptCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	provision: provisionCommand as CommandDef,
 };
 
 const main = defineCommand({
@@ -193,19 +346,36 @@ const main = defineCommand({
 async function parseOptions(
 	command: CommandDef,
 	rawArgs: string[],
-): Promise<{ values: OptionValues } | { problem: string }> {
+): Promise<ParsedArgs | { problem: string }> {
 	const args = (await (typeof command.args === "function" ? command.args() : command.args)) ?? {};
 	const options: Record<string, { type: "string" | "boolean"; multiple?: boolean }> = {};
+	const positional: string[] = [];
 	for (const [name, arg] of Object.entries(args)) {
+		if (arg.type === "positional") {
+			positional.push(name);
+			continue;
+		}
 		options[name] =
 			arg.type === "boolean"
 				? { type: "boolean" }
 				: { type: "string", multiple: REPEATABLE_OPTIONS.has(name) };
 	}
 	try {
-		const { values } = parseArgs({ args: rawArgs, options, allowNegative: true });
+		const { values, positionals } = parseArgs({
+			args: rawArgs,
+			options,
+			allowNegative: true,
+			allowPositionals: positional.length > 0,
+		});
 		const empty = Object.keys(values).find((name) => [values[name]].flat().includes(""));
-		return empty === undefined ? { values } : { problem: `Option '--${empty}' needs a value` };
+		if (empty !== undefined) return { problem: `Option '--${empty}' needs a value` };
+		if (positionals.length < positional.length) {
+			return { problem: `Missing the site's ${positional[positionals.length]}` };
+		}
+		if (positionals.length > positional.length) {
+			return { problem: `Unexpected argument '${positionals[positional.length]}'` };
+		}
+		return { values, positionals };
 	} catch (error) {
 		if (
 			error instanceof TypeError &&
@@ -240,16 +410,24 @@ async function run(rawArgs: string[]): Promise<number> {
 		return EXIT_USAGE;
 	}
 
+	// Core's seed reports its progress with console.log, and stdout carries only the command's result.
+	console.log = console.error;
+
 	try {
 		const { result } = await runCommand(subCommand, {
 			rawArgs: rawArgs.slice(1),
-			data: parsed.values,
+			data: parsed,
 		});
 		return typeof result === "number" ? result : EXIT_DONE;
 	} catch (error) {
+		// A message can quote what a site's database or the platform holds.
 		if (error instanceof FleetConfigError || error instanceof FleetUsageError) {
-			process.stderr.write(`emdash-fleet: ${error.message}\n`);
+			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
 			return EXIT_USAGE;
+		}
+		if (error instanceof FleetProviderError) {
+			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
+			return EXIT_FAILED;
 		}
 		throw error;
 	}

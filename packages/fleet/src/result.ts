@@ -9,6 +9,8 @@ export interface SiteResult {
 	error?: { code: string; message: string };
 }
 
+export type SiteStep = SiteResult["steps"][number];
+
 export interface CommandResult<Site extends SiteResult = SiteResult> {
 	command: string;
 	sites: Site[];

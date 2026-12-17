@@ -46,7 +46,7 @@ export interface SiteEntry {
 }
 
 export interface FleetConfig {
-	/** Identifies the fleet. */
+	/** Stored in each site's marker; never changes once sites exist. */
 	name: string;
 	/** `list` and `status` run without one. */
 	provider?: FleetProvider;

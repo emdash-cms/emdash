@@ -1,10 +1,19 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { MIGRATION_NAMES } from "emdash/db";
+import type { Database } from "emdash";
+import { getMigrationStatus, MIGRATION_NAMES, runMigrations } from "emdash/db";
+import type { Kysely } from "kysely";
 
-/** The `emdash` version the fixture project's build reports. */
-export const FIXTURE_VERSION = "1.6.0-conformance";
+import { toolEmdashVersion } from "../build.js";
+import type { Migrator } from "../migrate.js";
+import type { SiteSpec } from "../provider.js";
+
+/**
+ * The `emdash` version the fixture project's build reports: the version this
+ * tool runs setup with, as `provision` requires of a project.
+ */
+export const FIXTURE_VERSION = toolEmdashVersion();
 
 /**
  * Writes what the fleet commands read from a built project: its manifest of
@@ -27,4 +36,32 @@ export async function writeProjectFixture(projectDir: string): Promise<void> {
 			database: { type: "sqlite", executorEntrypoint: "fixture", executorConfig: {} },
 		}),
 	);
+}
+
+/**
+ * Applies the core migrations through the provider's own database
+ * connection, where `emdash migrate` would run as a process of its own.
+ */
+export function connectionMigrator(
+	connect: (site: SiteSpec) => Promise<Kysely<Database>>,
+): Migrator {
+	const withDatabase = async <Result>(
+		site: SiteSpec,
+		run: (db: Kysely<Database>) => Promise<Result>,
+	) => {
+		const db = await connect(site);
+		try {
+			return await run(db);
+		} finally {
+			await db.destroy();
+		}
+	};
+	return {
+		status: ({ site }) =>
+			withDatabase(site, async (db) => ({
+				pending: (await getMigrationStatus(db)).pending.length,
+			})),
+		apply: ({ site }) =>
+			withDatabase(site, async (db) => ({ applied: (await runMigrations(db)).applied.length })),
+	};
 }
