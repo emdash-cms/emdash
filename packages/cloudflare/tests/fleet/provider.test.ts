@@ -1053,6 +1053,37 @@ describe("the Cloudflare fleet provider", () => {
 			).rejects.toThrow("Worker exceeded the size limit");
 		});
 
+		it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+			"stops Wrangler on %s, then passes the signal on",
+			async (signal) => {
+				const pidFile = join(root, "wrangler.pid");
+				await installWrangler(
+					`require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 10_000);`,
+				);
+				const realKill = process.kill.bind(process);
+				const kill = vi
+					.spyOn(process, "kill")
+					.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+				try {
+					const cloudflare = provider({}, {}, defaultDependencies.runWrangler);
+					const site = spec();
+					await createStorage(cloudflare, site);
+					const config = await cloudflare.writeDeployConfig(site, build());
+					const deploying = cloudflare.deploy(site, config.path);
+					await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+					const pid = Number(readFileSync(pidFile, "utf8"));
+
+					process.emit(signal, signal);
+
+					await expect(deploying).rejects.toMatchObject({ code: "PLATFORM_ERROR" });
+					await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+					expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				} finally {
+					kill.mockRestore();
+				}
+			},
+		);
+
 		it("says the project has no Wrangler when it isn't installed, even if another copy can be found", async () => {
 			await expect(
 				defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),

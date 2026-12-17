@@ -98,6 +98,8 @@ export interface WranglerRun {
 	/** The built project, whose own Wrangler runs. */
 	cwd: string;
 	env: Record<string, string>;
+	/** Stops Wrangler when it aborts. */
+	signal?: AbortSignal;
 }
 
 export interface CfRun {
@@ -107,6 +109,8 @@ export interface CfRun {
 	/** The site's copy of the Build Output, which `cf deploy --prebuilt` reads. */
 	cwd: string;
 	env: Record<string, string>;
+	/** Stops cf when it aborts. */
+	signal?: AbortSignal;
 }
 
 export interface CloudflareDependencies extends ApiDependencies {
@@ -145,12 +149,18 @@ function text(value: unknown): string | undefined {
 	return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-function execTool(script: string, args: string[], cwd: string, env: Record<string, string>) {
+function execTool(
+	script: string,
+	args: string[],
+	cwd: string,
+	env: Record<string, string>,
+	signal?: AbortSignal,
+) {
 	return new Promise<string>((done, reject) => {
 		execFile(
 			process.execPath,
 			[script, ...args],
-			{ cwd, env, maxBuffer: 16 * 1024 * 1024 },
+			{ cwd, env, maxBuffer: 16 * 1024 * 1024, signal },
 			(error, stdout, stderr) => {
 				if (error) reject(new Error(`${stdout}\n${stderr}`.trim() || error.message));
 				else done(stdout);
@@ -196,7 +206,7 @@ async function runProjectCf(run: CfRun): Promise<string> {
 	}
 	// Unless CF_DELEGATION is set, cf hands the run to any other copy of cf it finds
 	// from its working directory, which is the site's copy outside the project.
-	return execTool(cf, run.args, run.cwd, { ...run.env, CF_DELEGATION: "1" });
+	return execTool(cf, run.args, run.cwd, { ...run.env, CF_DELEGATION: "1" }, run.signal);
 }
 
 async function runProjectWrangler(run: WranglerRun): Promise<string> {
@@ -208,7 +218,7 @@ async function runProjectWrangler(run: WranglerRun): Promise<string> {
 		);
 	}
 	const wrangler = join(dir, "bin", "wrangler.js");
-	return execTool(wrangler, run.args, run.cwd, run.env);
+	return execTool(wrangler, run.args, run.cwd, run.env, run.signal);
 }
 
 export const defaultDependencies: CloudflareDependencies = {
@@ -834,13 +844,15 @@ class CloudflareProvider implements FleetProvider {
 			// oxlint-disable-next-line no-await-in-loop -- at most a few files
 			if (SECRETS_FILE_PATTERN.test(name)) await rm(join(secretsDir, name), { force: true });
 		}
-		const removeOnSignal = (signal: NodeJS.Signals) => {
+		const running = new AbortController();
+		const stopOnSignal = (signal: NodeJS.Signals) => {
+			running.abort();
 			rmSync(secretsPath, { force: true });
 			process.kill(process.pid, signal);
 		};
+		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
 		try {
 			if (hasSecrets) {
-				for (const signal of STOP_SIGNALS) process.once(signal, removeOnSignal);
 				await writeFile(secretsPath, JSON.stringify(secrets), { mode: 0o600, flag: "wx" });
 			}
 			const env = {
@@ -854,9 +866,15 @@ class CloudflareProvider implements FleetProvider {
 					projectDir,
 					cwd: secretsDir,
 					env: { ...env, CI: "1", DO_NOT_TRACK: "1" },
+					signal: running.signal,
 				});
 			} else {
-				await this.#dependencies.runWrangler({ args, cwd: projectDir, env });
+				await this.#dependencies.runWrangler({
+					args,
+					cwd: projectDir,
+					env,
+					signal: running.signal,
+				});
 			}
 		} catch (error) {
 			if (error instanceof FleetProviderError) throw error;
@@ -875,7 +893,7 @@ class CloudflareProvider implements FleetProvider {
 			throw new FleetProviderError("PLATFORM_ERROR", `${intro}${tail}`);
 		} finally {
 			await rm(secretsPath, { force: true });
-			for (const signal of STOP_SIGNALS) process.removeListener(signal, removeOnSignal);
+			for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 		}
 
 		const deploymentId = await this.#runningVersion(site);
