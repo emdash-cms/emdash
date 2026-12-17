@@ -325,26 +325,32 @@ describe("the Cloudflare fleet provider", () => {
 			);
 		});
 
-		it("refuses an object key with a dot segment, and sends no request outside the bucket", async () => {
-			const cloudflare = provider();
-			const site = spec();
-			await cloudflare.ensureDatabase(site);
-			await cloudflare.ensureMediaStorage(site);
-			const [databaseId] = account.databases.keys();
-			const key = `seed/../../../../../d1/database/${databaseId}`;
-			account.buckets.get(site.names.mediaStorage)!.set(key, new Uint8Array([1]));
-			const sent = account.calls.length;
+		it.each([
+			["..", (databaseId: string) => `seed/../../../../../d1/database/${databaseId}`],
+			[".", () => "."],
+		])(
+			"refuses an object key with a %s segment, and sends no request for it",
+			async (_, keyFor) => {
+				const cloudflare = provider();
+				const site = spec();
+				await cloudflare.ensureDatabase(site);
+				await cloudflare.ensureMediaStorage(site);
+				const [databaseId] = account.databases.keys();
+				const key = keyFor(databaseId!);
+				account.buckets.get(site.names.mediaStorage)!.set(key, new Uint8Array([1]));
+				const sent = account.calls.length;
 
-			const error = await failureOf(cloudflare.deleteResources(site, ["mediaStorage"]));
+				const error = await failureOf(cloudflare.deleteResources(site, ["mediaStorage"]));
 
-			expect(error.code).toBe("PLATFORM_ERROR");
-			expect(error.message).toContain(`The object ${key} `);
-			expect(error.message).toContain(
-				"Delete that object in the Cloudflare dashboard, then run the command again.",
-			);
-			expect(account.calls.slice(sent).filter((call) => call.method !== "GET")).toEqual([]);
-			expect(account.databases.has(databaseId!)).toBe(true);
-		});
+				expect(error.code).toBe("PLATFORM_ERROR");
+				expect(error.message).toContain(`The object ${key} `);
+				expect(error.message).toContain(
+					"Delete that object in the Cloudflare dashboard, then run the command again.",
+				);
+				expect(account.calls.slice(sent).filter((call) => call.method !== "GET")).toEqual([]);
+				expect(account.databases.has(databaseId!)).toBe(true);
+			},
+		);
 
 		it("lists a database whose key continues a site's key, unless that site's Worker binds it", async () => {
 			await writeBuildConfig({
