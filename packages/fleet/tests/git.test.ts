@@ -291,6 +291,14 @@ describe("the Git runner's hooks and protocols", () => {
 		).rejects.toThrow(GitError);
 		expect(existsSync(marker)).toBe(false);
 	});
+
+	it("refuses the git protocol, which neither encrypts nor signs in", async () => {
+		const url = "git://127.0.0.1:9/harbour.git";
+
+		await expect(git.run(["ls-remote", "--", url], { remote: { url } })).rejects.toThrow(
+			"not allowed",
+		);
+	});
 });
 
 describe("the program the Git runner starts", () => {

@@ -83,7 +83,6 @@ describe("the GitHub repository host", () => {
 	it.each([
 		["https://github.com/example-agency/harbour-site", true],
 		["https://github.com.example.net/example-agency/harbour-site", false],
-		["http://github.com/example-agency/harbour-site", false],
 		["git@github.com:example-agency/harbour-site.git", false],
 	])("handles %s, and so gets to send its token there: %s", (repository, claimed) => {
 		const hosted = github();

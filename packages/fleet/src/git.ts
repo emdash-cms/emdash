@@ -1,7 +1,7 @@
 import { dirname } from "node:path";
 
 import { gitEnvironment } from "./child-env.js";
-import type { CommitAuthor } from "./config.js";
+import { LOOPBACK_HOSTS, type CommitAuthor } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { findProgram, outputTail, runProcess, type ProcessOutput } from "./process.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
@@ -13,11 +13,10 @@ const PASSWORD_VARIABLE = "EMDASH_FLEET_GIT_PASSWORD";
 // Git runs a helper that starts with `!` through its shell. The values come
 // from Git's environment, so they are in no argument and in no file.
 const CREDENTIAL_HELPER = `!f() { if test "$1" = get; then printf 'username=%s\\npassword=%s\\n' "$${USERNAME_VARIABLE}" "$${PASSWORD_VARIABLE}"; fi; }; f`;
-const ALLOWED_PROTOCOLS = "file:git:http:https:ssh";
+const ALLOWED_PROTOCOLS = "file:http:https:ssh";
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 // A hooks path that can't be a directory, so nothing can be put into it.
 const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 // oxlint-disable-next-line no-control-regex -- a credential that holds a line break or NUL would corrupt Git's credential protocol
 const CREDENTIAL_UNSAFE_PATTERN = /[\u0000\n\r]/;
 

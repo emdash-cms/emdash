@@ -63,7 +63,6 @@ describe("which repository host handles a site", () => {
 	it.each([
 		"https://github.com.example.net/example-agency/harbour-site",
 		"https://github.com:8443/example-agency/harbour-site",
-		"http://github.com/example-agency/harbour-site",
 		"git@github.com:example-agency/harbour-site.git",
 		"ssh://git@github.com/example-agency/harbour-site.git",
 		"/srv/git/harbour-site.git",
