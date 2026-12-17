@@ -219,6 +219,10 @@ export default defineFleet({
 		{ args: ["provision"], message: "Missing the site's key" },
 		{ args: ["provision", "bakery", "corner"], message: "Unexpected argument 'corner'" },
 		{ args: ["provision", "bakery"], message: '"bakery" has no Admin yet. Pass --admin <email>.' },
+		{
+			args: ["provision", "bakery", "--admin", "not-an-email"],
+			message: '--admin takes an email address, not "not-an-email"',
+		},
 		{ args: [...PROVISION, "--link-ttl", "2d"], message: "--link-ttl takes minutes or hours" },
 		{ args: [...PROVISION, "--link-ttl", "25h"], message: "1 minute to 24 hours" },
 		{ args: [...PROVISION, "--import", "site.emdash"], message: "Unknown option '--import'" },
@@ -231,6 +235,26 @@ export default defineFleet({
 		expect(result.stderr).toContain(message);
 		expect(result.code).toBe(2);
 		expect(existsSync(join(dir, "platform", "platform.json"))).toBe(false);
+	});
+
+	it("creates the Admin without the spaces around the --admin address", async () => {
+		const result = await fleet([
+			"provision",
+			"bakery",
+			"--admin",
+			"  owner@example.com  ",
+			"--print-sign-in-link",
+		]);
+
+		expect(result.code).toBe(0);
+		const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
+		try {
+			expect(database.prepare("SELECT email FROM users").all()).toEqual([
+				{ email: "owner@example.com" },
+			]);
+		} finally {
+			database.close();
+		}
 	});
 
 	it("stops when the key variable holds no valid key, and names the variable only", async () => {
