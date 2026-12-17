@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FleetConfigError, resolveFleetConfig } from "../src/config.js";
-import { localProvider } from "../src/conformance/index.js";
+import { localProvider, localRepositoryHost } from "../src/conformance/index.js";
 import { FleetUsageError } from "../src/errors.js";
+import { git } from "../src/hosts/git.js";
 import { childEnvironment, otherStorageName, requireProvider, siteSpec } from "../src/provider.js";
 
 const PATH = "/fleet/fleet.config.ts";
@@ -78,6 +79,27 @@ describe("resolveFleetConfig", () => {
 		).toEqual([
 			{ key: "bakery", project: "./site", sharedBindings: ["CACHE"] },
 			{ key: "harbour", project: "./harbour", sharedBindings: [] },
+		]);
+	});
+
+	it("leaves a repo site without the default project, which names the shared project", () => {
+		const fleet = resolveFleetConfig(
+			{
+				name: "agency",
+				defaults: { layout: "shared", project: "./site", ref: "release" },
+				sites: {
+					bakery: { url: "https://bakery.example.com" },
+					harbour: { url: "https://harbour.example.com", layout: "repo" },
+					lantern: { url: "https://lantern.example.com", layout: "repo", project: "apps/web" },
+				},
+			},
+			PATH,
+		);
+
+		expect(fleet.sites.map(({ key, project, ref }) => ({ key, project, ref }))).toEqual([
+			{ key: "bakery", project: "./site", ref: "release" },
+			{ key: "harbour", project: undefined, ref: "release" },
+			{ key: "lantern", project: "apps/web", ref: "release" },
 		]);
 	});
 
@@ -202,8 +224,6 @@ describe("resolveFleetConfig", () => {
 	it("loads a config that sets fields later commands read", () => {
 		const config = {
 			name: "agency",
-			repositoryHosts: [{ name: "github", origin: "https://github.com" }],
-			commitAuthor: { name: "Fleet", email: "fleet@example.com" },
 			namePrefix: "client",
 			defaults: { layout: "shared", project: "./site", sharedBindings: ["CACHE"] },
 			sites: {
@@ -230,9 +250,10 @@ describe("resolveFleetConfig", () => {
 				groups: [],
 				tokenEnv: "EMDASH_TOKEN_HARBOUR",
 				encryptionKeyEnv: "EMDASH_KEY_HARBOUR",
-				project: "./site",
 				sharedBindings: ["CACHE"],
 				resources: { database: "harbour-db" },
+				repository: "https://github.com/example-agency/harbour-site",
+				ref: "main",
 			},
 		]);
 		expect(fleet.namePrefix).toBe("client");
@@ -537,5 +558,187 @@ describe("the provider of a command run", () => {
 		expect(child).not.toHaveProperty("EMDASH_TOKEN_BAKERY");
 		expect(child).not.toHaveProperty("BAKERY_KEY");
 		expect(child).not.toHaveProperty("FROM_ENV_FILE");
+	});
+});
+
+function repoFleet(config: Record<string, unknown>) {
+	return resolveFleetConfig({ name: "agency", defaults: { layout: "repo" }, ...config }, PATH);
+}
+
+function repoConfigError(config: Record<string, unknown>): FleetConfigError {
+	return configError({ name: "agency", defaults: { layout: "repo" }, ...config });
+}
+
+describe("a site's repository in the config", () => {
+	it.each([
+		"https://github.com/example-agency/harbour-site",
+		"https://git.example.com/agency/harbour-site.git",
+		"git@git.example.com:agency/harbour-site.git",
+		"ssh://git@git.example.com/agency/harbour-site.git",
+		"/srv/git/harbour-site.git",
+	])("takes %s", (repository) => {
+		const fleet = repoFleet({
+			sites: { harbour: { url: "https://harbour.example.com", repository } },
+		});
+
+		expect(fleet.sites[0]!.repository).toBe(repository);
+	});
+
+	it.each([
+		[
+			"a token in the URL",
+			"https://x-access-token:ghp_abc@github.com/example-agency/harbour-site",
+			"token",
+		],
+		[
+			"a user name in the URL",
+			"https://deploy@git.example.com/agency/harbour-site.git",
+			"user name",
+		],
+		[
+			"a password in an SSH URL",
+			"ssh://git:ghp_abc@git.example.com/agency/harbour-site.git",
+			"token",
+		],
+		["a remote helper", "ext::sh -c 'touch /tmp/owned'", "URL of a Git repository"],
+		["a remote helper without a space", "ext::touch", "remote helper"],
+		["a relative path", "../harbour-site.git", "absolute path"],
+		["a bare name", "harbour-site", "absolute path"],
+		["an option", "--upload-pack=/tmp/owned", "URL of a Git repository"],
+		["a line break", "https://git.example.com/a\n[core]", "URL of a Git repository"],
+		["an empty string", "", "must not be empty"],
+	])("refuses %s, and doesn't repeat it", (_case, repository, reason) => {
+		const error = repoConfigError({
+			sites: { harbour: { url: "https://harbour.example.com", repository } },
+		});
+
+		expect(error.code).toBe("CONFIG_INVALID");
+		expect(error.message).toContain(`${PATH}: sites.harbour.repository`);
+		expect(error.message).toContain(reason);
+		expect(error.message).not.toContain("ghp_abc");
+	});
+
+	it("refuses a repository in the defaults", () => {
+		const error = repoConfigError({
+			defaults: { layout: "repo", repository: "https://github.com/example-agency/harbour-site" },
+			sites: { harbour: { url: "https://harbour.example.com" } },
+		});
+
+		expect(error.message).toContain("defaults.repository");
+		expect(error.message).toContain("each site has its own repository");
+	});
+
+	it("takes the branch to target from the entry, then from the defaults", () => {
+		const fleet = repoFleet({
+			defaults: { layout: "repo", ref: "production" },
+			sites: {
+				harbour: { url: "https://harbour.example.com" },
+				lantern: { url: "https://lantern.example.com", ref: "release/next" },
+			},
+		});
+
+		expect(fleet.sites.map((site) => site.ref)).toEqual(["production", "release/next"]);
+	});
+
+	it.each(["-x", "main..next", "refs/heads/main@{1}", "a b", "main/", ".hidden", "+main"])(
+		"refuses the branch name %s",
+		(ref) => {
+			const error = repoConfigError({
+				sites: { harbour: { url: "https://harbour.example.com", ref } },
+			});
+
+			expect(error.message).toContain("sites.harbour.ref: must be the name of a branch");
+		},
+	);
+
+	it("passes the repository and the branch on to the repository host", () => {
+		const fleet = repoFleet({
+			sites: {
+				harbour: {
+					url: "https://harbour.example.com",
+					repository: "https://github.com/example-agency/harbour-site",
+					ref: "production",
+					project: "apps/site",
+				},
+			},
+		});
+
+		expect(siteSpec(fleet, fleet.sites[0]!)).toMatchObject({
+			repository: "https://github.com/example-agency/harbour-site",
+			ref: "production",
+			project: "apps/site",
+		});
+	});
+});
+
+describe("repository hosts in the config", () => {
+	const sites = { harbour: { url: "https://harbour.example.com" } };
+
+	it("loads a config without repository hosts", () => {
+		expect(repoFleet({ sites }).repositoryHosts).toEqual([]);
+	});
+
+	it.each([
+		["a string", "github"],
+		["the function instead of its result", git],
+		[
+			"an object without the host's methods",
+			{ name: "GitHub", origin: "https://github.com", credentialEnv: [] },
+		],
+		[
+			"a host whose origin isn't an origin",
+			{ ...localRepositoryHost({ root: "/tmp/none" }), origin: "github.com" },
+		],
+	])("refuses %s", (_case, host) => {
+		const error = repoConfigError({ sites, repositoryHosts: [git(), host] });
+
+		expect(error.message).toContain("repositoryHosts[1]: must be a repository host");
+	});
+
+	it("refuses two hosts for one origin", () => {
+		const error = repoConfigError({
+			sites,
+			repositoryHosts: [
+				git({ origin: "https://git.example.com", tokenEnv: "GIT_TOKEN" }),
+				git({ origin: "https://git.example.com", tokenEnv: "OTHER_GIT_TOKEN" }),
+			],
+		});
+
+		expect(error.message).toContain(
+			"repositoryHosts[1]: https://git.example.com already has a repository host",
+		);
+	});
+
+	it("refuses two hosts for every other Git server", () => {
+		const error = repoConfigError({ sites, repositoryHosts: [git(), git()] });
+
+		expect(error.message).toContain("repositoryHosts: lists 2 hosts for any other Git server");
+	});
+
+	it.each([
+		[
+			"a line break in the name",
+			{ name: "Fleet\nBot", email: "fleet@example.com" },
+			"commitAuthor.name",
+		],
+		[
+			"angle brackets in the name",
+			{ name: "Fleet <bot>", email: "fleet@example.com" },
+			"commitAuthor.name",
+		],
+		["an email without @", { name: "Fleet", email: "fleet.example.com" }, "commitAuthor.email"],
+		[
+			"an email with a bracket",
+			{ name: "Fleet", email: "fleet@example.com>" },
+			"commitAuthor.email",
+		],
+	])("refuses a commit author with %s", (_case, commitAuthor, path) => {
+		expect(repoConfigError({ sites, commitAuthor }).message).toContain(`${PATH}: ${path}`);
+	});
+
+	it("keeps the commit author", () => {
+		const commitAuthor = { name: "Agency Fleet", email: "fleet@example.com" };
+
+		expect(repoFleet({ sites, commitAuthor }).commitAuthor).toEqual(commitAuthor);
 	});
 });

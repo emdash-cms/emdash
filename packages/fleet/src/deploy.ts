@@ -1,5 +1,3 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
 import { getCredentials } from "emdash/internal/cli/credentials";
@@ -24,6 +22,7 @@ import {
 import { shortId, waitForHealth, type RunOptions } from "./provision.js";
 import { resourcesWithoutDatabase } from "./reconcile.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
+import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -383,7 +382,7 @@ export async function deploy(fleet: LoadedFleet, options: DeployOptions): Promis
 	// it writes outside the fleet's directory. The provider that writes it isn't
 	// in dry-run mode, or it would only log the file: `writeDeployConfig` reads
 	// the platform and changes nothing on it.
-	const scratchDir = dryRun ? await mkdtemp(join(tmpdir(), "emdash-fleet-dry-run-")) : undefined;
+	const scratchDir = dryRun ? makeTemporaryDirectory("dry-run") : undefined;
 	let run;
 	try {
 		const deployment: Deployment = {
@@ -433,7 +432,7 @@ export async function deploy(fleet: LoadedFleet, options: DeployOptions): Promis
 			},
 		});
 	} finally {
-		if (scratchDir) await rm(scratchDir, { recursive: true, force: true });
+		if (scratchDir) await removeTree(scratchDir);
 	}
 	for (const site of run.results) results.set(site.key, site);
 

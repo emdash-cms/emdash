@@ -1,0 +1,409 @@
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { resolveFleetConfig } from "../src/config.js";
+import { git } from "../src/hosts/git.js";
+import { createGitHubHost, github } from "../src/hosts/github.js";
+import { siteSpec, type SiteSpec } from "../src/provider.js";
+import {
+	RepositoryHostError,
+	repositoryHostFor,
+	type RepositoryHost,
+} from "../src/repository-host.js";
+import { FakeGitHub, GITHUB_TOKEN, rateLimited } from "./helpers/fake-github.js";
+
+const REPOSITORY = "example-agency/harbour-site";
+const BRANCH = "emdash-update";
+const INPUT = { branch: BRANCH, base: "main", title: "Update EmDash to 1.6.0", body: "The body." };
+
+function site(repository = `https://github.com/${REPOSITORY}`): SiteSpec {
+	const fleet = resolveFleetConfig(
+		{
+			name: "agency",
+			repositoryHosts: [github()],
+			sites: { harbour: { layout: "repo", url: "https://harbour.example.com", repository } },
+		},
+		"/fleet/fleet.config.ts",
+	);
+	return siteSpec(fleet, fleet.sites[0]!);
+}
+
+async function failure(run: Promise<unknown>): Promise<RepositoryHostError> {
+	const error = await run.then(
+		() => undefined,
+		(thrown: unknown) => thrown,
+	);
+	if (!(error instanceof RepositoryHostError))
+		throw new Error(`Expected a host error, got ${String(error)}`);
+	return error;
+}
+
+describe("the GitHub repository host", () => {
+	let api: FakeGitHub;
+	let host: RepositoryHost;
+
+	beforeEach(() => {
+		api = new FakeGitHub();
+		api.createRepository(REPOSITORY);
+		api.pushBranch(REPOSITORY, BRANCH);
+		host = createGitHubHost({}, { fetch: api.fetch, now: () => 1_800_000_000_000 }).withContext({
+			env: { GITHUB_TOKEN },
+		});
+	});
+
+	it("sends the token as a header, and never in a URL or a body", async () => {
+		await host.findRepository(site());
+		await host.ensurePullRequest!(site(), INPUT);
+		await host.pullRequest!(site(), BRANCH);
+
+		expect(api.calls.length).toBeGreaterThan(4);
+		for (const call of api.calls) {
+			expect(call.headers.authorization).toBe(`Bearer ${GITHUB_TOKEN}`);
+			expect(call.headers["x-github-api-version"]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+			expect(call.path).not.toContain(GITHUB_TOKEN);
+			expect(JSON.stringify(call.body ?? null)).not.toContain(GITHUB_TOKEN);
+		}
+	});
+
+	it("reads the token from the variable the config names", async () => {
+		const named = createGitHubHost({ tokenEnv: "AGENCY_GITHUB_TOKEN" }, { fetch: api.fetch });
+
+		expect(named.credentialEnv).toEqual(["AGENCY_GITHUB_TOKEN"]);
+		expect(
+			await named
+				.withContext({ env: { AGENCY_GITHUB_TOKEN: GITHUB_TOKEN } })
+				.findRepository(site()),
+		).toMatchObject({ defaultBranch: "main" });
+		const error = await failure(
+			named.withContext({ env: { GITHUB_TOKEN } }).findRepository(site()),
+		);
+		expect(error.code).toBe("CREDENTIAL_MISSING");
+		expect(error.message).toContain("AGENCY_GITHUB_TOKEN");
+	});
+
+	it.each([
+		["https://github.com/example-agency/harbour-site", true],
+		["https://github.com.example.net/example-agency/harbour-site", false],
+		["http://github.com/example-agency/harbour-site", false],
+		["git@github.com:example-agency/harbour-site.git", false],
+	])("handles %s, and so gets to send its token there: %s", (repository, claimed) => {
+		const hosted = github();
+		const fleet = resolveFleetConfig(
+			{
+				name: "agency",
+				repositoryHosts: [git(), hosted],
+				sites: { harbour: { layout: "repo", url: "https://harbour.example.com", repository } },
+			},
+			"/fleet/fleet.config.ts",
+		);
+
+		expect(repositoryHostFor(fleet, fleet.sites[0]!) === hosted).toBe(claimed);
+	});
+
+	it("gives Git the token as a password, with the user name GitHub takes for any token", () => {
+		expect(host.gitCredentials!(site())).toEqual({
+			username: "x-access-token",
+			password: GITHUB_TOKEN,
+		});
+	});
+
+	it("reads a repository URL with or without .git, and returns the address without credentials", async () => {
+		const found = await host.findRepository(site(`https://github.com/${REPOSITORY}.git`));
+
+		expect(found).toEqual({
+			repository: `https://github.com/${REPOSITORY}`,
+			cloneUrl: `https://github.com/${REPOSITORY}.git`,
+			defaultBranch: "main",
+			empty: false,
+		});
+	});
+
+	it.each([
+		"https://github.com/example-agency",
+		"https://github.com/example-agency/harbour-site/tree/main",
+		"https://github.com/example-agency/harbour%2Fsite",
+		"https://github.com/example-agency/..",
+		"https://github.com/example-agency/..git",
+		"https://github.com/example-agency/.",
+	])("refuses %s before it sends a request", async (repository) => {
+		const error = await failure(host.findRepository(site(repository)));
+
+		expect(error.code).toBe("REPOSITORY_INVALID");
+		expect(api.calls).toEqual([]);
+	});
+
+	it("asks for the pull request of the branch in this repository only", async () => {
+		await host.pullRequest!(site(), BRANCH);
+
+		const query = new URL(`https://api.github.com${api.calls[0]!.path}`).searchParams;
+		expect(query.get("head")).toBe(`example-agency:${BRANCH}`);
+		expect(query.get("state")).toBe("all");
+	});
+
+	describe("a branch with more than one pull request", () => {
+		const elsewhere = { head: BRANCH, base: "staging", title: "Try the update on staging" };
+
+		beforeEach(() => {
+			api.pushBranch(REPOSITORY, "staging");
+		});
+
+		it("reads the open pull request, not a newer one that was closed", async () => {
+			const ours = await host.ensurePullRequest!(site(), INPUT);
+			api.closePullRequest(api.openPullRequest(REPOSITORY, elsewhere));
+
+			expect(await host.pullRequest!(site(), BRANCH)).toMatchObject({
+				url: ours.url,
+				state: "open",
+			});
+		});
+
+		it("updates the pull request into the base, not a newer one into another branch", async () => {
+			const ours = await host.ensurePullRequest!(site(), INPUT);
+			const theirs = api.openPullRequest(REPOSITORY, elsewhere);
+
+			const updated = await host.ensurePullRequest!(site(), {
+				...INPUT,
+				title: "Update EmDash to 1.7.0",
+			});
+
+			expect(updated).toMatchObject({ url: ours.url, title: "Update EmDash to 1.7.0" });
+			expect(theirs).not.toBe(ours.url);
+			expect(api.repositories.get(REPOSITORY)!.pulls.map((pull) => pull.title)).toEqual([
+				"Update EmDash to 1.7.0",
+				"Try the update on staging",
+			]);
+		});
+
+		it("reads the pull request into the entry's `ref` when two are open", async () => {
+			await host.ensurePullRequest!(site(), INPUT);
+			api.openPullRequest(REPOSITORY, elsewhere);
+			const fleet = resolveFleetConfig(
+				{
+					name: "agency",
+					repositoryHosts: [github()],
+					sites: {
+						harbour: {
+							layout: "repo",
+							url: "https://harbour.example.com",
+							repository: `https://github.com/${REPOSITORY}`,
+							ref: "main",
+						},
+					},
+				},
+				"/fleet/fleet.config.ts",
+			);
+
+			const read = await host.pullRequest!(siteSpec(fleet, fleet.sites[0]!), BRANCH);
+
+			expect(read?.title).toBe(INPUT.title);
+		});
+	});
+
+	it("changes the title, the body and the base of the open pull request", async () => {
+		api.pushBranch(REPOSITORY, "release");
+		const first = await host.ensurePullRequest!(site(), INPUT);
+
+		const second = await host.ensurePullRequest!(site(), {
+			...INPUT,
+			base: "release",
+			title: "Update EmDash to 1.6.1",
+			body: "Another body.",
+		});
+
+		expect(second.url).toBe(first.url);
+		expect(api.repositories.get(REPOSITORY)!.pulls).toEqual([
+			expect.objectContaining({
+				title: "Update EmDash to 1.6.1",
+				body: "Another body.",
+				base: "release",
+			}),
+		]);
+	});
+
+	describe("checks", () => {
+		const checks = async () => (await host.pullRequest!(site(), BRANCH))!.checks;
+		const sha = () => api.sha(REPOSITORY, BRANCH);
+
+		beforeEach(async () => {
+			await host.ensurePullRequest!(site(), INPUT);
+		});
+
+		it("are none for a commit without a status or a check run", async () => {
+			expect(await checks()).toBe("none");
+		});
+
+		it.each([
+			["passing", "success", [{ status: "completed", conclusion: "success" }]],
+			["passing", undefined, [{ status: "completed", conclusion: "skipped" }]],
+			["passing", "success", []],
+			["pending", "success", [{ status: "in_progress", conclusion: null }]],
+			["pending", "pending", [{ status: "completed", conclusion: "success" }]],
+			["pending", undefined, [{ status: "queued", conclusion: null }]],
+			["failing", "failure", [{ status: "completed", conclusion: "success" }]],
+			["failing", "success", [{ status: "completed", conclusion: "failure" }]],
+			["failing", undefined, [{ status: "completed", conclusion: "timed_out" }]],
+			["failing", "success", [{ status: "completed", conclusion: "cancelled" }]],
+			[
+				"failing",
+				"pending",
+				[
+					{ status: "in_progress", conclusion: null },
+					{ status: "completed", conclusion: "failure" },
+				],
+			],
+		] as const)(
+			"are %s for the status %s and the check runs %j",
+			async (expected, status, runs) => {
+				if (status) api.statuses.set(sha(), status);
+				api.checkRuns.set(sha(), [...runs]);
+
+				expect(await checks()).toBe(expected);
+			},
+		);
+
+		it("are unknown, not passing, when the token can't read check runs", async () => {
+			api.statuses.set(sha(), "success");
+			api.checkRunsReadable = false;
+
+			expect(await checks()).toBe("unknown");
+		});
+
+		it("are failing when the readable part fails, whatever the other part holds", async () => {
+			api.statuses.set(sha(), "failure");
+			api.checkRunsReadable = false;
+
+			expect(await checks()).toBe("failing");
+		});
+
+		it("are unknown when there are more check runs than one answer holds", async () => {
+			api.checkRuns.set(
+				sha(),
+				Array.from({ length: 101 }, () => ({ status: "completed", conclusion: "success" })),
+			);
+
+			expect(await checks()).toBe("unknown");
+		});
+
+		it("are read for the branch's newest commit", async () => {
+			api.statuses.set(sha(), "failure");
+			const pushed = api.pushBranch(REPOSITORY, BRANCH);
+			api.statuses.set(pushed, "success");
+
+			expect(await checks()).toBe("passing");
+		});
+
+		it("aren't read for a pull request that is merged or closed", async () => {
+			const opened = (await host.pullRequest!(site(), BRANCH))!;
+			api.statuses.set(sha(), "failure");
+			api.mergePullRequest(opened.url);
+			api.calls.length = 0;
+
+			expect(await host.pullRequest!(site(), BRANCH)).toMatchObject({
+				state: "merged",
+				checks: "unknown",
+			});
+			expect(api.calls.map((call) => call.path.split("?")[0])).toEqual([
+				`/repos/${REPOSITORY}/pulls`,
+			]);
+		});
+	});
+
+	describe("errors", () => {
+		it("says how long the rate limit lasts, from the reset time", async () => {
+			api.next = rateLimited({ "x-ratelimit-remaining": "0", "x-ratelimit-reset": "1800000090" });
+
+			const error = await failure(host.findRepository(site()));
+
+			expect(error.code).toBe("RATE_LIMITED");
+			expect(error.retryAfterSeconds).toBe(90);
+			expect(api.calls).toHaveLength(1);
+		});
+
+		it("says how long a secondary rate limit lasts, from Retry-After", async () => {
+			api.next = rateLimited({ "retry-after": "45" }, 429);
+
+			const error = await failure(host.ensurePullRequest!(site(), INPUT));
+
+			expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 45 });
+			expect(api.repositories.get(REPOSITORY)!.pulls).toEqual([]);
+		});
+
+		it("names the variable of a token GitHub refuses, and not the token", async () => {
+			const refused = createGitHubHost({}, { fetch: api.fetch }).withContext({
+				env: { GITHUB_TOKEN: "ghp_ARevokedTokenWith36Characters0000000" },
+			});
+
+			const error = await failure(refused.findRepository(site()));
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("GITHUB_TOKEN");
+			expect(error.message).not.toContain("ghp_");
+		});
+
+		it("says what a token without the permission may not do", async () => {
+			api.next = new Response(
+				JSON.stringify({ message: "Resource not accessible by personal access token" }),
+				{ status: 403, headers: { "x-ratelimit-remaining": "4999" } },
+			);
+
+			const error = await failure(host.ensurePullRequest!(site(), INPUT));
+
+			expect(error.code).toBe("CREDENTIAL_REFUSED");
+			expect(error.message).toContain("Resource not accessible by personal access token");
+		});
+
+		it("doesn't follow a renamed repository's redirect with the token, and says that it moved", async () => {
+			api.moved.add(REPOSITORY);
+
+			const error = await failure(host.findRepository(site()));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).toContain(`/repos/${REPOSITORY} moved`);
+			expect(error.message).toContain("`repository`");
+			expect(api.calls).toHaveLength(1);
+		});
+
+		it.each(["main&calc", "-u", "main..next", "a b"])(
+			"stops at the default branch %s instead of passing it to Git",
+			async (branch) => {
+				api.next = new Response(JSON.stringify({ default_branch: branch }), { status: 200 });
+
+				expect((await failure(host.findRepository(site()))).code).toBe("HOST_ERROR");
+			},
+		);
+
+		it("stops at an answer it can't read instead of guessing", async () => {
+			api.next = new Response(JSON.stringify({ full_name: REPOSITORY }), { status: 200 });
+
+			expect((await failure(host.findRepository(site()))).code).toBe("HOST_ERROR");
+		});
+
+		it("keeps a long or hostile error message short", async () => {
+			api.next = new Response(JSON.stringify({ message: "x".repeat(5000) }), { status: 500 });
+
+			const error = await failure(host.findRepository(site()));
+
+			expect(error.message.length).toBeLessThan(400);
+		});
+
+		it("reports a network failure without the request's headers", async () => {
+			const unreachable = createGitHubHost(
+				{},
+				{
+					fetch: async (_input, init) => {
+						throw new TypeError(`fetch failed: ${JSON.stringify(init?.headers)}`, {
+							cause: Object.assign(new Error("getaddrinfo ENOTFOUND api.github.com"), {
+								code: "ENOTFOUND",
+							}),
+						});
+					},
+				},
+			).withContext({ env: { GITHUB_TOKEN } });
+
+			const error = await failure(unreachable.findRepository(site()));
+
+			expect(error.code).toBe("HOST_ERROR");
+			expect(error.message).toContain("ENOTFOUND");
+			expect(error.message).not.toContain(GITHUB_TOKEN);
+		});
+	});
+});

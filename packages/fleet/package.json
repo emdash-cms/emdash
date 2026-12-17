@@ -33,6 +33,7 @@
 		"citty": "^0.2.2",
 		"emdash": "workspace:*",
 		"kysely": "catalog:",
+		"upgrade-emdash": "workspace:*",
 		"zod": "catalog:"
 	},
 	"peerDependencies": {

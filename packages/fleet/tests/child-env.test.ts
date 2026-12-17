@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+
+import { gitEnvironment, repositoryCodeEnvironment } from "../src/child-env.js";
+
+const SOURCE = {
+	PATH: "/usr/bin",
+	HOME: "/home/operator",
+	LANG: "de_DE.UTF-8",
+	LC_ALL: "de_DE.UTF-8",
+	https_proxy: "http://proxy.example.com:3128",
+	NODE_EXTRA_CA_CERTS: "/etc/ssl/corp.pem",
+	GITHUB_TOKEN: "ghp_a",
+	GH_TOKEN: "ghp_b",
+	CLOUDFLARE_API_TOKEN: "cf",
+	AWS_SECRET_ACCESS_KEY: "aws",
+	NPM_TOKEN: "npm",
+	NODE_AUTH_TOKEN: "npm2",
+	ACTIONS_ID_TOKEN_REQUEST_TOKEN: "oidc",
+	ACTIONS_RUNTIME_TOKEN: "runtime",
+	SSH_AUTH_SOCK: "/tmp/agent.sock",
+	GIT_ASKPASS: "/usr/bin/askpass",
+	NODE_OPTIONS: "--require /tmp/x.js",
+	npm_config__authToken: "npm3",
+	CI: "true",
+	GITHUB_ACTIONS: "true",
+	UNSET: undefined,
+};
+
+describe("the environment of a repository's code", () => {
+	it("holds where programs, the home directory, the locale, proxies and certificates are, and nothing else", () => {
+		expect(repositoryCodeEnvironment(SOURCE)).toEqual({
+			PATH: "/usr/bin",
+			HOME: "/home/operator",
+			LANG: "de_DE.UTF-8",
+			LC_ALL: "de_DE.UTF-8",
+			https_proxy: "http://proxy.example.com:3128",
+			NODE_EXTRA_CA_CERTS: "/etc/ssl/corp.pem",
+		});
+	});
+
+	it("adds what the caller names", () => {
+		expect(repositoryCodeEnvironment({ PATH: "/usr/bin" }, { NPM_TOKEN: "npm" })).toEqual({
+			PATH: "/usr/bin",
+			NPM_TOKEN: "npm",
+		});
+	});
+});
+
+describe("Git's environment", () => {
+	it("gets the SSH agent only for a command that talks to a server", () => {
+		expect(gitEnvironment(SOURCE)).not.toHaveProperty("SSH_AUTH_SOCK");
+		expect(gitEnvironment(SOURCE, {}, { remote: true }).SSH_AUTH_SOCK).toBe("/tmp/agent.sock");
+	});
+
+	it("never holds a token or a program that asks for a password", () => {
+		const env = gitEnvironment(SOURCE, {}, { remote: true });
+
+		expect(Object.keys(env).toSorted()).toEqual([
+			"HOME",
+			"LANG",
+			"LC_ALL",
+			"NODE_EXTRA_CA_CERTS",
+			"PATH",
+			"SSH_AUTH_SOCK",
+			"https_proxy",
+		]);
+	});
+});
