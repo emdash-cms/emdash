@@ -24,6 +24,7 @@ const form = await loadPublicFormDefinition({
 	formId,
 	baseUrl: Astro.url,
 	handlePublicPluginApiRoute,
+	locals: Astro.locals,
 });
 if (!form) return;
 
@@ -83,7 +84,7 @@ function fieldId(name: string): string {
 							field.condition ? JSON.stringify(field.condition) : undefined
 						}
 					>
-						{field.type !== "hidden" && field.type !== "checkbox" && (
+						{!["hidden", "checkbox", "radio", "checkbox-group"].includes(field.type) && (
 							<label class="ec-form-label" for={fieldId(field.name)}>
 								{field.label}
 								{field.required && (
@@ -162,6 +163,14 @@ function fieldId(name: string): string {
 						)}
 						{field.type === "radio" && (
 							<fieldset class="ec-form-radio-group" role="radiogroup">
+								<legend class="ec-form-label">
+									{field.label}
+									{field.required && (
+										<span class="ec-form-required" aria-hidden="true">
+											*
+										</span>
+									)}
+								</legend>
 								{(field.options || []).map((o) => (
 									<label class="ec-form-radio-label">
 										<input
@@ -190,6 +199,14 @@ function fieldId(name: string): string {
 						)}
 						{field.type === "checkbox-group" && (
 							<fieldset class="ec-form-checkbox-group">
+								<legend class="ec-form-label">
+									{field.label}
+									{field.required && (
+										<span class="ec-form-required" aria-hidden="true">
+											*
+										</span>
+									)}
+								</legend>
 								{(field.options || []).map((o) => (
 									<label class="ec-form-checkbox-label">
 										<input type="checkbox" name={field.name} value={o.value} />{" "}

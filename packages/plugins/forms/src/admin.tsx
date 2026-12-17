@@ -51,6 +51,7 @@ const LEADING_DIGIT = /^(\d)/;
 
 /** POST to a forms plugin API route with CSRF header. */
 function apiFetch(route: string, body?: unknown): Promise<Response> {
+	// oxlint-disable-next-line emdash/no-raw-url-path -- route is a literal path tail, which may contain slashes
 	return baseFetch(`${API}/${route}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
@@ -1470,7 +1471,7 @@ function SubmissionsPage() {
 															sub.status === "new"
 																? "success"
 																: sub.status === "archived"
-																	? "default"
+																	? "neutral"
 																	: "warning"
 														}
 													>
@@ -1525,7 +1526,7 @@ function SubmissionsPage() {
 									selectedSub.status === "new"
 										? "success"
 										: selectedSub.status === "archived"
-											? "default"
+											? "neutral"
 											: "warning"
 								}
 							>
@@ -1642,7 +1643,7 @@ function RecentSubmissionsWidget() {
 				return (
 					<div key={sub.id} className="flex items-center justify-between text-xs">
 						<div className="flex items-center gap-2 min-w-0">
-							<Badge variant={sub.status === "new" ? "success" : "default"}>{sub.status}</Badge>
+							<Badge variant={sub.status === "new" ? "success" : "neutral"}>{sub.status}</Badge>
 							<span className="truncate">{preview || formMap.get(sub.formId) || "Submission"}</span>
 						</div>
 						<span className="text-muted-foreground whitespace-nowrap ms-2">

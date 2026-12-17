@@ -25,6 +25,7 @@ import { MenuRepository } from "../../../src/database/repositories/menu.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import { type I18nConfig, setI18nConfig } from "../../../src/i18n/config.js";
 import { getMenu } from "../../../src/menus/index.js";
+import { cachedQuery, __setObjectCacheBackendForTests } from "../../../src/object-cache/index.js";
 import { requestCached } from "../../../src/request-cache.js";
 import { getTaxonomyTerms, resetTaxonomyDefsCacheForTests } from "../../../src/taxonomies/index.js";
 import {
@@ -36,6 +37,8 @@ import {
 vi.mock("astro:middleware", () => ({
 	defineMiddleware: (handler: unknown) => handler,
 }));
+
+const cacheConfig = vi.hoisted(() => ({ objectCacheEnabled: false }));
 
 const { MOCK_RUNTIME, createRequestScopedDb, getDb, prefetchLayoutData } = vi.hoisted(() => {
 	const ok = async () => ({ success: true });
@@ -72,6 +75,9 @@ vi.mock(
 	"virtual:emdash/config",
 	() => ({
 		default: {
+			get objectCacheEnabled() {
+				return cacheConfig.objectCacheEnabled;
+			},
 			database: { config: { binding: "DB" } },
 			auth: { mode: "none" },
 			i18n: { defaultLocale: "cs", locales: ["cs", "en", "de"] },
@@ -118,6 +124,7 @@ vi.mock("../../../src/loader.js", () => ({ getDb }));
 vi.mock("../../../src/astro/prefetch.js", () => ({ prefetchLayoutData }));
 
 import onRequest from "../../../src/astro/middleware.js";
+import requestContext from "../../../src/astro/middleware/request-context.js";
 
 function kyselyWith(adapter: DialectAdapter) {
 	return new Kysely({
@@ -140,7 +147,7 @@ function htmlNavigation(
 			headers: { accept: "text/html,application/xhtml+xml" },
 		}),
 		url: new URL(`https://example.com${path}`),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals,
 		...properties,
 		redirect: vi.fn(),
@@ -190,6 +197,8 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 	afterEach(() => {
 		setI18nConfig(null);
 		resetTaxonomyDefsCacheForTests();
+		cacheConfig.objectCacheEnabled = false;
+		__setObjectCacheBackendForTests(null);
 	});
 
 	const adapterWithoutFlag: DialectAdapter = {
@@ -345,13 +354,18 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 			const queriesAfterPrefetch = queryCount;
 			const pageLocale = locale ?? "cs";
 			const menu = await getMenu("primary", { locale: pageLocale });
+			expect(queryCount).toBe(queriesAfterPrefetch);
 			const terms = await getTaxonomyTerms("category", {
 				locale: pageLocale,
 				includeCounts: false,
 			});
 			expect(menu?.label).toBe(pageLocale === "en" ? "Main" : "Hlavní");
 			expect(terms.map((term) => term.label)).toEqual([pageLocale === "en" ? "English" : "Česky"]);
-			expect(queryCount).toBe(queriesAfterPrefetch);
+			// Only the term list is loaded on demand; definitions are prefetched.
+			expect(queryCount).toBe(queriesAfterPrefetch + 1);
+			const queriesAfterTerms = queryCount;
+			await getTaxonomyTerms("category", { locale: pageLocale, includeCounts: false });
+			expect(queryCount).toBe(queriesAfterTerms);
 			return new Response("<html></html>", { headers: { "content-type": "text/html" } });
 		});
 
@@ -365,19 +379,19 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 			i18n: { defaultLocale: "cs", locales: ["cs"] },
 		});
 		expect(counts.queryCount).toBeGreaterThan(0);
-		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch);
+		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch + 1);
 	});
 
 	it("uses the unconfigured i18n locale for implicit helpers", async () => {
 		const counts = await renderImplicitLayout({ targetLocale: "cs", pageLocale: "cs", i18n: null });
 		expect(counts.queryCount).toBeGreaterThan(0);
-		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch);
+		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch + 1);
 	});
 
 	it("measures the explicit-locale prefetch tradeoff for implicit consumers", async () => {
 		const legacy = await renderImplicitLayout({ targetLocale: undefined });
 		const current = await renderImplicitLayout({ targetLocale: "en" });
-		expect(legacy.queryCount).toBe(legacy.queriesAfterPrefetch);
+		expect(legacy.queryCount).toBe(legacy.queriesAfterPrefetch + 1);
 		expect(current.queryCount).toBeLessThanOrEqual(current.queriesAfterPrefetch + 2);
 		expect(current.queryCount).toBeLessThanOrEqual(legacy.queryCount + 2);
 	});
@@ -464,6 +478,80 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 		},
 	);
 
+	it.each([true, false, undefined])(
+		"shares fresh prefetched data with the render and rewrite (route cache: %s)",
+		async (enabled) => {
+			cacheConfig.objectCacheEnabled = true;
+			const values = new Map<string, string>();
+			const objectRead = vi.fn(async (key: string) => values.get(key) ?? null);
+			__setObjectCacheBackendForTests({
+				get: objectRead,
+				set: async (key, value) => {
+					values.set(key, value);
+				},
+				delete: async (key) => {
+					values.delete(key);
+				},
+			});
+			await cachedQuery({ namespace: "menus", key: "layout", load: async () => "stale" });
+			objectRead.mockClear();
+			const scope = { db: realDb, commit: vi.fn(), close: vi.fn() };
+			createRequestScopedDb.mockReturnValue(scope);
+			const read = () =>
+				requestCached("fresh-layout", () =>
+					cachedQuery({
+						namespace: "menus",
+						key: "layout",
+						load: async () => {
+							await realDb.selectFrom("_emdash_migrations").selectAll().limit(1).execute();
+							return "fresh";
+						},
+					}),
+				);
+			prefetchLayoutData.mockImplementation(async () => {
+				await read();
+			});
+			const notFound = createComponent(async (result, props, slots) => {
+				const Astro = result.createAstro(createAstro(), props, slots);
+				Astro.response.status = 404;
+				return render`<html><body>${await read()}</body></html>`;
+			});
+			const missing = createComponent(async (result, props, slots) => {
+				const Astro = result.createAstro(createAstro(), props, slots);
+				await read();
+				return Astro.rewrite("/404");
+			});
+			const container = await AstroContainer.create({
+				manifest: {
+					middleware: async () => ({
+						onRequest: (context, next) => {
+							Object.defineProperty(context, "cache", {
+								configurable: true,
+								value: enabled === undefined ? undefined : { enabled, set: vi.fn() },
+							});
+							return onRequest(context, () => requestContext(context, next));
+						},
+					}),
+				} as NonNullable<Parameters<typeof AstroContainer.create>[0]>["manifest"],
+			});
+			container.insertPageRoute("/404", notFound);
+			const response = await container.renderToResponse(missing, {
+				request: new Request("https://example.com/missing", { headers: { accept: "text/html" } }),
+			});
+			expect(response.status).toBe(404);
+			expect(await response.text()).toContain(enabled ? "fresh" : "stale");
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(prefetchLayoutData).toHaveBeenCalledOnce();
+			expect(createRequestScopedDb).toHaveBeenCalledOnce();
+			expect(rewriteQueryCount).toHaveBeenCalledTimes(enabled ? 1 : 0);
+			expect(objectRead).toHaveBeenCalledTimes(enabled ? 0 : 1);
+			expect(scope.commit).toHaveBeenCalledOnce();
+			expect(scope.close).toHaveBeenCalledOnce();
+			expect(response.headers.get("Server-Timing")).toContain("cache.miss;dur=1;");
+			expect(response.headers.get("Server-Timing")).toContain("cache.hit;dur=2;");
+		},
+	);
+
 	it("renders the target locale after rewriting across locale prefixes without a scoped database", async () => {
 		createRequestScopedDb.mockReturnValue(null);
 		const target = createComponent((result, props, slots) => {
@@ -539,6 +627,7 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 					cookies: {
 						get: (name: string) => (name === cookieName ? { value: "true" } : undefined),
 						set: vi.fn(),
+						headers: () => [],
 					},
 				},
 			});
@@ -556,6 +645,7 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 				cookies: {
 					get: (name: string) => (name === "astro-session" ? { value: "stale" } : undefined),
 					set: vi.fn(),
+					headers: () => [],
 				},
 			},
 		);

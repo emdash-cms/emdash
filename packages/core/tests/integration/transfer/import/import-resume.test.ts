@@ -501,6 +501,43 @@ describeEachDialect("site import resumption", (dialect) => {
 		);
 	});
 
+	it("does not starve pending collection cleanup after a slow collection chunk", async () => {
+		await preparePostsDeletion(ctx.db);
+		const staged = await stageGoldenImport(ctx.db, storage, dialect);
+		let now = 0;
+		const nowSpy = vi.spyOn(performance, "now").mockImplementation(() => now);
+		const download = storage.download;
+		storage.download = async (key) => {
+			const result = await download(key);
+			if (key.includes("records/collection/")) now += 6_000;
+			return result;
+		};
+
+		try {
+			let result: Awaited<ReturnType<typeof advanceImport>> | undefined;
+			for (let step = 0; step < 100; step++) {
+				result = await advanceImport({
+					db: ctx.db,
+					storage,
+					operationId: staged.operationId,
+					verify: verifyOk,
+				});
+				expect(result.operation.leaseToken).toBeNull();
+				if (result.nextRequestInMs === null) break;
+			}
+
+			expect(result?.nextRequestInMs).toBeNull();
+			expect(result?.operation.state).toBe("complete");
+			expect(await deletedPostsSourceCount(ctx.db)).toBe(0);
+			expect(await new SchemaRegistry(ctx.db).getCollection("posts")).toMatchObject({
+				id: ids.posts,
+			});
+		} finally {
+			nowSpy.mockRestore();
+			storage.download = download;
+		}
+	});
+
 	it("cancels after cleanup finalizes without importing the collection", async () => {
 		await preparePostsDeletion(ctx.db);
 		const staged = await stageGoldenImport(ctx.db, storage, dialect);

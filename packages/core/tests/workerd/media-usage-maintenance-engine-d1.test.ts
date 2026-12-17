@@ -7,7 +7,11 @@ import { kyselyLogOption } from "../../src/database/instrumentation.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
 import { MediaUsageRepository } from "../../src/database/repositories/media-usage.js";
 import type { Database } from "../../src/database/types.js";
-import { refreshContentMediaUsage } from "../../src/media/usage/content-refresh.js";
+import { MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION } from "../../src/media/usage/activation.js";
+import {
+	refreshContentMediaUsage,
+	refreshContentMediaUsageForWorkBatch,
+} from "../../src/media/usage/content-refresh.js";
 import {
 	repairContentMediaUsageAll,
 	repairContentMediaUsageCollection,
@@ -17,6 +21,7 @@ import {
 	MEDIA_USAGE_MAINTENANCE_LIMITS,
 	runMediaUsageMaintenanceStep,
 } from "../../src/media/usage/maintenance-engine.js";
+import { CONTENT_SOURCE_SCHEMA_VERSION } from "../../src/media/usage/types.js";
 import { createRequestMetrics, runWithContext } from "../../src/request-context.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
@@ -136,6 +141,63 @@ it("keeps the largest entry step below the shared reservation", async () => {
 	console.info(`PR8_D1_MAINTENANCE_STEP=${JSON.stringify(measurement)}`);
 });
 
+it("finishes abandoned repair coverage across bounded D1 maintenance ticks", async () => {
+	const fixture = await createMediaUsageAdmissionFixture(adminDb, "d1_abandoned_repair");
+	await adminDb
+		.updateTable("_emdash_media_usage_activation")
+		.set({ runtime_generation: MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION })
+		.execute();
+	for (let index = 0; index < 24; index++) {
+		await insertMediaUsageMeasurementEntry(
+			adminDb,
+			fixture,
+			`recovery-${index}`,
+			mediaUsageMeasurementData(1, `recovery-${index}`),
+		);
+	}
+	await adminDb
+		.updateTable("_emdash_media_usage_index_status")
+		.set({
+			status: "running",
+			cursor: "interrupted-bulk-repair",
+			started_at: "2000-01-01T00:00:00.000Z",
+			schema_version: 0,
+			reconciliation_required: 1,
+		})
+		.where("collection_id", "=", fixture.collectionId)
+		.execute();
+
+	let completed = false;
+	for (let tick = 0; tick < 50; tick++) {
+		const { db, metrics, measurement } = instrumentedD1();
+		try {
+			await runWithContext({ editMode: false, metrics }, () => runMediaUsageMaintenanceStep(db));
+		} finally {
+			await db.destroy();
+		}
+		expect(measurement.queries).toBeLessThan(MEDIA_USAGE_MAINTENANCE_LIMITS.eventQueryCeiling);
+		const status = await adminDb
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["status", "schema_version", "reconciliation_required", "cursor"])
+			.where("collection_id", "=", fixture.collectionId)
+			.executeTakeFirstOrThrow();
+		if (status.status === "complete") {
+			expect(status).toEqual({
+				status: "complete",
+				schema_version: CONTENT_SOURCE_SCHEMA_VERSION,
+				reconciliation_required: 0,
+				cursor: null,
+			});
+			completed = true;
+			break;
+		}
+	}
+	expect(completed).toBe(true);
+	expect(
+		await new MediaUsageRepository(adminDb).findCurrentUsageByMediaId("recovery-0-body-0"),
+	).toHaveLength(1);
+});
+
 it("bounds a large content repair and preserves its partial status", async () => {
 	const slug = `d1_repair_${Date.now().toString(36)}`;
 	const collection = await seedRepairCollection(slug, 180, 1);
@@ -167,6 +229,51 @@ it("bounds a large content repair and preserves its partial status", async () =>
 	expect(writes).toHaveLength(0);
 	expect(measurement.queries).toBeLessThan(900);
 	expect(metrics.dbCount).toBe(measurement.queries);
+});
+
+it("finishes a collection larger than one request's query budget by repeating the repair", async () => {
+	const slug = `d1_repeat_${Date.now().toString(36)}`;
+	const count = 400;
+	const collection = await seedRepairCollection(slug, count, 1);
+
+	let previousIndexed = 0;
+	let finalResult: Awaited<ReturnType<typeof repairOnce>>["result"] | undefined;
+	for (let attempt = 0; attempt < 6 && !finalResult; attempt++) {
+		const { result, measurement } = await repairOnce(slug);
+		expect(measurement.queries).toBeLessThan(900);
+		if (result.status === "complete") {
+			finalResult = result;
+			break;
+		}
+		expect(result.status).toBe("partial");
+		expect(result.lastErrorCode).toBe("CONTENT_USAGE_QUERY_LIMIT");
+		// Each run must get further than the one before, never stop at the same entry.
+		expect(result.indexedSourceCount).toBeGreaterThan(previousIndexed);
+		previousIndexed = result.indexedSourceCount;
+	}
+
+	expect(finalResult).toMatchObject({ status: "complete", indexedSourceCount: count });
+	await expect(
+		adminDb
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["status", "indexed_source_count", "last_error_code"])
+			.where("collection_id", "=", collection.id)
+			.executeTakeFirstOrThrow(),
+	).resolves.toEqual({ status: "complete", indexed_source_count: count, last_error_code: null });
+});
+
+it("re-checks an indexed collection in far fewer queries than it has entries", async () => {
+	const slug = `d1_recheck_${Date.now().toString(36)}`;
+	const count = 400;
+	await seedRepairCollection(slug, count, 1);
+	for (let attempt = 0; attempt < 6; attempt++) {
+		if ((await repairOnce(slug)).result.status === "complete") break;
+	}
+
+	const { result, measurement } = await repairOnce(slug);
+
+	expect(result).toMatchObject({ status: "complete", indexedSourceCount: count });
+	expect(measurement.queries).toBeLessThan(count / 4);
 });
 
 it("does not apply the repair reservation to an ordinary usage refresh", async () => {
@@ -267,6 +374,30 @@ it("does not count sources as failed when their collections were never started",
 	expect(measurement.rowsWritten).toBe(0);
 });
 
+it("publishes a large work batch with reads in proportion to the batch", async () => {
+	const slug = `d1_batch_${Date.now().toString(36)}`;
+	const count = 400;
+	const collection = await seedRepairCollection(slug, count, 1);
+	const { db, measurement, metrics } = instrumentedD1();
+	const results = await runWithContext({ editMode: false, metrics }, () =>
+		refreshContentMediaUsageForWorkBatch(
+			db,
+			Array.from({ length: count }, (_, index) => ({
+				collectionId: collection.id,
+				collectionSlug: slug,
+				contentId: `${slug}-${index}`,
+			})),
+		),
+	);
+	await db.destroy();
+
+	expect([...results.values()].filter((result) => result.success)).toHaveLength(count);
+	expect(
+		await adminDb.selectFrom("_emdash_media_usage_generation_writes").selectAll().execute(),
+	).toHaveLength(0);
+	expect(measurement.rowsRead).toBeLessThan(20_000);
+});
+
 async function seedRepairCollection(slug: string, count: number, occurrences: number) {
 	await adminDb
 		.updateTable("_emdash_media_usage_activation")
@@ -297,6 +428,15 @@ async function seedRepairCollection(slug: string, count: number, occurrences: nu
 		`.execute(adminDb);
 	}
 	return collection;
+}
+
+async function repairOnce(slug: string) {
+	const { db, measurement, metrics } = instrumentedD1();
+	const result = await runWithContext({ editMode: false, metrics }, () =>
+		repairContentMediaUsageCollection(db, { collectionSlug: slug }),
+	);
+	await db.destroy();
+	return { result, measurement };
 }
 
 function instrumentedD1() {

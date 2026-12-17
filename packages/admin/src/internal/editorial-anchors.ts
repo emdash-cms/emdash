@@ -1,8 +1,20 @@
-/**
- * Editorial comment anchors: how a thread points at text, and how it is found
- * again after the content changes.
- *
- * Server-safe: the editor and the server resolve anchors with the same code.
- */
+export {
+	EDITORIAL_CONTEXT_MAX_LENGTH,
+	EDITORIAL_QUOTE_MAX_LENGTH,
+	blockText,
+	createTextAnchor,
+	locateQuote,
+	posToTextOffset,
+	resolveAnchor,
+	sameAnchor,
+	textOffsetToPos,
+} from "@emdash-cms/internal-utils/editorial-anchors";
 
-export * from "../editorial-anchors.js";
+export type {
+	EditorialAnchor,
+	EditorialTextAnchor,
+	InlineNodeLike,
+	QuoteLookup,
+	ResolvedAnchor,
+	TextblockLike,
+} from "@emdash-cms/internal-utils/editorial-anchors";

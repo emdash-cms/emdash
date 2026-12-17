@@ -29,7 +29,7 @@ export {
 	touchedFields,
 	writeField,
 } from "../co-editing/layout.js";
-export { CLOSE_CODES } from "../co-editing/types.js";
+export { CLOSE_CODES } from "@emdash-cms/internal-utils/co-editing-types";
 
 export type { LayoutField } from "../co-editing/layout.js";
 export type {
@@ -40,4 +40,4 @@ export type {
 	OutsideValue,
 	RoomAccess,
 	RoomMessage,
-} from "../co-editing/types.js";
+} from "@emdash-cms/internal-utils/co-editing-types";

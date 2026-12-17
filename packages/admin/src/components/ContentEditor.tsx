@@ -1228,13 +1228,24 @@ export function ContentEditor({
 	const closeComments = React.useCallback(() => setCommentsOpen(false), []);
 
 	const handleBlockSidebarOpen = useStableCallback((panel: BlockSidebarPanel) => {
-		setBlockSidebarPanel(panel);
+		setBlockSidebarPanel((previous) => {
+			if (previous && previous !== panel) previous.onClose();
+			return panel;
+		});
 		if (!roomForMarginAndSettings) setCommentsOpen(false);
 	});
 
 	const handleBlockSidebarClose = React.useCallback(() => {
 		setBlockSidebarPanel((previous) => {
 			previous?.onClose();
+			return null;
+		});
+	}, []);
+	// Several rich text editors share the sidebar, so an editor may only close its own panel.
+	const closeBlockSidebarPanel = React.useCallback((panel: BlockSidebarPanel) => {
+		setBlockSidebarPanel((previous) => {
+			if (previous !== panel) return previous;
+			previous.onClose();
 			return null;
 		});
 	}, []);
@@ -2188,13 +2199,13 @@ export function ContentEditor({
 			references?: Record<string, string[]>;
 		} = {
 			data: formDataRef.current,
-			slug: slugRef.current || undefined,
+			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
 		};
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -2441,8 +2452,10 @@ export function ContentEditor({
 			return;
 		}
 		cancelPendingAutosave();
-		// A room saves the edits itself before it publishes.
-		const payload = room ? undefined : createSavePayload();
+		const payload =
+			!room && (hasPendingSaveRef.current || pendingAutosaveStateRef.current !== null)
+				? createSavePayload()
+				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
 		setIsPublishing(true);
@@ -3238,6 +3251,8 @@ export function ContentEditor({
 													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
 													const isDocumentBody =
 														field.kind === "portableText" && name === "content";
+													const hostsRichText =
+														field.kind === "portableText" || field.kind === "blocks";
 													const fieldProps: Omit<FieldRendererProps, "value"> = {
 														name,
 														field,
@@ -3255,10 +3270,8 @@ export function ContentEditor({
 														onArrowUpAtStart:
 															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 														pluginBlocks,
-														onBlockSidebarOpen:
-															field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose:
-															field.kind === "portableText" ? handleBlockSidebarClose : undefined,
+														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
+														onBlockSidebarClose: hostsRichText ? closeBlockSidebarPanel : undefined,
 														manifest,
 														readOnly,
 														timezone,
@@ -3861,8 +3874,8 @@ interface FieldRendererProps {
 	pluginBlocks?: PluginBlockDef[];
 	/** Callback when a block node requests sidebar space */
 	onBlockSidebarOpen?: (panel: BlockSidebarPanel) => void;
-	/** Callback when a block node closes its sidebar */
-	onBlockSidebarClose?: () => void;
+	/** Callback when a block node closes its sidebar, with the panel it opened */
+	onBlockSidebarClose?: (panel: BlockSidebarPanel) => void;
 	/** Admin manifest for resolving sandboxed field widget elements */
 	manifest?: import("../lib/api/client.js").AdminManifest | null;
 	/** Staged reference selections for every reference field, by field slug. */
@@ -3909,17 +3922,30 @@ function quietControlProps(chrome: FieldChrome, required: boolean | undefined) {
 	};
 }
 
-/** Kumo's Select keeps `aria-describedby` and `aria-invalid` off its trigger, so they are set on it here. */
-function DescribedSelect({ chrome, children }: { chrome: FieldChrome; children: React.ReactNode }) {
+/**
+ * Kumo's Select keeps `aria-describedby`, `aria-invalid` and `aria-required` off its trigger, so
+ * they are set on it here. A native `required` would also mark the trigger, but the browser then
+ * shows its message at Base UI's hidden input, away from the field.
+ */
+function DescribedSelect({
+	chrome,
+	required,
+	children,
+}: {
+	chrome?: FieldChrome;
+	required: boolean | undefined;
+	children: React.ReactNode;
+}) {
 	const ref = React.useRef<HTMLDivElement>(null);
-	const { describedBy, invalid } = chrome;
 	React.useLayoutEffect(() => {
 		const trigger = ref.current?.querySelector('[role="combobox"]');
 		if (!trigger) return;
-		if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
-		else trigger.removeAttribute("aria-describedby");
-		if (invalid) trigger.setAttribute("aria-invalid", "true");
-		else trigger.removeAttribute("aria-invalid");
+		if (chrome?.describedBy) trigger.setAttribute("aria-describedby", chrome.describedBy);
+		else if (chrome) trigger.removeAttribute("aria-describedby");
+		if (chrome?.invalid) trigger.setAttribute("aria-invalid", "true");
+		else if (chrome) trigger.removeAttribute("aria-invalid");
+		if (required) trigger.setAttribute("aria-required", "true");
+		else trigger.removeAttribute("aria-required");
 	});
 	return (
 		<div ref={ref} className="contents">
@@ -4230,10 +4256,13 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				<div className="w-fit max-w-full">
+					<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				</div>
 			);
 
 		case "portableText": {
+			const imageDarkVariant = !Array.isArray(field.options) && field.options?.darkVariant === true;
 			if (chrome) {
 				return (
 					<div
@@ -4254,6 +4283,7 @@ function FieldRenderer({
 							onBlockSidebarOpen={onBlockSidebarOpen}
 							onBlockSidebarClose={onBlockSidebarClose}
 							editable={!readOnly}
+							imageDarkVariant={imageDarkVariant}
 						/>
 					</div>
 				);
@@ -4286,6 +4316,7 @@ function FieldRenderer({
 						onBlockSidebarClose={onBlockSidebarClose}
 						editable={!readOnly}
 						collaboration={collaboration}
+						imageDarkVariant={imageDarkVariant}
 					/>
 				</div>
 			);
@@ -4338,7 +4369,7 @@ function FieldRenderer({
 			}
 			if (chrome) {
 				return (
-					<DescribedSelect chrome={chrome}>
+					<DescribedSelect chrome={chrome} required={field.required}>
 						<Select
 							id={id}
 							aria-labelledby={chrome.labelledBy}
@@ -4364,19 +4395,21 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Select
-					id={id}
-					label={label}
-					value={typeof value === "string" ? value : ""}
-					onValueChange={(v) => handleChange(v ?? "")}
-					items={selectItems}
-				>
-					{selectOptions.map((opt) => (
-						<Select.Option key={opt.value} value={opt.value}>
-							{opt.label}
-						</Select.Option>
-					))}
-				</Select>
+				<DescribedSelect required={field.required}>
+					<Select
+						id={id}
+						label={label}
+						value={typeof value === "string" ? value : ""}
+						onValueChange={(v) => handleChange(v ?? "")}
+						items={selectItems}
+					>
+						{selectOptions.map((opt) => (
+							<Select.Option key={opt.value} value={opt.value}>
+								{opt.label}
+							</Select.Option>
+						))}
+					</Select>
+				</DescribedSelect>
 			);
 		}
 
@@ -4521,6 +4554,7 @@ function FieldRenderer({
 				required?: boolean;
 				options?: string[];
 				validation?: { allowedMimeTypes?: string[] };
+				darkVariant?: boolean;
 			}>;
 			return (
 				<RepeaterField

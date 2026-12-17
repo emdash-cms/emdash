@@ -177,6 +177,26 @@ describe("cloudflare stream hosted player mapping", () => {
 	});
 });
 
+describe("cloudflare stream signed-URL videos", () => {
+	const signedVideo = { ...streamVideo(), uid: "SIGNED", requireSignedURLs: true };
+
+	it("omits videos that require signed URLs from list() but keeps paginating", async () => {
+		mockFetch(apiResponse([streamVideo(), signedVideo]));
+
+		const result = await provider.list({});
+		expect(result.items.map((item) => item.id)).toEqual(["UID"]);
+		expect(result.nextCursor).toBe("SIGNED");
+	});
+
+	it("returns null from get() for a video that requires signed URLs", async () => {
+		mockFetch(apiResponse(signedVideo));
+
+		const get = provider.get?.bind(provider);
+		if (!get) throw new Error("Stream provider does not implement get");
+		expect(await get("SIGNED")).toBeNull();
+	});
+});
+
 describe("cloudflare stream getEmbed", () => {
 	it("takes the poster from previewUrl, where list()/get() actually report it", async () => {
 		// Regression: reading only `meta.thumbnail` dropped the poster for every

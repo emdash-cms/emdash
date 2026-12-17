@@ -23,6 +23,7 @@ import { ArrowSquareOut, ArrowUp, CheckCircle, X } from "@phosphor-icons/react";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
+import { apiPath } from "../utils/api-path.js";
 import { EDITORIAL_HIGHLIGHT } from "./editorial-highlight.js";
 import {
 	INLINE_EDITOR_UI_STYLES,
@@ -236,7 +237,7 @@ function fillCountLabel({ locale, forms }: CommentsCountLabel, count: number): s
 }
 
 function threadUrlOf(options: CommentsPopoverOptions, threadId: string): string {
-	return `${options.threadsUrl}/${encodeURIComponent(threadId)}`;
+	return `${options.threadsUrl}${String(apiPath`/${threadId}`)}`;
 }
 
 function replyDraftKey(options: CommentsPopoverOptions, threadId: string): string {

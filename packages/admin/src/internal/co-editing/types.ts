@@ -1,3 +1,11 @@
-/** The co-editing room's shared data shapes and close codes, for code that must not load Yjs. */
+export { CLOSE_CODES } from "@emdash-cms/internal-utils/co-editing-types";
 
-export * from "../../co-editing/types.js";
+export type {
+	AwarenessEntry,
+	CloseCode,
+	Message,
+	Notice,
+	OutsideValue,
+	RoomAccess,
+	RoomMessage,
+} from "@emdash-cms/internal-utils/co-editing-types";

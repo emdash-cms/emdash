@@ -359,6 +359,64 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		expect(contentMutations(server.requests)).toHaveLength(2);
 	});
 
+	it("publishes without sending a redundant PUT when there are no pending edits", async () => {
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await publishNow(screen);
+		await vi.advanceTimersByTimeAsync(0);
+
+		const mutations = contentMutations(server.requests);
+		expect(mutations.map(({ method }) => method)).toEqual(["POST"]);
+		expect(mutations[0]?.body).toEqual({ _rev: "rev-initial" });
+	});
+
+	it("flushes a clean-looking value before publish after an older autosave", async () => {
+		const autosave = deferredResponse();
+		server = createMockServer({
+			onPut: (request, index) =>
+				index === 0
+					? autosave.promise
+					: contentResponse(
+							makeItem({
+								_rev: "rev-corrective",
+								data: request.body?.data as Record<string, unknown>,
+							}),
+						),
+		});
+		const screen = await renderEditPage();
+		const title = screen.getByRole("textbox", { name: "Title" });
+
+		await title.fill("Autosave title");
+		await vi.advanceTimersByTimeAsync(2000);
+		await title.fill("Draft title");
+		(await getPublishAction(screen)).element().click();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(contentMutations(server.requests).map(({ method }) => method)).toEqual(["PUT"]);
+
+		autosave.resolve(
+			contentResponse(
+				makeItem({
+					_rev: "rev-autosave",
+					data: { title: "Autosave title", website: "" },
+				}),
+			),
+		);
+		await vi.waitFor(() => {
+			expect(contentMutations(server!.requests).map(({ method }) => method)).toEqual([
+				"PUT",
+				"PUT",
+				"POST",
+			]);
+		});
+		const mutations = contentMutations(server.requests);
+		expect(mutations[1]?.body).toMatchObject({
+			data: { title: "Draft title" },
+			_rev: "rev-autosave",
+		});
+		expect(mutations[2]?.body).toEqual({ _rev: "rev-corrective" });
+	});
+
 	it.each([
 		["refreshes content-derived views after a successful publish", true],
 		["keeps views cached after a failed publish", false],

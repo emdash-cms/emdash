@@ -60,6 +60,10 @@ vi.mock("../src/components/settings/BackupSettings.js", () => ({
 	BackupSettings: () => <div>Backups content</div>,
 }));
 
+vi.mock("../src/components/settings/CacheSettings.js", () => ({
+	CacheSettings: () => <div>Cache settings content</div>,
+}));
+
 vi.mock("../src/components/settings/EmailSettings.js", () => ({
 	EmailSettings: () => <div>Email settings content</div>,
 }));
@@ -113,6 +117,7 @@ const WRAPPED_ROUTES: Array<[string, string]> = [
 	["/settings/general", "General settings content"],
 	["/settings/social", "Social settings content"],
 	["/settings/seo", "SEO settings content"],
+	["/settings/cache", "Cache settings content"],
 	["/users", "Users page content"],
 	["/import/wordpress", "WordPress import content"],
 	["/plugins-manager/test-plugin/settings", "Plugin settings content"],

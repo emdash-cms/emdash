@@ -42,7 +42,7 @@ function form(): FormDefinition {
 }
 
 /** Parses the body as the route does, so the handler sees the schema's output. */
-function context(body: unknown, media?: Record<string, unknown>) {
+function context(body: unknown, media?: Record<string, unknown>, def: FormDefinition = form()) {
 	const upload = vi.fn(async (_name: string, _type: string, bytes: ArrayBuffer) => ({
 		mediaId: "m1",
 		storageKey: "k1",
@@ -53,7 +53,7 @@ function context(body: unknown, media?: Record<string, unknown>) {
 		input: submitSchema.parse(body),
 		storage: {
 			forms: {
-				get: async (id: string) => (id === "upload" ? form() : null),
+				get: async (id: string) => (id === "upload" ? def : null),
 				updateIf: async () => ({ applied: false }),
 				query: async () => ({ items: [] }),
 			},
@@ -148,5 +148,57 @@ describe("file uploads on public submissions", () => {
 
 		await expect(submitHandler(ctx as never)).rejects.toMatchObject({ status: 415 });
 		expect(remove).toHaveBeenCalledWith("m1");
+	});
+});
+
+describe("file type restrictions on public submissions", () => {
+	function restricted(accept: string): FormDefinition {
+		const def = form();
+		const field = def.pages[0]!.fields[0]!;
+		field.validation = { ...field.validation, accept };
+		return def;
+	}
+
+	const file = (filename: string, contentType: string) => ({
+		formId: "upload",
+		data: {},
+		files: { attachment: { filename, contentType, bytes: [255, 216, 255] } },
+	});
+
+	it("rejects a file whose declared type is outside an extension-only accept list", async () => {
+		const { ctx, upload } = context(file("photo.png", "image/jpeg"), undefined, restricted(".png"));
+
+		await expect(submitHandler(ctx as never)).rejects.toMatchObject({ status: 400 });
+		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("rejects a file whose declared type is outside a MIME accept list", async () => {
+		const { ctx, upload } = context(
+			file("photo.jpg", "image/jpeg"),
+			undefined,
+			restricted("image/png"),
+		);
+
+		await expect(submitHandler(ctx as never)).rejects.toMatchObject({ status: 400 });
+		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("accepts a file whose name and declared type both match the accept list", async () => {
+		for (const [name, type, accept] of [
+			["photo.png", "image/png", ".png"],
+			["photo.JPG", "image/jpeg", ".jpeg, .jpg"],
+			["photo", "image/webp", "image/*"],
+			["notes.pdf", "application/pdf", "application/pdf"],
+			[
+				"cv.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				".docx",
+			],
+			["memo.wav", "audio/x-wav", ".wav"],
+		] as const) {
+			const { ctx, upload } = context(file(name, type), undefined, restricted(accept));
+			await submitHandler(ctx as never);
+			expect(upload).toHaveBeenCalledOnce();
+		}
 	});
 });

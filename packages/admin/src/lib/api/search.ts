@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
 
 export interface SearchEnableResult {
 	success: boolean;
@@ -22,7 +23,7 @@ export async function setSearchEnabled(
 	enabled: boolean,
 	weights?: Record<string, number>,
 ): Promise<SearchEnableResult> {
-	const response = await apiFetch(`${API_BASE}/search/enable`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/search/enable`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ collection, enabled, weights }),

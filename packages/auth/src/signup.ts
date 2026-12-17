@@ -184,12 +184,18 @@ export async function completeSignup(
 		throw new SignupError("user_exists", "An account with this email already exists");
 	}
 
+	// The domain's settings may have changed since the token was sent.
+	const signup = await canSignup(adapter, authToken.email);
+	if (!signup) {
+		throw new SignupError("domain_not_allowed", "Signup is not allowed for this email domain");
+	}
+
 	// Create user
 	const user = await adapter.createUser({
 		email: authToken.email,
 		name: userData.name,
 		avatarUrl: userData.avatarUrl,
-		role: authToken.role,
+		role: signup.role < authToken.role ? signup.role : authToken.role,
 		emailVerified: true,
 	});
 

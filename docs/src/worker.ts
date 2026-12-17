@@ -29,7 +29,7 @@ function buildMcpServer(env: Env): McpServer {
 		name: "emdash-docs",
 		version: "1.0.0",
 	});
-	const aiSearch = (env as { AI_SEARCH?: Env["AI_SEARCH"] }).AI_SEARCH;
+	const aiSearch = env.AI_SEARCH;
 	if (!aiSearch) {
 		server.registerTool("search_docs", searchDocsTool, async () => ({
 			content: [

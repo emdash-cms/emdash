@@ -19,7 +19,7 @@ This guide covers setup, policy, and the rules around opening a PR. For code pat
 
 ## Prerequisites
 
-- **Node.js** 22+
+- **Node.js** 22.23.4+ (or 24+)
 - **pnpm** 10+ (`corepack enable` if you don't have it)
 - **Git**
 

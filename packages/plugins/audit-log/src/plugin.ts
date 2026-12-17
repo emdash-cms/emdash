@@ -168,6 +168,7 @@ export default {
 					collection: event.collection,
 					resourceId: event.id,
 					resourceType: "content",
+					...(event.actor ? { userId: event.actor.id } : {}),
 					changes: beforeRecord ? { before: beforeRecord } : undefined,
 				};
 
@@ -188,6 +189,7 @@ export default {
 					action: "media:upload",
 					resourceId: event.media.id,
 					resourceType: "media",
+					...(event.actor ? { userId: event.actor.id } : {}),
 				};
 
 				try {

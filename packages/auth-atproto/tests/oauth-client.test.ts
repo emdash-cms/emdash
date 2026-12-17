@@ -1,6 +1,18 @@
+import {
+	createFetchHostTransport,
+	setDefaultHostTransport,
+	setSystemDnsResolver,
+} from "emdash/internal/egress/testing";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { resolveAtprotoProfile } from "../src/oauth-client.js";
+
+// Send address-checked requests through the mocked globalThis.fetch, and treat
+// the reserved example.com names as public instead of looking them up.
+setDefaultHostTransport(createFetchHostTransport());
+setSystemDnsResolver(async (hostname) =>
+	hostname.endsWith(".example.com") ? ["93.184.216.34"] : [],
+);
 
 const LOCALHOST_RE = /^http:\/\/localhost/;
 
