@@ -166,7 +166,7 @@ corner  -        -       -           no         -     none        2026-11-29  re
 ```
 
 - `MIGRATIONS` says how many core migrations of the project's build the database of a `shared` site lacks, or `none`. It is `-` for a `repo` site and for a project that isn't built.
-- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1. The command reads the site's database before it contacts the site, and asks a removed site without the site's stored headers and token, because the hostname may belong to someone else by then.
+- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1. The command reads the site's database before it contacts the site, and asks a removed site without the site's stored headers and token, because the hostname may belong to someone else by then. A site whose database it couldn't read isn't sent its token either, so that run shows no newest version for it.
 
 Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable.
 

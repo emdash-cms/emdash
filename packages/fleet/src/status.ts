@@ -134,13 +134,16 @@ async function readLatest(
 	};
 }
 
-/** `removed`: the site's marker says so, and the site is asked without its stored headers and token. */
+/**
+ * `withhold`: why the site's token isn't sent. A removed site is also asked
+ * without its stored headers.
+ */
 async function siteStatus(
 	site: FleetSite,
 	env: FleetEnv,
 	timeoutMs: number,
 	dependencies: SiteRequests,
-	removed: boolean,
+	withhold: "removed" | "unread" | undefined,
 ): Promise<StatusSite> {
 	const { origin, hostname } = new URL(site.url);
 	const credential = siteTokenSource(site, env);
@@ -165,7 +168,7 @@ async function siteStatus(
 	);
 	const health = await send(
 		new URL(HEALTH_PATH, origin),
-		{ headers: removed ? {} : credential.headers },
+		{ headers: withhold === "removed" ? {} : credential.headers },
 		timeoutMs,
 		reach.fetch,
 	);
@@ -200,8 +203,14 @@ async function siteStatus(
 			: {}),
 	});
 
-	if (removed) {
-		result.steps.push(latestSkipped("the site is marked as removed, so its token isn't sent"));
+	if (withhold) {
+		result.steps.push(
+			latestSkipped(
+				withhold === "removed"
+					? "the site is marked as removed, so its token isn't sent"
+					: "the site's database wasn't read, so its token isn't sent",
+			),
+		);
 		return result;
 	}
 	if (credential.source === "none") {
@@ -258,7 +267,8 @@ async function mapConcurrently<Item, Result>(
  * migrations are pending, and a removed site that doesn't answer as EmDash is
  * `skipped`, not `failed`. The site's database is read first: a removed site
  * is asked without its stored headers and its token, because its hostname may
- * be someone else's by now.
+ * be someone else's by now, and a site whose database wasn't read isn't sent
+ * its token.
  */
 export async function status(
 	fleet: LoadedFleet,
@@ -270,8 +280,9 @@ export async function status(
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 	const platform = platformReader(fleet, env);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
-		const removed = (await platform?.removed(site)) ?? false;
-		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, removed);
+		const removed = await platform?.removed(site);
+		const withhold = removed ? "removed" : platform && removed === undefined ? "unread" : undefined;
+		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, withhold);
 		await platform?.read(site, result);
 		return result;
 	});

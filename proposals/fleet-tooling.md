@@ -222,7 +222,7 @@ Checks an entry the operator added for an existing site. The tool reads `/_emdas
 For each selected site, or every site when nothing is selected:
 
 - The running version and deployment from `/_emdash/api/health`, which needs no token.
-- The newest available version from `GET /_emdash/api/admin/core-update`, when the site has a token and isn't marked as removed. That route needs a token with the `admin` scope. With a provider, the tool reads the site's marker before it contacts the site, and asks a removed site for its health without the site's stored headers.
+- The newest available version from `GET /_emdash/api/admin/core-update`, when the site has a token and isn't marked as removed. That route needs a token with the `admin` scope. With a provider, the tool reads the site's marker before it contacts the site, and asks a removed site for its health without the site's stored headers. It sends no token to a site whose database it couldn't read.
 - For a `repo` site, an open update pull request with its state and checks, when the repository host's token is set.
 - Reachable or not, and the HTTP status.
 - Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and `CLOUDFLARE_API_TOKEN` is set. Otherwise those columns are left out, and a removed site shows as unreachable. The tool reads both through the provider's database connection: the marker, and the names in core's migrations table, which it compares with the migrations of the project's build. It starts no process for this, and without a build of the project the migrations column stays empty.

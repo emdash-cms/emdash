@@ -357,6 +357,37 @@ describe("status with a provider", () => {
 		expect(result.sites[0]).not.toHaveProperty("removed");
 	});
 
+	it("sends no token to a site whose database it couldn't read, and still sends the stored headers", async () => {
+		await createDatabases();
+		saveCredentials(sites.bakery.url, {
+			accessToken: "ec_pat_stored_token",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "stored-secret" },
+		});
+		refusal.failure = new Error("denied");
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "health", status: "done" },
+			{
+				name: "latest",
+				status: "skipped",
+				detail: "the site's database wasn't read, so its token isn't sent",
+			},
+			{
+				name: "platform",
+				status: "skipped",
+				detail: "couldn't read the site's database: denied",
+			},
+		]);
+		expect(sites.bakery.requests.map((request) => request.path)).toEqual(["/_emdash/api/health"]);
+		expect(sites.bakery.requests[0]?.headers).not.toHaveProperty("authorization");
+		expect(sites.bakery.requests[0]?.headers["cf-access-client-secret"]).toBe("stored-secret");
+	});
+
 	it("stops reading the platform after it refused a request for its rate", async () => {
 		await createDatabases();
 		refusal.failure = new FleetProviderError("RATE_LIMITED", "The platform refused it.", {

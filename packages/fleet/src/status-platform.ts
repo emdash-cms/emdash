@@ -19,10 +19,11 @@ export interface PlatformReader {
 	/** The provider's name. */
 	readonly provider: string;
 	/**
-	 * Whether the site's marker says it was removed. `status` asks before it
-	 * contacts the site. The site's database is read once, also for `read`.
+	 * Whether the site's marker says it was removed, or `undefined` when the
+	 * site's database wasn't read. `status` asks before it contacts the site.
+	 * The site's database is read once, also for `read`.
 	 */
-	removed(site: FleetSite): Promise<boolean>;
+	removed(site: FleetSite): Promise<boolean | undefined>;
 	read(site: FleetSite, status: StatusSite): Promise<void>;
 }
 
@@ -139,7 +140,7 @@ export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReade
 	return {
 		provider: unbound.name,
 		async removed(site) {
-			return (await factsOf(site)).removed === true;
+			return (await factsOf(site)).removed;
 		},
 		async read(site, status) {
 			const facts = await factsOf(site);
