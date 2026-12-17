@@ -43,6 +43,27 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect((await run.inspect(loaded)).missing).toEqual([]);
 	});
 
+	it("lets reconcile create a deployed site's missing other storage, and says to deploy the site", async () => {
+		const loaded = run.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await run.provider().deleteResources(run.spec(loaded), ["otherStorage"]);
+		run.observed.calls.length = 0;
+
+		const result = await reconcile(loaded, {
+			select: { all: true },
+			env: run.platform.env,
+			dependencies: commands.dependencies,
+		});
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: { message: expect.stringContaining('Run `deploy` for "bakery"') },
+		});
+		expect(result.sites[0]?.steps.find((step) => step.name === "storage")?.status).toBe("done");
+		expect((await run.inspect(loaded)).missing).not.toContain("otherStorage");
+		expect(run.observed.calls).not.toContain("deploy");
+	});
+
 	it("doesn't let reconcile finish a site with a build of another emdash than the tool runs", async () => {
 		const loaded = run.fleet();
 		run.observed.failNext = "deploy";
