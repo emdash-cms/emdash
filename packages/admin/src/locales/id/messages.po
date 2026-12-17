@@ -1413,7 +1413,7 @@ msgstr "Nama tidak dapat dihasilkan dari label ini. Ketik secara manual mengguna
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:134
 msgid "A new version of EmDash is ready"
-msgstr "Versi baru dari EmDash siap"
+msgstr "Versi baru EmDash sudah siap"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -4283,7 +4283,7 @@ msgstr "Salin token"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:153
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
 msgid "Copy update command"
-msgstr "Salin perintah perbarui"
+msgstr "Salin perintah pembaruan"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
