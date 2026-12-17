@@ -1045,6 +1045,7 @@ class CloudflareProvider implements FleetProvider {
 				const found = await this.#find(type, name);
 				if (found) report.otherStorage.push({ binding, name, id: found.id ?? name });
 			}
+			if (report.otherStorage.length < other.length) report.missing.push("otherStorage");
 		}
 		return report;
 	}
