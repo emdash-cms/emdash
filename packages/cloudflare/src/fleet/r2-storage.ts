@@ -29,8 +29,17 @@ function unsupported(operation: string): never {
 export function r2RestStorage(options: R2RestStorageOptions): Storage {
 	const { api } = options;
 	const bucketPath = `/accounts/${encodeURIComponent(options.accountId)}/r2/buckets/${encodeURIComponent(options.bucket)}`;
-	const objectPath = (key: string) =>
-		`${bucketPath}/objects/${key.split("/").map(encodeURIComponent).join("/")}`;
+	const objectPath = (key: string) => {
+		const segments = key.split("/");
+		// A URL resolves these segments, which would point the request outside the bucket.
+		if (segments.some((segment) => segment === "." || segment === "..")) {
+			throw new FleetProviderError(
+				"PLATFORM_ERROR",
+				`The object ${key} in the R2 bucket ${options.bucket} has a "." or ".." path segment, so the provider can't name it in an API request. Delete that object in the Cloudflare dashboard, then run the command again.`,
+			);
+		}
+		return `${bucketPath}/objects/${segments.map(encodeURIComponent).join("/")}`;
+	};
 
 	return {
 		async upload({ key, body, contentType }) {
