@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -603,6 +603,26 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(site.error?.message).toContain("names no package manager");
 		expect(await test.git.branch(REPOSITORY, "main")).toBeUndefined();
 		expect((await test.platform()).deployments).toEqual({});
+	});
+
+	it("fails at files, and writes nothing through it, when the template's package.json is a symbolic link", async () => {
+		const target = join(root, "another-project.json");
+		const manifest = JSON.stringify({ name: "another-project" });
+		await writeFile(target, manifest);
+		const download = test.templates.download;
+		test.templates.download = async (template, directory, credentials) => {
+			await download(template, directory, credentials);
+			await rm(join(directory, "package.json"));
+			await symlink(target, join(directory, "package.json"));
+		};
+
+		const site = await run();
+
+		expect(site.status).toBe("failed");
+		expect(statuses(site)).toMatchObject({ checkout: "done", files: "failed" });
+		expect(statuses(site).storage).toBeUndefined();
+		expect(site.error?.message).toContain("package.json is a symbolic link");
+		expect(await readFile(target, "utf8")).toBe(manifest);
 	});
 
 	it("fails the build step, and pushes nothing, when the template builds another emdash than the tool runs", async () => {

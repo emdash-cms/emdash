@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 
 import {
@@ -251,12 +251,18 @@ async function projectDirectory(run: RepoRun, checkout: SiteCheckout): Promise<s
 	if (projectDir !== workDir && !projectDir.startsWith(`${workDir}${sep}`)) {
 		throw new Error(`The entry's \`project\`, ${run.site.project}, is outside the repository.`);
 	}
-	if (!existsSync(join(projectDir, "package.json"))) {
+	const manifest = join(projectDir, "package.json");
+	if (!existsSync(manifest)) {
 		const where = relative(workDir, projectDir) || "its root";
 		throw new Error(
 			checkout.head
 				? `The repository has no package.json in ${where}. Set the entry's \`project\` to the Astro project's directory.`
 				: `The template has no package.json in ${where}. Check the directory the template names${run.site.project ? " and the entry's `project`" : ""}.`,
+		);
+	}
+	if (!checkout.head && (await lstat(manifest)).isSymbolicLink()) {
+		throw new Error(
+			"The template's package.json is a symbolic link. The tool names the package in the file itself, never through a link.",
 		);
 	}
 	return projectDir;
