@@ -3,6 +3,7 @@ import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { FleetProviderError, requireProvider, siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
+import { openSiteDatabase } from "./remove.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -10,7 +11,7 @@ import {
 	type SiteStatus,
 	type SiteStep,
 } from "./result.js";
-import { checkOwnership, clearRemoved, readSiteDatabase } from "./site-database.js";
+import { checkOwnership, clearRemoved } from "./site-database.js";
 
 export interface RestoreOptions {
 	/** The variables that credentials are read from. Default: `process.env`. */
@@ -54,9 +55,13 @@ export async function restore(
 
 	const report = await provider.inspect(spec);
 	if (!report.found.database) throw refuse(`the database ${spec.names.database} doesn't exist`);
-	const db = await provider.connectDatabase(spec);
+	const { db, state } = await openSiteDatabase(
+		provider,
+		spec,
+		(reason) =>
+			`"${key}" wasn't restored: the database ${spec.names.database} couldn't be read: ${redact(reason)}${reason.endsWith(".") ? "" : "."} Nothing was changed.`,
+	);
 	try {
-		const state = await readSiteDatabase(db);
 		const { marker } = state;
 		if (
 			state.foreign ||

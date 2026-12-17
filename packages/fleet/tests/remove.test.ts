@@ -391,6 +391,18 @@ describe("remove", () => {
 		expect(removal.exports).toEqual([]);
 	});
 
+	it("stops with the reason when the site's database can't be read", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		run.observed.failNext = "connectDatabase";
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			name: "FleetProviderError",
+			code: "PLATFORM_ERROR",
+			message: `"bakery" wasn't removed: the database ${run.spec(loaded).names.database} couldn't be read: injected failure in connectDatabase. Nothing was changed.`,
+		});
+		expect(removal.exports).toEqual([]);
+	});
+
 	it("tells the operator of a repo site to disable its pipeline", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		const repo = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
@@ -516,6 +528,26 @@ process.exit(1);`,
 		await expect(cliExporter(cli).export(exported(join(dir, "bakery.emdash")))).rejects.toThrow(
 			"emdash site export failed: Token lacks required scope",
 		);
+	});
+});
+
+describe("reconcile --restore", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+
+	it("stops with the reason when the site's database can't be read", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await remove(loaded, "bakery", removal.options());
+		run.observed.failNext = "connectDatabase";
+
+		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			name: "FleetProviderError",
+			code: "PLATFORM_ERROR",
+			message: `"bakery" wasn't restored: the database ${run.spec(loaded).names.database} couldn't be read: injected failure in connectDatabase. Nothing was changed.`,
+		});
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
 });
 

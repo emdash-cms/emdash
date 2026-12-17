@@ -4,7 +4,9 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
+import type { Database } from "emdash";
 import { getCredentials } from "emdash/internal/cli/credentials";
+import type { Kysely } from "kysely";
 import { z } from "zod";
 
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
@@ -17,6 +19,7 @@ import {
 	siteSpec,
 	type FleetProvider,
 	type ResourceRef,
+	type SiteSpec,
 } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import {
@@ -26,7 +29,12 @@ import {
 	type SiteStatus,
 	type SiteStep,
 } from "./result.js";
-import { checkOwnership, markRemoved, readSiteDatabase } from "./site-database.js";
+import {
+	checkOwnership,
+	markRemoved,
+	readSiteDatabase,
+	type SiteDatabaseState,
+} from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
 import { resolveSiteToken, type SiteToken } from "./site-token.js";
 
@@ -213,6 +221,27 @@ async function requireExportToken(
 	}
 }
 
+/**
+ * Connects to a site's database and reads it. A read that fails for another
+ * reason than the provider's own becomes a `PLATFORM_ERROR` with `message`'s
+ * text, so the command stops with that message and not with a stack trace.
+ */
+export async function openSiteDatabase(
+	provider: FleetProvider,
+	spec: SiteSpec,
+	message: (reason: string) => string,
+): Promise<{ db: Kysely<Database>; state: SiteDatabaseState }> {
+	let db: Kysely<Database> | undefined;
+	try {
+		db = await provider.connectDatabase(spec);
+		return { db, state: await readSiteDatabase(db) };
+	} catch (error) {
+		await db?.destroy();
+		if (error instanceof FleetProviderError) throw error;
+		throw new FleetProviderError("PLATFORM_ERROR", message(errorMessage(error)));
+	}
+}
+
 function exportEnvironment(
 	fleet: LoadedFleet,
 	provider: FleetProvider,
@@ -290,9 +319,13 @@ export async function remove(
 			`the database ${spec.names.database} doesn't exist, so there is no site to remove.`,
 		);
 	}
-	const db = await provider.connectDatabase(spec);
+	const { db, state } = await openSiteDatabase(
+		provider,
+		spec,
+		(reason) =>
+			`"${key}" wasn't removed: the database ${spec.names.database} couldn't be read: ${redact(reason)}${reason.endsWith(".") ? "" : "."} Nothing was changed.`,
+	);
 	try {
-		const state = await readSiteDatabase(db);
 		const { marker } = state;
 		if (
 			state.foreign ||
