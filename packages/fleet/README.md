@@ -101,4 +101,4 @@ const fleet = await loadFleetConfig({ cwd: "/path/to/fleet" });
 const result = list(fleet);
 ```
 
-`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.
+`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value it finds, such as `sites.bakery.url`.

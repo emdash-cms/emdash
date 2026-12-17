@@ -125,7 +125,7 @@ function firstIssue(error: z.ZodError): { path: string; message: string } {
 
 /**
  * Validates a config's default export and applies `defaults` to every site.
- * Throws `CONFIG_INVALID` naming the path of the first wrong value.
+ * Throws `CONFIG_INVALID` naming the path of the first wrong value it finds.
  */
 export function resolveFleetConfig(value: unknown, configPath: string): LoadedFleet {
 	const parsed = fleetConfigSchema.safeParse(value);
