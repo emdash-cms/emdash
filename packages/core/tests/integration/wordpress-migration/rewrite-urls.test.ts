@@ -503,6 +503,33 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		},
 	);
 
+	it.each([
+		"https://cdn.example.org/notice-300x200.png",
+		"https://cdn.example.org/notice.png?rendition=other",
+	])("does not heuristically match an alternate source %s", async (src) => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "notice.png",
+			mimeType: "image/png",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const body = [
+			{ _type: "image", asset: { provider: "local", _ref: item.id, src }, width: 300, height: 200 },
+		];
+		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('separate-source', 'separate-source', 'published', ${JSON.stringify(body)})`.execute(
+			ctx.db,
+		);
+		expect(
+			(await rewriteUrls(ctx.db, { "https://cdn.example.org/notice.png": newUrl }, () => undefined))
+				.updated,
+		).toBe(0);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'separate-source'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+	});
+
 	it("hydrates an ID-only inline reference from the imported media map", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "id-only.jpg",

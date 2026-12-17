@@ -174,7 +174,11 @@ export function rewritePortableTextUrls(
 				) {
 					const renderedAsset = resolveImageMedia(block).asset;
 					const source = renderedAsset.url || renderedAsset._ref;
-					const newUrl = findMatchingUrl(source, exactMap, baseMap);
+					// Alternate source shapes may name unrelated renditions in existing content.
+					const newUrl =
+						typeof asset.url === "string" && asset.url
+							? findMatchingUrl(source, exactMap, baseMap)
+							: (exactMap[source] ?? null);
 					const media = importedMedia.get(newUrl ?? source);
 					let imageChanged = false;
 					if (media) {
