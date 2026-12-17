@@ -83,7 +83,6 @@ describe("the GitHub repository host", () => {
 	it.each([
 		["https://github.com/example-agency/harbour-site", true],
 		["https://github.com.example.net/example-agency/harbour-site", false],
-		["http://github.com/example-agency/harbour-site", false],
 		["git@github.com:example-agency/harbour-site.git", false],
 	])("handles %s, and so gets to send its token there: %s", (repository, claimed) => {
 		const hosted = github();
@@ -97,6 +96,15 @@ describe("the GitHub repository host", () => {
 		);
 
 		expect(repositoryHostFor(fleet, fleet.sites[0]!) === hosted).toBe(claimed);
+	});
+
+	it("links a file on a branch, and encodes what would end the link in Markdown", () => {
+		expect(host.fileUrl!(site(), BRANCH, "web/.emdash/UPGRADE.md")).toBe(
+			`https://github.com/${REPOSITORY}/blob/${BRANCH}/web/.emdash/UPGRADE.md`,
+		);
+		expect(host.fileUrl!(site(), BRANCH, "a (b)/x y.md")).toBe(
+			`https://github.com/${REPOSITORY}/blob/${BRANCH}/a%20%28b%29/x%20y.md`,
+		);
 	});
 
 	it("gives Git the token as a password, with the user name GitHub takes for any token", () => {
@@ -417,6 +425,47 @@ describe("the GitHub repository host", () => {
 
 			expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 45 });
 			expect(api.repositories.get(REPOSITORY)!.pulls).toEqual([]);
+		});
+
+		describe("a secondary rate limit that names no time", () => {
+			const limited = (status: number) =>
+				new Response(
+					JSON.stringify({
+						message:
+							"You have exceeded a secondary rate limit. Please wait a few minutes before you try again.",
+					}),
+					// GitHub sends the primary limit's reset time with every answer.
+					{
+						status,
+						headers: { "x-ratelimit-remaining": "4000", "x-ratelimit-reset": "1800003600" },
+					},
+				);
+
+			it.each([429, 403])("is a rate limit of a minute, answered with %i", async (status) => {
+				api.next = limited(status);
+
+				const error = await failure(host.findRepository(site()));
+
+				expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 60 });
+				expect(error.message).toContain("60 seconds");
+			});
+
+			it("is one on a read of the checks too, where another 403 only leaves them unknown", async () => {
+				await host.ensurePullRequest!(site(), INPUT);
+				const checked = createGitHubHost(
+					{},
+					{
+						fetch: async (input, init) =>
+							new URL(input instanceof Request ? input.url : input).pathname.includes("/check-runs")
+								? limited(403)
+								: api.fetch(input, init),
+					},
+				).withContext({ env: { GITHUB_TOKEN } });
+
+				const error = await failure(checked.pullRequest!(site(), BRANCH));
+
+				expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 60 });
+			});
 		});
 
 		it("names the variable of a token GitHub refuses, and not the token", async () => {

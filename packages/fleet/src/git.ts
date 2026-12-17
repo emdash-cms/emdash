@@ -1,9 +1,9 @@
 import { dirname } from "node:path";
 
 import { gitEnvironment } from "./child-env.js";
-import type { CommitAuthor } from "./config.js";
+import { LOOPBACK_HOSTS, type CommitAuthor } from "./config.js";
 import type { FleetEnv } from "./env.js";
-import { outputTail, runProcess, type ProcessOutput } from "./process.js";
+import { findProgram, outputTail, runProcess, type ProcessOutput } from "./process.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import type { GitCredentials } from "./repository-host.js";
 
@@ -13,11 +13,10 @@ const PASSWORD_VARIABLE = "EMDASH_FLEET_GIT_PASSWORD";
 // Git runs a helper that starts with `!` through its shell. The values come
 // from Git's environment, so they are in no argument and in no file.
 const CREDENTIAL_HELPER = `!f() { if test "$1" = get; then printf 'username=%s\\npassword=%s\\n' "$${USERNAME_VARIABLE}" "$${PASSWORD_VARIABLE}"; fi; }; f`;
-const ALLOWED_PROTOCOLS = "file:git:http:https:ssh";
+const ALLOWED_PROTOCOLS = "file:http:https:ssh";
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 // A hooks path that can't be a directory, so nothing can be put into it.
 const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
-const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 // oxlint-disable-next-line no-control-regex -- a credential that holds a line break or NUL would corrupt Git's credential protocol
 const CREDENTIAL_UNSAFE_PATTERN = /[\u0000\n\r]/;
 
@@ -42,8 +41,6 @@ export interface GitCommand {
 	/** The repository the command runs in. */
 	gitDir?: string;
 	workTree?: string;
-	/** Default: `gitDir`'s parent, the work tree, or the runner's directory. */
-	cwd?: string;
 	/** The server the command talks to. Only such a command gets credentials and the SSH agent. */
 	remote?: GitRemote;
 	/** Added to the command's environment. */
@@ -89,9 +86,11 @@ function credentialOrigin(url: string): string | undefined {
  * that remote's origin, in place of the operator's own helpers, so the token
  * is in no URL, no argument and no config file, and no helper stores it.
  *
- * A command without a repository runs in a directory made for it, with the
- * search for a repository stopped there, so it reads no repository's
- * configuration.
+ * Git is the program an absolute `PATH` entry names, and every command runs
+ * in a directory made for it: a checkout holds files of the repository's
+ * choosing, and a program is also looked for in the directory it starts in.
+ * For a command without a repository the search for one stops at that
+ * directory, so it reads no repository's configuration.
  */
 export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 	const identity: Record<string, string> = options.author
@@ -103,7 +102,10 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 			}
 		: {};
 
+	let program: string | undefined;
+
 	const run = async (args: string[], command: GitCommand = {}): Promise<ProcessOutput> => {
+		program ??= findProgram("git", options.env ?? process.env);
 		const config = [
 			"-c",
 			`core.hooksPath=${NO_HOOKS}`,
@@ -149,23 +151,18 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 			...(command.gitDir ? [`--git-dir=${command.gitDir}`] : []),
 			...(command.workTree ? [`--work-tree=${command.workTree}`] : []),
 		];
-		let cwd = command.cwd ?? command.workTree ?? command.gitDir;
-		let ownDir: string | undefined;
-		if (!cwd) {
-			ownDir = makeTemporaryDirectory("git");
-			cwd = ownDir;
-			env.GIT_CEILING_DIRECTORIES = dirname(ownDir);
-		}
+		const ownDir = makeTemporaryDirectory("git");
+		if (!command.gitDir) env.GIT_CEILING_DIRECTORIES = dirname(ownDir);
 		let output: ProcessOutput;
 		try {
-			output = await runProcess("git", [...config, ...location, ...args], {
-				cwd,
+			output = await runProcess(program, [...config, ...location, ...args], {
+				cwd: ownDir,
 				env: gitEnvironment(options.env, env, { remote: command.remote !== undefined }),
 				input: command.input,
 				timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 			});
 		} finally {
-			if (ownDir) await removeTree(ownDir);
+			await removeTree(ownDir);
 		}
 		if (output.truncated) {
 			throw new GitError(`git ${args[0]} printed more than the tool reads`, output);

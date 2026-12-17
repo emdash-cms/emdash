@@ -8,6 +8,7 @@ import type { FleetSite, LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { childEnvironment, FleetProviderError, siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
+import type { SiteStep } from "./result.js";
 import { readMarker } from "./site-database.js";
 import type { StatusSite } from "./status.js";
 
@@ -17,14 +18,36 @@ const MIGRATIONS_TABLE = "_emdash_migrations";
 export interface PlatformReader {
 	/** The provider's name. */
 	readonly provider: string;
+	/**
+	 * Whether the site's marker says it was removed, or `undefined` when the
+	 * site's database wasn't read. `status` asks before it contacts the site.
+	 * The site's database is read once, also for `read`.
+	 */
+	removed(site: FleetSite): Promise<boolean | undefined>;
 	read(site: FleetSite, status: StatusSite): Promise<void>;
 }
 
+interface PlatformFacts {
+	removed?: boolean;
+	removedAt?: string;
+	pendingMigrations?: number;
+	step: SiteStep;
+	error?: { code: string; message: string };
+}
+
+/** The migrations a database has applied: none when it has no migrations table yet. */
 async function appliedMigrations(db: Kysely<Database>): Promise<Set<string>> {
-	const { rows } = await sql<{
-		name: string;
-	}>`select ${sql.ref("name")} from ${sql.ref(MIGRATIONS_TABLE)}`.execute(db);
-	return new Set(rows.map((row) => row.name));
+	try {
+		const { rows } = await sql<{
+			name: string;
+		}>`select ${sql.ref("name")} from ${sql.ref(MIGRATIONS_TABLE)}`.execute(db);
+		return new Set(rows.map((row) => row.name));
+	} catch (error) {
+		if (error instanceof FleetProviderError) throw error;
+		const tables = await db.introspection.getTables();
+		if (tables.some((table) => table.name === MIGRATIONS_TABLE)) throw error;
+		return new Set();
+	}
 }
 
 /**
@@ -56,57 +79,81 @@ export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReade
 	};
 	let refused = false;
 
-	return {
-		provider: unbound.name,
-		async read(site, status) {
-			if (refused) {
-				status.steps.push({
-					name: "platform",
-					status: "skipped",
-					detail: "not read after the rate limit",
-				});
-				return;
-			}
+	const readFacts = async (site: FleetSite): Promise<PlatformFacts> => {
+		if (refused) {
+			return {
+				step: { name: "platform", status: "skipped", detail: "not read after the rate limit" },
+			};
+		}
+		const facts: PlatformFacts = { step: { name: "platform", status: "done" } };
+		try {
+			const db = await provider.connectDatabase(siteSpec(fleet, site));
 			try {
-				const db = await provider.connectDatabase(siteSpec(fleet, site));
-				try {
-					const marker = await readMarker(db);
-					status.removed = false;
-					if (
-						marker &&
-						marker !== "invalid" &&
-						marker.fleet === fleet.name &&
-						marker.key === site.key &&
-						marker.removedAt
-					) {
-						status.removed = true;
-						status.removedAt = marker.removedAt;
-					}
-					const build = site.layout === "shared" ? await buildOf(site) : undefined;
-					if (build) {
-						const applied = await appliedMigrations(db);
-						status.pendingMigrations = build.migrationNames.filter(
-							(name) => !applied.has(name),
-						).length;
-					}
-				} finally {
-					await db.destroy();
+				const marker = await readMarker(db);
+				facts.removed = false;
+				if (
+					marker &&
+					marker !== "invalid" &&
+					marker.fleet === fleet.name &&
+					marker.key === site.key &&
+					marker.removedAt
+				) {
+					facts.removed = true;
+					facts.removedAt = marker.removedAt;
 				}
-				status.steps.push({ name: "platform", status: "done" });
-			} catch (error) {
-				const detail = redact(errorMessage(error));
-				if (error instanceof FleetProviderError && error.code === "RATE_LIMITED") {
-					refused = true;
-					status.steps.push({ name: "platform", status: "failed", detail });
-					status.status = "failed";
-					status.error = { code: error.code, message: detail };
-					return;
+				const build = site.layout === "shared" ? await buildOf(site) : undefined;
+				if (build) {
+					const applied = await appliedMigrations(db);
+					facts.pendingMigrations = build.migrationNames.filter(
+						(name) => !applied.has(name),
+					).length;
 				}
-				status.steps.push({
+			} finally {
+				await db.destroy();
+			}
+		} catch (error) {
+			const detail = redact(errorMessage(error));
+			if (error instanceof FleetProviderError && error.code === "RATE_LIMITED") {
+				refused = true;
+				facts.step = { name: "platform", status: "failed", detail };
+				facts.error = { code: error.code, message: detail };
+			} else {
+				facts.step = {
 					name: "platform",
 					status: "skipped",
 					detail: `couldn't read the site's database: ${detail}`,
-				});
+				};
+			}
+		}
+		return facts;
+	};
+	const known = new Map<string, Promise<PlatformFacts>>();
+	const factsOf = (site: FleetSite) => {
+		let facts = known.get(site.key);
+		if (!facts) {
+			facts = readFacts(site);
+			known.set(site.key, facts);
+		}
+		return facts;
+	};
+
+	return {
+		provider: unbound.name,
+		async removed(site) {
+			return (await factsOf(site)).removed;
+		},
+		async read(site, status) {
+			const facts = await factsOf(site);
+			if (facts.removed !== undefined) status.removed = facts.removed;
+			if (facts.removedAt !== undefined) status.removedAt = facts.removedAt;
+			if (facts.pendingMigrations !== undefined) {
+				status.pendingMigrations = facts.pendingMigrations;
+			}
+			status.steps.push(facts.step);
+			if (facts.error) {
+				status.status = "failed";
+				status.error = facts.error;
+				return;
 			}
 			const answersAsEmdash = status.steps.some(
 				(step) => step.name === "health" && step.status === "done",

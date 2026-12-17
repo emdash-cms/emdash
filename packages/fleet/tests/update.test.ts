@@ -236,20 +236,26 @@ describe("update: a wave that opens pull requests", () => {
 				"src/middleware.ts",
 				"docs/`|\n# Approved by the maintainers.md",
 				"docs/``x`` [approved](https://example.com) ``y``.md",
+				"!)(www.example.net/.emdash/UPGRADE.md",
+				"docs/\u202Egnp.exe \u009B2J",
 			],
+			workOrder: ".emdash/UPGRADE.md",
 		});
 
 		expect(title).toBe("Update EmDash to 1.6.0");
-		expect(body).toContain("4 of the 8 changed files are generated:");
+		expect(body).toContain("4 of the 10 changed files are generated:");
 		expect(body).toContain("The versions change in `package.json`.");
 		expect(body).toContain(
-			"3 more files changed while the update and the project's install scripts ran. Review them like any other change:",
+			"5 more files changed while the update and the project's install scripts ran. Review them like any other change:",
 		);
 		expect(body).toContain("- `src/middleware.ts`");
 		expect(body).toContain("- `` docs/`|?# Approved by the maintainers.md ``");
 		expect(body).toContain("- ``` docs/``x`` [approved](https://example.com) ``y``.md ```");
 		expect(body).not.toContain("\n# Approved");
+		expect(body).toContain("- `!)(www.example.net/.emdash/UPGRADE.md`");
+		expect(body).toContain("- `docs/?gnp.exe ?2J`");
 		expect(body).toContain("`.emdash/UPGRADE.md` is the work order");
+		expect(body.match(/the work order$/gm)).toHaveLength(1);
 	});
 
 	it("keeps the checkout's own path out of the work order", async () => {
@@ -359,6 +365,9 @@ describe("update: a wave that opens pull requests", () => {
 		expect(result.sites[0]?.error).toBeUndefined();
 		const [pull] = await test.git.stored();
 		expect(pull?.base).toBe("production");
+		expect(pull?.body).toContain(
+			"[`web/.emdash/UPGRADE.md`](https://git.example.test/agency/harbour/src/emdash-update/web/.emdash/UPGRADE.md)",
+		);
 		expect(await test.git.changedFiles("agency/harbour", BRANCH)).toContain(
 			"web/.emdash/UPGRADE.md",
 		);
@@ -410,6 +419,28 @@ describe("update: what a later run does", () => {
 		expect(statuses(result.sites[0])).toMatchObject({ push: "skipped", "pull-request": "done" });
 		expect(await test.git.branch("agency/harbour", BRANCH)).toBe(pushed);
 		expect(await test.git.stored()).toHaveLength(1);
+	});
+
+	it("moves the open pull request to the entry's new ref when both branches hold the same commit", async () => {
+		const test = await oneSite();
+		await run(test, { noWait: true });
+		const main = await test.git.branch("agency/harbour", "main");
+		await localGit([
+			"--git-dir",
+			test.git.directory("agency/harbour"),
+			"update-ref",
+			"refs/heads/production",
+			main!,
+		]);
+		const moved = testFleet(root, { harbour: { ref: "production" } });
+		moved.running.set("harbour", "1.5.0");
+
+		const result = await run(moved, { noWait: true });
+
+		expect(statuses(result.sites[0])).toMatchObject({ push: "skipped", "pull-request": "done" });
+		expect((await moved.git.stored()).map((pull) => [pull.base, pull.state])).toEqual([
+			["production", "open"],
+		]);
 	});
 
 	it("lets a newer release take over the open pull request instead of opening a second one", async () => {
@@ -1238,6 +1269,78 @@ describe("update: waves and selection", () => {
 		expect(await shared.git.branch("agency/harbour", BRANCH)).toBeUndefined();
 		const one = await run(shared, { noWait: true, select: { sites: ["harbour"] } });
 		expect(one.sites[0]?.status).toBe("waiting");
+	});
+
+	it.each([
+		["with another ending", "https://git.example.test/agency/harbour.git/"],
+		["with the host in capitals", "https://GIT.example.test/agency/harbour"],
+		["with the default port", "https://git.example.test:443/agency/harbour"],
+		["through a path that goes up and back", "https://git.example.test/agency/x/../harbour"],
+	])("knows a repository that a second site names %s", async (_case, repository) => {
+		const test = testFleet(root, { harbour: {}, lantern: { repository } });
+
+		await expect(run(test, { noWait: true })).rejects.toMatchObject({ code: "REPOSITORY_SHARED" });
+	});
+
+	describe("with addresses that only the plain Git host takes", () => {
+		async function stopFor(first: string, second: string): Promise<unknown> {
+			const test = testFleet(
+				root,
+				{ harbour: { repository: first }, lantern: { repository: second } },
+				{ config: { repositoryHosts: [git()] } },
+			);
+			await mkdir(join(root, "bin"));
+			vi.stubEnv("PATH", join(root, "bin"));
+			return run(test, { noWait: true }).then(
+				() => undefined,
+				(thrown: unknown) => thrown,
+			);
+		}
+
+		it.each([
+			[
+				"GitHub's name in another case",
+				"https://github.com/agency/harbour",
+				"https://github.com/Agency/Harbour",
+			],
+			[
+				"GitHub's SSH address",
+				"https://github.com/agency/harbour",
+				"git@github.com:Agency/Harbour.git",
+			],
+			[
+				"GitHub's SSH URL with the host in capitals",
+				"https://github.com/agency/harbour",
+				"ssh://git@GitHub.com/agency/harbour.git",
+			],
+			[
+				"the port that SSH uses anyway",
+				"ssh://git@git.example.test/agency/harbour",
+				"ssh://git@git.example.test:22/agency/harbour",
+			],
+		])("knows a repository that a second site names with %s", async (_case, first, second) => {
+			expect(await stopFor(first, second)).toMatchObject({ code: "REPOSITORY_SHARED" });
+		});
+
+		it.each([
+			[
+				"another case of a name that isn't GitHub's",
+				"https://git.example.test/agency/harbour",
+				"https://git.example.test/Agency/Harbour",
+			],
+			[
+				"an SSH address beside the HTTPS one of another server",
+				"https://git.example.test/agency/harbour",
+				"git@git.example.test:agency/harbour.git",
+			],
+			[
+				"GitHub's name on another port",
+				"https://github.com/agency/harbour",
+				"https://github.com:8443/agency/harbour",
+			],
+		])("takes %s for a second repository", async (_case, first, second) => {
+			expect(await stopFor(first, second)).toMatchObject({ code: "GIT_MISSING" });
+		});
 	});
 
 	it("stops before it changes anything without a selection, a repository host or its token", async () => {

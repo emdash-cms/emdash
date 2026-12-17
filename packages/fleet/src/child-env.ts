@@ -1,6 +1,7 @@
 import type { LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { absolutePath } from "./process.js";
 
 /**
  * What a process that runs a repository's code may see: where programs and
@@ -19,6 +20,19 @@ const ALLOWED_NAMES = new Set(
 		"TEMP",
 		"LANG",
 		"LANGUAGE",
+		"LC_ALL",
+		"LC_ADDRESS",
+		"LC_COLLATE",
+		"LC_CTYPE",
+		"LC_IDENTIFICATION",
+		"LC_MEASUREMENT",
+		"LC_MESSAGES",
+		"LC_MONETARY",
+		"LC_NAME",
+		"LC_NUMERIC",
+		"LC_PAPER",
+		"LC_TELEPHONE",
+		"LC_TIME",
 		"TZ",
 		"TERM",
 		"COLORTERM",
@@ -60,23 +74,21 @@ const ALLOWED_NAMES = new Set(
 		"OS",
 	].map((name) => name.toUpperCase()),
 );
-const ALLOWED_PREFIXES = ["LC_"];
 // Where the operator keeps Git's own configuration.
 const GIT_NAMES = ["GIT_CONFIG_GLOBAL", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_NOSYSTEM"];
 // Git reaches a server over SSH with the operator's agent.
 const GIT_REMOTE_NAMES = ["SSH_AUTH_SOCK", "GIT_SSH", "GIT_SSH_COMMAND"];
 
 function allowed(name: string): boolean {
-	const upper = name.toUpperCase();
 	// Proxy variables are read in either case; Windows names have no case at all.
-	return ALLOWED_NAMES.has(upper) || ALLOWED_PREFIXES.some((prefix) => upper.startsWith(prefix));
+	return ALLOWED_NAMES.has(name.toUpperCase());
 }
 
 /**
  * The environment for a process that runs code from a site's repository: an
  * install, its scripts, or `upgrade-emdash`. It starts empty and takes only
- * the listed variables from `source`, so no credential reaches the process
- * whatever its variable is called. `extra` is added as it is.
+ * the listed variables from `source`, each by its whole name, so a credential
+ * stays out under every other name. `extra` is added as it is.
  */
 export function repositoryCodeEnvironment(
 	source: FleetEnv = process.env,
@@ -92,6 +104,8 @@ export function repositoryCodeEnvironment(
 /**
  * The environment for Git: the same variables, plus where its configuration is
  * and, for a command that talks to a server, what it needs to reach one over SSH.
+ * `PATH` keeps its absolute entries only, so nothing Git starts comes from the
+ * directory it runs in.
  */
 export function gitEnvironment(
 	source: FleetEnv = process.env,
@@ -99,6 +113,9 @@ export function gitEnvironment(
 	options: { remote?: boolean } = {},
 ): Record<string, string> {
 	const child = repositoryCodeEnvironment(source);
+	for (const [name, value] of Object.entries(child)) {
+		if (name.toUpperCase() === "PATH") child[name] = absolutePath(value);
+	}
 	for (const name of options.remote ? [...GIT_NAMES, ...GIT_REMOTE_NAMES] : GIT_NAMES) {
 		const value = source[name];
 		if (value !== undefined) child[name] = value;

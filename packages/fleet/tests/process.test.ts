@@ -1,10 +1,10 @@
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join, relative } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { outputTail, ProcessStartError, runProcess } from "../src/process.js";
+import { findProgram, outputTail, ProcessStartError, runProcess } from "../src/process.js";
 
 const NODE = process.execPath;
 const env = { PATH: process.env.PATH ?? "" };
@@ -113,6 +113,26 @@ describe("runProcess", () => {
 	});
 });
 
+describe("findProgram", () => {
+	it.skipIf(process.platform === "win32")(
+		"finds a command through the absolute entries of PATH alone",
+		async () => {
+			const file = join(dir, "tool");
+			await writeFile(file, "#!/bin/sh\n", { mode: 0o755 });
+			await writeFile(join(dir, "notes"), "not a program\n");
+
+			expect(findProgram("tool", { PATH: `/nowhere${delimiter}${dir}` })).toBe(file);
+			for (const [command, path] of [
+				["tool", relative(process.cwd(), dir)],
+				["tool", ""],
+				["notes", dir],
+			] as const) {
+				expect(() => findProgram(command, { PATH: path })).toThrow(ProcessStartError);
+			}
+		},
+	);
+});
+
 describe("outputTail", () => {
 	it("keeps the last lines of the error output, without colours", () => {
 		const stderr = `${Array.from({ length: 12 }, (_, line) => `line ${line + 1}`).join("\n")}\n\u001B[31mfailed\u001B[39m\n`;
@@ -127,5 +147,19 @@ describe("outputTail", () => {
 
 		expect(tail.split("\n")).toHaveLength(8);
 		expect(tail.endsWith("line 12\nfailed")).toBe(true);
+	});
+
+	it("cuts a line that is longer than a message can carry", () => {
+		const tail = outputTail({
+			code: 1,
+			stdout: "",
+			stderr: `Error: the build failed\n${"x".repeat(100_000)}\n`,
+			timedOut: false,
+			truncated: false,
+		});
+
+		expect(tail.startsWith("Error: the build failed\nxxx")).toBe(true);
+		expect(tail.length).toBeLessThan(1000);
+		expect(tail.endsWith("...")).toBe(true);
 	});
 });

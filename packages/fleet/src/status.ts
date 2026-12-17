@@ -138,11 +138,16 @@ async function readLatest(
 	};
 }
 
+/**
+ * `withhold`: why the site's token isn't sent. A removed site is also asked
+ * without its stored headers.
+ */
 async function siteStatus(
 	site: FleetSite,
 	env: FleetEnv,
 	timeoutMs: number,
 	dependencies: SiteRequests,
+	withhold: "removed" | "unread" | undefined,
 ): Promise<StatusSite> {
 	const { origin, hostname } = new URL(site.url);
 	const credential = siteTokenSource(site, env);
@@ -167,7 +172,7 @@ async function siteStatus(
 	);
 	const health = await send(
 		new URL(HEALTH_PATH, origin),
-		{ headers: credential.headers },
+		{ headers: withhold === "removed" ? {} : credential.headers },
 		timeoutMs,
 		reach.fetch,
 	);
@@ -202,6 +207,16 @@ async function siteStatus(
 			: {}),
 	});
 
+	if (withhold) {
+		result.steps.push(
+			latestSkipped(
+				withhold === "removed"
+					? "the site is marked as removed, so its token isn't sent"
+					: "the site's database wasn't read, so its token isn't sent",
+			),
+		);
+		return result;
+	}
 	if (credential.source === "none") {
 		result.steps.push(latestSkipped("no token"));
 		return result;
@@ -254,8 +269,11 @@ async function mapConcurrently<Item, Result>(
  * through its zone's nameservers. When the config names a provider and its
  * credential is set, each site also says whether it was removed and how many
  * migrations are pending, and a removed site that doesn't answer as EmDash is
- * `skipped`, not `failed`. A `repo` site whose repository host has its token
- * also gets its open update pull request.
+ * `skipped`, not `failed`. The site's database is read first: a removed site
+ * is asked without its stored headers and its token, because its hostname may
+ * be someone else's by now, and a site whose database wasn't read isn't sent
+ * its token. A `repo` site whose repository host has its token also gets its
+ * open update pull request.
  */
 export async function status(
 	fleet: LoadedFleet,
@@ -268,7 +286,9 @@ export async function status(
 	const platform = platformReader(fleet, env);
 	const pullRequests = pullRequestReader(fleet, env);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
-		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {});
+		const removed = await platform?.removed(site);
+		const withhold = removed ? "removed" : platform && removed === undefined ? "unread" : undefined;
+		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {}, withhold);
 		await platform?.read(site, result);
 		await pullRequests.read(site, result);
 		return result;

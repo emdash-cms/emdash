@@ -4,7 +4,9 @@ import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 
+import type { Database } from "emdash";
 import { getCredentials } from "emdash/internal/cli/credentials";
+import type { Kysely } from "kysely";
 import { z } from "zod";
 
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
@@ -17,6 +19,7 @@ import {
 	siteSpec,
 	type FleetProvider,
 	type ResourceRef,
+	type SiteSpec,
 } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import {
@@ -26,7 +29,12 @@ import {
 	type SiteStatus,
 	type SiteStep,
 } from "./result.js";
-import { checkOwnership, markRemoved, readSiteDatabase } from "./site-database.js";
+import {
+	checkOwnership,
+	markRemoved,
+	readSiteDatabase,
+	type SiteDatabaseState,
+} from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
 import { resolveSiteToken, type SiteToken } from "./site-token.js";
 
@@ -34,6 +42,7 @@ const EXPORTS_PATH = "/_emdash/api/admin/transfer/exports?limit=1";
 const EXPORT_SCOPE = "transfer:export";
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+const EXPORT_TIMEOUT_MS = 60 * 60 * 1000;
 const STDERR_TAIL_LINES = 5;
 
 const exportFailureSchema = z.object({
@@ -58,8 +67,10 @@ export interface SiteExport {
 	output: string;
 	/**
 	 * The environment of the export: the tool's own, without the provider's
-	 * credentials, any site's encryption key or any other site's token. With a
-	 * token from the entry's `tokenEnv`, `EMDASH_TOKEN` holds it.
+	 * credentials, any site's encryption key, any other site's token or an
+	 * `EMDASH_HEADERS` of the tool's own. With a token from the entry's
+	 * `tokenEnv`, `EMDASH_TOKEN` holds it and `EMDASH_HEADERS` the headers that
+	 * `emdash login --header` stored for the site.
 	 */
 	env: Record<string, string>;
 }
@@ -71,20 +82,32 @@ export interface Exporter {
 
 /**
  * Runs `emdash site export` as its own process. The token reaches it through
- * its environment or the `emdash login` store, never as an argument.
+ * its environment or the `emdash login` store, never as an argument. The
+ * export waits for the site for as long as the site reports it as running, so
+ * the process is stopped after `timeoutMs`.
  */
 export function cliExporter(
 	cli: string = createRequire(import.meta.url).resolve("emdash/cli"),
+	timeoutMs: number = EXPORT_TIMEOUT_MS,
 ): Exporter {
+	const limit =
+		timeoutMs >= 60_000
+			? `${Math.round(timeoutMs / 60_000)} minutes`
+			: `${timeoutMs / 1000} seconds`;
 	return {
 		export: (run) =>
 			new Promise((done, reject) => {
 				execFile(
 					process.execPath,
 					[cli, "site", "export", "--url", run.url, "--output", run.output, "--json"],
-					{ env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
+					{ env: run.env, maxBuffer: MAX_OUTPUT_BYTES, timeout: timeoutMs },
 					(error, stdout, stderr) => {
 						if (!error) return done();
+						if (error.killed && error.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
+							return reject(
+								new Error(`emdash site export didn't finish within ${limit} and was stopped`),
+							);
+						}
 						reject(
 							new Error(
 								`emdash site export failed: ${exportFailure(stdout, stderr, error.message)}`,
@@ -137,10 +160,15 @@ function refusal(
 	return new FleetUsageError(code, `"${key}" wasn't removed: ${reason} Nothing was changed.`);
 }
 
-/** Stops unless the URL answers as EmDash, so the site's token goes to nothing else. */
+/**
+ * Stops unless the URL answers as EmDash, so the site's token goes to nothing
+ * else. Stops too when the answer names another deployment ID than the one
+ * `deployment` runs.
+ */
 async function requireEmdashSite(
 	site: FleetSite,
 	fetch: typeof globalThis.fetch | undefined,
+	deployment: { name: string; id: string } | undefined,
 ): Promise<void> {
 	const origin = new URL(site.url).origin;
 	const answer = await send(
@@ -156,11 +184,22 @@ async function requireEmdashSite(
 			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
 		);
 	}
-	if (answer.status !== 200 || !healthSchema.safeParse(answer.body).success) {
+	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
+	if (!health?.success) {
 		throw refusal(
 			"REMOVE_REFUSED",
 			site.key,
 			`${origin} didn't answer as an EmDash site (HTTP ${answer.status}), so the site's token wasn't sent and the site can't be exported.`,
+		);
+	}
+	const reported = health.data.data.deploymentId;
+	// With the name as its ID, the provider couldn't tell which deployment is running.
+	const running = deployment && deployment.id !== deployment.name ? deployment.id : undefined;
+	if (reported !== undefined && running !== undefined && reported !== running) {
+		throw refusal(
+			"REMOVE_REFUSED",
+			site.key,
+			`${origin} reports another deployment ID than the one ${deployment?.name} runs (${running}), so the site's token wasn't sent and the site can't be exported. Check that the entry's URL is this site's. If a gradual deployment splits the deployment's traffic, finish it first.`,
 		);
 	}
 }
@@ -211,6 +250,27 @@ async function requireExportToken(
 	}
 }
 
+/**
+ * Connects to a site's database and reads it. A read that fails for another
+ * reason than the provider's own becomes a `PLATFORM_ERROR` with `message`'s
+ * text, so the command stops with that message and not with a stack trace.
+ */
+export async function openSiteDatabase(
+	provider: FleetProvider,
+	spec: SiteSpec,
+	message: (reason: string) => string,
+): Promise<{ db: Kysely<Database>; state: SiteDatabaseState }> {
+	let db: Kysely<Database> | undefined;
+	try {
+		db = await provider.connectDatabase(spec);
+		return { db, state: await readSiteDatabase(db) };
+	} catch (error) {
+		await db?.destroy();
+		if (error instanceof FleetProviderError) throw error;
+		throw new FleetProviderError("PLATFORM_ERROR", message(errorMessage(error)));
+	}
+}
+
 function exportEnvironment(
 	fleet: LoadedFleet,
 	provider: FleetProvider,
@@ -218,8 +278,15 @@ function exportEnvironment(
 	token: SiteToken,
 ): Record<string, string> {
 	const child = childEnvironment(fleet, env, []);
-	for (const name of [...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL"]) delete child[name];
-	if (token.source === "env") child.EMDASH_TOKEN = token.token;
+	for (const name of [...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL", "EMDASH_HEADERS"]) {
+		delete child[name];
+	}
+	if (token.source === "env") {
+		child.EMDASH_TOKEN = token.token;
+		// With EMDASH_TOKEN set, the export doesn't read the login store, where the site's headers are.
+		const headers = Object.entries(token.headers).map(([name, value]) => `${name}: ${value}`);
+		if (headers.length > 0) child.EMDASH_HEADERS = headers.join("\n");
+	}
 	return child;
 }
 
@@ -238,7 +305,7 @@ function nextSteps(
 		`${kept} Delete them on the platform once the data is no longer needed.`,
 		...(site.layout === "repo"
 			? [
-					"Disable the deploy pipeline of the site's repository: its next run would deploy the site again, with its schedule.",
+					"Disable the deploy pipeline of the site's repository: its next run would deploy the site again, with its schedule and its domain.",
 				]
 			: []),
 	];
@@ -281,9 +348,13 @@ export async function remove(
 			`the database ${spec.names.database} doesn't exist, so there is no site to remove.`,
 		);
 	}
-	const db = await provider.connectDatabase(spec);
+	const { db, state } = await openSiteDatabase(
+		provider,
+		spec,
+		(reason) =>
+			`"${key}" wasn't removed: the database ${spec.names.database} couldn't be read: ${redact(reason)}${reason.endsWith(".") ? "" : "."} Nothing was changed.`,
+	);
 	try {
-		const state = await readSiteDatabase(db);
 		const { marker } = state;
 		if (
 			state.foreign ||
@@ -352,7 +423,11 @@ export async function remove(
 		}
 		const accepted = bound && differs ? { recorded: database, bound } : undefined;
 		if (!bound) {
-			record("database", "skipped", `${spec.names.deployment} is bound to no database`);
+			record(
+				"database",
+				"skipped",
+				`${spec.names.deployment} ${report.found.deployment ? "is bound to no database" : "doesn't exist"}`,
+			);
 		} else if (accepted) {
 			record(
 				"database",
@@ -364,13 +439,24 @@ export async function remove(
 		}
 		let token: SiteToken | undefined;
 		if (!removedBefore) {
-			await requireEmdashSite(site, options.dependencies?.fetch);
-			token = await resolveSiteToken(site, env, {
-				timeoutMs: REQUEST_TIMEOUT_MS,
-				fetch: options.dependencies?.fetch,
-			});
-			if (token.source !== "none") redact.add(token.token);
-			await requireExportToken(site, token, options.dependencies?.fetch);
+			for (const value of Object.values(getCredentials(site.url)?.customHeaders ?? {})) {
+				redact.add(value);
+			}
+			try {
+				await requireEmdashSite(site, options.dependencies?.fetch, report.found.deployment);
+				token = await resolveSiteToken(site, env, {
+					timeoutMs: REQUEST_TIMEOUT_MS,
+					fetch: options.dependencies?.fetch,
+				});
+				if (token.source !== "none") redact.add(token.token);
+				await requireExportToken(site, token, options.dependencies?.fetch);
+			} catch (error) {
+				// A refusal quotes why a request failed, and that reason can quote a header the request carried.
+				if (error instanceof FleetUsageError) {
+					throw new FleetUsageError(error.code, redact(error.message));
+				}
+				throw error;
+			}
 			if (existsSync(exportPath)) {
 				throw refusal(
 					"EXPORT_EXISTS",

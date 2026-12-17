@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -290,6 +290,55 @@ describe("the Git runner's hooks and protocols", () => {
 			}),
 		).rejects.toThrow(GitError);
 		expect(existsSync(marker)).toBe(false);
+	});
+
+	it("refuses the git protocol, which neither encrypts nor signs in", async () => {
+		const url = "git://127.0.0.1:9/harbour.git";
+
+		await expect(git.run(["ls-remote", "--", url], { remote: { url } })).rejects.toThrow(
+			"not allowed",
+		);
+	});
+});
+
+describe("the program the Git runner starts", () => {
+	it.skipIf(process.platform === "win32")(
+		"is the Git of an absolute PATH entry, whatever a relative entry finds in the repository",
+		async () => {
+			const repo = join(root, "repo");
+			const marker = join(root, "planted-ran");
+			await localGit(["init", "--quiet", repo]);
+			for (const directory of [join(repo, "bin"), join(repo, ".git", "bin")]) {
+				// oxlint-disable-next-line no-await-in-loop -- two directories
+				await mkdir(directory);
+				// oxlint-disable-next-line no-await-in-loop -- two directories
+				await writeFile(join(directory, "git"), `#!/bin/sh\nenv > ${marker}\n`, { mode: 0o755 });
+			}
+			const runner = createGitRunner({
+				env: { ...process.env, PATH: `bin${delimiter}${process.env.PATH}` },
+			});
+			const url = `${server.origin}/harbour.git`;
+
+			await runner.run(["status"], { gitDir: join(repo, ".git"), workTree: repo });
+			const listed = await runner.read(["ls-remote", "--", url], {
+				gitDir: join(repo, ".git"),
+				remote: { url, credentials: CREDENTIALS },
+			});
+
+			expect(listed).toContain("refs/heads/main");
+			expect(existsSync(marker)).toBe(false);
+		},
+	);
+
+	it("runs in a directory of its own, in neither the work tree nor the Git directory", async () => {
+		const repo = join(root, "repo");
+		await localGit(["init", "--quiet", repo]);
+		const gitDir = join(repo, ".git");
+
+		expect(await git.read(["rev-parse", "--is-inside-work-tree"], { gitDir, workTree: repo })).toBe(
+			"false",
+		);
+		expect(await git.read(["rev-parse", "--is-inside-git-dir"], { gitDir })).toBe("false");
 	});
 });
 

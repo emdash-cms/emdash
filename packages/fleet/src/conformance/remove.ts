@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { runMigrations } from "emdash/db";
 import { expect, it } from "vitest";
 
 import type { LoadedFleet } from "../config.js";
+import { FleetProviderError } from "../provider.js";
 import { provision } from "../provision.js";
 import { remove, type RemoveOptions, type SiteExport } from "../remove.js";
 import { restore } from "../restore.js";
@@ -14,6 +15,8 @@ import type { ConformanceRun } from "./harness.js";
 
 export const EXPORT_TOKEN = "ec_pat_conformance_export_7d2e";
 const REMOVED_AT = "2026-11-29T10:00:00.000Z";
+const CONFIG_FAILURE_PATTERN =
+	/bakery-cache.*has no domain.*--restore again.*create it on the platform/;
 
 /** What the removal tests use in place of a site's API and of `emdash site export`. */
 export interface Removal {
@@ -348,6 +351,52 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		return loaded;
 	}
 
+	/** A removed site whose database, found by name, isn't the one its deployment is bound to. */
+	async function removedOnAnotherDatabase() {
+		const original = removal.fleet();
+		await provision(original, "bakery", commands.options());
+		const moved = run.fleet({
+			bakery: {
+				tokenEnv: "SITE_TOKEN",
+				resources: { database: `${run.spec(original).names.database}-copy` },
+			},
+		});
+		const provider = run.provider();
+		const copied = await provider.ensureDatabase(run.spec(moved));
+		const db = await provider.connectDatabase(run.spec(moved));
+		try {
+			await runMigrations(db);
+			await db
+				.insertInto("options")
+				.values({ name: "emdash:setup_complete", value: "true" })
+				.execute();
+		} finally {
+			await db.destroy();
+		}
+		const result = await remove(moved, "bakery", removal.options({ acceptDatabase: copied.id }));
+		expect(result.sites[0]?.status).toBe("done");
+		run.observed.calls.length = 0;
+		return { original, moved, copied };
+	}
+
+	async function undoSetup(fleet: LoadedFleet): Promise<void> {
+		const db = await run.provider().connectDatabase(run.spec(fleet));
+		try {
+			await db.deleteFrom("options").where("name", "=", "emdash:setup_complete").execute();
+		} finally {
+			await db.destroy();
+		}
+	}
+
+	async function deleteUsers(fleet: LoadedFleet): Promise<void> {
+		const db = await run.provider().connectDatabase(run.spec(fleet));
+		try {
+			await db.deleteFrom("users").execute();
+		} finally {
+			await db.destroy();
+		}
+	}
+
 	it("brings a removed site back: its schedule, its domain, and then the marker", async () => {
 		const loaded = await removed();
 
@@ -356,10 +405,13 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect(result.sites[0]?.error).toBeUndefined();
 		expect(result.sites[0]?.status).toBe("done");
 		expect(result.sites[0]?.steps.map((step) => step.name)).toEqual([
+			"database",
+			"config",
 			"schedule",
 			"domain",
 			"marker",
 		]);
+		expect(result.sites[0]?.next).toBeUndefined();
 		expect((await run.inspect(loaded)).missing).toEqual([]);
 		expect((await commands.siteDatabase(loaded)).marker).toEqual({
 			fleet: "conformance",
@@ -392,10 +444,61 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 			error: { code: "SCHEDULE_LIMIT" },
 		});
 		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"config done",
 			"schedule failed",
 		]);
 		expect(run.observed.calls).not.toContain("attachDomain");
 		expect((await run.inspect(loaded)).found.domain).toBeUndefined();
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("writes the site's deploy config from the project's build before it sets the schedule", async () => {
+		const loaded = await removed();
+		await rm(join(run.root, ".emdash", "fleet"), { recursive: true, force: true });
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+		const written = run.observed.calls.indexOf("writeDeployConfig");
+		expect(written).toBeGreaterThanOrEqual(0);
+		expect(written).toBeLessThan(run.observed.calls.indexOf("ensureSchedule"));
+	});
+
+	it("changes nothing for a shared site whose project isn't built", async () => {
+		const loaded = await removed();
+		const before = await run.inspect(loaded);
+		await rm(join(run.root, "site", ".emdash"), { recursive: true, force: true });
+
+		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			code: "BUILD_MISSING",
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("stops before the schedule when the deploy config can't be written, and says that it creates no storage", async () => {
+		const loaded = await removed();
+		const before = await run.inspect(loaded);
+		run.observed.failNext = "writeDeployConfig";
+		run.observed.failure = new FleetProviderError(
+			"PLATFORM_ERROR",
+			"bakery-cache, the site's resource for the binding CACHE, doesn't exist yet.",
+		);
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({ name: "config", status: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "PLATFORM_ERROR",
+			message: expect.stringMatching(CONFIG_FAILURE_PATTERN),
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(await run.inspect(loaded)).toEqual(before);
 		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
 
@@ -413,6 +516,83 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect(second.sites[0]?.status).toBe("done");
 		expect((await run.inspect(loaded)).missing).toEqual([]);
 		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("waits for a site that runs on another database than the one found by name, and restores it once that database is accepted", async () => {
+		const { original, moved, copied } = await removedOnAnotherDatabase();
+		const bound = await run.provider().boundDatabase(run.spec(moved));
+		const before = await run.inspect(moved);
+
+		const waiting = await restore(moved, "bakery", {
+			env: run.platform.env,
+			acceptDatabase: `${copied.id}-other`,
+		});
+
+		expect(waiting.sites[0]?.status).toBe("waiting");
+		expect(waiting.sites[0]?.steps).toEqual([
+			{
+				name: "database",
+				status: "waiting",
+				detail: expect.stringContaining(`--accept-database ${copied.id}`),
+			},
+		]);
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(await run.inspect(moved)).toEqual(before);
+		expect((await commands.siteDatabase(moved)).marker).toHaveProperty("removedAt");
+
+		const accepted = await restore(moved, "bakery", {
+			env: run.platform.env,
+			acceptDatabase: copied.id,
+		});
+
+		expect(accepted.sites[0]?.error).toBeUndefined();
+		expect(accepted.sites[0]?.status).toBe("done");
+		expect(accepted.sites[0]?.steps[0]).toEqual({
+			name: "database",
+			status: "done",
+			detail: `accepted ${copied.name} (${copied.id}); the site runs on ${bound?.name} (${bound?.id})`,
+		});
+		expect((await run.inspect(moved)).found.domain).toBeDefined();
+		expect((await commands.siteDatabase(moved)).marker).not.toHaveProperty("removedAt");
+		expect((await run.provider().boundDatabase(run.spec(original)))?.id).toBe(bound?.id);
+	});
+
+	it.for([
+		["setup never finished in its database", undoSetup, "setup never finished in the database"],
+		["its database has no user", deleteUsers, "has no user"],
+	] as const)("doesn't restore a site when %s", async ([, change, reason]) => {
+		const loaded = await removed();
+		await change(loaded);
+		run.observed.calls.length = 0;
+
+		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			code: "RESTORE_REFUSED",
+			message: expect.stringMatching(
+				new RegExp(`${reason}.*would publish a site that anyone can claim`),
+			),
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("doesn't restore a site that runs on another database in which setup never finished, although the database found by name is accepted", async () => {
+		const { original, moved, copied } = await removedOnAnotherDatabase();
+		await undoSetup(original);
+		run.observed.calls.length = 0;
+
+		await expect(
+			restore(moved, "bakery", { env: run.platform.env, acceptDatabase: copied.id }),
+		).rejects.toMatchObject({
+			code: "RESTORE_REFUSED",
+			message: expect.stringContaining(
+				`setup never finished in the database the site runs on, ${run.spec(original).names.database}`,
+			),
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await commands.siteDatabase(moved)).marker).toHaveProperty("removedAt");
 	});
 
 	it("leaves a site that isn't removed as it is", async () => {

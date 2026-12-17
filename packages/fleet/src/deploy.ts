@@ -19,7 +19,7 @@ import {
 	siteSpec,
 	type FleetProvider,
 } from "./provider.js";
-import { shortId, waitForHealth, type RunOptions } from "./provision.js";
+import { needsSetup, shortId, waitForHealth, type RunOptions } from "./provision.js";
 import { resourcesWithoutDatabase } from "./reconcile.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
@@ -129,11 +129,6 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 				`the database ${spec.names.database} is missing, and other resources under the site's names exist`,
 			);
 		}
-		if (!report.found.deployment) {
-			throw new Error(
-				`the deployment ${spec.names.deployment} is missing, and other resources of the site exist. Finish the site with provision ${site.key}.`,
-			);
-		}
 
 		current = "marker";
 		const db = await provider.connectDatabase(spec);
@@ -158,6 +153,12 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 			record("marker", "skipped", `removed on ${marker.removedAt}`);
 			return result("skipped");
 		}
+		if (!report.found.deployment) {
+			current = "resources";
+			throw new Error(
+				`the deployment ${spec.names.deployment} is missing, and other resources of the site exist. Finish the site with provision ${site.key}.`,
+			);
+		}
 		record(
 			"marker",
 			"done",
@@ -169,17 +170,17 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 		if (!bound) throw new Error(`${spec.names.deployment} is bound to no database`);
 		if (bound.id === database.id) {
 			record("database", "done", `the site runs on ${database.name}`);
-		} else if (!state.setupComplete) {
+		} else if (needsSetup(state)) {
 			const differs = `the database found by name, ${database.name} (${database.id}), isn't the one the site runs on, ${bound.name} (${bound.id})`;
 			if (options.acceptDatabase === database.id) {
 				throw new Error(
-					`${differs}, and it can't be accepted: setup never finished in it, so the deploy would publish a site that anyone can claim`,
+					`${differs}, and it can't be accepted: ${state.setupComplete ? "it has no user" : "setup never finished in it"}, so the deploy would publish a site that anyone can claim`,
 				);
 			}
 			record(
 				"database",
 				"waiting",
-				`${differs}. Setup never finished in ${database.name}, so --accept-database can't accept it`,
+				`${differs}. ${state.setupComplete ? `${database.name} has no user` : `Setup never finished in ${database.name}`}, so --accept-database can't accept it`,
 			);
 			return result("waiting");
 		} else if (options.acceptDatabase === database.id) {

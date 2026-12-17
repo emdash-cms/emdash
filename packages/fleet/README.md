@@ -94,7 +94,7 @@ export default defineFleet({
 ```
 
 - `repositoryHosts` lists the Git hosts of the `repo` sites. A site's `repository` picks its host: `github()` handles `https://github.com/...`, `git({ origin, tokenEnv })` handles one other Git server with a token, and `git()` handles every URL that no other host claims.
-- `repository` is the URL of the site's repository, without a user name or a token. Each site has its own, so `defaults` can't set it.
+- `repository` is the address of the site's repository: an HTTPS or SSH address, or a path on this machine, without a user name or a token. The config refuses `git://` and plain `http://` to another machine, and a URL with a query, a fragment or an empty path segment. Each site has its own, so `defaults` can't set it.
 - `ref` is the branch that update pull requests go to. Default: the repository's default branch.
 - `project`, for a `repo` site, is the path of the Astro project inside the repository. Default: the repository's root, whatever `defaults.project` says.
 - `commitAuthor` is the author of the commits `update` makes. Default: Git's configured identity. When the config names no author and Git has no identity, as on most CI runners, `update` stops with exit code 2 before it clones anything.
@@ -199,7 +199,7 @@ corner  -        -       -           no         -     none        2026-11-29  re
 ```
 
 - `MIGRATIONS` says how many core migrations of the project's build the database of a `shared` site lacks, or `none`. It is `-` for a `repo` site and for a project that isn't built.
-- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1.
+- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1. The command reads the site's database before it contacts the site, and asks a removed site without the site's stored headers and token, because the hostname may belong to someone else by then. A site whose database it couldn't read isn't sent its token either, so that run shows no newest version for it.
 
 Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable.
 
@@ -320,7 +320,7 @@ A site whose migration fails keeps its old deployment, and so does a site whose 
 | `--timeout <duration>`   | How long a site may take to report the new deployment, such as `90s`, `5m` or `1h`. Default: `2m`. At most `24h`. |
 | `--dry-run`              | Reads every selected site, prints the steps and the names of the pending migrations, and changes nothing.         |
 
-When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases. Check the one found by name, then run the command again with `--accept-database <id>`: the deploy binds the site to that database. A database in which setup never finished can't be accepted, because the deploy would publish a site that anyone can claim.
+When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases. Check the one found by name, then run the command again with `--accept-database <id>`: the deploy binds the site to that database. A database in which setup never finished, or one that has no user, can't be accepted, because the deploy would publish a site that anyone can claim.
 
 A site whose deployment the provider won't replace also reports `waiting`, at its **deploy** step, with the build's pending migrations applied. The Cloudflare provider does that for a Worker whose traffic a gradual deployment splits. Finish or roll back that deployment on the platform, then run the command again.
 
@@ -390,7 +390,7 @@ Each site has one update branch and at most one open update pull request. The co
 
 A later run does the following:
 
-- The branch holds the same update: the command pushes nothing and waits for the site.
+- The branch holds the same update: the command pushes nothing, sets the pull request's title, text and base branch again, and waits for the site. A description that someone edited on the Git host gets the tool's text back.
 - The branch holds only commits of the tool and a newer release is out: the command replaces the commit and updates the open pull request.
 - The branch holds a commit from someone else, such as a person who works through the work order there, or a commit of the tool that someone amended: the command leaves the branch as it is and waits for the site. When that branch has no pull request, the site's line says so: open it on the Git host.
 - The branch holds a commit from someone else and its pull request is merged already, or was closed for another release: the site fails, because the command can't tell whether the branch is still needed. Delete the branch and run the command again.
@@ -407,7 +407,7 @@ The install and `upgrade-emdash` run each repository's install scripts and depen
 
 That isn't isolation. The code runs as your user and can read what your user can read, such as the `.env` file beside the config and the files in your home directory. Run `update` only for repositories whose code you would run in your own CI. Where someone else can push to a site's repository, run `update` for one site per CI job, with a token for that one repository.
 
-Git gets the repository host's token through a credential helper for that host only. The token isn't part of a URL and isn't written into a clone. Git runs with hooks turned off and without your global ignore file, the push leaves from a new repository that reads none of the clone's configuration, and the commits aren't signed. Git still reads your own Git configuration, such as a proxy or a URL rewrite.
+Git gets the repository host's token through a credential helper for that host only. The token isn't part of a URL and isn't written into a clone. Git runs with hooks turned off and without your global ignore file, the push leaves from a new repository that reads none of the clone's configuration, and the commits aren't signed. Git still reads your own Git configuration, such as a proxy or a URL rewrite. The command runs Git outside the clone, and only a Git in a directory that `PATH` names by its absolute path, so a file of a repository can't run in Git's place. When only a relative `PATH` entry leads to Git, the command stops with exit code 2 before the first site and says that Git isn't installed.
 
 The pull request lists the changed files that are generated: the work order, the lockfile and the agent skills. Every other file that changed while the update and the project's install scripts ran is listed by name for review.
 
@@ -421,7 +421,9 @@ npx emdash-fleet reconcile --all
 
 `reconcile` finishes the provisioning of a site that `provision` started, skips a site that was removed, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
 
-`reconcile --site <key> --restore` brings back a site that `remove` took out of service. It sets the site's schedule, attaches its custom domain, and then takes the removal out of the site's database. It takes exactly one `--site`, and the site's entry has to be in the config. When the platform has no schedule left for the site, the command stops before it attaches the domain, and the site stays removed: free a schedule and run the command again. To bring the site to the current build afterwards, run `deploy --site <key>`.
+`reconcile --site <key> --restore` brings back a site that `remove` took out of service. It sets the site's schedule, attaches its custom domain, and then takes the removal out of the site's database. It takes exactly one `--site`, and the site's entry has to be in the config. For a `shared` site the project has to be built: the command writes the site's deployment config from the build first, so the schedule is the one the build names. It creates no storage. When the build names storage that the site doesn't have, because the project gained it after the removal or it was deleted since, the command stops before the schedule and names it: create it on the platform under that name, then run the command again. A `repo` site's config is in its repository, so the site gets the provider's default schedule, and the command says to run the repository's deploy pipeline if its config names another one. When the platform has no schedule left for the site, the command stops before it attaches the domain, and the site stays removed: free a schedule and run the command again. To bring the site to the current build afterwards, run `deploy --site <key>`.
+
+Before it changes anything, the command reads which database the site's deployment is bound to. When that isn't the database found by name, the site reports `waiting` and the command exits with code 3: the domain would go to a deployment that serves the other database, while the removal is taken out of the one found by name. Check both, then run the command again with `--accept-database <id>` and the ID from the message. The command refuses a site whose deployment is bound to no database. It also refuses when setup never finished in the database the site runs on, or that database has no user, because the first visitor could claim the restored site.
 
 `reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet. It lists them and asks first; without a terminal it needs `--yes`. It keeps the storage that the entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a deployment under the site's name that runs on another database or on none. When it can't tell which other storage the site has, because neither the project's build nor the site's generated config is there, it deletes nothing.
 
@@ -433,11 +435,11 @@ Takes a site out of service and keeps its data. The site's database, media stora
 npx emdash-fleet remove bakery --out ./exports
 ```
 
-Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. After the **database** step, which reports that check, the steps are:
+Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. When the site reports a deployment ID and the provider knows which deployment is running, the command also stops if the two differ, before it sends the token: the URL then answers from something other than the site's deployment. The comparison catches a wrong URL in the entry. It doesn't prove who answers, because a site doesn't have to report an ID. The checks and the export send the custom headers that `emdash login --header` stored for the site. An `EMDASH_HEADERS` variable in your shell isn't passed to the export, because it can hold another site's headers. After the **database** step, which reports that check, the steps are:
 
-1. **export:** writes the site to `<dir>/<key>.emdash` with `emdash site export`. `--out <dir>` is required.
+1. **export:** writes the site to `<dir>/<key>.emdash` with `emdash site export`. `--out <dir>` is required. An export that hasn't finished after 60 minutes is stopped, and the site stays in service. Run the command again with the same `--out`: the export goes on where it stopped.
 2. **marker:** records in the site's database that the site was removed. From then on `deploy` and `reconcile` skip it.
-3. **domain:** detaches the custom domain, so the site stops serving.
+3. **domain:** detaches the custom domain. A site that the tool deployed has no other public address, so it stops serving. A `repo` site can have another one when its repository's config sets it. The command doesn't look for an address someone added to the deployment by hand, such as a Workers Route or a `workers.dev` URL: turn those off on the platform.
 4. **schedule:** removes the site's schedule, so it no longer counts against the account's limit.
 
 The command then lists what is left for you: delete the entry from the config, and delete the database, the media storage, the session store, any other storage and the deployment once you no longer need the data. For a `repo` site, also disable the repository's deploy pipeline, because its next run would deploy the site again.

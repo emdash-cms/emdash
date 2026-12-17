@@ -577,6 +577,7 @@ describe("a site's repository in the config", () => {
 		"git@git.example.com:agency/harbour-site.git",
 		"ssh://git@git.example.com/agency/harbour-site.git",
 		"/srv/git/harbour-site.git",
+		"http://127.0.0.1:8080/agency/harbour-site.git",
 	])("takes %s", (repository) => {
 		const fleet = repoFleet({
 			sites: { harbour: { url: "https://harbour.example.com", repository } },
@@ -600,6 +601,19 @@ describe("a site's repository in the config", () => {
 			"a password in an SSH URL",
 			"ssh://git:ghp_abc@git.example.com/agency/harbour-site.git",
 			"token",
+		],
+		["the git protocol", "git://git.example.com/agency/harbour-site.git", "https or ssh"],
+		[
+			"plain http to another machine",
+			"http://git.example.com/agency/harbour-site.git",
+			"https or ssh",
+		],
+		["a query", "https://git.example.com/agency/harbour-site?ref=main", "query or a fragment"],
+		["a fragment", "https://git.example.com/agency/harbour-site#main", "query or a fragment"],
+		[
+			"an empty path segment",
+			"https://git.example.com//agency//harbour-site",
+			"empty path segment",
 		],
 		["a remote helper", "ext::sh -c 'touch /tmp/owned'", "URL of a Git repository"],
 		["a remote helper without a space", "ext::touch", "remote helper"],

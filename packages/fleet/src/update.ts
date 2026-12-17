@@ -30,7 +30,7 @@ import { createGitRunner, type GitRunner } from "./git.js";
 import { InstallPlanError, planInstall, type InstallPlan } from "./package-manager.js";
 import { outputTail, runProcess } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
-import { createRedactor, errorMessage, type Redactor } from "./redact.js";
+import { createRedactor, errorMessage, withoutControlCharacters, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
@@ -75,6 +75,12 @@ const MAX_LISTED_FILES = 20;
 const CONTROL_PATTERN = /[\u0000-\u001f\u007f]/g;
 const BACKTICKS_PATTERN = /`+/g;
 const TABLE_BREAK_PATTERN = /[|\r\n]/g;
+// GitHub reads the names of an owner and a repository without regard to case,
+// and serves one repository under the same name over HTTPS and SSH.
+const CASELESS_HOSTS = new Set(["github.com"]);
+// `user@host:path`, which Git reads as SSH. A slash before the colon makes it
+// a path, and so does a single letter, which is a drive on Windows.
+const SCP_ADDRESS_PATTERN = /^(?:[^/:@]+@)?([^/:@]{2,}):(?!\/\/)(.+)$/;
 const MANIFESTS = new Set(["package.json", "pnpm-workspace.yaml"]);
 const LOCKFILES = new Set([
 	"pnpm-lock.yaml",
@@ -209,9 +215,14 @@ function commitMessage(key: string, plan: UpgradePlan): string {
 	return `${updateSubject(plan.version)}\n\n${changes.join("\n")}\n\n${COMMIT_TRAILER}: ${key}\n`;
 }
 
+/** Text on one line, without a character that moves or reorders what a reader sees. */
+function oneLine(text: string): string {
+	return withoutControlCharacters(text).replace(CONTROL_PATTERN, "?");
+}
+
 /** A file name or package name as inline code, whatever characters it holds. */
 function inlineCode(text: string): string {
-	const plain = text.replace(CONTROL_PATTERN, "?");
+	const plain = oneLine(text);
 	const longest = Math.max(
 		0,
 		...Array.from(plain.matchAll(BACKTICKS_PATTERN), ([run]) => run.length),
@@ -222,7 +233,7 @@ function inlineCode(text: string): string {
 }
 
 function cell(text: string): string {
-	return text.replace(CONTROL_PATTERN, "?").replace(TABLE_BREAK_PATTERN, " ");
+	return oneLine(text).replace(TABLE_BREAK_PATTERN, " ");
 }
 
 function countedDirectories(files: readonly string[]): string {
@@ -249,10 +260,12 @@ export function pullRequestText(input: {
 	changes: readonly PackageChange[];
 	/** The paths the update commit changes. */
 	files: readonly string[];
+	/** The path of the project's work order in the repository. */
+	workOrder: string;
 	/** The work order's web address, where the Git host has one. */
 	workOrderUrl?: string;
 }): { title: string; body: string } {
-	const workOrders = input.files.filter((file) => file.endsWith(WORK_ORDER));
+	const workOrders = input.files.filter((file) => file === input.workOrder);
 	const lockfiles = input.files.filter((file) => LOCKFILES.has(basename(file)));
 	const manifests = input.files.filter((file) => MANIFESTS.has(basename(file)));
 	const rest = input.files.filter(
@@ -261,10 +274,9 @@ export function pullRequestText(input: {
 	const skills = rest.filter((file) => isSkillFile(file));
 	const others = rest.filter((file) => !isSkillFile(file));
 	const generated = workOrders.length + lockfiles.length + skills.length;
-	const workOrder = workOrders[0] ?? WORK_ORDER;
 	const workOrderLink = input.workOrderUrl
-		? `[${inlineCode(workOrder)}](${input.workOrderUrl})`
-		: inlineCode(workOrder);
+		? `[${inlineCode(input.workOrder)}](${input.workOrderUrl})`
+		: inlineCode(input.workOrder);
 
 	const lines = [
 		`\`emdash-fleet update\` opened this pull request for the site ${inlineCode(input.key)}. It updates the site's EmDash packages to the ${cell(input.version)} release.`,
@@ -695,19 +707,17 @@ async function updateSite(
 						`${host.name} opens no pull requests: open one from ${UPDATE_BRANCH} into ${base} in ${repository.repository}.${suggested}`,
 					);
 					target.pullRequest = null;
-				} else if (unchanged && existing?.state === "open") {
-					record("pull-request", "done", `${existing.url} is open`);
 				} else {
+					const workOrder = [...relative(realWorkDir, realProjectDir).split(sep), WORK_ORDER]
+						.filter((part) => part !== "")
+						.join("/");
 					const text = pullRequestText({
 						key: site.key,
 						version: plan.version,
 						changes: plan.changes,
 						files: commit.files,
-						workOrderUrl: host.fileUrl?.(
-							spec,
-							UPDATE_BRANCH,
-							commit.files.find((file) => file.endsWith(WORK_ORDER)) ?? WORK_ORDER,
-						),
+						workOrder,
+						workOrderUrl: host.fileUrl?.(spec, UPDATE_BRANCH, workOrder),
 					});
 					const opened = await host.ensurePullRequest(spec, {
 						branch: UPDATE_BRANCH,
@@ -719,7 +729,11 @@ async function updateSite(
 					record(
 						"pull-request",
 						"done",
-						`${existing?.state === "open" ? "updated" : "opened"} ${opened.url}`,
+						existing?.state !== "open"
+							? `opened ${opened.url}`
+							: unchanged
+								? `${opened.url} is open`
+								: `updated ${opened.url}`,
 					);
 				}
 			}
@@ -887,12 +901,37 @@ function checkOptions(options: UpdateOptions): void {
 	}
 }
 
+/**
+ * An address without a trailing slash or `.git`, and a URL also with its host
+ * in lower case and without the port its scheme uses anyway. A repository on
+ * a host in `CASELESS_HOSTS` has one key for every way to reach it.
+ */
+function repositoryKey(address: string): string {
+	const bare = (text: string) =>
+		text.replace(TRAILING_SLASHES_PATTERN, "").replace(GIT_SUFFIX_PATTERN, "");
+	const scp = SCP_ADDRESS_PATTERN.exec(address);
+	if (scp) {
+		const host = scp[1]!.toLowerCase();
+		return CASELESS_HOSTS.has(host) ? `${host}/${bare(scp[2]!).toLowerCase()}` : bare(address);
+	}
+	let url: URL;
+	try {
+		url = new URL(address);
+	} catch {
+		return bare(address);
+	}
+	const hostname = url.hostname.toLowerCase();
+	const path = bare(url.pathname);
+	const port = url.protocol === "ssh:" && url.port === "22" ? "" : url.port;
+	if (CASELESS_HOSTS.has(hostname) && port === "") return `${hostname}${path.toLowerCase()}`;
+	const user = url.username ? `${url.username}@` : "";
+	return `${url.protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
+}
+
 function requireOwnRepositories(sites: FleetSite[]): void {
 	const owners = new Map<string, string>();
 	for (const site of sites) {
-		const repository = (site.repository ?? "")
-			.replace(TRAILING_SLASHES_PATTERN, "")
-			.replace(GIT_SUFFIX_PATTERN, "");
+		const repository = repositoryKey(site.repository ?? "");
 		const owner = owners.get(repository);
 		if (owner !== undefined) {
 			throw new FleetUsageError(

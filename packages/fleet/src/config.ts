@@ -19,6 +19,10 @@ const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
 /** A branch name the tool passes to Git and to a Git host as it is. */
 export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*(?:\.\.|\/\/|@\{))[A-Za-z0-9._/-]+(?<![/.])$/;
+/** The names of this machine, where plain HTTP crosses no network. */
+export const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+// An address with a scheme and a server, as against `git@host:path` and a local path.
+const URL_ADDRESS_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
 // Git reads `<transport>::<address>` as a program to run.
 const REMOTE_HELPER_PATTERN = /^[A-Za-z0-9+.-]+::/;
 // oxlint-disable-next-line no-control-regex -- a repository address holds no control character
@@ -199,6 +203,20 @@ function repositoryProblem(value: string): string | undefined {
 		// Over SSH the user name is part of the address; a password never is.
 		if (url.password !== "" || (overHttp && url.username !== "")) {
 			return "must not hold a user name or a token: the repository host reads its token from its own variable";
+		}
+		if (
+			url.protocol === "git:" ||
+			(url.protocol === "http:" && !LOOPBACK_HOSTS.has(url.hostname))
+		) {
+			return "must be an https or ssh address: over git:// or plain http, the code that the tool installs and runs can be changed on its way from another machine";
+		}
+		if (URL_ADDRESS_PATTERN.test(value)) {
+			if (url.search !== "" || url.hash !== "") {
+				return "must not hold a query or a fragment: a repository's address ends with its path";
+			}
+			if (url.pathname.includes("//")) {
+				return "must not hold an empty path segment: write one slash between two names";
+			}
 		}
 	} catch {
 		// Not every Git address is a URL: `git@host:path` and a local path are fine.
