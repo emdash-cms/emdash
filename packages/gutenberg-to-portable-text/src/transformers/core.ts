@@ -310,8 +310,20 @@ function extractTopLevelListItems(html: string): string[] {
 export const quote: BlockTransformer = (block, _options, context) => {
 	const blocks: PortableTextBlock[] = [];
 
-	const citeMatch = block.innerHTML.match(CITE_TAG_PATTERN);
-	const quoteHtml = block.innerHTML.replace(CITE_TAG_PATTERN, "");
+	const fragment = parseFragment(block.innerHTML);
+	const wrapper = fragment.childNodes.find(
+		(node) => "tagName" in node && node.tagName === "blockquote",
+	);
+	const cite =
+		wrapper && "childNodes" in wrapper
+			? wrapper.childNodes.find((node) => "tagName" in node && node.tagName === "cite")
+			: undefined;
+	const htmlCitation = cite && "tagName" in cite ? serialize(cite) : undefined;
+	let quoteHtml = block.innerHTML;
+	if (cite && wrapper && "childNodes" in wrapper) {
+		wrapper.childNodes = wrapper.childNodes.filter((node) => node !== cite);
+		quoteHtml = serialize(fragment);
+	}
 
 	if (block.innerBlocks.length > 0) {
 		blocks.push(
@@ -363,7 +375,7 @@ export const quote: BlockTransformer = (block, _options, context) => {
 	}
 
 	// Handle citation if present
-	const citation = attrString(block.attrs, "citation") || citeMatch?.[1];
+	const citation = attrString(block.attrs, "citation") || htmlCitation;
 	if (citation) {
 		const { children, markDefs } = context.parseInlineContent(citation);
 

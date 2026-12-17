@@ -499,6 +499,29 @@ describe("gutenbergToPortableText", () => {
 			).toEqual(["Legacy quoted text.", "— Legacy Author"]);
 		});
 
+		it.each([
+			["", "<cite>Jane</cite>", "Jane"],
+			[' {"citation":"Attribute Author"}', "<cite>Jane</cite>", "Attribute Author"],
+			["", "", undefined],
+		])(
+			"preserves inline cite titles with quote attributes %s and attribution %s",
+			(attrs, attribution, author) => {
+				const result = gutenbergToPortableText(`<!-- wp:quote${attrs} -->
+<blockquote><p>Read <cite>Hamlet</cite> today.</p>${attribution}</blockquote>
+<!-- /wp:quote -->`);
+
+				expect(result).toHaveLength(author ? 2 : 1);
+				expect(
+					(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				).toBe("Read Hamlet today.");
+				if (author) {
+					expect(
+						(result[1] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+					).toBe(`— ${author}`);
+				}
+			},
+		);
+
 		it("does not duplicate citations in paragraph-less legacy quotes", () => {
 			const content = `<!-- wp:quote -->
 <blockquote>Legacy quoted text.<cite>Legacy Author</cite></blockquote>
