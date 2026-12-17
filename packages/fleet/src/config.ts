@@ -81,6 +81,13 @@ function isHttpUrl(value: string): boolean {
 	}
 }
 
+// As a site's `tokenEnv`, one of these would be sent to that site as its EmDash token.
+const OTHER_CREDENTIAL_VARIABLES = new Set([
+	"CLOUDFLARE_API_TOKEN",
+	"GITHUB_TOKEN",
+	"EMDASH_ENCRYPTION_KEY",
+]);
+
 const layoutSchema = z.enum(["shared", "repo"]);
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
 
@@ -93,6 +100,10 @@ const siteEntrySchema = z.looseObject({
 	tokenEnv: z
 		.string()
 		.regex(ENV_NAME_PATTERN, "must be the name of an environment variable")
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its token; give the site's token a variable of its own",
+		)
 		.optional(),
 });
 

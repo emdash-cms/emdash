@@ -138,6 +138,17 @@ describe("resolveFleetConfig", () => {
 			path: "sites.bakery.tokenEnv: must be the name of an environment variable",
 		},
 		{
+			case: "a token variable that holds another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "CLOUDFLARE_API_TOKEN" },
+				},
+			},
+			path: "sites.bakery.tokenEnv: names the variable of another credential",
+		},
+		{
 			case: "a token variable in the defaults",
 			config: {
 				name: "agency",
