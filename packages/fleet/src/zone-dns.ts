@@ -4,6 +4,8 @@ import { request as httpsRequest } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { Readable } from "node:stream";
 
+import { LOOPBACK_HOSTS } from "./site-http.js";
+
 const DNS_TIMEOUT_MS = 3_000;
 
 /** The DNS lookups `resolveAtZone` makes. */
@@ -57,7 +59,8 @@ export async function resolveAtZone(
 /**
  * A `fetch` that connects to `address` instead of looking the URL's hostname
  * up, and still checks the certificate against that hostname. It sends no
- * body, follows no redirect, and its response carries no headers.
+ * body, follows no redirect, and its response carries no headers. A request
+ * with headers goes out over HTTPS only, or to this machine.
  */
 export function fetchThrough(address: string): typeof globalThis.fetch {
 	const family = isIP(address);
@@ -68,13 +71,19 @@ export function fetchThrough(address: string): typeof globalThis.fetch {
 	return (input, init) =>
 		new Promise<Response>((resolve, reject) => {
 			const url = new URL(input instanceof Request ? input.url : input);
+			const headers = Object.fromEntries(new Headers(init?.headers));
+			const plain = url.protocol === "http:";
+			if (plain && !LOOPBACK_HOSTS.has(url.hostname) && Object.keys(headers).length > 0) {
+				reject(new TypeError(`${url.origin} isn't an https address, so no header is sent to it`));
+				return;
+			}
 			const signal = init?.signal ?? undefined;
-			const send = url.protocol === "http:" ? httpRequest : httpsRequest;
+			const send = plain ? httpRequest : httpsRequest;
 			const request = send(
 				url,
 				{
 					method: init?.method ?? "GET",
-					headers: Object.fromEntries(new Headers(init?.headers)),
+					headers,
 					signal,
 					lookup,
 				},

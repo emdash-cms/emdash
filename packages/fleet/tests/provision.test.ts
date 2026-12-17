@@ -1,11 +1,13 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { verifyMagicLink } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
+import { saveCredentials } from "emdash/internal/cli/credentials";
 import { sql } from "kysely";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
 import { ADMIN, statuses, useCommands } from "../src/conformance/commands.js";
@@ -818,6 +820,82 @@ describe("provision", () => {
 
 		expect(statuses(result.sites[0]!).health).toBe("failed");
 		expect(result.sites[0]?.error?.message).toContain("Its last answer: ENOTFOUND.");
+	});
+});
+
+describe("provision with headers that emdash login stored for the site", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	let configHome: string;
+
+	beforeEach(async () => {
+		configHome = await mkdtemp(join(tmpdir(), "emdash-fleet-store-"));
+		vi.stubEnv("XDG_CONFIG_HOME", configHome);
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		await rm(configHome, { recursive: true, force: true });
+	});
+
+	function storeHeaders(url: string): void {
+		saveCredentials(url, {
+			accessToken: "stored",
+			refreshToken: "refresh",
+			expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Id": "fleet" },
+		});
+	}
+
+	/** The stored header that each request to a site carried. */
+	function sentHeaders(): (string | null)[] {
+		const sent: (string | null)[] = [];
+		const site = commands.dependencies.fetch!;
+		commands.dependencies.fetch = async (input, init) => {
+			sent.push(new Headers(init?.headers).get("cf-access-client-id"));
+			return site(input, init);
+		};
+		return sent;
+	}
+
+	it("sends them with each health request to an https site", async () => {
+		storeHeaders(run.platform.siteUrl("bakery"));
+		const sent = sentHeaders();
+
+		const result = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(sent.length).toBeGreaterThan(0);
+		expect(sent.filter((value) => value !== "fleet")).toEqual([]);
+	});
+
+	it("fails the health step at once and sends nothing to a site on plain http elsewhere", async () => {
+		const url = "http://bakery.example.com";
+		storeHeaders(url);
+		const sent = sentHeaders();
+		let waits = 0;
+		commands.dependencies.sleep = async () => {
+			waits++;
+		};
+		const fleet = resolveFleetConfig(
+			{
+				name: "conformance",
+				provider: run.platform.provider,
+				defaults: { layout: "shared", project: "./site" },
+				sites: { bakery: { url } },
+			},
+			join(run.root, "fleet.config.ts"),
+		);
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "REQUEST_NOT_SENT",
+			message: expect.stringContaining(`${url} isn't an https address`),
+		});
+		expect(sent).toEqual([]);
+		expect(waits).toBe(0);
 	});
 });
 

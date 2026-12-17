@@ -45,6 +45,7 @@ import {
 	type SiteDatabaseState,
 } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { siteTokenSource } from "./site-token.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 export const ENCRYPTION_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
@@ -253,7 +254,15 @@ interface HealthTarget {
 	deploymentId: string;
 }
 
-async function waitForHealth(run: SiteRun, target: HealthTarget): Promise<string | undefined> {
+/**
+ * Polls the site's health route until it reports the target. Returns the last
+ * answer when the time is up. Throws at once when the request can't be sent.
+ */
+async function waitForHealth(
+	run: SiteRun,
+	target: HealthTarget,
+	headers: Record<string, string>,
+): Promise<string | undefined> {
 	const fetch = run.dependencies.fetch ?? globalThis.fetch;
 	const sleep =
 		run.dependencies.sleep ??
@@ -263,8 +272,9 @@ async function waitForHealth(run: SiteRun, target: HealthTarget): Promise<string
 	let last = "no answer";
 	while (true) {
 		// oxlint-disable-next-line no-await-in-loop -- polls until the site reports the deployment
-		const answer = await send(url, {}, HEALTH_REQUEST_TIMEOUT_MS, fetch);
+		const answer = await send(url, { headers }, HEALTH_REQUEST_TIMEOUT_MS, fetch);
 		if ("failure" in answer) {
+			if (answer.unsent) throw new FleetUsageError("REQUEST_NOT_SENT", answer.failure);
 			last = answer.failure;
 		} else {
 			const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
@@ -758,6 +768,8 @@ export async function completeSite(
 	} else {
 		const version = deployedNow ? build.version : undefined;
 		const expected = `${version ? `emdash ${version}, ` : ""}deployment ${shortId(deploymentId)}`;
+		const credential = siteTokenSource(site, run.env);
+		if (credential.problem) throw new FleetUsageError("CREDENTIAL_UNSENDABLE", credential.problem);
 		const reach = withZoneFallback(
 			run.dependencies.fetch ?? globalThis.fetch,
 			run.dependencies.fetchThroughZone ?? fetchThroughZone,
@@ -765,6 +777,7 @@ export async function completeSite(
 		const last = await waitForHealth(
 			{ ...run, dependencies: { ...run.dependencies, fetch: reach.fetch } },
 			{ version, deploymentId },
+			credential.headers,
 		);
 		if (last !== undefined) {
 			throw new Error(`${site.url} didn't report ${expected} in time. Its last answer: ${last}.`);
