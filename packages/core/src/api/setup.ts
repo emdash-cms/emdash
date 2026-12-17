@@ -241,8 +241,9 @@ async function findRequestedAdmin(
  * With `externalAuth`, the site step marks setup complete before the Admin
  * exists, as it does in the wizard, so run this before the site is reachable.
  *
- * Errors from the database or the storage are thrown, and so is the seed's
- * own error for content that its collections' fields don't accept.
+ * Errors from the database are thrown, and so is the seed's own error for
+ * content that its collections' fields don't accept. A seed media file that
+ * can't be fetched or stored is skipped and counted in `seed.media.skipped`.
  */
 export async function runSetup(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
 	const { i18n } = input.site;
