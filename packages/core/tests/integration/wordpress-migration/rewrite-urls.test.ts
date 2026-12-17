@@ -245,6 +245,33 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
 	});
 
+	it.each(["object", "bare"])(
+		"does not resolve an explicit ID-shaped relative field URL (%s) as a media ID",
+		async (shape) => {
+			const item = await new MediaRepository(ctx.db).create({
+				filename: "hero.jpg",
+				mimeType: "image/jpeg",
+				storageKey: "imported/hero.jpg",
+				width: 1200,
+				height: 800,
+			});
+			const value =
+				shape === "object"
+					? JSON.stringify({ provider: "external", id: "", src: item.id, alt: "Rendition" })
+					: item.id;
+			await sql`INSERT INTO ec_posts (id, slug, status, hero, attachment) VALUES ('relative-field', 'relative-field', 'published', ${value}, ${value})`.execute(
+				ctx.db,
+			);
+			expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+			const { rows } = await sql<{
+				hero: string;
+				attachment: string;
+			}>`SELECT hero, attachment FROM ec_posts WHERE id = 'relative-field'`.execute(ctx.db);
+			expect(rows[0].hero).toBe(value);
+			expect(rows[0].attachment).toBe(value);
+		},
+	);
+
 	it("preserves an explicit featured-image filename when hydrating local media", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "library-name.jpg",

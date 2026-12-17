@@ -122,6 +122,11 @@ export interface PortableTextBlock {
 	[key: string]: unknown;
 }
 
+export interface ImportedMediaLookup {
+	byUrl: ReadonlyMap<string, MediaValue>;
+	byId: ReadonlyMap<string, MediaValue>;
+}
+
 /**
  * Rewrite URLs in a Portable Text array, returning whether any changes were made
  */
@@ -129,7 +134,7 @@ export function rewritePortableTextUrls(
 	blocks: PortableTextBlock[],
 	exactMap: Record<string, string>,
 	baseMap: Map<string, string>,
-	importedMedia: ReadonlyMap<string, MediaValue> = new Map(),
+	importedMedia: ImportedMediaLookup = { byUrl: new Map(), byId: new Map() },
 ): { changed: boolean; urlsRewritten: number } {
 	let changed = false;
 	let urlsRewritten = 0;
@@ -179,10 +184,10 @@ export function rewritePortableTextUrls(
 							? findMatchingUrl(source, exactMap, baseMap)
 							: null;
 					const media = newUrl
-						? importedMedia.get(newUrl)
-						: !renderedAsset.url || source.startsWith(INTERNAL_MEDIA_PREFIX)
-							? importedMedia.get(source)
-							: undefined;
+						? importedMedia.byUrl.get(newUrl)
+						: renderedAsset.url
+							? importedMedia.byUrl.get(source)
+							: (importedMedia.byId.get(source) ?? importedMedia.byUrl.get(source));
 					let imageChanged = false;
 					if (media) {
 						const values = {

@@ -32,7 +32,7 @@ import {
 	rewritePortableTextUrls,
 	rewriteStringUrls,
 } from "./rewrite-url-helpers.js";
-import type { PortableTextBlock } from "./rewrite-url-helpers.js";
+import type { ImportedMediaLookup, PortableTextBlock } from "./rewrite-url-helpers.js";
 
 const QUERY_OR_FRAGMENT = /[?#]/;
 
@@ -204,7 +204,7 @@ export async function rewriteUrls(
 						// inner `src`, falling back to the raw value for legacy bare-URL rows.
 						const source = extractMediaUrl(raw);
 						const newUrl = findMatchingUrl(source, urlMap, baseMap);
-						const localMedia = importedMedia.get(newUrl ?? source);
+						const localMedia = importedMedia.byUrl.get(newUrl ?? source);
 						if (newUrl || localMedia) {
 							// Normalize into a proper MediaValue instead of storing a bare URL
 							try {
@@ -301,7 +301,7 @@ function withEntryMetadata(media: MediaValue, value: unknown, source: string): M
 async function loadImportedMedia(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
-): Promise<Map<string, MediaValue>> {
+): Promise<ImportedMediaLookup> {
 	const storageKeys = [
 		...new Set(
 			Object.values(urlMap)
@@ -309,7 +309,8 @@ async function loadImportedMedia(
 				.map((url) => url.slice(INTERNAL_MEDIA_PREFIX.length)),
 		),
 	];
-	const media = new Map<string, MediaValue>();
+	const byUrl = new Map<string, MediaValue>();
+	const byId = new Map<string, MediaValue>();
 	for (const batch of chunks(storageKeys, SQL_BATCH_SIZE)) {
 		const rows = await db
 			.selectFrom("media")
@@ -328,9 +329,9 @@ async function loadImportedMedia(
 				dominantColor: row.dominant_color ?? undefined,
 				meta: { storageKey: row.storage_key, preserveDescriptions: true },
 			};
-			media.set(`${INTERNAL_MEDIA_PREFIX}${row.storage_key}`, value);
-			media.set(row.id, value);
+			byUrl.set(`${INTERNAL_MEDIA_PREFIX}${row.storage_key}`, value);
+			byId.set(row.id, value);
 		}
 	}
-	return media;
+	return { byUrl, byId };
 }
