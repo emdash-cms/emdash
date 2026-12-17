@@ -29,7 +29,7 @@ import {
 	READ_ONLY_BYPASS_TIME_FORMAT,
 	READ_ONLY_OPTION,
 } from "../read-only.js";
-import { classifyTable } from "../transfer/format/columns.js";
+import { classifyTable, NON_PORTABLE_TABLES } from "../transfer/format/columns.js";
 import { isPostgres, listTableColumns } from "./dialect-helpers.js";
 import { KYSELY_PG_MIGRATION_LOCK_ID } from "./pg-migration-lock.js";
 import { validateIdentifier } from "./validate.js";
@@ -75,13 +75,14 @@ const NARROW_GUARD_KINDS: ReadonlyMap<string, ReadOnlyGuardKind> = new Map([
 /**
  * The triggers `table` gets, or null when it is not guarded. Guarded tables
  * are the portable and `ec_*` content tables of the transfer classification,
- * plus `_plugin_storage`.
+ * the editorial comment tables, and `_plugin_storage`.
  */
 export function readOnlyGuardKind(table: string): ReadOnlyGuardKind | null {
 	const narrow = NARROW_GUARD_KINDS.get(table);
 	if (narrow) return narrow;
 	const tableClass = classifyTable(table);
-	return tableClass === "portable" || tableClass === "content" ? "table" : null;
+	if (tableClass === "portable" || tableClass === "content") return "table";
+	return NON_PORTABLE_TABLES[table] === "editorial" ? "table" : null;
 }
 
 const SQLITE_OPERATIONS = ["insert", "update", "delete"] as const;

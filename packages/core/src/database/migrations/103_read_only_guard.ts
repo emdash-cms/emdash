@@ -6,10 +6,10 @@ import { validateIdentifier } from "../validate.js";
 
 /**
  * Read-only mode guard triggers on every guarded table that exists now: the
- * portable tables of the transfer classification, every `ec_*` content table
- * and `_plugin_storage`. Tables created later get theirs from
- * `SchemaRegistry` or from the migration that creates them
- * (`database/read-only-guard.ts`).
+ * portable tables of the transfer classification, the editorial comment
+ * tables, every `ec_*` content table and `_plugin_storage`. Tables created
+ * later get theirs from `SchemaRegistry` or from the migration that creates
+ * them (`database/read-only-guard.ts`).
  */
 
 const READ_ONLY_OPTION = "emdash:read_only";
@@ -33,7 +33,7 @@ const EXEMPT_OPTION_PREFIX = "emdash:exclusive_hook:";
 const EXEMPT_PLUGIN_ID_PREFIX = "auth:";
 const REDIRECT_HIT_COLUMNS = new Set(["hits", "last_hit_at"]);
 
-const PORTABLE_TABLES = new Set([
+const GUARDED_TABLES = new Set([
 	"_emdash_block_types",
 	"_emdash_block_type_versions",
 	"_emdash_collections",
@@ -61,6 +61,8 @@ const PORTABLE_TABLES = new Set([
 	"_emdash_comments",
 	"_emdash_comment_reactions",
 	"options",
+	"_emdash_editorial_threads",
+	"_emdash_editorial_comments",
 ]);
 
 type GuardKind = "table" | "options" | "pluginStorage" | "redirects";
@@ -69,7 +71,7 @@ function guardKind(table: string): GuardKind | null {
 	if (table === "options") return "options";
 	if (table === "_plugin_storage") return "pluginStorage";
 	if (table === "_emdash_redirects") return "redirects";
-	return PORTABLE_TABLES.has(table) || table.startsWith("ec_") ? "table" : null;
+	return GUARDED_TABLES.has(table) || table.startsWith("ec_") ? "table" : null;
 }
 
 export async function up(db: Kysely<unknown>): Promise<void> {
