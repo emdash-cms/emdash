@@ -1,5 +1,5 @@
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent, type Locator } from "vitest/browser";
 
 import {
@@ -252,22 +252,30 @@ describe("Content Types editor layout", () => {
 	});
 
 	it("drags a field from the settings panel into the header with the pointer", async () => {
+		// Tall enough that the drag never comes near the viewport's edges, where dnd-kit scrolls.
+		await page.viewport(1280, 2400);
+		onTestFinished(() => page.viewport(1280, 800));
 		const { updates } = renderScreen();
 		const handle = page.getByRole("button", { name: "Move Featured", exact: true });
 		await expect.element(handle).toBeInTheDocument();
 
-		const excerpt = document.querySelector('[data-layout-row="field:excerpt"]')!;
-		excerpt.scrollIntoView({ block: "center" });
+		window.scrollTo(0, 0);
 		await frame();
 		const from = handle.element().getBoundingClientRect();
 		const x = from.left + from.width / 2;
 		const y = from.top + from.height / 2;
-		// The top quarter of Excerpt's row: the slot before it.
-		const target = excerpt.getBoundingClientRect();
-		const end = target.top + target.height / 4;
+		// Excerpt's top edge, the middle of the slot between Title and Excerpt.
+		const end = document
+			.querySelector('[data-layout-row="field:excerpt"]')!
+			.getBoundingClientRect().top;
 		handle.element().dispatchEvent(pointer("pointerdown", x, y));
 		for (let step = 1; step <= 12; step++) {
 			document.dispatchEvent(pointer("pointermove", x, y + ((end - y) * step) / 12));
+			await frame();
+		}
+		// The drop takes the slot from the last drag-move event, which can trail the pointer by a render.
+		for (let settle = 0; settle < 3; settle++) {
+			document.dispatchEvent(pointer("pointermove", x, end));
 			await frame();
 		}
 		document.dispatchEvent(pointer("pointerup", x, end));
