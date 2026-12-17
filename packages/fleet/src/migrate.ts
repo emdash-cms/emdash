@@ -5,10 +5,11 @@ import { dirname, join, resolve } from "node:path";
 
 import { z } from "zod";
 
-import type { SiteSpec } from "./provider.js";
+import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
+const RATE_LIMIT_PATTERN = /(?<![\w.])429(?![\w.])|rate limit|too many requests/i;
 
 export interface MigrationRun {
 	site: SiteSpec;
@@ -78,7 +79,15 @@ function runEmdashMigrate(
 			{ cwd: run.projectDir, env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
 			(error, stdout, stderr) => {
 				if (error) {
-					reject(new Error(`emdash migrate failed: ${tail(stderr) || error.message}`));
+					const said = tail(stderr);
+					reject(
+						RATE_LIMIT_PATTERN.test(said)
+							? new FleetProviderError(
+									"RATE_LIMITED",
+									`emdash migrate failed for the platform's rate limit. Run the command again in a few minutes. It printed: ${said}`,
+								)
+							: new Error(`emdash migrate failed: ${said || error.message}`),
+					);
 					return;
 				}
 				try {

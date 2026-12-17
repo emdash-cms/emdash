@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
 import { cliMigrator, type MigrationRun } from "../src/migrate.js";
-import { siteSpec } from "../src/provider.js";
+import { FleetProviderError, siteSpec } from "../src/provider.js";
 
 describe("the emdash migrate runner", () => {
 	let projectDir: string;
@@ -38,15 +38,47 @@ describe("the emdash migrate runner", () => {
 		);
 	});
 
-	it("runs the emdash installed in a node_modules above the project", async () => {
+	async function installEmdash(cli: string) {
 		const emdash = join(projectDir, "node_modules", "emdash");
 		await mkdir(emdash, { recursive: true });
 		await writeFile(
 			join(emdash, "package.json"),
 			JSON.stringify({ name: "emdash", type: "module", exports: { "./cli": "./cli.mjs" } }),
 		);
-		await writeFile(
-			join(emdash, "cli.mjs"),
+		await writeFile(join(emdash, "cli.mjs"), cli);
+	}
+
+	it.each([
+		"D1 API request failed: HTTP 429",
+		"Rate limit exceeded",
+		"The API answered Too Many Requests",
+	])("reports a failure for the platform's rate limit as RATE_LIMITED: %s", async (said) => {
+		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
+
+		await expect(cliMigrator.status(migration(projectDir))).rejects.toMatchObject({
+			code: "RATE_LIMITED",
+			message: expect.stringContaining(said),
+		});
+	});
+
+	it("reports any other failure with what emdash migrate printed", async () => {
+		await installEmdash(
+			`console.error("Migration 0429_add_index failed after 429.1 ms: no such table");\nprocess.exit(1);\n`,
+		);
+
+		const failure = await cliMigrator
+			.status(migration(projectDir))
+			.catch((error: unknown) => error);
+
+		expect(failure).not.toBeInstanceOf(FleetProviderError);
+		expect(failure).toMatchObject({
+			message:
+				"emdash migrate failed: Migration 0429_add_index failed after 429.1 ms: no such table",
+		});
+	});
+
+	it("runs the emdash installed in a node_modules above the project", async () => {
+		await installEmdash(
 			`console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`,
 		);
 		const nested = join(projectDir, "sites", "shop");
