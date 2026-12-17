@@ -37,6 +37,7 @@ import {
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context";
 import { diffVersion } from "../../src/lib/revision-diff/index.js";
 import { withAutosavedDraft } from "../../src/lib/revision-list-cache";
+import { layoutManifest, resolvedLayout } from "../utils/editor-layout.ts";
 import { render } from "../utils/render.tsx";
 
 function makeByline(overrides: Partial<BylineSummary> = {}): BylineSummary {
@@ -636,32 +637,9 @@ describe("ContentEditor", () => {
 		expect(contentLabel.parentElement).toHaveClass("grid", "gap-2");
 		expect(featuredLabel).toHaveClass("text-base", "font-medium");
 		expect(featuredLabel).not.toHaveClass("text-sm");
-		expect(featuredLabel.parentElement).toHaveClass("flex", "items-center", "gap-1.5");
-		expect(featuredLabel.parentElement?.parentElement).toHaveClass("grid", "gap-2");
+		expect(featuredLabel.parentElement).toHaveClass("grid", "gap-2");
 		expect(attachmentLabel.parentElement).toHaveClass("grid", "gap-2");
 		expect(fieldStack).toHaveClass("space-y-6");
-	});
-
-	it("shows featured image guidance in the shared instant help tooltip", async () => {
-		const screen = await renderEditor({
-			isNew: false,
-			item: makeItem(),
-			fields: {
-				featured_image: { kind: "image", label: "Featured Image" },
-			},
-		});
-		const helpTrigger = screen.getByRole("button", {
-			name: "More information about Featured Image",
-		});
-
-		await userEvent.hover(helpTrigger.element());
-		await expect
-			.element(
-				screen.getByRole("tooltip", {
-					name: "Used as the main visual for this post on listing pages and at the top of the post",
-				}),
-			)
-			.toBeVisible();
 	});
 
 	describe("block panel + mobile sheet sync", () => {
@@ -3691,13 +3669,14 @@ describe("ContentEditor", () => {
 			title: { kind: "string", label: "Title", required: true },
 			content: { kind: "portableText", label: "Content" },
 		};
+		const pageManifest = layoutManifest(resolvedLayout({ title: "title", body: "content" }));
 
 		beforeEach(() => {
 			vi.mocked(focusDocumentStart).mockClear();
 		});
 
 		it("moves on to the body on Enter", async () => {
-			const screen = await renderEditor({ fields: pageFields });
+			const screen = await renderEditor({ fields: pageFields, manifest: pageManifest });
 			await screen.getByLabelText("Title").fill("A fresh start");
 
 			await userEvent.keyboard("{Enter}");
@@ -3706,10 +3685,10 @@ describe("ContentEditor", () => {
 		});
 
 		it("moves on to the body on ArrowDown only from the end of the title", async () => {
-			const screen = await renderEditor({ fields: pageFields });
+			const screen = await renderEditor({ fields: pageFields, manifest: pageManifest });
 			const title = screen.getByLabelText("Title");
 			await title.fill("Hello");
-			const input = title.element() as HTMLInputElement;
+			const input = title.element() as HTMLTextAreaElement;
 
 			input.setSelectionRange(2, 2);
 			await userEvent.keyboard("{ArrowDown}");
@@ -3721,7 +3700,7 @@ describe("ContentEditor", () => {
 		});
 
 		it("stays in the title while an input method is composing", async () => {
-			const screen = await renderEditor({ fields: pageFields });
+			const screen = await renderEditor({ fields: pageFields, manifest: pageManifest });
 			const title = screen.getByLabelText("Title").element();
 
 			for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
@@ -3735,7 +3714,10 @@ describe("ContentEditor", () => {
 
 		it("saves on Enter when there is no body to move to", async () => {
 			const onSave = vi.fn();
-			const screen = await renderEditor({ onSave });
+			const screen = await renderEditor({
+				onSave,
+				manifest: layoutManifest(resolvedLayout({ title: "title", page: ["body"] })),
+			});
 			await screen.getByLabelText("Title").fill("A fresh start");
 
 			await userEvent.keyboard("{Enter}");
@@ -4194,9 +4176,7 @@ describe("ContentEditor", () => {
 			expectNoRequiredMessage(screen);
 		});
 
-		it("reports each empty field after a save the browser stopped", async () => {
-			// The empty required title fails the browser's own check, so the form
-			// never submits; the editor still has to answer the click.
+		it("reports each empty field after a save the empty title stopped", async () => {
 			const onSave = vi.fn();
 			const screen = await renderEditor({ fields: requiredFields, onSave });
 
@@ -4205,7 +4185,9 @@ describe("ContentEditor", () => {
 			expect(onSave).not.toHaveBeenCalled();
 			await expect.element(screen.getByText("Select at least one entry.")).toBeVisible();
 			await expect.element(screen.getByText("This field is required").first()).toBeVisible();
-			expect(screen.getByText("This field is required").elements()).toHaveLength(2);
+			// The title, the image and the file.
+			expect(screen.getByText("This field is required").elements()).toHaveLength(3);
+			await expect.element(screen.getByLabelText("Title")).toHaveFocus();
 		});
 
 		it("reports each empty field after a save that goes through", async () => {
@@ -4852,6 +4834,7 @@ describe("ContentEditor revision view", () => {
 			supportsRevisions: true,
 			supportsDrafts: true,
 			onSave: vi.fn(),
+			manifest: layoutManifest(resolvedLayout({ title: "title", body: "content" })),
 			...props,
 		};
 	}

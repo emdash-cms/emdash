@@ -7,6 +7,8 @@ import { BlockKitMediaPickerField } from "./BlockKitMediaPickerField";
 
 interface BlockKitFieldWidgetProps {
 	label: string;
+	/** The id of a label drawn outside the widget, which then draws none of its own. */
+	labelledBy?: string;
 	elements: Element[];
 	value: unknown;
 	onChange: (value: unknown) => void;
@@ -19,6 +21,7 @@ interface BlockKitFieldWidgetProps {
  */
 export function BlockKitFieldWidget({
 	label,
+	labelledBy,
 	elements,
 	value,
 	onChange,
@@ -54,9 +57,11 @@ export function BlockKitFieldWidget({
 	);
 
 	return (
-		<div>
-			<span className="text-base font-medium leading-5 text-kumo-default">{label}</span>
-			<div className="mt-2 space-y-3">
+		<div role={labelledBy ? "group" : undefined} aria-labelledby={labelledBy}>
+			{!labelledBy && (
+				<span className="text-base font-medium leading-5 text-kumo-default">{label}</span>
+			)}
+			<div className={labelledBy ? "space-y-3" : "mt-2 space-y-3"}>
 				{validElements.map((el, index) => {
 					const darkActionId =
 						el.type === "media_picker" && el.dark_action_id && !invalidDarkIndices.has(index)

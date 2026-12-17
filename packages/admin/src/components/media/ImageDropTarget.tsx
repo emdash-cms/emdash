@@ -9,30 +9,27 @@ import { matchesMimeAllowlist } from "../../lib/mime-utils.js";
 import { cn } from "../../lib/utils.js";
 import { getMutationError } from "../DialogError.js";
 
-interface ImageDropTargetProps {
-	label: string;
-	onSelect: () => void;
+interface ImageDropOptions {
 	onUploaded: (item: MediaItem) => void;
 	allowedMimeTypes?: string[];
 	fieldId?: string;
 	blockType?: string;
 	blockVersion?: number;
-	className?: string;
-	/** Extra attributes for the browse button, such as the link to a field error. */
-	buttonProps?: Pick<React.ComponentProps<typeof Button>, "aria-invalid" | "aria-describedby">;
 }
 
-export function ImageDropTarget({
-	label,
-	onSelect,
+/** Whether the drop target sits in a disabled fieldset, as a read-only entry's fields do. */
+function isReadOnly(target: HTMLElement) {
+	return target.closest("fieldset:disabled") !== null;
+}
+
+/** Uploads one image file dropped on an element given `dropProps`, then hands it to `onUploaded`. */
+export function useImageDrop({
 	onUploaded,
 	allowedMimeTypes,
 	fieldId,
 	blockType,
 	blockVersion,
-	className,
-	buttonProps,
-}: ImageDropTargetProps) {
+}: ImageDropOptions) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
 	const [dragActive, setDragActive] = React.useState(false);
@@ -91,6 +88,55 @@ export function ImageDropTarget({
 		}
 	};
 
+	const dropProps: React.HTMLAttributes<HTMLElement> = {
+		"aria-busy": uploading,
+		onDragEnter: (event) => {
+			if (
+				!event.dataTransfer.types.includes("Files") ||
+				activeUpload.current ||
+				isReadOnly(event.currentTarget)
+			)
+				return;
+			event.preventDefault();
+			dragDepth.current += 1;
+			setDragActive(true);
+		},
+		onDragOver: (event) => {
+			event.preventDefault();
+			event.dataTransfer.dropEffect =
+				event.dataTransfer.types.includes("Files") &&
+				!activeUpload.current &&
+				!isReadOnly(event.currentTarget)
+					? "copy"
+					: "none";
+		},
+		onDragLeave: () => {
+			dragDepth.current = Math.max(0, dragDepth.current - 1);
+			if (dragDepth.current === 0) setDragActive(false);
+		},
+		onDrop: (event) => {
+			event.preventDefault();
+			event.stopPropagation();
+			dragDepth.current = 0;
+			setDragActive(false);
+			if (event.dataTransfer.types.includes("Files") && !isReadOnly(event.currentTarget))
+				void upload([...event.dataTransfer.files]);
+		},
+	};
+
+	return { dragActive, uploading, error, clearError: () => setError(null), dropProps };
+}
+
+interface ImageDropTargetProps extends ImageDropOptions {
+	label: string;
+	onSelect: () => void;
+	className?: string;
+}
+
+export function ImageDropTarget({ label, onSelect, className, ...options }: ImageDropTargetProps) {
+	const { t } = useLingui();
+	const { dragActive, uploading, error, clearError, dropProps } = useImageDrop(options);
+
 	return (
 		<div className={cn("grid gap-2", className)}>
 			<div
@@ -98,30 +144,7 @@ export function ImageDropTarget({
 					"rounded-xl border-2 border-dashed border-kumo-line bg-kumo-control",
 					dragActive && "border-kumo-brand bg-kumo-tint",
 				)}
-				aria-busy={uploading}
-				onDragEnter={(event) => {
-					if (!event.dataTransfer.types.includes("Files") || activeUpload.current) return;
-					event.preventDefault();
-					dragDepth.current += 1;
-					setDragActive(true);
-				}}
-				onDragOver={(event) => {
-					event.preventDefault();
-					event.dataTransfer.dropEffect =
-						event.dataTransfer.types.includes("Files") && !activeUpload.current ? "copy" : "none";
-				}}
-				onDragLeave={() => {
-					dragDepth.current = Math.max(0, dragDepth.current - 1);
-					if (dragDepth.current === 0) setDragActive(false);
-				}}
-				onDrop={(event) => {
-					event.preventDefault();
-					event.stopPropagation();
-					dragDepth.current = 0;
-					setDragActive(false);
-					if (event.dataTransfer.types.includes("Files"))
-						void upload([...event.dataTransfer.files]);
-				}}
+				{...dropProps}
 			>
 				<Button
 					type="button"
@@ -129,9 +152,8 @@ export function ImageDropTarget({
 					className="h-auto min-h-32 w-full flex-col items-center justify-center gap-3 rounded-[10px] px-4 py-5 text-center text-base text-kumo-subtle"
 					aria-label={t`Drop an image here or browse for ${label}`}
 					disabled={uploading}
-					{...buttonProps}
 					onClick={() => {
-						setError(null);
+						clearError();
 						onSelect();
 					}}
 				>

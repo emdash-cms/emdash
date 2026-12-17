@@ -52,6 +52,7 @@ import {
 	type ContentPublishingState,
 } from "../lib/content-publishing-state.js";
 import { useConfirmedRequest } from "../lib/dialog-form.js";
+import type { PanelSection } from "../lib/editor-layout.js";
 import { resolveEditorExtensionSections } from "../lib/editor-sections.js";
 import { getSeoFallbackTitle } from "../lib/entryTitle.js";
 import { usePluginAdmins } from "../lib/plugin-context";
@@ -68,6 +69,7 @@ import { ConfirmDialog } from "./ConfirmDialog.js";
 import type { CurrentUserInfo } from "./ContentEditor.js";
 import { ContentSettingsSection, ContentSettingsSections } from "./ContentSettingsSections.js";
 import { ContentStatusIcon } from "./ContentStatusBadge.js";
+import { LayoutPanelFields } from "./editor-layout/EditorFieldRenderContext.js";
 import { DocumentOutline } from "./editor/DocumentOutline";
 import { GalleryDetailPanel } from "./editor/GalleryDetailPanel";
 import type { GalleryAttributes } from "./editor/GalleryNode";
@@ -871,7 +873,13 @@ export interface ContentSettingsPanelProps {
 	roomRevision?: string | null;
 	/** The entry's room, which shows who else is in the slug. */
 	room?: RoomEditing | null;
+	/** The collection's settings panel fields, in Details and group sections. Keep the identity stable. */
+	layoutSections?: readonly PanelSection[];
+	/** Sections shown even when the user hid them. Keep the identity stable. */
+	shownSections?: ReadonlySet<string>;
 }
+
+const NO_LAYOUT_SECTIONS: readonly PanelSection[] = [];
 
 /**
  * Content settings sidebar: publish controls, ownership, bylines,
@@ -933,10 +941,13 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	seoTextBridge,
 	roomRevision,
 	room = null,
+	layoutSections = NO_LAYOUT_SECTIONS,
+	shownSections,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
+	const sectionHeadingId = React.useId();
 	const revisionView = useRevisionViewContext();
 	const viewingRevision = Boolean(revisionView?.viewingId);
 	const extensionSections = React.useMemo(
@@ -1029,7 +1040,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
 		<div className="flex flex-col whitespace-normal [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base">
-			<ContentSettingsSections layout={adminLayout}>
+			<ContentSettingsSections layout={adminLayout} shown={shownSections}>
 				{!(isNew && !supportsDrafts) && (
 					<ContentSettingsSection id="publish">
 						<div className="p-4">
@@ -1159,6 +1170,26 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 					</ContentSettingsSection>
 				)}
 
+				{layoutSections.map((section) => (
+					<ContentSettingsSection
+						key={section.id}
+						id={section.id}
+						labelledBy={`${sectionHeadingId}-${section.id}`}
+					>
+						<div className="p-4">
+							<Text
+								as="h3"
+								id={`${sectionHeadingId}-${section.id}`}
+								dir="auto"
+								DANGEROUS_className="mb-4 font-semibold"
+							>
+								{section.label ?? t`Details`}
+							</Text>
+							<LayoutPanelFields fields={section.fields} />
+						</div>
+					</ContentSettingsSection>
+				))}
+
 				<ContentSettingsSection id="url-language">
 					<div className="p-4">
 						<Text as="h3" DANGEROUS_className="mb-4 font-semibold">
@@ -1267,7 +1298,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 
 				{item && hasApplicableTaxonomies && (
 					<ContentSettingsSection id="taxonomies">
-						<div data-emdash-outside="terms">
+						<div data-emdash-outside="terms" data-settings-field="taxonomies">
 							<TaxonomySidebar
 								className="p-4"
 								collection={collection}

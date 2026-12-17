@@ -36,6 +36,8 @@ export interface PresenceAvatarsProps {
 	fieldLabel: (field: string) => string;
 	/** Photos the admin already has, by user id. Anyone without one shows their generated avatar. */
 	photos?: ReadonlyMap<string, string>;
+	/** Brings the field a person is in into view. By default it scrolls to it in the room's editor. */
+	onShowField?: (field: string, userId: string) => void;
 }
 
 /**
@@ -43,7 +45,7 @@ export interface PresenceAvatarsProps {
  * the end of a row and takes the room a sibling marked `data-presence-yields` gives up, showing
  * fewer circles when even that runs out, so it never makes the bar wrap.
  */
-export function PresenceAvatars({ room, fieldLabel, photos }: PresenceAvatarsProps) {
+export function PresenceAvatars({ room, fieldLabel, photos, onShowField }: PresenceAvatarsProps) {
 	const { t } = useLingui();
 	const users = useRoomPeers(room);
 	const group = React.useRef<HTMLDivElement>(null);
@@ -63,7 +65,9 @@ export function PresenceAvatars({ room, fieldLabel, photos }: PresenceAvatarsPro
 		return t`${name} · Editing ${field}`;
 	};
 	const go = (user: PresenceUser) => {
-		if (user.field !== null) scrollToField(room.id, user.field, user.id);
+		if (user.field === null) return;
+		if (onShowField) onShowField(user.field, user.id);
+		else scrollToField(room.id, user.field, user.id);
 	};
 	const label = plural(users.length, {
 		one: "# other person here",

@@ -8,15 +8,15 @@
  * sub-fields) can reuse the same picker without a circular import.
  */
 
-import { Button, DropdownMenu, Label, LayerCard, Text, Tooltip } from "@cloudflare/kumo";
+import { Button, Label, Loader, Text } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import {
 	Image as ImageIcon,
 	ImageBroken,
 	ImageSquare,
-	DotsThree,
 	Moon,
 	PencilSimple,
+	Plus,
 	X,
 } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
@@ -34,7 +34,7 @@ import {
 import { cn } from "../lib/utils.js";
 import { DISCLOSURE_EASE, DISCLOSURE_MS, IMAGE_EDGE, ROW_BUTTON } from "./block-field-styles.js";
 import { FieldHelpLabel } from "./FieldHelpLabel.js";
-import { ImageDropTarget } from "./media/ImageDropTarget.js";
+import { useImageDrop } from "./media/ImageDropTarget.js";
 import { useMediaAssetEditor } from "./media/useMediaAssetEditor.js";
 import { MediaPickerModal } from "./MediaPickerModal";
 import { OptionalLabel } from "./OptionalLabel.js";
@@ -129,7 +129,8 @@ export interface ImageFieldRendererProps {
 	fieldId?: string;
 	blockType?: string;
 	blockVersion?: number;
-	variant?: "default" | "featured" | "avatar";
+	/** `cover`, with `labelledBy`: the photo at the column's width, or one quiet line to add one. */
+	variant?: "default" | "avatar" | "cover";
 	/** Offer a second slot for the image shown in a dark color scheme */
 	darkVariant?: boolean;
 	/**
@@ -183,15 +184,14 @@ export function ImageFieldRenderer({
 	const [pickerOpen, setPickerOpen] = React.useState(false);
 	const errorId = React.useId();
 	const [pickerTarget, setPickerTarget] = React.useState<"image" | "darkVariant">("image");
-	const [mobileActionsOpen, setMobileActionsOpen] = React.useState(false);
 	const [imageBroken, setImageBroken] = React.useState(false);
 	const [darkImageBroken, setDarkImageBroken] = React.useState(false);
-	const mobileImageActionsRef = React.useRef<HTMLButtonElement>(null);
 	const quietFocus = useQuietReturnFocus();
 	const offerRestore = React.useContext(ImageRemovalContext);
 	/** The labelled slot's own button: Select image, or Replace beside a thumbnail. */
 	const slotButtonRef = React.useRef<HTMLButtonElement>(null);
 	const photoReplaceRef = React.useRef<HTMLButtonElement>(null);
+	const photoEditAssetRef = React.useRef<HTMLButtonElement>(null);
 	/** Where focus goes once the photo has gone, or come back. */
 	const focusNextRef = React.useRef<"slot" | "photo" | null>(null);
 	/** The labelled field's box, which eases to its new height when a photo goes or comes back. */
@@ -231,10 +231,10 @@ export function ImageFieldRenderer({
 		[darkValue, objectValue, onChange, pickerTarget],
 	);
 	const assetEditor = useMediaAssetEditor(handleAssetItemChanged);
+	const isCover = variant === "cover" && labelled;
+	// The cover reads its media items so its preview shows crops made in the Media library.
 	const currentMediaId =
-		variant === "featured" &&
-		objectValue?.id &&
-		canonicalMediaProviderId(objectValue.provider) === "local"
+		isCover && objectValue?.id && canonicalMediaProviderId(objectValue.provider) === "local"
 			? objectValue.id
 			: null;
 	const { data: currentMedia } = useQuery({
@@ -243,9 +243,7 @@ export function ImageFieldRenderer({
 		enabled: currentMediaId !== null,
 	});
 	const currentDarkMediaId =
-		variant === "featured" &&
-		darkValue?.id &&
-		canonicalMediaProviderId(darkValue.provider) === "local"
+		isCover && darkValue?.id && canonicalMediaProviderId(darkValue.provider) === "local"
 			? darkValue.id
 			: null;
 	const { data: currentDarkMedia } = useQuery({
@@ -277,16 +275,6 @@ export function ImageFieldRenderer({
 	React.useEffect(() => {
 		setDarkImageBroken(false);
 	}, [darkDisplayUrl]);
-
-	React.useEffect(() => {
-		if (variant !== "featured") return;
-		const desktop = window.matchMedia("(min-width: 640px)");
-		const closeMobileActions = (event: MediaQueryListEvent) => {
-			if (event.matches) setMobileActionsOpen(false);
-		};
-		desktop.addEventListener("change", closeMobileActions);
-		return () => desktop.removeEventListener("change", closeMobileActions);
-	}, [variant]);
 
 	const openPicker = (target: "image" | "darkVariant") => {
 		setPickerTarget(target);
@@ -361,21 +349,10 @@ export function ImageFieldRenderer({
 		onChange(next);
 	};
 
-	const isFeatured = variant === "featured";
 	const isAvatar = variant === "avatar";
-	const selectedFilename =
-		typeof value === "object" && value.filename ? value.filename : t`Selected image`;
 	const currentWidth = currentMedia?.width ?? (typeof value === "object" ? value.width : undefined);
 	const currentHeight =
 		currentMedia?.height ?? (typeof value === "object" ? value.height : undefined);
-	const dimensions =
-		typeof currentWidth === "number" && typeof currentHeight === "number"
-			? `${currentWidth} × ${currentHeight}`
-			: undefined;
-	const mimeType =
-		currentMedia?.mimeType ??
-		(typeof value === "object" && value.mimeType ? value.mimeType : undefined);
-	const metadata = [dimensions, mimeType].filter(Boolean).join(" · ");
 	const objectPosition =
 		typeof value === "object" && value ? getMediaObjectPosition(value) : undefined;
 	const darkObjectPosition = darkValue ? getMediaObjectPosition(darkValue) : undefined;
@@ -387,13 +364,7 @@ export function ImageFieldRenderer({
 		darkValue?.id && canonicalMediaProviderId(darkValue.provider) === "local",
 	);
 	const primaryActions = (
-		<div
-			className={
-				isFeatured
-					? "hidden w-full min-w-0 flex-wrap items-center gap-2 @lg/featured:flex"
-					: "flex flex-wrap items-center gap-2"
-			}
-		>
+		<div className="flex flex-wrap items-center gap-2">
 			<Button
 				type="button"
 				size="sm"
@@ -451,6 +422,7 @@ export function ImageFieldRenderer({
 			</Button>
 			{canEditPrimaryAsset && (
 				<Button
+					ref={photoEditAssetRef}
 					type="button"
 					size="sm"
 					variant="secondary"
@@ -463,7 +435,7 @@ export function ImageFieldRenderer({
 					onClick={(event) => {
 						quietFocus.markOpener(event);
 						setPickerTarget("image");
-						void assetEditor.openAssetEditor(objectValue!.id, event.currentTarget);
+						void assetEditor.openAssetEditor(objectValue!.id, photoEditAssetRef);
 					}}
 				/>
 			)}
@@ -481,62 +453,6 @@ export function ImageFieldRenderer({
 			/>
 		</>
 	);
-	const mobileFeaturedActions = (
-		<DropdownMenu open={mobileActionsOpen} onOpenChange={setMobileActionsOpen}>
-			<Tooltip
-				content={t`Image actions`}
-				side="top"
-				className="cursor-pointer"
-				render={
-					<DropdownMenu.Trigger
-						render={
-							<Button
-								ref={mobileImageActionsRef}
-								type="button"
-								shape="square"
-								variant="ghost"
-								className="pointer-coarse:size-11"
-								icon={<DotsThree aria-hidden="true" />}
-								loading={assetEditor.isOpening && pickerTarget === "image"}
-								disabled={assetEditor.isActive}
-								aria-label={t`Image actions`}
-								aria-haspopup="menu"
-								aria-expanded={mobileActionsOpen}
-							/>
-						}
-					/>
-				}
-			/>
-			<DropdownMenu.Content align="end" className="min-w-40">
-				<DropdownMenu.Item
-					icon={<ImageSquare className="size-4" aria-hidden="true" />}
-					onClick={() => openPicker("image")}
-				>
-					{t`Replace`}
-				</DropdownMenu.Item>
-				{canEditPrimaryAsset && (
-					<DropdownMenu.Item
-						icon={<PencilSimple className="size-4" aria-hidden="true" />}
-						onClick={() => {
-							setPickerTarget("image");
-							void assetEditor.openAssetEditor(objectValue!.id, mobileImageActionsRef.current);
-						}}
-					>
-						{t`Edit asset`}
-					</DropdownMenu.Item>
-				)}
-				<DropdownMenu.Separator />
-				<DropdownMenu.Item
-					variant="danger"
-					icon={<X className="size-4" aria-hidden="true" />}
-					onClick={handleRemove}
-				>
-					{t`Remove`}
-				</DropdownMenu.Item>
-			</DropdownMenu.Content>
-		</DropdownMenu>
-	);
-
 	const darkVariantSlot =
 		darkVariant && objectValue && displayUrl ? (
 			<div className="@container/dark-variant">
@@ -661,54 +577,14 @@ export function ImageFieldRenderer({
 		</div>
 	);
 
-	const featuredCard = displayUrl ? (
-		<LayerCard className="grid w-full grid-cols-[5rem_minmax(0,1fr)_auto] items-center rounded-xl p-0 @lg/featured:grid-cols-[12rem_minmax(0,1fr)] @lg/featured:items-stretch">
-			<div
-				className="emdash-featured-image-preview m-2 overflow-hidden rounded bg-kumo-tint ring ring-kumo-line @lg/featured:self-center"
-				style={{ aspectRatio: "16 / 9" }}
-			>
-				{imageBroken ? (
-					<div className="flex h-full items-center justify-center gap-2 text-kumo-subtle">
-						<ImageBroken className="h-5 w-5" aria-hidden="true" />
-						<Text
-							as="span"
-							variant="secondary"
-							size="xs"
-							DANGEROUS_className="sr-only @lg/featured:not-sr-only"
-						>
-							{t`Image not found`}
-						</Text>
-					</div>
-				) : (
-					<img
-						src={displayUrl}
-						alt=""
-						className="emdash-media-transparency-grid h-full w-full object-cover"
-						style={{ objectPosition }}
-						onError={() => setImageBroken(true)}
-					/>
-				)}
-			</div>
-			<div className="flex min-w-0 flex-col justify-center px-2 py-2 @lg/featured:px-4 @lg/featured:py-3">
-				<div className="flex w-full min-w-0 flex-col gap-1.5 @lg/featured:translate-y-1.5 @lg/featured:gap-3">
-					<div className="grid min-w-0 gap-1">
-						<Text as="p" bold truncate>
-							{selectedFilename}
-						</Text>
-						{metadata && (
-							<Text as="p" variant="secondary" size="xs" truncate>
-								<bdi dir="ltr">{metadata}</bdi>
-							</Text>
-						)}
-					</div>
-					{primaryActions}
-				</div>
-			</div>
-			<div className="me-2 @lg/featured:hidden">{mobileFeaturedActions}</div>
-		</LayerCard>
-	) : null;
-
 	const showRequiredError = useShowRequiredError(required, !displayUrl);
+	const coverDrop = useImageDrop({
+		onUploaded: handlePrimarySelect,
+		allowedMimeTypes,
+		fieldId,
+		blockType,
+		blockVersion,
+	});
 	const requiredErrorProps = showRequiredError
 		? { "aria-invalid": true as const, "aria-describedby": errorId }
 		: undefined;
@@ -854,14 +730,13 @@ export function ImageFieldRenderer({
 	}
 
 	return (
-		// The featured card lays out by its own width, which the editor's column keeps well below the viewport's.
 		<div
 			ref={slotRef}
 			id={id}
 			role={labelled ? "group" : undefined}
 			aria-labelledby={labelledBy}
 			aria-describedby={labelled ? describedBy : undefined}
-			className={cn("grid gap-2", isFeatured && "@container/featured")}
+			className="grid gap-2"
 		>
 			{labelled ? null : description ? (
 				<FieldHelpLabel
@@ -876,10 +751,8 @@ export function ImageFieldRenderer({
 			)}
 			{isAvatar ? (
 				avatarField
-			) : isFeatured && displayUrl ? (
-				featuredCard
 			) : displayUrl && labelled ? (
-				<div className="group/photo relative mx-2" {...quietFocus.groupProps}>
+				<div className={cn("group/photo relative", !isCover && "mx-2")} {...quietFocus.groupProps}>
 					{imageBroken ? (
 						<div className="flex min-h-20 items-center justify-center gap-2 rounded-lg bg-kumo-tint text-kumo-subtle ring ring-kumo-line">
 							<ImageBroken className="size-5" aria-hidden="true" />
@@ -892,7 +765,8 @@ export function ImageFieldRenderer({
 							alt=""
 							className={cn(
 								IMAGE_EDGE,
-								"emdash-media-transparency-grid max-h-60 min-h-20 w-full rounded-lg object-cover",
+								"emdash-media-transparency-grid min-h-20 w-full rounded-lg object-cover",
+								isCover ? "max-h-[28rem]" : "max-h-60",
 							)}
 							style={{
 								objectPosition,
@@ -932,17 +806,47 @@ export function ImageFieldRenderer({
 						{primaryActions}
 					</div>
 				)
-			) : isFeatured ? (
-				<ImageDropTarget
-					label={label}
-					onSelect={() => openPicker("image")}
-					onUploaded={handlePrimarySelect}
-					allowedMimeTypes={allowedMimeTypes}
-					fieldId={fieldId}
-					blockType={blockType}
-					blockVersion={blockVersion}
-					buttonProps={requiredErrorProps}
-				/>
+			) : isCover ? (
+				<div
+					{...coverDrop.dropProps}
+					className={cn(
+						"w-fit rounded-lg",
+						coverDrop.dragActive && "bg-kumo-tint ring ring-kumo-brand",
+					)}
+				>
+					<Button
+						ref={slotButtonRef}
+						type="button"
+						variant="ghost"
+						className={cn(
+							"h-8 w-fit justify-start gap-2 px-2 font-normal",
+							invalid || showRequiredError ? "text-kumo-danger" : "text-kumo-subtle",
+						)}
+						icon={
+							coverDrop.uploading ? (
+								<span aria-hidden="true" className="flex">
+									<Loader size="sm" />
+								</span>
+							) : (
+								<Plus aria-hidden="true" />
+							)
+						}
+						disabled={coverDrop.uploading}
+						aria-invalid={showRequiredError || undefined}
+						aria-describedby={
+							[describedBy, showRequiredError && errorId].filter(Boolean).join(" ") || undefined
+						}
+						onClick={() => {
+							coverDrop.clearError();
+							openPicker("image");
+						}}
+					>
+						{label}
+					</Button>
+					<span role="status" className="sr-only">
+						{coverDrop.uploading ? t`Uploading image…` : ""}
+					</span>
+				</div>
 			) : (
 				<Button
 					ref={labelled ? slotButtonRef : undefined}
@@ -975,7 +879,12 @@ export function ImageFieldRenderer({
 					{assetEditor.error}
 				</p>
 			)}
-			{showRequiredError && !labelled && (
+			{isCover && !displayUrl && coverDrop.error && (
+				<p role="alert" className="text-xs leading-4 text-kumo-danger">
+					{coverDrop.error}
+				</p>
+			)}
+			{showRequiredError && (!labelled || isCover) && (
 				<RequiredFieldMessage id={errorId}>{t`This field is required`}</RequiredFieldMessage>
 			)}
 		</div>

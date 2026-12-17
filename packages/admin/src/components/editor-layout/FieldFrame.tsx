@@ -2,8 +2,10 @@ import * as React from "react";
 
 import type { EditorialThread } from "../../lib/api/editorial-threads.js";
 import type { RoomEditing } from "../../lib/co-editing/types.js";
+import { cn } from "../../lib/utils.js";
 import { FieldCommentsButton } from "../editorial/FieldCommentsButton.js";
 import { FieldPresence } from "../presence/FieldPresence.js";
+import { RequiredFieldMessage } from "../RequiredFieldError.js";
 
 export interface FieldFrameComments {
 	label: string;
@@ -12,6 +14,12 @@ export interface FieldFrameComments {
 	onOpen: (threadId: string) => void;
 	onStart: () => void;
 }
+
+/**
+ * Where a field's label goes. `control`: the control draws it above itself. `hidden`: it names
+ * the control without showing. `row`: on the start side, with the control on the end side.
+ */
+export type FieldLabelMode = "control" | "hidden" | "row";
 
 const FieldScopeContext = React.createContext<React.RefObject<HTMLDivElement | null> | null>(null);
 
@@ -22,44 +30,127 @@ export function useFieldScope(): React.RefObject<HTMLDivElement | null> {
 	return scope ?? fallback;
 }
 
+/** The id of the label a frame draws for a hidden or row label, which its control names itself by. */
+export function fieldFrameLabelId(name: string): string {
+	return `field-${name}-frame-label`;
+}
+
+export function fieldFrameErrorId(name: string): string {
+	return `field-${name}-frame-error`;
+}
+
 /**
- * Wraps one field of the content editor: its editorial comment control, the room's presence
- * marker, and the attributes comments and co-editing find the field by.
+ * Wraps one field of the content editor in any place: its label when the control doesn't draw
+ * one, its error, its editorial comment control, the room's presence marker, and the attributes
+ * comments and co-editing find the field by.
  */
 export function FieldFrame({
 	name,
+	label,
+	labelMode = "control",
+	required,
+	error,
 	comments,
 	room,
 	disabled,
+	className,
 	children,
 }: {
 	name: string;
+	label?: React.ReactNode;
+	labelMode?: FieldLabelMode;
+	/** Marks a row's label, whose control says it's required only while empty. */
+	required?: boolean;
+	/** Shown under the control, and named by `fieldFrameErrorId`. */
+	error?: React.ReactNode;
 	/** Null when comments can't be shown on the field. */
 	comments: FieldFrameComments | null;
 	room?: RoomEditing | null;
 	disabled: boolean;
+	className?: string;
 	children: React.ReactNode;
 }) {
 	const scope = React.useRef<HTMLDivElement>(null);
-	return (
-		<div data-editorial-field={name} className={comments ? "group/field relative" : undefined}>
-			{comments && (
-				<FieldCommentsButton
-					label={comments.label}
-					threads={comments.threads}
-					activeThreadId={comments.activeThreadId}
-					onOpen={comments.onOpen}
-					onStart={comments.onStart}
-				/>
+	const errorMessage = error ? (
+		<RequiredFieldMessage id={fieldFrameErrorId(name)}>{error}</RequiredFieldMessage>
+	) : null;
+	const commentsButton = comments && (
+		<FieldCommentsButton
+			label={comments.label}
+			threads={comments.threads}
+			activeThreadId={comments.activeThreadId}
+			onOpen={comments.onOpen}
+			onStart={comments.onStart}
+		/>
+	);
+	const presence = room ? <FieldPresence room={room} field={name} /> : null;
+
+	if (labelMode === "row") {
+		const row = (
+			<div className="grid grid-cols-1 gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+				<div className="relative flex min-h-8 min-w-0 items-center pe-7">
+					<span id={fieldFrameLabelId(name)} dir="auto" className="truncate text-kumo-subtle">
+						{label}
+					</span>
+					{required && (
+						<span aria-hidden="true" className="shrink-0 text-kumo-subtle">
+							*
+						</span>
+					)}
+					{commentsButton}
+					{presence}
+				</div>
+				<div className="grid min-w-0 gap-2">
+					{children}
+					{errorMessage}
+				</div>
+			</div>
+		);
+		return (
+			<div
+				data-editorial-field={name}
+				className={cn(comments && "group/field", "relative", className)}
+			>
+				<fieldset disabled={disabled} className="contents">
+					{room ? (
+						<div ref={scope} data-co-editing-field={name}>
+							<FieldScopeContext.Provider value={scope}>{row}</FieldScopeContext.Provider>
+						</div>
+					) : (
+						row
+					)}
+				</fieldset>
+			</div>
+		);
+	}
+
+	const content = (
+		<>
+			{labelMode === "hidden" && (
+				<span id={fieldFrameLabelId(name)} className="sr-only">
+					{label}
+				</span>
 			)}
+			{children}
+			{errorMessage}
+		</>
+	);
+	// A message under the control gets the gap the control's own messages have.
+	const spaced = Boolean(errorMessage) && labelMode === "control" && "grid gap-2";
+	return (
+		<div
+			data-editorial-field={name}
+			className={cn(comments && "group/field relative", !room && spaced, className)}
+		>
+			{commentsButton}
 			<fieldset disabled={disabled} className="contents">
 				{room ? (
-					<div ref={scope} data-co-editing-field={name} className="relative">
-						<FieldScopeContext.Provider value={scope}>{children}</FieldScopeContext.Provider>
-						<FieldPresence room={room} field={name} />
+					<div ref={scope} data-co-editing-field={name} className={cn("relative", spaced)}>
+						<FieldScopeContext.Provider value={scope}>{content}</FieldScopeContext.Provider>
+						{presence}
 					</div>
 				) : (
-					children
+					content
 				)}
 			</fieldset>
 		</div>

@@ -49,7 +49,7 @@ const uploaded: LocalMediaItem = {
 	folderId: null,
 };
 
-type TargetKind = "featured" | "og";
+type TargetKind = "cover" | "og";
 
 function Target({
 	kind,
@@ -64,18 +64,22 @@ function Target({
 	const [seoImage, setSeoImage] = React.useState<string | null>(null);
 	return (
 		<>
-			{kind === "featured" ? (
-				<ImageFieldRenderer
-					label="Featured image"
-					variant="featured"
-					value={value ?? undefined}
-					allowedMimeTypes={allowedMimeTypes}
-					fieldId="featured-field"
-					onChange={(next) => {
-						setValue(next);
-						onSaved?.(next);
-					}}
-				/>
+			{kind === "cover" ? (
+				<>
+					<span id="cover-label">Featured image</span>
+					<ImageFieldRenderer
+						label="Featured image"
+						variant="cover"
+						labelledBy="cover-label"
+						value={value ?? undefined}
+						allowedMimeTypes={allowedMimeTypes}
+						fieldId="featured-field"
+						onChange={(next) => {
+							setValue(next);
+							onSaved?.(next);
+						}}
+					/>
+				</>
 			) : (
 				<SeoImageField
 					seo={{ image: seoImage, title: null, description: null, canonical: null, noIndex: false }}
@@ -85,10 +89,16 @@ function Target({
 					}}
 				/>
 			)}
-			<pre data-testid="stored-value">{JSON.stringify(kind === "featured" ? value : seoImage)}</pre>
+			<pre data-testid="stored-value">{JSON.stringify(kind === "cover" ? value : seoImage)}</pre>
 		</>
 	);
 }
+
+/** The control a file is dropped on: the header image's one-line control, or the OG drop target. */
+const TARGET_NAMES: Record<TargetKind, string> = {
+	cover: "Featured image",
+	og: "Drop an image here or browse for OG Image",
+};
 
 function dropFiles(element: Element, files: File[]) {
 	const dataTransfer = new DataTransfer();
@@ -109,17 +119,11 @@ beforeEach(() => {
 });
 
 describe("Editor image drop targets", () => {
-	it.each(["featured", "og"] as const)(
+	it.each(["og"] as const)(
 		"renders a dashed %s target and keeps keyboard selection",
 		async (kind) => {
 			const screen = await render(<Target kind={kind} />);
-			const button = screen.getByRole("button", {
-				name:
-					kind === "featured"
-						? "Drop an image here or browse for Featured image"
-						: "Drop an image here or browse for OG Image",
-				exact: true,
-			});
+			const button = screen.getByRole("button", { name: TARGET_NAMES[kind], exact: true });
 			expect(getComputedStyle(button.element().parentElement!).borderTopStyle).toBe("dashed");
 			const buttonBounds = button.element().getBoundingClientRect();
 			const iconBounds = button.element().querySelector("svg")!.getBoundingClientRect();
@@ -137,12 +141,12 @@ describe("Editor image drop targets", () => {
 	it("shows the brand border while a file is dragged over the target", async () => {
 		const screen = await render(
 			<>
-				<Target kind="featured" />
+				<Target kind="og" />
 				<span data-testid="brand-color" style={{ color: "var(--color-kumo-brand)" }} />
 			</>,
 		);
 		const target = screen
-			.getByRole("button", { name: "Drop an image here or browse for Featured image", exact: true })
+			.getByRole("button", { name: TARGET_NAMES.og, exact: true })
 			.element().parentElement!;
 		const brand = getComputedStyle(screen.getByTestId("brand-color").element()).color;
 
@@ -155,7 +159,7 @@ describe("Editor image drop targets", () => {
 		await vi.waitFor(() => expect(getComputedStyle(target).borderTopColor).toBe(brand));
 	});
 
-	it.each(["featured", "og"] as const)(
+	it.each(["cover", "og"] as const)(
 		"uploads one file into %s and ignores another drop while busy",
 		async (kind) => {
 			let complete!: (item: LocalMediaItem) => void;
@@ -166,18 +170,12 @@ describe("Editor image drop targets", () => {
 					}),
 			);
 			const screen = await render(<Target kind={kind} />);
-			const button = screen.getByRole("button", {
-				name:
-					kind === "featured"
-						? "Drop an image here or browse for Featured image"
-						: "Drop an image here or browse for OG Image",
-				exact: true,
-			});
+			const button = screen.getByRole("button", { name: TARGET_NAMES[kind], exact: true });
 			dropFiles(button.element(), [imageFile()]);
 			await expect.element(button).toBeDisabled();
 			dropFiles(button.element(), [imageFile()]);
 			expect(uploadMedia).toHaveBeenCalledTimes(1);
-			if (kind === "featured")
+			if (kind === "cover")
 				expect(vi.mocked(uploadMedia).mock.calls[0]?.[1]?.fieldId).toBe("featured-field");
 
 			await React.act(async () => {
@@ -185,7 +183,7 @@ describe("Editor image drop targets", () => {
 			});
 			await vi.waitFor(() => {
 				const stored = JSON.parse(screen.getByTestId("stored-value").element().textContent!);
-				if (kind === "featured") {
+				if (kind === "cover") {
 					expect(stored).toMatchObject({
 						id: uploaded.id,
 						provider: "local",
@@ -197,25 +195,21 @@ describe("Editor image drop targets", () => {
 					expect(stored).toBe(uploaded.url);
 				}
 			});
-			if (kind === "featured")
-				await expect.element(screen.getByText("upload.png", { exact: true })).toBeVisible();
+			if (kind === "cover")
+				await expect
+					.element(screen.container.querySelector("img")!)
+					.toHaveAttribute("src", "/_emdash/api/media/file/upload.png");
 			else
 				await expect.element(screen.getByRole("button", { name: "Remove OG Image" })).toBeVisible();
 		},
 	);
 
-	it.each(["featured", "og"] as const)(
+	it.each(["cover", "og"] as const)(
 		"announces only the upload status while %s uploads",
 		async (kind) => {
 			vi.mocked(uploadMedia).mockImplementation(() => new Promise(() => {}));
 			const screen = await render(<Target kind={kind} />);
-			const button = screen.getByRole("button", {
-				name:
-					kind === "featured"
-						? "Drop an image here or browse for Featured image"
-						: "Drop an image here or browse for OG Image",
-				exact: true,
-			});
+			const button = screen.getByRole("button", { name: TARGET_NAMES[kind], exact: true });
 
 			dropFiles(button.element(), [imageFile()]);
 
@@ -240,17 +234,26 @@ describe("Editor image drop targets", () => {
 			message: "This field does not accept image/png files.",
 		},
 	])("rejects incompatible drops: $message", async ({ files, allowed, message }) => {
-		const screen = await render(<Target kind="featured" allowedMimeTypes={allowed} />);
+		const screen = await render(<Target kind="cover" allowedMimeTypes={allowed} />);
 		dropFiles(
-			screen
-				.getByRole("button", {
-					name: "Drop an image here or browse for Featured image",
-					exact: true,
-				})
-				.element(),
+			screen.getByRole("button", { name: TARGET_NAMES.cover, exact: true }).element(),
 			files,
 		);
 		await expect.element(screen.getByRole("alert")).toHaveTextContent(message);
+		expect(uploadMedia).not.toHaveBeenCalled();
+		expect(screen.getByTestId("stored-value").element().textContent).toBe("null");
+	});
+
+	it.each(["cover", "og"] as const)("ignores a file dropped on a read-only %s", async (kind) => {
+		const screen = await render(
+			<fieldset disabled>
+				<Target kind={kind} />
+			</fieldset>,
+		);
+		const button = screen.getByRole("button", { name: TARGET_NAMES[kind], exact: true });
+
+		dropFiles(button.element(), [imageFile()]);
+
 		expect(uploadMedia).not.toHaveBeenCalled();
 		expect(screen.getByTestId("stored-value").element().textContent).toBe("null");
 	});
