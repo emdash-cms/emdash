@@ -95,7 +95,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				alt: "Post alt",
 				caption: "Post caption",
 			},
-			{ _type: "image", asset: { _ref: oldUrl } },
+			{ _type: "image", asset: { _ref: newUrl } },
 			{ _type: "image", asset: { url: newUrl, _ref: newUrl } },
 			{ _type: "image", asset: { url: newUrl, _ref: item.id } },
 		];
@@ -472,7 +472,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect(decode(rows[0].body)).toEqual(body);
 	});
 
-	it.each([{ src: oldUrl }, { src: newUrl }, { meta: { storageKey: "imported/hero.jpg" } }])(
+	it.each([{ src: newUrl }, { meta: { storageKey: "imported/hero.jpg" } }])(
 		"hydrates a renderer-supported source matching the imported file $src $meta",
 		async (rendition) => {
 			const item = await new MediaRepository(ctx.db).create({
@@ -527,6 +527,54 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'separate-source'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+	});
+
+	it.each([{ src: oldUrl }, { _ref: oldUrl }])(
+		"does not localize a pre-existing external alternate source $src $_ref",
+		async (source) => {
+			const item = await new MediaRepository(ctx.db).create({
+				filename: "hero.jpg",
+				mimeType: "image/jpeg",
+				storageKey: "imported/hero.jpg",
+				width: 1200,
+				height: 800,
+			});
+			const body = [
+				{
+					_type: "image",
+					asset: { provider: "local", _ref: item.id, ...source },
+					width: 300,
+					height: 200,
+				},
+			];
+			await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('existing-external', 'existing-external', 'published', ${JSON.stringify(body)})`.execute(
+				ctx.db,
+			);
+			expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+			const { rows } = await sql<{
+				body: unknown;
+			}>`SELECT body FROM ec_posts WHERE id = 'existing-external'`.execute(ctx.db);
+			expect(decode(rows[0].body)).toEqual(body);
+		},
+	);
+
+	it("does not treat an explicit relative rendition URL as an ID-only reference", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const body = [{ _type: "image", asset: { provider: "local", _ref: item.id, src: item.id } }];
+		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('relative-source', 'relative-source', 'published', ${JSON.stringify(body)})`.execute(
+			ctx.db,
+		);
+		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'relative-source'`.execute(ctx.db);
 		expect(decode(rows[0].body)).toEqual(body);
 	});
 
