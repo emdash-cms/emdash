@@ -571,6 +571,23 @@ describe("provision", () => {
 		]);
 	});
 
+	it("stops before any change when the Admin's address isn't an email address", async () => {
+		await expect(
+			provision(run.fleet(), "bakery", commands.options({ admin: "not-an-email" })),
+		).rejects.toMatchObject({
+			code: "OPTION_INVALID",
+			message: expect.stringContaining('not "not-an-email"'),
+		});
+		expect(run.observed.calls).toEqual([]);
+	});
+
+	it("creates the Admin without the spaces around the address", async () => {
+		await provision(run.fleet(), "bakery", commands.options({ admin: `  ${ADMIN}  ` }));
+
+		const users = await withSiteDatabase((db) => db.selectFrom("users").select("email").execute());
+		expect(users).toEqual([{ email: ADMIN }]);
+	});
+
 	it("needs --admin until the site has an Admin, and creates nothing without it", async () => {
 		const fleet = run.fleet();
 

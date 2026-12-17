@@ -7,6 +7,7 @@ import { generateEncryptionKey, parseEncryptionKeys } from "emdash/internal/conf
 import { resolveSeed } from "emdash/internal/seed/resolve";
 import { runSetup } from "emdash/internal/setup";
 import type { Kysely } from "kysely";
+import { z } from "zod";
 
 import {
 	projectDirectory,
@@ -74,7 +75,10 @@ export interface CommandDependencies {
 }
 
 export interface SiteSetupOptions {
-	/** Email of the site's first Admin. Needed until the site has one. */
+	/**
+	 * Email of the site's first Admin. Needed until the site has one. Spaces
+	 * around it are dropped; anything that isn't an email address is refused.
+	 */
 	admin?: string;
 	/** Default: the seed's title, or the site key. */
 	title?: string;
@@ -889,6 +893,18 @@ export function provisionSharedSite(run: SiteRun): Promise<ProvisionedSite> {
 	});
 }
 
+// Checked as the setup wizard checks the Admin's address.
+const adminEmailSchema = z.email();
+
+function adminEmail(value: string | undefined): string | undefined {
+	if (value === undefined) return undefined;
+	const email = value.trim();
+	if (!adminEmailSchema.safeParse(email).success) {
+		throw new FleetUsageError("OPTION_INVALID", `--admin takes an email address, not "${email}".`);
+	}
+	return email;
+}
+
 function findSite(fleet: LoadedFleet, key: string): FleetSite {
 	const site = fleet.sites.find((candidate) => candidate.key === key);
 	if (!site) {
@@ -907,6 +923,7 @@ export async function provision(
 	options: ProvisionOptions = {},
 ): Promise<CommandResult<ProvisionedSite>> {
 	const site = findSite(fleet, key);
+	const admin = adminEmail(options.admin);
 	const env = options.env ?? process.env;
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
@@ -930,7 +947,7 @@ export async function provision(
 		env,
 		redact,
 		dryRun,
-		setup: options,
+		setup: { ...options, admin },
 		onStep: options.onStep,
 		dependencies: options.dependencies ?? {},
 	});
