@@ -265,7 +265,11 @@ async function unnamedSites(
 	const named = new Set<string>();
 	for (const site of fleet.sites) {
 		named.add(site.key);
-		for (const name of [site.resources.worker, site.resources.database]) {
+		for (const name of [
+			site.resources.worker,
+			site.resources.database,
+			...Object.values(site.resources.otherStorage ?? {}),
+		]) {
 			if (name?.startsWith(prefix)) named.add(name.slice(prefix.length));
 		}
 	}

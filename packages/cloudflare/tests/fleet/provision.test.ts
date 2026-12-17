@@ -2,7 +2,13 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { abandon, provision, resolveFleetConfig, type ProvisionOptions } from "@emdash-cms/fleet";
+import {
+	abandon,
+	provision,
+	reconcile,
+	resolveFleetConfig,
+	type ProvisionOptions,
+} from "@emdash-cms/fleet";
 import { connectionMigrator, writeProjectFixture } from "@emdash-cms/fleet/conformance";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -252,6 +258,43 @@ describe("provision on Cloudflare", () => {
 		);
 		expect(JSON.stringify(result)).not.toContain(account.token);
 		expect(JSON.stringify(result)).not.toContain(key);
+	});
+
+	it("doesn't list a database an entry names as its other storage as an unnamed site", async () => {
+		await writeFile(
+			join(root, "site", "dist", "server", "wrangler.json"),
+			JSON.stringify({
+				name: "shared-project",
+				main: "entry.mjs",
+				d1_databases: [
+					{ binding: "DB", database_name: "shared-project" },
+					{ binding: "ANALYTICS", database_name: "shared-project-analytics" },
+				],
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }],
+				kv_namespaces: [{ binding: "SESSION" }],
+			}),
+		);
+		const { fleet, options } = setup();
+		const named = resolveFleetConfig(
+			{
+				...fleet.config,
+				sites: {
+					bakery: {
+						url: "https://bakery.example.com",
+						resources: { otherStorage: { ANALYTICS: "emdash-stats" } },
+					},
+				},
+			},
+			fleet.configPath,
+		);
+		expect((await provision(named, "bakery", options)).sites[0]?.status).toBe("done");
+
+		const result = await reconcile(named, { select: { all: true }, env: options.env });
+
+		expect(Array.from(account.databases.values(), (database) => database.name)).toContain(
+			"emdash-stats",
+		);
+		expect(result.unnamed).toEqual([]);
 	});
 
 	it("refuses to abandon a site whose Worker is bound to no database", async () => {
