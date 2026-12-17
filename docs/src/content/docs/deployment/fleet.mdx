@@ -123,7 +123,7 @@ The commands read the token from `CLOUDFLARE_API_TOKEN`, in the environment or i
 
 </Steps>
 
-Setup is complete before the site has a public address: the Worker gets its custom domain only after its database holds the first Admin. A new site starts in staging, like a site set up through the wizard, and goes live when its Admin selects **Go live**.
+Setup is complete before the site has a public address: the Worker gets its custom domain only after its database holds the first Admin. A new site starts in staging, like a site set up through the wizard, and goes live when its Admin selects **Go live**. As in the wizard, seed content that names no locale of its own gets the default locale of the project's `i18n` config.
 
 `provision` writes each site's deployment config to `.emdash/fleet/<key>/` beside `fleet.config.ts`. For a project with `cloudflare.config.ts`, that's a copy of the build in `.cloudflare/output/v1/` with the site's own Worker config, and the copy links the build's files where the file system allows it. For a project with a Wrangler config, it's a `wrangler.json`. The config is generated from the build on every run, so add `.emdash/` to `.gitignore`.
 
@@ -226,6 +226,8 @@ npx emdash-fleet adopt bakery
 ```
 
 `adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
+
+When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `adopt` and `provision` send them with their health requests, to an `https` URL only.
 
 When the site's resources don't have the derived names, name them in the entry:
 

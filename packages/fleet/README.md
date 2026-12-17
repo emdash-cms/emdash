@@ -41,7 +41,7 @@ export default defineFleet({
 - `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
-- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` and `EMDASH_ENCRYPTION_KEY` are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
+- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `EMDASH_ENCRYPTION_KEY` and the provider's credential variables are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups. It takes `layout`, `groups`, `project` and `sharedBindings`.
 
 `provision`, `reconcile` and `adopt` read further fields. The following config adds a provider and the shared project:
@@ -64,7 +64,7 @@ export default defineFleet({
 - `provider` is the platform the sites run on. `list` and `status` run without one. Every other command stops with exit code 2 when the config names none, except `adopt` for a `repo` site.
 - `namePrefix` replaces `emdash` in the resource names the tool derives from a site key, such as `emdash-bakery` and `emdash-bakery-media`. It is up to 14 lower-case letters, digits and hyphens.
 - `project` is the path of the site's Astro project, relative to the config.
-- `encryptionKeyEnv` names the environment variable that holds the encryption key `provision` gives a new site. Without it, `provision` generates the key. The variable can't be `EMDASH_ENCRYPTION_KEY`, which a project's own build reads.
+- `encryptionKeyEnv` names the environment variable that holds the encryption key `provision` gives a new site. Without it, `provision` generates the key. The variable can't be `EMDASH_ENCRYPTION_KEY`, which a project's own build reads, nor `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` or one of the provider's credential variables, whose value would become the site's key.
 - `sharedBindings` lists the storage bindings every site shares. Every other storage binding of the build gets a resource per site.
 - `resources` names the resources of an existing site that don't have the derived names: `worker`, `database`, `mediaStorage`, `sessionStore`, and `otherStorage` by binding name.
 
@@ -81,7 +81,7 @@ A site's token comes from one of two places:
 
 `EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
 
-A token, and the headers that `emdash login` stored for a site, go to an `https` address only, or to a site on this machine (`localhost`, `127.0.0.1` or `[::1]`). For a site on another machine whose `url` starts with `http://`, `status` still reads the version and deployment when no headers are stored for it, and fails the site instead of sending its token.
+A token, and the headers that `emdash login` stored for a site, go to an `https` address only, or to a site on this machine (`localhost`, `127.0.0.1` or `[::1]`). For a site on another machine whose `url` starts with `http://`, `status` still reads the version and deployment when no headers are stored for it, and fails the site instead of sending its token. `adopt` and `provision` send the stored headers with their health requests under the same rule: for such a site with stored headers, the **health** step fails at once.
 
 The command reads variables from the process environment, and from `.env` and then `.env.local` beside `fleet.config.ts`. A variable from `.env.local` replaces the same variable from `.env`, and a variable that the environment sets wins over both files. `--env-file <path>` names another file to read instead of those two, and can be repeated.
 
@@ -169,7 +169,7 @@ The project has to be built with the `emdash` release that `@emdash-cms/fleet` d
 npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
 ```
 
-The steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address.
+The steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address. As in the setup wizard, setup stores seed content that names no locale of its own in the default locale of the project's `i18n` config.
 
 | Option                  | Effect                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
