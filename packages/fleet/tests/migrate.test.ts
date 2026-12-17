@@ -1,12 +1,13 @@
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
 import { cliMigrator, type MigrationRun } from "../src/migrate.js";
-import { siteSpec } from "../src/provider.js";
+import { FleetProviderError, siteSpec } from "../src/provider.js";
 
 describe("the emdash migrate runner", () => {
 	let projectDir: string;
@@ -38,24 +39,120 @@ describe("the emdash migrate runner", () => {
 		);
 	});
 
-	it("runs the emdash installed in a node_modules above the project", async () => {
+	async function installEmdash(cli: string) {
 		const emdash = join(projectDir, "node_modules", "emdash");
 		await mkdir(emdash, { recursive: true });
 		await writeFile(
 			join(emdash, "package.json"),
 			JSON.stringify({ name: "emdash", type: "module", exports: { "./cli": "./cli.mjs" } }),
 		);
-		await writeFile(
-			join(emdash, "cli.mjs"),
-			`console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`,
+		await writeFile(join(emdash, "cli.mjs"), cli);
+	}
+
+	it.each([
+		"D1 API request failed: HTTP 429",
+		"Rate limit exceeded",
+		"The API answered Too Many Requests",
+	])("reports a failure for the platform's rate limit as RATE_LIMITED: %s", async (said) => {
+		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
+
+		await expect(cliMigrator.status(migration(projectDir))).rejects.toMatchObject({
+			code: "RATE_LIMITED",
+			message: expect.stringContaining(said),
+		});
+	});
+
+	it("keeps a fixed length of each line emdash migrate printed", async () => {
+		await installEmdash(
+			`console.error("Migration failed: " + "x".repeat(10_000));\nprocess.exit(1);\n`,
 		);
+
+		const failure = await cliMigrator
+			.status(migration(projectDir))
+			.catch((error: unknown) => error);
+
+		expect(failure).toBeInstanceOf(Error);
+		const { message } = failure as Error;
+		expect(message).toMatch(/^emdash migrate failed: Migration failed: x+…$/);
+		expect(message.length).toBeLessThan(1_000);
+	});
+
+	it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+		"stops emdash migrate on %s, then passes the signal on",
+		async (signal) => {
+			const pidFile = join(projectDir, "migrate.pid");
+			await installEmdash(
+				`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetTimeout(() => {}, 10_000);\n`,
+			);
+			const realKill = process.kill.bind(process);
+			const kill = vi
+				.spyOn(process, "kill")
+				.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+			const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+			const listeners = signals.map((name) => process.listenerCount(name));
+			try {
+				const migrating = cliMigrator.status(migration(projectDir));
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				const pid = Number(readFileSync(pidFile, "utf8"));
+
+				process.emit(signal, signal);
+
+				await expect(migrating).rejects.toThrow("emdash migrate failed");
+				await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+				expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				expect(signals.map((name) => process.listenerCount(name))).toEqual(listeners);
+			} finally {
+				kill.mockRestore();
+			}
+		},
+	);
+
+	it("reports any other failure with what emdash migrate printed", async () => {
+		await installEmdash(
+			`console.error("Migration 0429_add_index failed after 429.1 ms: no such table");\nprocess.exit(1);\n`,
+		);
+
+		const failure = await cliMigrator
+			.status(migration(projectDir))
+			.catch((error: unknown) => error);
+
+		expect(failure).not.toBeInstanceOf(FleetProviderError);
+		expect(failure).toMatchObject({
+			message:
+				"emdash migrate failed: Migration 0429_add_index failed after 429.1 ms: no such table",
+		});
+	});
+
+	const STATUS_REPORT = `console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`;
+
+	async function nestedProject(marker?: string): Promise<string> {
 		const nested = join(projectDir, "sites", "shop");
 		await mkdir(nested, { recursive: true });
 		await writeFile(join(nested, "package.json"), JSON.stringify({ name: "shop" }));
+		if (marker) await writeFile(join(nested, marker), "");
+		return nested;
+	}
+
+	it("runs the emdash hoisted to the root of the project's workspace", async () => {
+		await installEmdash(STATUS_REPORT);
+		await writeFile(join(projectDir, "pnpm-lock.yaml"), "");
+		const nested = await nestedProject();
 
 		await expect(cliMigrator.status(migration(nested))).resolves.toEqual({
 			pending: 1,
 			fingerprint: "db-1",
 		});
 	});
+
+	it.each(["package-lock.json", ".git"])(
+		"doesn't run an emdash above the project's %s",
+		async (marker) => {
+			await installEmdash(STATUS_REPORT);
+			const nested = await nestedProject(marker);
+
+			await expect(cliMigrator.status(migration(nested))).rejects.toThrow(
+				`${nested} has no \`emdash\` installed`,
+			);
+		},
+	);
 });

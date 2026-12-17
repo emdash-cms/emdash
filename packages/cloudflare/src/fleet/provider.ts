@@ -44,11 +44,13 @@ import {
 	workerCronExpressions,
 	workerStorageBindings,
 	workerUncopiedBindings,
+	workerWorkflows,
 	writeSiteBuildOutput,
 	type BuildOutput,
 } from "./build-output.js";
 import {
 	cronExpressions,
+	definedWorkflows,
 	readBuildConfig,
 	siteDeployConfig,
 	storageBindings,
@@ -71,6 +73,8 @@ const MIN_MIGRATION_REQUESTS = 20;
 const DEPLOY_REQUESTS = 50;
 const CRON_LIMIT_PATTERN = /cron trigger|schedule/i;
 const LIMIT_PATTERN = /limit|exceed|maximum|too many/i;
+const RATE_LIMIT_PATTERN =
+	/(?<![\w.])(?:429|971)(?![\w.])|rate limit|too many requests|throttling your request speed/i;
 const API_PATH_PATTERN = /\(\/(?:accounts|zones)\/[^)\s]*\)/g;
 const WRANGLER_OUTPUT_TAIL = 12;
 const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
@@ -98,6 +102,8 @@ export interface WranglerRun {
 	/** The built project, whose own Wrangler runs. */
 	cwd: string;
 	env: Record<string, string>;
+	/** Stops Wrangler when it aborts. */
+	signal?: AbortSignal;
 }
 
 export interface CfRun {
@@ -107,6 +113,8 @@ export interface CfRun {
 	/** The site's copy of the Build Output, which `cf deploy --prebuilt` reads. */
 	cwd: string;
 	env: Record<string, string>;
+	/** Stops cf when it aborts. */
+	signal?: AbortSignal;
 }
 
 export interface CloudflareDependencies extends ApiDependencies {
@@ -145,12 +153,18 @@ function text(value: unknown): string | undefined {
 	return typeof value === "string" && value.length > 0 ? value : undefined;
 }
 
-function execTool(script: string, args: string[], cwd: string, env: Record<string, string>) {
+function execTool(
+	script: string,
+	args: string[],
+	cwd: string,
+	env: Record<string, string>,
+	signal?: AbortSignal,
+) {
 	return new Promise<string>((done, reject) => {
 		execFile(
 			process.execPath,
 			[script, ...args],
-			{ cwd, env, maxBuffer: 16 * 1024 * 1024 },
+			{ cwd, env, maxBuffer: 16 * 1024 * 1024, signal },
 			(error, stdout, stderr) => {
 				if (error) reject(new Error(`${stdout}\n${stderr}`.trim() || error.message));
 				else done(stdout);
@@ -159,17 +173,38 @@ function execTool(script: string, args: string[], cwd: string, env: Record<strin
 	});
 }
 
+const PROJECT_ROOT_MARKERS = [
+	"pnpm-lock.yaml",
+	"package-lock.json",
+	"yarn.lock",
+	"bun.lock",
+	"bun.lockb",
+	".git",
+];
+
+/** The nearest of `directory` and the directories above it that holds a lockfile or `.git`. */
+function projectRoot(directory: string): string | undefined {
+	if (PROJECT_ROOT_MARKERS.some((marker) => existsSync(join(directory, marker)))) return directory;
+	const parent = dirname(directory);
+	return parent === directory ? undefined : projectRoot(parent);
+}
+
 /**
  * The directory of the package `name` in the `node_modules` of `directory` or
- * of a directory above it. Not `createRequire`: it also searches `NODE_PATH`,
- * which pnpm's command shims set to the workspace's hoisted packages, so a
- * project without the tool would run another copy.
+ * of a directory above it, up to the project's root: the nearest directory
+ * with a lockfile or `.git`, such as a workspace's root. Without one, only
+ * `directory` itself, so a package in a shared directory above the project
+ * never runs. Not `createRequire`: it also searches `NODE_PATH`, which pnpm's
+ * command shims set to the workspace's hoisted packages, so a project without
+ * the tool would run another copy.
  */
 function installedPackage(directory: string, name: string): string | undefined {
-	const candidate = join(directory, "node_modules", name);
-	if (existsSync(join(candidate, "package.json"))) return candidate;
-	const parent = dirname(directory);
-	return parent === directory ? undefined : installedPackage(parent, name);
+	const root = projectRoot(directory) ?? directory;
+	for (let current = directory; ; current = dirname(current)) {
+		const candidate = join(current, "node_modules", name);
+		if (existsSync(join(candidate, "package.json"))) return candidate;
+		if (current === root) return undefined;
+	}
 }
 
 async function runProjectCf(run: CfRun): Promise<string> {
@@ -196,7 +231,7 @@ async function runProjectCf(run: CfRun): Promise<string> {
 	}
 	// Unless CF_DELEGATION is set, cf hands the run to any other copy of cf it finds
 	// from its working directory, which is the site's copy outside the project.
-	return execTool(cf, run.args, run.cwd, { ...run.env, CF_DELEGATION: "1" });
+	return execTool(cf, run.args, run.cwd, { ...run.env, CF_DELEGATION: "1" }, run.signal);
 }
 
 async function runProjectWrangler(run: WranglerRun): Promise<string> {
@@ -208,7 +243,7 @@ async function runProjectWrangler(run: WranglerRun): Promise<string> {
 		);
 	}
 	const wrangler = join(dir, "bin", "wrangler.js");
-	return execTool(wrangler, run.args, run.cwd, run.env);
+	return execTool(wrangler, run.args, run.cwd, run.env, run.signal);
 }
 
 export const defaultDependencies: CloudflareDependencies = {
@@ -417,6 +452,7 @@ class CloudflareProvider implements FleetProvider {
 			id: resource.id ?? name,
 			created,
 			...(binding ? { binding } : {}),
+			...(type === "r2" ? { boundByName: true } : {}),
 		});
 		const existing = await this.#find(type, name);
 		if (existing) return ref(existing, false);
@@ -519,8 +555,15 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	async #settings(site: SiteSpec): Promise<Record<string, unknown>[] | undefined> {
+		return this.#workerBindings(site.names.deployment);
+	}
+
+	async #workerBindings(worker: string): Promise<Record<string, unknown>[] | undefined> {
 		const found = await this.#api.request(
-			{ method: "GET", path: `${this.#script(site)}/settings` },
+			{
+				method: "GET",
+				path: `${this.#account}/workers/scripts/${encodeURIComponent(worker)}/settings`,
+			},
 			{ notFound: "null" },
 		);
 		if (!found) return undefined;
@@ -630,6 +673,16 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	#requireCopyable(site: SiteSpec, build: ProjectBuild): void {
+		const [workflow] =
+			build.format === "wrangler"
+				? definedWorkflows(build.config)
+				: workerWorkflows(build.output.worker);
+		if (workflow !== undefined) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't each have their own, and this provider can't deploy a project that defines one.`,
+			);
+		}
 		const uncopied = (
 			build.format === "wrangler"
 				? uncopiedBindings(build.config)
@@ -827,13 +880,15 @@ class CloudflareProvider implements FleetProvider {
 			// oxlint-disable-next-line no-await-in-loop -- at most a few files
 			if (SECRETS_FILE_PATTERN.test(name)) await rm(join(secretsDir, name), { force: true });
 		}
-		const removeOnSignal = (signal: NodeJS.Signals) => {
+		const running = new AbortController();
+		const stopOnSignal = (signal: NodeJS.Signals) => {
+			running.abort();
 			rmSync(secretsPath, { force: true });
 			process.kill(process.pid, signal);
 		};
+		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
 		try {
 			if (hasSecrets) {
-				for (const signal of STOP_SIGNALS) process.once(signal, removeOnSignal);
 				await writeFile(secretsPath, JSON.stringify(secrets), { mode: 0o600, flag: "wx" });
 			}
 			const env = {
@@ -847,9 +902,15 @@ class CloudflareProvider implements FleetProvider {
 					projectDir,
 					cwd: secretsDir,
 					env: { ...env, CI: "1", DO_NOT_TRACK: "1" },
+					signal: running.signal,
 				});
 			} else {
-				await this.#dependencies.runWrangler({ args, cwd: projectDir, env });
+				await this.#dependencies.runWrangler({
+					args,
+					cwd: projectDir,
+					env,
+					signal: running.signal,
+				});
 			}
 		} catch (error) {
 			if (error instanceof FleetProviderError) throw error;
@@ -861,14 +922,20 @@ class CloudflareProvider implements FleetProvider {
 			// Worker's name can read like a limit.
 			const said = output.replace(API_PATH_PATTERN, "").replaceAll(site.names.deployment, "");
 			if (isCronLimit(said)) throw scheduleLimit(site.names.deployment);
-			const intro = `${tool} deploy failed for ${site.names.deployment}:\n`;
+			const rateLimited = RATE_LIMIT_PATTERN.test(said);
+			const intro = rateLimited
+				? `${tool} deploy of ${site.names.deployment} was refused because the API's rate limit is used up. Run the command again in five minutes. ${tool} printed:\n`
+				: `${tool} deploy failed for ${site.names.deployment}:\n`;
 			const tail = this.#api
 				.redact(output.trim().split("\n").slice(-WRANGLER_OUTPUT_TAIL).join("\n"), Infinity)
 				.slice(-(MAX_ERROR_LENGTH - intro.length));
-			throw new FleetProviderError("PLATFORM_ERROR", `${intro}${tail}`);
+			throw new FleetProviderError(
+				rateLimited ? "RATE_LIMITED" : "PLATFORM_ERROR",
+				`${intro}${tail}`,
+			);
 		} finally {
 			await rm(secretsPath, { force: true });
-			for (const signal of STOP_SIGNALS) process.removeListener(signal, removeOnSignal);
+			for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 		}
 
 		const deploymentId = await this.#runningVersion(site);
@@ -1000,6 +1067,7 @@ class CloudflareProvider implements FleetProvider {
 				const found = await this.#find(type, name);
 				if (found) report.otherStorage.push({ binding, name, id: found.id ?? name });
 			}
+			if (report.otherStorage.length < other.length) report.missing.push("otherStorage");
 		}
 		return report;
 	}
@@ -1018,17 +1086,34 @@ class CloudflareProvider implements FleetProvider {
 			path: `${this.#account}/d1/database`,
 			query: { name: prefix },
 		});
-		const candidates = new Set([
-			...workers,
-			...keysOf(records(databases).map((database) => text(database.name))),
-		]);
-		// A site's extra database is named `<prefix>-<key>-<binding>`, which reads
-		// like a key of its own. It isn't one when a shorter candidate leads it.
-		return [...candidates].filter(
-			(key) =>
-				workers.has(key) ||
-				![...candidates].some((other) => other !== key && key.startsWith(`${other}-`)),
-		);
+		const bound = new Map<string, Set<string>>();
+		const keys = [...workers];
+		for (const database of records(databases)) {
+			const [key] = keysOf([text(database.name)]);
+			const id = text(database.uuid);
+			if (key === undefined || workers.has(key)) continue;
+			// A site's extra database is named `<prefix>-<key>-<binding>`, which reads
+			// like a key of its own. It isn't one when that site's Worker binds it.
+			let extra = false;
+			for (const worker of workers) {
+				if (extra || !id || !key.startsWith(`${worker}-`)) continue;
+				if (!bound.has(worker)) {
+					// oxlint-disable-next-line no-await-in-loop -- one Worker at a time, within the request budget
+					const bindings = (await this.#workerBindings(`${prefix}${worker}`)) ?? [];
+					bound.set(
+						worker,
+						new Set(
+							bindings
+								.filter((binding) => binding.type === "d1")
+								.flatMap((binding) => text(binding.database_id) ?? text(binding.id) ?? []),
+						),
+					);
+				}
+				extra = bound.get(worker)!.has(id);
+			}
+			if (!extra) keys.push(key);
+		}
+		return keys;
 	}
 
 	async #deleteStorage(type: StorageType, name: string): Promise<void> {

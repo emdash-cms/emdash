@@ -266,20 +266,27 @@ export default defineFleet({
 		expect(result.stderr).toContain("LOCAL_PLATFORM_TOKEN isn't set");
 	});
 
-	it("keeps control characters from a site's database out of the terminal", async () => {
-		await fleet(PROVISION);
-		const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
-		database
-			.prepare("UPDATE options SET value = ? WHERE name = 'emdash:fleet'")
-			.run(JSON.stringify({ fleet: "other\u001b[31m", key: "bakery", origin: "provisioned" }));
-		database.close();
+	it.each([
+		["other\u202e", 'belongs to the fleet "other?"'],
+		["other\u001b[31m", "holds a fleet marker this version can't read"],
+	])(
+		"keeps control characters from a site's database out of the terminal: %j",
+		async (fleetName, refusal) => {
+			await fleet(PROVISION);
+			const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
+			database
+				.prepare("UPDATE options SET value = ? WHERE name = 'emdash:fleet'")
+				.run(JSON.stringify({ fleet: fleetName, key: "bakery", origin: "provisioned" }));
+			database.close();
 
-		const result = await fleet(PROVISION);
+			const result = await fleet(PROVISION);
 
-		expect(result.code).toBe(2);
-		expect(result.stderr).toContain('belongs to the fleet "other?[31m"');
-		expect(result.stderr).not.toContain("\u001b");
-	});
+			expect(result.code).toBe(2);
+			expect(result.stderr).toContain(refusal);
+			expect(result.stderr).not.toContain("\u001b");
+			expect(result.stderr).not.toContain("\u202e");
+		},
+	);
 
 	it("adopts a provisioned site and changes nothing", async () => {
 		await fleet(PROVISION);

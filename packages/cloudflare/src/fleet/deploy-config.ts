@@ -85,6 +85,15 @@ export function uncopiedBindings(config: WranglerConfig): { field: string; bindi
 	);
 }
 
+/** The Workflows the Worker defines itself, rather than binds from another Worker. */
+export function definedWorkflows(config: WranglerConfig): string[] {
+	return bindingEntries(config, "workflows").flatMap((entry) =>
+		entry.script_name === undefined || entry.script_name === config.name
+			? [typeof entry.name === "string" ? entry.name : String(entry.binding)]
+			: [],
+	);
+}
+
 export function cronExpressions(config: WranglerConfig): string[] {
 	const crons = isRecord(config.triggers) ? config.triggers.crons : undefined;
 	const expressions = Array.isArray(crons)
@@ -182,7 +191,7 @@ export function siteDeployConfig(
 			...base.durable_objects,
 			bindings: base.durable_objects.bindings.map((binding: unknown) =>
 				// The class is the Worker's own, so the binding follows the Worker's name.
-				isRecord(binding) && binding.script_name === base.name
+				isRecord(binding) && typeof base.name === "string" && binding.script_name === base.name
 					? { ...binding, script_name: input.workerName }
 					: binding,
 			),

@@ -4,11 +4,11 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
-import type { FleetProvider } from "./provider.js";
+import { resourceNames, type FleetProvider } from "./provider.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
-const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+export const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 // `<prefix>-<key>-session`, the longest name every site has, has to fit the 63
 // characters a resource name can have.
 const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
@@ -208,6 +208,33 @@ const fleetConfigSchema = z.looseObject({
 	),
 });
 
+const OWN_RESOURCES = [
+	{ field: "worker", kind: "deployment", label: "Worker" },
+	{ field: "database", kind: "database", label: "database" },
+	{ field: "mediaStorage", kind: "mediaStorage", label: "media storage" },
+	{ field: "sessionStore", kind: "sessionStore", label: "session store" },
+] as const;
+
+/** Stops when two sites resolve to the same Worker, database, media storage or session store. */
+function requireOwnResources(fleet: LoadedFleet): void {
+	for (const { field, kind, label } of OWN_RESOURCES) {
+		const owners = new Map<string, FleetSite>();
+		for (const site of fleet.sites) {
+			const name = resourceNames(fleet, site)[kind];
+			const owner = owners.get(name);
+			if (!owner) {
+				owners.set(name, site);
+				continue;
+			}
+			const [named, other] = site.resources[field] === undefined ? [owner, site] : [site, owner];
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${fleet.configPath}: sites.${named.key}.resources.${field}: ${name} is also the ${label} of sites.${other.key}; each site needs its own`,
+			);
+		}
+	}
+}
+
 function formatPath(path: readonly PropertyKey[]): string {
 	let formatted = "";
 	for (const segment of path) {
@@ -239,6 +266,12 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	const resolved: FleetSite[] = [];
 	const variableOwners = new Map<string, { key: string; holds: string }>();
 	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
+		if (provider?.credentialEnv.includes(variable)) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
+			);
+		}
 		const owner = variableOwners.get(variable);
 		if (owner) {
 			throw new FleetConfigError(
@@ -289,6 +322,7 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	};
 	if (provider) fleet.provider = provider;
 	if (namePrefix) fleet.namePrefix = namePrefix;
+	requireOwnResources(fleet);
 	return fleet;
 }
 

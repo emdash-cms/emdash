@@ -80,6 +80,11 @@ export function fetchThrough(address: string): typeof globalThis.fetch {
 				},
 				(response) => {
 					const status = response.statusCode ?? 0;
+					if (status < 200 || status > 599) {
+						response.destroy();
+						reject(new TypeError("fetch failed"));
+						return;
+					}
 					const empty = status === 204 || status === 205 || status === 304;
 					if (empty) response.resume();
 					resolve(

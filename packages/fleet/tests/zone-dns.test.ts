@@ -91,6 +91,22 @@ describe("fetchThrough", () => {
 			server.close();
 		}
 	});
+
+	it.each([600, 999])("fails like fetch when the server answers with status %i", async (status) => {
+		const server = createServer((_request, response) => {
+			response.writeHead(status);
+			response.end("odd");
+		});
+		await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+		const { port } = server.address() as AddressInfo;
+		try {
+			await expect(
+				fetchThrough("127.0.0.1")(new URL(`http://site.invalid:${port}/_emdash/api/health`)),
+			).rejects.toThrow(new TypeError("fetch failed"));
+		} finally {
+			server.close();
+		}
+	});
 });
 
 describe("withZoneFallback", () => {
