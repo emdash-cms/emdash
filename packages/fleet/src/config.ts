@@ -81,18 +81,41 @@ function isHttpUrl(value: string): boolean {
 	}
 }
 
+// As a site's `tokenEnv`, one of these would be sent to that site as its EmDash token.
+const OTHER_CREDENTIAL_VARIABLES = new Set([
+	"CLOUDFLARE_API_TOKEN",
+	"GITHUB_TOKEN",
+	"EMDASH_ENCRYPTION_KEY",
+]);
+
+function holdsNoCredentials(value: string): boolean {
+	try {
+		const { username, password } = new URL(value);
+		return username === "" && password === "";
+	} catch {
+		return true;
+	}
+}
+
 const layoutSchema = z.enum(["shared", "repo"]);
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
 
 // Loose objects keep fields that later versions of the config add, so a config
 // written for a newer command still loads here.
 const siteEntrySchema = z.looseObject({
-	url: z.string().refine(isHttpUrl, "must be an http or https URL"),
+	url: z
+		.string()
+		.refine(isHttpUrl, "must be an http or https URL")
+		.refine(holdsNoCredentials, "must not hold a user name or a password"),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
 	tokenEnv: z
 		.string()
 		.regex(ENV_NAME_PATTERN, "must be the name of an environment variable")
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its token; give the site's token a variable of its own",
+		)
 		.optional(),
 });
 
@@ -134,7 +157,7 @@ function firstIssue(error: z.ZodError): { path: string; message: string } {
 
 /**
  * Validates a config's default export and applies `defaults` to every site.
- * Throws `CONFIG_INVALID` naming the path of the first wrong value.
+ * Throws `CONFIG_INVALID` naming the path of the first wrong value it finds.
  */
 export function resolveFleetConfig(value: unknown, configPath: string): LoadedFleet {
 	const parsed = fleetConfigSchema.safeParse(value);
@@ -185,7 +208,10 @@ export interface LoadFleetConfigOptions {
 	cwd?: string;
 }
 
-/** Finds, imports and validates the fleet config. */
+/**
+ * Finds, imports and validates the fleet config. Node.js caches the import, so a
+ * second call for the same path returns the first result even if the file changed.
+ */
 export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Promise<LoadedFleet> {
 	const cwd = options.cwd ?? process.cwd();
 	const configPath = resolve(cwd, options.config ?? CONFIG_FILE_NAME);
@@ -202,7 +228,7 @@ export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Pro
 	if (TYPESCRIPT_EXTENSIONS.has(extname(configPath)) && !process.features.typescript) {
 		throw new FleetConfigError(
 			"TYPESCRIPT_UNSUPPORTED",
-			`${configPath} is TypeScript, which Node.js ${process.version} doesn't run. Use Node.js 22.18 or later.`,
+			`${configPath} is TypeScript, and Node.js ${process.version} isn't stripping types. Use Node.js 22.18 or later, and leave type stripping on.`,
 		);
 	}
 

@@ -107,6 +107,16 @@ describe("resolveFleetConfig", () => {
 			path: "sites.bakery.url: must be an http or https URL",
 		},
 		{
+			case: "a URL with a user name",
+			config: { name: "agency", sites: { bakery: { url: "https://deploy@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
+			case: "a URL with a password",
+			config: { name: "agency", sites: { bakery: { url: "https://:s3cret@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
 			case: "an unknown layout",
 			config: {
 				name: "agency",
@@ -136,6 +146,17 @@ describe("resolveFleetConfig", () => {
 				sites: { bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH-TOKEN-BAKERY" } },
 			},
 			path: "sites.bakery.tokenEnv: must be the name of an environment variable",
+		},
+		{
+			case: "a token variable that holds another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "CLOUDFLARE_API_TOKEN" },
+				},
+			},
+			path: "sites.bakery.tokenEnv: names the variable of another credential",
 		},
 		{
 			case: "a token variable in the defaults",

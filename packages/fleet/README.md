@@ -38,10 +38,10 @@ export default defineFleet({
 
 - `name` identifies the fleet.
 - `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter.
-- `url` is the site's address, `http` or `https`.
+- `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
-- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. See [Credentials](#credentials).
+- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` and `EMDASH_ENCRYPTION_KEY` are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups.
 
 The config is a TypeScript module, so it can compute sites, import a list from another file or read environment variables. An import of another TypeScript file names its extension, as in `./sites.ts`, because Node.js loads the file as it is. Loading the config runs its code.
@@ -53,13 +53,15 @@ The config is a TypeScript module, so it can compute sites, import a list from a
 A site's token comes from one of two places:
 
 - The store that `emdash login` fills. Run `npx emdash login --url https://bakery.example.com` once per site.
-- The environment variable that the site's `tokenEnv` names. A variable that is set wins over the store, so a CI job can hold one token per site.
+- The environment variable that the site's `tokenEnv` names. A variable that is set wins over the store, so a CI job can hold one token per site. A variable that is set but empty fails the site, and the store isn't used in its place.
 
 `EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
 
+A token, and the headers that `emdash login` stored for a site, go to an `https` address only, or to a site on this machine (`localhost`, `127.0.0.1` or `[::1]`). For a site on another machine whose `url` starts with `http://`, `status` still reads the version and deployment when no headers are stored for it, and fails the site instead of sending its token.
+
 The command reads variables from the process environment, and from `.env` and then `.env.local` beside `fleet.config.ts`. A variable from `.env.local` replaces the same variable from `.env`, and a variable that the environment sets wins over both files. `--env-file <path>` names another file to read instead of those two, and can be repeated.
 
-The command reads these files as dotenv text: it doesn't expand variables and runs nothing in them. It prints the files it loaded on stderr. When Git tracks one of the files, the command stops before it reads any site, so add `.env` and `.env.local` to `.gitignore`.
+The command reads these files as dotenv text: it doesn't expand variables and runs nothing in them. It prints the files it loaded on stderr. When Git tracks one of the files, or the file that a link among them leads to, the command stops before it reads any site, so add `.env` and `.env.local` to `.gitignore`. Without Git on `PATH`, the command reads the files and says on stderr that it couldn't check them.
 
 ## Commands
 
@@ -124,10 +126,10 @@ corner   1.6.0    -       7b61d0aa    yes        200   no token
 harbour  -        -       -           no         -     no answer from https://harbour.example.com: ENOTFOUND
 ```
 
-- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
+- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID, and for one whose ID is longer than 128 characters or holds a control character, which `NOTE` then says. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
 - `LATEST` is the newest EmDash release the site knows of. It needs a token, see [Credentials](#credentials).
 - `REACHABLE` says whether the site answered at all, and `HTTP` is the status of that answer.
-- `NOTE` says why a value is missing.
+- `NOTE` says why a value is missing. It names a variable or a stored header that can't be used, never its value.
 
 The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example from `http://` to `https://`, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
 
@@ -135,12 +137,12 @@ The command sends a site's token only after the site answered as EmDash, and it 
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                            |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished.                                                                                                              |
-| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, or failed to report its newest version.                        |
-| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file. |
-| 3    | `status`: no site failed, but at least one site refused its token. Sign in again with `emdash login`, or replace the token.        |
+| Code | Meaning                                                                                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished.                                                                                                                                                                                                              |
+| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, failed to report its newest version, or has a token variable or a stored header that can't be used.                                                            |
+| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, an `--env-file` that doesn't exist, or an env file that can't be read, that Git tracks, or that Git couldn't check. |
+| 3    | `status`: no site failed, but at least one site refused its token, or its stored token can't be used. Sign in again with `emdash login`, or replace the token.                                                                     |
 
 ## Library
 
@@ -169,4 +171,4 @@ for (const site of result.sites) {
 
 `loadFleetEnv()` returns the variables and never changes `process.env`. It throws a `FleetUsageError` with a `code` for an env file that is missing or tracked by Git, as `status()` does for a selection that matches no site.
 
-`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.
+`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value it finds, such as `sites.bakery.url`. A process imports a config file once, so a second call for the same path returns the config as it was first loaded, even if the file has changed.

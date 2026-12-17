@@ -273,7 +273,9 @@ describe("emdash-fleet status", () => {
 		expect(result.stdout).toContain("the site refused the token (HTTP 401)");
 	});
 
-	it("says on stderr when a renewed token couldn't be saved, and still exits 0", async () => {
+	it("says on stderr when a renewed token couldn't be saved, and still exits 0", async (context) => {
+		// A read-only directory stops neither root nor a write on Windows.
+		if (process.platform === "win32" || process.getuid?.() === 0) return context.skip();
 		const harbour = await serve(
 			emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
 		);
@@ -306,14 +308,62 @@ describe("emdash-fleet status", () => {
 		}
 	});
 
-	it("keeps control characters a site reports out of the table", async () => {
-		const odd = await serve(emdashSite({ version: "1.5.0\u001b[31m" }));
+	it("keeps control characters a site reports out of the table and the JSON", async () => {
+		const odd = await serve(emdashSite({ version: "1.5.0", deploymentId: "prod\u202e\u009b31m" }));
 		await writeConfig({ odd: { url: odd.url } });
+
+		const table = await runStatus();
+		const json = await runStatus(["--json"]);
+
+		expect(table.stdout).toContain("odd  1.5.0    -       -");
+		expect(table.stdout).toMatch(/deployment ID isn't shown.*; no token/);
+		expect(table.stdout + json.stdout).not.toMatch(/[\u202e\u009b]/);
+	});
+
+	it("says a deployment ID was left out beside the failure of a site", async () => {
+		const odd = await serve(
+			emdashSite({ version: "1.5.0", deploymentId: "x".repeat(129), updateStatus: 500 }),
+		);
+		await writeConfig({ odd: { url: odd.url, tokenEnv: "EMDASH_TOKEN_ODD" } });
+
+		const result = await runStatus([], { EMDASH_TOKEN_ODD: "secret" });
+
+		expect(result.code).toBe(1);
+		expect(result.stdout).toMatch(
+			/deployment ID isn't shown.*; couldn't read the newest version: HTTP 500/,
+		);
+	});
+
+	it("keeps control characters out of the NOTE column", async () => {
+		const store = join(dir, "store", "emdash");
+		await mkdir(store);
+		await writeFile(
+			join(store, "auth.json"),
+			JSON.stringify({
+				[mill.url]: {
+					accessToken: "stored",
+					refreshToken: "refresh",
+					expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+					customHeaders: { "X-Odd\u001b[2J": "one\ntwo" },
+				},
+			}),
+		);
+		await writeConfig({ mill: { url: mill.url } });
 
 		const result = await runStatus();
 
-		expect(result.stdout).toContain("odd  1.5.0?[31m");
+		expect(result.code).toBe(1);
+		expect(result.stdout).toContain("the stored header X-Odd?[2J holds a line break");
 		expect(result.stdout).not.toContain("\u001b");
+	});
+
+	it("prints a deployment ID with letters outside ASCII as it is", async () => {
+		const shop = await serve(emdashSite({ version: "1.5.0", deploymentId: "b\u00e4ckerei-42" }));
+		await writeConfig({ shop: { url: shop.url } });
+
+		const result = await runStatus();
+
+		expect(result.stdout).toContain("b\u00e4ckerei-42");
 	});
 
 	it.each([
