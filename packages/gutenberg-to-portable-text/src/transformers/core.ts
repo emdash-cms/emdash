@@ -28,7 +28,6 @@ const LI_TAG_PATTERN = /<li[^>]*>([\s\S]*?)<\/li>/i;
 const UL_TAG_PATTERN = /<ul[^>]*>([\s\S]*)<\/ul>/i;
 const OL_TAG_PATTERN = /<ol[^>]*>([\s\S]*)<\/ol>/i;
 const NESTED_LIST_PATTERN = /<[uo]l[^>]*>[\s\S]*<\/[uo]l>/gi;
-const P_TAG_PATTERN = /<p[^>]*>([\s\S]*?)<\/p>/gi;
 const P_TAG_SINGLE_PATTERN = /<p[^>]*>([\s\S]*?)<\/p>/i;
 const HREF_PATTERN = /href="([^"]*)"/i;
 const ANCHOR_HREF_PATTERN = /<a\b[^>]*?\shref="([^"]*)"/i;
@@ -335,10 +334,7 @@ export const quote: BlockTransformer = (block, _options, context) => {
 		);
 	} else {
 		// Extract paragraphs from the blockquote
-		let match;
-
-		while ((match = P_TAG_PATTERN.exec(quoteHtml)) !== null) {
-			const content = match[1] || "";
+		for (const { content } of findTagPairs(quoteHtml, ["p"])) {
 			const { children, markDefs } = context.parseInlineContent(content);
 
 			const quoteBlock: PortableTextTextBlock = {

@@ -359,6 +359,20 @@ describe("gutenbergToPortableText", () => {
 			expect(quoteBlocks).toHaveLength(2);
 		});
 
+		it.each(["<p", "<p>a"])(
+			"converts repeated unclosed quote paragraphs %s within a second",
+			(opening) => {
+				const content = `<!-- wp:quote --><blockquote>survives${opening.repeat(30000)}</blockquote><!-- /wp:quote -->`;
+				const start = performance.now();
+				const result = gutenbergToPortableText(content);
+				expect(performance.now() - start).toBeLessThan(1000);
+				expect(result).toHaveLength(1);
+				expect(
+					(result[0] as PortableTextTextBlock).children.map((child) => child.text).join(""),
+				).toContain("survives");
+			},
+		);
+
 		it("converts nested paragraphs and an HTML citation", () => {
 			const content = `<!-- wp:quote -->
 <blockquote class="wp-block-quote"><!-- wp:paragraph -->
