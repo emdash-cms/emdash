@@ -55,6 +55,8 @@ describe("the emdash migrate runner", () => {
 		"The API answered Too Many Requests",
 		"A request to the Cloudflare API failed. [code: 971]",
 		"Please wait and consider throttling your request speed",
+		"Cloudflare API rate limit reached. Retry after 30 seconds.",
+		'{"type":"rate_limit_error","status":429,"errors":[]}',
 	])("reports a failure for the platform's rate limit as RATE_LIMITED: %s", async (said) => {
 		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
 
@@ -113,6 +115,11 @@ describe("the emdash migrate runner", () => {
 		"Migration 0429_add_index failed after 429.1 ms: no such table",
 		"Migration 0971_add_index failed after 971.4 ms in batch 3f2a429b-971c: no such table",
 		"TypeError: Cannot read properties of undefined\n    at migrate (file:///app/node_modules/emdash/dist/cli.mjs:429:971)",
+		"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c",
+		"env.LOGIN_LIMITER (5 requests/60s)        Rate Limit",
+		"Worker Startup Time: 429 ms",
+		"Uploaded 971 files (12 already uploaded)",
+		"Error: request failed\n    at file:///site/node_modules/wrangler/wrangler-dist/cli.mjs:429:15",
 	])("reports any other failure with what emdash migrate printed: %s", async (said) => {
 		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
 
