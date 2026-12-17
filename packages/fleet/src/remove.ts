@@ -42,6 +42,7 @@ const EXPORTS_PATH = "/_emdash/api/admin/transfer/exports?limit=1";
 const EXPORT_SCOPE = "transfer:export";
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
+const EXPORT_TIMEOUT_MS = 60 * 60 * 1000;
 const STDERR_TAIL_LINES = 5;
 
 const exportFailureSchema = z.object({
@@ -81,20 +82,32 @@ export interface Exporter {
 
 /**
  * Runs `emdash site export` as its own process. The token reaches it through
- * its environment or the `emdash login` store, never as an argument.
+ * its environment or the `emdash login` store, never as an argument. The
+ * export waits for the site for as long as the site reports it as running, so
+ * the process is stopped after `timeoutMs`.
  */
 export function cliExporter(
 	cli: string = createRequire(import.meta.url).resolve("emdash/cli"),
+	timeoutMs: number = EXPORT_TIMEOUT_MS,
 ): Exporter {
+	const limit =
+		timeoutMs >= 60_000
+			? `${Math.round(timeoutMs / 60_000)} minutes`
+			: `${timeoutMs / 1000} seconds`;
 	return {
 		export: (run) =>
 			new Promise((done, reject) => {
 				execFile(
 					process.execPath,
 					[cli, "site", "export", "--url", run.url, "--output", run.output, "--json"],
-					{ env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
+					{ env: run.env, maxBuffer: MAX_OUTPUT_BYTES, timeout: timeoutMs },
 					(error, stdout, stderr) => {
 						if (!error) return done();
+						if (error.killed && error.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
+							return reject(
+								new Error(`emdash site export didn't finish within ${limit} and was stopped`),
+							);
+						}
 						reject(
 							new Error(
 								`emdash site export failed: ${exportFailure(stdout, stderr, error.message)}`,

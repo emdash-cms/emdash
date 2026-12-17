@@ -522,6 +522,14 @@ process.exit(1);`,
 		);
 	});
 
+	it("stops an export that doesn't end, and says so", async () => {
+		const cli = await stub(`setInterval(() => {}, 1000);`);
+
+		await expect(
+			cliExporter(cli, 300).export(exported(join(dir, "bakery.emdash"))),
+		).rejects.toThrow("emdash site export didn't finish within 0.3 seconds and was stopped");
+	});
+
 	it("reports what a failed export printed", async () => {
 		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);
 
