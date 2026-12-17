@@ -498,6 +498,19 @@ describeEachDialect("runSetup run again", (dialect) => {
 		).toEqual({ state: "expanded" });
 	});
 
+	it("stores the seed's tagline after a run with external auth that stopped before it did", async () => {
+		const input = setupInput({ externalAuth: true, tagline: undefined });
+		await expect(
+			runSetup(ctx.db.withPlugin(failQueriesNaming("site:tagline")), input),
+		).rejects.toThrow("failed");
+		expect(await options.get("emdash:setup_complete")).toBeNull();
+
+		expect(await runSetup(ctx.db, input)).toMatchObject({ status: "complete" });
+
+		expect(await options.get("site:tagline")).toBe("Template tagline");
+		expect(await options.get("emdash:seed_complete")).toBe(true);
+	});
+
 	it("creates the Admin on a site whose setup is complete without any user", async () => {
 		await options.set("emdash:setup_complete", true);
 

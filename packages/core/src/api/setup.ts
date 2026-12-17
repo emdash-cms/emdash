@@ -281,19 +281,22 @@ async function runSetupSteps(db: Kysely<Database>, input: SetupInput): Promise<S
 			}
 		}
 
-		const site = await applySiteSetup(db, input.site);
-		if (site.status === "invalid_seed") return site;
-		if (site.status === "seed_failed") throw site.error;
-		if (site.stateFailure) throw site.stateFailure.error;
-		seed = site.seed;
-
 		// A site's first request seeds the template's tagline before the
-		// wizard runs, so the wizard keeps it when none is submitted.
+		// wizard runs, so the wizard keeps it when none is submitted. Both
+		// writes come ahead of the site step: with external auth it marks
+		// setup complete, and a run that stops after that skips this block
+		// when it runs again.
 		const seedTagline = input.site.seed.settings?.tagline;
 		if (input.site.tagline === undefined && seedTagline !== undefined) {
 			if (await options.setIfAbsent("site:tagline", seedTagline)) invalidateSiteSettingsCache();
 		}
 		await claimExplicitSeedOwnership(db, input.site.seed);
+
+		const site = await applySiteSetup(db, input.site);
+		if (site.status === "invalid_seed") return site;
+		if (site.status === "seed_failed") throw site.error;
+		if (site.stateFailure) throw site.stateFailure.error;
+		seed = site.seed;
 	}
 
 	const created = await completeAdminSetup(db, input.admin);
