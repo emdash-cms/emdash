@@ -63,7 +63,7 @@ import { readOnlyGuardBlockedError } from "../transfer/fence.js";
 import { createBylineAccess } from "./byline-access.js";
 import { assertStorageKey } from "./conditional-storage.js";
 import { createContentAccess } from "./content-access.js";
-import { CronAccessImpl } from "./cron.js";
+import { CronAccessImpl, isSiteReadOnly, siteReadOnlyRefusal } from "./cron.js";
 import type { EmailPipeline } from "./email.js";
 import {
 	bufferPluginHttpRequest,
@@ -559,6 +559,25 @@ function throwRedirectResult(error: { code: string; message: string }): never {
 	throw new RedirectAccessError(error.code, error.message);
 }
 
+/**
+ * Throw for a handler's failure. A handler that catches its own errors reports
+ * a write refused by a read-only guard trigger under its generic failure code,
+ * so while the mode is on that code means the site is read-only.
+ */
+async function throwWriteFailure(
+	db: Kysely<Database>,
+	error: { code: string; message: string },
+	genericCode: string,
+	toError: (error: { code: string; message: string }) => Error,
+): Promise<never> {
+	if (error.code === genericCode && (await isSiteReadOnly(db))) throw siteReadOnlyRefusal();
+	throw toError(error);
+}
+
+function redirectAccessError(error: { code: string; message: string }): RedirectAccessError {
+	return new RedirectAccessError(error.code, error.message);
+}
+
 function assertNoAutomaticRedirectMarker(input: object): void {
 	if (typeof input !== "object" || input === null || Array.isArray(input)) {
 		throw new RedirectAccessError("VALIDATION_ERROR", "Redirect input must be an object");
@@ -604,7 +623,9 @@ export function createRedirectAccess(
 				);
 			}
 			const result = await handleRedirectCreate(db, parsed.data);
-			if (!result.success) return throwRedirectResult(result.error);
+			if (!result.success) {
+				return throwWriteFailure(db, result.error, "REDIRECT_CREATE_ERROR", redirectAccessError);
+			}
 			const current = await readVersionedRedirect(repo, result.data.id);
 			if (!current) throw new RedirectAccessError("NOT_FOUND", "Created redirect not found");
 			return current;
@@ -621,7 +642,9 @@ export function createRedirectAccess(
 				);
 			}
 			const result = await handleRedirectUpdate(db, id, parsed.data, { expectedRevision });
-			if (!result.success) return throwRedirectResult(result.error);
+			if (!result.success) {
+				return throwWriteFailure(db, result.error, "REDIRECT_UPDATE_ERROR", redirectAccessError);
+			}
 			const current = await readVersionedRedirect(repo, result.data.id);
 			if (!current) throw new RedirectAccessError("NOT_FOUND", "Updated redirect not found");
 			return current;
@@ -632,7 +655,9 @@ export function createRedirectAccess(
 			}
 			const expectedRevision = decodeRedirectRevision(id, options._rev);
 			const result = await handleRedirectDelete(db, id, { expectedRevision });
-			if (!result.success) return throwRedirectResult(result.error);
+			if (!result.success) {
+				return throwWriteFailure(db, result.error, "REDIRECT_DELETE_ERROR", redirectAccessError);
+			}
 			return result.data.deleted;
 		},
 	};
@@ -721,7 +746,11 @@ export function createTaxonomyAccessWithWrite(db: Kysely<Database>): TaxonomyAcc
 		...createTaxonomyAccess(db),
 		async createTerm(taxonomy: string, input: TaxonomyTermCreateInput) {
 			const result = await handleTermCreate(db, taxonomy, input);
-			if (!result.success) throw taxonomyAccessError(result.error.code, result.error.message);
+			if (!result.success) {
+				return throwWriteFailure(db, result.error, "TERM_CREATE_ERROR", ({ code, message }) =>
+					taxonomyAccessError(code, message),
+				);
+			}
 			const { term } = result.data;
 			return {
 				id: term.id,

@@ -13,6 +13,8 @@ import { sql } from "kysely";
 import { ulid } from "ulidx";
 
 import type { Database } from "../database/types.js";
+import { READ_ONLY_OPTION, SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../read-only.js";
+import { SiteWriteBlockedError } from "../transfer/fence.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 import type { CronAccess, CronEvent, CronTaskInfo } from "./types.js";
 
@@ -35,6 +37,33 @@ export type InvokeCronHookFn = (pluginId: string, event: CronEvent) => Promise<v
  * Callback to notify the scheduler that the next due time may have changed.
  */
 export type RescheduleFn = () => void;
+
+/**
+ * Whether read-only mode is on, from its `options` row. The migration runner's
+ * bypass row doesn't count: it lets only the guard triggers through.
+ */
+export async function isSiteReadOnly(db: Kysely<Database>): Promise<boolean> {
+	try {
+		const row = await db
+			.selectFrom("options")
+			.select("name")
+			.where("name", "=", READ_ONLY_OPTION)
+			.executeTakeFirst();
+		return row !== undefined;
+	} catch (error) {
+		if (isMissingTableError(error)) return false;
+		throw error;
+	}
+}
+
+/** The error a plugin receives for a write refused because the site is read-only. */
+export function siteReadOnlyRefusal(): SiteWriteBlockedError {
+	return new SiteWriteBlockedError({
+		code: SITE_READ_ONLY_CODE,
+		message: SITE_READ_ONLY_MESSAGE,
+		status: 503,
+	});
+}
 
 // ─── CronExecutor ──────────────────────────────────────────────────────────
 

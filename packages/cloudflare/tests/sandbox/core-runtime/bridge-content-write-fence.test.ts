@@ -41,8 +41,10 @@ const FENCE_QUERY = normalizeSql(`
 		( SELECT id FROM _emdash_transfer_operations WHERE kind = 'import'
 			AND ( state IN ('running', 'verifying') OR (state IN ('failed', 'cancelled') AND mutation_started_at IS NOT NULL) )
 			LIMIT 1 ) AS import_id,
-		( SELECT id FROM _emdash_transfer_operations WHERE kind = 'export' AND state = 'running' LIMIT 1 ) AS export_id
+		( SELECT id FROM _emdash_transfer_operations WHERE kind = 'export' AND state = 'running' LIMIT 1 ) AS export_id,
+		(SELECT value FROM options WHERE name = ?) AS read_only
 `);
+const READ_ONLY_READ = 'select "value" from "options" where "name" = ?';
 const TABLE_PROBE = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?";
 const EXPORT_EPOCH_BUMP =
 	'update "_emdash_transfer_operations" set "write_epoch" = write_epoch + 1 where "kind" = ? and "state" = ?';
@@ -216,10 +218,11 @@ describe("PluginBridge content write fence", () => {
 		).rejects.toMatchObject({
 			code: "MEDIA_USAGE_ACTIVATION_IN_PROGRESS",
 		});
-		expect(queries).toHaveLength(3);
+		expect(queries).toHaveLength(4);
 		expect(queries[0]).toContain("_emdash_transfer_operations");
-		expect(queries[1]).toContain("sqlite_master");
-		expect(queries[2]).toContain("_emdash_media_usage_activation");
+		expect(normalizeSql(queries[1]!)).toBe(READ_ONLY_READ);
+		expect(queries[2]).toContain("sqlite_master");
+		expect(queries[3]).toContain("_emdash_media_usage_activation");
 	});
 
 	it("preserves content writes before the activation table is migrated", async () => {
@@ -240,7 +243,7 @@ describe("PluginBridge content write fence", () => {
 				data: expect.objectContaining({ title: "Created" }),
 			}),
 		);
-		expect(log.map(normalizeSql)).toEqual([FENCE_QUERY, TABLE_PROBE, "write"]);
+		expect(log.map(normalizeSql)).toEqual([FENCE_QUERY, READ_ONLY_READ, TABLE_PROBE, "write"]);
 	});
 
 	it("fails closed without exposing unexpected database errors", async () => {
