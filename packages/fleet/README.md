@@ -38,7 +38,7 @@ export default defineFleet({
 
 - `name` identifies the fleet.
 - `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter.
-- `url` is the site's address, `http` or `https`.
+- `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
 - `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` and `EMDASH_ENCRYPTION_KEY` are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
@@ -171,4 +171,4 @@ for (const site of result.sites) {
 
 `loadFleetEnv()` returns the variables and never changes `process.env`. It throws a `FleetUsageError` with a `code` for an env file that is missing or tracked by Git, as `status()` does for a selection that matches no site.
 
-`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.
+`loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value it finds, such as `sites.bakery.url`. A process imports a config file once, so a second call for the same path returns the config as it was first loaded, even if the file has changed.

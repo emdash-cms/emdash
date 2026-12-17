@@ -107,6 +107,16 @@ describe("resolveFleetConfig", () => {
 			path: "sites.bakery.url: must be an http or https URL",
 		},
 		{
+			case: "a URL with a user name",
+			config: { name: "agency", sites: { bakery: { url: "https://deploy@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
+			case: "a URL with a password",
+			config: { name: "agency", sites: { bakery: { url: "https://:s3cret@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
 			case: "an unknown layout",
 			config: {
 				name: "agency",
