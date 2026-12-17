@@ -121,7 +121,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 		const unpublished = await emdash.handleContentUnpublish(collection, resolvedId, {
 			// The save advanced the entry's `_rev`. A request without one stays unconditional.
 			_rev: saveBody._rev === undefined ? undefined : savedRev,
-			actor: { id: user!.id, role: user!.role },
+			actor: { id: user!.id, role: user!.role, source: "api" },
 			origin: { source: "api" },
 		});
 		if (unpublished.success || result.liveContentChanged !== false) {

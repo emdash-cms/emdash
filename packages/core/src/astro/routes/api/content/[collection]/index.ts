@@ -82,7 +82,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 		);
 	}
 
-	const actor = user ? { id: user.id, role: user.role } : undefined;
+	const actor = user ? { id: user.id, role: user.role, source: "api" as const } : undefined;
 
 	// Auto-set authorId to current user when creating content
 	const result = await emdash.handleContentCreate(collection, {

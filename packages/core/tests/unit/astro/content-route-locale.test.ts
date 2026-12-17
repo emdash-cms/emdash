@@ -213,7 +213,7 @@ describe("POST /content/:collection/:id/publish forwards locale to handleContent
 			"post",
 			"resolved-id",
 			expect.objectContaining({
-				actor: { id: editor.id, role: editor.role },
+				actor: { id: editor.id, role: editor.role, source: "api" },
 				origin: { source: "api" },
 			}),
 		);
