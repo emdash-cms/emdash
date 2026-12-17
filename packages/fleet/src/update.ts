@@ -701,8 +701,6 @@ async function updateSite(
 						`${host.name} opens no pull requests: open one from ${UPDATE_BRANCH} into ${base} in ${repository.repository}.${suggested}`,
 					);
 					target.pullRequest = null;
-				} else if (unchanged && existing?.state === "open") {
-					record("pull-request", "done", `${existing.url} is open`);
 				} else {
 					const text = pullRequestText({
 						key: site.key,
@@ -725,7 +723,11 @@ async function updateSite(
 					record(
 						"pull-request",
 						"done",
-						`${existing?.state === "open" ? "updated" : "opened"} ${opened.url}`,
+						existing?.state !== "open"
+							? `opened ${opened.url}`
+							: unchanged
+								? `${opened.url} is open`
+								: `updated ${opened.url}`,
 					);
 				}
 			}

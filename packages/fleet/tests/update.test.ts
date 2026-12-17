@@ -412,6 +412,28 @@ describe("update: what a later run does", () => {
 		expect(await test.git.stored()).toHaveLength(1);
 	});
 
+	it("moves the open pull request to the entry's new ref when both branches hold the same commit", async () => {
+		const test = await oneSite();
+		await run(test, { noWait: true });
+		const main = await test.git.branch("agency/harbour", "main");
+		await localGit([
+			"--git-dir",
+			test.git.directory("agency/harbour"),
+			"update-ref",
+			"refs/heads/production",
+			main!,
+		]);
+		const moved = testFleet(root, { harbour: { ref: "production" } });
+		moved.running.set("harbour", "1.5.0");
+
+		const result = await run(moved, { noWait: true });
+
+		expect(statuses(result.sites[0])).toMatchObject({ push: "skipped", "pull-request": "done" });
+		expect((await moved.git.stored()).map((pull) => [pull.base, pull.state])).toEqual([
+			["production", "open"],
+		]);
+	});
+
 	it("lets a newer release take over the open pull request instead of opening a second one", async () => {
 		const test = await oneSite();
 		await run(test, { noWait: true });
