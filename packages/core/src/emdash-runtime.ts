@@ -184,6 +184,8 @@ import { COMMIT, VERSION } from "./version.js";
 
 const LEADING_SLASH_PATTERN = /^\//;
 const LOCALE_CASING_REPAIR_OPTION = "emdash:repair_locale_casing";
+const LOCALE_CASING_REPAIR_DEFERRED =
+	"EmDash: The site is read-only; the locale casing repair runs at the first start-up after the mode is off";
 const SETUP_COMPLETE_OPTION = "emdash:setup_complete";
 
 const PLUGIN_COMMENT_STATUSES = new Set<string>(["approved", "pending", "spam"]);
@@ -308,6 +310,7 @@ import {
 	type CommentHookRunner,
 } from "./comments/service.js";
 import { validateEncryptionKeyAtStartup } from "./config/secrets.js";
+import { isReadOnlyGuardError } from "./database/read-only-guard.js";
 import { OptionsRepository } from "./database/repositories/options.js";
 import type { Database } from "./database/types.js";
 import { getDb } from "./loader.js";
@@ -359,6 +362,7 @@ import {
 	syncDeclaredStorageIndexes,
 	type StorageIndexSyncResult,
 } from "./plugins/storage-indexes.js";
+import { parseReadOnlyState, READ_ONLY_OPTION } from "./read-only.js";
 import { getRegistryConfigInput, resolveManifestRegistryConfig } from "./registry/config.js";
 import { requestCached } from "./request-cache.js";
 import { getRequestContext } from "./request-context.js";
@@ -785,6 +789,12 @@ export interface EmDashRuntimeParts {
 	pipelineRef: { current: HookPipeline };
 	/** Shared with the cron executor's pause guard, so a change of state logs once. */
 	noteSchedulerReadOnly?: (readOnly: boolean) => void;
+	/**
+	 * Configured plugins with no `_plugin_state` row that start-up left
+	 * disabled because the site was read-only. They stay disabled, without an
+	 * install, until the first start-up after the mode is off.
+	 */
+	readOnlyUninstalledPlugins?: ReadonlySet<string>;
 }
 
 /**
@@ -1188,6 +1198,7 @@ export class EmDashRuntime {
 	/** Mutable ref for the cron invokeCronHook closure to read the current pipeline */
 	private pipelineRef!: { current: HookPipeline };
 	private readonly noteSchedulerReadOnly: (readOnly: boolean) => void;
+	private readonly readOnlyUninstalledPlugins: ReadonlySet<string>;
 	private readonly commentModerationInProgress = new Set<string>();
 
 	/**
@@ -1241,6 +1252,7 @@ export class EmDashRuntime {
 		this.runtimeDeps = parts.runtimeDeps;
 		this.pipelineRef = parts.pipelineRef;
 		this.noteSchedulerReadOnly = parts.noteSchedulerReadOnly ?? createSchedulerReadOnlyLog();
+		this.readOnlyUninstalledPlugins = parts.readOnlyUninstalledPlugins ?? new Set();
 	}
 
 	/**
@@ -2343,7 +2355,7 @@ export class EmDashRuntime {
 		}
 		this.pluginStateSnapshot = snapshot;
 		for (const pluginId of this.pluginStates.keys()) {
-			if (states.has(pluginId)) continue;
+			if (states.has(pluginId) || this.readOnlyUninstalledPlugins.has(pluginId)) continue;
 			this.pluginStates.delete(pluginId);
 			this.pluginRefreshFailures.delete(pluginId);
 			const configured =
@@ -2756,6 +2768,7 @@ export class EmDashRuntime {
 				LOCALE_CASING_REPAIR_OPTION,
 				AUTO_SEED_COMPLETE_OPTION,
 				SETUP_COMPLETE_OPTION,
+				READ_ONLY_OPTION,
 			]);
 			const siteTitle = resolveSiteTitle(
 				siteOpts.get("site:title"),
@@ -2782,6 +2795,7 @@ export class EmDashRuntime {
 					typeof repairVersion === "string" ? repairVersion : undefined,
 				seedComplete: siteOpts.get(AUTO_SEED_COMPLETE_OPTION) === true,
 				setupDone: siteOpts.get(SETUP_COMPLETE_OPTION) === true,
+				readOnly: parseReadOnlyState(siteOpts.get(READ_ONLY_OPTION)) !== null,
 			};
 		};
 
@@ -2965,10 +2979,22 @@ export class EmDashRuntime {
 				storedLocaleCasingRepairVersion !== undefined) &&
 			storedLocaleCasingRepairVersion !== localeCasingRepairVersion
 		) {
-			await phase("rt.locale", "Repair locale casing", async () => {
-				await repairLocaleCasing(db, configuredLocales);
-				await new OptionsRepository(db).set(LOCALE_CASING_REPAIR_OPTION, localeCasingRepairVersion);
-			});
+			if (reads.site?.readOnly) {
+				console.log(LOCALE_CASING_REPAIR_DEFERRED);
+			} else {
+				await phase("rt.locale", "Repair locale casing", async () => {
+					try {
+						await repairLocaleCasing(db, configuredLocales);
+						await new OptionsRepository(db).set(
+							LOCALE_CASING_REPAIR_OPTION,
+							localeCasingRepairVersion,
+						);
+					} catch (error) {
+						if (!isReadOnlyGuardError(error)) throw error;
+						console.log(LOCALE_CASING_REPAIR_DEFERRED);
+					}
+				});
+			}
 		}
 
 		// Auto-seed the default schema for a first load that skipped the setup
@@ -3028,6 +3054,36 @@ export class EmDashRuntime {
 
 		// The read connection is single-use; everything below uses the singleton.
 		await disposeReadDb();
+
+		// A configured plugin with no state row counts as enabled once start-up
+		// installs it. Its install and activate hooks write plugin data, so while
+		// the site is read-only it stays disabled instead. The cold-start read can
+		// come from a replica, so the decision re-reads the flag on the
+		// singleton, which reads the primary database.
+		const readOnlyUninstalledPlugins = new Set<string>();
+		const unrecordedConfigPlugins =
+			ownsConfiguredDb && pluginStatesRead
+				? [...deps.plugins, ...deps.sandboxedPluginEntries]
+						.map((plugin) => plugin.id)
+						.filter((pluginId) => !pluginStates.has(pluginId))
+				: [];
+		if (unrecordedConfigPlugins.length > 0) {
+			let readOnly = reads.site?.readOnly ?? false;
+			try {
+				readOnly = await isSiteReadOnly(db);
+			} catch (error) {
+				console.warn("EmDash: Failed to re-read read-only mode on the primary database:", error);
+			}
+			if (readOnly) {
+				for (const pluginId of unrecordedConfigPlugins) {
+					readOnlyUninstalledPlugins.add(pluginId);
+					pluginStates.set(pluginId, "inactive");
+				}
+				console.log(
+					`EmDash: The site is read-only; newly configured plugins stay disabled until the first start-up after the mode is off: ${[...readOnlyUninstalledPlugins].join(", ")}`,
+				);
+			}
+		}
 
 		const enabledPlugins = new Set<string>();
 		for (const plugin of deps.plugins) {
@@ -3411,6 +3467,7 @@ export class EmDashRuntime {
 			runtimeDeps: deps,
 			pipelineRef,
 			noteSchedulerReadOnly,
+			readOnlyUninstalledPlugins,
 		});
 		runtime.pipelineFactoryOptions.contentCreate = contentCreate;
 		pipeline.setContextFactory({ contentCreate });
