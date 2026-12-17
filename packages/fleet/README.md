@@ -41,7 +41,7 @@ export default defineFleet({
 - `url` is the site's address, `http` or `https`.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
-- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. The variable of another credential, such as `CLOUDFLARE_API_TOKEN` or `GITHUB_TOKEN`, is refused, because its value would go to the site. See [Credentials](#credentials).
+- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` and `EMDASH_ENCRYPTION_KEY` are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups.
 
 The config is a TypeScript module, so it can compute sites, import a list from another file or read environment variables. An import of another TypeScript file names its extension, as in `./sites.ts`, because Node.js loads the file as it is. Loading the config runs its code.
@@ -126,7 +126,7 @@ corner   1.6.0    -       7b61d0aa    yes        200   no token
 harbour  -        -       -           no         -     no answer from https://harbour.example.com: ENOTFOUND
 ```
 
-- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
+- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID, and for one whose ID is longer than 128 characters or holds a control character, which `NOTE` then says. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
 - `LATEST` is the newest EmDash release the site knows of. It needs a token, see [Credentials](#credentials).
 - `REACHABLE` says whether the site answered at all, and `HTTP` is the status of that answer.
 - `NOTE` says why a value is missing. It names a variable or a stored header that can't be used, never its value.

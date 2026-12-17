@@ -29,6 +29,15 @@ export const healthSchema = z.object({
 	}),
 });
 
+const reportedDeploymentIdSchema = z.object({
+	data: z.object({ deploymentId: z.string().min(1) }),
+});
+
+/** Whether a health answer names a deployment ID, including one that `healthSchema` leaves out. */
+export function reportsDeploymentId(body: unknown): boolean {
+	return reportedDeploymentIdSchema.safeParse(body).success;
+}
+
 export type Answer =
 	| {
 			status: number;

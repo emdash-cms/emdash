@@ -314,6 +314,7 @@ describe("emdash-fleet status", () => {
 		const json = await runStatus(["--json"]);
 
 		expect(table.stdout).toContain("odd  1.5.0    -       -");
+		expect(table.stdout).toMatch(/deployment ID isn't shown.*; no token/);
 		expect(table.stdout + json.stdout).not.toMatch(/[\u202e\u009b]/);
 	});
 

@@ -99,8 +99,10 @@ function printable(value: string | undefined): string {
 
 function statusNote(site: StatusSite): string {
 	if (site.error) return site.error.message;
-	if (site.updateAvailable) return "update available";
-	return site.steps.find((step) => step.name === "latest")?.detail ?? "";
+	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
+	return [detail("health"), site.updateAvailable ? "update available" : detail("latest")]
+		.filter(Boolean)
+		.join("; ");
 }
 
 function formatStatus(result: CommandResult<StatusSite>, configPath: string): string {

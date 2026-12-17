@@ -180,6 +180,7 @@ describe("status", () => {
 
 		expect(result.sites[0]).toMatchObject({ status: "done", version: "1.5.0" });
 		expect(result.sites[0]).not.toHaveProperty("deploymentId");
+		expect(result.sites[0]?.steps[0]?.detail).toContain("deployment ID isn't shown");
 	});
 
 	it("reports a site that doesn't answer and reads the others", async () => {
@@ -287,7 +288,7 @@ describe("status", () => {
 		},
 	);
 
-	it("reads a site whose deployment ID is too long to show, and leaves the ID out", async () => {
+	it("reads a site whose deployment ID is too long to show, leaves the ID out and says so", async () => {
 		const bakery = await serve(emdashSite({ version: "1.5.0", deploymentId: "d".repeat(200) }));
 		const fleet = fleetOf({ bakery: { url: bakery.url } });
 
@@ -295,6 +296,16 @@ describe("status", () => {
 
 		expect(result.sites[0]).toMatchObject({ status: "done", reachable: true, version: "1.5.0" });
 		expect(result.sites[0]?.deploymentId).toBeUndefined();
+		expect(result.sites[0]?.steps[0]?.detail).toContain("deployment ID isn't shown");
+	});
+
+	it("says nothing about the deployment ID of a site that reports none", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0" }));
+		const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+		const result = await status(fleet, { env: {} });
+
+		expect(result.sites[0]?.steps[0]).toEqual({ name: "health", status: "done" });
 	});
 
 	it("doesn't follow a redirect to another site", async () => {
