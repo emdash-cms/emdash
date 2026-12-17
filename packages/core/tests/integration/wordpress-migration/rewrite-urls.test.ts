@@ -149,6 +149,105 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect((await rewriteUrls(ctx.db, urlMap, getProvider)).updated).toBe(0);
 	});
 
+	it.each([
+		{ input: {}, expected: {} },
+		{
+			input: { alt: "Imported alt", caption: "Imported caption" },
+			expected: { alt: "Imported alt", caption: "Imported caption" },
+		},
+		{ input: { alt: "", caption: "" }, expected: { alt: "", caption: "" } },
+		{
+			input: { meta: { caption: "Imported legacy caption" } },
+			expected: { caption: "Imported legacy caption" },
+		},
+	])("keeps only entry descriptions when reusing media ($input)", async ({ input, expected }) => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			contentHash: "existing-file-hash",
+			alt: "Unpublished library alt",
+			caption: "Unpublished library caption",
+			width: 1200,
+			height: 800,
+		});
+		await sql`INSERT INTO ec_posts (id, slug, status, hero, attachment)
+			VALUES ('descriptions', 'descriptions', 'published', ${JSON.stringify({ ...media, ...input })}, ${oldUrl})`.execute(
+			ctx.db,
+		);
+		const result = await rewriteUrls(ctx.db, urlMap, () => undefined);
+		expect(result.errors).toEqual([]);
+		const { rows } = await sql<{
+			hero: unknown;
+			attachment: unknown;
+		}>`SELECT hero, attachment FROM ec_posts WHERE id = 'descriptions'`.execute(ctx.db);
+		const technical = {
+			provider: "local",
+			id: item.id,
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			width: 1200,
+			height: 800,
+			meta: { storageKey: item.storageKey },
+		};
+		expect(decode(rows[0].hero)).toEqual({ ...technical, ...expected });
+		expect(decode(rows[0].attachment)).toEqual(technical);
+		expect((await new MediaRepository(ctx.db).findById(item.id))?.caption).toBe(
+			"Unpublished library caption",
+		);
+	});
+
+	it("hydrates external URL blocks but leaves third-party image references untouched", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const thirdParty = {
+			_type: "image",
+			asset: { provider: "cloudflare-images", _ref: item.id, url: oldUrl },
+		};
+		await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('providers', 'providers', ${JSON.stringify(
+			[
+				{
+					_type: "image",
+					asset: { provider: "external", _ref: oldUrl, url: oldUrl },
+					alt: "Imported alt",
+				},
+				thirdParty,
+			],
+		)})`.execute(ctx.db);
+		await rewriteUrls(ctx.db, urlMap, () => undefined);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'providers'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual([
+			{
+				_type: "image",
+				asset: { provider: "local", _ref: item.id, url: newUrl },
+				alt: "Imported alt",
+				width: 1200,
+				height: 800,
+			},
+			thirdParty,
+		]);
+	});
+
+	it("still rewrites external image URLs when no local media row is available", async () => {
+		await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('external-fallback', 'external-fallback', ${JSON.stringify(
+			[{ _type: "image", asset: { provider: "external", url: oldUrl, _ref: oldUrl } }],
+		)})`.execute(ctx.db);
+		await rewriteUrls(ctx.db, urlMap, () => undefined);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'external-fallback'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual([
+			{ _type: "image", asset: { provider: "external", url: newUrl, _ref: newUrl } },
+		]);
+	});
+
 	it("hydrates more than one SQL batch of imported media references", async () => {
 		const entries = Array.from({ length: 51 }, (_, index) => {
 			const old = `https://wordpress.example/wp-content/uploads/image-${index}.jpg`;

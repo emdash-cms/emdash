@@ -18,6 +18,7 @@ import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpRewriteUrlsBody } from "#api/schemas.js";
 import { validateIdentifier } from "#db/validate.js";
+import { getMediaCaption } from "#media/caption.js";
 import { INTERNAL_MEDIA_PREFIX, normalizeMediaValue } from "#media/normalize.js";
 import type { MediaProvider, MediaValue } from "#media/types.js";
 import { markContentMediaUsageCollectionStaleSafely } from "#media/usage/content-refresh.js";
@@ -205,7 +206,9 @@ export async function rewriteUrls(
 						if (newUrl || localMedia) {
 							// Normalize into a proper MediaValue instead of storing a bare URL
 							try {
-								const normalized = localMedia ?? (await normalizeMediaValue(newUrl, getProvider));
+								const normalized = localMedia
+									? withEntryDescriptions(localMedia, value)
+									: await normalizeMediaValue(newUrl, getProvider);
 								updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
 							} catch {
 								updates[field.slug] = newUrl;
@@ -261,6 +264,27 @@ export async function rewriteUrls(
 	return result;
 }
 
+function withEntryDescriptions(media: MediaValue, value: unknown): MediaValue {
+	if (typeof value === "string") {
+		try {
+			value = JSON.parse(value);
+		} catch {
+			return media;
+		}
+	}
+	if (!value || typeof value !== "object" || Array.isArray(value)) return media;
+	const alt = "alt" in value && typeof value.alt === "string" ? value.alt : undefined;
+	const caption = getMediaCaption({
+		caption: "caption" in value ? value.caption : undefined,
+		meta: "meta" in value ? value.meta : undefined,
+	});
+	return {
+		...media,
+		...(alt === undefined ? {} : { alt }),
+		...(caption === undefined ? {} : { caption }),
+	};
+}
+
 async function loadImportedMedia(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
@@ -276,7 +300,16 @@ async function loadImportedMedia(
 	for (const batch of chunks(storageKeys, SQL_BATCH_SIZE)) {
 		const rows = await db
 			.selectFrom("media")
-			.selectAll()
+			.select([
+				"id",
+				"filename",
+				"mime_type",
+				"width",
+				"height",
+				"blurhash",
+				"dominant_color",
+				"storage_key",
+			])
 			.where("storage_key", "in", batch)
 			.where("status", "=", "ready")
 			.execute();
@@ -290,8 +323,6 @@ async function loadImportedMedia(
 				height: row.height ?? undefined,
 				blurhash: row.blurhash ?? undefined,
 				dominantColor: row.dominant_color ?? undefined,
-				alt: row.alt ?? undefined,
-				caption: row.caption ?? undefined,
 				meta: { storageKey: row.storage_key },
 			};
 			media.set(`${INTERNAL_MEDIA_PREFIX}${row.storage_key}`, value);
