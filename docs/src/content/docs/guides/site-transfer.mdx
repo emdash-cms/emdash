@@ -120,6 +120,20 @@ An export reads the site in bounded steps and writes the package to the site's s
 
 The export's files stay available for seven days after the export is created. After that, a download returns `TRANSFER_EXPIRED`.
 
+### Make the origin read-only before a move
+
+When the export is for moving the site, turn on [read-only mode](/guides/read-only-mode/) on the origin before you start the export. Edits made on the origin after the export would be missing from the new site. While the mode is on, edits can't restart the export.
+
+The following commands make the origin read-only and then export it:
+
+```bash
+npx emdash site read-only on --url https://example.com \
+  --message "The site is moving. Editing reopens on the new site."
+npx emdash site export --url https://example.com --output site.emdash
+```
+
+A site package does not carry the read-only state, so the imported site accepts edits as soon as the import completes. Keep the origin read-only until it no longer receives traffic, because both sites can receive requests while DNS changes.
+
 ### Export in the admin
 
 <Steps>
@@ -445,6 +459,8 @@ From the first execution step until the import completes, EmDash rejects write r
 
 MCP write tools, including plugin MCP tools, fail with `TRANSFER_IMPORT_IN_PROGRESS` in the usual tool error. Read-only MCP tools and the `site_*` transfer tools keep working, so an import started over MCP can be resumed, inspected, and completed over MCP.
 
+While [read-only mode](/guides/read-only-mode/) is on, executing or advancing an import fails with `503 SITE_READ_ONLY`, over REST, the CLI, and MCP. An import refused partway stays incomplete and keeps blocking writes. Resume it after you turn read-only mode off.
+
 <Aside type="caution">
 	The public site is not hidden during an import. Visitors can see a partially imported site while
 	the import runs, and after it fails. Keep the target site private until you hold a verified receipt
@@ -588,6 +604,7 @@ Transfer errors use stable codes. The HTTP status appears with each code.
 | `TRANSFER_TARGET_NOT_EMPTY` | 409 | The target already has content or a failed collection deletion. Import into a newly set-up site. **Settings → Transfer** and `capabilities` list what makes the site ineligible. For a failed collection deletion, follow the [retry steps](#resolve-failed-collection-cleanup) before importing. |
 | `TRANSFER_IMPORT_IN_PROGRESS` | 503 | An import is running on this site, or an incomplete import is still blocking writes. Wait for it to finish, or [abandon](#abandon-an-incomplete-import) a failed or cancelled import. |
 | `TRANSFER_FENCE_CHECK_FAILED` | 503 | EmDash could not check whether an import is running. Retry the write. |
+| `SITE_READ_ONLY` | 503 | The site is in [read-only mode](/guides/read-only-mode/), so an import can't execute or advance. Turn the mode off with `emdash site read-only off`, then resume the import. |
 | `TRANSFER_EXPORT_CONCURRENT_WRITES` | 409 | The site kept changing while the export ran. Export again when editing is quiet. |
 | `TRANSFER_EXPIRED` | 410 | The export's files were deleted after seven days, or an import was not executed within 24 hours. Start again. |
 | `TRANSFER_FILE_MISSING` | 422 | Some declared files are not uploaded. Upload everything `imports/{id}/missing` lists. |
