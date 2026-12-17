@@ -17118,7 +17118,7 @@ msgstr "Memperbarui URL konten..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:112
 msgid "Updating guide"
-msgstr "Memperbarui panduan"
+msgstr "Panduan pembaruan"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
