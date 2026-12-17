@@ -1240,6 +1240,78 @@ describe("update: waves and selection", () => {
 		expect(one.sites[0]?.status).toBe("waiting");
 	});
 
+	it.each([
+		["with another ending", "https://git.example.test/agency/harbour.git/"],
+		["with the host in capitals", "https://GIT.example.test/agency/harbour"],
+		["with the default port", "https://git.example.test:443/agency/harbour"],
+		["through a path that goes up and back", "https://git.example.test/agency/x/../harbour"],
+	])("knows a repository that a second site names %s", async (_case, repository) => {
+		const test = testFleet(root, { harbour: {}, lantern: { repository } });
+
+		await expect(run(test, { noWait: true })).rejects.toMatchObject({ code: "REPOSITORY_SHARED" });
+	});
+
+	describe("with addresses that only the plain Git host takes", () => {
+		async function stopFor(first: string, second: string): Promise<unknown> {
+			const test = testFleet(
+				root,
+				{ harbour: { repository: first }, lantern: { repository: second } },
+				{ config: { repositoryHosts: [git()] } },
+			);
+			await mkdir(join(root, "bin"));
+			vi.stubEnv("PATH", join(root, "bin"));
+			return run(test, { noWait: true }).then(
+				() => undefined,
+				(thrown: unknown) => thrown,
+			);
+		}
+
+		it.each([
+			[
+				"GitHub's name in another case",
+				"https://github.com/agency/harbour",
+				"https://github.com/Agency/Harbour",
+			],
+			[
+				"GitHub's SSH address",
+				"https://github.com/agency/harbour",
+				"git@github.com:Agency/Harbour.git",
+			],
+			[
+				"GitHub's SSH URL",
+				"https://github.com/agency/harbour",
+				"ssh://git@github.com/agency/harbour.git",
+			],
+			[
+				"the port that SSH uses anyway",
+				"ssh://git@git.example.test/agency/harbour",
+				"ssh://git@git.example.test:22/agency/harbour",
+			],
+		])("knows a repository that a second site names with %s", async (_case, first, second) => {
+			expect(await stopFor(first, second)).toMatchObject({ code: "REPOSITORY_SHARED" });
+		});
+
+		it.each([
+			[
+				"another case of a name that isn't GitHub's",
+				"https://git.example.test/agency/harbour",
+				"https://git.example.test/Agency/Harbour",
+			],
+			[
+				"an SSH address beside the HTTPS one of another server",
+				"https://git.example.test/agency/harbour",
+				"git@git.example.test:agency/harbour.git",
+			],
+			[
+				"GitHub's name on another port",
+				"https://github.com/agency/harbour",
+				"https://github.com:8443/agency/harbour",
+			],
+		])("takes %s for a second repository", async (_case, first, second) => {
+			expect(await stopFor(first, second)).toMatchObject({ code: "GIT_MISSING" });
+		});
+	});
+
 	it("stops before it changes anything without a selection, a repository host or its token", async () => {
 		const test = await oneSite();
 

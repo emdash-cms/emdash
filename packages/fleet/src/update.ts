@@ -75,6 +75,12 @@ const MAX_LISTED_FILES = 20;
 const CONTROL_PATTERN = /[\u0000-\u001f\u007f]/g;
 const BACKTICKS_PATTERN = /`+/g;
 const TABLE_BREAK_PATTERN = /[|\r\n]/g;
+// GitHub reads the names of an owner and a repository without regard to case,
+// and serves one repository under the same name over HTTPS and SSH.
+const CASELESS_HOSTS = new Set(["github.com"]);
+// `user@host:path`, which Git reads as SSH. A slash before the colon makes it
+// a path, and so does a single letter, which is a drive on Windows.
+const SCP_ADDRESS_PATTERN = /^(?:[^/:@]+@)?([^/:@]{2,}):(?!\/\/)(.+)$/;
 const MANIFESTS = new Set(["package.json", "pnpm-workspace.yaml"]);
 const LOCKFILES = new Set([
 	"pnpm-lock.yaml",
@@ -887,12 +893,37 @@ function checkOptions(options: UpdateOptions): void {
 	}
 }
 
+/**
+ * An address without a trailing slash or `.git`, and a URL also with its host
+ * in lower case and without the port its scheme uses anyway. A repository on
+ * a host in `CASELESS_HOSTS` has one key for every way to reach it.
+ */
+function repositoryKey(address: string): string {
+	const bare = (text: string) =>
+		text.replace(TRAILING_SLASHES_PATTERN, "").replace(GIT_SUFFIX_PATTERN, "");
+	const scp = SCP_ADDRESS_PATTERN.exec(address);
+	if (scp) {
+		const host = scp[1]!.toLowerCase();
+		return CASELESS_HOSTS.has(host) ? `${host}/${bare(scp[2]!).toLowerCase()}` : bare(address);
+	}
+	let url: URL;
+	try {
+		url = new URL(address);
+	} catch {
+		return bare(address);
+	}
+	const hostname = url.hostname.toLowerCase();
+	const path = bare(url.pathname);
+	const port = url.protocol === "ssh:" && url.port === "22" ? "" : url.port;
+	if (CASELESS_HOSTS.has(hostname) && port === "") return `${hostname}${path.toLowerCase()}`;
+	const user = url.username ? `${url.username}@` : "";
+	return `${url.protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
+}
+
 function requireOwnRepositories(sites: FleetSite[]): void {
 	const owners = new Map<string, string>();
 	for (const site of sites) {
-		const repository = (site.repository ?? "")
-			.replace(TRAILING_SLASHES_PATTERN, "")
-			.replace(GIT_SUFFIX_PATTERN, "");
+		const repository = repositoryKey(site.repository ?? "");
 		const owner = owners.get(repository);
 		if (owner !== undefined) {
 			throw new FleetUsageError(
