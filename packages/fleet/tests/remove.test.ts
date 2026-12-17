@@ -10,12 +10,38 @@ import { useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { EXPORT_TOKEN, useRemoval } from "../src/conformance/remove.js";
 import { deploy } from "../src/deploy.js";
-import type { ProviderContext } from "../src/provider.js";
+import type { FleetProvider, ProviderContext } from "../src/provider.js";
 import { provision } from "../src/provision.js";
 import { reconcile } from "../src/reconcile.js";
 import { cliExporter, remove } from "../src/remove.js";
 import { restore } from "../src/restore.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
+
+/** The fleet with some methods of its provider replaced, for a state the test platform can't be put into. */
+function withProviderMethods(
+	fleet: LoadedFleet,
+	methods: (provider: FleetProvider) => Partial<FleetProvider>,
+): LoadedFleet {
+	return {
+		...fleet,
+		provider: new Proxy(fleet.provider!, {
+			get(target, property) {
+				if (property !== "withContext") return Reflect.get(target, property, target);
+				return (context: ProviderContext) => {
+					const provider = target.withContext(context);
+					const replaced: Partial<Record<PropertyKey, unknown>> = methods(provider);
+					return new Proxy(provider, {
+						get(inner, name) {
+							if (name in replaced) return replaced[name];
+							const value: unknown = Reflect.get(inner, name, inner);
+							return typeof value === "function" ? value.bind(inner) : value;
+						},
+					});
+				};
+			},
+		}),
+	};
+}
 
 describe("remove", () => {
 	const run = useConformancePlatform(localHarness());
@@ -233,6 +259,22 @@ describe("remove", () => {
 		expect(removal.exports).toEqual([]);
 		expect(await run.inspect(loaded)).toEqual(before);
 		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("removes a site whose provider can't tell which deployment is running", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const unknown = withProviderMethods(loaded, (provider) => ({
+			async inspect(site) {
+				const report = await provider.inspect(site);
+				const name = site.names.deployment;
+				return { ...report, found: { ...report.found, deployment: { name, id: name } } };
+			},
+		}));
+
+		const result = await remove(unknown, "bakery", removal.options());
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
 	});
 
 	it("removes a site that reports no deployment ID", async () => {
@@ -605,24 +647,7 @@ describe("reconcile --restore", () => {
 		await provision(loaded, "bakery", commands.options());
 		await remove(loaded, "bakery", removal.options());
 		run.observed.calls.length = 0;
-		const unbound: LoadedFleet = {
-			...loaded,
-			provider: new Proxy(loaded.provider!, {
-				get(target, property) {
-					if (property !== "withContext") return Reflect.get(target, property, target);
-					return (context: ProviderContext) => {
-						const provider = target.withContext(context);
-						return new Proxy(provider, {
-							get(inner, name) {
-								if (name === "boundDatabase") return async () => null;
-								const value: unknown = Reflect.get(inner, name, inner);
-								return typeof value === "function" ? value.bind(inner) : value;
-							},
-						});
-					};
-				},
-			}),
-		};
+		const unbound = withProviderMethods(loaded, () => ({ boundDatabase: async () => null }));
 
 		await expect(restore(unbound, "bakery", { env: run.platform.env })).rejects.toMatchObject({
 			code: "RESTORE_REFUSED",

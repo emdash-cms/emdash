@@ -193,7 +193,7 @@ async function requireEmdashSite(
 		);
 	}
 	const reported = health.data.data.deploymentId;
-	// A provider that can't tell which deployment is running gives the deployment's name as its ID.
+	// With the name as its ID, the provider couldn't tell which deployment is running.
 	const running = deployment && deployment.id !== deployment.name ? deployment.id : undefined;
 	if (reported !== undefined && running !== undefined && reported !== running) {
 		throw refusal(

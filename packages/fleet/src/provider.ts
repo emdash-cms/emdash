@@ -31,7 +31,10 @@ export interface LimitReport {
 }
 
 export interface ResourceReport {
-	/** For `deployment`, `id` is the ID of the deployment that is running. */
+	/**
+	 * For `deployment`, `id` is the ID of the deployment that is running, or
+	 * the deployment's name when the provider can't tell which one is.
+	 */
 	found: Partial<Record<ResourceKind, { name: string; id: string }>>;
 	missing: ResourceKind[];
 	/**
