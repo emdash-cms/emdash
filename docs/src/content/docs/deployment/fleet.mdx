@@ -296,7 +296,7 @@ Check the database found by name, then run the command again with the ID from th
 npx emdash-fleet deploy --site bakery --accept-database 5f0c1f0e-0000-4000-8000-00000000000a
 ```
 
-The deploy binds the site to that database. `deploy` doesn't accept a database in which setup never finished: the site would go public on its domain with setup open, and the first visitor could become its Admin.
+The deploy binds the site to that database. `deploy` doesn't accept a database in which setup never finished, or one that has no user: the site would go public on its domain with setup open, and the first visitor could become its Admin.
 
 ## Add a site that already exists
 

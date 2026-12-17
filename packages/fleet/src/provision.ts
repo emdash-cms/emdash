@@ -222,7 +222,7 @@ async function chosenAdmin(db: Kysely<Database>, spec: SiteSpec, email: string) 
 }
 
 /** Whether setup still has work: it isn't complete, or it ended before the Admin existed. */
-function needsSetup(state: SiteDatabaseState | undefined): boolean {
+export function needsSetup(state: SiteDatabaseState | undefined): boolean {
 	return !state?.setupComplete || state.users.length === 0;
 }
 

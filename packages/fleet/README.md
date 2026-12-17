@@ -224,7 +224,7 @@ A site whose migration fails keeps its old deployment, and so does a site whose 
 | `--timeout <duration>`   | How long a site may take to report the new deployment, such as `90s`, `5m` or `1h`. Default: `2m`. At most `24h`. |
 | `--dry-run`              | Reads every selected site, prints the steps and the names of the pending migrations, and changes nothing.         |
 
-When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases. Check the one found by name, then run the command again with `--accept-database <id>`: the deploy binds the site to that database. A database in which setup never finished can't be accepted, because the deploy would publish a site that anyone can claim.
+When the database found by name isn't the one the site runs on, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases. Check the one found by name, then run the command again with `--accept-database <id>`: the deploy binds the site to that database. A database in which setup never finished, or one that has no user, can't be accepted, because the deploy would publish a site that anyone can claim.
 
 A site whose deployment the provider won't replace also reports `waiting`, at its **deploy** step, with the build's pending migrations applied. The Cloudflare provider does that for a Worker whose traffic a gradual deployment splits. Finish or roll back that deployment on the platform, then run the command again.
 
