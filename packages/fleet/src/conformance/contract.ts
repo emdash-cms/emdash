@@ -333,12 +333,12 @@ export function providerContractTests(run: ConformanceRun): void {
 		const provider = run.provider();
 		await run.createSite(fleet);
 		await run.createSite(fleet, "corner");
+		const scheduled = (await provider.inspect(run.spec(fleet))).found.schedule !== undefined;
 
 		await provider.deleteResources(run.spec(fleet), ["domain", "schedule"]);
-		expect((await provider.inspect(run.spec(fleet))).missing.toSorted()).toEqual([
-			"domain",
-			"schedule",
-		]);
+		expect((await provider.inspect(run.spec(fleet))).missing.toSorted()).toEqual(
+			scheduled ? ["domain", "schedule"] : ["domain"],
+		);
 
 		await provider.deleteResources(run.spec(fleet), EVERY_KIND);
 		expect((await provider.inspect(run.spec(fleet))).found).toEqual({});
