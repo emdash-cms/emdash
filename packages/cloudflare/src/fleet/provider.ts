@@ -44,11 +44,13 @@ import {
 	workerCronExpressions,
 	workerStorageBindings,
 	workerUncopiedBindings,
+	workerWorkflows,
 	writeSiteBuildOutput,
 	type BuildOutput,
 } from "./build-output.js";
 import {
 	cronExpressions,
+	definedWorkflows,
 	readBuildConfig,
 	siteDeployConfig,
 	storageBindings,
@@ -647,6 +649,16 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	#requireCopyable(site: SiteSpec, build: ProjectBuild): void {
+		const [workflow] =
+			build.format === "wrangler"
+				? definedWorkflows(build.config)
+				: workerWorkflows(build.output.worker);
+		if (workflow !== undefined) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't each have their own, and this provider can't deploy a project that defines one.`,
+			);
+		}
 		const uncopied = (
 			build.format === "wrangler"
 				? uncopiedBindings(build.config)

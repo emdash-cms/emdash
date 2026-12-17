@@ -85,6 +85,15 @@ export function uncopiedBindings(config: WranglerConfig): { field: string; bindi
 	);
 }
 
+/** The Workflows the Worker defines itself, rather than binds from another Worker. */
+export function definedWorkflows(config: WranglerConfig): string[] {
+	return bindingEntries(config, "workflows").flatMap((entry) =>
+		entry.script_name === undefined || entry.script_name === config.name
+			? [typeof entry.name === "string" ? entry.name : String(entry.binding)]
+			: [],
+	);
+}
+
 export function cronExpressions(config: WranglerConfig): string[] {
 	const crons = isRecord(config.triggers) ? config.triggers.crons : undefined;
 	const expressions = Array.isArray(crons)

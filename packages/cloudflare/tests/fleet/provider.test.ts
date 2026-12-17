@@ -753,6 +753,43 @@ describe("the Cloudflare fleet provider", () => {
 			expect(written).toMatchObject(extra);
 		});
 
+		it.each([
+			["a Workflow of its own", {}],
+			["a Workflow that names the build's Worker as its script", { script_name: "shared-project" }],
+		])("stops at %s, also when the entry shares the binding", async (_, extra) => {
+			await writeBuildConfig({
+				workflows: [{ binding: "PUBLISH", name: "publish", class_name: "Publish", ...extra }],
+			});
+			const site = spec("bakery", { bakery: { sharedBindings: ["PUBLISH"] } });
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+
+			for (const refused of [
+				() => cloudflare.ensureOtherStorage(site, build()),
+				() => cloudflare.writeDeployConfig(site, build()),
+			]) {
+				// oxlint-disable-next-line no-await-in-loop -- two assertions
+				await expect(refused()).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining("defines the Workflow publish"),
+				});
+			}
+		});
+
+		it("keeps a binding to another Worker's Workflow", async () => {
+			const workflow = {
+				binding: "PUBLISH",
+				name: "publish",
+				class_name: "Publish",
+				script_name: "publishing-service",
+			};
+			await writeBuildConfig({ workflows: [workflow] });
+
+			expect((await config(spec())).workflows).toEqual([workflow]);
+		});
+
 		it("refuses a shared binding without an ID, which Wrangler would fill with a new resource", async () => {
 			await writeBuildConfig({ kv_namespaces: [{ binding: "SESSION" }, { binding: "FLAGS" }] });
 			const site = spec("bakery", { bakery: { sharedBindings: ["FLAGS"] } });
@@ -1254,6 +1291,52 @@ describe("the Cloudflare fleet provider", () => {
 				expect(worker.env.VECTORIZE).toEqual(binding);
 			},
 		);
+
+		it.each([
+			[
+				"a Workflow it exports",
+				{
+					exports: {
+						EmDashRoom: { type: "durable-object", storage: "sqlite" },
+						Publish: { type: "workflow", name: "publish" },
+					},
+				},
+			],
+			[
+				"a workflow binding to its own class",
+				{
+					env: {
+						PUBLISH: {
+							type: "workflow",
+							name: "publish",
+							worker: "shared-project",
+							exportName: "Publish",
+						},
+					},
+				},
+			],
+		])("stops at %s, also when the entry shares the binding", async (_, worker) => {
+			await writeBuildOutput(join(root, "site"), worker);
+
+			await expect(
+				createStorage(provider(), spec("bakery", { bakery: { sharedBindings: ["PUBLISH"] } })),
+			).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("defines the Workflow publish"),
+			});
+		});
+
+		it("keeps a workflow binding to another Worker's Workflow", async () => {
+			const binding = {
+				type: "workflow",
+				name: "publish",
+				worker: "publishing-service",
+				exportName: "Publish",
+			};
+			await writeBuildOutput(join(root, "site"), { env: { PUBLISH: binding } });
+
+			expect((await written()).env.PUBLISH).toEqual(binding);
+		});
 
 		it("stops at a Build Output version it doesn't read", async () => {
 			await writeBuildOutput(join(root, "site"));
