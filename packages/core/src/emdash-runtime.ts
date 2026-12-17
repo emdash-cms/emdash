@@ -312,7 +312,12 @@ import { OptionsRepository } from "./database/repositories/options.js";
 import type { Database } from "./database/types.js";
 import { getDb } from "./loader.js";
 import { isRecord } from "./plugin-utils.js";
-import { CronExecutor, setCronTasksEnabled, type InvokeCronHookFn } from "./plugins/cron.js";
+import {
+	CronExecutor,
+	isSiteReadOnly,
+	setCronTasksEnabled,
+	type InvokeCronHookFn,
+} from "./plugins/cron.js";
 import { definePlugin } from "./plugins/define-plugin.js";
 import { DEV_CONSOLE_EMAIL_PLUGIN_ID, devConsoleEmailDeliver } from "./plugins/email-console.js";
 import {
@@ -772,6 +777,27 @@ export interface EmDashRuntimeParts {
 	};
 	runtimeDeps: RuntimeDependencies;
 	pipelineRef: { current: HookPipeline };
+	/** Shared with the cron executor's pause guard, so a change of state logs once. */
+	noteSchedulerReadOnly?: (readOnly: boolean) => void;
+}
+
+/**
+ * Logs once when scheduled work starts pausing because the site is read-only
+ * and once when it resumes, instead of on every tick.
+ */
+function createSchedulerReadOnlyLog(): (readOnly: boolean) => void {
+	let previous: boolean | undefined;
+	return (readOnly) => {
+		if (readOnly === previous) return;
+		if (readOnly) {
+			console.log(
+				"[scheduler] The site is read-only: plugin cron, scheduled publishing, revision pruning and pending media removal are paused",
+			);
+		} else if (previous) {
+			console.log("[scheduler] The site is no longer read-only: paused scheduled work resumes");
+		}
+		previous = readOnly;
+	};
 }
 
 function listConflict() {
@@ -1155,6 +1181,7 @@ export class EmDashRuntime {
 	private runtimeDeps: RuntimeDependencies;
 	/** Mutable ref for the cron invokeCronHook closure to read the current pipeline */
 	private pipelineRef!: { current: HookPipeline };
+	private readonly noteSchedulerReadOnly: (readOnly: boolean) => void;
 	private readonly commentModerationInProgress = new Set<string>();
 
 	/**
@@ -1207,6 +1234,7 @@ export class EmDashRuntime {
 		this.pipelineFactoryOptions = parts.pipelineFactoryOptions;
 		this.runtimeDeps = parts.runtimeDeps;
 		this.pipelineRef = parts.pipelineRef;
+		this.noteSchedulerReadOnly = parts.noteSchedulerReadOnly ?? createSchedulerReadOnlyLog();
 	}
 
 	/**
@@ -3278,13 +3306,18 @@ export class EmDashRuntime {
 
 		let cronExecutor: CronExecutor | null = null;
 		let cronScheduler: CronScheduler | null = null;
+		const noteSchedulerReadOnly = createSchedulerReadOnlyLog();
 		// Populated with the constructed runtime just before this method returns,
 		// so the timer scheduler's cleanup can route scheduled publishing through
 		// the runtime wrapper (firing content:afterPublish hooks). The first tick
 		// is ≥1s out, well after the synchronous assignment below.
 		await phase("rt.cron", "Cron init", async () => {
 			try {
-				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now);
+				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now, async () => {
+					const readOnly = await isSiteReadOnly(resolveDb());
+					noteSchedulerReadOnly(readOnly);
+					return readOnly;
+				});
 				// Plugin schedules are always database-backed. On long-lived runtimes this
 				// callback also wakes the timer; on Cloudflare the external Cron Trigger
 				// drives execution, so rescheduling is intentionally a no-op.
@@ -3351,6 +3384,7 @@ export class EmDashRuntime {
 			pipelineFactoryOptions,
 			runtimeDeps: deps,
 			pipelineRef,
+			noteSchedulerReadOnly,
 		});
 		runtime.pipelineFactoryOptions.contentCreate = contentCreate;
 		pipeline.setContextFactory({ contentCreate });
