@@ -161,6 +161,8 @@ A shared D1 database or KV namespace needs its ID in the project's config, `clou
 
 The provider creates D1 databases, R2 buckets and KV namespaces. When the project binds a Vectorize index, an AI Search instance or namespace, a Hyperdrive configuration, a queue, an Analytics Engine dataset, an Agent Memory namespace, an Artifacts namespace or a Pipelines stream, `provision` stops and names the binding, because every site would use the same resource. To share it between the sites, list the binding in `sharedBindings`.
 
+`provision` also stops at a project that defines a Workflow, and `sharedBindings` doesn't change that: a Workflow's name is unique in the account, so the sites can't each have their own. A binding to another Worker's Workflow stays as it is.
+
 The **storage** step fails when a derived name is another site's database, bucket or session namespace, as with a binding `CACHE` on the site `shop` beside a site `shop-cache`. Name another resource for the binding under `resources.otherStorage` in the entry, or list the binding in `sharedBindings`.
 
 ## Finish a run that stopped
