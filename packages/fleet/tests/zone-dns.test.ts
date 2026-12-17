@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 
 import { describe, expect, it } from "vitest";
 
+import { send } from "../src/site-http.js";
 import { fetchThrough, resolveAtZone, withZoneFallback, type ZoneDns } from "../src/zone-dns.js";
 
 function dnsError(code: string): Error {
@@ -112,21 +113,29 @@ describe("fetchThrough", () => {
 		}
 	});
 
-	it.each([600, 999])("fails like fetch when the server answers with status %i", async (status) => {
-		const server = createServer((_request, response) => {
-			response.writeHead(status);
-			response.end("odd");
-		});
-		await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
-		const { port } = server.address() as AddressInfo;
-		try {
-			await expect(
-				fetchThrough("127.0.0.1")(new URL(`http://site.invalid:${port}/_emdash/api/health`)),
-			).rejects.toThrow(new TypeError("fetch failed"));
-		} finally {
-			server.close();
-		}
-	});
+	it.each([600, 999])(
+		"reports a status outside 200-599 as the site's answer, not as a request it couldn't send: %i",
+		async (status) => {
+			const server = createServer((_request, response) => {
+				response.writeHead(status);
+				response.end("odd");
+			});
+			await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+			const { port } = server.address() as AddressInfo;
+			try {
+				const answer = await send(
+					new URL(`http://site.invalid:${port}/_emdash/api/health`),
+					{},
+					5_000,
+					fetchThrough("127.0.0.1"),
+				);
+
+				expect(answer).toEqual({ failure: `the server answered with status ${status}` });
+			} finally {
+				server.close();
+			}
+		},
+	);
 });
 
 describe("withZoneFallback", () => {
