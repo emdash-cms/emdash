@@ -705,6 +705,17 @@ describe("the Cloudflare fleet provider", () => {
 			});
 		});
 
+		it("leaves a Durable Object binding without a script implicit when the build's config has no name", async () => {
+			await writeBuildConfig({
+				name: undefined,
+				durable_objects: { bindings: [{ name: "LOCAL_ROOM", class_name: "Local" }] },
+			});
+
+			expect((await config(spec())).durable_objects).toEqual({
+				bindings: [{ name: "LOCAL_ROOM", class_name: "Local" }],
+			});
+		});
+
 		it("carries the custom domain once it is attached, so a deploy keeps it", async () => {
 			const cloudflare = provider();
 			const site = spec();

@@ -191,7 +191,7 @@ export function siteDeployConfig(
 			...base.durable_objects,
 			bindings: base.durable_objects.bindings.map((binding: unknown) =>
 				// The class is the Worker's own, so the binding follows the Worker's name.
-				isRecord(binding) && binding.script_name === base.name
+				isRecord(binding) && typeof base.name === "string" && binding.script_name === base.name
 					? { ...binding, script_name: input.workerName }
 					: binding,
 			),
