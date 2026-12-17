@@ -10,6 +10,7 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../database/repositories/options.js";
 import type { Database } from "../database/types.js";
+import { getI18nConfig, setI18nConfig, type I18nConfig } from "../i18n/config.js";
 import { activateMediaUsageCapture } from "../media/usage/activation.js";
 import {
 	applySeed,
@@ -74,7 +75,14 @@ export type AdminSetupResult =
 	| { status: "admin_exists" };
 
 export interface SetupInput {
-	site: Omit<SiteSetupInput, "seedBudget">;
+	site: Omit<SiteSetupInput, "seedBudget"> & {
+		/**
+		 * The project's locales, which a request gets from the site's middleware;
+		 * `null` for a project without any. Set for the whole process while the
+		 * call runs.
+		 */
+		i18n?: I18nConfig | null;
+	};
 	admin: Omit<AdminSetupInput, "onCreated">;
 }
 
@@ -237,6 +245,19 @@ async function findRequestedAdmin(
  * own error for content that its collections' fields don't accept.
  */
 export async function runSetup(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
+	const { i18n } = input.site;
+	if (i18n === undefined) return runSetupSteps(db, input);
+
+	const previousI18n = getI18nConfig();
+	setI18nConfig(i18n);
+	try {
+		return await runSetupSteps(db, input);
+	} finally {
+		setI18nConfig(previousI18n);
+	}
+}
+
+async function runSetupSteps(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
 	const options = new OptionsRepository(db);
 	const stored = await options.getMany([SETUP_COMPLETE_OPTION, AUTO_SEED_COMPLETE_OPTION]);
 	const completeBefore = isComplete(stored.get(SETUP_COMPLETE_OPTION));

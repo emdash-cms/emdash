@@ -80,6 +80,7 @@ import { runMigrations } from "../../../src/database/migrations/runner.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database } from "../../../src/database/types.js";
 import { EmDashRuntime } from "../../../src/emdash-runtime.js";
+import { getI18nConfig, setI18nConfig } from "../../../src/i18n/config.js";
 import { applySeed } from "../../../src/seed/apply.js";
 import { claimExplicitSeedOwnership } from "../../../src/seed/ownership.js";
 import type { SeedFile } from "../../../src/seed/types.js";
@@ -216,6 +217,7 @@ describe("runSetup and the setup wizard", () => {
 	const open: Array<() => Promise<void>> = [];
 
 	afterEach(async () => {
+		setI18nConfig(null);
 		for (const close of open.splice(0)) await close();
 	});
 
@@ -267,6 +269,13 @@ describe("runSetup and the setup wizard", () => {
 		return post(postAdminVerify, "/_emdash/api/setup/admin/verify", db, CREDENTIAL, { cookies });
 	}
 
+	const passkeySignIn: Skip = {
+		// The passkey the wizard's Admin registers, and its ceremony.
+		tables: ["credentials", "auth_challenges"],
+		// The wizard signs its new Admin in.
+		columns: { users: ["last_login_at"] },
+	};
+
 	it.each([
 		{ site: "a title and a tagline", overrides: {} },
 		{ site: "a title only", overrides: { tagline: undefined } },
@@ -279,13 +288,25 @@ describe("runSetup and the setup wizard", () => {
 		const direct = await migrated();
 		expect(await runSetup(direct, input)).toMatchObject({ status: "complete", adminCreated: true });
 
-		const skip = {
-			// The passkey the wizard's Admin registers, and its ceremony.
-			tables: ["credentials", "auth_challenges"],
-			// The wizard signs its new Admin in.
-			columns: { users: ["last_login_at"] },
-		};
-		expect(await snapshot(direct, skip)).toEqual(await snapshot(wizard, skip));
+		expect(await snapshot(direct, passkeySignIn)).toEqual(await snapshot(wizard, passkeySignIn));
+	});
+
+	it("leaves the database the wizard leaves in a project whose default locale isn't English", async () => {
+		const i18n = { defaultLocale: "de", locales: ["de", "en"] };
+		const input = setupInput();
+		// A site's middleware and `emdash migrate` both run with the project's locales.
+		setI18nConfig(i18n);
+		const wizard = await firstRequest();
+		await siteStepThroughWizard(wizard, input.site);
+		expect((await adminStepThroughWizard(wizard)).status).toBe(200);
+		const direct = await migrated();
+		setI18nConfig(null);
+
+		await runSetup(direct, { ...input, site: { ...input.site, i18n } });
+
+		expect(await snapshot(direct, passkeySignIn)).toEqual(await snapshot(wizard, passkeySignIn));
+		const posts = await sql<{ locale: string }>`SELECT locale FROM ec_posts`.execute(direct);
+		expect(posts.rows).toEqual([{ locale: "de" }, { locale: "de" }]);
 	});
 
 	it.each([
@@ -379,6 +400,7 @@ describeEachDialect("runSetup run again", (dialect) => {
 	});
 
 	afterEach(async () => {
+		setI18nConfig(null);
 		await teardownForDialect(ctx);
 	});
 
@@ -519,6 +541,38 @@ describeEachDialect("runSetup run again", (dialect) => {
 		expect(await ctx.db.selectFrom("_emdash_collections").select("slug").execute()).toEqual([
 			{ slug: "posts" },
 		]);
+	});
+
+	it.each([
+		{
+			project: "a French default locale",
+			i18n: { defaultLocale: "fr", locales: ["fr", "en"] },
+			locale: "fr",
+		},
+		{ project: "no locales", i18n: undefined, locale: "en" },
+	])(
+		"stores the seed's content as $locale for a project with $project",
+		async ({ i18n, locale }) => {
+			await runSetup(ctx.db, setupInput({ i18n }));
+
+			const posts = await sql<{ locale: string }>`SELECT locale FROM ec_posts`.execute(ctx.db);
+			expect(posts.rows).toEqual([{ locale }, { locale }]);
+			expect(getI18nConfig()).toBeNull();
+		},
+	);
+
+	it("puts the process's locales back when setup throws", async () => {
+		const before = { defaultLocale: "en", locales: ["en"] };
+		setI18nConfig(before);
+
+		await expect(
+			runSetup(
+				ctx.db.withPlugin(failFirstInsertInto("_emdash_collections")),
+				setupInput({ i18n: { defaultLocale: "fr", locales: ["fr"] } }),
+			),
+		).rejects.toThrow("failed");
+
+		expect(getI18nConfig()).toBe(before);
 	});
 
 	it("returns an invalid seed's errors before it writes anything", async () => {
