@@ -8,7 +8,7 @@ import { resourceNames, type FleetProvider } from "./provider.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
-const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+export const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 // `<prefix>-<key>-session`, the longest name every site has, has to fit the 63
 // characters a resource name can have.
 const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
