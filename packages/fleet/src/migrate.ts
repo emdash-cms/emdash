@@ -11,8 +11,8 @@ const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
 const STDERR_LINE_CHARACTERS = 500;
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
-// The Cloudflare provider's pattern for a deploy: only the forms the tools print for
-// the API's rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
+// The Cloudflare provider's pattern for a deploy: only phrasings that name the API's
+// rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
 const RATE_LIMIT_PATTERN =
 	/\b(?:HTTP|status)"?:? ?429\b|\[code: 971\]|Cloudflare API rate limit reached|rate limit exceeded|too many requests|throttling your request speed/i;
 
