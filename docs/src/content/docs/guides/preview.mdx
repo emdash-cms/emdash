@@ -42,7 +42,7 @@ A browser that opens an expired or turned-off link gets a page that says so, wit
 Administrators set link lifetimes in **Settings** > **Preview links**:
 
 - **Default** is the lifetime the **Preview** button uses and the default in the **Share** dialog. The default is 7 days.
-- **Maximum** is the longest lifetime anyone can choose, from the admin or the preview URL endpoint. The default is 30 days, which is also the most EmDash allows.
+- **Maximum** is the longest lifetime anyone can choose, from the admin or the preview URL endpoint. The default is 7 days. Administrators can raise it to 14 or 30 days; 30 days is the most EmDash allows.
 
 Both settings offer 1 hour, 1 day, 7 days, 14 days, and 30 days. The same page lists every active link on the site, where you can extend or turn off each one from its **…** menu. Select **Turn off all** to end access for all of them at once.
 
@@ -208,7 +208,7 @@ await getPreviewUrl({ ...preview, expiresIn: 3600 });
 
 Supported units: `s` (seconds), `m` (minutes), `h` (hours), `d` (days), `w` (weeks).
 
-The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to the site's **Maximum** lifetime (30 days unless an administrator lowers it). Without `expiresIn`, the link lasts the site's **Default** lifetime. The endpoint responds with a `400` validation error for a longer, zero, negative, or unrecognized value.
+The preview URL endpoint accepts the same `expiresIn` formats in its request body, from one second up to the site's **Maximum** lifetime (7 days unless an administrator raises it, up to 30 days). Without `expiresIn`, the link lasts the site's **Default** lifetime. The endpoint responds with a `400` validation error for a longer, zero, negative, or unrecognized value.
 
 `getPreviewUrl()` and `generatePreviewToken()` apply no maximum, and their tokens stay valid until they expire, even if the account that requested them is later disabled. Keep their lifetimes short.
 

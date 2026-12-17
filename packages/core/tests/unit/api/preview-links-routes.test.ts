@@ -276,7 +276,7 @@ describe("share link routes", () => {
 
 	it("lets editors read the lifetime settings and only admins change them", async () => {
 		const read = await call(getSettings, { user: users.editor });
-		expect((await read.json()).data).toEqual({ defaultLifetime: 604_800, maxLifetime: 2_592_000 });
+		expect((await read.json()).data).toEqual({ defaultLifetime: 604_800, maxLifetime: 604_800 });
 
 		const body = { defaultLifetime: 86_400, maxLifetime: 604_800 };
 		const denied = await call(putSettings, { user: users.editor, method: "PUT", body });

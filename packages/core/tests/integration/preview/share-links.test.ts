@@ -219,7 +219,7 @@ describeEachDialect("share links", (dialect) => {
 				canManage: false,
 				url: null,
 			});
-			expect(result.data.settings).toEqual({ defaultLifetime: 7 * DAY, maxLifetime: 30 * DAY });
+			expect(result.data.settings).toEqual({ defaultLifetime: 7 * DAY, maxLifetime: 7 * DAY });
 		});
 
 		it("leaves out links whose creator can no longer read drafts", async () => {
@@ -263,6 +263,7 @@ describeEachDialect("share links", (dialect) => {
 		});
 
 		it("never moves a link's expiry earlier when extending it", async () => {
+			await setPreviewLinkSettings(db, { defaultLifetime: 7 * DAY, maxLifetime: 30 * DAY });
 			const link = await create(author, { expiresIn: "30d" });
 
 			const extended = await handlePreviewLinkExtend(db, { linkId: link.id, actor: author });

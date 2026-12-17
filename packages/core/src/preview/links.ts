@@ -26,7 +26,7 @@ const DAY = 24 * HOUR;
 export const PREVIEW_LINK_LIFETIMES = [HOUR, DAY, 7 * DAY, 14 * DAY, 30 * DAY] as const;
 
 export const DEFAULT_PREVIEW_LINK_LIFETIME = 7 * DAY;
-export const DEFAULT_PREVIEW_LINK_MAX_LIFETIME = 30 * DAY;
+export const DEFAULT_PREVIEW_LINK_MAX_LIFETIME = 7 * DAY;
 
 /**
  * A link this young whose row can't be found is trusted on its signature: a

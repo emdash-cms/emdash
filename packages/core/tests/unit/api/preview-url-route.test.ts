@@ -15,11 +15,14 @@ import { setI18nConfig } from "../../../src/i18n/config.js";
 import { _resetAstroI18nCacheForTests } from "../../../src/i18n/resolve.js";
 import { createHookPipeline } from "../../../src/plugins/hooks.js";
 import type { ResolvedPlugin } from "../../../src/plugins/types.js";
+import { setPreviewLinkSettings } from "../../../src/preview/link-settings.js";
 import { resolvePreviewLink, type PreviewTarget } from "../../../src/preview/links.js";
 import { getEmDashEntry } from "../../../src/query.js";
 import { runWithContext } from "../../../src/request-context.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
+
+const DAY = 24 * 60 * 60;
 
 vi.mock("astro:content", async () => {
 	const { emdashLoader } = await import("../../../src/loader.js");
@@ -175,7 +178,7 @@ describe("preview-url route — respects collection url_pattern", () => {
 	});
 
 	describe("link lifetime", () => {
-		it.each(["31d", "5200w", 60 * 60 * 24 * 365, -60, 0, "junk"])(
+		it.each(["8d", "336h", "31d", "5200w", 60 * 60 * 24 * 365, -60, 0, "junk"])(
 			"rejects an expiresIn of %s",
 			async (expiresIn) => {
 				const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
@@ -188,7 +191,8 @@ describe("preview-url route — respects collection url_pattern", () => {
 			},
 		);
 
-		it("accepts the 336h lifetime site middleware asks for", async () => {
+		it("accepts the 336h lifetime site middleware asks for once Maximum allows it", async () => {
+			await setPreviewLinkSettings(db, { defaultLifetime: 7 * DAY, maxLifetime: 14 * DAY });
 			const created = await handleContentCreate(db, "post", { data: { title: "Hello" } });
 			const id = created.data!.item.id;
 
@@ -237,10 +241,10 @@ describe("preview-url route — respects collection url_pattern", () => {
 			const again = (await (await call("post", id)).json()).data as { url: string; id: string };
 			expect(again).toEqual(first);
 
-			const longer = (await (await call("post", id, { expiresIn: "30d" })).json()).data as {
+			const shorter = (await (await call("post", id, { expiresIn: "1h" })).json()).data as {
 				id: string;
 			};
-			expect(longer.id).not.toBe(first.id);
+			expect(shorter.id).not.toBe(first.id);
 			const rows = await db.selectFrom("_emdash_preview_links").select("id").execute();
 			expect(rows).toHaveLength(2);
 		});
