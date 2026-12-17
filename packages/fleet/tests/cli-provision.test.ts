@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { localSiteFetch } from "../src/conformance/index.js";
 import { FIXTURE_VERSION, writeProjectFixture } from "../src/conformance/project.js";
-import { runCli } from "./helpers/cli.js";
+import { runCli, STDIN_TERMINAL, STRIP_TYPES } from "./helpers/cli.js";
 import { serve, stopServers, type TestServer } from "./helpers/sites.js";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -110,13 +110,19 @@ export default defineFleet({
 		);
 	}
 
-	function fleet(args: string[], env: Record<string, string> = {}) {
-		return runCli(args, dir, undefined, {
-			LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
-			EMDASH_TOKEN_BAKERY: SITE_TOKEN,
-			BAKERY_KEY: encryptionKey,
-			...env,
-		});
+	function fleet(args: string[], env: Record<string, string> = {}, input?: string) {
+		return runCli(
+			args,
+			dir,
+			input === undefined ? undefined : [...STRIP_TYPES, ...STDIN_TERMINAL],
+			{
+				LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
+				EMDASH_TOKEN_BAKERY: SITE_TOKEN,
+				BAKERY_KEY: encryptionKey,
+				...env,
+			},
+			input,
+		);
 	}
 
 	function platform(): {
@@ -339,6 +345,23 @@ export default defineFleet({
 		expect(platform().databases).toHaveProperty("emdash-bakery");
 
 		const result = await fleet(["reconcile", "--abandon", "bakery", "--yes"]);
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });
+	});
+
+	it("abandons on a terminal when the answer is y or yes, and on no other answer", async () => {
+		await fleet(PROVISION);
+
+		for (const answer of ["n", "yess", ""]) {
+			// oxlint-disable-next-line no-await-in-loop -- one answer at a time
+			const declined = await fleet(["reconcile", "--abandon", "bakery"], {}, `${answer}\n`);
+			expect(declined.stderr).toContain('Delete the resources of "bakery"? [y/N]');
+			expect(declined.stdout).toMatch(/bakery\s+skipped\s+not confirmed/);
+		}
+		expect(platform().databases).toHaveProperty("emdash-bakery");
+
+		const result = await fleet(["reconcile", "--abandon", "bakery"], {}, " Yes\n");
 		expect(result.code).toBe(0);
 		expect(result.stdout).toMatch(/bakery\s+done/);
 		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });

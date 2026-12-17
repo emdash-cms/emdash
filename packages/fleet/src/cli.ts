@@ -249,7 +249,7 @@ async function confirmOnTerminal(question: string): Promise<boolean> {
 	const prompt = createInterface({ input: process.stdin, output: process.stderr });
 	try {
 		const answer = await prompt.question(`${question} [y/N] `);
-		return answer.trim().toLowerCase() === "y";
+		return ["y", "yes"].includes(answer.trim().toLowerCase());
 	} finally {
 		prompt.close();
 	}
