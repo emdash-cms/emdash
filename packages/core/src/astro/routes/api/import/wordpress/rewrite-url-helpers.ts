@@ -188,7 +188,9 @@ export function rewritePortableTextUrls(
 							asset.provider = "local";
 							imageChanged = true;
 						}
-						const url = `${INTERNAL_MEDIA_PREFIX}${media.meta?.storageKey}`;
+						const storageKey =
+							typeof media.meta?.storageKey === "string" ? media.meta.storageKey : media.id;
+						const url = `${INTERNAL_MEDIA_PREFIX}${storageKey}`;
 						if (asset._ref !== media.id || asset.url !== url) {
 							asset._ref = media.id;
 							asset.url = url;
