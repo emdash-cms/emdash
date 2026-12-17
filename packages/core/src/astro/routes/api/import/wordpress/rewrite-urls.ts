@@ -323,7 +323,7 @@ async function loadImportedMedia(
 				height: row.height ?? undefined,
 				blurhash: row.blurhash ?? undefined,
 				dominantColor: row.dominant_color ?? undefined,
-				meta: { storageKey: row.storage_key },
+				meta: { storageKey: row.storage_key, preserveDescriptions: true },
 			};
 			media.set(`${INTERNAL_MEDIA_PREFIX}${row.storage_key}`, value);
 			media.set(row.id, value);

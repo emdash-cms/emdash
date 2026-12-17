@@ -207,7 +207,8 @@ async function resolveLocalId(
 /**
  * Fill missing media metadata from a provider.
  * Caller captions, including empty strings, take priority over provider captions.
- * Provider alt text fills missing or empty caller alt text.
+ * Provider descriptions fill missing values unless meta.preserveDescriptions is set.
+ * Otherwise provider alt text also fills empty caller alt text.
  */
 function mergeProviderData(existing: MediaValue, item: MediaProviderItem): MediaValue {
 	const result = { ...existing };
@@ -226,14 +227,18 @@ function mergeProviderData(existing: MediaValue, item: MediaProviderItem): Media
 	if (!result.filename && item.filename) result.filename = item.filename;
 	if (!result.mimeType && item.mimeType) result.mimeType = item.mimeType;
 
-	// Fill missing alt (provider alt is fallback, not override)
-	if (!result.alt && item.alt) result.alt = item.alt;
-
-	if (result.caption == null && item.caption != null) result.caption = item.caption;
+	// Imported files may reuse library bytes without sharing their descriptions.
+	const preserveDescriptions = result.meta?.preserveDescriptions === true;
+	if (!preserveDescriptions) {
+		if (!result.alt && item.alt) result.alt = item.alt;
+		if (result.caption == null && item.caption != null) result.caption = item.caption;
+	}
 
 	// Fill missing meta (merge, don't replace)
 	if (item.meta) {
-		result.meta = { ...item.meta, ...result.meta };
+		const providerMeta = { ...item.meta };
+		if (preserveDescriptions) delete providerMeta.caption;
+		result.meta = { ...providerMeta, ...result.meta };
 	}
 
 	return syncMediaCaption(result);

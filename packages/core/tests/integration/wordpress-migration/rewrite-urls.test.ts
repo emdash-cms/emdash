@@ -188,7 +188,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			mimeType: "image/jpeg",
 			width: 1200,
 			height: 800,
-			meta: { storageKey: item.storageKey },
+			meta: { storageKey: item.storageKey, preserveDescriptions: true },
 		};
 		expect(decode(rows[0].hero)).toEqual({ ...technical, ...expected });
 		expect(decode(rows[0].attachment)).toEqual(technical);
