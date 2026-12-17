@@ -11,7 +11,8 @@ const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
 const STDERR_LINE_CHARACTERS = 500;
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
-const RATE_LIMIT_PATTERN = /(?<![\w.])429(?![\w.])|rate limit|too many requests/i;
+const RATE_LIMIT_PATTERN =
+	/(?<![\w.])(?:429|971)(?![\w.])|rate limit|too many requests|throttling your request speed/i;
 
 export interface MigrationRun {
 	site: SiteSpec;
