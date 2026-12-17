@@ -170,7 +170,10 @@ export interface LoadFleetConfigOptions {
 	cwd?: string;
 }
 
-/** Finds, imports and validates the fleet config. */
+/**
+ * Finds, imports and validates the fleet config. Node.js caches the import, so a
+ * second call for the same path returns the first result even if the file changed.
+ */
 export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Promise<LoadedFleet> {
 	const cwd = options.cwd ?? process.cwd();
 	const configPath = resolve(cwd, options.config ?? CONFIG_FILE_NAME);
