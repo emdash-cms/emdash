@@ -36,9 +36,9 @@ export interface ResourceReport {
 	missing: ResourceKind[];
 	/**
 	 * The site's own resources for the other storage its build binds, those
-	 * that exist. Left out when the provider can't name them: without a build
-	 * that says which storage it binds, or when `otherStorageName` refuses a
-	 * name.
+	 * that exist; when one doesn't, `missing` holds `otherStorage`. Left out
+	 * when the provider can't name them: without a build that says which
+	 * storage it binds, or when `otherStorageName` refuses a name.
 	 */
 	otherStorage?: { binding: string; name: string; id: string }[];
 }

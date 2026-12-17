@@ -136,6 +136,19 @@ export function providerContractTests(run: ConformanceRun): void {
 		expect((await provider.inspect(run.spec(shared))).otherStorage).toEqual([]);
 	});
 
+	it("reports other storage the build binds as missing until the site has it", async () => {
+		const provider = run.provider();
+		const shared = run.spec(run.fleet({ bakery: { sharedBindings: [OTHER_STORAGE] } }));
+		const site = run.spec(run.fleet());
+		await provider.ensureDatabase(site);
+		expect((await provider.inspect(shared)).missing).not.toContain("otherStorage");
+		expect((await provider.inspect(site)).missing).toContain("otherStorage");
+
+		await provider.ensureOtherStorage(site, run.build);
+
+		expect((await provider.inspect(site)).missing).not.toContain("otherStorage");
+	});
+
 	it("refuses a storage name that a site with a longer key derives, and still inspects the site", async () => {
 		const fleet = run.fleet({
 			bakery: {},
