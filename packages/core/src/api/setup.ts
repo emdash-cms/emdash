@@ -10,6 +10,7 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../database/repositories/options.js";
 import type { Database } from "../database/types.js";
+import { getI18nConfig, setI18nConfig, type I18nConfig } from "../i18n/config.js";
 import { activateMediaUsageCapture } from "../media/usage/activation.js";
 import {
 	applySeed,
@@ -74,7 +75,14 @@ export type AdminSetupResult =
 	| { status: "admin_exists" };
 
 export interface SetupInput {
-	site: Omit<SiteSetupInput, "seedBudget">;
+	site: Omit<SiteSetupInput, "seedBudget"> & {
+		/**
+		 * The project's locales, which a request gets from the site's middleware;
+		 * `null` for a project without any. Set for the whole process while the
+		 * call runs, so two calls with different locales must not overlap.
+		 */
+		i18n?: I18nConfig | null;
+	};
 	admin: Omit<AdminSetupInput, "onCreated">;
 }
 
@@ -233,10 +241,24 @@ async function findRequestedAdmin(
  * With `externalAuth`, the site step marks setup complete before the Admin
  * exists, as it does in the wizard, so run this before the site is reachable.
  *
- * Errors from the database or the storage are thrown, and so is the seed's
- * own error for content that its collections' fields don't accept.
+ * Errors from the database are thrown, and so is the seed's own error for
+ * content that its collections' fields don't accept. A seed media file that
+ * can't be fetched or stored is skipped and counted in `seed.media.skipped`.
  */
 export async function runSetup(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
+	const { i18n } = input.site;
+	if (i18n === undefined) return runSetupSteps(db, input);
+
+	const previousI18n = getI18nConfig();
+	setI18nConfig(i18n);
+	try {
+		return await runSetupSteps(db, input);
+	} finally {
+		setI18nConfig(previousI18n);
+	}
+}
+
+async function runSetupSteps(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
 	const options = new OptionsRepository(db);
 	const stored = await options.getMany([SETUP_COMPLETE_OPTION, AUTO_SEED_COMPLETE_OPTION]);
 	const completeBefore = isComplete(stored.get(SETUP_COMPLETE_OPTION));
@@ -260,19 +282,22 @@ export async function runSetup(db: Kysely<Database>, input: SetupInput): Promise
 			}
 		}
 
-		const site = await applySiteSetup(db, input.site);
-		if (site.status === "invalid_seed") return site;
-		if (site.status === "seed_failed") throw site.error;
-		if (site.stateFailure) throw site.stateFailure.error;
-		seed = site.seed;
-
 		// A site's first request seeds the template's tagline before the
-		// wizard runs, so the wizard keeps it when none is submitted.
+		// wizard runs, so the wizard keeps it when none is submitted. Both
+		// writes come ahead of the site step: with external auth it marks
+		// setup complete, and a run that stops after that skips this block
+		// when it runs again.
 		const seedTagline = input.site.seed.settings?.tagline;
 		if (input.site.tagline === undefined && seedTagline !== undefined) {
 			if (await options.setIfAbsent("site:tagline", seedTagline)) invalidateSiteSettingsCache();
 		}
 		await claimExplicitSeedOwnership(db, input.site.seed);
+
+		const site = await applySiteSetup(db, input.site);
+		if (site.status === "invalid_seed") return site;
+		if (site.status === "seed_failed") throw site.error;
+		if (site.stateFailure) throw site.stateFailure.error;
+		seed = site.seed;
 	}
 
 	const created = await completeAdminSetup(db, input.admin);

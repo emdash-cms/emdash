@@ -1,14 +1,29 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { parseEnv } from "node:util";
 
 import { FleetUsageError } from "./errors.js";
+import { findOnPath } from "./executable.js";
 
 const DEFAULT_ENV_FILES = [".env", ".env.local"];
+const GIT_TIMEOUT_MS = 10_000;
 
 export type FleetEnv = Record<string, string | undefined>;
+
+export type EnvVariable = { state: "unset" | "empty" } | { state: "set"; value: string };
+
+/**
+ * A variable that is set but empty is told apart from one that isn't set. An
+ * empty credential is a mistake to report: a CI job gets a secret it can't
+ * read as an empty string.
+ */
+export function envVariable(env: FleetEnv, name: string): EnvVariable {
+	const value = env[name];
+	if (value === undefined) return { state: "unset" };
+	return value === "" ? { state: "empty" } : { state: "set", value };
+}
 
 export interface LoadFleetEnvOptions {
 	/** Files to read instead of `.env` and `.env.local` beside the config, relative to `cwd`. */
@@ -65,20 +80,33 @@ function environmentWithoutGitVariables(): NodeJS.ProcessEnv {
 	);
 }
 
-function gitTracking(file: string): Promise<Tracking> {
-	const directory = dirname(file);
-	if (!insideRepository(directory)) return Promise.resolve("untracked");
+/** Whether Git tracks the file that `file` is, or leads to. */
+export async function gitTracking(
+	file: string,
+	options: { timeoutMs?: number } = {},
+): Promise<Tracking> {
+	// Git is asked about the real path. For a link, that is the file whose text
+	// is read. It also spells the name as the file system stored it, and
+	// `ls-files` matches names case-sensitively even where the file system doesn't.
+	const real = await realpath(file);
+	const directory = dirname(real);
+	if (!insideRepository(directory)) return "untracked";
+	const git = await findOnPath("git");
+	if (!git) return "unchecked";
+	const timeoutMs = options.timeoutMs ?? GIT_TIMEOUT_MS;
 	return new Promise((resolveTracking, reject) => {
 		execFile(
-			"git",
-			["ls-files", "--error-unmatch", "--", basename(file)],
-			{ cwd: directory, env: environmentWithoutGitVariables() },
+			git,
+			["ls-files", "--error-unmatch", "--", basename(real)],
+			{ cwd: directory, env: environmentWithoutGitVariables(), timeout: timeoutMs },
 			(error, _stdout, stderr) => {
 				if (!error) return resolveTracking("tracked");
 				// `ls-files --error-unmatch` exits with 1 for a path that isn't in the index.
 				if (error.code === 1) return resolveTracking("untracked");
 				if (error.code === "ENOENT") return resolveTracking("unchecked");
-				const reason = stderr.trim().split("\n")[0] || error.message;
+				const reason = error.killed
+					? `Git didn't answer within ${timeoutMs / 1000} seconds`
+					: stderr.trim().split("\n")[0] || error.message;
 				reject(
 					new FleetUsageError(
 						"ENV_FILE_UNCHECKED",
