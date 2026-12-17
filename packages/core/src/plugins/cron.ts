@@ -81,7 +81,8 @@ export class CronExecutor {
 		const now = currentTime.toISOString();
 		let processed = 0;
 
-		// Claim overdue tasks atomically
+		// Claim overdue tasks atomically. The outer WHERE repeats the claim conditions because
+		// PostgreSQL, when a concurrent tick has just claimed a row, rechecks only the outer WHERE.
 		const claimed = await sql<{
 			id: string;
 			plugin_id: string;
@@ -101,6 +102,9 @@ export class CronExecutor {
 				ORDER BY next_run_at ASC
 				LIMIT 10
 			)
+			  AND status = 'idle'
+			  AND next_run_at <= ${now}
+			  AND enabled = 1
 			RETURNING id, plugin_id, task_name, schedule, is_oneshot, data, next_run_at
 		`.execute(this.db);
 
