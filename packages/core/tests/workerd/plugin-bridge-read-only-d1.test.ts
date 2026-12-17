@@ -45,6 +45,7 @@ beforeEach(async () => {
 		type: "string",
 	});
 	targets = await seedPluginWriteTargets(db);
+	await bridge().cronSchedule!("nightly", { schedule: "0 3 * * *" });
 	await freezeSite(db);
 });
 
@@ -90,6 +91,11 @@ describe("PluginBridge over RPC on a read-only D1 site", () => {
 			capability: "media",
 			write: (b: UntypedBridge) => b.mediaUpdateMetadata!(targets.mediaId, { alt: "Changed" }),
 		},
+		{
+			capability: "cron scheduling",
+			write: (b: UntypedBridge) => b.cronSchedule!("digest", { schedule: "0 6 * * *" }),
+		},
+		{ capability: "cron cancelling", write: (b: UntypedBridge) => b.cronCancel!("nightly") },
 	])("refuses $capability writes with the generic SITE_READ_ONLY error", async ({ write }) => {
 		const error = await refusal(write(bridge()));
 

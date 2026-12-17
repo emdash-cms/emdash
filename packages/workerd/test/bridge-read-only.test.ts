@@ -45,6 +45,7 @@ describeEachDialect("bridge handler while the site is read-only", (dialect) => {
 			commentModerate: () => runtime.commentModerate,
 			taxonomyWrite: createTaxonomyAccessWithWrite(db),
 		});
+		await call("cron/schedule", { name: "nightly", schedule: "0 3 * * *" });
 		await freezeSite(db, { message: "Incident" });
 	});
 
@@ -104,6 +105,12 @@ describeEachDialect("bridge handler while the site is read-only", (dialect) => {
 			method: "storage/put",
 			body: () => ({ collection: "submissions", id: "s-1", data: { name: "Ana" } }),
 		},
+		{
+			capability: "cron scheduling",
+			method: "cron/schedule",
+			body: () => ({ name: "digest", schedule: "0 6 * * *" }),
+		},
+		{ capability: "cron cancelling", method: "cron/cancel", body: () => ({ name: "nightly" }) },
 	])("refuses $capability writes with SITE_READ_ONLY", async ({ method, body }) => {
 		expect(await call(method, body(targets))).toEqual({
 			status: 503,

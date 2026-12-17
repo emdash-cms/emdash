@@ -50,6 +50,7 @@ describeEachDialect("plugin capability writes while the site is read-only", (dia
 	beforeEach(async () => {
 		ctx = await setupForDialectWithCollections(dialect);
 		targets = await seedPluginWriteTargets(ctx.db);
+		await contextFor(ctx.db).cron!.schedule("nightly", { schedule: "0 3 * * *" });
 		await freezeSite(ctx.db, { message: "Legal hold" });
 	});
 
@@ -94,6 +95,11 @@ describeEachDialect("plugin capability writes while the site is read-only", (dia
 			capability: "storage",
 			write: (p: PluginContext) => p.storage.submissions!.put("s-1", { name: "Ana" }),
 		},
+		{
+			capability: "cron scheduling",
+			write: (p: PluginContext) => p.cron!.schedule("digest", { schedule: "0 6 * * *" }),
+		},
+		{ capability: "cron cancelling", write: (p: PluginContext) => p.cron!.cancel("nightly") },
 	])("refuses $capability writes with SITE_READ_ONLY", async ({ write }) => {
 		const error = await write(contextFor(ctx.db), targets).then(
 			() => null,
@@ -101,5 +107,13 @@ describeEachDialect("plugin capability writes while the site is read-only", (dia
 		);
 
 		expect(error).toMatchObject({ ...SITE_READ_ONLY_ERROR, status: 503 });
+	});
+
+	it("leaves scheduled cron tasks as they were", async () => {
+		const cron = contextFor(ctx.db).cron!;
+		await cron.cancel("nightly").catch(() => undefined);
+		await cron.schedule("digest", { schedule: "0 6 * * *" }).catch(() => undefined);
+
+		expect((await cron.list()).map((task) => task.name)).toEqual(["nightly"]);
 	});
 });

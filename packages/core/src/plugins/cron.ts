@@ -297,6 +297,7 @@ export class CronAccessImpl implements CronAccess {
 		const nextRun = oneshot ? oneShotTime(opts.schedule) : nextCronTime(opts.schedule, this.now());
 		const dataJson = opts.data ? JSON.stringify(opts.data) : null;
 		const id = ulid();
+		await this.assertWritable();
 
 		// Upsert: if task already exists for this plugin+name, update it.
 		// Guard: don't clobber a task that is currently executing.
@@ -317,12 +318,18 @@ export class CronAccessImpl implements CronAccess {
 	}
 
 	async cancel(name: string): Promise<void> {
+		await this.assertWritable();
 		await sql`
 			DELETE FROM _emdash_cron_tasks
 			WHERE plugin_id = ${this.pluginId} AND task_name = ${name}
 		`.execute(this.db);
 
 		this.reschedule();
+	}
+
+	/** `_emdash_cron_tasks` has no guard trigger, because the scheduler writes it. */
+	private async assertWritable(): Promise<void> {
+		if (await isSiteReadOnly(this.db)) throw siteReadOnlyRefusal();
 	}
 
 	async list(): Promise<CronTaskInfo[]> {

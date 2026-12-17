@@ -50,6 +50,7 @@ describe("PluginBridge while the site is read-only", () => {
 		setContentActionsCallback(RUNTIME_ID, runtime.contentActions);
 		setTaxonomyWriteCallback(RUNTIME_ID, createTaxonomyAccessWithWrite(db));
 		setCommentModerateCallback(runtime.commentModerate);
+		await bridge().cronSchedule("nightly", { schedule: "0 3 * * *" });
 		await freezeSite(db, { message: "Moving hosts" });
 	});
 
@@ -113,6 +114,11 @@ describe("PluginBridge while the site is read-only", () => {
 			capability: "storage",
 			write: (b: PluginBridge) => b.storagePut("submissions", "s-1", { name: "Ana" }),
 		},
+		{
+			capability: "cron scheduling",
+			write: (b: PluginBridge) => b.cronSchedule("digest", { schedule: "0 6 * * *" }),
+		},
+		{ capability: "cron cancelling", write: (b: PluginBridge) => b.cronCancel("nightly") },
 	])("refuses $capability writes with SITE_READ_ONLY", async ({ write }) => {
 		await expect(write(bridge(), targets)).rejects.toMatchObject({
 			...SITE_READ_ONLY_ERROR,
@@ -128,6 +134,7 @@ describe("PluginBridge while the site is read-only", () => {
 			() => b.commentSetStatus(targets.commentId, "approved", "pending"),
 			() => b.kvSet("draft", 1),
 			() => b.storagePut("submissions", "s-1", { name: "Ana" }),
+			() => b.cronCancel("nightly"),
 		]) {
 			await write().catch(() => undefined);
 		}
@@ -151,6 +158,7 @@ describe("PluginBridge while the site is read-only", () => {
 		expect(comment.status).toBe("pending");
 		expect(pluginRows).toEqual([]);
 		expect(await b.kvGet("draft")).toBeNull();
+		expect(await b.cronList()).toMatchObject([{ name: "nightly" }]);
 	});
 
 	it("keeps serving reads", async () => {
