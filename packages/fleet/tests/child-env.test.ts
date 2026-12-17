@@ -9,6 +9,7 @@ const SOURCE = {
 	HOME: "/home/operator",
 	LANG: "de_DE.UTF-8",
 	LC_ALL: "de_DE.UTF-8",
+	LC_FLEET_TOKEN: "a-token-in-a-variable-named-like-a-locale",
 	https_proxy: "http://proxy.example.com:3128",
 	NODE_EXTRA_CA_CERTS: "/etc/ssl/corp.pem",
 	GITHUB_TOKEN: "ghp_a",
