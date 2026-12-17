@@ -155,6 +155,26 @@ export function workerUncopiedBindings(worker: WorkerConfig): { field: string; b
 	);
 }
 
+/**
+ * The Workflows the Worker defines itself: its exports of type `workflow`, and
+ * workflow bindings to its own classes.
+ */
+export function workerWorkflows(worker: WorkerConfig): string[] {
+	const exported = isRecord(worker.exports)
+		? Object.entries(worker.exports).flatMap(([className, entry]) =>
+				isRecord(entry) && entry.type === "workflow"
+					? [typeof entry.name === "string" ? entry.name : className]
+					: [],
+			)
+		: [];
+	const bound = bindings(worker).flatMap(([name, binding]) =>
+		binding.type === "workflow" && binding.worker === worker.name
+			? [typeof binding.name === "string" ? binding.name : name]
+			: [],
+	);
+	return [...new Set([...exported, ...bound])];
+}
+
 function triggers(worker: WorkerConfig): Record<string, unknown>[] {
 	return Array.isArray(worker.triggers) ? worker.triggers.filter(isRecord) : [];
 }
