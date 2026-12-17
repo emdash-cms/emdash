@@ -316,6 +316,15 @@ describe("emdash-fleet status", () => {
 		expect(result.stdout).not.toContain("\u001b");
 	});
 
+	it("prints a deployment ID with letters outside ASCII as it is", async () => {
+		const shop = await serve(emdashSite({ version: "1.5.0", deploymentId: "b\u00e4ckerei-42" }));
+		await writeConfig({ shop: { url: shop.url } });
+
+		const result = await runStatus();
+
+		expect(result.stdout).toContain("b\u00e4ckerei-42");
+	});
+
 	it.each([
 		{ args: ["--site", "mill", "--site", "bakery"], keys: ["bakery", "mill"] },
 		{ args: ["--group", "priority", "--group", "internal"], keys: ["bakery", "harbour"] },
