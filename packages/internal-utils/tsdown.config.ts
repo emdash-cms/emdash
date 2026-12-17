@@ -12,6 +12,7 @@ export default defineConfig({
 		"src/co-editing-types.ts",
 		"src/json-values.ts",
 		"src/portable-text-marks.ts",
+		"src/api-path.ts",
 	],
 	format: ["esm"],
 	dts: true,

@@ -67,7 +67,7 @@ describe("Cloudflare content action callback isolation", () => {
 		await flushContentActionCallbacks("runtime-a", "publisher", "invoke-a", true);
 
 		expect(callbacksA.getVersioned).toHaveBeenCalledOnce();
-		expect(callbacksA.begin).toHaveBeenCalledWith("publisher", "invoke-a", undefined);
+		expect(callbacksA.begin).toHaveBeenCalledWith("publisher", "invoke-a", undefined, undefined);
 		expect(callbacksA.flush).toHaveBeenCalledWith("publisher", "invoke-a", true);
 		expect(callbacksB.getVersioned).not.toHaveBeenCalled();
 		expect(callbacksB.begin).not.toHaveBeenCalled();

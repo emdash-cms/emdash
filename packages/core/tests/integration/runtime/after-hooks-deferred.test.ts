@@ -147,6 +147,29 @@ describe("runtime defers lifecycle hooks through after()", () => {
 		expect((await runtime.handleContentGet("post", item.id)).success).toBe(true);
 	});
 
+	it("runs beforeDelete for a sandboxed plugin's delete, but sends no afterDelete notification", async () => {
+		const item = await repo.create({ type: "post", data: { title: "Plugin delete" } });
+
+		await expect(runtime.pluginContentDelete("sandboxed-writer", "post", item.id)).resolves.toBe(
+			true,
+		);
+		await flushDeferred();
+
+		expect(beforeDeleteHandler).toHaveBeenCalledTimes(1);
+		expect(afterDeleteHandler).not.toHaveBeenCalled();
+		expect((await runtime.handleContentGet("post", item.id)).success).toBe(false);
+	});
+
+	it("lets a beforeDelete hook stop a sandboxed plugin's delete", async () => {
+		const item = await repo.create({ type: "post", data: { title: "Keep me" } });
+		beforeDeleteHandler.mockResolvedValueOnce(false);
+
+		await expect(
+			runtime.pluginContentDelete("sandboxed-writer", "post", item.id),
+		).rejects.toMatchObject({ code: "DELETE_BLOCKED" });
+		expect((await runtime.handleContentGet("post", item.id)).success).toBe(true);
+	});
+
 	it("passes the actor through all content state-change hooks", async () => {
 		const item = await repo.create({
 			type: "post",

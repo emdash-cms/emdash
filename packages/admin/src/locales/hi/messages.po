@@ -218,7 +218,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# कमेंट आयात किया गया} other {# कमेंट आयात किए गए}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3166
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# कमेंट अपडेट किया गया} other {# कमेंट अपडेट किए गए}}"
 
@@ -368,8 +368,8 @@ msgstr "{0, plural, one {यह कंटेंट टाइप # संबं�
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# पंक्ति} other {# पंक्तियाँ}} × {1, plural, one {# कॉलम} other {# कॉलम}} चयनित"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {कम से कम # अक्षर} other {कम से कम # अक्षर}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {कॉलम हटा दिया गया} other {# कॉलम हटा दिए गए}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {# कमेंट को हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।} other {# कमेंट हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {पंक्ति हटा दी गई} other {# पंक्तियाँ हटा दी गईं}}"
 
@@ -579,17 +579,17 @@ msgid "{0} of {1} steps · {2} of {3}"
 msgstr "{1} में से {0} चरण · {3} में से {2}"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:848
+#: packages/admin/src/router.tsx:849
 msgid "{0} of {total} could not be deleted"
 msgstr "{total} में से {0} को हटाया नहीं जा सका"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:805
 msgid "{0} of {total} could not be published"
 msgstr "{total} का {0} प्रकाशित नहीं किया जा सका"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:827
+#: packages/admin/src/router.tsx:828
 msgid "{0} of {total} could not be updated"
 msgstr "{total} में से {0} को अद्यतन नहीं किया जा सका"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# अक्षर} other {# अक्षर}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} पेजिनेशन"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {कॉलम हटा दिया गया} other {# कॉलम हटा दिए गए}}"
 
@@ -708,7 +708,7 @@ msgid "{count, plural, one {Add # item} other {Add # items}}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:186
+#: packages/admin/src/locales/server.ts:201
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {# और जवाब दिखाएँ} other {# और जवाब दिखाएँ}}"
 
@@ -926,7 +926,7 @@ msgstr "{name} · {field} संपादित कर रहे हैं"
 msgid "{name} · Viewing"
 msgstr "{name} · देख रहे हैं"
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1286
 msgid "{name} changed this entry"
 msgstr "{name} ने यह एंट्री बदली"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {प्रभावित एंट्र�
 msgid "{position} of {total}"
 msgstr "{total} में से {position}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} टेबल"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# फ़ाइल नहीं जोड़
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> छवि URL {updatedContentItems, plural, one {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किया गया} other {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किया गया}}} other {<rewrittenCount>#</rewrittenCount> छवि URL {updatedContentItems, plural, one {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किए गए} other {<contentCount>#</contentCount> कंटेंट आइटम में अपडेट किए गए}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} टेबल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {पंक्ति हटा दी गई} other {# पंक्तियाँ हटा दी गईं}}"
 
@@ -1078,31 +1078,31 @@ msgstr "{rows} × {columns} टेबल पेस्ट की गई"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# चयनित} other {# चयनित}}"
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {# आइटम को कूड़ेदान में ले जाएं? आप इसे बाद में पुनर्स्थापित कर सकते हैं।} other {# आइटम को कूड़ेदान में ले जाएं? आप उन्हें बाद में पुनर्स्थापित कर सकते हैं।}}"
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {# आइटम प्रकाशित करें?} other {# आइटम प्रकाशित करें?}}"
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:667
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {# आइटम को ड्राफ़्ट पर सेट करें?} other {# आइटम को ड्राफ़्ट पर सेट करें?}}"
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:632
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {इससे इसका शेड्यूल हट जाता है और यह तुरंत प्रकाशित हो जाता है।} other {इससे इनके शेड्यूल हट जाते हैं और ये तुरंत प्रकाशित हो जाते हैं।}}"
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:673
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {इससे इसका शेड्यूल हट जाता है। जब तक आप इसे फिर से प्रकाशित नहीं करते, विज़िटर्स इसे नहीं देख पाएँगे।} other {इससे इनके शेड्यूल हट जाते हैं। जब तक आप इन्हें फिर से प्रकाशित नहीं करते, विज़िटर्स इन्हें नहीं देख पाएँगे।}}"
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:636
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {विज़िटर्स इसे तुरंत देख पाएँगे।} other {विज़िटर्स इन्हें तुरंत देख पाएँगे।}}"
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:678
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {जब तक आप इसे फिर से प्रकाशित नहीं करते, विज़िटर्स इसे नहीं देख पाएँगे।} other {जब तक आप इन्हें फिर से प्रकाशित नहीं करते, विज़िटर्स इन्हें नहीं देख पाएँगे।}}"
 
@@ -1111,7 +1111,7 @@ msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {# उपयोगकर्ता को ईमेल किया गया} other {# उपयोगकर्ताओं को ईमेल किया गया}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:13
+#: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
 msgstr ""
 
@@ -1411,6 +1411,10 @@ msgstr "पैकेज में एक मीडिया फ़ाइल ग�
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "इस लेबल से नाम नहीं बनाया जा सकता। छोटे अक्षरों, संख्याओं और अंडरस्कोर का उपयोग करके मैन्युअल रूप से टाइप करें।"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "एक संख्या इस साइट के डेटाबेस की सीमा से अधिक है"
@@ -1528,7 +1532,7 @@ msgstr "आमंत्रण स्वीकार करें"
 msgid "Access denied"
 msgstr "पहुंच अस्वीकृत"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3188
 msgid "Access Denied"
 msgstr "पहुंच अस्वीकृत"
 
@@ -1559,7 +1563,7 @@ msgstr "एसीएफ फील्ड्स"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
+#: packages/admin/src/components/ContentList.tsx:839
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
@@ -1587,8 +1591,8 @@ msgstr "{0} के लिए एक्शन"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1655
+#: packages/admin/src/components/ContentList.tsx:1854
 msgid "Actions for {title}"
 msgstr "{title} के लिए एक्शन"
 
@@ -1626,7 +1630,7 @@ msgstr "जोड़ना"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:717
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1724,12 +1728,12 @@ msgstr "बायलाइन जोड़ें"
 msgid "Add caption"
 msgstr "कैप्शन जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "बाद में कॉलम जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "पहले कॉलम जोड़ें"
 
@@ -1819,7 +1823,7 @@ msgstr "लिंक जोड़ें"
 msgid "Add MIME type or extension"
 msgstr "MIME प्रकार या एक्सटेंशन जोड़ें"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:546
 msgid "Add New"
 msgstr "नया जोड़ो"
 
@@ -1854,11 +1858,11 @@ msgstr "संदर्भ जोड़ें"
 msgid "Add references"
 msgstr "संदर्भ जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "ऊपर पंक्ति जोड़ें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "नीचे पंक्ति जोड़ें"
@@ -1884,7 +1888,7 @@ msgstr "उप-फ़ील्ड जोड़ें"
 msgid "Add tag"
 msgstr "टैग जोड़ें"
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:718
 msgid "Add term"
 msgstr "शब्द जोड़ें"
 
@@ -2084,7 +2088,7 @@ msgstr "दाएँ संरेखित करें"
 msgid "Alignment"
 msgstr "संरेखण"
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:558
 msgid "All"
 msgstr "सभी"
 
@@ -2176,7 +2180,7 @@ msgid "Allowed block types"
 msgstr "अनुमत ब्लॉक प्रकार"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "Allowed Domains"
 msgstr "अनुमत डोमेन"
 
@@ -2213,7 +2217,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "अनुरोध किया गया, लेकिन आपकी भूमिका के लिए उपलब्ध नहीं:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.altText"
 msgstr "ऑल्ट टेक्स्ट"
 
@@ -2294,21 +2298,21 @@ msgstr "एक एन्क्रिप्टेड डिजिटल कुं
 #: packages/admin/src/components/TaxonomySidebar.tsx:721
 #: packages/admin/src/components/TaxonomySidebar.tsx:884
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
-#: packages/admin/src/router.tsx:758
-#: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:759
+#: packages/admin/src/router.tsx:780
+#: packages/admin/src/router.tsx:1007
+#: packages/admin/src/router.tsx:1231
+#: packages/admin/src/router.tsx:1397
+#: packages/admin/src/router.tsx:1465
+#: packages/admin/src/router.tsx:1824
+#: packages/admin/src/router.tsx:2002
+#: packages/admin/src/router.tsx:2027
+#: packages/admin/src/router.tsx:2114
+#: packages/admin/src/router.tsx:2146
+#: packages/admin/src/router.tsx:3138
+#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3728
+#: packages/admin/src/router.tsx:3923
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "एक एरर हुआ"
@@ -2411,7 +2415,7 @@ msgstr "पुनर्स्थापना के दौरान बदले
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "API Tokens"
 msgstr "एपीआई टोकन"
 
@@ -2680,7 +2684,7 @@ msgstr "ऑटोमेटिक बैकअप"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "ऑटोमेटिक बैकअप के लिए स्टोरेज बैकएंड (R2, S3, या लोकल स्टोरेज) की आवश्यकता होती है। उन्हें सक्षम करने के लिए अपने EmDash कॉन्फ़िगरेशन में स्टोरेज कॉन्फ़िगर करें।"
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1969
 msgid "Autosave failed"
 msgstr "ऑटोसेव असफल रहा"
 
@@ -2711,7 +2715,7 @@ msgid "Avatar"
 msgstr "अवतार"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.back"
 msgstr "वापस"
 
@@ -2785,7 +2789,7 @@ msgstr "बैकअप सेटिंग्स सहेजी गईं"
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3317
 msgid "Backups"
 msgstr "बैकअप"
 
@@ -2987,7 +2991,7 @@ msgid "Byline schema"
 msgstr "बाइलाइन स्कीमा"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
 msgstr "बाइलाइन स्कीमा"
 
@@ -3002,7 +3006,7 @@ msgstr "बायलाइन अपडेट की गई"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3649
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "नाम पंक्तियां"
@@ -3021,11 +3025,11 @@ msgstr "सी++"
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3403
 msgid "Cache"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
 msgstr ""
 
@@ -3190,15 +3194,15 @@ msgstr "श्रेणियाँ ({0})"
 msgid "Categories & Tags"
 msgstr "श्रेणियाँ और टैग"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "सेल विभाजित किया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "सेल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "सेल मर्ज किए गए"
 
@@ -3342,7 +3346,7 @@ msgstr "बदलाव का"
 msgid "Changes apply everywhere this byline appears."
 msgstr "परिवर्तन हर उस जगह लागू होते हैं जहाँ यह बायलाइन दिखती है।"
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2045
 msgid "Changes discarded"
 msgstr "परिवर्तन खारिज कर दिए गए"
 
@@ -3675,7 +3679,7 @@ msgid "Click to copy"
 msgstr "कॉपी करने के लिए क्लिक करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:171
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.close"
 msgstr "बंद करें"
 
@@ -3774,9 +3778,9 @@ msgstr "कलेक्शन “{0}” में एंट्रीज़ ह�
 msgid "Collection “{0}” was created on this site"
 msgstr "कलेक्शन “{0}” इस साइट पर बनाया गया था"
 
-#: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:869
+#: packages/admin/src/router.tsx:1074
+#: packages/admin/src/router.tsx:2568
 msgid "Collection \"{collection}\" not found"
 msgstr "कलेक्शन \"{collection}\" नहीं मिला"
 
@@ -3801,20 +3805,20 @@ msgstr "कलेक्शन और फ़ील्ड, ड्राफ़्�
 msgid "Collections created:"
 msgstr "बनाए गए कलेक्शन:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "बाद में कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "पहले कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "कॉलम की चौड़ाई घटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "कॉलम की चौड़ाई बढ़ाई गई"
 
@@ -3822,17 +3826,17 @@ msgstr "कॉलम की चौड़ाई बढ़ाई गई"
 msgid "Column width resized"
 msgstr "कॉलम की चौड़ाई बदली गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "कॉलम की चौड़ाई रीसेट की गई"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "कॉलम"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "कॉलम समान रूप से डिस्ट्रीब्यूट किए गए"
 
@@ -3841,7 +3845,7 @@ msgid "Comma-separated keywords for search."
 msgstr "खोज के लिए अल्पविराम से अलग किए गए कीवर्ड."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:167
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.comment"
 msgstr "कमेंट करें"
 
@@ -3866,7 +3870,7 @@ msgid "Comment actions"
 msgstr "कमेंट एक्शन"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:172
+#: packages/admin/src/locales/server.ts:187
 msgid "visualEditing.commentDeleted"
 msgstr "कमेंट हटाया गया"
 
@@ -3889,7 +3893,7 @@ msgid "Comment not saved"
 msgstr "कमेंट सहेजा नहीं गया"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:154
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.commentOnField"
 msgstr "{field} पर कमेंट करें"
 
@@ -3899,7 +3903,7 @@ msgid "Comment on {label}"
 msgstr "{label} पर कमेंट करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:190
+#: packages/admin/src/locales/server.ts:205
 msgid "visualEditing.commentOnSelection"
 msgstr "चयन पर कमेंट करें"
 
@@ -3908,7 +3912,7 @@ msgid "Comment on the whole field instead."
 msgstr "इसके बजाय पूरे फ़ील्ड पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.commentOnEntry"
 msgstr "इस एंट्री पर कमेंट करें"
 
@@ -3928,7 +3932,7 @@ msgstr "कमेंट थ्रेड"
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3063
 msgid "Comments"
 msgstr "कमेंट"
 
@@ -3945,22 +3949,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "लॉग-इन सीएमएस उपयोगकर्ताओं के कमेंट स्वचालित रूप से स्वीकृत हो जाते हैं"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:164
+#: packages/admin/src/locales/server.ts:179
 msgid "visualEditing.commentsOnField"
 msgstr "{field} पर कमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:159
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field} पर कमेंट: {count} खुले"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:163
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsOnEntry"
 msgstr "इस एंट्री पर कमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:155
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "इस एंट्री पर कमेंट: {count} खुले"
 
@@ -4086,7 +4090,7 @@ msgstr "कंटेंट एरर्स ({0})"
 msgid "Content found:"
 msgstr "कंटेंट मिला:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2095
 msgid "Content has been scheduled for publishing"
 msgstr "कंटेंट प्रकाशन के लिए निर्धारित किया गया है"
 
@@ -4094,7 +4098,7 @@ msgstr "कंटेंट प्रकाशन के लिए निर्�
 msgid "Content ID:"
 msgstr "कंटेंट आईडी:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Content is now live"
 msgstr "कंटेंट अब लाइव है"
 
@@ -4119,11 +4123,11 @@ msgstr "कंटेंट मीडिया को अमान्य तर�
 msgid "Content refers to media that is not in the package"
 msgstr "कंटेंट उस मीडिया को संदर्भित करता है जो पैकेज में नहीं है"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Content removed from public view"
 msgstr "कंटेंट को सार्वजनिक दृश्य से हटा दिया गया"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2107
 msgid "Content reverted to draft"
 msgstr "कंटेंट को ड्राफ्ट में वापस लाया गया"
 
@@ -4150,7 +4154,7 @@ msgstr "कंटेंट टाइप"
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3668
 msgid "Content Types"
 msgstr "कंटेंट टाइप"
 
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "योगदानकर्ता"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4275,6 +4280,11 @@ msgstr "इस टोकन को अभी कॉपी करें - यह 
 msgid "Copy token"
 msgstr "टोकन कॉपी करें"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
+
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
 #: packages/admin/src/components/MediaDetailPanel.tsx:1396
@@ -4312,6 +4322,11 @@ msgstr "अनुभाग इन्सर्ट नहीं किया ज�
 #: packages/admin/src/components/BulkTagDialog.tsx:365
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} लोड नहीं किए जा सके।"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:17
+msgid "adminShell.loadFailed"
+msgstr ""
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4386,7 +4401,7 @@ msgid "Couldn't load byline fields."
 msgstr "बायलाइन फ़ील्ड लोड नहीं किया जा सका."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:178
+#: packages/admin/src/locales/server.ts:193
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr "कमेंट लोड नहीं किए जा सके। फिर से कोशिश करने के लिए पेज रीलोड करें।"
 
@@ -4459,7 +4474,7 @@ msgid "Couldn't save your sidebars"
 msgstr "आपके साइडबार सहेजे नहीं जा सके"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:182
+#: packages/admin/src/locales/server.ts:197
 msgid "visualEditing.commentActionFailed"
 msgstr "सहेजा नहीं जा सका। फिर से प्रयास करें।"
 
@@ -4667,7 +4682,7 @@ msgstr "अपना खाता बनाएं"
 msgid "Create your first content type"
 msgstr "अपना पहला कंटेंट टाइप बनाएं"
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:875
 msgid "Create your first one"
 msgstr "अपना पहला बनाएं"
 
@@ -4711,7 +4726,7 @@ msgid "Created {0}"
 msgstr "बनाया गया {0}"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "Created {0} translation"
 msgstr "{0} अनुवाद बनाया गया"
 
@@ -4786,7 +4801,7 @@ msgstr "CSS कोड"
 msgid "current"
 msgstr "मौजूदा"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "वर्तमान सेल"
 
@@ -4857,8 +4872,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "डेटाबेस में मैनेज की जाने वाली डेफ़िनिशन, जो ब्लॉक्स फ़ील्ड में इस्तेमाल के लिए उपलब्ध हैं।"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:827
 msgid "Date"
 msgstr "तारीख"
 
@@ -4895,7 +4910,7 @@ msgstr "दशमलव संख्या"
 msgid "Declared permissions"
 msgstr "घोषित अनुमतियाँ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "कॉलम की चौड़ाई घटाएँ"
 
@@ -5049,11 +5064,11 @@ msgstr "बायलाइन {0} हटाएं"
 msgid "Delete byline field?"
 msgstr "बायलाइन फ़ील्ड हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "कॉलम हटाएँ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "कॉलम हटाएँ"
 
@@ -5107,17 +5122,17 @@ msgid "Delete menu item?"
 msgstr "मेनू आइटम हटाएँ?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Delete permanently"
 msgstr "स्थायी रूप से हटाएँ"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1874
 msgid "Delete Permanently"
 msgstr "स्थायी रूप से हटाएँ"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 msgid "Delete Permanently?"
 msgstr "स्थायी रूप से हटाएँ?"
 
@@ -5130,11 +5145,11 @@ msgstr "रीडायरेक्ट हटाएं {0}"
 msgid "Delete Redirect?"
 msgstr "रीडायरेक्ट हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "पंक्ति को हटाएं"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "पंक्तियाँ हटाएँ"
 
@@ -5146,7 +5161,7 @@ msgstr "अनुभाग हटाएँ"
 msgid "Delete Section?"
 msgstr "अनुभाग हटाएं?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "तालिका हटाएँ"
 
@@ -5186,7 +5201,7 @@ msgid "Deleted {name}"
 msgstr "{name} हटाया गया"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:173
+#: packages/admin/src/locales/server.ts:188
 msgid "visualEditing.deletedUser"
 msgstr "हटाया गया उपयोगकर्ता"
 
@@ -5208,7 +5223,7 @@ msgstr "\"{0}\" को हटाने से सभी बायलाइन �
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1875
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5271,7 +5286,7 @@ msgid "Descending"
 msgstr "अवरोही"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.altTextPlaceholder"
 msgstr "छवि का वर्णन करें"
 
@@ -5435,7 +5450,7 @@ msgstr "ड्राफ्ट परिवर्तन खारिज करे
 msgid "Discarding..."
 msgstr "त्याग रहा हूँ..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -5497,7 +5512,7 @@ msgstr "टैग क्लाउड प्रदर्शित करें"
 msgid "Displayed below the image as a visible caption."
 msgstr "दृश्यमान कैप्शन के रूप में छवि के नीचे प्रदर्शित किया गया।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "कॉलम समान रूप से बाँटें"
 
@@ -5510,7 +5525,7 @@ msgstr "डिवाइडर"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "दस्तावेज़"
 
@@ -5624,7 +5639,7 @@ msgid "Downloading the package"
 msgstr "पैकेज डाउनलोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:142
 msgid "visualEditing.draft"
 msgstr "ड्राफ़्ट"
 
@@ -5736,7 +5751,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "{label} को छोड़ा गया।"
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1691
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5787,7 +5802,7 @@ msgstr "पथ के प्रत्येक सेगमेंट में �
 msgid "Earliest saved version"
 msgstr "सबसे पहले सेव किया गया वर्शन"
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1667
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5871,12 +5886,12 @@ msgstr "कैप्शन एडिट करें"
 msgid "Edit comment"
 msgstr "कमेंट संपादित करें"
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1118
 msgid "Edit content"
 msgstr "कंटेंट एडिट करें"
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3869
+#: packages/admin/src/router.tsx:3888
 msgid "Edit content type"
 msgstr "कंटेंट टाइप एडिट करें"
 
@@ -5928,7 +5943,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "मीडिया का ऑल्ट टेक्स्ट, कैप्शन और फ़ोकल पॉइंट संपादित करें"
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3563
 msgid "Edit menu"
 msgstr "मेनू एडिट करें"
 
@@ -5937,7 +5952,7 @@ msgid "Edit menu item"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.editMode"
 msgstr "संपादन मोड"
 
@@ -5955,7 +5970,7 @@ msgid "Edit role"
 msgstr "भूमिका संपादित करें"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3613
 msgid "Edit section"
 msgstr "सेक्शन एडिट करें"
 
@@ -6029,7 +6044,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "आयात पूरा होने तक इस साइट पर संपादन रुका हुआ है।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.sessionExpired"
 msgstr "संपादन सत्र समाप्त हो गया। जारी रखने के लिए पेज रीफ़्रेश करें।"
 
@@ -6077,7 +6092,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3304
 msgid "Email"
 msgstr "ईमेल"
 
@@ -6118,7 +6133,7 @@ msgstr "ईमेल प्रदाता सक्रिय"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Email Settings"
 msgstr "ईमेल सेटिंग्स"
 
@@ -6169,11 +6184,6 @@ msgstr "एम्बेड"
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
 
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} उपलब्ध है (आप {0} चला रहे हैं)"
-
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
 msgstr ""
@@ -6214,7 +6224,7 @@ msgstr "EmDash मौजूदा कंटेंट स्कैन कर र�
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash को आपका PIN, पासवर्ड या बायोमेट्रिक जानकारी कभी नहीं मिलती।"
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2610
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "आपके खोलने के बाद से EmDash या इस एंट्री के फ़ील्ड बदल गए हैं।"
 
@@ -6533,7 +6543,7 @@ msgstr "लिंक करने वाली ओर की एंट्री"
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4210
 msgid "Error"
 msgstr "एरर"
 
@@ -6873,7 +6883,7 @@ msgid "Failed to create term translation"
 msgstr "टर्म अनुवाद बनाने में असफल"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2143
 msgid "Failed to create translation"
 msgstr "अनुवाद बनाने में असफल"
 
@@ -6885,7 +6895,7 @@ msgstr "विजेट बनाने में असफल"
 msgid "Failed to create widget area"
 msgstr "विजेट क्षेत्र बनाने में असफल"
 
-#: packages/admin/src/router.tsx:847
+#: packages/admin/src/router.tsx:848
 msgid "Failed to delete"
 msgstr "हटाने में असफल"
 
@@ -7015,7 +7025,7 @@ msgstr "वेलकम स्क्रीन बंद करने में �
 msgid "Failed to download a package file"
 msgstr "पैकेज फ़ाइल डाउनलोड करने में असफल"
 
-#: packages/admin/src/router.tsx:778
+#: packages/admin/src/router.tsx:779
 msgid "Failed to duplicate"
 msgstr "कॉपी बनाने में असफल"
 
@@ -7285,7 +7295,7 @@ msgstr "अपडेट की स्थिति प्राप्त कर�
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3084
 msgid "Failed to fetch user"
 msgstr "उपयोगकर्ता लाने में असफल"
 
@@ -7427,7 +7437,7 @@ msgid "Failed to load imports"
 msgstr "इम्पोर्ट लोड करने में असफल"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:151
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.mediaLoadFailed"
 msgstr "मीडिया लोड करने में असफल"
 
@@ -7486,7 +7496,7 @@ msgid "Failed to lock the entry"
 msgstr "एंट्री लॉक करने में असफल"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3173
 msgid "Failed to perform bulk action"
 msgstr "थोक कार्रवाई करने में असफल"
 
@@ -7503,9 +7513,9 @@ msgstr "आयात तैयार करने में असफल"
 msgid "Failed to probe URL"
 msgstr "URL की जाँच करने में असफल"
 
-#: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2353
 msgid "Failed to publish"
 msgstr "प्रकाशित करने में असफल"
 
@@ -7521,7 +7531,7 @@ msgstr "बायलाइन फ़ील्ड उपयोग को पढ�
 msgid "Failed to refresh path"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
 msgstr "{slug} को रजिस्टर करने में असफल"
 
@@ -7580,7 +7590,7 @@ msgstr "मीडिया इमेज बदलने में असफल"
 msgid "Failed to reply"
 msgstr "जवाब देने में असफल"
 
-#: packages/admin/src/router.tsx:757
+#: packages/admin/src/router.tsx:758
 msgid "Failed to restore"
 msgstr "पुनर्स्थापित करने में असफल"
 
@@ -7604,9 +7614,9 @@ msgstr "URL पुनः लिखने में असफल"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:3922
 msgid "Failed to save"
 msgstr "सहेजने में असफल"
 
@@ -7682,8 +7692,8 @@ msgstr "इम्पोर्ट शुरू करने में असफ�
 msgid "Failed to uninstall plugin"
 msgstr "प्लगइन अनइंस्टॉल करने में असफल"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2401
 msgid "Failed to unpublish"
 msgstr "अप्रकाशित करने में असफल"
 
@@ -7691,8 +7701,8 @@ msgstr "अप्रकाशित करने में असफल"
 msgid "Failed to unpublish content"
 msgstr "कंटेंट अप्रकाशित करने में असफल"
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2495
 msgid "Failed to unschedule"
 msgstr "शेड्यूल अनिर्धारित करने में असफल"
 
@@ -7700,7 +7710,7 @@ msgstr "शेड्यूल अनिर्धारित करने मे
 msgid "Failed to unschedule content"
 msgstr "कंटेंट का शेड्यूल हटाने में असफल"
 
-#: packages/admin/src/router.tsx:826
+#: packages/admin/src/router.tsx:827
 msgid "Failed to update"
 msgstr "अद्यतन करने में असफल"
 
@@ -7795,7 +7805,7 @@ msgstr "अनुभाग अद्यतन करने में असफ�
 msgid "Failed to update settings"
 msgstr "सेटिंग्स अपडेट करने में असफल"
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3137
 msgid "Failed to update status"
 msgstr "स्थिति अपडेट करने में असफल"
 
@@ -8011,7 +8021,7 @@ msgstr "फ़िल्टर बायलाइन प्रकार"
 msgid "Filter: {activeCount} selected"
 msgstr "फ़िल्टर: {activeCount} चुने गए"
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1242
 msgid "Find it in this entry’s revisions."
 msgstr "इसे इस एंट्री के रिविज़न में खोजें।"
 
@@ -8066,7 +8076,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "फ़ोकल पॉइंट। इसे खिसकाने के लिए ऐरो कीज़ का उपयोग करें।"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2991
 msgid "Folder"
 msgstr "फ़ोल्डर"
 
@@ -8074,7 +8084,7 @@ msgstr "फ़ोल्डर"
 msgid "Folder deleted"
 msgstr "फ़ोल्डर हटा दिया गया"
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2778
 msgid "Folder no longer exists"
 msgstr "फ़ोल्डर अब मौजूद नहीं है"
 
@@ -8177,12 +8187,12 @@ msgid "Gallery settings"
 msgstr "गैलरी सेटिंग्स"
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "General"
 msgstr "सामान्य"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3358
 msgid "General Settings"
 msgstr "सामान्य सेटिंग्स"
 
@@ -8231,7 +8241,7 @@ msgid "Go to block"
 msgstr "ब्लॉक पर जाएँ"
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "डैशबोर्ड पर जाएँ"
 
@@ -8306,27 +8316,27 @@ msgstr "हैंडल उपलब्ध नहीं है"
 msgid "Has fields to fix"
 msgstr "फ़ील्ड्स में सुधार की ज़रूरत है"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "हेडर कॉलम जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "हेडर कॉलम हटाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "हेडर पंक्ति"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "हेडर पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "हेडर पंक्ति हटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "हेडर"
 
@@ -8430,7 +8440,7 @@ msgid "Hide token"
 msgstr "टोकन छिपाएँ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.hideToolbar"
 msgstr "टूलबार छिपाएँ"
 
@@ -8589,7 +8599,7 @@ msgid "Iframe block options"
 msgstr "Iframe ब्लॉक विकल्प"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.image"
 msgstr "इमेज"
 
@@ -8739,7 +8749,7 @@ msgid "Import failed"
 msgstr "आयात असफल"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "वर्डप्रेस से आयात करें"
 
@@ -8856,7 +8866,7 @@ msgstr "अनुमानित बायलाइन शामिल करे
 msgid "Incompatible"
 msgstr "असंगत"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "कॉलम की चौड़ाई बढ़ाएँ"
 
@@ -8957,11 +8967,11 @@ msgstr "इमेज डालें"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "जब ब्राउज़र पूछे तो अपनी सुरक्षा कुंजी लगाएँ या टैप करें।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "बाद में पैराग्राफ़ डालें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "पहले पैराग्राफ़ डालें"
 
@@ -8973,8 +8983,8 @@ msgstr "कच्चा HTML डालें"
 msgid "Insert Section"
 msgstr "अनुभाग सम्मिलित करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "टेबल डालें"
 
@@ -9122,7 +9132,7 @@ msgstr "यह सुरक्षित सिस्टम प्रॉम्प
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "इसे कहीं और शुरू किया गया था, इसलिए अब इसकी योजना नहीं बदली जा सकती। इसकी प्रगति यहाँ दिखाई देगी।"
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2631
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "इसे रीड-ओनली रूप में दिखाया गया है। ट्रैश में मौजूद एंट्री को वहाँ से पुनर्स्थापित किया जा सकता है।"
 
@@ -9576,7 +9586,7 @@ msgstr "पूर्वावलोकन लोड करें"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4185
 msgid "Loading"
 msgstr "लोड हो रहा है"
 
@@ -9585,7 +9595,7 @@ msgid "Loading {pluralLower}…"
 msgstr "{pluralLower} लोड हो रहे हैं…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:14
+#: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
 msgstr ""
 
@@ -9611,8 +9621,8 @@ msgstr "कलेक्शन लोड हो रहा है..."
 msgid "Loading comments..."
 msgstr "कमेंट लोड हो रहे हैं..."
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4187
+#: packages/admin/src/router.tsx:4199
 msgid "Loading configuration..."
 msgstr "कॉन्फ़िगरेशन लोड हो रहा है..."
 
@@ -9710,7 +9720,7 @@ msgstr "उपयोग लोड हो रहा है"
 msgid "Loading widgets..."
 msgstr "विजेट लोड हो रहे हैं..."
 
-#: packages/admin/src/components/ContentList.tsx:860
+#: packages/admin/src/components/ContentList.tsx:859
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:992
 #: packages/admin/src/components/ContentList.tsx:1016
@@ -9742,7 +9752,7 @@ msgid "Loading..."
 msgstr "लोड हो रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.loading"
 msgstr "लोड हो रहा है…"
 
@@ -9757,8 +9767,8 @@ msgstr "स्थानीय समय"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:819
 #: packages/admin/src/components/ContentList.tsx:976
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
@@ -9924,11 +9934,11 @@ msgstr "markdown"
 msgid "Marketplace"
 msgstr "बाजार"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3536
 msgid "Marketplace browsing is no longer available."
 msgstr "मार्केटप्लेस ब्राउज़िंग अब उपलब्ध नहीं है।"
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "मार्केटप्लेस ब्राउज़िंग अब उपलब्ध नहीं है। इंस्टॉल किए गए प्लगइन्स को प्लगइन्स अनुभाग से प्रबंधित करें।"
 
@@ -9980,7 +9990,7 @@ msgstr "एमडीएक्स"
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "मीडिया"
 
@@ -10016,7 +10026,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "इस फ़ोल्डर का मीडिया मुख्य लाइब्रेरी में लौट आएगा। कोई फ़ाइल नहीं हटाई जाएगी।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:147
+#: packages/admin/src/locales/server.ts:162
 msgid "visualEditing.mediaLibrary"
 msgstr "मीडिया लाइब्रेरी"
 
@@ -10042,13 +10052,13 @@ msgstr "मीडिया पढ़ें"
 msgid "Media results"
 msgstr "मीडिया परिणाम"
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3241
 msgid "Media Usage"
 msgstr "मीडिया उपयोग"
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3242
 msgid "Media usage tracking"
 msgstr "मीडिया उपयोग ट्रैकिंग"
 
@@ -10131,7 +10141,7 @@ msgstr "मेनू का नाम बदला गया"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "मेनू"
 
@@ -10148,7 +10158,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "मेनू प्रबंधित करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "चयनित सेल मर्ज करें"
 
@@ -10206,7 +10216,7 @@ msgstr "मिनट"
 msgid "Missing SMTP configuration"
 msgstr "SMTP कॉन्फ़िगरेशन उपलब्ध नहीं है"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "मिश्रित"
 
@@ -10273,7 +10283,7 @@ msgstr "प्रदर्शन आकार के बारे में अ�
 msgid "More issues were found than are listed"
 msgstr "सूचीबद्ध समस्याओं से अधिक समस्याएँ मिलीं"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "टेबल के अधिक एक्शन"
 
@@ -10285,7 +10295,7 @@ msgstr "इस लिंक से एक से अधिक पोस्ट �
 msgid "Most Popular"
 msgstr "सबसे लोकप्रिय"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "\"{title}\" को कूड़ेदान में ले जाएँ? आप इसे बाद में पुनर्स्थापित कर सकते हैं."
 
@@ -10345,21 +10355,21 @@ msgstr "सबसे नीचे ले जाएँ"
 msgid "Move to top"
 msgstr "सबसे ऊपर ले जाएँ"
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:738
+#: packages/admin/src/components/ContentList.tsx:1700
 msgid "Move to trash"
 msgstr "कूड़ेदान में ले जाएं"
 
+#: packages/admin/src/components/ContentList.tsx:747
 #: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:1708
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "कूड़ेदान में ले जाएं"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:1706
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "कूड़ेदान में ले जाएं?"
@@ -10390,11 +10400,11 @@ msgstr "{moved} को {total} में से स्थान {position} प�
 msgid "Moved {name} to position {position} of {total}"
 msgstr "{name} को {total} में से स्थान {position} पर ले जाया गया"
 
-#: packages/admin/src/router.tsx:823
+#: packages/admin/src/router.tsx:824
 msgid "Moved {total} items to draft"
 msgstr "ड्राफ्ट में {total} आइटम ले जाया गया"
 
-#: packages/admin/src/router.tsx:844
+#: packages/admin/src/router.tsx:845
 msgid "Moved {total} items to trash"
 msgstr "{total} आइटम को कूड़ेदान में ले जाया गया"
 
@@ -10451,11 +10461,11 @@ msgstr "इमेज स्थानांतरित की गई"
 msgid "Moved to {0}"
 msgstr "{0} में ले जाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "टेबल के बाद वाले पैराग्राफ़ पर ले जाया गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "टेबल से पहले वाले पैराग्राफ़ पर ले जाया गया"
 
@@ -10474,7 +10484,7 @@ msgstr "{label} को ले जाना रद्द किया गया�
 msgid "Moving from another EmDash site?"
 msgstr "किसी अन्य EmDash साइट से ट्रांसफ़र कर रहे हैं?"
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1709
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "ट्रैश में ले जाया जा रहा है..."
@@ -10550,7 +10560,7 @@ msgstr "ध्यान देने की आवश्यकता है"
 msgid "Never"
 msgstr "कभी नहीं"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "new"
 msgstr "नया"
 
@@ -10585,11 +10595,11 @@ msgstr "नया बायलाइन फ़ील्ड"
 msgid "New collection"
 msgstr "नया कलेक्शन"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:954
 msgid "New content"
 msgstr "नया कंटेंट"
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3771
 msgid "New content type"
 msgstr "नया कंटेंट टाइप"
 
@@ -10653,6 +10663,10 @@ msgstr "नई टैक्सोनॉमी"
 msgid "New Taxonomy"
 msgstr "नई वर्गीकरण"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "नया संस्करण"
@@ -10696,7 +10710,7 @@ msgstr "अगले चरण में, {0} खुलेगा"
 msgid "Next, the browser's passkey window will open"
 msgstr "अगले चरण में, ब्राउज़र की पासकी विंडो खुलेगी"
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1728
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10707,7 +10721,7 @@ msgid "No (shared across translations)"
 msgstr "नहीं (अनुवादों में साझा)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:868
 msgid "No {0} yet."
 msgstr "अभी तक कोई {0} नहीं।"
 
@@ -10895,12 +10909,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "इस कोड में कोई iframe नहीं मिला। स्क्रिप्ट चलाने वाले एम्बेड के लिए HTML ब्लॉक का उपयोग करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.noImageSelected"
 msgstr "कोई इमेज चयनित नहीं"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:150
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noImagesFound"
 msgstr "कोई इमेज नहीं मिली"
 
@@ -11009,7 +11023,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "कोई मॉडरेशन नहीं (सभी को स्वतः स्वीकृत करें)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:180
 msgid "visualEditing.noOpenComments"
 msgstr "कोई खुला कमेंट नहीं"
 
@@ -11074,8 +11088,8 @@ msgstr "अभी कोई रिलेशन नहीं।"
 msgid "No results"
 msgstr "कोई परिणाम नहीं"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:865
+#: packages/admin/src/components/ContentList.tsx:882
 msgid "No results for \"{activeSearch}\""
 msgstr "\"{activeSearch}\" के लिए कोई परिणाम नहीं"
 
@@ -11186,7 +11200,7 @@ msgstr "सहेजा नहीं गया"
 msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1727
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11280,12 +11294,12 @@ msgid "On"
 msgstr "चालू"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:176
+#: packages/admin/src/locales/server.ts:191
 msgid "visualEditing.onField"
 msgstr "{field} पर"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:177
+#: packages/admin/src/locales/server.ts:192
 msgid "visualEditing.onBlock"
 msgstr "ब्लॉक पर"
 
@@ -11362,7 +11376,7 @@ msgid "Open folder {0}"
 msgstr "फ़ोल्डर {0} खोलें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.openInAdmin"
 msgstr "एडमिन में खोलें"
 
@@ -11409,6 +11423,7 @@ msgstr "Windows सेटिंग्स खोलें"
 msgid "Open WordPress Profile"
 msgstr "वर्डप्रेस प्रोफ़ाइल खोलें"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -11568,11 +11583,11 @@ msgstr "पैकेज डाइजेस्ट"
 msgid "Package downloaded"
 msgstr "पैकेज डाउनलोड हो गया"
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4096
 msgid "Page not found"
 msgstr "पेज नहीं मिला"
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4225
 msgid "Page Not Found"
 msgstr "पृष्ठ नहीं मिला"
 
@@ -11600,11 +11615,11 @@ msgstr "पृष्ठों"
 msgid "Paragraph"
 msgstr "अनुच्छेद"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "टेबल के बाद पैराग्राफ़ जोड़ा गया"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "टेबल से पहले पैराग्राफ़ जोड़ा गया"
 
@@ -11802,7 +11817,7 @@ msgstr "प्रति पेज"
 msgid "Period"
 msgstr "अवधि"
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "\"{title}\" को स्थायी रूप से हटाएं? इसे असंपादित नहीं किया जा सकता है।"
 
@@ -11880,7 +11895,7 @@ msgid "Please enter a valid URL"
 msgstr "क्रुपया मान्य URL दर्ज करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "लगाना"
 
@@ -11918,8 +11933,8 @@ msgid "Plugin details"
 msgstr "प्लगइन विवरण"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3478
+#: packages/admin/src/router.tsx:3486
 msgid "Plugin Details"
 msgstr "प्लगइन विवरण"
 
@@ -11944,7 +11959,7 @@ msgstr "प्लगइन एरर ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "प्लगइन इंस्टॉल करने के लिए स्पष्ट सहमति आवश्यक है"
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3470
 msgid "Plugin Marketplace"
 msgstr "प्लगइन मार्केटप्लेस"
 
@@ -11984,7 +11999,7 @@ msgid "Plugin Permissions"
 msgstr "प्लगइन अनुमतियाँ"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Plugin Registry"
 msgstr "प्लगइन रजिस्ट्री"
 
@@ -11993,8 +12008,8 @@ msgstr "प्लगइन रजिस्ट्री"
 msgid "Plugin registry configuration error"
 msgstr "प्लगइन रजिस्ट्री कॉन्फ़िगरेशन एरर"
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3463
+#: packages/admin/src/router.tsx:3500
 msgid "Plugin registry is not configured."
 msgstr "प्लगइन रजिस्ट्री कॉन्फ़िगर नहीं की गई है।"
 
@@ -12004,7 +12019,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "प्लगइन ने {0} के साथ प्रतिक्रिया दी: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4057
 msgid "Plugin Settings"
 msgstr "प्लगइन सेटिंग्स"
 
@@ -12035,7 +12050,7 @@ msgstr "प्लगइन विजेट एरर"
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3412
 msgid "Plugins"
 msgstr "प्लग-इन"
 
@@ -12151,7 +12166,7 @@ msgstr "ड्राफ्ट का पूर्वावलोकन करे
 msgid "Preview of {0}"
 msgstr "{0} का पूर्वावलोकन"
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1474
 msgid "Preview opens once your edits are saved"
 msgstr "आपके बदलाव सहेजे जाने के बाद पूर्वावलोकन खुलता है"
 
@@ -12235,13 +12250,13 @@ msgid "Publication date"
 msgstr "प्रकाशन दिनांक"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.publish"
 msgstr "प्रकाशित करें"
 
-#: packages/admin/src/components/ContentList.tsx:622
+#: packages/admin/src/components/ContentList.tsx:621
+#: packages/admin/src/components/ContentList.tsx:641
 #: packages/admin/src/components/ContentList.tsx:642
-#: packages/admin/src/components/ContentList.tsx:643
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12257,7 +12272,7 @@ msgid "Publish changes?"
 msgstr "बदलाव प्रकाशित करें?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.publishFailed"
 msgstr "प्रकाशन असफल रहा। अपनी अनुमतियाँ जाँचें और फिर से प्रयास करें।"
 
@@ -12275,7 +12290,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "कंटेंट प्रकाशित, अप्रकाशित, शेड्यूल और अनशेड्यूल करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:143
 msgid "visualEditing.published"
 msgstr "प्रकाशित"
 
@@ -12288,7 +12303,7 @@ msgstr "प्रकाशित"
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "प्रकाशित"
 
@@ -12301,7 +12316,7 @@ msgstr "प्रकाशित {0}"
 msgid "Published {liveSince}"
 msgstr "प्रकाशित {liveSince}"
 
-#: packages/admin/src/router.tsx:800
+#: packages/admin/src/router.tsx:801
 msgid "Published {total} items"
 msgstr "{total} आइटम प्रकाशित"
 
@@ -12338,7 +12353,7 @@ msgid "Publishing summary"
 msgstr "प्रकाशन सारांश"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.publishing"
 msgstr "प्रकाशित हो रहा है…"
 
@@ -12441,7 +12456,7 @@ msgid "Read your taxonomies and terms"
 msgstr "अपनी वर्गीकरण और शर्तें पढ़ें"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2593
 msgid "Read-only"
 msgstr "रीड-ओनली"
 
@@ -12532,7 +12547,7 @@ msgstr "लॉगिन करने के लिए पुनः निर्�
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3598
 msgid "Redirects"
 msgstr "रीडायरेक्ट"
 
@@ -12581,7 +12596,7 @@ msgid "Refresh cached pages and object cache entries"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.refreshPage"
 msgstr "पेज रीफ़्रेश करें"
 
@@ -12638,7 +12653,7 @@ msgstr "पंजीकरण रद्द कर दिया गया था 
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Registry"
 msgstr "रजिस्ट्री"
 
@@ -12647,7 +12662,7 @@ msgstr "रजिस्ट्री"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3807
 msgid "Relations"
 msgstr "रिलेशन"
 
@@ -12666,12 +12681,17 @@ msgstr "रिलीज़ CID"
 msgid "Release is too new to install"
 msgstr "इंस्टॉल करने के लिए रिलीज़ बहुत नई है"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "रिलीज़ नोट्स"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:21
+msgid "adminShell.reload"
+msgstr ""
+
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
+#: packages/admin/src/router.tsx:2618
 msgid "Reload"
 msgstr "रीलोड करें"
 
@@ -12683,7 +12703,7 @@ msgstr "फिर से प्रयास करने से पहले EmD
 msgid "Reload page"
 msgstr "पेज रीलोड करें"
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2609
 msgid "Reloading the admin"
 msgstr "एडमिन रीलोड हो रहा है"
 
@@ -12692,7 +12712,7 @@ msgid "Reloading the plan…"
 msgstr "योजना रीलोड हो रही है…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:146
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.removeImage"
 msgstr "हटाएँ"
 
@@ -12962,7 +12982,7 @@ msgid "Repeating group of fields"
 msgstr "फ़ील्ड का दोहराव वाला समूह"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.replaceImage"
 msgstr "बदलें"
 
@@ -13075,7 +13095,7 @@ msgid "Replacing original..."
 msgstr "मूल इमेज बदली जा रही है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:184
 msgid "visualEditing.reply"
 msgstr "जवाब दें"
 
@@ -13162,7 +13182,7 @@ msgstr "{resendCooldown}s में पुनः भेजें"
 msgid "Reset"
 msgstr "रीसेट करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "कॉलम की चौड़ाई रीसेट करें"
 
@@ -13219,7 +13239,7 @@ msgid "Resize settings panel"
 msgstr "सेटिंग्स पैनल का आकार बदलें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:170
+#: packages/admin/src/locales/server.ts:185
 msgid "visualEditing.resolve"
 msgstr "सुलझाएँ"
 
@@ -13245,7 +13265,7 @@ msgstr "प्रकाशक हैंडल सत्यापित किय
 msgid "Restart numbering"
 msgstr "क्रमांकन फिर से शुरू करें"
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1859
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13302,7 +13322,7 @@ msgstr "सेवानिवृत्त"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4213
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13357,7 +13377,7 @@ msgstr "पुनः प्रयास हो रहा है…"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "पुन: प्रयोज्य कंटेंट ब्लॉक आप किसी भी कंटेंट में सम्मिलित कर सकते हैं"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2046
 msgid "Reverted to published version"
 msgstr "प्रकाशित संस्करण पर वापस लौटाया गया"
 
@@ -13509,17 +13529,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "मार्ग: {0} · अनुमति: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "ऊपर पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "नीचे पंक्ति जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "पंक्तियाँ"
 
@@ -13603,7 +13623,7 @@ msgid "Save draft"
 msgstr "ड्राफ़्ट सहेजें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.saveFailed"
 msgstr "सहेजना असफल"
 
@@ -13634,7 +13654,7 @@ msgid "Save Settings"
 msgstr "सेटिंग्स सेव करें"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.saved"
 msgstr "सहेजा गया"
 
@@ -13687,7 +13707,7 @@ msgid "Saving..."
 msgstr "सहेजा जा रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.saving"
 msgstr "सहेजा जा रहा है…"
 
@@ -13734,7 +13754,7 @@ msgstr "शेड्यूल हटाया गया"
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
 #: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
 msgstr "अनुसूचित"
 
@@ -13832,12 +13852,12 @@ msgid "Search"
 msgstr "खोज"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:580
 msgid "Search {0}"
 msgstr "खोजें {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:579
 msgid "Search {0}..."
 msgstr "खोजें {0}..."
 
@@ -14064,7 +14084,7 @@ msgstr "अनुभाग शीर्षक"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3605
 msgid "Sections"
 msgstr "धारा"
 
@@ -14080,7 +14100,7 @@ msgstr "अपने खाते को सुरक्षित करें"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3253
 msgid "Security"
 msgstr "सुरक्षा"
 
@@ -14122,7 +14142,7 @@ msgstr "सुरक्षा एरर। सुनिश्चित करे
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3252
 msgid "Security Settings"
 msgstr "सुरक्षा सेटिंग्स"
 
@@ -14156,7 +14176,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "{label} चुनें"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1594
 msgid "Select {title}"
 msgstr "{title} चुनें"
 
@@ -14190,7 +14210,7 @@ msgid "Select a release before verifying it"
 msgstr "रिलीज़ सत्यापित करने से पहले उसे चुनें"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:790
 msgid "Select all on this page"
 msgstr "इस पृष्ठ पर सभी का चयन करें"
 
@@ -14202,7 +14222,7 @@ msgstr "सभी आउटगोइंग ईमेल भेजने वा�
 msgid "Select at least one entry."
 msgstr "कम से कम एक एंट्री चुनें।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "कॉलम चुनें"
 
@@ -14269,11 +14289,11 @@ msgstr "लोगो चुनें"
 msgid "Select media"
 msgstr "मीडिया का चयन करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "पंक्ति चुनें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "टेबल चुनें"
 
@@ -14282,7 +14302,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "टेक्स्ट चुनें और \"कमेंट करें\" दबाएँ, या पूरी एंट्री पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:198
+#: packages/admin/src/locales/server.ts:213
 msgid "visualEditing.selectionOneParagraph"
 msgstr "कमेंट करने के लिए एक ही पैराग्राफ़ के भीतर टेक्स्ट चुनें"
 
@@ -14291,7 +14311,7 @@ msgstr "कमेंट करने के लिए एक ही पैरा
 msgid "Select text within one paragraph to comment on it"
 msgstr "कमेंट करने के लिए एक ही पैराग्राफ़ के भीतर टेक्स्ट चुनें"
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:723
 msgid "Select up to 50 posts at a time."
 msgstr "एक बार में अधिकतम 50 पोस्ट चुनें।"
 
@@ -14333,7 +14353,7 @@ msgstr "चयनित मीडिया"
 msgid "Selected posts"
 msgstr "चयनित पोस्ट"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "चयन"
 
@@ -14344,7 +14364,7 @@ msgstr "चयन एक्शन"
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3277
 msgid "Self-Signup Domains"
 msgstr "स्व-साइनअप डोमेन"
 
@@ -14410,7 +14430,7 @@ msgstr "भेजा जा रहा है..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3389
 msgid "SEO"
 msgstr "एसईओ"
 
@@ -14421,7 +14441,7 @@ msgid "SEO settings"
 msgstr "SEO सेटिंग्स"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3388
 msgid "SEO Settings"
 msgstr "एसईओ सेटिंग्स"
 
@@ -14463,9 +14483,9 @@ msgstr "भूमिका सेट करें"
 msgid "Set to 0 to never close comments automatically."
 msgstr "कमेंट स्वचालित रूप से कभी बंद न करने के लिए 0 पर सेट करें।"
 
-#: packages/admin/src/components/ContentList.tsx:664
+#: packages/admin/src/components/ContentList.tsx:663
+#: packages/admin/src/components/ContentList.tsx:683
 #: packages/admin/src/components/ContentList.tsx:684
-#: packages/admin/src/components/ContentList.tsx:685
 msgid "Set to draft"
 msgstr "ड्राफ्ट पर सेट करें"
 
@@ -14503,7 +14523,7 @@ msgstr "की स्थापना..."
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "सेटिंग्स"
 
@@ -14639,7 +14659,7 @@ msgstr "नई एंट्री बनाने के लिए एक बट
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3338
 msgid "Sidebars"
 msgstr "साइडबार"
 
@@ -14918,7 +14938,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "Social Links"
 msgstr "सामाजिक कड़ियाँ"
 
@@ -14935,7 +14955,7 @@ msgstr "सोशल मीडिया प्रोफ़ाइल लिंक
 msgid "Social Profiles"
 msgstr "सामाजिक रूपरेखाएं"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3373
 msgid "Social Settings"
 msgstr "सोशल सेटिंग्स"
 
@@ -14980,7 +15000,7 @@ msgstr "कुछ मीडिया लिंक फ़ाइलों से �
 msgid "Some references point to content that is not in the package"
 msgstr "कुछ संदर्भ उस कंटेंट की ओर इशारा करते हैं जो पैकेज में नहीं है"
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1284
 msgid "Someone"
 msgstr "किसी"
 
@@ -15048,7 +15068,7 @@ msgstr "अवांछित ईमेल"
 msgid "Spam"
 msgstr "अवांछित ईमेल"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "मर्ज किया गया सेल विभाजित करें"
 
@@ -15138,8 +15158,8 @@ msgstr "STARTTLS (पोर्ट 587)"
 msgid "State"
 msgstr "स्थिति"
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:511
+#: packages/admin/src/components/ContentList.tsx:811
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15266,8 +15286,8 @@ msgid "System Fields"
 msgstr "सिस्टम फ़ील्ड"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15281,16 +15301,16 @@ msgstr "टेबल सेल केवल टेक्स्ट, लिंक 
 msgid "Table controls"
 msgstr "टेबल नियंत्रण"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "टेबल हटाई गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "टेबल जोड़ी गई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "टेबल आकार"
 
@@ -15331,7 +15351,7 @@ msgstr "लक्ष्य स्थान"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3576
 msgid "Taxonomies"
 msgstr "वर्गीकरण"
 
@@ -15444,12 +15464,12 @@ msgid "Text here can’t take a comment"
 msgstr "यहाँ के टेक्स्ट पर कमेंट नहीं किया जा सकता"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:202
+#: packages/admin/src/locales/server.ts:217
 msgid "visualEditing.selectionUnsupported"
 msgstr "यहाँ के टेक्स्ट पर कमेंट नहीं किया जा सकता। इसके बजाय पूरे फ़ील्ड पर कमेंट करें।"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:194
+#: packages/admin/src/locales/server.ts:209
 msgid "visualEditing.selectionTooLong"
 msgstr "वह चयन कमेंट करने के लिए बहुत लंबा है"
 
@@ -15477,7 +15497,7 @@ msgstr "{1} पर {0} फ़ील्ड, जो इससे लिंक ह�
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "{1} पर {0} फ़ील्ड, जो उन एंट्रीज़ को चुनता है जिनसे यह लिंक होता है"
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1217
 msgid "The admin was updated"
 msgstr "एडमिन अपडेट किया गया"
 
@@ -15758,7 +15778,7 @@ msgstr "पैकेज का कंटेंट इस साइट पर ल
 msgid "The package’s file index is not valid."
 msgstr "पैकेज का फ़ाइल इंडेक्स मान्य नहीं है।"
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4227
 msgid "The page you're looking for doesn't exist."
 msgstr "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है।"
 
@@ -15913,7 +15933,7 @@ msgstr "विषय"
 msgid "Theme \"{id}\" not found"
 msgstr "थीम \"{id}\" नहीं मिली"
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3527
 msgid "Theme Details"
 msgstr "थीम विवरण"
 
@@ -15922,7 +15942,7 @@ msgstr "थीम विवरण"
 msgid "Theme ID: {0}"
 msgstr "थीम आईडी: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3519
 msgid "Theme Marketplace"
 msgstr "थीम मार्केटप्लेस"
 
@@ -15967,7 +15987,7 @@ msgstr "हो सकता है ये नवीनतम कमेंट न
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "ये उपकरण इंस्टॉलेशन के बाद तब तक अक्षम रहते हैं जब तक आप एजेंट एक्सेस को स्पष्ट रूप से सक्षम नहीं करते।"
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1287
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr "उन्होंने इसका प्रकाशन या शेड्यूल बदला, या इसके ड्राफ़्ट को बदल दिया।"
 
@@ -15980,7 +16000,7 @@ msgid "This block can’t take a comment yet"
 msgstr "इस ब्लॉक पर अभी कमेंट नहीं किया जा सकता"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:206
+#: packages/admin/src/locales/server.ts:221
 msgid "visualEditing.selectionUnkeyed"
 msgstr "इस ब्लॉक पर अभी कमेंट नहीं किया जा सकता। एंट्री सहेजें, फिर दोबारा कोशिश करें।"
 
@@ -16080,15 +16100,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr "आपके खोलने के बाद यह एंट्री कहीं और बदल गई।"
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1590
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "यह एंट्री कहीं और बदल गई। फिर भी सहेजें, या नया संस्करण पाने के लिए रीलोड करें।"
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "यह एंट्री मौजूद नहीं है या प्रकाशित नहीं है। आपकी भूमिका केवल प्रकाशित कंटेंट देख सकती है।"
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2581
 msgid "This entry doesn't exist or was deleted."
 msgstr "यह एंट्री मौजूद नहीं है या हटा दी गई थी।"
 
@@ -16112,7 +16132,7 @@ msgstr "यह एंट्री अभी भी लोड हो रही �
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "इस एंट्री का प्रकाशन समय {lateness} पहले था लेकिन यह प्रकाशित नहीं हुई। संभव है कि शेड्यूल किया गया प्रकाशन चल न रहा हो।"
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
 msgstr "इस एंट्री को ट्रैश में ले जाया गया या हटा दिया गया"
 
@@ -16494,8 +16514,8 @@ msgstr "समय {zoneName} में दिखाए गए हैं। आ�
 msgid "Timezone"
 msgstr "समयक्षेत्र"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
+#: packages/admin/src/components/ContentList.tsx:510
+#: packages/admin/src/components/ContentList.tsx:800
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
@@ -16542,11 +16562,11 @@ msgstr "आज"
 msgid "Toggle"
 msgstr "टॉगल करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "हेडर कॉलम टॉगल करें"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "हेडर पंक्ति टॉगल करें"
 
@@ -16603,7 +16623,7 @@ msgstr "ट्रैक करें कि आपके कंटेंट म�
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Transfer"
 msgstr "ट्रांसफ़र"
 
@@ -16632,7 +16652,7 @@ msgstr "अनुवाद हो रहा है..."
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2137
 msgid "Translation created"
 msgstr "अनुवाद बनाया गया"
 
@@ -16653,7 +16673,7 @@ msgstr "कचरा"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:564
 msgid "Trash"
 msgstr "कचरा"
 
@@ -16713,7 +16733,7 @@ msgstr "पुनः प्रयास करें"
 msgid "Try Again"
 msgstr "पुनः प्रयास करें"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1475
 msgid "Try again in a moment."
 msgstr "कुछ क्षणों में फिर से प्रयास करें।"
 
@@ -16904,7 +16924,7 @@ msgid "Unknown role"
 msgstr "अज्ञात भूमिका"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:174
+#: packages/admin/src/locales/server.ts:189
 msgid "visualEditing.unknownUser"
 msgstr "अज्ञात उपयोगकर्ता"
 
@@ -16928,7 +16948,7 @@ msgid "Unnamed passkey"
 msgstr "अनाम पासकी"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:175
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.unnamedUser"
 msgstr "बिना नाम का उपयोगकर्ता"
 
@@ -16957,12 +16977,12 @@ msgstr "अप्रकाशित करें {itemLabel}"
 msgid "Unpublish {itemLabel}?"
 msgstr "{itemLabel} को अप्रकाशित करें?"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Unpublished"
 msgstr "अप्रकाशित"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.unpublishedChanges"
 msgstr "अप्रकाशित बदलाव"
 
@@ -16975,7 +16995,7 @@ msgid "Unresolved assignment"
 msgstr "अपूर्ण असाइनमेंट"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.unsaved"
 msgstr "असहेजा"
 
@@ -16988,7 +17008,7 @@ msgstr "असहेजे बदलाव"
 msgid "Unsaved content may leave your site"
 msgstr "असहेजा कंटेंट आपकी साइट से बाहर भेजा जा सकता है"
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2106
 msgid "Unscheduled"
 msgstr "अनिर्धारित"
 
@@ -17067,10 +17087,6 @@ msgstr "साइट सेटिंग अपडेट करें"
 msgid "Update the {0} details"
 msgstr "{0} विवरण अद्यतन करें"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "नवीनतम सुधार पाने के लिए अपने प्रोजेक्ट में emdash पैकेज अपडेट करें और पुनः डिप्लॉय करें।"
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17100,6 +17116,10 @@ msgstr "पर अद्यतन किया गया"
 msgid "Updating content URLs..."
 msgstr "कंटेंट URL अपडेट किया जा रहा है..."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
 msgstr "योजना अपडेट हो रही है…"
@@ -17118,7 +17138,7 @@ msgid "Updating..."
 msgstr "अद्यतन किया जा रहा है..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:160
 msgid "visualEditing.uploadImage"
 msgstr "अपलोड करें"
 
@@ -17228,7 +17248,7 @@ msgid "Uploading"
 msgstr "अपलोड हो रहा है"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} अपलोड हो रहा है…"
 
@@ -17458,7 +17478,7 @@ msgstr "उपयोगकर्ता नाम"
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3627
 msgid "Users"
 msgstr "उपयोगकर्ताओं"
 
@@ -17591,7 +17611,7 @@ msgstr "लाइव देखें"
 msgid "View mode"
 msgstr "दृश्य मोड"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1683
 msgid "View published"
 msgstr "प्रकाशित देखें"
 
@@ -17896,7 +17916,7 @@ msgstr "विजेट अद्यतन किया गया"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "विजेट"
 
@@ -17905,7 +17925,7 @@ msgstr "विजेट"
 msgid "Width"
 msgstr "चौड़ाई"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "चौड़ाई"
 
@@ -17951,13 +17971,13 @@ msgstr "काम चल रहा है…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:166
+#: packages/admin/src/locales/server.ts:181
 msgid "visualEditing.newComment"
 msgstr "कमेंट लिखें"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:168
+#: packages/admin/src/locales/server.ts:183
 msgid "visualEditing.writeReply"
 msgstr "जवाब लिखें"
 
@@ -18005,7 +18025,7 @@ msgstr "वाईएएमएल"
 msgid "Yearly"
 msgstr "सालाना"
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1731
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18093,7 +18113,7 @@ msgstr "इस साइट को ट्रांसफ़र करने क�
 msgid "You need admin permissions to view this page."
 msgstr "इस पेज को देखने के लिए आपको व्यवस्थापक अनुमतियों की आवश्यकता है।"
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3189
 msgid "You need Editor permissions to moderate comments."
 msgstr "कमेंट मॉडरेट करने के लिए आपको संपादक की अनुमति की आवश्यकता है।"
 
@@ -18134,6 +18154,10 @@ msgstr "आप <0>{roleName}</0> के रूप में साइन अप 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
 msgstr "आप ऑफ़लाइन हैं"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
+msgstr ""
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
@@ -18221,11 +18245,11 @@ msgstr "आपका ड्राफ़्ट {when} वाले संस्�
 msgid "Your earlier edits weren’t kept"
 msgstr "आपके पहले के बदलाव सहेजे नहीं गए"
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1218
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr "आपके बदलाव अभी भी इस पेज पर हैं। दूसरों के साथ संपादित करने के लिए इसे रीलोड करें।"
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1439
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr "आपके बदलाव सहेजे नहीं जा सके, इसलिए यह नहीं चला। फिर से प्रयास करें।"
 
@@ -18249,7 +18273,7 @@ msgstr "आपका इंस्टाग्राम उपयोगकर्�
 msgid "Your last edits weren’t saved"
 msgstr "आपके अंतिम बदलाव सहेजे नहीं गए"
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1251
 msgid "Your latest edits couldn’t be saved"
 msgstr "आपके नवीनतम बदलाव सहेजे नहीं जा सके"
 
@@ -18275,11 +18299,11 @@ msgstr "आपका नाम (वैकल्पिक)"
 msgid "Your Role"
 msgstr "आपकी भूमिका"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "आपकी भूमिका आपकी अपनी एंट्रीज़ को केवल तभी संपादित कर सकती है जब वे ड्राफ़्ट में हों।"
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2597
 msgid "Your role can't edit this entry."
 msgstr "आपकी भूमिका इस एंट्री को संपादित नहीं कर सकती।"
 
@@ -18314,15 +18338,15 @@ msgstr "आपका ट्विटर/एक्स हैंडल (जैस�
 msgid "Your unsaved changes will be lost."
 msgstr "आपके असहेजे बदलाव खो जाएँगे।"
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1241
 msgid "Your unsaved edits are in a recovery revision"
 msgstr "आपके असहेजे बदलाव एक रिकवरी रिविज़न में हैं"
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1226
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr "आपके असहेजे बदलाव एक रिकवरी रिविज़न में हैं। दूसरों के साथ संपादित करने के लिए पेज रीलोड करें।"
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1230
 msgid "Your unsaved edits couldn’t be kept"
 msgstr "आपके असहेजे बदलाव सुरक्षित नहीं रखे जा सके"
 

@@ -1,5 +1,21 @@
 # @emdash-cms/auth
 
+## 1.8.0
+
+### Patch Changes
+
+- [#5390](https://github.com/emdash-cms/emdash/pull/5390) [`c1ddce4`](https://github.com/emdash-cms/emdash/commit/c1ddce466e18b586322ca79c3c65267463e7b9e4) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds the exported `Actor` and `PermissionResource` types, and an optional `resource` argument (`{ collection?: string }`) to `hasPermission()` and `canActOnOwn()`. Existing calls compile and return the same results; the resource does not change any decision yet.
+
+- [#5148](https://github.com/emdash-cms/emdash/pull/5148) [`42e2ba6`](https://github.com/emdash-cms/emdash/commit/42e2ba657be1c5b726de0c27c02cca38b43495d5) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes users staying unverified after they prove they own their email address. Signing in with an emailed magic link or recovery link now marks the address verified. So does signing in through, or linking, a GitHub, Google, or Microsoft account whose provider has verified the same address. Links from `createMagicLinkUrl()`, such as sign-in handover links, are not emailed, so using one does not verify the address.
+  
+  The owner created through passkey setup now starts with a verified address, so comment notifications reach them.
+  
+  Includes database migration `101_verify_setup_owner_email`, which runs with your site's other migrations. It changes no schema. It marks the owner of an existing site verified: the first user created on the site, if they are still an admin, have a passkey, and have no linked provider account. It changes at most one row and is safe to rerun. Rolling it back does not unverify the owner.
+  
+  Other existing users, including owners who don't match those conditions, stay unverified after upgrading until they next sign in with a magic link, a recovery link, or a provider account. Signing in with a passkey does not verify an address.
+  
+  Custom `AuthAdapter` implementations can add the optional `markEmailVerified(id, email)` method, which marks the address verified only if it still matches. Without it, EmDash falls back to `updateUser()`.
+
 ## 1.7.1
 
 ### Patch Changes
