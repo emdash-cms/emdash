@@ -91,12 +91,12 @@ A token from `generatePreviewToken()` is base64url JSON and starts with `eyJ`, s
 
 `resolvePreviewLink(db, token, secret, now)` in `preview/links.ts` replaces the middleware's `verifyPreview()` and returns one of four outcomes:
 
-| Outcome   | When                                                                                                                                        | Result                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `valid`   | A share link passes every check below, or a legacy token verifies                                                                           | The page renders the entry's draft, as today               |
-| `expired` | A share link's signature verifies but it has expired or its row was deleted, or a legacy token's signature verifies but it has expired     | `410` page for a document request                          |
-| `revoked` | The link was turned off, or its creator is deleted, disabled, or can't read drafts                                                          | `410` page for a document request                          |
-| `invalid` | A malformed token, a bad signature, or a row whose entry doesn't match the signed `contentId`                                               | Treated as if the request had no `_preview` value, as today |
+| Outcome   | When                                                                                                                                   | Result                                                      |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `valid`   | A share link passes every check below, or a legacy token verifies                                                                      | The page renders the entry's draft, as today                |
+| `expired` | A share link's signature verifies but it has expired or its row was deleted, or a legacy token's signature verifies but it has expired | `410` page for a document request                           |
+| `revoked` | The link was turned off, or its creator is deleted, disabled, or can't read drafts                                                     | `410` page for a document request                           |
+| `invalid` | A malformed token, a bad signature, or a row whose entry doesn't match the signed `contentId`                                          | Treated as if the request had no `_preview` value, as today |
 
 The checks run in this order:
 
@@ -137,19 +137,19 @@ The strings have stable message ids: `previewLinkPage.expired`, `previewLinkPage
 
 Migration `103_preview_links` creates `_emdash_preview_links`:
 
-| Column           | Type    | Notes                                                          |
-| ---------------- | ------- | -------------------------------------------------------------- |
-| `id`             | text    | Primary key; a ULID that is part of the token                  |
-| `collection`     | text    | Not null                                                       |
-| `entry_id`       | text    | Not null; the per-locale row id                                |
+| Column           | Type    | Notes                                                                  |
+| ---------------- | ------- | ---------------------------------------------------------------------- |
+| `id`             | text    | Primary key; a ULID that is part of the token                          |
+| `collection`     | text    | Not null                                                               |
+| `entry_id`       | text    | Not null; the per-locale row id                                        |
 | `label`          | text    | `null` when the link has no label; the API accepts up to 80 characters |
-| `created_by`     | text    | Not null; no foreign key                                       |
-| `created_at`     | text    | Not null; ISO timestamp                                        |
-| `expires_at`     | text    | Not null; ISO timestamp                                        |
-| `revoked_at`     | text    | Set when the link is turned off                                |
-| `revoked_by`     | text    | Who turned it off                                              |
-| `last_viewed_at` | text    | When it was last opened                                        |
-| `view_count`     | integer | Not null, default `0`                                          |
+| `created_by`     | text    | Not null; no foreign key                                               |
+| `created_at`     | text    | Not null; ISO timestamp                                                |
+| `expires_at`     | text    | Not null; ISO timestamp                                                |
+| `revoked_at`     | text    | Set when the link is turned off                                        |
+| `revoked_by`     | text    | Who turned it off                                                      |
+| `last_viewed_at` | text    | When it was last opened                                                |
+| `view_count`     | integer | Not null, default `0`                                                  |
 
 Indexes: `idx__emdash_preview_links_entry` on `(collection, entry_id)`, `idx__emdash_preview_links_created_by` on `created_by`, and `idx__emdash_preview_links_expires_at` on `expires_at`.
 
@@ -184,11 +184,11 @@ This adds no permission strings.
 
 API token scope rules in `astro/middleware/auth.ts`, placed so the first match wins:
 
-| Path prefix                          | Method | Scope             |
-| ------------------------------------ | ------ | ----------------- |
-| `/_emdash/api/preview-links/revoke`  | Write  | `settings:manage` |
-| `/_emdash/api/preview-links`         | `GET`  | `settings:read`   |
-| `/_emdash/api/preview-links`         | Write  | `content:write`   |
+| Path prefix                         | Method | Scope             |
+| ----------------------------------- | ------ | ----------------- |
+| `/_emdash/api/preview-links/revoke` | Write  | `settings:manage` |
+| `/_emdash/api/preview-links`        | `GET`  | `settings:read`   |
+| `/_emdash/api/preview-links`        | Write  | `content:write`   |
 
 The entry routes fall under the existing `/_emdash/api/content` rules, and the settings routes under the existing `/_emdash/api/settings` rules.
 
