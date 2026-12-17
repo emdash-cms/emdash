@@ -3773,98 +3773,95 @@ export function ContentEditor({
 							className="flex-1 overflow-y-auto overflow-x-hidden bg-kumo-base"
 							style={isBelowLg ? { paddingTop: ADMIN_HEADER_HEIGHT_PX } : undefined}
 						>
-							<fieldset disabled={readOnly} className="contents">
-								{isBelowLg && blockSidebarPanel?.type !== "image" && (
-									<div className="flex justify-end px-4 pt-3">
-										<MobileSettingsCloseButton />
-									</div>
-								)}
-								<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
-									{isBelowLg &&
-										!room &&
-										!isNew &&
-										supportsDrafts &&
-										supportsRevisions &&
-										onAutosave &&
-										onSave &&
-										!blockSidebarPanel && (
-											<div className="border-b border-kumo-line p-4 sm:hidden">
-												<Button
-													type="submit"
-													variant="secondary"
-													className="w-full"
-													icon={<FloppyDisk />}
-													loading={Boolean(saveFeedbackActive)}
-													disabled={isContentSaveBlocked || autosaveFeedbackActive}
-													data-keep-mobile-sidebar-open=""
-												>
-													{t`Save draft`}
-												</Button>
-											</div>
-										)}
-									<EditorFieldRenderContext.Provider value={renderPanelField}>
-										<RoomContentSettingsPanel
-											room={room}
-											layoutSections={layoutSections}
-											shownSections={shownSections}
-											collection={collection}
-											item={item}
-											isNew={isNew}
-											manifest={manifest}
-											entryLocale={entryLocale}
-											slug={slug}
-											onSlugChange={handleSlugChange}
-											status={status}
-											supportsDrafts={supportsDrafts}
-											isLive={isLive}
-											hasPendingChanges={hasPendingChanges}
-											publishingState={publishingState}
-											publishingDisabled={publishingPending || hasSaveConflict || isViewing}
-											canSchedule={canSchedule}
-											isScheduling={isScheduling}
-											isUnscheduling={isUnscheduling}
-											onOpenSchedule={
-												supportsScheduling && onSchedule ? handleOpenSchedule : undefined
-											}
-											onUnschedule={onUnschedule ? handleUnschedule : undefined}
-											supportsRevisions={supportsRevisions}
-											onPublishedAtChange={
-												onPublishedAtChange ? handlePublishedAtChange : undefined
-											}
-											isUpdatingPublishedAt={isUpdatingPublishedAt}
-											onDiscardDraft={onDiscardDraft}
-											onDelete={onDelete}
-											isDeleting={isDeleting}
-											currentUser={currentUser}
-											adminLayout={adminLayout}
-											users={users}
-											onAuthorChange={onAuthorChange}
-											activeBylines={activeBylines}
-											inferredByline={resolvedItemBylines.inferredByline}
-											availableBylines={availableBylines}
-											availableBylinesLoaded={availableBylinesLoaded}
-											onBylinesChange={handleBylinesChange}
-											onQuickCreateByline={onQuickCreateByline}
-											onQuickEditByline={onQuickEditByline}
-											i18n={i18n}
-											translations={translations}
-											onTranslate={onTranslate}
-											hasSeo={hasSeo}
-											onSeoChange={onSeoChange ? handleSeoChange : undefined}
-											seoInRoom={room !== null || roomResetting}
-											portableTextEditor={portableTextEditor}
-											blockSidebarPanel={blockSidebarPanel}
-											onBlockSidebarClose={handleBlockSidebarClose}
-											onBlockSidebarDelete={handleBlockSidebarDelete}
-											captureEditorDraft={captureEditorDraft}
-											onEditorDraftResponse={handleEditorDraftResponse}
-											onEntryRefresh={onEntryRefresh}
-											editorDraft={editorDraft}
-											seoTextBridge={seoTextBridge}
-										/>
-									</EditorFieldRenderContext.Provider>
-								</RevisionViewProvider>
-							</fieldset>
+							{isBelowLg && blockSidebarPanel?.type !== "image" && (
+								<div className="flex justify-end px-4 pt-3">
+									<MobileSettingsCloseButton />
+								</div>
+							)}
+							<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
+								{isBelowLg &&
+									!room &&
+									!isNew &&
+									supportsDrafts &&
+									supportsRevisions &&
+									onAutosave &&
+									onSave &&
+									!blockSidebarPanel && (
+										<div className="border-b border-kumo-line p-4 sm:hidden">
+											<Button
+												type="submit"
+												variant="secondary"
+												className="w-full"
+												icon={<FloppyDisk />}
+												loading={Boolean(saveFeedbackActive)}
+												disabled={isContentSaveBlocked || autosaveFeedbackActive}
+												data-keep-mobile-sidebar-open=""
+											>
+												{t`Save draft`}
+											</Button>
+										</div>
+									)}
+								<EditorFieldRenderContext.Provider value={renderPanelField}>
+									<RoomContentSettingsPanel
+										room={room}
+										layoutSections={layoutSections}
+										shownSections={shownSections}
+										readOnly={readOnly}
+										collection={collection}
+										item={item}
+										isNew={isNew}
+										manifest={manifest}
+										entryLocale={entryLocale}
+										slug={slug}
+										onSlugChange={handleSlugChange}
+										status={status}
+										supportsDrafts={supportsDrafts}
+										isLive={isLive}
+										hasPendingChanges={hasPendingChanges}
+										publishingState={publishingState}
+										publishingDisabled={publishingPending || hasSaveConflict || isViewing}
+										canSchedule={canSchedule}
+										isScheduling={isScheduling}
+										isUnscheduling={isUnscheduling}
+										onOpenSchedule={
+											supportsScheduling && onSchedule ? handleOpenSchedule : undefined
+										}
+										onUnschedule={onUnschedule ? handleUnschedule : undefined}
+										supportsRevisions={supportsRevisions}
+										onPublishedAtChange={onPublishedAtChange ? handlePublishedAtChange : undefined}
+										isUpdatingPublishedAt={isUpdatingPublishedAt}
+										onDiscardDraft={onDiscardDraft}
+										onDelete={onDelete}
+										isDeleting={isDeleting}
+										currentUser={currentUser}
+										adminLayout={adminLayout}
+										users={users}
+										onAuthorChange={onAuthorChange}
+										activeBylines={activeBylines}
+										inferredByline={resolvedItemBylines.inferredByline}
+										availableBylines={availableBylines}
+										availableBylinesLoaded={availableBylinesLoaded}
+										onBylinesChange={handleBylinesChange}
+										onQuickCreateByline={onQuickCreateByline}
+										onQuickEditByline={onQuickEditByline}
+										i18n={i18n}
+										translations={translations}
+										onTranslate={onTranslate}
+										hasSeo={hasSeo}
+										onSeoChange={onSeoChange ? handleSeoChange : undefined}
+										seoInRoom={room !== null || roomResetting}
+										portableTextEditor={portableTextEditor}
+										blockSidebarPanel={blockSidebarPanel}
+										onBlockSidebarClose={handleBlockSidebarClose}
+										onBlockSidebarDelete={handleBlockSidebarDelete}
+										captureEditorDraft={captureEditorDraft}
+										onEditorDraftResponse={handleEditorDraftResponse}
+										onEntryRefresh={onEntryRefresh}
+										editorDraft={editorDraft}
+										seoTextBridge={seoTextBridge}
+									/>
+								</EditorFieldRenderContext.Provider>
+							</RevisionViewProvider>
 							{!blockSidebarPanel && (
 								<div className={cn("px-4 pb-4", (isNew || !onDelete) && "border-t pt-4")}>
 									<RouterLinkButton

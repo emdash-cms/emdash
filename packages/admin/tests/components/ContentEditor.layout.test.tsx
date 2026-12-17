@@ -507,6 +507,32 @@ describe("field frame", () => {
 			expect(overlaps).toBe(false);
 		}
 	});
+
+	it.each([
+		["a property row", "Client"],
+		["a settings panel field", "Internal note"],
+	])("opens a comment on %s of an entry the user can't edit", async (_place, label) => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "client"],
+				panel: ["note"],
+			}),
+			{ readOnly: true },
+		);
+		await expect.element(screen.getByRole("textbox", { name: label })).toBeDisabled();
+
+		await screen.getByRole("button", { name: `Comment on ${label}` }).click();
+
+		await expect
+			.element(
+				screen
+					.getByRole("complementary", { name: "Comments" })
+					.getByRole("combobox", { name: "Comment" }),
+			)
+			.toHaveFocus();
+	});
 });
 
 describe("personal sidebar layout", () => {

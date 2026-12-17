@@ -101,7 +101,9 @@ export function FieldFrame({
 					{presence}
 				</div>
 				<div className="grid min-w-0 gap-2">
-					{children}
+					<fieldset disabled={disabled} className="contents">
+						{children}
+					</fieldset>
 					{errorMessage}
 				</div>
 			</div>
@@ -111,15 +113,13 @@ export function FieldFrame({
 				data-editorial-field={name}
 				className={cn(comments && "group/field", "relative", className)}
 			>
-				<fieldset disabled={disabled} className="contents">
-					{room ? (
-						<div ref={scope} data-co-editing-field={name}>
-							<FieldScopeContext.Provider value={scope}>{row}</FieldScopeContext.Provider>
-						</div>
-					) : (
-						row
-					)}
-				</fieldset>
+				{room ? (
+					<div ref={scope} data-co-editing-field={name}>
+						<FieldScopeContext.Provider value={scope}>{row}</FieldScopeContext.Provider>
+					</div>
+				) : (
+					row
+				)}
 			</div>
 		);
 	}

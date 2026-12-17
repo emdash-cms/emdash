@@ -877,6 +877,8 @@ export interface ContentSettingsPanelProps {
 	layoutSections?: readonly PanelSection[];
 	/** Sections shown even when the user hid them. Keep the identity stable. */
 	shownSections?: ReadonlySet<string>;
+	/** Disables the panel's controls for someone who can't edit the entry. */
+	readOnly?: boolean;
 }
 
 const NO_LAYOUT_SECTIONS: readonly PanelSection[] = [];
@@ -943,6 +945,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	room = null,
 	layoutSections = NO_LAYOUT_SECTIONS,
 	shownSections,
+	readOnly,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
 	const navigate = useNavigate();
@@ -999,30 +1002,34 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 
 	if (blockSidebarPanel) {
 		// A block requesting the sidebar replaces the default sections.
-		return blockSidebarPanel.type === "image" ? (
-			<ImageDetailPanel
-				attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
-				onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
-				onReplace={(attrs) =>
-					blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
-				}
-				onDelete={onBlockSidebarDelete}
-				onClose={onBlockSidebarClose}
-				inlineClassName="rounded-none border-0"
-				stickyFooter
-				inline
-			/>
-		) : blockSidebarPanel.type === "gallery" ? (
-			<div className="p-4">
-				<GalleryDetailPanel
-					attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
-					onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
-					onDelete={onBlockSidebarDelete}
-					onClose={onBlockSidebarClose}
-					inline
-				/>
-			</div>
-		) : null;
+		return (
+			<fieldset disabled={readOnly} className="contents">
+				{blockSidebarPanel.type === "image" ? (
+					<ImageDetailPanel
+						attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
+						onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+						onReplace={(attrs) =>
+							blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
+						}
+						onDelete={onBlockSidebarDelete}
+						onClose={onBlockSidebarClose}
+						inlineClassName="rounded-none border-0"
+						stickyFooter
+						inline
+					/>
+				) : blockSidebarPanel.type === "gallery" ? (
+					<div className="p-4">
+						<GalleryDetailPanel
+							attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
+							onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+							onDelete={onBlockSidebarDelete}
+							onClose={onBlockSidebarClose}
+							inline
+						/>
+					</div>
+				) : null}
+			</fieldset>
+		);
 	}
 
 	const slugInput = (
@@ -1040,7 +1047,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
 		<div className="flex flex-col whitespace-normal [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base">
-			<ContentSettingsSections layout={adminLayout} shown={shownSections}>
+			<ContentSettingsSections layout={adminLayout} shown={shownSections} disabled={readOnly}>
 				{!(isNew && !supportsDrafts) && (
 					<ContentSettingsSection id="publish">
 						<div className="p-4">
@@ -1175,6 +1182,8 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 						key={section.id}
 						id={section.id}
 						labelledBy={`${sectionHeadingId}-${section.id}`}
+						// Each field's frame disables its own control, so its comment control stays usable.
+						disabled={false}
 					>
 						<div className="p-4">
 							<Text
@@ -1439,7 +1448,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 							type="button"
 							variant="ghost"
 							className="w-full bg-kumo-danger/10 text-kumo-danger hover:bg-kumo-danger/10 hover:text-kumo-danger"
-							disabled={isDeleting || operationsBlocked}
+							disabled={isDeleting || operationsBlocked || readOnly}
 							icon={isDeleting ? <Loader size="sm" /> : <Trash />}
 							onClick={trash.show}
 						>

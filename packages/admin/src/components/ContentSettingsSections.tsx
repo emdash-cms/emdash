@@ -6,18 +6,27 @@ export interface ContentSettingsSectionProps {
 	id: EditorSectionId;
 	/** The id of the section's heading, which names it. */
 	labelledBy?: string;
+	/** Disables the section's controls. Defaults to the `disabled` of `ContentSettingsSections`. */
+	disabled?: boolean;
 	children: React.ReactNode;
 }
 
 /** Bylines positions its Add button against it. */
-export function ContentSettingsSection({ id, labelledBy, children }: ContentSettingsSectionProps) {
+export function ContentSettingsSection({
+	id,
+	labelledBy,
+	disabled,
+	children,
+}: ContentSettingsSectionProps) {
 	return (
 		<section
 			className="relative border-t first:border-t-0 bg-kumo-base"
 			data-settings-section={id}
 			aria-labelledby={labelledBy}
 		>
-			{children}
+			<fieldset disabled={disabled} className="contents">
+				{children}
+			</fieldset>
 		</section>
 	);
 }
@@ -31,10 +40,13 @@ export function ContentSettingsSection({ id, labelledBy, children }: ContentSett
 export function ContentSettingsSections({
 	layout,
 	shown,
+	disabled,
 	children,
 }: {
 	layout: ListLayout;
 	shown?: ReadonlySet<string>;
+	/** Disables the controls of every section that doesn't set its own `disabled`. */
+	disabled?: boolean;
 	children: React.ReactNode;
 }) {
 	const sections = React.Children.toArray(children)
@@ -46,7 +58,7 @@ export function ContentSettingsSections({
 	return (
 		<>
 			{resolveEditor(sections, layout, shown).map(({ id, element }) =>
-				React.cloneElement(element, { key: id }),
+				React.cloneElement(element, { key: id, disabled: element.props.disabled ?? disabled }),
 			)}
 		</>
 	);
