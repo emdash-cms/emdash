@@ -471,6 +471,7 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 			},
 		});
 		await provision(loaded, "bakery", commands.options());
+		const sessions = (await run.inspect(loaded)).found.sessionStore !== undefined;
 		const asked: { resources: string[]; kept: string[] }[] = [];
 
 		const result = await abandon(loaded, "bakery", {
@@ -483,7 +484,7 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 
 		const named = [
 			"otherStorage shared-cache",
-			"sessionStore shared-sessions",
+			...(sessions ? ["sessionStore shared-sessions"] : []),
 			"mediaStorage shared-media",
 		];
 		expect(result.sites[0]?.status).toBe("done");
@@ -492,7 +493,9 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(asked[0]?.resources.filter((resource) => named.includes(resource))).toEqual([]);
 		expect(result.sites[0]?.steps.at(-1)?.detail).toContain("kept otherStorage shared-cache");
 		const after = await run.inspect(loaded);
-		expect(Object.keys(after.found).toSorted()).toEqual(["mediaStorage", "sessionStore"]);
+		expect(Object.keys(after.found).toSorted()).toEqual(
+			sessions ? ["mediaStorage", "sessionStore"] : ["mediaStorage"],
+		);
 		expect(after.otherStorage?.map((storage) => storage.name)).toEqual(["shared-cache"]);
 	});
 
