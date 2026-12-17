@@ -19,6 +19,7 @@
 
 import mime from "mime/lite";
 
+import type { ReadOnlyStatus as ReadOnlyStatusData } from "../api/handlers/read-only.js";
 import type { ContentFieldFilters } from "../content-list-query.js";
 import type { MediaItem as StoredMediaItem } from "../database/repositories/media.js";
 import type {
@@ -562,6 +563,9 @@ export interface CacheInvalidateResult {
 
 /** A site transfer operation (export or import) */
 export type TransferOperation = PublicTransferOperation;
+
+/** Read-only mode status, from `/_emdash/api/admin/read-only` */
+export type ReadOnlyStatus = ReadOnlyStatusData;
 
 /** Site transfer capabilities of an instance */
 export interface TransferCapabilities {
@@ -1690,6 +1694,23 @@ export class EmDashClient {
 	 */
 	async transferImportAbandon(id: string): Promise<{ operation: TransferOperation }> {
 		return this.request("POST", apiPath`/admin/transfer/imports/${id}/abandon`);
+	}
+
+	// -----------------------------------------------------------------------
+	// Read-only mode
+	// -----------------------------------------------------------------------
+
+	async readOnlyStatus(): Promise<ReadOnlyStatus> {
+		return this.request("GET", apiPath`/admin/read-only`);
+	}
+
+	/** Turn read-only mode on, or replace its message when it is already on. */
+	async readOnlyEnable(message: string | null): Promise<ReadOnlyStatus> {
+		return this.request("PUT", apiPath`/admin/read-only`, { message });
+	}
+
+	async readOnlyDisable(): Promise<ReadOnlyStatus> {
+		return this.request("DELETE", apiPath`/admin/read-only`);
 	}
 
 	// -----------------------------------------------------------------------

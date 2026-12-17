@@ -1,8 +1,8 @@
 /**
  * emdash site
  *
- * Export a whole site to a portable `.emdash` package, and import one into an
- * empty site.
+ * Export a whole site to a portable `.emdash` package, import one into an
+ * empty site, and turn read-only mode on or off.
  */
 
 import { resolve } from "node:path";
@@ -11,7 +11,7 @@ import { createInterface } from "node:readline/promises";
 import { defineCommand } from "citty";
 import { consola } from "consola";
 
-import type { SiteImportPlan, TransferOperation } from "../../client/index.js";
+import type { ReadOnlyStatus, SiteImportPlan, TransferOperation } from "../../client/index.js";
 import { connectionArgs, createClientFromArgs, resolveBaseUrl } from "../client-factory.js";
 import { configureOutputMode, output } from "../output.js";
 import { runSiteExport } from "../site/export.js";
@@ -29,10 +29,12 @@ import {
 	type CompletedImport,
 	type DecisionFlags,
 } from "../site/import.js";
+import { readOnlyStatus, turnReadOnlyOff, turnReadOnlyOn } from "../site/read-only.js";
 import {
 	describeError,
 	formatBytes,
 	formatProgress,
+	printableText,
 	SiteTransferCliError,
 	transformationLabel,
 	type TransferRuntime,
@@ -349,6 +351,38 @@ function report(
 	if (!isExecuting(outcome.operation)) process.exitCode = 1;
 }
 
+function printReadOnlyStatus(status: ReadOnlyStatus): void {
+	if (!status.enabled) {
+		consola.log("Read-only mode is off.");
+	} else {
+		const since = status.enabledAt ? ` since ${status.enabledAt}` : "";
+		const by = status.enabledBy
+			? ` by ${printableText(status.enabledBy.name)} (${status.enabledBy.id})`
+			: "";
+		consola.log(`Read-only mode is on${since}${by}.`);
+		if (status.message) consola.log(`  Message: ${printableText(status.message)}`);
+		if (!status.settled) {
+			consola.warn(
+				"Writes that started before read-only mode are still running. Wait until they finish before taking a backup or export.",
+			);
+		}
+	}
+	if (status.activeEditors.length === 0) {
+		consola.log("No entries are open in the editor.");
+	} else {
+		consola.log(`Entries open in the editor (${status.activeEditors.length}):`);
+		for (const editor of status.activeEditors) {
+			const title = editor.title ? ` "${printableText(editor.title)}"` : "";
+			consola.log(
+				`  ${editor.collection}/${editor.entryId} [${editor.locale}]${title}: ${printableText(editor.userName)} since ${editor.acquiredAt}`,
+			);
+		}
+	}
+	consola.info(
+		"The list leaves out collaborative editing rooms, new entries that haven't been saved, and collections with edit locking turned off.",
+	);
+}
+
 // ── Commands ───────────────────────────────────────────────────
 
 const exportCommand = defineCommand({
@@ -544,13 +578,93 @@ const importCommand = defineCommand({
 	},
 });
 
+const readOnlyOnCommand = defineCommand({
+	meta: {
+		name: "on",
+		description:
+			"Turn read-only mode on, or change its message, and wait until writes that started earlier have finished",
+	},
+	args: {
+		...connectionArgs,
+		message: {
+			type: "string",
+			alias: "m",
+			description: "Message shown to signed-in users (plain text, up to 500 characters)",
+		},
+	},
+	async run({ args }) {
+		configureOutputMode(args);
+		try {
+			const client = createClientFromArgs(args);
+			const status = await turnReadOnlyOn(client, args.message ?? null, runtimeFor());
+			if (wantsJson(args)) {
+				output(status, args);
+			} else {
+				consola.success(
+					"Read-only mode is on. Writes that started earlier have finished, so a backup or export taken now is complete.",
+				);
+				if (status.message) consola.log(`  Message: ${printableText(status.message)}`);
+			}
+		} catch (error) {
+			fail(error, args);
+		}
+	},
+});
+
+const readOnlyOffCommand = defineCommand({
+	meta: { name: "off", description: "Turn read-only mode off" },
+	args: { ...connectionArgs },
+	async run({ args }) {
+		configureOutputMode(args);
+		try {
+			const status = await turnReadOnlyOff(createClientFromArgs(args), runtimeFor());
+			if (wantsJson(args)) output(status, args);
+			else consola.success("Read-only mode is off. The site accepts writes again.");
+		} catch (error) {
+			fail(error, args);
+		}
+	},
+});
+
+const readOnlyStatusCommand = defineCommand({
+	meta: {
+		name: "status",
+		description: "Show whether read-only mode is on and which entries are open in the editor",
+	},
+	args: { ...connectionArgs },
+	async run({ args }) {
+		configureOutputMode(args);
+		try {
+			const status = await readOnlyStatus(createClientFromArgs(args), runtimeFor());
+			if (wantsJson(args)) output(status, args);
+			else printReadOnlyStatus(status);
+		} catch (error) {
+			fail(error, args);
+		}
+	},
+});
+
+const readOnlyCommand = defineCommand({
+	meta: {
+		name: "read-only",
+		description:
+			"Stop every write to the site except sign-in, exports and backups, or start them again",
+	},
+	subCommands: {
+		on: readOnlyOnCommand,
+		off: readOnlyOffCommand,
+		status: readOnlyStatusCommand,
+	},
+});
+
 export const siteCommand = defineCommand({
 	meta: {
 		name: "site",
-		description: "Export or import a whole site as a .emdash package",
+		description: "Export or import a whole site as a .emdash package, or make the site read-only",
 	},
 	subCommands: {
 		export: exportCommand,
 		import: importCommand,
+		"read-only": readOnlyCommand,
 	},
 });
