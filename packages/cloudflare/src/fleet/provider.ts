@@ -41,7 +41,9 @@ import {
 	siteWorkerConfig,
 	usesBuildOutput,
 	workerConfigPath,
+	workerConsumedQueues,
 	workerCronExpressions,
+	workerR2Jurisdictions,
 	workerStorageBindings,
 	workerUncopiedBindings,
 	workerWorkflows,
@@ -49,8 +51,10 @@ import {
 	type BuildOutput,
 } from "./build-output.js";
 import {
+	consumedQueues,
 	cronExpressions,
 	definedWorkflows,
+	r2Jurisdictions,
 	readBuildConfig,
 	siteDeployConfig,
 	storageBindings,
@@ -73,8 +77,11 @@ const MIN_MIGRATION_REQUESTS = 20;
 const DEPLOY_REQUESTS = 50;
 const CRON_LIMIT_PATTERN = /cron trigger|schedule/i;
 const LIMIT_PATTERN = /limit|exceed|maximum|too many/i;
+// Only the forms Wrangler and the Cloudflare CLI print for the API's rate limit: a
+// bare 429, 971 or "rate limit" also turns up in a deploy's normal output, such as
+// a Rate Limiting binding in the bindings table or "Uploaded 971 files".
 const RATE_LIMIT_PATTERN =
-	/(?<![\w.])(?:429|971)(?![\w.])|rate limit|too many requests|throttling your request speed/i;
+	/\b(?:HTTP|status)"?:? ?429\b|\[code: 971\]|Cloudflare API rate limit reached|rate limit exceeded|too many requests|throttling your request speed/i;
 const API_PATH_PATTERN = /\(\/(?:accounts|zones)\/[^)\s]*\)/g;
 const WRANGLER_OUTPUT_TAIL = 12;
 const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
@@ -680,7 +687,28 @@ class CloudflareProvider implements FleetProvider {
 		if (workflow !== undefined) {
 			throw new FleetProviderError(
 				"BUILD_INVALID",
-				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't each have their own, and this provider can't deploy a project that defines one.`,
+				`The project defines the Workflow ${workflow}. A Workflow's name is unique in the account, so the sites can't share one, and this provider doesn't give each site its own.`,
+			);
+		}
+		const [queue] =
+			build.format === "wrangler"
+				? consumedQueues(build.config)
+				: workerConsumedQueues(build.output.worker);
+		if (queue !== undefined) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project consumes the queue ${queue}. A queue has one consumer, so the sites can't share one, and this provider doesn't give each site its own.`,
+			);
+		}
+		const placed = (
+			build.format === "wrangler"
+				? r2Jurisdictions(build.config)
+				: workerR2Jurisdictions(build.output.worker)
+		).find(({ binding }) => !site.sharedBindings?.includes(binding));
+		if (placed) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project binds ${placed.binding} to an R2 bucket in the jurisdiction ${placed.jurisdiction}, and this provider creates each site's bucket without a jurisdiction.`,
 			);
 		}
 		const uncopied = (

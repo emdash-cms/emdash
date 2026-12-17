@@ -3,16 +3,13 @@ import type { Database } from "emdash";
 import type { Kysely } from "kysely";
 import { z } from "zod";
 
-import { SITE_KEY_PATTERN } from "./config.js";
+import { FLEET_NAME_PATTERN, SITE_KEY_PATTERN } from "./config.js";
 import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MARKER_OPTION = "emdash:fleet";
 const SETUP_COMPLETE_OPTION = "emdash:setup_complete";
 /** The table the core migrations create before any other. */
 const MIGRATIONS_TABLE = "_emdash_migrations";
-
-/** Any text without control characters, since refusals quote the name. */
-const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
 
 const markerSchema = z.object({
 	fleet: z.string().regex(FLEET_NAME_PATTERN),

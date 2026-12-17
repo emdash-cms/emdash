@@ -855,12 +855,12 @@ describe("provision with headers that emdash login stored for the site", () => {
 		await rm(configHome, { recursive: true, force: true });
 	});
 
-	function storeHeaders(url: string): void {
+	function storeHeaders(url: string, value = "fleet"): void {
 		saveCredentials(url, {
 			accessToken: "stored",
 			refreshToken: "refresh",
 			expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-			customHeaders: { "CF-Access-Client-Id": "fleet" },
+			customHeaders: { "CF-Access-Client-Id": value },
 		});
 	}
 
@@ -913,6 +913,20 @@ describe("provision with headers that emdash login stored for the site", () => {
 		});
 		expect(sent).toEqual([]);
 		expect(waits).toBe(0);
+	});
+
+	it("fails the health step at once and sends nothing when a stored header can't be sent", async () => {
+		storeHeaders(run.platform.siteUrl("bakery"), "fleet\r\nX-Injected: 1");
+		const sent = sentHeaders();
+
+		const result = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "CREDENTIAL_UNSENDABLE",
+			message: expect.stringContaining("the stored header CF-Access-Client-Id"),
+		});
+		expect(sent).toEqual([]);
 	});
 });
 

@@ -91,7 +91,11 @@ export function fetchThrough(address: string): typeof globalThis.fetch {
 					const status = response.statusCode ?? 0;
 					if (status < 200 || status > 599) {
 						response.destroy();
-						reject(new TypeError("fetch failed"));
+						reject(
+							new TypeError("fetch failed", {
+								cause: new RangeError(`the server answered with status ${status}`),
+							}),
+						);
 						return;
 					}
 					const empty = status === 204 || status === 205 || status === 304;

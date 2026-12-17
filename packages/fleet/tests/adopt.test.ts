@@ -21,12 +21,12 @@ describe("adopt with headers that emdash login stored for the site", () => {
 		await rm(configHome, { recursive: true, force: true });
 	});
 
-	function adoptRepoSite(url: string, sent: (string | null)[]) {
+	function adoptRepoSite(url: string, sent: (string | null)[], value = "fleet") {
 		saveCredentials(url, {
 			accessToken: "stored",
 			refreshToken: "refresh",
 			expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
-			customHeaders: { "CF-Access-Client-Id": "fleet" },
+			customHeaders: { "CF-Access-Client-Id": value },
 		});
 		const fleet = resolveFleetConfig(
 			{ name: "agency", sites: { harbour: { url, layout: "repo" } } },
@@ -64,6 +64,25 @@ describe("adopt with headers that emdash login stored for the site", () => {
 			error: {
 				code: "REQUEST_NOT_SENT",
 				message: expect.stringContaining("http://harbour.example.com isn't an https address"),
+			},
+		});
+	});
+
+	it("sends nothing when a stored header can't be sent, and says why", async () => {
+		const sent: (string | null)[] = [];
+
+		const result = await adoptRepoSite(
+			"https://harbour.example.com",
+			sent,
+			"fleet\r\nX-Injected: 1",
+		);
+
+		expect(sent).toEqual([]);
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: {
+				code: "CREDENTIAL_UNSENDABLE",
+				message: expect.stringContaining("the stored header CF-Access-Client-Id"),
 			},
 		});
 	});
