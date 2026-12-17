@@ -187,7 +187,7 @@ export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Pro
 	if (TYPESCRIPT_EXTENSIONS.has(extname(configPath)) && !process.features.typescript) {
 		throw new FleetConfigError(
 			"TYPESCRIPT_UNSUPPORTED",
-			`${configPath} is TypeScript, which Node.js ${process.version} doesn't run. Use Node.js 22.18 or later.`,
+			`${configPath} is TypeScript, and Node.js ${process.version} isn't stripping types. Use Node.js 22.18 or later, and leave type stripping on.`,
 		);
 	}
 
