@@ -131,7 +131,8 @@ function isProvider(value: unknown): value is FleetProvider {
 	);
 }
 
-// As a site's `tokenEnv`, one of these would be sent to that site as its EmDash token.
+// As a site's `tokenEnv` or `encryptionKeyEnv`, one of these would go to that
+// site as its EmDash token or its encryption key.
 const OTHER_CREDENTIAL_VARIABLES = new Set([
 	"CLOUDFLARE_API_TOKEN",
 	"GITHUB_TOKEN",
@@ -177,6 +178,10 @@ const siteEntrySchema = z.looseObject({
 		.refine(
 			(name) => name !== SITE_KEY_SECRET,
 			`must not be ${SITE_KEY_SECRET}, which a build of the project reads itself: name a variable of the site's own`,
+		)
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its encryption key; give the site's key a variable of its own",
 		)
 		.optional(),
 	project: projectSchema.optional(),

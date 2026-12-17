@@ -419,6 +419,17 @@ describe("resolveFleetConfig", () => {
 			},
 			path: "sites.harbour.encryptionKeyEnv: EMDASH_TOKEN_BAKERY is already the token variable of sites.bakery",
 		},
+		{
+			case: "an encryption key variable that names another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "github_token" },
+				},
+			},
+			path: "sites.bakery.encryptionKeyEnv: names the variable of another credential, which would go to the site as its encryption key",
+		},
 		...(["tokenEnv", "encryptionKeyEnv"] as const).map((field) => ({
 			case: `${field} naming the provider's credential`,
 			config: {
