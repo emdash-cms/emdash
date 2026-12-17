@@ -418,6 +418,9 @@ test.describe("Portable Text tables", () => {
 		});
 		await expect(cells.first().locator("strong")).toHaveText("Rich");
 		await cells.first().locator("p").click();
+		// ProseMirror can take the click's selection on the next selectionchange. Extending the
+		// pasted cell selection before then selects the wrong cells.
+		await expect(cells.nth(1)).not.toHaveClass(/selectedCell/);
 		await page.keyboard.press("Shift+ArrowRight");
 		await page.keyboard.press("Shift+ArrowDown");
 		const copied = await editor.evaluate((element) => {
