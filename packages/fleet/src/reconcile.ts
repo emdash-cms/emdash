@@ -482,7 +482,7 @@ export async function abandon(
 
 	if (report.otherStorage === undefined) {
 		throw refuse(
-			"the provider can't tell which other storage the site has, so build the project first",
+			`the provider can't tell which other storage the site has. Build the project first, or, if it is built, run provision ${key} --dry-run to see which storage name it refuses`,
 		);
 	}
 
