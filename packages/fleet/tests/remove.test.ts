@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -5,15 +6,43 @@ import { join } from "node:path";
 import { getCredentials, saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { LoadedFleet } from "../src/config.js";
 import { useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { EXPORT_TOKEN, useRemoval } from "../src/conformance/remove.js";
 import { deploy } from "../src/deploy.js";
+import type { FleetProvider, ProviderContext } from "../src/provider.js";
 import { provision } from "../src/provision.js";
 import { reconcile } from "../src/reconcile.js";
 import { cliExporter, remove } from "../src/remove.js";
 import { restore } from "../src/restore.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
+
+/** The fleet with some methods of its provider replaced, for a state the test platform can't be put into. */
+function withProviderMethods(
+	fleet: LoadedFleet,
+	methods: (provider: FleetProvider) => Partial<FleetProvider>,
+): LoadedFleet {
+	return {
+		...fleet,
+		provider: new Proxy(fleet.provider!, {
+			get(target, property) {
+				if (property !== "withContext") return Reflect.get(target, property, target);
+				return (context: ProviderContext) => {
+					const provider = target.withContext(context);
+					const replaced: Partial<Record<PropertyKey, unknown>> = methods(provider);
+					return new Proxy(provider, {
+						get(inner, name) {
+							if (name in replaced) return replaced[name];
+							const value: unknown = Reflect.get(inner, name, inner);
+							return typeof value === "function" ? value.bind(inner) : value;
+						},
+					});
+				};
+			},
+		}),
+	};
+}
 
 describe("remove", () => {
 	const run = useConformancePlatform(localHarness());
@@ -92,6 +121,48 @@ describe("remove", () => {
 		expect(removal.exports[0]?.env.PATH).toBe(process.env.PATH);
 	});
 
+	it("gives the export the headers stored for the site when the token comes from the entry's variable", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: {
+				"CF-Access-Client-Id": "bakery.access",
+				"CF-Access-Client-Secret": "bakery-secret",
+			},
+		});
+
+		const result = await remove(loaded, "bakery", removal.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(removal.exports[0]?.env.EMDASH_TOKEN).toBe(EXPORT_TOKEN);
+		expect(removal.exports[0]?.env.EMDASH_HEADERS).toBe(
+			"CF-Access-Client-Id: bakery.access\nCF-Access-Client-Secret: bakery-secret",
+		);
+	});
+
+	it.for([
+		["a stored token", {}],
+		["a token from the entry's variable", { tokenEnv: "SITE_TOKEN" }],
+	] as const)(
+		"keeps EMDASH_HEADERS of its own environment from the export, with %s",
+		async ([, entry]) => {
+			const loaded = await provisioned({ bakery: entry });
+			vi.stubEnv("EMDASH_HEADERS", "CF-Access-Client-Secret: of-another-site");
+			saveCredentials("https://bakery.example.com", {
+				accessToken: EXPORT_TOKEN,
+				refreshToken: "ec_refresh_1",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			});
+
+			const result = await remove(loaded, "bakery", removal.options());
+
+			expect(result.sites[0]?.status).toBe("done");
+			expect(removal.exports[0]?.env).not.toHaveProperty("EMDASH_HEADERS");
+		},
+	);
+
 	it("renews a stored token that has expired and saves the new one", async () => {
 		const loaded = await provisioned();
 		saveCredentials("https://bakery.example.com", {
@@ -164,6 +235,62 @@ describe("remove", () => {
 		});
 		expect(sent).toEqual([null]);
 		expect(removal.exports).toEqual([]);
+	});
+
+	it("sends no token to a URL that reports another deployment ID than the site's deployment", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const running = (await run.inspect(loaded)).found.deployment!;
+		const before = await run.inspect(loaded);
+		const options = removal.options();
+		const sent: (string | null)[] = [];
+		options.dependencies!.fetch = async (_input, init) => {
+			sent.push(new Headers(init?.headers).get("authorization"));
+			return Response.json({
+				data: { product: "emdash", version: "1.6.0", deploymentId: `${running.id}-other` },
+			});
+		};
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining(
+				`reports another deployment ID than the one ${running.name} runs (${running.id})`,
+			),
+		});
+		expect(sent).toEqual([null]);
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("removes a site whose provider can't tell which deployment is running", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const unknown = withProviderMethods(loaded, (provider) => ({
+			async inspect(site) {
+				const report = await provider.inspect(site);
+				const name = site.names.deployment;
+				return { ...report, found: { ...report.found, deployment: { name, id: name } } };
+			},
+		}));
+
+		const result = await remove(unknown, "bakery", removal.options());
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+	});
+
+	it("removes a site that reports no deployment ID", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		options.dependencies!.fetch = async (input, init) =>
+			new URL(input instanceof Request ? input.url : input).pathname === "/_emdash/api/health"
+				? Response.json({ data: { product: "emdash", version: "1.6.0" } })
+				: site(input, init);
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
 	});
 
 	it("changes nothing when the site answers for its exports with an error", async () => {
@@ -308,6 +435,59 @@ describe("remove", () => {
 		expect(JSON.stringify(result)).not.toContain(EXPORT_TOKEN);
 	});
 
+	/** Builds each request as `fetch` does, which refuses a header value with a line break in it. */
+	function validating(fetch: typeof globalThis.fetch): typeof globalThis.fetch {
+		return async (input, init) => {
+			void new Request(input, init);
+			return fetch(input, init);
+		};
+	}
+
+	it("keeps a token with a line break in it out of the refusal", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		options.env = { ...options.env, SITE_TOKEN: "ec_pat_first_line\nOTHER_SECRET=second_line" };
+		options.dependencies!.fetch = validating(options.dependencies!.fetch!);
+
+		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
+
+		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(String(refused)).not.toContain("ec_pat_first_line");
+		expect(String(refused)).not.toContain("second_line");
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("keeps a stored header with a line break in it out of the refusal", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "bakery-secret\nwrapped-line" },
+		});
+		const options = removal.options();
+		options.dependencies!.fetch = validating(options.dependencies!.fetch!);
+
+		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
+
+		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(String(refused)).not.toContain("bakery-secret");
+		expect(String(refused)).not.toContain("wrapped-line");
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("stops with the reason when the site's database can't be read", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		run.observed.failNext = "connectDatabase";
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			name: "FleetProviderError",
+			code: "PLATFORM_ERROR",
+			message: `"bakery" wasn't removed: the database ${run.spec(loaded).names.database} couldn't be read: injected failure in connectDatabase. Nothing was changed.`,
+		});
+		expect(removal.exports).toEqual([]);
+	});
+
 	it("tells the operator of a repo site to disable its pipeline", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		const repo = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
@@ -341,7 +521,11 @@ describe("remove", () => {
 
 		expect(result.sites[0]?.error).toBeUndefined();
 		expect(result.sites[0]?.status).toBe("done");
-		expect(result.sites[0]?.steps[0]).toMatchObject({ name: "database", status: "skipped" });
+		expect(result.sites[0]?.steps[0]).toEqual({
+			name: "database",
+			status: "skipped",
+			detail: `${run.spec(loaded).names.deployment} doesn't exist`,
+		});
 		expect(removal.exports).toHaveLength(1);
 	});
 
@@ -423,12 +607,102 @@ process.exit(1);`,
 		);
 	});
 
+	it("stops an export that doesn't end, and says so", async () => {
+		const cli = await stub(`setInterval(() => {}, 1000);`);
+
+		await expect(
+			cliExporter(cli, 300).export(exported(join(dir, "bakery.emdash"))),
+		).rejects.toThrow("emdash site export didn't finish within 0.3 seconds and was stopped");
+	});
+
 	it("reports what a failed export printed", async () => {
 		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);
 
 		await expect(cliExporter(cli).export(exported(join(dir, "bakery.emdash")))).rejects.toThrow(
 			"emdash site export failed: Token lacks required scope",
 		);
+	});
+});
+
+describe("reconcile --restore", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+
+	it("stops with the reason when the site's database can't be read", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await remove(loaded, "bakery", removal.options());
+		run.observed.failNext = "connectDatabase";
+
+		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			name: "FleetProviderError",
+			code: "PLATFORM_ERROR",
+			message: `"bakery" wasn't restored: the database ${run.spec(loaded).names.database} couldn't be read: injected failure in connectDatabase. Nothing was changed.`,
+		});
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("doesn't restore a site whose deployment is bound to no database", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await remove(loaded, "bakery", removal.options());
+		run.observed.calls.length = 0;
+		const unbound = withProviderMethods(loaded, () => ({ boundDatabase: async () => null }));
+
+		await expect(restore(unbound, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			code: "RESTORE_REFUSED",
+			message: expect.stringContaining("is bound to no database"),
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+});
+
+describe("reconcile --restore of a repo site", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+
+	it("needs no build, writes no deploy config, and says that the pipeline sets the repository's schedule", async () => {
+		const shared = removal.fleet();
+		await provision(shared, "bakery", commands.options());
+		await remove(shared, "bakery", removal.options());
+		const loaded = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
+		await rm(join(run.root, "site", ".emdash"), { recursive: true, force: true });
+		await rm(join(run.root, ".emdash", "fleet"), { recursive: true, force: true });
+		run.observed.calls.length = 0;
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"schedule done",
+			"domain done",
+			"marker done",
+		]);
+		expect(run.observed.calls).not.toContain("writeDeployConfig");
+		expect(existsSync(join(run.root, ".emdash", "fleet"))).toBe(false);
+		expect(result.sites[0]?.next).toEqual([expect.stringContaining("deploy pipeline")]);
+	});
+
+	it("names the pipeline again on the run that finishes after the domain couldn't be attached", async () => {
+		const shared = removal.fleet();
+		await provision(shared, "bakery", commands.options());
+		await remove(shared, "bakery", removal.options());
+		const loaded = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
+		run.observed.failNext = "attachDomain";
+
+		const first = await restore(loaded, "bakery", { env: run.platform.env });
+		const second = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(first.sites[0]?.status).toBe("failed");
+		expect(first.sites[0]?.next).toBeUndefined();
+		expect(second.sites[0]?.status).toBe("done");
+		expect(second.sites[0]?.steps.find((step) => step.name === "schedule")?.status).toBe("skipped");
+		expect(second.sites[0]?.next).toEqual([expect.stringContaining("deploy pipeline")]);
 	});
 });
 
@@ -446,6 +720,12 @@ describe("reconcile --restore on a platform without schedules", () => {
 
 		expect(result.sites[0]?.error).toBeUndefined();
 		expect(result.sites[0]?.steps).toEqual([
+			{
+				name: "database",
+				status: "done",
+				detail: `the site runs on ${run.spec(loaded).names.database}`,
+			},
+			{ name: "config", status: "done", detail: expect.stringContaining("wrote") },
 			{ name: "schedule", status: "skipped", detail: "the site runs its scheduled work itself" },
 			{ name: "domain", status: "done", detail: expect.stringContaining("attached") },
 			{ name: "marker", status: "done", detail: expect.stringContaining("back in service") },

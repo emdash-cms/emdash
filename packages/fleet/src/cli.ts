@@ -16,7 +16,7 @@ import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
 import { remove, type RemovedSite } from "./remove.js";
 import { RepositoryHostError } from "./repository-host.js";
-import { restore } from "./restore.js";
+import { restore, type RestoredSite } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusResult, type StatusSite } from "./status.js";
 import { update, updateExitCode, type UpdateResult } from "./update.js";
@@ -355,7 +355,7 @@ function formatUpdate(result: UpdateResult): string {
 	return lines.join("\n");
 }
 
-function formatRemove(result: CommandResult<RemovedSite>): string {
+function formatLeftToDo(result: CommandResult<RemovedSite | RestoredSite>): string {
 	const lines = [formatSites(result)];
 	for (const site of result.sites) {
 		if (!site.next) continue;
@@ -567,7 +567,9 @@ const removeCommand = defineCommand({
 			env: await loadEnv(fleet, data),
 			onStep: reportStep,
 		});
-		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatRemove(result)}\n`);
+		process.stdout.write(
+			`${args.json ? JSON.stringify(result, null, 2) : formatLeftToDo(result)}\n`,
+		);
 		return exitCode(result);
 	},
 });
@@ -593,6 +595,12 @@ const reconcileCommand = defineCommand({
 			type: "boolean",
 			description: "With exactly one --site: bring a removed site back into service",
 		},
+		"accept-database": {
+			type: "string",
+			valueHint: "id",
+			description:
+				"With --restore: restore the site whose database, found by name, has this ID, although the site runs on another one",
+		},
 	},
 	async run({ args, data }) {
 		const fleet = await loadFleetConfig({ config: args.config });
@@ -614,11 +622,12 @@ const reconcileCommand = defineCommand({
 				);
 			}
 			const result = await restore(fleet, select.sites[0]!, {
+				acceptDatabase: args["accept-database"],
 				env: await loadEnv(fleet, data),
 				onStep: reportStep,
 			});
 			process.stdout.write(
-				`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`,
+				`${args.json ? JSON.stringify(result, null, 2) : formatLeftToDo(result)}\n`,
 			);
 			return exitCode(result);
 		}

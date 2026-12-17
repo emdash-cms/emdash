@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { runMigrations } from "emdash/db";
+import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig, type LoadedFleet } from "../src/config.js";
@@ -199,6 +200,64 @@ describe("status with a provider", () => {
 		expect(result.summary).toMatchObject({ failed: 0, skipped: 1 });
 	});
 
+	it("asks a removed site without its stored headers and its token", async () => {
+		await createDatabases(["bakery"]);
+		const loaded = fleet();
+		for (const site of [sites.bakery, sites.corner]) {
+			saveCredentials(site.url, {
+				accessToken: "ec_pat_stored_token",
+				refreshToken: "ec_refresh_1",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+				customHeaders: { "CF-Access-Client-Secret": "stored-secret" },
+			});
+		}
+
+		const result = await status(loaded, { env: ENV, select: { sites: ["bakery", "corner"] } });
+
+		expect(result.sites[0]).toMatchObject({ key: "bakery", status: "done", removed: true });
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "health", status: "done" },
+			{
+				name: "latest",
+				status: "skipped",
+				detail: "the site is marked as removed, so its token isn't sent",
+			},
+			{ name: "platform", status: "done" },
+		]);
+		expect(sites.bakery.requests.map((request) => request.path)).toEqual(["/_emdash/api/health"]);
+		for (const request of sites.bakery.requests) {
+			expect(request.headers).not.toHaveProperty("cf-access-client-secret");
+			expect(request.headers).not.toHaveProperty("authorization");
+		}
+		expect(sites.corner.requests[0]?.headers["cf-access-client-secret"]).toBe("stored-secret");
+		expect(sites.corner.requests.at(-1)?.headers.authorization).toBe("Bearer ec_pat_stored_token");
+	});
+
+	it("counts every migration of the build as pending for a database that was never migrated", async () => {
+		const loaded = fleet();
+		const provider = loaded.provider!.withContext({
+			env: ENV,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		await provider.ensureDatabase(siteSpec(loaded, loaded.sites[0]!));
+		const manifest = JSON.parse(
+			await readFile(join(root, "site", ".emdash", "migrations.json"), "utf8"),
+		);
+
+		const result = await status(loaded, { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(manifest.migrationSet.names.length).toBeGreaterThan(0);
+		expect(result.sites[0]).toMatchObject({
+			status: "done",
+			removed: false,
+			pendingMigrations: manifest.migrationSet.names.length,
+		});
+		expect(result.sites[0]?.steps.at(-1)).toEqual({ name: "platform", status: "done" });
+	});
+
 	it("reports a removed site as skipped when something else answers at its URL", async () => {
 		await createDatabases(["corner"]);
 		const loaded = fleet();
@@ -296,6 +355,37 @@ describe("status with a provider", () => {
 			detail: "couldn't read the site's database: denied for [redacted]",
 		});
 		expect(result.sites[0]).not.toHaveProperty("removed");
+	});
+
+	it("sends no token to a site whose database it couldn't read, and still sends the stored headers", async () => {
+		await createDatabases();
+		saveCredentials(sites.bakery.url, {
+			accessToken: "ec_pat_stored_token",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "stored-secret" },
+		});
+		refusal.failure = new Error("denied");
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "health", status: "done" },
+			{
+				name: "latest",
+				status: "skipped",
+				detail: "the site's database wasn't read, so its token isn't sent",
+			},
+			{
+				name: "platform",
+				status: "skipped",
+				detail: "couldn't read the site's database: denied",
+			},
+		]);
+		expect(sites.bakery.requests.map((request) => request.path)).toEqual(["/_emdash/api/health"]);
+		expect(sites.bakery.requests[0]?.headers).not.toHaveProperty("authorization");
+		expect(sites.bakery.requests[0]?.headers["cf-access-client-secret"]).toBe("stored-secret");
 	});
 
 	it("stops reading the platform after it refused a request for its rate", async () => {

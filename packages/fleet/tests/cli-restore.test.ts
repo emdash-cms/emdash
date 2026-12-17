@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { copyFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { beforeEach, describe, expect, it } from "vitest";
@@ -90,6 +90,37 @@ describe("emdash-fleet with a removed site", () => {
 		expect(result.code).toBe(2);
 		expect(result.stderr).toContain("the deployment emdash-bakery doesn't exist any more");
 		expect(fleet.platformText()).toBe(before);
+	});
+
+	it("exits with 3 for a site that runs on another database, and restores it once the database is accepted", async () => {
+		const platform = fleet.platform();
+		const found = platform.databases["emdash-bakery"]!;
+		const databases = join(fleet.dir, "platform", "databases");
+		await copyFile(join(databases, "emdash-bakery.db"), join(databases, "emdash-bakery-live.db"));
+		platform.databases["emdash-bakery-live"] = "5f0c1f0e-0000-4000-8000-00000000000b";
+		platform.deployments["emdash-bakery"]!.database = platform.databases["emdash-bakery-live"];
+		await fleet.writePlatform(platform);
+		const before = fleet.platformText();
+
+		const waiting = await fleet.run(["reconcile", "--site", "bakery", "--restore"]);
+
+		expect(waiting.code).toBe(3);
+		expect(waiting.stdout).toMatch(/bakery\s+waiting\s+the database found by name, emdash-bakery/);
+		expect(waiting.stdout).toContain(`--accept-database ${found}`);
+		expect(fleet.platformText()).toBe(before);
+
+		const accepted = await fleet.run([
+			"reconcile",
+			"--site",
+			"bakery",
+			"--restore",
+			"--accept-database",
+			found,
+		]);
+
+		expect(accepted.code).toBe(0);
+		expect(accepted.stdout).toMatch(/bakery\s+done\s+back in service/);
+		expect(Object.values(fleet.platform().domains)).toEqual(["emdash-bakery"]);
 	});
 
 	it.each([
