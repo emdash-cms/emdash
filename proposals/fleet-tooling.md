@@ -595,6 +595,11 @@ interface ResourceRef {
 	name: string;
 	id: string;
 	created: boolean;
+	/**
+	 * A deployment binds the resource by its name, so it reaches one created
+	 * anew under that name without another deploy. Left out: bound by its ID.
+	 */
+	boundByName?: boolean;
 }
 
 interface LimitReport {
@@ -614,7 +619,7 @@ type ResourceKind =
 interface ResourceReport {
 	found: Partial<Record<ResourceKind, { name: string; id: string }>>;
 	missing: ResourceKind[];
-	/** The site's own resources for the other storage its build binds, those that exist. Left out when the provider can't name them: when it can't tell which storage the build binds, or when it refuses a name. */
+	/** The site's own resources for the other storage its build binds, those that exist; when one doesn't, `missing` holds `otherStorage`. Left out when the provider can't name them: when it can't tell which storage the build binds, or when it refuses a name. */
 	otherStorage?: { binding: string; name: string; id: string }[];
 }
 ```
