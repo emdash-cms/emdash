@@ -173,17 +173,38 @@ function execTool(
 	});
 }
 
+const PROJECT_ROOT_MARKERS = [
+	"pnpm-lock.yaml",
+	"package-lock.json",
+	"yarn.lock",
+	"bun.lock",
+	"bun.lockb",
+	".git",
+];
+
+/** The nearest of `directory` and the directories above it that holds a lockfile or `.git`. */
+function projectRoot(directory: string): string | undefined {
+	if (PROJECT_ROOT_MARKERS.some((marker) => existsSync(join(directory, marker)))) return directory;
+	const parent = dirname(directory);
+	return parent === directory ? undefined : projectRoot(parent);
+}
+
 /**
  * The directory of the package `name` in the `node_modules` of `directory` or
- * of a directory above it. Not `createRequire`: it also searches `NODE_PATH`,
- * which pnpm's command shims set to the workspace's hoisted packages, so a
- * project without the tool would run another copy.
+ * of a directory above it, up to the project's root: the nearest directory
+ * with a lockfile or `.git`, such as a workspace's root. Without one, only
+ * `directory` itself, so a package in a shared directory above the project
+ * never runs. Not `createRequire`: it also searches `NODE_PATH`, which pnpm's
+ * command shims set to the workspace's hoisted packages, so a project without
+ * the tool would run another copy.
  */
 function installedPackage(directory: string, name: string): string | undefined {
-	const candidate = join(directory, "node_modules", name);
-	if (existsSync(join(candidate, "package.json"))) return candidate;
-	const parent = dirname(directory);
-	return parent === directory ? undefined : installedPackage(parent, name);
+	const root = projectRoot(directory) ?? directory;
+	for (let current = directory; ; current = dirname(current)) {
+		const candidate = join(current, "node_modules", name);
+		if (existsSync(join(candidate, "package.json"))) return candidate;
+		if (current === root) return undefined;
+	}
 }
 
 async function runProjectCf(run: CfRun): Promise<string> {

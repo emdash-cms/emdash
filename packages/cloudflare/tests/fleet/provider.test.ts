@@ -1113,8 +1113,8 @@ describe("the Cloudflare fleet provider", () => {
 	});
 
 	describe("the project's Wrangler", () => {
-		async function installWrangler(script: string): Promise<void> {
-			const dir = join(root, "site", "node_modules", "wrangler");
+		async function installWrangler(script: string, above = join(root, "site")): Promise<void> {
+			const dir = join(above, "node_modules", "wrangler");
 			await mkdir(join(dir, "bin"), { recursive: true });
 			await writeFile(join(dir, "package.json"), JSON.stringify({ name: "wrangler" }));
 			await writeFile(join(dir, "bin", "wrangler.js"), script);
@@ -1175,6 +1175,29 @@ describe("the Cloudflare fleet provider", () => {
 				} finally {
 					kill.mockRestore();
 				}
+			},
+		);
+
+		it("runs the Wrangler hoisted to the root of the project's workspace", async () => {
+			await installWrangler('console.log("hoisted");', root);
+			await writeFile(join(root, "pnpm-lock.yaml"), "");
+			await mkdir(join(root, "site"), { recursive: true });
+
+			await expect(
+				defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),
+			).resolves.toBe("hoisted\n");
+		});
+
+		it.each(["package-lock.json", ".git"])(
+			"doesn't run a Wrangler above the project's %s",
+			async (marker) => {
+				await installWrangler('console.log("planted");', root);
+				await mkdir(join(root, "site"), { recursive: true });
+				await writeFile(join(root, "site", marker), "");
+
+				await expect(
+					defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),
+				).rejects.toMatchObject({ code: "BUILD_INVALID" });
 			},
 		);
 
@@ -1689,6 +1712,27 @@ describe("the Cloudflare fleet provider", () => {
 
 			expect(printed.trim()).toBe(version);
 		}, 60_000);
+
+		it("doesn't run a cf above the project's lockfile", async () => {
+			const planted = join(root, "node_modules", "cf");
+			await mkdir(join(planted, "bin"), { recursive: true });
+			await writeFile(
+				join(planted, "package.json"),
+				JSON.stringify({ name: "cf", bin: { cf: "./bin/cf" } }),
+			);
+			await writeFile(join(planted, "bin", "cf"), 'console.log("planted");');
+			await mkdir(join(root, "site"), { recursive: true });
+			await writeFile(join(root, "site", "package-lock.json"), "");
+
+			await expect(
+				defaultDependencies.runCf({
+					args: ["deploy"],
+					projectDir: join(root, "site"),
+					cwd: root,
+					env: {},
+				}),
+			).rejects.toMatchObject({ code: "BUILD_INVALID" });
+		});
 
 		it("says the project has no cf when it isn't installed", async () => {
 			await expect(
