@@ -39,6 +39,7 @@ import {
 import {
 	checkOwnership,
 	readAdmin,
+	readMarker,
 	readSiteDatabase,
 	writeProvisionedMarker,
 	type SiteDatabaseState,
@@ -606,6 +607,7 @@ export async function deploySite(
 			}
 			const adminOnly = state.setupComplete;
 			await writeProvisionedMarker(db, spec);
+			requireOwnership(spec, { ...state, marker: await readMarker(db) });
 			const seed = resolveSeed(build.projectDir);
 			const title = setup.title ?? seed.seed.settings?.title ?? spec.key;
 			const failedUploads: unknown[] = [];

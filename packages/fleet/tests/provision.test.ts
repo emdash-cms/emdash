@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 import { verifyMagicLink } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
@@ -55,6 +56,49 @@ function refusingUploads(provider: FleetProvider, error: Error): FleetProvider {
 							}
 							const value: unknown = Reflect.get(store, name, store);
 							return typeof value === "function" ? value.bind(store) : value;
+						},
+					});
+				};
+			}
+			const value: unknown = Reflect.get(target, property, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+}
+
+/**
+ * Wraps a provider so that another fleet marks a site's database right before
+ * the run's first write to the database's options.
+ */
+function markedByAnotherFleetFirst(provider: FleetProvider, databasePath: string): FleetProvider {
+	return new Proxy(provider, {
+		get(target, property) {
+			if (property === "withContext") {
+				return (context: ProviderContext) =>
+					markedByAnotherFleetFirst(target.withContext(context), databasePath);
+			}
+			if (property === "connectDatabase") {
+				return async (...args: Parameters<FleetProvider["connectDatabase"]>) => {
+					const db = await target.connectDatabase(...args);
+					return new Proxy(db, {
+						get(kysely, name) {
+							if (name === "insertInto") {
+								return (table: Parameters<typeof kysely.insertInto>[0]) => {
+									if (table === "options") {
+										const other = new DatabaseSync(databasePath);
+										other
+											.prepare("INSERT OR IGNORE INTO options (name, value) VALUES (?, ?)")
+											.run(
+												"emdash:fleet",
+												JSON.stringify({ fleet: "other", key: "bakery", origin: "provisioned" }),
+											);
+										other.close();
+									}
+									return kysely.insertInto(table);
+								};
+							}
+							const value: unknown = Reflect.get(kysely, name, kysely);
+							return typeof value === "function" ? value.bind(kysely) : value;
 						},
 					});
 				};
@@ -383,6 +427,34 @@ describe("provision", () => {
 			migrate: "done",
 			setup: "failed",
 		});
+	});
+
+	it("stops before setup when another fleet marks the database just before this run does", async () => {
+		const names = run.spec(run.fleet()).names;
+		const fleet = resolveFleetConfig(
+			{
+				name: "conformance",
+				provider: markedByAnotherFleetFirst(
+					run.platform.provider,
+					join(run.root, "databases", `${names.database}.db`),
+				),
+				defaults: { layout: "shared", project: "./site" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			join(run.root, "fleet.config.ts"),
+		);
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: {
+				code: "SITE_NOT_OWNED",
+				message: expect.stringContaining('belongs to the fleet "other"'),
+			},
+		});
+		expect(statuses(result.sites[0]!)).toMatchObject({ setup: "failed" });
+		expect(await commands.siteDatabase(fleet)).toMatchObject({ setupComplete: false, users: [] });
 	});
 
 	it("issues no link on a site with external authentication, and creates the Admin by email", async () => {
