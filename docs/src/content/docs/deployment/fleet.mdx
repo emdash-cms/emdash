@@ -438,7 +438,7 @@ A later run does the following:
 
 | State of the site                                                       | What `update` does                                                                |
 | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| The branch holds the same update                                        | Pushes nothing, and waits for the site.                                           |
+| The branch holds the same update                                        | Pushes nothing, sets the pull request's title, text and base again, and waits.    |
 | A newer release is out and the branch holds only tool commits           | Replaces the commit and updates the open pull request.                            |
 | The branch holds a commit from someone else                             | Leaves the branch as it is, and waits for the site. `--reopen` doesn't apply.     |
 | The same, and its pull request is merged, or closed for another release | Fails the site. Delete the branch, then run `update` again.                       |
@@ -464,7 +464,7 @@ npx emdash-fleet update --all --pass-env NPM_TOKEN
 
 The command stops before the first site when the variable isn't set.
 
-Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone, and Git runs with hooks turned off.
+Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone. Git runs with hooks turned off and outside the clone. `update` only starts a Git in a directory that `PATH` names by its absolute path. When only a relative `PATH` entry leads to Git, the command stops with exit code 2 before the first site.
 
 The pull request's description says which changed files are generated: the work order, the lockfile and the agent skills. It lists every other changed file by name. Review those like any other change.
 

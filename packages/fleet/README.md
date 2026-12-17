@@ -94,7 +94,7 @@ export default defineFleet({
 ```
 
 - `repositoryHosts` lists the Git hosts of the `repo` sites. A site's `repository` picks its host: `github()` handles `https://github.com/...`, `git({ origin, tokenEnv })` handles one other Git server with a token, and `git()` handles every URL that no other host claims.
-- `repository` is the URL of the site's repository, without a user name or a token. Each site has its own, so `defaults` can't set it.
+- `repository` is the address of the site's repository: an HTTPS or SSH address, or a path on this machine, without a user name or a token. The config refuses `git://` and plain `http://` to another machine, and a URL with a query, a fragment or an empty path segment. Each site has its own, so `defaults` can't set it.
 - `ref` is the branch that update pull requests go to. Default: the repository's default branch.
 - `project`, for a `repo` site, is the path of the Astro project inside the repository. Default: the repository's root, whatever `defaults.project` says.
 - `commitAuthor` is the author of the commits `update` makes. Default: Git's configured identity. When the config names no author and Git has no identity, as on most CI runners, `update` stops with exit code 2 before it clones anything.
@@ -340,7 +340,7 @@ Each site has one update branch and at most one open update pull request. The co
 
 A later run does the following:
 
-- The branch holds the same update: the command pushes nothing and waits for the site.
+- The branch holds the same update: the command pushes nothing, sets the pull request's title, text and base branch again, and waits for the site. A description that someone edited on the Git host gets the tool's text back.
 - The branch holds only commits of the tool and a newer release is out: the command replaces the commit and updates the open pull request.
 - The branch holds a commit from someone else, such as a person who works through the work order there, or a commit of the tool that someone amended: the command leaves the branch as it is and waits for the site. When that branch has no pull request, the site's line says so: open it on the Git host.
 - The branch holds a commit from someone else and its pull request is merged already, or was closed for another release: the site fails, because the command can't tell whether the branch is still needed. Delete the branch and run the command again.
@@ -357,7 +357,7 @@ The install and `upgrade-emdash` run each repository's install scripts and depen
 
 That isn't isolation. The code runs as your user and can read what your user can read, such as the `.env` file beside the config and the files in your home directory. Run `update` only for repositories whose code you would run in your own CI. Where someone else can push to a site's repository, run `update` for one site per CI job, with a token for that one repository.
 
-Git gets the repository host's token through a credential helper for that host only. The token isn't part of a URL and isn't written into a clone. Git runs with hooks turned off and without your global ignore file, the push leaves from a new repository that reads none of the clone's configuration, and the commits aren't signed. Git still reads your own Git configuration, such as a proxy or a URL rewrite.
+Git gets the repository host's token through a credential helper for that host only. The token isn't part of a URL and isn't written into a clone. Git runs with hooks turned off and without your global ignore file, the push leaves from a new repository that reads none of the clone's configuration, and the commits aren't signed. Git still reads your own Git configuration, such as a proxy or a URL rewrite. The command runs Git outside the clone, and only a Git in a directory that `PATH` names by its absolute path, so a file of a repository can't run in Git's place. When only a relative `PATH` entry leads to Git, the command stops with exit code 2 before the first site and says that Git isn't installed.
 
 The pull request lists the changed files that are generated: the work order, the lockfile and the agent skills. Every other file that changed while the update and the project's install scripts ran is listed by name for review.
 
