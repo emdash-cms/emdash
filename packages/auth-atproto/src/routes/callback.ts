@@ -39,6 +39,9 @@ import type { Kysely } from "kysely";
 
 import { recordLogin } from "../record-login.js";
 
+/** The `options` row that is present while the site is read-only. */
+const READ_ONLY_OPTION = "emdash:read_only";
+
 export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 	const { emdash } = locals;
 
@@ -143,6 +146,14 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 		const options = new OptionsRepository(emdash.db);
 		const setupComplete = await options.get("emdash:setup_complete");
 		const isFirstUser = setupComplete !== true && setupComplete !== "true";
+		const isReadOnly = async (): Promise<boolean> => {
+			const row = await emdash.db
+				.selectFrom("options")
+				.select("name")
+				.where("name", "=", READ_ONLY_OPTION)
+				.executeTakeFirst();
+			return row !== undefined;
+		};
 
 		// AT Protocol doesn't guarantee email access, so the profile always
 		// carries a synthetic address. The wizard's email is applied only by
@@ -166,6 +177,12 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 			});
 			if (!adminId) return null;
 			if (!(await adapter.getOAuthAccount("atproto", did))) {
+				if (await isReadOnly()) {
+					throw new OAuthError(
+						"site_read_only",
+						"This site is read-only; only accounts already linked can sign in",
+					);
+				}
 				await adapter.createOAuthAccount({
 					provider: "atproto",
 					providerAccountId: did,
@@ -181,29 +198,35 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 		const claimedAdmin = isFirstUser ? await resumeClaimedFirstAdmin() : null;
 		const user =
 			claimedAdmin ??
-			(await findOrCreateOAuthUser(adapter, "atproto", profile, async () => {
-				if (isFirstUser) {
-					return {
-						allowed: true,
-						role: Role.ADMIN,
-						createUser: async (newUser, account) => {
-							const setupState = await options.get<Record<string, unknown>>("emdash:setup_state");
-							const setupEmail = typeof setupState?.email === "string" ? setupState.email : "";
-							const admin = await createFirstAdmin(emdash.db, {
-								email: setupEmail || newUser.email,
-								name: newUser.name ?? null,
-								emailVerified: setupEmail !== "",
-								claim: account,
-							});
-							return admin ? adapter.getUserById(admin.id) : null;
-						},
-					};
-				}
-				if (!hasAllowedDIDs && !hasAllowedHandles) {
-					return null;
-				}
-				return { allowed: true, role: defaultRole };
-			}));
+			(await findOrCreateOAuthUser(
+				adapter,
+				"atproto",
+				profile,
+				async () => {
+					if (isFirstUser) {
+						return {
+							allowed: true,
+							role: Role.ADMIN,
+							createUser: async (newUser, account) => {
+								const setupState = await options.get<Record<string, unknown>>("emdash:setup_state");
+								const setupEmail = typeof setupState?.email === "string" ? setupState.email : "";
+								const admin = await createFirstAdmin(emdash.db, {
+									email: setupEmail || newUser.email,
+									name: newUser.name ?? null,
+									emailVerified: setupEmail !== "",
+									claim: account,
+								});
+								return admin ? adapter.getUserById(admin.id) : null;
+							},
+						};
+					}
+					if (!hasAllowedDIDs && !hasAllowedHandles) {
+						return null;
+					}
+					return { allowed: true, role: defaultRole };
+				},
+				{ isReadOnly },
+			));
 
 		if (isFirstUser) {
 			await clearFirstAdminClaim(emdash.db, user.id);
@@ -248,6 +271,10 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 					break;
 				case "user_not_found":
 					message = "Your account was not found. It may have been deleted.";
+					break;
+				case "site_read_only":
+					message =
+						"This site is read-only. Only accounts that are already linked can sign in right now.";
 					break;
 				default:
 					break;
