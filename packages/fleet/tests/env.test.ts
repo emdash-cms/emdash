@@ -5,7 +5,7 @@ import { delimiter, dirname, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { gitTracking, loadFleetEnv } from "../src/env.js";
+import { envVariable, gitTracking, loadFleetEnv } from "../src/env.js";
 import { FleetUsageError } from "../src/errors.js";
 import { git as gitIn } from "./helpers/git.js";
 
@@ -236,5 +236,15 @@ describe("loadFleetEnv", () => {
 			expect(error.code).toBe("ENV_FILE_UNCHECKED");
 			expect(error.message).toContain(join(dir, ".env"));
 		});
+	});
+});
+
+describe("envVariable", () => {
+	it("tells a variable that is set but empty from one that isn't set", () => {
+		const env = { FILLED: "value", EMPTY: "" };
+
+		expect(envVariable(env, "FILLED")).toEqual({ state: "set", value: "value" });
+		expect(envVariable(env, "EMPTY")).toEqual({ state: "empty" });
+		expect(envVariable(env, "MISSING")).toEqual({ state: "unset" });
 	});
 });

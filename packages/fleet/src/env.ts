@@ -12,6 +12,19 @@ const GIT_TIMEOUT_MS = 10_000;
 
 export type FleetEnv = Record<string, string | undefined>;
 
+export type EnvVariable = { state: "unset" | "empty" } | { state: "set"; value: string };
+
+/**
+ * A variable that is set but empty is told apart from one that isn't set. An
+ * empty credential is a mistake to report: a CI job gets a secret it can't
+ * read as an empty string.
+ */
+export function envVariable(env: FleetEnv, name: string): EnvVariable {
+	const value = env[name];
+	if (value === undefined) return { state: "unset" };
+	return value === "" ? { state: "empty" } : { state: "set", value };
+}
+
 export interface LoadFleetEnvOptions {
 	/** Files to read instead of `.env` and `.env.local` beside the config, relative to `cwd`. */
 	envFiles?: string[];

@@ -306,13 +306,37 @@ describe("emdash-fleet status", () => {
 		}
 	});
 
-	it("keeps control characters a site reports out of the table", async () => {
-		const odd = await serve(emdashSite({ version: "1.5.0\u001b[31m" }));
+	it("keeps control characters a site reports out of the table and the JSON", async () => {
+		const odd = await serve(emdashSite({ version: "1.5.0", deploymentId: "prod\u202e\u009b31m" }));
 		await writeConfig({ odd: { url: odd.url } });
+
+		const table = await runStatus();
+		const json = await runStatus(["--json"]);
+
+		expect(table.stdout).toContain("odd  1.5.0    -       -");
+		expect(table.stdout + json.stdout).not.toMatch(/[\u202e\u009b]/);
+	});
+
+	it("keeps control characters out of the NOTE column", async () => {
+		const store = join(dir, "store", "emdash");
+		await mkdir(store);
+		await writeFile(
+			join(store, "auth.json"),
+			JSON.stringify({
+				[mill.url]: {
+					accessToken: "stored",
+					refreshToken: "refresh",
+					expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+					customHeaders: { "X-Odd\u001b[2J": "one\ntwo" },
+				},
+			}),
+		);
+		await writeConfig({ mill: { url: mill.url } });
 
 		const result = await runStatus();
 
-		expect(result.stdout).toContain("odd  1.5.0?[31m");
+		expect(result.code).toBe(1);
+		expect(result.stdout).toContain("the stored header X-Odd?[2J holds a line break");
 		expect(result.stdout).not.toContain("\u001b");
 	});
 
