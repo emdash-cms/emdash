@@ -137,12 +137,12 @@ The command sends a site's token only after the site answered as EmDash, and it 
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                                                        |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished.                                                                                                                                          |
-| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, failed to report its newest version, or has a token or a stored header that can't be sent. |
-| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file.                             |
-| 3    | `status`: no site failed, but at least one site refused its token. Sign in again with `emdash login`, or replace the token.                                    |
+| Code | Meaning                                                                                                                                                                 |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished.                                                                                                                                                   |
+| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, failed to report its newest version, or has a token variable or a stored header that can't be used. |
+| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file.                                      |
+| 3    | `status`: no site failed, but at least one site refused its token, or its stored token can't be used. Sign in again with `emdash login`, or replace the token.          |
 
 ## Library
 

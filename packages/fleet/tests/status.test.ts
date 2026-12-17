@@ -486,6 +486,23 @@ describe("status", () => {
 			expect(bakery.requests).toEqual([]);
 		});
 
+		it("asks for a new sign-in when the stored token is one that a header can't carry", async () => {
+			const bakery = await serve(emdashSite({ version: "1.5.0", token: "stored" }));
+			saveCredentials(bakery.url, {
+				accessToken: "tok_OLD\nmore",
+				refreshToken: "refresh",
+				expiresAt: inAnHour(),
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			const result = await status(fleet, { env: {} });
+
+			expect(result.sites[0]).toMatchObject({ status: "waiting", version: "1.5.0" });
+			expect(result.sites[0]?.steps[1]?.detail).toContain("emdash login --url");
+			expect(JSON.stringify(result)).not.toContain("tok_OLD");
+			expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
+		});
+
 		it("neither saves nor sends a renewed token that a header can't carry", async () => {
 			const bakery = await serve(
 				emdashSite({ version: "1.5.0", token: "tok_NEW\u001b[2J\n", refreshToken: "refresh" }),
