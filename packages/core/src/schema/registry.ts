@@ -18,6 +18,7 @@ import {
 	listTablesLike,
 	tableExists,
 } from "../database/dialect-helpers.js";
+import { installReadOnlyGuard } from "../database/read-only-guard.js";
 import { withTransaction } from "../database/transaction.js";
 import type { CollectionTable, Database, FieldTable } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
@@ -2034,6 +2035,8 @@ export class SchemaRegistry {
 			${createIndex} ${sql.ref(`idx_${tableName}_loc_crt`)}
 			ON ${sql.ref(tableName)} (deleted_at, locale, created_at DESC, id DESC)
 		`.execute(conn);
+
+		await installReadOnlyGuard(conn, tableName);
 	}
 
 	private getFieldIndexName(fieldId: string): string {
