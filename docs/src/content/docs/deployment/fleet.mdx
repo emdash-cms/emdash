@@ -352,6 +352,8 @@ When the **domain** or **schedule** step fails, run the command again. A site th
 
 When the **export** or **marker** step fails, the site is still in service. `remove` never writes over a file: move `<key>.emdash` away, or pass another directory to `--out`, then run the command again. It exports the site again.
 
+An export that takes longer than 60 minutes is stopped before it writes `<key>.emdash`. Run the command again with the same `--out`: the export goes on where it stopped.
+
 ### Remove a site that runs on another database
 
 `remove` finds the site's database by name, as `deploy` does. When that database isn't the one the site's Worker is bound to, the site reports `waiting`, nothing is changed, and the command exits with code 3.
