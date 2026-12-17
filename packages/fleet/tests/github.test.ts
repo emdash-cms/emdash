@@ -342,7 +342,11 @@ describe("the GitHub repository host", () => {
 						message:
 							"You have exceeded a secondary rate limit. Please wait a few minutes before you try again.",
 					}),
-					{ status, headers: { "x-ratelimit-remaining": "4000" } },
+					// GitHub sends the primary limit's reset time with every answer.
+					{
+						status,
+						headers: { "x-ratelimit-remaining": "4000", "x-ratelimit-reset": "1800003600" },
+					},
 				);
 
 			it.each([429, 403])("is a rate limit of a minute, answered with %i", async (status) => {

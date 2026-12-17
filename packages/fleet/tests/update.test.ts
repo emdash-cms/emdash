@@ -1309,9 +1309,9 @@ describe("update: waves and selection", () => {
 				"git@github.com:Agency/Harbour.git",
 			],
 			[
-				"GitHub's SSH URL",
+				"GitHub's SSH URL with the host in capitals",
 				"https://github.com/agency/harbour",
-				"ssh://git@github.com/agency/harbour.git",
+				"ssh://git@GitHub.com/agency/harbour.git",
 			],
 			[
 				"the port that SSH uses anyway",
