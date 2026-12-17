@@ -112,6 +112,7 @@ describe("the emdash migrate runner", () => {
 	it.each([
 		"Migration 0429_add_index failed after 429.1 ms: no such table",
 		"Migration 0971_add_index failed after 971.4 ms in batch 3f2a429b-971c: no such table",
+		"TypeError: Cannot read properties of undefined\n    at migrate (file:///app/node_modules/emdash/dist/cli.mjs:429:971)",
 	])("reports any other failure with what emdash migrate printed: %s", async (said) => {
 		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
 
