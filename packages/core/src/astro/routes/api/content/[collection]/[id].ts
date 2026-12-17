@@ -91,6 +91,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	// saveContent resolves a slug to the entry's ID before it calls beforeWrite.
 	let resolvedId = id;
 	const result = await saveContent(emdash, {
+		source: "api",
 		collection,
 		id,
 		locale,
