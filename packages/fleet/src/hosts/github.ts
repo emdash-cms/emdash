@@ -24,6 +24,10 @@ const NAME_PATTERN = /^[A-Za-z0-9._-]+$/;
 const GIT_SUFFIX_PATTERN = /\.git$/;
 // A URL treats these path segments as "this directory" and "the one above".
 const DOTS_PATTERN = /^\.{1,2}$/;
+// A secondary rate limit comes as 403 or 429, also while the primary limit has requests left.
+const SECONDARY_LIMIT_PATTERN = /secondary rate limit|abuse detection/i;
+// How long GitHub asks to wait after a refusal that names no time.
+const UNTIMED_LIMIT_SECONDS = 60;
 // The user name GitHub documents for a token of any kind over HTTPS.
 const GIT_USERNAME = "x-access-token";
 
@@ -209,24 +213,28 @@ class GitHubHost implements RepositoryHost {
 		}
 		const answer = { status: response.status, body: parsed };
 
-		const retryAfter = Number(response.headers.get("retry-after"));
+		const said = errorSchema.safeParse(parsed);
 		const exhausted = response.headers.get("x-ratelimit-remaining") === "0";
 		if (
-			(response.status === 403 || response.status === 429) &&
-			(exhausted || response.headers.has("retry-after"))
+			response.status === 429 ||
+			(response.status === 403 &&
+				(exhausted ||
+					response.headers.has("retry-after") ||
+					(said.success && SECONDARY_LIMIT_PATTERN.test(said.data.message))))
 		) {
+			const retryAfter = Number(response.headers.get("retry-after"));
 			const reset = Number(response.headers.get("x-ratelimit-reset"));
 			const now = (this.#dependencies.now ?? Date.now)() / 1000;
 			const seconds =
 				Number.isFinite(retryAfter) && retryAfter > 0
 					? retryAfter
-					: Number.isFinite(reset) && reset > now
+					: exhausted && Number.isFinite(reset) && reset > now
 						? Math.ceil(reset - now)
-						: undefined;
+						: UNTIMED_LIMIT_SECONDS;
 			throw new RepositoryHostError(
 				"RATE_LIMITED",
-				`GitHub's rate limit is used up${seconds ? `; it allows requests again in ${seconds} seconds` : ""}.`,
-				seconds === undefined ? undefined : { retryAfterSeconds: seconds },
+				`${exhausted ? "GitHub's rate limit is used up" : "GitHub is limiting the tool's requests"}; it allows requests again in ${seconds} seconds.`,
+				{ retryAfterSeconds: seconds },
 			);
 		}
 		if (expected.includes(response.status)) return answer;
@@ -237,7 +245,6 @@ class GitHubHost implements RepositoryHost {
 				`GitHub says that ${path.split("?")[0]} moved: the repository was renamed or transferred. Set the entry's \`repository\` to its new address.`,
 			);
 		}
-		const said = errorSchema.safeParse(parsed);
 		const detail = said.success ? `: ${said.data.message.slice(0, MAX_MESSAGE_LENGTH)}` : "";
 		if (response.status === 401) {
 			throw new RepositoryHostError(

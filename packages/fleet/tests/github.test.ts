@@ -326,6 +326,43 @@ describe("the GitHub repository host", () => {
 			expect(api.repositories.get(REPOSITORY)!.pulls).toEqual([]);
 		});
 
+		describe("a secondary rate limit that names no time", () => {
+			const limited = (status: number) =>
+				new Response(
+					JSON.stringify({
+						message:
+							"You have exceeded a secondary rate limit. Please wait a few minutes before you try again.",
+					}),
+					{ status, headers: { "x-ratelimit-remaining": "4000" } },
+				);
+
+			it.each([429, 403])("is a rate limit of a minute, answered with %i", async (status) => {
+				api.next = limited(status);
+
+				const error = await failure(host.findRepository(site()));
+
+				expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 60 });
+				expect(error.message).toContain("60 seconds");
+			});
+
+			it("is one on a read of the checks too, where another 403 only leaves them unknown", async () => {
+				await host.ensurePullRequest!(site(), INPUT);
+				const checked = createGitHubHost(
+					{},
+					{
+						fetch: async (input, init) =>
+							new URL(input instanceof Request ? input.url : input).pathname.includes("/check-runs")
+								? limited(403)
+								: api.fetch(input, init),
+					},
+				).withContext({ env: { GITHUB_TOKEN } });
+
+				const error = await failure(checked.pullRequest!(site(), BRANCH));
+
+				expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 60 });
+			});
+		});
+
 		it("names the variable of a token GitHub refuses, and not the token", async () => {
 			const refused = createGitHubHost({}, { fetch: api.fetch }).withContext({
 				env: { GITHUB_TOKEN: "ghp_ARevokedTokenWith36Characters0000000" },
