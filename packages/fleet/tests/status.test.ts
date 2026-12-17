@@ -587,7 +587,9 @@ describe("status", () => {
 			expect(sentTokens(bakery).at(-1)).toBe("Bearer renewed");
 		});
 
-		it("reads the site with the renewed token when the store can't be written", async () => {
+		it("reads the site with the renewed token when the store can't be written", async (context) => {
+			// A read-only directory stops neither root nor a write on Windows.
+			if (process.platform === "win32" || process.getuid?.() === 0) return context.skip();
 			const bakery = await serve(
 				emdashSite({
 					version: "1.5.0",

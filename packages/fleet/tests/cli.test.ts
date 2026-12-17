@@ -273,7 +273,9 @@ describe("emdash-fleet status", () => {
 		expect(result.stdout).toContain("the site refused the token (HTTP 401)");
 	});
 
-	it("says on stderr when a renewed token couldn't be saved, and still exits 0", async () => {
+	it("says on stderr when a renewed token couldn't be saved, and still exits 0", async (context) => {
+		// A read-only directory stops neither root nor a write on Windows.
+		if (process.platform === "win32" || process.getuid?.() === 0) return context.skip();
 		const harbour = await serve(
 			emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
 		);

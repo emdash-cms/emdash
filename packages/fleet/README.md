@@ -61,7 +61,7 @@ A token, and the headers that `emdash login` stored for a site, go to an `https`
 
 The command reads variables from the process environment, and from `.env` and then `.env.local` beside `fleet.config.ts`. A variable from `.env.local` replaces the same variable from `.env`, and a variable that the environment sets wins over both files. `--env-file <path>` names another file to read instead of those two, and can be repeated.
 
-The command reads these files as dotenv text: it doesn't expand variables and runs nothing in them. It prints the files it loaded on stderr. When Git tracks one of the files, or the file that a link among them leads to, the command stops before it reads any site, so add `.env` and `.env.local` to `.gitignore`.
+The command reads these files as dotenv text: it doesn't expand variables and runs nothing in them. It prints the files it loaded on stderr. When Git tracks one of the files, or the file that a link among them leads to, the command stops before it reads any site, so add `.env` and `.env.local` to `.gitignore`. Without Git on `PATH`, the command reads the files and says on stderr that it couldn't check them.
 
 ## Commands
 
@@ -137,12 +137,12 @@ The command sends a site's token only after the site answered as EmDash, and it 
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                                                                 |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished.                                                                                                                                                   |
-| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, failed to report its newest version, or has a token variable or a stored header that can't be used. |
-| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file.                                      |
-| 3    | `status`: no site failed, but at least one site refused its token, or its stored token can't be used. Sign in again with `emdash login`, or replace the token.          |
+| Code | Meaning                                                                                                                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished.                                                                                                                                                                                                              |
+| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, failed to report its newest version, or has a token variable or a stored header that can't be used.                                                            |
+| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, an `--env-file` that doesn't exist, or an env file that can't be read, that Git tracks, or that Git couldn't check. |
+| 3    | `status`: no site failed, but at least one site refused its token, or its stored token can't be used. Sign in again with `emdash login`, or replace the token.                                                                     |
 
 ## Library
 
