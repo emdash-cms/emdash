@@ -1,9 +1,8 @@
+import { withoutControlCharacters } from "./terminal.js";
+
 const REDACTED = "[redacted]";
-// A site or the platform chooses most of what a command prints: control
-// characters and bidirectional overrides stay out of a terminal.
-const UNPRINTABLE_PATTERN =
-	// oxlint-disable-next-line no-control-regex -- control characters are what it removes
-	/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
+// A tool's output of several lines stays readable in a step's detail.
+const LAYOUT_CHARACTER = /([\t\n])/;
 const MIN_SECRET_LENGTH = 6;
 
 /** Removes secrets and control characters from text before it is printed or returned. */
@@ -24,14 +23,12 @@ export function createRedactor(secrets: Iterable<string | undefined> = []): Reda
 	const redact = (text: string) => {
 		let result = text;
 		for (const secret of known) result = result.replaceAll(secret, REDACTED);
-		return withoutControlCharacters(result);
+		return result
+			.split(LAYOUT_CHARACTER)
+			.map((part, index) => (index % 2 === 1 ? part : withoutControlCharacters(part)))
+			.join("");
 	};
 	return Object.assign(redact, { add });
-}
-
-/** Text that came from a site or the platform, safe to print on a terminal. */
-export function withoutControlCharacters(text: string): string {
-	return text.replace(UNPRINTABLE_PATTERN, "?");
 }
 
 export function errorMessage(error: unknown): string {

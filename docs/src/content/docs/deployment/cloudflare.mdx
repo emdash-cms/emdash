@@ -579,6 +579,22 @@ pnpm wrangler deploy --env preview
 
 Verify the preview URL, admin sign-in, media upload, and any optional binding before sharing it.
 
+## Report the Worker version
+
+`GET /_emdash/api/health` reports the Worker's version ID as `deploymentId` once the Worker has a version metadata binding named `CF_VERSION_METADATA`. A deploy tool or a monitor reads the field to tell which deployment answers. Add the binding under `worker.env`:
+
+```ts title="cloudflare.config.ts"
+CF_VERSION_METADATA: bindings.versionMetadata(),
+```
+
+On `@astrojs/cloudflare` 14, add the binding to `wrangler.jsonc` instead:
+
+```jsonc title="wrangler.jsonc"
+"version_metadata": { "binding": "CF_VERSION_METADATA" }
+```
+
+Without the binding, the health check leaves `deploymentId` out. The `EMDASH_DEPLOYMENT_ID` variable is not read on Cloudflare.
+
 ## Verify the deployment
 
 After deployment, request one public page, sign in to `/_emdash/admin`, upload and retrieve a test media file, and confirm the scheduled handler appears in `pnpm exec cf observability tail --worker my-emdash-site` (or `pnpm wrangler tail` on `@astrojs/cloudflare` 14). If co-editing is on, open one entry in two browser windows and type in one; the text must appear in the other.

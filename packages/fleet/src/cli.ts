@@ -12,9 +12,9 @@ import { list, type ListedSite } from "./list.js";
 import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
-import { withoutControlCharacters } from "./redact.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
+import { withoutControlCharacters } from "./terminal.js";
 
 const EXIT_DONE = 0;
 const EXIT_FAILED = 1;
@@ -22,8 +22,6 @@ const EXIT_USAGE = 2;
 const EXIT_WAITING = 3;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// A site chooses its own version and deployment ID, so neither reaches the terminal unfiltered.
-const UNPRINTABLE_PATTERN = /[^\x20-\x7e]/g;
 const WHITESPACE_PATTERN = /\s+/g;
 
 const commonArgs = {
@@ -167,8 +165,10 @@ function formatList(result: CommandResult<ListedSite>, configPath: string): stri
 	]);
 }
 
+// A site chooses its version and deployment ID, and has a say in why a request
+// to it failed, so none of them reaches the terminal unfiltered.
 function printable(value: string | undefined): string {
-	return value ? value.replace(UNPRINTABLE_PATTERN, "?") : "-";
+	return value ? withoutControlCharacters(value) : "-";
 }
 
 // A step's detail can carry a tool's output of several lines.
@@ -177,9 +177,14 @@ function oneLine(value: string | undefined): string {
 }
 
 function statusNote(site: StatusSite): string {
-	if (site.error) return site.error.message;
-	if (site.updateAvailable) return "update available";
-	return site.steps.find((step) => step.name === "latest")?.detail ?? "";
+	const step = (name: string) => site.steps.find((entry) => entry.name === name);
+	const health = step("health");
+	return [
+		health?.status === "done" ? health.detail : undefined,
+		site.error?.message ?? (site.updateAvailable ? "update available" : step("latest")?.detail),
+	]
+		.filter(Boolean)
+		.join("; ");
 }
 
 function formatStatus(result: CommandResult<StatusSite>, configPath: string): string {
@@ -197,7 +202,7 @@ function formatStatus(result: CommandResult<StatusSite>, configPath: string): st
 			),
 			site.reachable ? "yes" : "no",
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
-			statusNote(site),
+			withoutControlCharacters(statusNote(site)),
 		]),
 	]);
 }
