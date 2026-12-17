@@ -6,7 +6,7 @@
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import {
@@ -792,6 +792,79 @@ describe("messages for values that stop a save", () => {
 		await expect.element(screen.getByRole("textbox", { name: "Related entry" })).toHaveFocus();
 		expect(onPublish).not.toHaveBeenCalled();
 	});
+});
+
+describe("empty required fields in the settings panel", () => {
+	const cases = [
+		{
+			kind: "text",
+			field: { ...FIELDS.summary!, required: true },
+			control: (screen: Awaited<ReturnType<typeof renderEditor>>) =>
+				screen.getByRole("textbox", { name: "Summary" }),
+		},
+		{
+			kind: "image",
+			field: { ...FIELDS.cover!, required: true },
+			control: (screen: Awaited<ReturnType<typeof renderEditor>>) =>
+				screen.getByRole("button", { name: "Select image" }),
+		},
+	];
+
+	function renderWithPanelField(field: FieldDescriptor, onPublish: () => void) {
+		return renderEditor(resolvedLayout({ title: "title", body: "content", panel: ["extra"] }), {
+			fields: { title: FIELDS.title!, content: FIELDS.content!, extra: field },
+			item: makeItem({ data: { title: "My Post", extra: field.kind === "image" ? null : "" } }),
+			onPublish,
+		});
+	}
+
+	async function expectStoppedOn(
+		screen: Awaited<ReturnType<typeof renderEditor>>,
+		control: ReturnType<(typeof cases)[number]["control"]>,
+		onPublish: () => void,
+	) {
+		await expect.element(control).toHaveFocus();
+		expect(onPublish).not.toHaveBeenCalled();
+		expect(control).toHaveAttribute("aria-invalid", "true");
+		expect(descriptionOf(control.element())).toContain("This field is required");
+		expect(screen.getByText("This field is required").elements()).toHaveLength(1);
+	}
+
+	it.each(cases)(
+		"opens the closed panel and focuses an empty required $kind field on publish",
+		async ({ field, control }) => {
+			localStorage.setItem("emdash-editor-settings-panel", "hidden");
+			const onPublish = vi.fn();
+			const screen = await renderWithPanelField(field, onPublish);
+			expect(document.querySelector('aside[aria-label="Settings"]')).toHaveAttribute("inert");
+
+			await publishNow(screen);
+
+			await expectStoppedOn(screen, control(screen), onPublish);
+			expect(document.querySelector('aside[aria-label="Settings"]')).not.toHaveAttribute("inert");
+		},
+	);
+
+	it.each(cases)(
+		"opens the settings sheet and focuses an empty required $kind field on publish on a phone",
+		async ({ field, control }) => {
+			await page.viewport(390, 844);
+			try {
+				const onPublish = vi.fn();
+				const screen = await renderWithPanelField(field, onPublish);
+				const sheet = () =>
+					document.querySelector('nav[data-sidebar="sidebar"][data-mobile="true"]');
+				expect(sheet()?.getAttribute("data-state")).not.toBe("expanded");
+
+				await publishNow(screen);
+
+				await expectStoppedOn(screen, control(screen), onPublish);
+				expect(sheet()?.getAttribute("data-state")).toBe("expanded");
+			} finally {
+				await page.viewport(1280, 800);
+			}
+		},
+	);
 });
 
 describe("status changes", () => {

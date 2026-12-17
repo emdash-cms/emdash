@@ -1043,7 +1043,7 @@ describe("ContentEditor", () => {
 			await expect.element(select).toBeInTheDocument();
 		});
 
-		it("marks a required select as required without the browser holding Save on it", async () => {
+		it("marks a required select as required and stops a save on it with a message", async () => {
 			const onSave = vi.fn();
 			const screen = await renderEditor({
 				onSave,
@@ -1065,7 +1065,10 @@ describe("ContentEditor", () => {
 
 			await screen.getByLabelText("Title").fill("Test");
 			await screen.getByRole("button", { name: "Save" }).first().click();
-			expect(onSave).toHaveBeenCalledTimes(1);
+
+			await expect.element(select).toHaveFocus();
+			await expect.element(screen.getByText("This field is required")).toBeVisible();
+			expect(onSave).not.toHaveBeenCalled();
 		});
 
 		it("leaves an optional select unmarked", async () => {
@@ -4190,19 +4193,34 @@ describe("ContentEditor", () => {
 			await expect.element(screen.getByLabelText("Title")).toHaveFocus();
 		});
 
-		it("reports each empty field after a save that goes through", async () => {
+		it("reports an empty relation after a save that goes through", async () => {
 			const onSave = vi.fn();
-			const screen = await renderEditor({ fields: requiredFields, onSave });
+			const screen = await renderEditor({
+				fields: { title: requiredFields.title!, related: requiredFields.related! },
+				onSave,
+			});
 			await screen.getByLabelText("Title").fill("Hello");
 
 			await userEvent.click(screen.getByRole("button", { name: "Save" }).first());
 
 			expect(onSave).toHaveBeenCalledOnce();
 			await expect.element(screen.getByText("Select at least one entry.")).toBeVisible();
+		});
+
+		it("stops a save on an empty file and reports each empty field", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ fields: requiredFields, onSave });
+			await screen.getByLabelText("Title").fill("Hello");
+
+			await userEvent.click(screen.getByRole("button", { name: "Save" }).first());
+
+			await expect.element(screen.getByRole("button", { name: "Select Attachment" })).toHaveFocus();
+			expect(onSave).not.toHaveBeenCalled();
+			await expect.element(screen.getByText("Select at least one entry.")).toBeVisible();
 			expect(screen.getByText("This field is required").elements()).toHaveLength(2);
 		});
 
-		it("reports each empty field after a publish", async () => {
+		it("stops a publish on an empty file and reports each empty field", async () => {
 			const onPublish = vi.fn();
 			const screen = await renderEditor({
 				isNew: false,
@@ -4219,7 +4237,8 @@ describe("ContentEditor", () => {
 				.element()
 				.click();
 
-			expect(onPublish).toHaveBeenCalledOnce();
+			await expect.element(screen.getByRole("button", { name: "Select Attachment" })).toHaveFocus();
+			expect(onPublish).not.toHaveBeenCalled();
 			await expect.element(screen.getByText("Select at least one entry.")).toBeVisible();
 			expect(screen.getByText("This field is required").elements()).toHaveLength(2);
 		});
@@ -4296,7 +4315,7 @@ describe("ContentEditor", () => {
 			expectNoRequiredMessage(screen);
 		});
 
-		it("reports each empty field when scheduling saves pending changes", async () => {
+		it("stops scheduling that saves pending changes on an empty file and reports each empty field", async () => {
 			const onSchedule = vi.fn().mockResolvedValue(undefined);
 			const screen = await renderEditor({
 				isNew: false,
@@ -4307,15 +4326,14 @@ describe("ContentEditor", () => {
 			await screen.getByLabelText("Title").fill("Hello again");
 
 			await screen.getByRole("button", { name: "Schedule" }).click();
-			screen
-				.getByRole("dialog", { name: "Schedule publication" })
-				.getByRole("button", { name: "Schedule", exact: true })
-				.element()
-				.click();
+			const dialog = screen.getByRole("dialog", { name: "Schedule publication" });
+			dialog.getByRole("button", { name: "Schedule", exact: true }).element().click();
 
-			await vi.waitFor(() => expect(onSchedule).toHaveBeenCalledOnce());
-			expect(onSchedule.mock.calls[0]?.[1]).toBeDefined();
-			await expect.element(screen.getByText("Select at least one entry.")).toBeVisible();
+			await expect
+				.element(dialog.getByText("Fix invalid fields before changing the schedule"))
+				.toBeVisible();
+			expect(onSchedule).not.toHaveBeenCalled();
+			expect(screen.getByText("Select at least one entry.").elements()).toHaveLength(1);
 			expect(screen.getByText("This field is required").elements()).toHaveLength(2);
 		});
 	});

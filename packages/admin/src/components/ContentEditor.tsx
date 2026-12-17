@@ -3374,14 +3374,18 @@ export function ContentEditor({
 		const labelledBy = labelMode === "control" ? undefined : fieldFrameLabelId(name);
 		const label = getFieldLabel(name, field);
 		const showFieldComments = canComment && !isViewing && !isDocumentBody;
-		const drawField = (value: unknown) => {
-			const issue = saveAttempted ? fieldIssue(field, value) : null;
-			// A boxed control shows a length or range limit as its own error, and a URL field checks
-			// itself. A plugin widget draws its own control and may show neither.
+		const drawField = (value: unknown, valueRead = true) => {
+			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
+			// A boxed control shows a length or range limit as its own error, a URL field checks
+			// itself, and an image or file picker says it's required. A plugin widget draws its own
+			// control and may show none of these.
 			const shownByControl =
 				labelMode !== "row" &&
 				!rendersWidget(field) &&
-				(issue === "length" || issue === "range" || issue === "url");
+				(issue === "length" ||
+					issue === "range" ||
+					issue === "url" ||
+					(issue === "required" && (field.kind === "image" || field.kind === "file")));
 			const error =
 				issue && !shownByControl ? (
 					<FieldIssueMessage issue={issue} field={field} value={value} />
@@ -3476,7 +3480,7 @@ export function ContentEditor({
 		const bound = field.kind === "portableText" && !field.widget;
 		return (
 			<RoomFieldValue room={room} name={bound ? null : name}>
-				{drawField}
+				{(value) => drawField(value, !bound)}
 			</RoomFieldValue>
 		);
 	};
@@ -4806,7 +4810,8 @@ function FieldRenderer({
 						onChange={handleChange}
 						required={field.required}
 						maxLength={length.max}
-						invalid={tooLong}
+						invalid={tooLong || Boolean(errorId)}
+						describedBy={errorId}
 						description={hint}
 						error={boundsError(hint, tooLong)}
 					/>
@@ -4835,7 +4840,8 @@ function FieldRenderer({
 					onChange={(e) => handleChange(e.target.value)}
 					rows={textareaRows(field.options, place === "panel" ? 3 : 10)}
 					maxLength={length.max}
-					aria-invalid={tooLong || undefined}
+					aria-invalid={tooLong || Boolean(errorId) || undefined}
+					aria-describedby={errorId}
 					description={hint}
 					error={boundsError(hint, tooLong)}
 					dir={text ? "auto" : undefined}

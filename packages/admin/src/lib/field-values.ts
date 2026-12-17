@@ -76,30 +76,11 @@ function checksOwnValue(field: CheckedField): boolean {
 	);
 }
 
-/**
- * Kinds that a required flag doesn't stop saving with no value: their controls show their own
- * message, or none, and the server decides. An entry ID field, a reference with no relation,
- * is a text input and is checked.
- */
-const UNCHECKED_REQUIRED_KINDS = new Set([
-	"portableText",
-	"richText",
-	"select",
-	"multiSelect",
-	"image",
-	"file",
-	"repeater",
-]);
-
 /** Why `value` can't be saved in `field`, or null when it can. */
 export function fieldValueIssue(field: CheckedField, value: unknown): FieldValueIssue | null {
 	if (checksOwnValue(field)) return null;
-	if (
-		field.required &&
-		!UNCHECKED_REQUIRED_KINDS.has(field.kind) &&
-		(value === undefined || value === null || value === "")
-	)
-		return "required";
+	// The server's rule for every kind: no value, null or "" is missing, and an empty list is a value.
+	if (field.required && (value === undefined || value === null || value === "")) return "required";
 	switch (field.kind) {
 		case "string":
 		case "richText":
