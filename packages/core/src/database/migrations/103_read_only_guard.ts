@@ -162,7 +162,7 @@ async function createPostgresFunctions(db: Kysely<unknown>): Promise<void> {
 		LANGUAGE plpgsql
 		AS $$
 		BEGIN
-			PERFORM pg_current_xact_id();
+			PERFORM txid_current();
 			${postgresRefuseWhileReadOnly()}
 			RETURN NULL;
 		END;
@@ -176,7 +176,7 @@ async function createPostgresFunctions(db: Kysely<unknown>): Promise<void> {
 		DECLARE
 			exempt boolean := true;
 		BEGIN
-			PERFORM pg_current_xact_id();
+			PERFORM txid_current();
 			IF TG_TABLE_NAME = 'options' THEN
 				IF TG_OP <> 'INSERT' THEN
 					exempt := ${exemptOptionName(sql`OLD.name`, sql`false`)};

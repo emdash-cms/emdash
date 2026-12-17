@@ -169,7 +169,7 @@ describe.runIf(hasPgTestDatabase)("read-only settle wait [postgres]", { timeout:
 
 	it("reports settled for a transaction ID above this server's next one, as after a restore elsewhere", async () => {
 		const next = await sql<{ xid: string }>`
-			SELECT pg_snapshot_xmax(pg_current_snapshot())::text AS xid
+			SELECT txid_snapshot_xmax(txid_current_snapshot())::text AS xid
 		`.execute(ctx.db);
 		const ahead = (BigInt(next.rows[0]!.xid) + 1_000_000n).toString();
 		await sql`

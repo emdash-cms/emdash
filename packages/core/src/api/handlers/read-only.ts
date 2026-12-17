@@ -249,7 +249,7 @@ async function recordSettleXid(
 		if (!current) return null;
 		if (current.state.settleXid) return current.state;
 		const xmax = await sql<{ xid: string }>`
-			SELECT pg_snapshot_xmax(pg_current_snapshot())::text AS xid
+			SELECT txid_snapshot_xmax(txid_current_snapshot())::text AS xid
 		`.execute(db);
 		const settleXid = xmax.rows[0]?.xid;
 		if (!settleXid) return current.state;
@@ -266,8 +266,8 @@ async function recordSettleXid(
  */
 async function isSettled(db: Kysely<Database>, settleXid: string): Promise<boolean> {
 	const result = await sql<{ settled: boolean }>`
-		SELECT pg_snapshot_xmin(pg_current_snapshot()) >= ${settleXid}::xid8
-			OR ${settleXid}::xid8 > pg_snapshot_xmax(pg_current_snapshot()) AS settled
+		SELECT txid_snapshot_xmin(txid_current_snapshot()) >= ${settleXid}::bigint
+			OR ${settleXid}::bigint > txid_snapshot_xmax(txid_current_snapshot()) AS settled
 	`.execute(db);
 	return result.rows[0]?.settled === true;
 }
