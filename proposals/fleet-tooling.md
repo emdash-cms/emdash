@@ -306,7 +306,7 @@ Takes a site out of service without deleting its data. Before it changes anythin
 4. Removes the Cron Trigger, so it stops counting against the account limit.
 5. Tells the operator to delete the entry from the config. Until then, `update`, and `status` without a Cloudflare token, find the site unreachable.
 
-The database, the bucket, the Worker script and, for a `repo` site, the repository stay. Deleting them is left to the operator. For a `repo` site, the repository's pipeline would deploy the site again with its Cron Trigger on its next run, so `remove` tells the operator to disable that pipeline.
+The database, the bucket, the Worker script and, for a `repo` site, the repository stay. Deleting them is left to the operator. For a `repo` site, the repository's pipeline would deploy the site again with its Cron Trigger and its custom domain on its next run, so `remove` tells the operator to disable that pipeline.
 
 ### Setup from the CLI
 

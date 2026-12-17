@@ -274,7 +274,7 @@ Before it changes anything, the command checks that the database found by name i
 
 1. **export:** writes the site to `<dir>/<key>.emdash` with `emdash site export`. `--out <dir>` is required. An export that hasn't finished after 60 minutes is stopped, and the site stays in service. Run the command again with the same `--out`: the export goes on where it stopped.
 2. **marker:** records in the site's database that the site was removed. From then on `deploy` and `reconcile` skip it.
-3. **domain:** detaches the custom domain. A site that the tool deployed has no other public address, so it stops serving. The command doesn't look for an address someone added to the deployment by hand, such as a Workers Route or a `workers.dev` URL: turn those off on the platform.
+3. **domain:** detaches the custom domain. A site that the tool deployed has no other public address, so it stops serving. A `repo` site can have another one when its repository's config sets it. The command doesn't look for an address someone added to the deployment by hand, such as a Workers Route or a `workers.dev` URL: turn those off on the platform.
 4. **schedule:** removes the site's schedule, so it no longer counts against the account's limit.
 
 The command then lists what is left for you: delete the entry from the config, and delete the database, the media storage, the session store, any other storage and the deployment once you no longer need the data. For a `repo` site, also disable the repository's deploy pipeline, because its next run would deploy the site again.

@@ -305,7 +305,7 @@ function nextSteps(
 		`${kept} Delete them on the platform once the data is no longer needed.`,
 		...(site.layout === "repo"
 			? [
-					"Disable the deploy pipeline of the site's repository: its next run would deploy the site again, with its schedule.",
+					"Disable the deploy pipeline of the site's repository: its next run would deploy the site again, with its schedule and its domain.",
 				]
 			: []),
 	];
