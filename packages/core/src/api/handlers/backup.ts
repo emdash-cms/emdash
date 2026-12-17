@@ -43,10 +43,13 @@ const BACKUP_FILE_PREFIX = "emdash-backup-";
 /** Options key holding the scheduled-backup settings. */
 export const BACKUP_SETTINGS_KEY = "emdash:backups";
 
-/** Options key holding the ISO timestamp of the last scheduled run. */
+/** Options key holding the ISO timestamp of the last successful scheduled run. */
 const BACKUP_LAST_RUN_KEY = "emdash:backups_last_run";
 
-/** Minimum interval between scheduled backups (23h — daily with cron jitter). */
+/** Options key holding the ISO timestamp of the last scheduled attempt. */
+const BACKUP_LAST_ATTEMPT_KEY = "emdash:backups_last_attempt";
+
+/** Minimum interval between scheduled attempts (23h — daily with cron jitter). */
 const SCHEDULED_BACKUP_INTERVAL_MS = 23 * 60 * 60 * 1000;
 
 /** Retention bounds for stored archives. */
@@ -284,11 +287,8 @@ export async function deleteBackupArchive(
 /**
  * Run a scheduled backup if enabled and due. Called from the maintenance
  * tick alongside scheduled publishing and system cleanup — never from a
- * request. Never throws.
- *
- * ponytail: last-run bookkeeping is a plain read-then-write, so two isolates
- * ticking simultaneously could both back up. Worst case is a duplicate
- * archive that retention prunes; not worth a lock.
+ * request. Catchable errors are logged; attempt bookkeeping survives an
+ * isolate being killed during backup generation.
  */
 export async function maybeRunScheduledBackup(
 	db: Kysely<Database>,
@@ -301,11 +301,23 @@ export async function maybeRunScheduledBackup(
 		if (!settings.enabled) return;
 
 		const options = new OptionsRepository(db);
+		const lastAttempt = await options.getVersioned<string>(BACKUP_LAST_ATTEMPT_KEY);
 		const lastRun = await options.get<string>(BACKUP_LAST_RUN_KEY);
-		if (lastRun) {
-			const elapsed = Date.now() - Date.parse(lastRun);
+		const now = Date.now();
+		for (const timestamp of [lastAttempt?.value, lastRun]) {
+			if (!timestamp) continue;
+			const elapsed = now - Date.parse(timestamp);
 			if (Number.isFinite(elapsed) && elapsed < SCHEDULED_BACKUP_INTERVAL_MS) return;
 		}
+
+		// Commit before materializing the snapshot: an out-of-memory kill cannot
+		// be caught, and concurrent ticks must not start duplicate attempts.
+		const claim = await options.compareAndSet(
+			BACKUP_LAST_ATTEMPT_KEY,
+			lastAttempt?.revision ?? null,
+			new Date(now).toISOString(),
+		);
+		if (!claim.applied) return;
 
 		const result = await runBackupToStorage(db, storage, settings.retention);
 		if (result.success) {
