@@ -517,7 +517,8 @@ export async function abandon(
 			ABANDON_ORDER.filter((kind) => kind === "otherStorage" || !keptByEntry(spec, kind)),
 		);
 	} catch (error) {
-		return finish("failed", errorMessage(error), "ABANDON_FAILED");
+		const rateLimited = error instanceof FleetProviderError && error.code === "RATE_LIMITED";
+		return finish("failed", errorMessage(error), rateLimited ? error.code : "ABANDON_FAILED");
 	}
 	return finish("done", `deleted ${resources.join(", ")}${keptNote}`);
 }

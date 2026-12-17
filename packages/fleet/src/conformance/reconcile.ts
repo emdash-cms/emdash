@@ -443,6 +443,23 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(after.otherStorage).toEqual([]);
 	});
 
+	it("reports a rate limit while it deletes under the provider's code", async () => {
+		const loaded = run.fleet();
+		await provision(loaded, "bakery", commands.options());
+		run.observed.failNext = "deleteResources";
+		run.observed.failure = new FleetProviderError("RATE_LIMITED", "The platform refused it.");
+
+		const result = await abandon(loaded, "bakery", {
+			env: run.platform.env,
+			confirm: async () => true,
+		});
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: { code: "RATE_LIMITED", message: "The platform refused it." },
+		});
+	});
+
 	it("keeps the storage that the entry names when it abandons a site", async () => {
 		const loaded = run.fleet({
 			bakery: {
