@@ -79,7 +79,7 @@ export interface SetupInput {
 		/**
 		 * The project's locales, which a request gets from the site's middleware;
 		 * `null` for a project without any. Set for the whole process while the
-		 * call runs.
+		 * call runs, so two calls with different locales must not overlap.
 		 */
 		i18n?: I18nConfig | null;
 	};
