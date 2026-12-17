@@ -430,7 +430,7 @@ Lists all collections.
 npx emdash schema get posts
 ```
 
-Shows a collection with all its fields.
+Shows a collection with all its fields, its `editorLayout` setting when one is set, and `resolvedEditorLayout`, which lists where each field shows in the content editor.
 
 #### `schema create <collection>`
 
@@ -444,6 +444,20 @@ npx emdash schema create articles --label Articles --label-singular Article --de
 | `--label`          | Collection label (required)     |
 | `--label-singular` | Singular label                  |
 | `--description`    | Collection description          |
+
+#### `schema update <collection>`
+
+```bash
+npx emdash schema update projects --editor-layout '{"header":["title","summary","client"],"panel":["featured"]}'
+npx emdash schema update projects --title-field headline
+```
+
+| Option            | Description                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `--editor-layout` | [Editor layout](/themes/seed-files/#editor-layout) keys as JSON. Each key sent replaces that key, a key set to `null` returns to its default, and `null` removes the whole setting |
+| `--title-field`   | Field slug to use as the title. Pass `""` to return to the default                                       |
+
+Prints the updated collection, including `resolvedEditorLayout`. When the site rejects a layout, the command prints the server's message, which names the field and the fix. A site on a version without editor layouts accepts the request but ignores `editorLayout`, so the command fails with `This site's EmDash version does not support editor layouts.`
 
 #### `schema delete <collection>`
 

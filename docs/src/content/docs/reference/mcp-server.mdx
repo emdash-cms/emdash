@@ -165,6 +165,14 @@ the other collection settings. Pass `admin: { "quickCreate": false, "listColumns
 configuration. Set collection `sortOrder` to `null` to restore alphabetical sidebar
 ordering. Field `sortOrder` must be a non-negative integer.
 
+`schema_update_collection` also accepts `editorLayout`, which sets where each field
+shows in the content editor, with the same rules as the
+[REST endpoint](/reference/rest-api/#editor-layout). `schema_get_collection` and
+`schema_update_collection` return `resolvedEditorLayout`, and include `editorLayout`
+when it is set. A failed write returns `INVALID_EDITOR_LAYOUT` with a message that
+names the field and the fix. See [Editor layout](/themes/seed-files/#editor-layout)
+for the keys and how to choose a layout.
+
 ### Media tools
 
 | Tool | Registered title | Required scope |
