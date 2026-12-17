@@ -896,7 +896,7 @@ export function provisionSharedSite(run: SiteRun): Promise<ProvisionedSite> {
 // Checked as the setup wizard checks the Admin's address.
 const adminEmailSchema = z.email();
 
-function adminEmail(value: string | undefined): string | undefined {
+function checkedAdminEmail(value: string | undefined): string | undefined {
 	if (value === undefined) return undefined;
 	const email = value.trim();
 	if (!adminEmailSchema.safeParse(email).success) {
@@ -923,7 +923,7 @@ export async function provision(
 	options: ProvisionOptions = {},
 ): Promise<CommandResult<ProvisionedSite>> {
 	const site = findSite(fleet, key);
-	const admin = adminEmail(options.admin);
+	const admin = checkedAdminEmail(options.admin);
 	const env = options.env ?? process.env;
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
