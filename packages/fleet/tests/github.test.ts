@@ -98,6 +98,15 @@ describe("the GitHub repository host", () => {
 		expect(repositoryHostFor(fleet, fleet.sites[0]!) === hosted).toBe(claimed);
 	});
 
+	it("links a file on a branch, and encodes what would end the link in Markdown", () => {
+		expect(host.fileUrl!(site(), BRANCH, "web/.emdash/UPGRADE.md")).toBe(
+			`https://github.com/${REPOSITORY}/blob/${BRANCH}/web/.emdash/UPGRADE.md`,
+		);
+		expect(host.fileUrl!(site(), BRANCH, "a (b)/x y.md")).toBe(
+			`https://github.com/${REPOSITORY}/blob/${BRANCH}/a%20%28b%29/x%20y.md`,
+		);
+	});
+
 	it("gives Git the token as a password, with the user name GitHub takes for any token", () => {
 		expect(host.gitCredentials!(site())).toEqual({
 			username: "x-access-token",

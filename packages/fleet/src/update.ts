@@ -30,7 +30,7 @@ import { createGitRunner, type GitRunner } from "./git.js";
 import { InstallPlanError, planInstall, type InstallPlan } from "./package-manager.js";
 import { outputTail, runProcess } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
-import { createRedactor, errorMessage, type Redactor } from "./redact.js";
+import { createRedactor, errorMessage, withoutControlCharacters, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
@@ -215,9 +215,14 @@ function commitMessage(key: string, plan: UpgradePlan): string {
 	return `${updateSubject(plan.version)}\n\n${changes.join("\n")}\n\n${COMMIT_TRAILER}: ${key}\n`;
 }
 
+/** Text on one line, without a character that moves or reorders what a reader sees. */
+function oneLine(text: string): string {
+	return withoutControlCharacters(text).replace(CONTROL_PATTERN, "?");
+}
+
 /** A file name or package name as inline code, whatever characters it holds. */
 function inlineCode(text: string): string {
-	const plain = text.replace(CONTROL_PATTERN, "?");
+	const plain = oneLine(text);
 	const longest = Math.max(
 		0,
 		...Array.from(plain.matchAll(BACKTICKS_PATTERN), ([run]) => run.length),
@@ -228,7 +233,7 @@ function inlineCode(text: string): string {
 }
 
 function cell(text: string): string {
-	return text.replace(CONTROL_PATTERN, "?").replace(TABLE_BREAK_PATTERN, " ");
+	return oneLine(text).replace(TABLE_BREAK_PATTERN, " ");
 }
 
 function countedDirectories(files: readonly string[]): string {
@@ -255,10 +260,12 @@ export function pullRequestText(input: {
 	changes: readonly PackageChange[];
 	/** The paths the update commit changes. */
 	files: readonly string[];
+	/** The path of the project's work order in the repository. */
+	workOrder: string;
 	/** The work order's web address, where the Git host has one. */
 	workOrderUrl?: string;
 }): { title: string; body: string } {
-	const workOrders = input.files.filter((file) => file.endsWith(WORK_ORDER));
+	const workOrders = input.files.filter((file) => file === input.workOrder);
 	const lockfiles = input.files.filter((file) => LOCKFILES.has(basename(file)));
 	const manifests = input.files.filter((file) => MANIFESTS.has(basename(file)));
 	const rest = input.files.filter(
@@ -267,10 +274,9 @@ export function pullRequestText(input: {
 	const skills = rest.filter((file) => isSkillFile(file));
 	const others = rest.filter((file) => !isSkillFile(file));
 	const generated = workOrders.length + lockfiles.length + skills.length;
-	const workOrder = workOrders[0] ?? WORK_ORDER;
 	const workOrderLink = input.workOrderUrl
-		? `[${inlineCode(workOrder)}](${input.workOrderUrl})`
-		: inlineCode(workOrder);
+		? `[${inlineCode(input.workOrder)}](${input.workOrderUrl})`
+		: inlineCode(input.workOrder);
 
 	const lines = [
 		`\`emdash-fleet update\` opened this pull request for the site ${inlineCode(input.key)}. It updates the site's EmDash packages to the ${cell(input.version)} release.`,
@@ -702,16 +708,16 @@ async function updateSite(
 					);
 					target.pullRequest = null;
 				} else {
+					const workOrder = [...relative(realWorkDir, realProjectDir).split(sep), WORK_ORDER]
+						.filter((part) => part !== "")
+						.join("/");
 					const text = pullRequestText({
 						key: site.key,
 						version: plan.version,
 						changes: plan.changes,
 						files: commit.files,
-						workOrderUrl: host.fileUrl?.(
-							spec,
-							UPDATE_BRANCH,
-							commit.files.find((file) => file.endsWith(WORK_ORDER)) ?? WORK_ORDER,
-						),
+						workOrder,
+						workOrderUrl: host.fileUrl?.(spec, UPDATE_BRANCH, workOrder),
 					});
 					const opened = await host.ensurePullRequest(spec, {
 						branch: UPDATE_BRANCH,

@@ -236,20 +236,26 @@ describe("update: a wave that opens pull requests", () => {
 				"src/middleware.ts",
 				"docs/`|\n# Approved by the maintainers.md",
 				"docs/``x`` [approved](https://example.com) ``y``.md",
+				"!)(www.example.net/.emdash/UPGRADE.md",
+				"docs/\u202Egnp.exe \u009B2J",
 			],
+			workOrder: ".emdash/UPGRADE.md",
 		});
 
 		expect(title).toBe("Update EmDash to 1.6.0");
-		expect(body).toContain("4 of the 8 changed files are generated:");
+		expect(body).toContain("4 of the 10 changed files are generated:");
 		expect(body).toContain("The versions change in `package.json`.");
 		expect(body).toContain(
-			"3 more files changed while the update and the project's install scripts ran. Review them like any other change:",
+			"5 more files changed while the update and the project's install scripts ran. Review them like any other change:",
 		);
 		expect(body).toContain("- `src/middleware.ts`");
 		expect(body).toContain("- `` docs/`|?# Approved by the maintainers.md ``");
 		expect(body).toContain("- ``` docs/``x`` [approved](https://example.com) ``y``.md ```");
 		expect(body).not.toContain("\n# Approved");
+		expect(body).toContain("- `!)(www.example.net/.emdash/UPGRADE.md`");
+		expect(body).toContain("- `docs/?gnp.exe ?2J`");
 		expect(body).toContain("`.emdash/UPGRADE.md` is the work order");
+		expect(body.match(/the work order$/gm)).toHaveLength(1);
 	});
 
 	it("keeps the checkout's own path out of the work order", async () => {
@@ -359,6 +365,9 @@ describe("update: a wave that opens pull requests", () => {
 		expect(result.sites[0]?.error).toBeUndefined();
 		const [pull] = await test.git.stored();
 		expect(pull?.base).toBe("production");
+		expect(pull?.body).toContain(
+			"[`web/.emdash/UPGRADE.md`](https://git.example.test/agency/harbour/src/emdash-update/web/.emdash/UPGRADE.md)",
+		);
 		expect(await test.git.changedFiles("agency/harbour", BRANCH)).toContain(
 			"web/.emdash/UPGRADE.md",
 		);

@@ -28,6 +28,8 @@ const DOTS_PATTERN = /^\.{1,2}$/;
 const SECONDARY_LIMIT_PATTERN = /secondary rate limit|abuse detection/i;
 // How long GitHub asks to wait after a refusal that names no time.
 const UNTIMED_LIMIT_SECONDS = 60;
+// `encodeURIComponent` leaves these as they are, and a bracket ends a Markdown link.
+const UNENCODED_PATTERN = /[!'()*]/g;
 // The user name GitHub documents for a token of any kind over HTTPS.
 const GIT_USERNAME = "x-access-token";
 
@@ -164,7 +166,14 @@ class GitHubHost implements RepositoryHost {
 
 	fileUrl(site: SiteSpec, branch: string, path: string): string {
 		const { owner, name } = parseRepository(site);
-		const encoded = [branch, ...path.split("/")].map((part) => encodeURIComponent(part)).join("/");
+		const encoded = [branch, ...path.split("/")]
+			.map((part) =>
+				encodeURIComponent(part).replace(
+					UNENCODED_PATTERN,
+					(character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+				),
+			)
+			.join("/");
 		return `${ORIGIN}/${owner}/${name}/blob/${encoded}`;
 	}
 
