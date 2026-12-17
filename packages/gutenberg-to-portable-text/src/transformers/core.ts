@@ -310,47 +310,60 @@ function extractTopLevelListItems(html: string): string[] {
 export const quote: BlockTransformer = (block, _options, context) => {
 	const blocks: PortableTextBlock[] = [];
 
-	// Extract paragraphs from the blockquote
-	let match;
+	const citeMatch = block.innerHTML.match(CITE_TAG_PATTERN);
+	const quoteHtml = block.innerHTML.replace(CITE_TAG_PATTERN, "");
 
-	while ((match = P_TAG_PATTERN.exec(block.innerHTML)) !== null) {
-		const content = match[1] || "";
-		const { children, markDefs } = context.parseInlineContent(content);
+	if (block.innerBlocks.length > 0) {
+		blocks.push(
+			...context
+				.transformBlocks(block.innerBlocks)
+				.map((child) =>
+					child._type === "block" ? { ...child, style: "blockquote" as const } : child,
+				),
+		);
+	} else {
+		// Extract paragraphs from the blockquote
+		let match;
 
-		const quoteBlock: PortableTextTextBlock = {
-			_type: "block",
-			_key: context.generateKey(),
-			style: "blockquote",
-			children,
-		};
+		while ((match = P_TAG_PATTERN.exec(quoteHtml)) !== null) {
+			const content = match[1] || "";
+			const { children, markDefs } = context.parseInlineContent(content);
 
-		if (markDefs.length > 0) {
-			quoteBlock.markDefs = markDefs;
+			const quoteBlock: PortableTextTextBlock = {
+				_type: "block",
+				_key: context.generateKey(),
+				style: "blockquote",
+				children,
+			};
+
+			if (markDefs.length > 0) {
+				quoteBlock.markDefs = markDefs;
+			}
+
+			blocks.push(quoteBlock);
 		}
 
-		blocks.push(quoteBlock);
-	}
+		// If no paragraphs found, treat entire content as quote
+		if (blocks.length === 0) {
+			const { children, markDefs } = context.parseInlineContent(quoteHtml);
 
-	// If no paragraphs found, treat entire content as quote
-	if (blocks.length === 0) {
-		const { children, markDefs } = context.parseInlineContent(block.innerHTML);
+			const quoteBlock: PortableTextTextBlock = {
+				_type: "block",
+				_key: context.generateKey(),
+				style: "blockquote",
+				children,
+			};
 
-		const quoteBlock: PortableTextTextBlock = {
-			_type: "block",
-			_key: context.generateKey(),
-			style: "blockquote",
-			children,
-		};
+			if (markDefs.length > 0) {
+				quoteBlock.markDefs = markDefs;
+			}
 
-		if (markDefs.length > 0) {
-			quoteBlock.markDefs = markDefs;
+			blocks.push(quoteBlock);
 		}
-
-		blocks.push(quoteBlock);
 	}
 
 	// Handle citation if present
-	const citation = attrString(block.attrs, "citation");
+	const citation = attrString(block.attrs, "citation") || citeMatch?.[1];
 	if (citation) {
 		const { children, markDefs } = context.parseInlineContent(citation);
 
