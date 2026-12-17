@@ -14,7 +14,7 @@ export const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
 // Each site's database records the fleet's name, and a record whose name holds
 // a control character isn't read back as the fleet's.
-const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
+export const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
