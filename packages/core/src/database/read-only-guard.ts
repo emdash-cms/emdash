@@ -24,7 +24,11 @@
 
 import { sql, type Kysely, type RawBuilder } from "kysely";
 
-import { READ_ONLY_BYPASS_OPTION, READ_ONLY_OPTION } from "../read-only.js";
+import {
+	READ_ONLY_BYPASS_OPTION,
+	READ_ONLY_BYPASS_TIME_FORMAT,
+	READ_ONLY_OPTION,
+} from "../read-only.js";
 import { classifyTable } from "../transfer/format/columns.js";
 import { isPostgres, listTableColumns } from "./dialect-helpers.js";
 import { KYSELY_PG_MIGRATION_LOCK_ID } from "./pg-migration-lock.js";
@@ -85,9 +89,6 @@ type SqliteOperation = (typeof SQLITE_OPERATIONS)[number];
 
 const POSTGRES_STATEMENT_TRIGGER = "emdash_read_only_guard";
 const POSTGRES_ROW_TRIGGER = "emdash_read_only_guard_row";
-
-/** Timestamp format of the bypass expiry; the triggers compare it as text. */
-const BYPASS_TIME_FORMAT = "%Y-%m-%dT%H:%M:%fZ";
 
 /**
  * Install the guard triggers on `table`. Idempotent and restartable after any
@@ -165,21 +166,6 @@ export async function installReadOnlyGuardFunctions(db: Kysely<unknown>): Promis
 	`.execute(db);
 }
 
-/**
- * SQLite: upsert the migration bypass row with an expiry `ttlSeconds` ahead of
- * the database's clock.
- */
-export function readOnlyBypassUpsert(ttlSeconds: number): RawBuilder<unknown> {
-	return sql`
-		INSERT INTO options (name, value)
-		VALUES (
-			${READ_ONLY_BYPASS_OPTION},
-			json_object('until', strftime(${BYPASS_TIME_FORMAT}, 'now', ${`+${ttlSeconds} seconds`}))
-		)
-		ON CONFLICT (name) DO UPDATE SET value = excluded.value
-	`;
-}
-
 /** True for the guard's error on any dialect, walking `cause`. D1 prefixes its own text. */
 export function isReadOnlyGuardError(error: unknown): boolean {
 	const seen = new Set<unknown>();
@@ -231,7 +217,7 @@ async function installSqliteGuard(
 						SELECT 1 FROM options
 						WHERE name = ${sql.lit(READ_ONLY_BYPASS_OPTION)}
 							AND json_extract(iif(json_valid(value), value, '{}'), '$.until')
-								> strftime(${sql.lit(BYPASS_TIME_FORMAT)}, 'now')
+								> strftime(${sql.lit(READ_ONLY_BYPASS_TIME_FORMAT)}, 'now')
 					);
 			END
 		`.execute(db);

@@ -14,6 +14,9 @@ export const READ_ONLY_OPTION = "emdash:read_only";
  */
 export const READ_ONLY_BYPASS_OPTION = "emdash:read_only_bypass";
 
+/** SQLite `strftime()` format of the bypass expiry; the guard triggers compare it as text. */
+export const READ_ONLY_BYPASS_TIME_FORMAT = "%Y-%m-%dT%H:%M:%fZ";
+
 export const SITE_READ_ONLY_CODE = "SITE_READ_ONLY";
 
 /** The only message a refused write reports; the administrator's message travels separately. */

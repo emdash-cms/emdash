@@ -1,6 +1,8 @@
-import { type Kysely, sql } from "kysely";
+import { type CompiledQuery, type DatabaseConnection, type Kysely, sql } from "kysely";
 import { type Migration, type MigrationProvider, Migrator } from "kysely/migration";
 
+import { READ_ONLY_BYPASS_OPTION, READ_ONLY_BYPASS_TIME_FORMAT } from "../../read-only.js";
+import { isPostgres } from "../dialect-helpers.js";
 import {
 	busyLockHeldSince,
 	MIGRATION_LOCK_TABLE,
@@ -230,8 +232,10 @@ export const MIGRATION_COUNT = MIGRATION_NAMES.length;
  * This approach works well with bundlers and avoids filesystem access.
  */
 class StaticMigrationProvider implements MigrationProvider {
+	constructor(private readonly migrations: Readonly<Record<string, Migration>> = MIGRATIONS) {}
+
 	async getMigrations(): Promise<Record<string, Migration>> {
-		return MIGRATIONS;
+		return { ...this.migrations };
 	}
 }
 
@@ -340,12 +344,19 @@ export interface MigrationOptions {
 	 * indexed existence check. Leave it undefined for runMigrations to check.
 	 */
 	latestMigrationApplied?: boolean | null;
+	/**
+	 * The migrations to apply instead of the registered set, which they must
+	 * extend. Tests use it to add migrations after the last registered one.
+	 */
+	migrations?: Readonly<Record<string, Migration>>;
+	/** Override the read-only bypass expiry and refresh interval; tests shorten them. */
+	readOnlyBypass?: { ttlSeconds: number; refreshMs: number };
 }
 
 export function createMigrator(db: Kysely<Database>, options?: MigrationOptions): Migrator {
 	return new Migrator({
 		db,
-		provider: new StaticMigrationProvider(),
+		provider: new StaticMigrationProvider(options?.migrations),
 		migrationTableName: MIGRATION_TABLE,
 		migrationLockTableName: MIGRATION_LOCK_TABLE,
 		migrationTableSchema: options?.migrationTableSchema,
@@ -415,6 +426,11 @@ const MIGRATION_RACE_PATTERN = new RegExp(
 export const MIGRATION_RACE_WAIT_MS = 10_000;
 /** Polling interval while waiting for a concurrent migrator. */
 const MIGRATION_RACE_POLL_MS = 100;
+
+/** Migrations after this one run with the read-only bypass on SQLite, libSQL and D1. */
+const READ_ONLY_GUARD_MIGRATION = "103_read_only_guard";
+const READ_ONLY_BYPASS_TTL_SECONDS = 15 * 60;
+const READ_ONLY_BYPASS_REFRESH_MS = 5 * 60_000;
 
 /**
  * A migration lock older than this is not waited on. Its holder has most
@@ -634,7 +650,7 @@ export async function runMigrations(
 	// Fast path: check if this build's latest migration is applied.
 	// A single indexed lookup avoids walking the migration table, or none when
 	// the caller already performed either check.
-	if (!options?.migrationTableSchema) {
+	if (!options?.migrationTableSchema && !options?.migrations) {
 		const latestApplied =
 			options?.latestMigrationApplied !== undefined
 				? options.latestMigrationApplied
@@ -650,9 +666,20 @@ export async function runMigrations(
 		await assertWithinContentRowLimit(db, options.contentRowLimit, options);
 	}
 
-	const migrator = createMigrator(db, options);
+	const bypass = isPostgres(db) ? null : new ReadOnlyBypass(options?.readOnlyBypass);
+	const migrations = options?.migrations ?? MIGRATIONS;
+	const migrator = createMigrator(db, {
+		...options,
+		migrations: bypass ? bypass.wrap(migrations) : migrations,
+	});
 
-	const { error, results } = await migrator.migrateToLatest();
+	let outcome: Awaited<ReturnType<Migrator["migrateToLatest"]>>;
+	try {
+		outcome = await migrator.migrateToLatest();
+	} finally {
+		await bypass?.clear(db);
+	}
+	const { error, results } = outcome;
 
 	const applied = results?.filter((r) => r.status === "Success").map((r) => r.migrationName) ?? [];
 
@@ -693,6 +720,92 @@ export async function runMigrations(
 	}
 
 	return { applied };
+}
+
+/**
+ * Lets the migration runner's writes through the read-only guard triggers on
+ * SQLite, libSQL and D1, where a trigger can't tell which connection writes.
+ *
+ * Every migration after the guard-trigger migration first writes the
+ * `emdash:read_only_bypass` row, whose expiry the database computes, whether
+ * or not the mode is on, so a freeze that starts during the run doesn't
+ * strand it. Between two of the migration's statements, never during one,
+ * the expiry is refreshed once `refreshMs` has passed. SQLite evaluates
+ * `'now'` once per statement, so a statement that starts under the bypass
+ * finishes under it. The row is deleted when the run ends; after a crash the
+ * triggers apply again once the expiry passes.
+ */
+class ReadOnlyBypass {
+	readonly #ttlSeconds: number;
+	readonly #refreshMs: number;
+	#written = false;
+	#writtenAt = 0;
+
+	constructor(options?: { ttlSeconds: number; refreshMs: number }) {
+		this.#ttlSeconds = options?.ttlSeconds ?? READ_ONLY_BYPASS_TTL_SECONDS;
+		this.#refreshMs = options?.refreshMs ?? READ_ONLY_BYPASS_REFRESH_MS;
+	}
+
+	wrap(migrations: Readonly<Record<string, Migration>>): Record<string, Migration> {
+		return Object.fromEntries(
+			Object.entries(migrations).map(([name, migration]) => [
+				name,
+				name > READ_ONLY_GUARD_MIGRATION
+					? { ...migration, up: (db: Kysely<unknown>) => this.#up(db, migration) }
+					: migration,
+			]),
+		);
+	}
+
+	async clear(db: Kysely<Database>): Promise<void> {
+		if (!this.#written) return;
+		try {
+			await sql`DELETE FROM options WHERE name = ${READ_ONLY_BYPASS_OPTION}`.execute(db);
+		} catch (error) {
+			console.error("[migrations] Failed to remove the read-only bypass:", error);
+		}
+	}
+
+	async #up(db: Kysely<unknown>, migration: Migration): Promise<void> {
+		const upsert = this.#upsert();
+		await upsert.execute(db);
+		this.#written = true;
+		this.#writtenAt = Date.now();
+		// The migrator holds `db`'s single connection for the whole run, so the
+		// refresh goes to that connection directly; another query through `db`
+		// would wait for the statement that is finishing.
+		const connection = await db.getExecutor().provideConnection(async (held) => held);
+		const refresh = upsert.compile(db);
+		await migration.up(
+			db.withPlugin({
+				transformQuery: (args) => args.node,
+				transformResult: async (args) => {
+					await this.#refreshIfDue(connection, refresh);
+					return args.result;
+				},
+			}),
+		);
+	}
+
+	async #refreshIfDue(connection: DatabaseConnection, refresh: CompiledQuery): Promise<void> {
+		if (Date.now() - this.#writtenAt < this.#refreshMs) return;
+		await connection.executeQuery(refresh);
+		this.#writtenAt = Date.now();
+	}
+
+	#upsert() {
+		return sql`
+			INSERT INTO options (name, value)
+			VALUES (
+				${READ_ONLY_BYPASS_OPTION},
+				json_object(
+					'until',
+					strftime(${READ_ONLY_BYPASS_TIME_FORMAT}, 'now', ${`+${this.#ttlSeconds} seconds`})
+				)
+			)
+			ON CONFLICT (name) DO UPDATE SET value = excluded.value
+		`;
+	}
 }
 
 /**
