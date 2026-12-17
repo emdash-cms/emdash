@@ -268,7 +268,7 @@ Takes a site out of service and keeps its data. The site's database, media stora
 npx emdash-fleet remove bakery --out ./exports
 ```
 
-Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. After the **database** step, which reports that check, the steps are:
+Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. The checks and the export send the custom headers that `emdash login --header` stored for the site. An `EMDASH_HEADERS` variable in your shell isn't passed to the export, because it can hold another site's headers. After the **database** step, which reports that check, the steps are:
 
 1. **export:** writes the site to `<dir>/<key>.emdash` with `emdash site export`. `--out <dir>` is required.
 2. **marker:** records in the site's database that the site was removed. From then on `deploy` and `reconcile` skip it.

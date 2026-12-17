@@ -58,8 +58,10 @@ export interface SiteExport {
 	output: string;
 	/**
 	 * The environment of the export: the tool's own, without the provider's
-	 * credentials, any site's encryption key or any other site's token. With a
-	 * token from the entry's `tokenEnv`, `EMDASH_TOKEN` holds it.
+	 * credentials, any site's encryption key, any other site's token or an
+	 * `EMDASH_HEADERS` of the tool's own. With a token from the entry's
+	 * `tokenEnv`, `EMDASH_TOKEN` holds it and `EMDASH_HEADERS` the headers that
+	 * `emdash login --header` stored for the site.
 	 */
 	env: Record<string, string>;
 }
@@ -218,8 +220,15 @@ function exportEnvironment(
 	token: SiteToken,
 ): Record<string, string> {
 	const child = childEnvironment(fleet, env, []);
-	for (const name of [...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL"]) delete child[name];
-	if (token.source === "env") child.EMDASH_TOKEN = token.token;
+	for (const name of [...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL", "EMDASH_HEADERS"]) {
+		delete child[name];
+	}
+	if (token.source === "env") {
+		child.EMDASH_TOKEN = token.token;
+		// With EMDASH_TOKEN set, the export doesn't read the login store, where the site's headers are.
+		const headers = Object.entries(token.headers).map(([name, value]) => `${name}: ${value}`);
+		if (headers.length > 0) child.EMDASH_HEADERS = headers.join("\n");
+	}
 	return child;
 }
 

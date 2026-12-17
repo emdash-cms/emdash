@@ -92,6 +92,48 @@ describe("remove", () => {
 		expect(removal.exports[0]?.env.PATH).toBe(process.env.PATH);
 	});
 
+	it("gives the export the headers stored for the site when the token comes from the entry's variable", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: {
+				"CF-Access-Client-Id": "bakery.access",
+				"CF-Access-Client-Secret": "bakery-secret",
+			},
+		});
+
+		const result = await remove(loaded, "bakery", removal.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(removal.exports[0]?.env.EMDASH_TOKEN).toBe(EXPORT_TOKEN);
+		expect(removal.exports[0]?.env.EMDASH_HEADERS).toBe(
+			"CF-Access-Client-Id: bakery.access\nCF-Access-Client-Secret: bakery-secret",
+		);
+	});
+
+	it.for([
+		["a stored token", {}],
+		["a token from the entry's variable", { tokenEnv: "SITE_TOKEN" }],
+	] as const)(
+		"keeps EMDASH_HEADERS of its own environment from the export, with %s",
+		async ([, entry]) => {
+			const loaded = await provisioned({ bakery: entry });
+			vi.stubEnv("EMDASH_HEADERS", "CF-Access-Client-Secret: of-another-site");
+			saveCredentials("https://bakery.example.com", {
+				accessToken: EXPORT_TOKEN,
+				refreshToken: "ec_refresh_1",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			});
+
+			const result = await remove(loaded, "bakery", removal.options());
+
+			expect(result.sites[0]?.status).toBe("done");
+			expect(removal.exports[0]?.env).not.toHaveProperty("EMDASH_HEADERS");
+		},
+	);
+
 	it("renews a stored token that has expired and saves the new one", async () => {
 		const loaded = await provisioned();
 		saveCredentials("https://bakery.example.com", {
