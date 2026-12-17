@@ -2,6 +2,7 @@ import type { LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { FleetProviderError, requireProvider, siteSpec } from "./provider.js";
+import { needsSetup } from "./provision.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import { openSiteDatabase } from "./remove.js";
 import {
@@ -14,6 +15,11 @@ import {
 import { checkOwnership, clearRemoved } from "./site-database.js";
 
 export interface RestoreOptions {
+	/**
+	 * The ID of a database found by name that the operator has checked. The
+	 * site with that database is restored although it runs on another one.
+	 */
+	acceptDatabase?: string;
 	/** The variables that credentials are read from. Default: `process.env`. */
 	env?: FleetEnv;
 	onStep?: (key: string, step: SiteStep) => void;
@@ -28,7 +34,9 @@ export interface RestoredSite extends SiteResult {
  * Brings a removed site back into service: sets its schedule, attaches its
  * domain, and then takes the removal out of the site's marker. The marker
  * goes last, so a run that stopped can run again. A site without its schedule
- * gets no domain.
+ * gets no domain. Waits when the database found by name isn't the one the
+ * site runs on, and stops when the first visitor could claim the site on the
+ * database it runs on.
  */
 export async function restore(
 	fleet: LoadedFleet,
@@ -53,14 +61,13 @@ export async function restore(
 			`"${key}" wasn't restored: ${reason}. Nothing was changed.`,
 		);
 
+	const readFailure = (name: string) => (reason: string) =>
+		`"${key}" wasn't restored: the database ${name} couldn't be read: ${redact(reason)}${reason.endsWith(".") ? "" : "."} Nothing was changed.`;
+
 	const report = await provider.inspect(spec);
-	if (!report.found.database) throw refuse(`the database ${spec.names.database} doesn't exist`);
-	const { db, state } = await openSiteDatabase(
-		provider,
-		spec,
-		(reason) =>
-			`"${key}" wasn't restored: the database ${spec.names.database} couldn't be read: ${redact(reason)}${reason.endsWith(".") ? "" : "."} Nothing was changed.`,
-	);
+	const { database } = report.found;
+	if (!database) throw refuse(`the database ${spec.names.database} doesn't exist`);
+	const { db, state } = await openSiteDatabase(provider, spec, readFailure(spec.names.database));
 	try {
 		const { marker } = state;
 		if (
@@ -96,6 +103,46 @@ export async function restore(
 			throw refuse(
 				`the deployment ${spec.names.deployment} doesn't exist any more, so there is nothing to give the domain to`,
 			);
+		}
+
+		const bound = await provider.boundDatabase(spec);
+		if (!bound) {
+			throw refuse(
+				`the deployment ${spec.names.deployment} is bound to no database, so the database the site would run on can't be compared with ${database.name}`,
+			);
+		}
+		const differs = bound.id !== database.id;
+		let served = state;
+		if (differs) {
+			const other = await openSiteDatabase(
+				provider,
+				{ ...spec, names: { ...spec.names, database: bound.name } },
+				readFailure(bound.name),
+			);
+			await other.db.destroy();
+			served = other.state;
+		}
+		if (needsSetup(served)) {
+			throw refuse(
+				`${served.setupComplete ? `the database the site runs on, ${bound.name}, has no user` : `setup never finished in the database the site runs on, ${bound.name}`}, so the restore would publish a site that anyone can claim`,
+			);
+		}
+		if (!differs) {
+			record("database", "done", `the site runs on ${database.name}`);
+		} else if (options.acceptDatabase === database.id) {
+			record(
+				"database",
+				"done",
+				`accepted ${database.name} (${database.id}); the site runs on ${bound.name} (${bound.id})`,
+			);
+		} else {
+			record(
+				"database",
+				"waiting",
+				`the database found by name, ${database.name} (${database.id}), isn't the one the site runs on, ${bound.name} (${bound.id}). The domain goes to the deployment, which serves ${bound.name}, and the removal is taken out of ${database.name}. Check both, then run the command again with --accept-database ${database.id}`,
+			);
+			restored.status = "waiting";
+			return commandResult("reconcile", [restored]);
 		}
 
 		let current = "schedule";

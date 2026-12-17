@@ -554,6 +554,12 @@ const reconcileCommand = defineCommand({
 			type: "boolean",
 			description: "With exactly one --site: bring a removed site back into service",
 		},
+		"accept-database": {
+			type: "string",
+			valueHint: "id",
+			description:
+				"With --restore: restore the site whose database, found by name, has this ID, although the site runs on another one",
+		},
 	},
 	async run({ args, data }) {
 		const fleet = await loadFleetConfig({ config: args.config });
@@ -575,6 +581,7 @@ const reconcileCommand = defineCommand({
 				);
 			}
 			const result = await restore(fleet, select.sites[0]!, {
+				acceptDatabase: args["accept-database"],
 				env: await loadEnv(fleet, data),
 				onStep: reportStep,
 			});

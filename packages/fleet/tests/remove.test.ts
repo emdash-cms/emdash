@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { getCredentials, saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { LoadedFleet } from "../src/config.js";
 import { useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { EXPORT_TOKEN, useRemoval } from "../src/conformance/remove.js";
 import { deploy } from "../src/deploy.js";
+import type { ProviderContext } from "../src/provider.js";
 import { provision } from "../src/provision.js";
 import { reconcile } from "../src/reconcile.js";
 import { cliExporter, remove } from "../src/remove.js";
@@ -557,6 +559,39 @@ describe("reconcile --restore", () => {
 		});
 		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
+
+	it("doesn't restore a site whose deployment is bound to no database", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await remove(loaded, "bakery", removal.options());
+		run.observed.calls.length = 0;
+		const unbound: LoadedFleet = {
+			...loaded,
+			provider: new Proxy(loaded.provider!, {
+				get(target, property) {
+					if (property !== "withContext") return Reflect.get(target, property, target);
+					return (context: ProviderContext) => {
+						const provider = target.withContext(context);
+						return new Proxy(provider, {
+							get(inner, name) {
+								if (name === "boundDatabase") return async () => null;
+								const value: unknown = Reflect.get(inner, name, inner);
+								return typeof value === "function" ? value.bind(inner) : value;
+							},
+						});
+					};
+				},
+			}),
+		};
+
+		await expect(restore(unbound, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			code: "RESTORE_REFUSED",
+			message: expect.stringContaining("is bound to no database"),
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
 });
 
 describe("reconcile --restore on a platform without schedules", () => {
@@ -573,6 +608,11 @@ describe("reconcile --restore on a platform without schedules", () => {
 
 		expect(result.sites[0]?.error).toBeUndefined();
 		expect(result.sites[0]?.steps).toEqual([
+			{
+				name: "database",
+				status: "done",
+				detail: `the site runs on ${run.spec(loaded).names.database}`,
+			},
 			{ name: "schedule", status: "skipped", detail: "the site runs its scheduled work itself" },
 			{ name: "domain", status: "done", detail: expect.stringContaining("attached") },
 			{ name: "marker", status: "done", detail: expect.stringContaining("back in service") },
