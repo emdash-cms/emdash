@@ -76,11 +76,33 @@ function checksOwnValue(field: CheckedField): boolean {
 	);
 }
 
-/** Why `value` can't be saved in `field`, or null when it can. */
-export function fieldValueIssue(field: CheckedField, value: unknown): FieldValueIssue | null {
+/**
+ * Kinds whose control can be left without ever holding a value. The server skips a field missing
+ * from an update, so an entry saved before such a field became required can still be saved.
+ */
+const VALUELESS_WHEN_UNSET = new Set([
+	"portableText",
+	"richText",
+	"select",
+	"multiSelect",
+	"image",
+	"file",
+	"repeater",
+]);
+
+function isMissing(field: CheckedField, value: unknown, creating: boolean): boolean {
+	if (value === null || value === "") return true;
+	return value === undefined && (creating || !VALUELESS_WHEN_UNSET.has(field.kind));
+}
+
+/** Why `value` can't be saved in `field`, or null when it can. An empty list is a value. */
+export function fieldValueIssue(
+	field: CheckedField,
+	value: unknown,
+	{ creating }: { creating: boolean },
+): FieldValueIssue | null {
 	if (checksOwnValue(field)) return null;
-	// The server's rule for every kind: no value, null or "" is missing, and an empty list is a value.
-	if (field.required && (value === undefined || value === null || value === "")) return "required";
+	if (field.required && isMissing(field, value, creating)) return "required";
 	switch (field.kind) {
 		case "string":
 		case "richText":

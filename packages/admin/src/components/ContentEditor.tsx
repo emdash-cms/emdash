@@ -2348,11 +2348,11 @@ export function ContentEditor({
 	/** Why a field's value can't be saved, or null when it can. */
 	const fieldIssue = React.useCallback(
 		(field: FieldDescriptor, value: unknown): FieldValueIssue | null => {
-			const issue = fieldValueIssue(field, value);
+			const issue = fieldValueIssue(field, value, { creating: Boolean(isNew) });
 			// A plugin widget draws the field's control, and its own checks decide whether it's empty.
 			return issue === "required" && rendersWidget(field) ? null : issue;
 		},
-		[rendersWidget],
+		[rendersWidget, isNew],
 	);
 	/** The first field, in the order the editor shows them, whose value can't be saved. */
 	const firstInvalidField = React.useCallback(
