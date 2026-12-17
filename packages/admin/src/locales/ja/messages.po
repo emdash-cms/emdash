@@ -675,7 +675,7 @@ msgstr "全{0}件中、{completedCount}件のアップロードが完了"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "{completedPurges, plural, one {#件のパージリクエストが完了した後にキャッシュの無効化に失敗しました。すでにクリアされた分は有効なため、必要な場合を除き広範囲の更新を繰り返さないでください。} other {#件のパージリクエストが完了した後にキャッシュの無効化に失敗しました。すでにクリアされた分は有効なため、必要な場合を除き広範囲の更新を繰り返さないでください。}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -2210,7 +2210,7 @@ msgstr "執筆者が設定されていない場合、コンテンツの投稿者
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "<0>all</0> タグが付いたページも更新する"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -3027,15 +3027,15 @@ msgstr "C++"
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
 #: packages/admin/src/router.tsx:3403
 msgid "Cache"
-msgstr ""
+msgstr "キャッシュ"
 
 #: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
-msgstr ""
+msgstr "キャッシュ設定"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "このサイトではキャッシュが設定されていません"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -6186,11 +6186,11 @@ msgstr "EmDash {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "EmDash のキャッシュを更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "EmDash のコンテンツキャッシュと共通領域（Chrome）キャッシュは更新されましたが、\"all\" タグ付きページの更新に失敗しました。もう一度実行すると \"all\" タグのみを再試行します。"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6281,7 +6281,7 @@ msgstr "リダイレクト「{0}」を有効化"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "ルートキャッシュのルールですべてのページに \"all\" タグを付与している場合は有効にしてください。"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6389,7 +6389,7 @@ msgstr "数値を入力してください。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "/ から始まるパスを入力してください。"
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -7529,7 +7529,7 @@ msgstr "執筆者情報の項目の使用状況を取得できませんでした
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "パスの更新に失敗しました"
 
 #: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
@@ -9065,11 +9065,11 @@ msgstr "無効なポート番号"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "すべてのコレクション、サイト設定、メニュー、タクソノミー、ウィジェットエリアのキャッシュを無効化します。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "指定した1つのURLパスを無効化します（末尾のスラッシュ有無の両方が対象です）。"
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9901,7 +9901,7 @@ msgstr "手動"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "EmDash 外部で行われた変更の後に、キャッシュされたページを手動で更新します。"
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Map Authors"
@@ -10792,7 +10792,7 @@ msgstr "執筆者はまだいません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "クリア対象のキャッシュが設定されておらず、\"all\" タグ付きページの更新にも失敗しました。もう一度実行すると \"all\" タグのみを再試行します。"
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -11269,7 +11269,7 @@ msgstr "OAuth接続の承認にはHTTPSが必要です。認証情報を手動�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "オブジェクトキャッシュを更新しました"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11598,7 +11598,7 @@ msgstr "ページ番号"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "ページパス"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11743,11 +11743,11 @@ msgstr "パス"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "パスにクエリ文字列やフラグメントを含めることはできません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "パスは1つの / から始める必要があります（例: /blog）。"
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -12579,21 +12579,21 @@ msgstr "参照先のファビコンを利用できません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "指定パスを更新"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "キャッシュされたすべてのページを更新しますか？"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "すべてのページを更新"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "キャッシュされたページとオブジェクトキャッシュを更新します"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12602,7 +12602,7 @@ msgstr "ページを再読み込み"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "パスを更新"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12618,16 +12618,16 @@ msgstr "ページを再読み込みするか、もう一度お試しください
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "{isolatedPath} を更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "\"all\" タグ付きページを更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "更新中…"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -13330,7 +13330,7 @@ msgstr "再試行"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "\"all\" タグを再試行"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13520,7 +13520,7 @@ msgstr "個別ページを有効にする"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "このサイトではルートキャッシュが設定されていません"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13679,7 +13679,7 @@ msgstr "ここでコンテンツタイプを指定して保存すると、この
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "EmDash 内でコンテンツを保存すると、影響を受けるページは自動的に更新されます。外部からのデータベース更新、マイグレーション、またはパージ失敗後にこの機能を使用してください。"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -15533,11 +15533,11 @@ msgstr "ビルド来歴は、このリリースとパッケージに一致して
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "キャッシュの無効化リクエストに失敗しました。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "キャッシュの無効化リクエストが拒否されました。対象とパージ上限を確認してください。"
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -16053,7 +16053,7 @@ msgstr "この操作は取り消せません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "サイト全体の EmDash コンテンツキャッシュおよび共通領域（Chrome）キャッシュをクリアします。キャッシュプロバイダーのパージレート制限にカウントされます。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -18083,7 +18083,7 @@ msgstr "この画像を編集する権限がありません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "キャッシュを無効化する権限がありません。"
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
