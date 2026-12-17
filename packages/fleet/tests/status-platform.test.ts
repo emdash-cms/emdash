@@ -199,6 +199,31 @@ describe("status with a provider", () => {
 		expect(result.summary).toMatchObject({ failed: 0, skipped: 1 });
 	});
 
+	it("counts every migration of the build as pending for a database that was never migrated", async () => {
+		const loaded = fleet();
+		const provider = loaded.provider!.withContext({
+			env: ENV,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		await provider.ensureDatabase(siteSpec(loaded, loaded.sites[0]!));
+		const manifest = JSON.parse(
+			await readFile(join(root, "site", ".emdash", "migrations.json"), "utf8"),
+		);
+
+		const result = await status(loaded, { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(manifest.migrationSet.names.length).toBeGreaterThan(0);
+		expect(result.sites[0]).toMatchObject({
+			status: "done",
+			removed: false,
+			pendingMigrations: manifest.migrationSet.names.length,
+		});
+		expect(result.sites[0]?.steps.at(-1)).toEqual({ name: "platform", status: "done" });
+	});
+
 	it("reports a removed site as skipped when something else answers at its URL", async () => {
 		await createDatabases(["corner"]);
 		const loaded = fleet();

@@ -20,11 +20,19 @@ export interface PlatformReader {
 	read(site: FleetSite, status: StatusSite): Promise<void>;
 }
 
+/** The migrations a database has applied: none when it has no migrations table yet. */
 async function appliedMigrations(db: Kysely<Database>): Promise<Set<string>> {
-	const { rows } = await sql<{
-		name: string;
-	}>`select ${sql.ref("name")} from ${sql.ref(MIGRATIONS_TABLE)}`.execute(db);
-	return new Set(rows.map((row) => row.name));
+	try {
+		const { rows } = await sql<{
+			name: string;
+		}>`select ${sql.ref("name")} from ${sql.ref(MIGRATIONS_TABLE)}`.execute(db);
+		return new Set(rows.map((row) => row.name));
+	} catch (error) {
+		if (error instanceof FleetProviderError) throw error;
+		const tables = await db.introspection.getTables();
+		if (tables.some((table) => table.name === MIGRATIONS_TABLE)) throw error;
+		return new Set();
+	}
 }
 
 /**
