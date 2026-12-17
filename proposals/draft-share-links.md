@@ -127,19 +127,19 @@ Strings are localized through `loadPreviewLinkPageLabels()` in `@emdash-cms/admi
 
 Migration `103_preview_links` creates `_emdash_preview_links`:
 
-| Column           | Type    | Notes                                                                |
-| ---------------- | ------- | -------------------------------------------------------------------- |
-| `id`             | text    | Primary key; a ULID that is part of the token                        |
-| `collection`     | text    | Not null                                                             |
-| `entry_id`       | text    | Not null; the per-locale row id                                      |
+| Column           | Type    | Notes                                                                  |
+| ---------------- | ------- | ---------------------------------------------------------------------- |
+| `id`             | text    | Primary key; a ULID that is part of the token                          |
+| `collection`     | text    | Not null                                                               |
+| `entry_id`       | text    | Not null; the per-locale row id                                        |
 | `label`          | text    | `null` when the link has no label; the API accepts up to 80 characters |
-| `created_by`     | text    | Not null; no foreign key                                             |
-| `created_at`     | text    | Not null; ISO timestamp                                              |
-| `expires_at`     | text    | Not null; ISO timestamp                                              |
-| `revoked_at`     | text    | Set when the link is turned off                                      |
-| `revoked_by`     | text    | Who turned it off                                                    |
-| `last_viewed_at` | text    | When it was last opened                                              |
-| `view_count`     | integer | Not null, default `0`                                                |
+| `created_by`     | text    | Not null; no foreign key                                               |
+| `created_at`     | text    | Not null; ISO timestamp                                                |
+| `expires_at`     | text    | Not null; ISO timestamp                                                |
+| `revoked_at`     | text    | Set when the link is turned off                                        |
+| `revoked_by`     | text    | Who turned it off                                                      |
+| `last_viewed_at` | text    | When it was last opened                                                |
+| `view_count`     | integer | Not null, default `0`                                                  |
 
 Three indexes support lookup, revocation by creator, and cleanup: `idx__emdash_preview_links_entry` on `(collection, entry_id)`, `idx__emdash_preview_links_created_by` on `created_by`, and `idx__emdash_preview_links_expires_at` on `expires_at`. Every migration statement uses `ifNotExists`, so `up()` can restart safely after a partial run on D1.
 
@@ -159,14 +159,14 @@ In API requests, `expiresIn` accepts a positive integer number of seconds or a d
 
 Share links add no new RBAC permissions and reuse existing content and settings checks:
 
-| Action                                 | Required permission                                                                            |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| List an entry's links or create a link | `content:read_drafts`                                                                          |
-| Copy, extend, or turn off one link     | The link's creator, or `content:edit_any`                                                      |
+| Action                                 | Required permission                                                                                  |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| List an entry's links or create a link | `content:read_drafts`                                                                                |
+| Copy, extend, or turn off one link     | The link's creator, or `content:edit_any`                                                            |
 | Turn off all links for an entry        | `content:read_drafts`, plus `requireOwnerPerm` (`content:edit_own` as author, or `content:edit_any`) |
-| List or turn off all links on the site | `settings:manage`                                                                              |
-| Read lifetime settings                 | `settings:read` (also returned in an entry's link list to anyone with `content:read_drafts`)   |
-| Change lifetime settings               | `settings:manage`                                                                              |
+| List or turn off all links on the site | `settings:manage`                                                                                    |
+| Read lifetime settings                 | `settings:read` (also returned in an entry's link list to anyone with `content:read_drafts`)         |
+| Change lifetime settings               | `settings:manage`                                                                                    |
 
 Because anyone who can list an entry's links can already read that draft, seeing the link metadata exposes no new draft content. Callers who can't manage a link still see it in the entry's list, with `url: null` and `canManage: false`. For turning off all of an entry's links, `requireOwnerPerm(user, entry.authorId, "content:edit_own", "content:edit_any")` admits the entry's author (Author role or above), Editors, and Administrators.
 
@@ -215,21 +215,21 @@ To avoid creating a new database row every time someone presses **Preview**, `PO
 
 Error responses follow the standard API codes:
 
-| Status | Code                 | When                                                                      |
-| ------ | -------------------- | ------------------------------------------------------------------------- |
-| `400`  | `VALIDATION_ERROR`   | Invalid request body or `expiresIn` value                                 |
-| `400`  | `INVALID_JSON`       | Body isn't valid JSON                                                     |
-| `400`  | `INVALID_CURSOR`     | Invalid pagination cursor on the site list                                |
-| `400`  | `INVALID_STATE`      | Extending a link that has expired or been turned off                      |
-| `401`  | `NOT_AUTHENTICATED`  | Missing session or API token                                              |
-| `401`  | `INVALID_TOKEN`      | Invalid API token                                                         |
-| `403`  | `CSRF_REJECTED`      | Session-authenticated write missing `X-EmDash-Request`                    |
-| `403`  | `FORBIDDEN`          | Missing permission, or caller can't manage the link                       |
-| `403`  | `INSUFFICIENT_SCOPE` | API token lacks the required scope                                        |
-| `404`  | `NOT_FOUND`          | Unknown link ID, or unknown entry in an existing collection               |
-| `500`  | `CONTENT_GET_ERROR`  | Unknown collection (matching other content routes)                        |
-| `500`  | `NOT_CONFIGURED`     | EmDash runtime isn't initialized                                          |
-| `500`  | `PREVIEW_LINK_ERROR` | Unexpected failure (logged with the `[preview-links]` prefix)             |
+| Status | Code                 | When                                                          |
+| ------ | -------------------- | ------------------------------------------------------------- |
+| `400`  | `VALIDATION_ERROR`   | Invalid request body or `expiresIn` value                     |
+| `400`  | `INVALID_JSON`       | Body isn't valid JSON                                         |
+| `400`  | `INVALID_CURSOR`     | Invalid pagination cursor on the site list                    |
+| `400`  | `INVALID_STATE`      | Extending a link that has expired or been turned off          |
+| `401`  | `NOT_AUTHENTICATED`  | Missing session or API token                                  |
+| `401`  | `INVALID_TOKEN`      | Invalid API token                                             |
+| `403`  | `CSRF_REJECTED`      | Session-authenticated write missing `X-EmDash-Request`        |
+| `403`  | `FORBIDDEN`          | Missing permission, or caller can't manage the link           |
+| `403`  | `INSUFFICIENT_SCOPE` | API token lacks the required scope                            |
+| `404`  | `NOT_FOUND`          | Unknown link ID, or unknown entry in an existing collection   |
+| `500`  | `CONTENT_GET_ERROR`  | Unknown collection (matching other content routes)            |
+| `500`  | `NOT_CONFIGURED`     | EmDash runtime isn't initialized                              |
+| `500`  | `PREVIEW_LINK_ERROR` | Unexpected failure (logged with the `[preview-links]` prefix) |
 
 ### Admin
 
