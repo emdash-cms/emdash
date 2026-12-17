@@ -1018,7 +1018,9 @@ describe("the Cloudflare fleet provider", () => {
 			"✘ [ERROR] Too Many Requests",
 			"✘ [ERROR] A request to the Cloudflare API failed. [code: 971]",
 			"✘ [ERROR] Please wait and consider THROTTLING YOUR REQUEST SPEED",
-		])("stops for the rate limit when Wrangler says %s", async (said) => {
+			"Cloudflare API rate limit reached. Retry after 30 seconds.",
+			'{"type":"rate_limit_error","status":429,"errors":[]}',
+		])("stops for the rate limit when the deploy tool says %s", async (said) => {
 			const cloudflare = provider({}, {}, async () => {
 				throw new Error(`Total Upload: 512.40 KiB\n${said}`);
 			});
@@ -1033,11 +1035,15 @@ describe("the Cloudflare fleet provider", () => {
 			expect(error.message).toContain(said);
 		});
 
-		it("reports a failed deploy whose output has 429 or 971 in a number as it is", async () => {
+		it.each([
+			"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c",
+			"env.LOGIN_LIMITER (5 requests/60s)        Rate Limit",
+			"Worker Startup Time: 429 ms",
+			"Uploaded 971 files (12 already uploaded)",
+			"    at file:///site/node_modules/wrangler/wrangler-dist/cli.mjs:429:15",
+		])("reports a failed deploy as it is when its output has %s", async (output) => {
 			const cloudflare = provider({}, {}, async () => {
-				throw new Error(
-					"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c\n✘ [ERROR] Authentication error [code: 10000]",
-				);
+				throw new Error(`${output}\n✘ [ERROR] Authentication error [code: 10000]`);
 			});
 			const site = spec();
 			await createStorage(cloudflare, site);
