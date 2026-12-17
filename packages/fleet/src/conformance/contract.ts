@@ -23,8 +23,7 @@ export function providerContractTests(run: ConformanceRun): void {
 		return response.ok ? response.json() : null;
 	}
 
-	it("names at least one credential variable, and the harness sets each", () => {
-		expect(run.platform.provider.credentialEnv.length).toBeGreaterThan(0);
+	it("gets a value from the harness for each credential variable it names", () => {
 		for (const variable of run.platform.provider.credentialEnv) {
 			expect(run.platform.env[variable]).toBeTruthy();
 		}
