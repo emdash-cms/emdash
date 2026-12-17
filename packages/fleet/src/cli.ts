@@ -15,7 +15,7 @@ import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
 import { remove, type RemovedSite } from "./remove.js";
-import { restore } from "./restore.js";
+import { restore, type RestoredSite } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusResult, type StatusSite } from "./status.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
@@ -317,7 +317,7 @@ function formatDeploy(result: DeployResult): string {
 	return lines.join("\n");
 }
 
-function formatRemove(result: CommandResult<RemovedSite>): string {
+function formatLeftToDo(result: CommandResult<RemovedSite | RestoredSite>): string {
 	const lines = [formatSites(result)];
 	for (const site of result.sites) {
 		if (!site.next) continue;
@@ -528,7 +528,9 @@ const removeCommand = defineCommand({
 			env: await loadEnv(fleet, data),
 			onStep: reportStep,
 		});
-		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatRemove(result)}\n`);
+		process.stdout.write(
+			`${args.json ? JSON.stringify(result, null, 2) : formatLeftToDo(result)}\n`,
+		);
 		return exitCode(result);
 	},
 });
@@ -586,7 +588,7 @@ const reconcileCommand = defineCommand({
 				onStep: reportStep,
 			});
 			process.stdout.write(
-				`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`,
+				`${args.json ? JSON.stringify(result, null, 2) : formatLeftToDo(result)}\n`,
 			);
 			return exitCode(result);
 		}

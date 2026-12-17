@@ -1,3 +1,6 @@
+import { relative } from "node:path";
+
+import { projectDirectory, readProjectBuild, requireProviderVersion } from "./build.js";
 import type { LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
@@ -28,6 +31,8 @@ export interface RestoreOptions {
 export interface RestoredSite extends SiteResult {
 	url: string;
 	layout: SiteLayout;
+	/** What is left for the operator, once every step is done. */
+	next?: string[];
 }
 
 /**
@@ -37,6 +42,11 @@ export interface RestoredSite extends SiteResult {
  * gets no domain. Waits when the database found by name isn't the one the
  * site runs on, and stops when the first visitor could claim the site on the
  * database it runs on.
+ *
+ * The schedule of a `shared` site is the one its project's build names: the
+ * site's deploy config is written from that build first, so the project has
+ * to be built. A `repo` site's config is in its repository, so it gets the
+ * provider's default until its pipeline deploys again.
  */
 export async function restore(
 	fleet: LoadedFleet,
@@ -105,6 +115,10 @@ export async function restore(
 			);
 		}
 
+		const build =
+			site.layout === "shared" ? await readProjectBuild(projectDirectory(fleet, site)) : undefined;
+		if (build) await requireProviderVersion(provider, build);
+
 		const bound = await provider.boundDatabase(spec);
 		if (!bound) {
 			throw refuse(
@@ -145,8 +159,14 @@ export async function restore(
 			return commandResult("reconcile", [restored]);
 		}
 
-		let current = "schedule";
+		let current = "config";
 		try {
+			if (build) {
+				const config = await provider.writeDeployConfig(spec, build);
+				record("config", "done", `wrote ${relative(process.cwd(), config.path) || config.path}`);
+			}
+
+			current = "schedule";
 			const schedule = await provider.ensureSchedule(spec);
 			if (!schedule) {
 				record("schedule", "skipped", "the site runs its scheduled work itself");
@@ -169,9 +189,14 @@ export async function restore(
 			current = "marker";
 			await clearRemoved(db);
 			record("marker", "done", `back in service; it was removed on ${marker.removedAt}`);
+			if (site.layout === "repo" && schedule?.created) {
+				restored.next = [
+					"Run the deploy pipeline of the site's repository if its config names a schedule of its own: until that run, the site has the provider's default schedule.",
+				];
+			}
 		} catch (error) {
 			const reason = redact(errorMessage(error));
-			const message = `${reason}${reason.endsWith(".") ? "" : "."} The site is still marked as removed${current === "schedule" ? " and has no domain" : ""}: run reconcile --site ${key} --restore again to finish.`;
+			const message = `${reason}${reason.endsWith(".") ? "" : "."} The site is still marked as removed${current === "config" || current === "schedule" ? " and has no domain" : ""}: run reconcile --site ${key} --restore again to finish.`;
 			record(current, "failed", message);
 			restored.status = "failed";
 			restored.error = {

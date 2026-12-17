@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { runMigrations } from "emdash/db";
@@ -403,10 +403,12 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		expect(result.sites[0]?.status).toBe("done");
 		expect(result.sites[0]?.steps.map((step) => step.name)).toEqual([
 			"database",
+			"config",
 			"schedule",
 			"domain",
 			"marker",
 		]);
+		expect(result.sites[0]?.next).toBeUndefined();
 		expect((await run.inspect(loaded)).missing).toEqual([]);
 		expect((await commands.siteDatabase(loaded)).marker).toEqual({
 			fleet: "conformance",
@@ -440,10 +442,38 @@ export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
 		});
 		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
 			"database done",
+			"config done",
 			"schedule failed",
 		]);
 		expect(run.observed.calls).not.toContain("attachDomain");
 		expect((await run.inspect(loaded)).found.domain).toBeUndefined();
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("writes the site's deploy config from the project's build before it sets the schedule", async () => {
+		const loaded = await removed();
+		await rm(join(run.root, ".emdash", "fleet"), { recursive: true, force: true });
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+		const written = run.observed.calls.indexOf("writeDeployConfig");
+		expect(written).toBeGreaterThanOrEqual(0);
+		expect(written).toBeLessThan(run.observed.calls.indexOf("ensureSchedule"));
+	});
+
+	it("changes nothing for a shared site whose project isn't built", async () => {
+		const loaded = await removed();
+		const before = await run.inspect(loaded);
+		await rm(join(run.root, "site", ".emdash"), { recursive: true, force: true });
+
+		await expect(restore(loaded, "bakery", { env: run.platform.env })).rejects.toMatchObject({
+			code: "BUILD_MISSING",
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(await run.inspect(loaded)).toEqual(before);
 		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
 

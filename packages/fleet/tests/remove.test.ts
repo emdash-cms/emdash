@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -659,6 +660,35 @@ describe("reconcile --restore", () => {
 	});
 });
 
+describe("reconcile --restore of a repo site", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+
+	it("needs no build, writes no deploy config, and says that the pipeline sets the repository's schedule", async () => {
+		const shared = removal.fleet();
+		await provision(shared, "bakery", commands.options());
+		await remove(shared, "bakery", removal.options());
+		const loaded = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
+		await rm(join(run.root, "site", ".emdash"), { recursive: true, force: true });
+		await rm(join(run.root, ".emdash", "fleet"), { recursive: true, force: true });
+		run.observed.calls.length = 0;
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"schedule done",
+			"domain done",
+			"marker done",
+		]);
+		expect(run.observed.calls).not.toContain("writeDeployConfig");
+		expect(existsSync(join(run.root, ".emdash", "fleet"))).toBe(false);
+		expect(result.sites[0]?.next).toEqual([expect.stringContaining("deploy pipeline")]);
+	});
+});
+
 describe("reconcile --restore on a platform without schedules", () => {
 	const run = useConformancePlatform(localHarness({ schedule: false }));
 	const commands = useCommands(run);
@@ -678,6 +708,7 @@ describe("reconcile --restore on a platform without schedules", () => {
 				status: "done",
 				detail: `the site runs on ${run.spec(loaded).names.database}`,
 			},
+			{ name: "config", status: "done", detail: expect.stringContaining("wrote") },
 			{ name: "schedule", status: "skipped", detail: "the site runs its scheduled work itself" },
 			{ name: "domain", status: "done", detail: expect.stringContaining("attached") },
 			{ name: "marker", status: "done", detail: expect.stringContaining("back in service") },
