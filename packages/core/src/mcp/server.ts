@@ -988,10 +988,13 @@ export function createMcpServer(
 	// POST, so the fence middleware leaves the endpoint to this per-tool
 	// check: every tool is fenced unless it is annotated `readOnlyHint: true`
 	// or is a transfer tool. A tool annotated read-only must never write.
+	// Plugin tools register without the annotation, so read-only mode lets
+	// them run and the guard triggers refuse their writes.
 	//
 	// Type-erased on purpose — the SDK's overloads are too narrow for a
 	// generic wrapper, but the runtime contract (callback returns the tool
 	// result envelope) holds for every registered tool.
+	const registeredPluginNames = new Set<string>();
 	const originalRegisterTool = server.registerTool.bind(server);
 	(server as { registerTool: typeof server.registerTool }).registerTool = ((
 		name: string,
@@ -999,6 +1002,7 @@ export function createMcpServer(
 		callback: (...callbackArgs: unknown[]) => Promise<SuccessEnvelope | ErrorEnvelope>,
 	) => {
 		const fenced = config.annotations?.readOnlyHint !== true && !TRANSFER_TOOL_NAMES.has(name);
+		const scope = { readOnly: !registeredPluginNames.has(name) };
 		const wrapped = async (
 			...callbackArgs: unknown[]
 		): Promise<SuccessEnvelope | ErrorEnvelope> => {
@@ -1007,12 +1011,15 @@ export function createMcpServer(
 				// The SDK passes the request extra as the last callback argument.
 				const extra = callbackArgs.at(-1) as { authInfo?: { extra?: Record<string, unknown> } };
 				const { db } = getEmDash(extra);
-				const fence = await readSiteWriteFence(db);
-				if (fence.error) return respondError(fence.error.code, fence.error.message);
+				const fence = await readSiteWriteFence(db, scope);
+				if (fence.error) {
+					return respondError(fence.error.code, fence.error.message, fence.error.readOnly);
+				}
 				const result = await callback(...callbackArgs);
 				// Recorded after the write so an export whose fence was captured
-				// while this tool ran still sees it.
-				if (fence.exportRunning && !("isError" in result && result.isError)) {
+				// while this tool ran still sees it. While frozen, what passes the
+				// fence can't change portable data.
+				if (fence.exportRunning && !fence.readOnly && !("isError" in result && result.isError)) {
 					await recordSiteWrite(db);
 				}
 				return result;
@@ -1025,7 +1032,6 @@ export function createMcpServer(
 		)(name, config, wrapped);
 	}) as typeof server.registerTool;
 
-	const registeredPluginNames = new Set<string>();
 	for (const tool of pluginTools) {
 		if (!Object.hasOwn(Permissions, tool.permission)) continue;
 		const name = pluginToolName(tool.pluginId, tool.name);
