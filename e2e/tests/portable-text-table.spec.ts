@@ -32,8 +32,16 @@ async function openNewPost(admin: AdminPage, localized = false) {
 	return editor;
 }
 
+/** The Table button in the body's pinned formatting toolbar. */
+async function tableTrigger(page: Page) {
+	const arabic = (await page.locator("html").getAttribute("lang")) === "ar";
+	return page
+		.getByRole("toolbar", { name: arabic ? "تنسيق النص" : "Text formatting" })
+		.getByRole("button", { name: arabic ? "جدول" : "Table", exact: true });
+}
+
 async function openTableMenu(page: Page) {
-	const trigger = page.locator("#field-body [data-emdash-table-trigger]");
+	const trigger = await tableTrigger(page);
 	const menu = page.locator('[role="menu"]:visible');
 	if ((await trigger.getAttribute("aria-expanded")) !== "true") {
 		await expect(menu).toHaveCount(0);
@@ -52,7 +60,7 @@ async function runTableAction(page: Page, name: string) {
 
 async function insertTable(page: Page, rows: number, columns: number, header = true) {
 	const arabic = (await page.locator("html").getAttribute("lang")) === "ar";
-	await page.locator("#field-body [data-emdash-table-trigger]").click();
+	await (await tableTrigger(page)).click();
 	await page.locator('[role="menu"]:visible').getByRole("menuitem").first().click();
 	const picker = page.getByRole("grid", { name: arabic ? "حجم الجدول" : "Table size" });
 	await expect(picker).toBeVisible();
