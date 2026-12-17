@@ -376,7 +376,7 @@ Plugin pages, dashboard widgets and sandboxed editor panels are offered to every
 
 ### Tokens
 
-Effective access stays the token's scopes intersected with the actor's permissions. For a user with a custom base role or with role assignments, the allowed scopes are derived from both: a scope is offered when the actor holds its permission through the base role or in at least one collection through an assignment, and checks still apply the collection. `admin` and `mcp:tools` are never offered to a custom base role, and assignments never add them. Approval in the device flow and the authorization-code flow, the code exchange and the refresh all clamp scopes with the actor's permissions. A built-in base role without assignments keeps `scopesForRole` unchanged. Personal API tokens and OAuth clients stay managed by the built-in Admin role, through the Admin-level permissions phase 1 adds for them.
+Effective access stays the token's scopes intersected with the actor's permissions. For a user with a custom base role or with role assignments, the allowed scopes are derived from both: a scope is offered when the actor holds its permission through the base role or in at least one collection through an assignment, and checks still apply the collection. `admin` and `mcp:tools` are never offered to a custom base role, and assignments never add them. Approval in the device flow and the authorization-code flow, the code exchange and the refresh all clamp scopes with the actor's permissions. A built-in base role without assignments keeps `scopesForRole` unchanged. Personal API tokens and OAuth clients stay managed by the built-in Admin role, through the Admin-level permissions phase 1 adds for them: `auth:manage_api_tokens` and `auth:manage_oauth_clients`.
 
 ### Visual editing
 
@@ -390,15 +390,15 @@ Edit mode on site pages requires `content:edit_own` and `content:read_drafts` fr
 
 Managing roles and role assignments is user management: listing and reading require `users:read`, and writes require `users:manage`. A custom role cannot hold a reserved permission:
 
-| Reserved permission                                                       | Reason                                                                                                                              |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `users:read`, `users:invite`, `users:manage`, `auth:manage_connections`   | They decide who may sign in and with which role.                                                                                    |
-| `settings:manage`                                                         | It sets the Site URL that magic-link, invite and recovery links are built from when neither `siteUrl` nor `EMDASH_SITE_URL` is set. |
-| `plugins:manage`                                                          | It installs plugins and writes their settings; an installed email plugin delivers sign-in links when no other provider is active.   |
-| `schema:manage`                                                           | It alters and deletes collections the role may not read.                                                                            |
-| `import:execute`, `transfer:import`                                       | They write content in every collection.                                                                                             |
-| `backups:manage`, `transfer:export`                                       | They read every collection.                                                                                                         |
-| The Admin-level permissions phase 1 adds for API tokens and OAuth clients | They issue credentials.                                                                                                             |
+| Reserved permission                                                     | Reason                                                                                                                              |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `users:read`, `users:invite`, `users:manage`, `auth:manage_connections` | They decide who may sign in and with which role.                                                                                    |
+| `settings:manage`                                                       | It sets the Site URL that magic-link, invite and recovery links are built from when neither `siteUrl` nor `EMDASH_SITE_URL` is set. |
+| `plugins:manage`                                                        | It installs plugins and writes their settings; an installed email plugin delivers sign-in links when no other provider is active.   |
+| `schema:manage`                                                         | It alters and deletes collections the role may not read.                                                                            |
+| `import:execute`, `transfer:import`                                     | They write content in every collection.                                                                                             |
+| `backups:manage`, `transfer:export`                                     | They read every collection.                                                                                                         |
+| `auth:manage_api_tokens`, `auth:manage_oauth_clients`                   | They issue credentials.                                                                                                             |
 
 A write that includes a reserved permission is rejected. `content:delete_permanent`, `comments:delete`, `comments:settings`, `redirects:manage`, `search:manage` and `updates:read` stay grantable.
 
