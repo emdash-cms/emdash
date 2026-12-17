@@ -244,6 +244,31 @@ describe("provision", () => {
 		});
 	});
 
+	it("issues no link for a site on plain http, and says why", async () => {
+		const fleet = run.fleet({ bakery: { url: "http://bakery.example.com" } });
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(result.sites[0]?.signInLink).toBeUndefined();
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({
+			name: "sign-in-link",
+			status: "waiting",
+			detail: expect.stringContaining("http://bakery.example.com uses plain http"),
+		});
+	});
+
+	it.each(["http://127.0.0.1:8787", "http://localhost:4321"])(
+		"issues the link for a site on this machine at %s",
+		async (url) => {
+			const fleet = run.fleet({ bakery: { url } });
+
+			const result = await provision(fleet, "bakery", commands.options());
+
+			expect(new URL(result.sites[0]!.signInLink!).origin).toBe(url);
+		},
+	);
+
 	it("issues a link that stops working after an hour, or after --link-ttl", async () => {
 		vi.useFakeTimers({ toFake: ["Date"] });
 		const start = new Date("2026-11-28T09:00:00Z");
