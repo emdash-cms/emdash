@@ -13,6 +13,7 @@ const WINDOWS_SHIMS = new Set(["npm", "npx", "pnpm", "yarn"]);
 const WINDOWS_ENDINGS = [".com", ".exe"];
 const SHELL_SAFE_PATTERN = /^[A-Za-z0-9@._=:/-]+$/;
 const TAIL_LINES = 8;
+const TAIL_LINE_LENGTH = 500;
 // oxlint-disable-next-line no-control-regex -- terminal escape sequences start with the ESC control character
 const ANSI_PATTERN = /\u001B\[[0-9;?]*[ -/]*[@-~]/g;
 
@@ -277,7 +278,10 @@ export function runProcess(
 	});
 }
 
-/** The last lines of a tool's output, without terminal colours, for an error message. */
+/**
+ * The last lines of a tool's output, without terminal colours, for an error
+ * message. A longer line keeps its start.
+ */
 export function outputTail(output: ProcessOutput): string {
 	const text = (output.stderr.trim() || output.stdout.trim()).replace(ANSI_PATTERN, "");
 	return text
@@ -285,5 +289,8 @@ export function outputTail(output: ProcessOutput): string {
 		.map((line) => line.trimEnd())
 		.filter((line) => line !== "")
 		.slice(-TAIL_LINES)
+		.map((line) =>
+			line.length > TAIL_LINE_LENGTH ? `${line.slice(0, TAIL_LINE_LENGTH)}...` : line,
+		)
 		.join("\n");
 }

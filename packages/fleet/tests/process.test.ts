@@ -148,4 +148,18 @@ describe("outputTail", () => {
 		expect(tail.split("\n")).toHaveLength(8);
 		expect(tail.endsWith("line 12\nfailed")).toBe(true);
 	});
+
+	it("cuts a line that is longer than a message can carry", () => {
+		const tail = outputTail({
+			code: 1,
+			stdout: "",
+			stderr: `Error: the build failed\n${"x".repeat(100_000)}\n`,
+			timedOut: false,
+			truncated: false,
+		});
+
+		expect(tail.startsWith("Error: the build failed\nxxx")).toBe(true);
+		expect(tail.length).toBeLessThan(1000);
+		expect(tail.endsWith("...")).toBe(true);
+	});
 });
