@@ -197,6 +197,54 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		);
 	});
 
+	it.each([oldUrl, newUrl])("preserves per-use image options when rehydrating %s", async (src) => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "library-name.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const darkVariant = {
+			provider: "external",
+			id: "",
+			src: "https://example.com/dark.jpg",
+			alt: "Dark image",
+		};
+		const entry = {
+			provider: "external",
+			id: "",
+			src,
+			previewUrl: src,
+			filename: "entry-name.jpg",
+			alt: "Entry alt",
+			caption: "Entry caption",
+			width: 600,
+			height: 400,
+			focalX: 0.25,
+			focalY: 0.75,
+			darkVariant,
+		};
+		await sql`INSERT INTO ec_posts (id, slug, hero) VALUES ('per-use', 'per-use', ${JSON.stringify(entry)})`.execute(
+			ctx.db,
+		);
+		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).errors).toEqual([]);
+		const { rows } = await sql<{
+			hero: unknown;
+		}>`SELECT hero FROM ec_posts WHERE id = 'per-use'`.execute(ctx.db);
+		const { src: _src, previewUrl: _previewUrl, ...perUse } = entry;
+		expect(decode(rows[0].hero)).toEqual({
+			...perUse,
+			provider: "local",
+			id: item.id,
+			mimeType: "image/jpeg",
+			width: 1200,
+			height: 800,
+			meta: { storageKey: item.storageKey, preserveDescriptions: true },
+		});
+		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+	});
+
 	it("preserves an explicit featured-image filename when hydrating local media", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "library-name.jpg",

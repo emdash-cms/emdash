@@ -282,14 +282,20 @@ function withEntryMetadata(media: MediaValue, value: unknown, source: string): M
 		caption: "caption" in value ? value.caption : undefined,
 		meta: "meta" in value ? value.meta : undefined,
 	});
-	return {
+	const updated: MediaValue = {
+		...value,
 		...result,
 		...("filename" in value && typeof value.filename === "string" && value.filename
 			? { filename: value.filename }
 			: {}),
-		...(alt === undefined ? {} : { alt }),
-		...(caption === undefined ? {} : { caption }),
 	};
+	delete updated.src;
+	delete updated.previewUrl;
+	if (alt === undefined) delete updated.alt;
+	else updated.alt = alt;
+	if (caption === undefined) delete updated.caption;
+	else updated.caption = caption;
+	return updated;
 }
 
 async function loadImportedMedia(
