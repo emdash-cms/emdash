@@ -323,6 +323,16 @@ describe("resolveFleetConfig", () => {
 			path: "sites.bakery.url: must be an http or https URL",
 		},
 		{
+			case: "a URL with a user name",
+			config: { name: "agency", sites: { bakery: { url: "https://deploy@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
+			case: "a URL with a password",
+			config: { name: "agency", sites: { bakery: { url: "https://:s3cret@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
 			case: "an unknown layout",
 			config: {
 				name: "agency",
@@ -352,6 +362,17 @@ describe("resolveFleetConfig", () => {
 				sites: { bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH-TOKEN-BAKERY" } },
 			},
 			path: "sites.bakery.tokenEnv: must be the name of an environment variable",
+		},
+		{
+			case: "a token variable that holds another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "CLOUDFLARE_API_TOKEN" },
+				},
+			},
+			path: "sites.bakery.tokenEnv: names the variable of another credential",
 		},
 		{
 			case: "a token variable in the defaults",
@@ -398,21 +419,32 @@ describe("resolveFleetConfig", () => {
 			},
 			path: "sites.harbour.encryptionKeyEnv: EMDASH_TOKEN_BAKERY is already the token variable of sites.bakery",
 		},
+		{
+			case: "an encryption key variable that names another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "github_token" },
+				},
+			},
+			path: "sites.bakery.encryptionKeyEnv: names the variable of another credential, which would go to the site as its encryption key",
+		},
 		...(["tokenEnv", "encryptionKeyEnv"] as const).map((field) => ({
 			case: `${field} naming the provider's credential`,
 			config: {
 				name: "agency",
 				provider: {
-					name: "cloudflare",
-					credentialEnv: ["CLOUDFLARE_API_TOKEN"],
+					name: "platform",
+					credentialEnv: ["PLATFORM_API_TOKEN"],
 					withContext: () => ({}),
 				},
 				defaults: { layout: "shared" },
 				sites: {
-					bakery: { url: "https://bakery.example.com", [field]: "CLOUDFLARE_API_TOKEN" },
+					bakery: { url: "https://bakery.example.com", [field]: "PLATFORM_API_TOKEN" },
 				},
 			},
-			path: `sites.bakery.${field}: CLOUDFLARE_API_TOKEN is the credential of the provider "cloudflare"; name a variable of the site's own`,
+			path: `sites.bakery.${field}: PLATFORM_API_TOKEN is the credential of the provider "platform"; name a variable of the site's own`,
 		})),
 		{
 			case: "a database that a second site names",
