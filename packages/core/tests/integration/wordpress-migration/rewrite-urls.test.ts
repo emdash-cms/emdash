@@ -2,6 +2,8 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { rewriteUrls } from "../../../src/astro/routes/api/import/wordpress/rewrite-urls.js";
+import { MediaRepository } from "../../../src/database/repositories/media.js";
+import { createMediaProvider } from "../../../src/media/local-runtime.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	describeEachDialect,
@@ -74,6 +76,195 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 	it("rewrites inline, nested, featured and file URLs and counts them once", async () => {
 		await insertEntry();
 		await expectRewritten();
+	});
+
+	it("stores local media values and hydrates URL and ID image references recursively", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1600,
+			height: 900,
+			blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+			dominantColor: "#aabbcc",
+		});
+		const images = [
+			{
+				_type: "image",
+				asset: { url: `${oldUrl}?w=200`, _ref: "42" },
+				alt: "Post alt",
+				caption: "Post caption",
+			},
+			{ _type: "image", asset: { _ref: oldUrl } },
+			{ _type: "image", asset: { url: newUrl, _ref: newUrl } },
+			{ _type: "image", asset: { url: newUrl, _ref: item.id } },
+		];
+		const body = [{ _type: "columns", columns: [{ content: [{ _type: "gallery", images }] }] }];
+		await sql`INSERT INTO ec_posts (id, slug, body, hero, attachment)
+			VALUES ('local', 'local', ${JSON.stringify(body)}, ${JSON.stringify(media)}, ${oldUrl})`.execute(
+			ctx.db,
+		);
+		const provider = createMediaProvider({ db: ctx.db });
+		const getProvider = (id: string) => (id === "local" ? provider : undefined);
+		const result = await rewriteUrls(ctx.db, urlMap, getProvider);
+		expect(result.errors).toEqual([]);
+		expect(result.updated).toBe(1);
+		const { rows } = await sql<
+			Record<string, unknown>
+		>`SELECT * FROM ec_posts WHERE id = 'local'`.execute(ctx.db);
+		for (const field of ["hero", "attachment"]) {
+			expect(decode(rows[0][field])).toMatchObject({
+				provider: "local",
+				id: item.id,
+				width: 1600,
+				height: 900,
+				blurhash: item.blurhash,
+				dominantColor: "#aabbcc",
+				meta: { storageKey: item.storageKey },
+			});
+			expect(decode(rows[0][field])).not.toHaveProperty("src");
+		}
+		expect(decode(rows[0].body)).toEqual([
+			{
+				_type: "columns",
+				columns: [
+					{
+						content: [
+							{
+								_type: "gallery",
+								images: images.map((image) => ({
+									...image,
+									asset: { ...image.asset, url: newUrl, _ref: item.id },
+									width: 1600,
+									height: 900,
+									blurhash: item.blurhash,
+									dominantColor: "#aabbcc",
+								})),
+							},
+						],
+					},
+				],
+			},
+		]);
+		expect((await rewriteUrls(ctx.db, urlMap, getProvider)).updated).toBe(0);
+	});
+
+	it("hydrates more than one SQL batch of imported media references", async () => {
+		const entries = Array.from({ length: 51 }, (_, index) => {
+			const old = `https://wordpress.example/wp-content/uploads/image-${index}.jpg`;
+			const storageKey = `imported/image-${index}.jpg`;
+			return { old, target: `/_emdash/api/media/file/${storageKey}`, storageKey };
+		});
+		const imported = await Promise.all(
+			entries.map(({ storageKey }, index) =>
+				new MediaRepository(ctx.db).create({
+					filename: `image-${index}.jpg`,
+					mimeType: "image/jpeg",
+					storageKey,
+					width: index + 1,
+					height: index + 2,
+				}),
+			),
+		);
+		const body = entries.map(({ old }) => ({ _type: "image", asset: { url: old } }));
+		await sql`INSERT INTO ec_posts (id, slug, body)
+			VALUES ('batch', 'batch', ${JSON.stringify(body)})`.execute(ctx.db);
+
+		const result = await rewriteUrls(
+			ctx.db,
+			Object.fromEntries(entries.map(({ old, target }) => [old, target])),
+			() => undefined,
+		);
+		expect(result.errors).toEqual([]);
+		const { rows } = await sql<{
+			body: string;
+		}>`SELECT body FROM ec_posts WHERE id = 'batch'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(
+			entries.map((entry, index) => ({
+				_type: "image",
+				asset: { _ref: imported[index].id, url: entry.target },
+				width: index + 1,
+				height: index + 2,
+			})),
+		);
+	});
+
+	it("does not invent metadata and preserves failed or unmatched image URLs", async () => {
+		const noMetadataOld = "https://wordpress.example/uploads/no-metadata.jpg";
+		const noMetadataTarget = "/_emdash/api/media/file/imported/no-metadata.jpg";
+		const missingTargetOld = "https://wordpress.example/uploads/missing-target.jpg";
+		const failedOld = "https://wordpress.example/uploads/failed.jpg";
+		const unmatched = "https://wordpress.example/uploads/unmatched.jpg";
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "no-metadata.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/no-metadata.jpg",
+		});
+		await sql`INSERT INTO ec_posts (id, slug, body, hero)
+			VALUES ('edge', 'edge', ${JSON.stringify([
+				{ _type: "image", asset: { url: noMetadataOld } },
+				{ _type: "image", asset: { url: failedOld } },
+				{ _type: "image", asset: { url: unmatched } },
+			])}, ${JSON.stringify({ provider: "external", id: "", src: missingTargetOld })})`.execute(
+			ctx.db,
+		);
+
+		await rewriteUrls(
+			ctx.db,
+			{
+				[noMetadataOld]: noMetadataTarget,
+				[missingTargetOld]: "/_emdash/api/media/file/imported/missing-target.jpg",
+			},
+			() => undefined,
+		);
+		const { rows } = await sql<{
+			body: string;
+			hero: string;
+		}>`SELECT body, hero FROM ec_posts WHERE id = 'edge'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual([
+			{ _type: "image", asset: { _ref: item.id, url: noMetadataTarget } },
+			{ _type: "image", asset: { url: failedOld } },
+			{ _type: "image", asset: { url: unmatched } },
+		]);
+		expect(decode(rows[0].hero)).toEqual({
+			provider: "external",
+			id: "",
+			src: "/_emdash/api/media/file/imported/missing-target.jpg",
+		});
+	});
+
+	it("hydrates an ID-only inline reference from the imported media map", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "id-only.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/id-only.jpg",
+			width: 640,
+			height: 480,
+			blurhash: "blur",
+			dominantColor: "#123456",
+		});
+		await sql`INSERT INTO ec_posts (id, slug, body)
+			VALUES ('id-only', 'id-only', ${JSON.stringify([{ _type: "image", asset: { _ref: item.id } }])})`.execute(
+			ctx.db,
+		);
+		await rewriteUrls(
+			ctx.db,
+			{ ["https://wordpress.example/id-only.jpg"]: "/_emdash/api/media/file/imported/id-only.jpg" },
+			() => undefined,
+		);
+		const { rows } = await sql<{
+			body: string;
+		}>`SELECT body FROM ec_posts WHERE id = 'id-only'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual([
+			{
+				_type: "image",
+				asset: { _ref: item.id, url: "/_emdash/api/media/file/imported/id-only.jpg" },
+				width: 640,
+				height: 480,
+				blurhash: "blur",
+				dominantColor: "#123456",
+			},
+		]);
 	});
 
 	if (dialect === "postgres") {
