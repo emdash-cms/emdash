@@ -437,6 +437,72 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect(decode(rows[0].body)).toEqual(body);
 	});
 
+	it.each([
+		{ src: "https://images.example.com/explicit-crop.jpg" },
+		{ src: "/_emdash/api/media/file/another-rendition.jpg" },
+		{ meta: { storageKey: "another-rendition.jpg" } },
+		{
+			src: "https://images.example.com/explicit-crop.jpg",
+			meta: { storageKey: "imported/hero.jpg" },
+		},
+		{ url: "https://images.example.com/explicit-crop.jpg", src: newUrl },
+	])("respects renderer-supported explicit rendition $src $meta", async (rendition) => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 1200,
+			height: 800,
+		});
+		const body = [
+			{
+				_type: "image",
+				asset: { provider: "local", _ref: item.id, ...rendition },
+				width: 300,
+				height: 200,
+			},
+		];
+		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('renderer-rendition', 'renderer-rendition', 'published', ${JSON.stringify(body)})`.execute(
+			ctx.db,
+		);
+		expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).updated).toBe(0);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'renderer-rendition'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+	});
+
+	it.each([{ src: oldUrl }, { src: newUrl }, { meta: { storageKey: "imported/hero.jpg" } }])(
+		"hydrates a renderer-supported source matching the imported file $src $meta",
+		async (rendition) => {
+			const item = await new MediaRepository(ctx.db).create({
+				filename: "hero.jpg",
+				mimeType: "image/jpeg",
+				storageKey: "imported/hero.jpg",
+				width: 1200,
+				height: 800,
+			});
+			const body = [
+				{ _type: "image", asset: { provider: "local", _ref: "old-wp-id", ...rendition } },
+			];
+			await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('matching-source', 'matching-source', ${JSON.stringify(body)})`.execute(
+				ctx.db,
+			);
+			expect((await rewriteUrls(ctx.db, urlMap, () => undefined)).errors).toEqual([]);
+			const { rows } = await sql<{
+				body: unknown;
+			}>`SELECT body FROM ec_posts WHERE id = 'matching-source'`.execute(ctx.db);
+			expect(decode(rows[0].body)).toEqual([
+				{
+					_type: "image",
+					asset: { ...body[0].asset, _ref: item.id, url: newUrl },
+					width: 1200,
+					height: 800,
+				},
+			]);
+		},
+	);
+
 	it("hydrates an ID-only inline reference from the imported media map", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "id-only.jpg",

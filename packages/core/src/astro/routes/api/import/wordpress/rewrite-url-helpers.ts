@@ -1,6 +1,8 @@
 import { INTERNAL_MEDIA_PREFIX } from "#media/normalize.js";
 import type { MediaValue } from "#media/types.js";
 
+import { resolveImageMedia } from "../../../../../content/converters/gallery.js";
+
 const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/g;
 const WORDPRESS_IMAGE_SIZE_SUFFIX = /-\d+x\d+(?=\.[^./?#]+$)/;
 const BASE_URL_EXTENSION = /^(.+)(\.[^./?#]+)$/;
@@ -102,7 +104,10 @@ export interface PortableTextBlock {
 	asset?: {
 		_type?: string;
 		_ref?: string;
+		id?: string;
 		url?: string;
+		src?: string;
+		meta?: Record<string, unknown>;
 		provider?: string;
 	};
 	/** Linked-image target: legacy string, or `{ href, blank? }` from the editor */
@@ -167,7 +172,8 @@ export function rewritePortableTextUrls(
 					asset &&
 					(!asset.provider || asset.provider === "local" || asset.provider === "external")
 				) {
-					const source = asset.url || asset._ref || "";
+					const renderedAsset = resolveImageMedia(block).asset;
+					const source = renderedAsset.url || renderedAsset._ref;
 					const newUrl = findMatchingUrl(source, exactMap, baseMap);
 					const media = importedMedia.get(newUrl ?? source);
 					let imageChanged = false;
