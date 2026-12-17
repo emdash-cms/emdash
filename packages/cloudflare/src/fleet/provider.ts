@@ -43,8 +43,8 @@ import {
 	workerConfigPath,
 	workerConsumedQueues,
 	workerCronExpressions,
-	workerR2Jurisdictions,
 	workerStorageBindings,
+	workerStorageJurisdictions,
 	workerUncopiedBindings,
 	workerWorkflows,
 	writeSiteBuildOutput,
@@ -54,10 +54,10 @@ import {
 	consumedQueues,
 	cronExpressions,
 	definedWorkflows,
-	r2Jurisdictions,
 	readBuildConfig,
 	siteDeployConfig,
 	storageBindings,
+	storageJurisdictions,
 	uncopiedBindings,
 	type SiteResource,
 	type StorageBinding,
@@ -702,13 +702,15 @@ class CloudflareProvider implements FleetProvider {
 		}
 		const placed = (
 			build.format === "wrangler"
-				? r2Jurisdictions(build.config)
-				: workerR2Jurisdictions(build.output.worker)
+				? storageJurisdictions(build.config)
+				: workerStorageJurisdictions(build.output.worker)
 		).find(({ binding }) => !site.sharedBindings?.includes(binding));
 		if (placed) {
+			const [resource, noun] =
+				placed.type === "d1" ? ["a D1 database", "database"] : ["an R2 bucket", "bucket"];
 			throw new FleetProviderError(
 				"BUILD_INVALID",
-				`The project binds ${placed.binding} to an R2 bucket in the jurisdiction ${placed.jurisdiction}, and this provider creates each site's bucket without a jurisdiction.`,
+				`The project binds ${placed.binding} to ${resource} in the jurisdiction ${placed.jurisdiction}, and this provider creates each site's ${noun} without a jurisdiction.`,
 			);
 		}
 		const uncopied = (

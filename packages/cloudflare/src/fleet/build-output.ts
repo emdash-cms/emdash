@@ -186,15 +186,16 @@ export function workerConsumedQueues(worker: WorkerConfig): string[] {
 	);
 }
 
-/** The R2 bindings that name a jurisdiction. */
-export function workerR2Jurisdictions(
+/** The D1 and R2 bindings that name a jurisdiction. */
+export function workerStorageJurisdictions(
 	worker: WorkerConfig,
-): { binding: string; jurisdiction: string }[] {
-	return bindings(worker).flatMap(([name, binding]) =>
-		binding.type === "r2" && typeof binding.jurisdiction === "string"
-			? [{ binding: name, jurisdiction: binding.jurisdiction }]
-			: [],
-	);
+): { type: "d1" | "r2"; binding: string; jurisdiction: string }[] {
+	return bindings(worker).flatMap(([name, binding]) => {
+		const type = storageType(binding.type);
+		return (type === "d1" || type === "r2") && typeof binding.jurisdiction === "string"
+			? [{ type, binding: name, jurisdiction: binding.jurisdiction }]
+			: [];
+	});
 }
 
 export function workerCronExpressions(worker: WorkerConfig): string[] {
