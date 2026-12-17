@@ -130,11 +130,6 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 				`the database ${spec.names.database} is missing, and other resources under the site's names exist`,
 			);
 		}
-		if (!report.found.deployment) {
-			throw new Error(
-				`the deployment ${spec.names.deployment} is missing, and other resources of the site exist. Finish the site with provision ${site.key}.`,
-			);
-		}
 
 		current = "marker";
 		const db = await provider.connectDatabase(spec);
@@ -158,6 +153,12 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 		if (marker?.removedAt) {
 			record("marker", "skipped", `removed on ${marker.removedAt}`);
 			return result("skipped");
+		}
+		if (!report.found.deployment) {
+			current = "resources";
+			throw new Error(
+				`the deployment ${spec.names.deployment} is missing, and other resources of the site exist. Finish the site with provision ${site.key}.`,
+			);
 		}
 		record(
 			"marker",

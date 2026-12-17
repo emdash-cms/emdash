@@ -220,10 +220,8 @@ export function deployTests(run: ConformanceRun, commands: CommandRun): void {
 		expect((await provider.boundDatabase(run.spec(moved)))?.id).toBe(serving?.id);
 	});
 
-	it("skips a site whose marker says it was removed", async () => {
-		const loaded = run.fleet({ bakery: {}, corner: {} });
-		const before = await createSites(loaded);
-		const db = await run.provider().connectDatabase(run.spec(loaded));
+	async function markRemoved(fleet: LoadedFleet): Promise<void> {
+		const db = await run.provider().connectDatabase(run.spec(fleet));
 		try {
 			await db
 				.insertInto("options")
@@ -240,6 +238,12 @@ export function deployTests(run: ConformanceRun, commands: CommandRun): void {
 		} finally {
 			await db.destroy();
 		}
+	}
+
+	it("skips a site whose marker says it was removed", async () => {
+		const loaded = run.fleet({ bakery: {}, corner: {} });
+		const before = await createSites(loaded);
+		await markRemoved(loaded);
 
 		const result = await deploy(loaded, options());
 
@@ -251,6 +255,43 @@ export function deployTests(run: ConformanceRun, commands: CommandRun): void {
 			{ name: "marker", status: "skipped", detail: "removed on 2026-11-29T10:00:00.000Z" },
 		]);
 		expect(await running(loaded, "bakery")).toBe(before.bakery);
+	});
+
+	it("skips a removed site whose deployment was deleted, and deploys the site after it", async () => {
+		const loaded = run.fleet({ bakery: {}, corner: {} });
+		await createSites(loaded);
+		await markRemoved(loaded);
+		await run.provider().deleteResources(run.spec(loaded), ["domain", "schedule", "deployment"]);
+
+		const result = await deploy(loaded, options({ waveSize: 1 }));
+
+		expect(result.sites.map((site) => [site.key, site.status])).toEqual([
+			["bakery", "skipped"],
+			["corner", "done"],
+		]);
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "marker", status: "skipped", detail: "removed on 2026-11-29T10:00:00.000Z" },
+		]);
+	});
+
+	it("fails a site that has its database and no deployment, and deploys nothing to it", async () => {
+		const loaded = run.fleet();
+		await createSites(loaded);
+		await run.provider().deleteResources(run.spec(loaded), ["domain", "schedule", "deployment"]);
+
+		const result = await deploy(loaded, options());
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			steps: [
+				{
+					name: "resources",
+					status: "failed",
+					detail: `the deployment ${run.spec(loaded).names.deployment} is missing, and other resources of the site exist. Finish the site with provision bakery.`,
+				},
+			],
+		});
+		expect(run.observed.calls).not.toContain("deploy");
 	});
 
 	it("doesn't deploy to a database that another fleet has marked", async () => {
