@@ -860,7 +860,7 @@ describe("the Cloudflare fleet provider", () => {
 				},
 			],
 		])(
-			"stops at %s in a jurisdiction, and keeps a shared one",
+			"stops at %s in a jurisdiction, and keeps a shared one but not the site's own",
 			async (resource, field, own, archive) => {
 				await writeBuildConfig({ [field]: [own, archive] });
 				const cloudflare = provider();
@@ -874,6 +874,15 @@ describe("the Cloudflare fleet provider", () => {
 				});
 				const written = await config(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
 				expect(written[field]).toContainEqual(archive);
+
+				await writeBuildConfig({ [field]: [{ ...own, jurisdiction: "eu" }] });
+				const ownListed = spec("bakery", { bakery: { sharedBindings: [own.binding] } });
+				await expect(cloudflare.writeDeployConfig(ownListed, build())).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining(
+						`binds ${own.binding} to ${resource} in the jurisdiction eu`,
+					),
+				});
 			},
 		);
 
