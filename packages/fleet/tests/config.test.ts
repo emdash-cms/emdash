@@ -79,7 +79,13 @@ describe("resolveFleetConfig", () => {
 		const fleet = resolveFleetConfig(config, PATH);
 
 		expect(fleet.sites).toEqual([
-			{ key: "harbour", url: "https://harbour.example.com", layout: "repo", groups: [] },
+			{
+				key: "harbour",
+				url: "https://harbour.example.com",
+				layout: "repo",
+				groups: [],
+				tokenEnv: "EMDASH_TOKEN_HARBOUR",
+			},
 		]);
 		expect(fleet.config).toBe(config);
 	});
@@ -121,6 +127,36 @@ describe("resolveFleetConfig", () => {
 			case: "a site without a layout in the entry or the defaults",
 			config: { name: "agency", sites: { bakery: { url: "https://bakery.example.com" } } },
 			path: "sites.bakery.layout: is missing",
+		},
+		{
+			case: "a token variable that isn't a variable name",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: { bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH-TOKEN-BAKERY" } },
+			},
+			path: "sites.bakery.tokenEnv: must be the name of an environment variable",
+		},
+		{
+			case: "a token variable in the defaults",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared", tokenEnv: "EMDASH_TOKEN" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			path: "defaults.tokenEnv: belongs in a site's entry",
+		},
+		{
+			case: "a token variable that a second site names",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH_TOKEN_SITE" },
+					harbour: { url: "https://harbour.example.com", tokenEnv: "EMDASH_TOKEN_SITE" },
+				},
+			},
+			path: "sites.harbour.tokenEnv: EMDASH_TOKEN_SITE is already the token variable of sites.bakery",
 		},
 	])("names the path of $case", ({ config, path }) => {
 		const error = configError(config);

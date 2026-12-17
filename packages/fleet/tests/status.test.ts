@@ -1,0 +1,509 @@
+import { chmod, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { getCredentials, saveCredentials } from "emdash/internal/cli/credentials";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { resolveFleetConfig } from "../src/config.js";
+import { status } from "../src/status.js";
+import { emdashSite, serve, stopServers, type TestServer } from "./helpers/sites.js";
+
+const DEPLOYMENT = "3f2a9c1e-5d47-4b0a-9c5e-1f2d3a4b5c6d";
+
+let configHome: string;
+
+beforeEach(async () => {
+	configHome = await mkdtemp(join(tmpdir(), "emdash-fleet-store-"));
+	vi.stubEnv("XDG_CONFIG_HOME", configHome);
+});
+
+afterEach(async () => {
+	vi.unstubAllEnvs();
+	await stopServers();
+	await rm(configHome, { recursive: true, force: true });
+});
+
+function fleetOf(sites: Record<string, { url: string; tokenEnv?: string }>) {
+	return resolveFleetConfig(
+		{ name: "agency", defaults: { layout: "shared" }, sites },
+		"/fleet/fleet.config.ts",
+	);
+}
+
+function paths(server: TestServer): string[] {
+	return server.requests.map((request) => `${request.method} ${request.path}`);
+}
+
+function sentTokens(server: TestServer): (string | undefined)[] {
+	return server.requests.map((request) => request.headers.authorization);
+}
+
+describe("status", () => {
+	it("reports the running version and deployment, and the newest version for a site with a token", async () => {
+		const bakery = await serve(
+			emdashSite({ version: "1.5.0", deploymentId: DEPLOYMENT, token: "secret", latest: "1.6.0" }),
+		);
+		const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+		const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
+
+		expect(result).toEqual({
+			command: "status",
+			sites: [
+				{
+					key: "bakery",
+					status: "done",
+					steps: [
+						{ name: "health", status: "done" },
+						{ name: "latest", status: "done" },
+					],
+					url: bakery.url,
+					layout: "shared",
+					reachable: true,
+					httpStatus: 200,
+					version: "1.5.0",
+					deploymentId: DEPLOYMENT,
+					latestVersion: "1.6.0",
+					updateAvailable: true,
+					token: "env",
+				},
+			],
+			summary: { done: 1, failed: 0, skipped: 0, waiting: 0 },
+		});
+	});
+
+	it.each([
+		{ name: "names no token variable", entry: {} },
+		{ name: "names a variable that isn't set", entry: { tokenEnv: "EMDASH_TOKEN_BAKERY" } },
+	])("reads only health for a site that $name", async ({ entry }) => {
+		const bakery = await serve(emdashSite({ version: "1.5.0", token: "secret" }));
+		const fleet = fleetOf({ bakery: { url: bakery.url, ...entry } });
+
+		const result = await status(fleet, { env: { EMDASH_TOKEN: "secret" } });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "done",
+			version: "1.5.0",
+			token: "none",
+			steps: [
+				{ name: "health", status: "done" },
+				{ name: "latest", status: "skipped", detail: "no token" },
+			],
+		});
+		expect(result.sites[0]).not.toHaveProperty("latestVersion");
+		expect(result.sites[0]).not.toHaveProperty("deploymentId");
+		expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
+		expect(sentTokens(bakery)).toEqual([undefined]);
+	});
+
+	it("reports a site that doesn't answer and reads the others", async () => {
+		const stopped = await serve(emdashSite({}));
+		await stopped.close();
+		const mill = await serve(emdashSite({ version: "1.6.0" }));
+		const fleet = fleetOf({ lantern: { url: stopped.url }, mill: { url: mill.url } });
+
+		const result = await status(fleet, { env: {} });
+
+		expect(result.sites[0]).toMatchObject({
+			key: "lantern",
+			status: "failed",
+			reachable: false,
+			error: { code: "SITE_UNREACHABLE" },
+		});
+		expect(result.sites[0]).not.toHaveProperty("httpStatus");
+		expect(result.sites[1]).toMatchObject({ key: "mill", status: "done", version: "1.6.0" });
+		expect(result.summary).toEqual({ done: 1, failed: 1, skipped: 0, waiting: 0 });
+	});
+
+	it("fails a site that doesn't answer in time", async () => {
+		const slow = await serve(() => {});
+		const fleet = fleetOf({ lantern: { url: slow.url } });
+
+		const result = await status(fleet, { env: {}, timeoutMs: 100 });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			reachable: false,
+			error: { code: "SITE_UNREACHABLE" },
+		});
+		expect(result.sites[0]?.error?.message).toContain("no answer within 0.1 seconds");
+	});
+
+	it.each([
+		{
+			name: "a web page",
+			httpStatus: 200,
+			answer: {
+				status: 200,
+				type: "text/html",
+				body: "<!doctype html><title>Corner Bakery</title>",
+			},
+		},
+		{
+			name: "another product's health payload",
+			httpStatus: 200,
+			answer: {
+				status: 200,
+				type: "application/json",
+				body: JSON.stringify({ success: true, data: { product: "other", version: "1.5.0" } }),
+			},
+		},
+		{
+			name: "a health payload without a version",
+			httpStatus: 200,
+			answer: {
+				status: 200,
+				type: "application/json",
+				body: JSON.stringify({ success: true, data: { product: "emdash" } }),
+			},
+		},
+		{
+			name: "an EmDash health payload under an error status",
+			httpStatus: 404,
+			answer: {
+				status: 404,
+				type: "application/json",
+				body: JSON.stringify({ success: true, data: { product: "emdash", version: "1.5.0" } }),
+			},
+		},
+		{
+			name: "a health payload larger than a health payload gets",
+			httpStatus: 200,
+			answer: {
+				status: 200,
+				type: "application/json",
+				body: JSON.stringify({
+					success: true,
+					data: { product: "emdash", version: "1.5.0", padding: "x".repeat(200_000) },
+				}),
+			},
+		},
+	])(
+		"fails a site that answers with $name, without sending its token",
+		async ({ httpStatus, answer }) => {
+			const site = await serve((_request, response) => {
+				response.writeHead(answer.status, { "Content-Type": answer.type });
+				response.end(answer.body);
+			});
+			const fleet = fleetOf({ bakery: { url: site.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+			const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
+
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				reachable: true,
+				httpStatus,
+				error: { code: "NOT_EMDASH" },
+			});
+			expect(result.sites[0]).not.toHaveProperty("version");
+			expect(paths(site)).toEqual(["GET /_emdash/api/health"]);
+			expect(sentTokens(site)).toEqual([undefined]);
+		},
+	);
+
+	it("reads a site whose deployment ID is too long to show, and leaves the ID out", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0", deploymentId: "d".repeat(200) }));
+		const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+		const result = await status(fleet);
+
+		expect(result.sites[0]).toMatchObject({ status: "done", reachable: true, version: "1.5.0" });
+		expect(result.sites[0]?.deploymentId).toBeUndefined();
+	});
+
+	it("doesn't follow a redirect to another site", async () => {
+		const target = await serve(emdashSite({ version: "1.5.0", token: "secret" }));
+		const moved = await serve((request, response) => {
+			response.writeHead(302, { Location: `${target.url}${request.path}` });
+			response.end();
+		});
+		const fleet = fleetOf({ bakery: { url: moved.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+		const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			httpStatus: 302,
+			error: { code: "NOT_EMDASH" },
+		});
+		expect(result.sites[0]?.error?.message).toContain("redirect");
+		expect(result.sites[0]?.error?.message).not.toContain(target.url);
+		expect(target.requests).toEqual([]);
+	});
+
+	it.each([401, 403])(
+		"leaves a site waiting when it refuses the token with HTTP %i",
+		async (refusal) => {
+			const bakery = await serve(emdashSite({ version: "1.5.0", updateStatus: refusal }));
+			const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+			const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "stale" } });
+
+			expect(result.sites[0]).toMatchObject({
+				status: "waiting",
+				reachable: true,
+				version: "1.5.0",
+				token: "env",
+			});
+			expect(result.sites[0]?.steps[1]).toMatchObject({ name: "latest", status: "waiting" });
+			expect(result.sites[0]?.steps[1]?.detail).toContain("EMDASH_TOKEN_BAKERY");
+			expect(result.sites[0]).not.toHaveProperty("error");
+			expect(result.summary).toEqual({ done: 0, failed: 0, skipped: 0, waiting: 1 });
+		},
+	);
+
+	it("fails a site whose newest-version request fails for another reason", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0", updateStatus: 500 }));
+		const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+		const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			reachable: true,
+			version: "1.5.0",
+			error: { code: "LATEST_FAILED" },
+		});
+	});
+
+	it("reports no newest version for a site that has no update information", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0", token: "secret", latest: null }));
+		const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+		const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
+
+		expect(result.sites[0]).toMatchObject({ status: "done", updateAvailable: false });
+		expect(result.sites[0]).not.toHaveProperty("latestVersion");
+	});
+
+	it("reads only the selected sites", async () => {
+		const bakery = await serve(emdashSite({ version: "1.5.0" }));
+		const mill = await serve(emdashSite({ version: "1.6.0" }));
+		const fleet = fleetOf({ bakery: { url: bakery.url }, mill: { url: mill.url } });
+
+		const result = await status(fleet, { env: {}, select: { sites: ["mill"] } });
+
+		expect(result.sites.map((site) => site.key)).toEqual(["mill"]);
+		expect(bakery.requests).toEqual([]);
+	});
+
+	it("reads six sites at a time, and reports them in config order", async () => {
+		const answer = emdashSite({ version: "1.5.0" });
+		const held: (() => void)[] = [];
+		let most = 0;
+		let release: NodeJS.Timeout | undefined;
+		const shared = await serve((request, response) => {
+			held.push(() => answer(request, response));
+			most = Math.max(most, held.length);
+			clearTimeout(release);
+			release = setTimeout(() => {
+				for (const respond of held.splice(0)) respond();
+			}, 100);
+		});
+		const keys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+		const fleet = fleetOf(Object.fromEntries(keys.map((key) => [key, { url: shared.url }])));
+
+		const result = await status(fleet, { env: {} });
+
+		expect(most).toBe(6);
+		expect(result.sites.map((site) => site.key)).toEqual(keys);
+		expect(result.summary.done).toBe(10);
+	});
+
+	describe("with a token from emdash login", () => {
+		const inAnHour = () => new Date(Date.now() + 3_600_000).toISOString();
+		const anHourAgo = () => new Date(Date.now() - 3_600_000).toISOString();
+
+		it("sends the stored token, and the stored custom headers with every request", async () => {
+			const bakery = await serve(
+				emdashSite({ version: "1.5.0", token: "stored", latest: "1.6.0" }),
+			);
+			saveCredentials(bakery.url, {
+				accessToken: "stored",
+				refreshToken: "refresh",
+				expiresAt: inAnHour(),
+				customHeaders: { "CF-Access-Client-Id": "fleet" },
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			const result = await status(fleet, { env: {} });
+
+			expect(result.sites[0]).toMatchObject({
+				status: "done",
+				token: "store",
+				latestVersion: "1.6.0",
+			});
+			expect(paths(bakery)).toEqual([
+				"GET /_emdash/api/health",
+				"GET /_emdash/api/admin/core-update",
+			]);
+			expect(bakery.requests.map((request) => request.headers["cf-access-client-id"])).toEqual([
+				"fleet",
+				"fleet",
+			]);
+		});
+
+		it("prefers the tokenEnv variable to the stored token", async () => {
+			const bakery = await serve(emdashSite({ version: "1.5.0", token: "from-env" }));
+			saveCredentials(bakery.url, {
+				accessToken: "stored",
+				refreshToken: "refresh",
+				expiresAt: inAnHour(),
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+			const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "from-env" } });
+
+			expect(result.sites[0]).toMatchObject({ status: "done", token: "env" });
+			expect(sentTokens(bakery)).toEqual([undefined, "Bearer from-env"]);
+		});
+
+		it("renews an expired stored token and saves the new one", async () => {
+			const bakery = await serve(
+				emdashSite({
+					version: "1.5.0",
+					token: "renewed",
+					refreshToken: "refresh",
+					latest: "1.6.0",
+				}),
+			);
+			saveCredentials(bakery.url, {
+				accessToken: "expired",
+				refreshToken: "refresh",
+				expiresAt: anHourAgo(),
+				customHeaders: { "CF-Access-Client-Id": "fleet" },
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			const result = await status(fleet, { env: {} });
+
+			expect(result.sites[0]).toMatchObject({ status: "done", latestVersion: "1.6.0" });
+			expect(result.sites[0]).not.toHaveProperty("tokenUnsaved");
+			expect(paths(bakery)).toEqual([
+				"GET /_emdash/api/health",
+				"POST /_emdash/api/oauth/token/refresh",
+				"GET /_emdash/api/admin/core-update",
+			]);
+			expect(sentTokens(bakery)).toEqual([undefined, undefined, "Bearer renewed"]);
+			const stored = getCredentials(bakery.url);
+			expect(stored).toMatchObject({
+				accessToken: "renewed",
+				refreshToken: "refresh",
+				customHeaders: { "CF-Access-Client-Id": "fleet" },
+			});
+			expect(new Date(stored!.expiresAt).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
+		});
+
+		it("doesn't renew again on the next run", async () => {
+			const bakery = await serve(
+				emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
+			);
+			saveCredentials(bakery.url, {
+				accessToken: "expired",
+				refreshToken: "refresh",
+				expiresAt: anHourAgo(),
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			await status(fleet, { env: {} });
+			const second = await status(fleet, { env: {} });
+
+			expect(second.sites[0]).toMatchObject({ status: "done", token: "store" });
+			expect(
+				paths(bakery).filter((path) => path === "POST /_emdash/api/oauth/token/refresh"),
+			).toHaveLength(1);
+			expect(sentTokens(bakery).at(-1)).toBe("Bearer renewed");
+		});
+
+		it("reads the site with the renewed token when the store can't be written", async () => {
+			const bakery = await serve(
+				emdashSite({
+					version: "1.5.0",
+					token: "renewed",
+					refreshToken: "refresh",
+					latest: "1.6.0",
+				}),
+			);
+			saveCredentials(bakery.url, {
+				accessToken: "expired",
+				refreshToken: "refresh",
+				expiresAt: anHourAgo(),
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+			await chmod(join(configHome, "emdash"), 0o500);
+
+			try {
+				const result = await status(fleet, { env: {} });
+
+				expect(result.sites[0]).toMatchObject({ status: "done", latestVersion: "1.6.0" });
+				expect(result.sites[0]?.tokenUnsaved).toEqual(expect.any(String));
+				expect(result.summary).toMatchObject({ done: 1, failed: 0 });
+				expect(getCredentials(bakery.url)?.accessToken).toBe("expired");
+			} finally {
+				await chmod(join(configHome, "emdash"), 0o700);
+			}
+		});
+
+		it("uses a tokenEnv token as it is, and leaves an expired stored token alone", async () => {
+			const bakery = await serve(
+				emdashSite({ version: "1.5.0", token: "from-env", refreshToken: "refresh" }),
+			);
+			const stored = { accessToken: "expired", refreshToken: "refresh", expiresAt: anHourAgo() };
+			saveCredentials(bakery.url, stored);
+			const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+
+			const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "from-env" } });
+
+			expect(result.sites[0]).toMatchObject({ status: "done", token: "env" });
+			expect(paths(bakery)).toEqual([
+				"GET /_emdash/api/health",
+				"GET /_emdash/api/admin/core-update",
+			]);
+			expect(getCredentials(bakery.url)).toEqual(stored);
+		});
+
+		it("fails a site whose token renewal fails on the site's side", async () => {
+			const site = emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" });
+			const bakery = await serve((request, response) => {
+				if (request.path === "/_emdash/api/oauth/token/refresh") {
+					response.writeHead(503).end();
+					return;
+				}
+				site(request, response);
+			});
+			const stored = { accessToken: "expired", refreshToken: "refresh", expiresAt: anHourAgo() };
+			saveCredentials(bakery.url, stored);
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			const result = await status(fleet, { env: {} });
+
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				version: "1.5.0",
+				error: { code: "LATEST_FAILED" },
+			});
+			expect(paths(bakery)).not.toContain("GET /_emdash/api/admin/core-update");
+			expect(getCredentials(bakery.url)).toEqual(stored);
+		});
+
+		it("leaves a site waiting when the stored sign-in can't be renewed", async () => {
+			const bakery = await serve(
+				emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
+			);
+			saveCredentials(bakery.url, {
+				accessToken: "expired",
+				refreshToken: "revoked",
+				expiresAt: anHourAgo(),
+			});
+			const fleet = fleetOf({ bakery: { url: bakery.url } });
+
+			const result = await status(fleet, { env: {} });
+
+			expect(result.sites[0]).toMatchObject({ status: "waiting", version: "1.5.0" });
+			expect(result.sites[0]?.steps[1]?.detail).toContain("emdash login");
+			expect(paths(bakery)).not.toContain("GET /_emdash/api/admin/core-update");
+			expect(getCredentials(bakery.url)?.accessToken).toBe("expired");
+		});
+	});
+});

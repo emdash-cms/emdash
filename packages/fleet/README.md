@@ -2,7 +2,7 @@
 
 Run many EmDash sites from one site list. Each site stays an ordinary EmDash site with its own deployment, database, media storage and users. `fleet.config.ts` names every site, and the `emdash-fleet` command reads it.
 
-This release has one command, `list`.
+This release has two commands, `list` and `status`.
 
 ## Requirements
 
@@ -25,7 +25,7 @@ export default defineFleet({
 	name: "example-agency",
 	defaults: { layout: "shared", groups: ["clients"] },
 	sites: {
-		bakery: { url: "https://bakery.example.com" },
+		bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH_TOKEN_BAKERY" },
 		corner: { url: "https://corner.example.com" },
 		harbour: {
 			layout: "repo",
@@ -41,13 +41,39 @@ export default defineFleet({
 - `url` is the site's address, `http` or `https`.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
+- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups.
 
 The config is a TypeScript module, so it can compute sites, import a list from another file or read environment variables. An import of another TypeScript file names its extension, as in `./sites.ts`, because Node.js loads the file as it is. Loading the config runs its code.
 
+## Credentials
+
+`status` shows a site's newest available version only when it has an EmDash API token for that site. The token needs the `admin` scope and an Admin user. Without a token, `status` still shows the running version and deployment.
+
+A site's token comes from one of two places:
+
+- The store that `emdash login` fills. Run `npx emdash login --url https://bakery.example.com` once per site.
+- The environment variable that the site's `tokenEnv` names. A variable that is set wins over the store, so a CI job can hold one token per site.
+
+`EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
+
+The command reads variables from the process environment, and from `.env` and then `.env.local` beside `fleet.config.ts`. A variable from `.env.local` replaces the same variable from `.env`, and a variable that the environment sets wins over both files. `--env-file <path>` names another file to read instead of those two, and can be repeated.
+
+The command reads these files as dotenv text: it doesn't expand variables and runs nothing in them. It prints the files it loaded on stderr. When Git tracks one of the files, the command stops before it reads any site, so add `.env` and `.env.local` to `.gitignore`.
+
 ## Commands
 
 Every command looks for `fleet.config.ts` in the working directory. `--config <path>` names another file.
+
+### Select sites
+
+`status` reads every site unless some are selected:
+
+- `--site <key>` selects one site. Repeat it for more.
+- `--group <name>` selects every site in a group. Repeat it for more.
+- `--all` selects every site, and can't be combined with the other two.
+
+`--site` and `--group` add up: `--site harbour --group clients` selects `harbour` and every site in `clients`. The command stops with exit code 2 when a key or a group matches no site.
 
 ### `list`
 
@@ -83,12 +109,38 @@ harbour  https://harbour.example.com  repo    clients, priority
 }
 ```
 
+### `status`
+
+Shows what each site is running. It changes nothing, apart from renewing a stored token that has expired: `status` asks the site for a new access token and saves it to the store `emdash login` fills, as the `emdash` CLI does. When the new token can't be saved, `status` uses it for the run and says so on stderr. A token from a `tokenEnv` variable is used as it is.
+
+```sh
+npx emdash-fleet status
+```
+
+```txt
+KEY      VERSION  LATEST  DEPLOYMENT  REACHABLE  HTTP  NOTE
+bakery   1.5.0    1.6.0   3f2a9c1e    yes        200   update available
+corner   1.6.0    -       7b61d0aa    yes        200   no token
+harbour  -        -       -           no         -     no answer from https://harbour.example.com: ENOTFOUND
+```
+
+- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
+- `LATEST` is the newest EmDash release the site knows of. It needs a token, see [Credentials](#credentials).
+- `REACHABLE` says whether the site answered at all, and `HTTP` is the status of that answer.
+- `NOTE` says why a value is missing.
+
+The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example from `http://` to `https://`, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
+
+`--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status.
+
 ### Exit codes
 
-| Code | Meaning                                                                                                           |
-| ---- | ----------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished.                                                                                             |
-| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, or wrong arguments. |
+| Code | Meaning                                                                                                                            |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished.                                                                                                              |
+| 1    | `status`: at least one site didn't answer, didn't answer as EmDash, or failed to report its newest version.                        |
+| 2    | The command stopped before doing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file. |
+| 3    | `status`: no site failed, but at least one site refused its token. Sign in again with `emdash login`, or replace the token.        |
 
 ## Library
 
@@ -100,5 +152,21 @@ import { list, loadFleetConfig } from "@emdash-cms/fleet";
 const fleet = await loadFleetConfig({ cwd: "/path/to/fleet" });
 const result = list(fleet);
 ```
+
+`status()` takes the same fleet. The following example loads the env files, reads two sites and prints the ones that failed:
+
+```ts
+import { loadFleetConfig, loadFleetEnv, status } from "@emdash-cms/fleet";
+
+const fleet = await loadFleetConfig({ cwd: "/path/to/fleet" });
+const { env } = await loadFleetEnv(fleet);
+const result = await status(fleet, { env, select: { sites: ["bakery", "corner"] } });
+
+for (const site of result.sites) {
+	if (site.status === "failed") console.error(site.key, site.error?.message);
+}
+```
+
+`loadFleetEnv()` returns the variables and never changes `process.env`. It throws a `FleetUsageError` with a `code` for an env file that is missing or tracked by Git, as `status()` does for a selection that matches no site.
 
 `loadFleetConfig()` throws a `FleetConfigError` with a `code` when the config is missing, doesn't load or is invalid. For an invalid config, the message names the path of the first wrong value, such as `sites.bakery.url`.

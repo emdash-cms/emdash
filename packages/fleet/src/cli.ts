@@ -4,11 +4,20 @@ import { parseArgs } from "node:util";
 import { defineCommand, renderUsage, runCommand, showUsage, type CommandDef } from "citty";
 
 import { CONFIG_FILE_NAME, FleetConfigError, loadFleetConfig } from "./config.js";
+import { loadFleetEnv } from "./env.js";
+import { FleetUsageError } from "./errors.js";
 import { list, type ListedSite } from "./list.js";
 import type { CommandResult } from "./result.js";
+import { status, type StatusSite } from "./status.js";
 
 const EXIT_DONE = 0;
+const EXIT_FAILED = 1;
 const EXIT_USAGE = 2;
+const EXIT_WAITING = 3;
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// A site chooses its own version and deployment ID, so neither reaches the terminal unfiltered.
+const UNPRINTABLE_PATTERN = /[^\x20-\x7e]/g;
 
 const commonArgs = {
 	config: {
@@ -22,17 +31,43 @@ const commonArgs = {
 	},
 } as const;
 
-function formatList(result: CommandResult<ListedSite>, configPath: string): string {
-	if (result.sites.length === 0) return `${configPath} lists no sites.`;
-	const rows = [
-		["KEY", "URL", "LAYOUT", "GROUPS"],
-		...result.sites.map((site) => [
-			site.key,
-			site.url,
-			site.layout,
-			site.groups.length > 0 ? site.groups.join(", ") : "-",
-		]),
-	];
+const selectionArgs = {
+	site: {
+		type: "string",
+		valueHint: "key",
+		description: "Select a site by its key (repeatable)",
+	},
+	group: {
+		type: "string",
+		valueHint: "name",
+		description: "Select the sites in a group (repeatable)",
+	},
+	all: {
+		type: "boolean",
+		description: "Select every site",
+	},
+} as const;
+
+const envArgs = {
+	"env-file": {
+		type: "string",
+		valueHint: "path",
+		description:
+			"Read credentials from this file instead of .env and .env.local beside the config (repeatable)",
+	},
+} as const;
+
+const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file"]);
+
+type OptionValues = Record<string, string | boolean | (string | boolean)[] | undefined>;
+
+function repeated(values: unknown, name: string): string[] {
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- run() passes the parsed options as the command's data
+	const value = (values as OptionValues | undefined)?.[name];
+	return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
+}
+
+function formatTable(rows: string[][]): string {
 	const widths = rows[0]!.map((_, column) => Math.max(...rows.map((row) => row[column]!.length)));
 	return rows
 		.map((row) =>
@@ -42,6 +77,54 @@ function formatList(result: CommandResult<ListedSite>, configPath: string): stri
 				.trimEnd(),
 		)
 		.join("\n");
+}
+
+function formatList(result: CommandResult<ListedSite>, configPath: string): string {
+	if (result.sites.length === 0) return `${configPath} lists no sites.`;
+	return formatTable([
+		["KEY", "URL", "LAYOUT", "GROUPS"],
+		...result.sites.map((site) => [
+			site.key,
+			site.url,
+			site.layout,
+			site.groups.length > 0 ? site.groups.join(", ") : "-",
+		]),
+	]);
+}
+
+function printable(value: string | undefined): string {
+	return value ? value.replace(UNPRINTABLE_PATTERN, "?") : "-";
+}
+
+function statusNote(site: StatusSite): string {
+	if (site.error) return site.error.message;
+	if (site.updateAvailable) return "update available";
+	return site.steps.find((step) => step.name === "latest")?.detail ?? "";
+}
+
+function formatStatus(result: CommandResult<StatusSite>, configPath: string): string {
+	if (result.sites.length === 0) return `${configPath} lists no sites.`;
+	return formatTable([
+		["KEY", "VERSION", "LATEST", "DEPLOYMENT", "REACHABLE", "HTTP", "NOTE"],
+		...result.sites.map((site) => [
+			site.key,
+			printable(site.version),
+			printable(site.latestVersion),
+			printable(
+				site.deploymentId && UUID_PATTERN.test(site.deploymentId)
+					? site.deploymentId.slice(0, 8)
+					: site.deploymentId,
+			),
+			site.reachable ? "yes" : "no",
+			site.httpStatus === undefined ? "-" : String(site.httpStatus),
+			statusNote(site),
+		]),
+	]);
+}
+
+function exitCode(result: CommandResult): number {
+	if (result.summary.failed > 0) return EXIT_FAILED;
+	return result.summary.waiting > 0 ? EXIT_WAITING : EXIT_DONE;
 }
 
 const listCommand = defineCommand({
@@ -57,9 +140,47 @@ const listCommand = defineCommand({
 	},
 });
 
+const statusCommand = defineCommand({
+	meta: {
+		name: "status",
+		description: "Show each site's running version, deployment and newest available version",
+	},
+	args: { ...commonArgs, ...selectionArgs, ...envArgs },
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const loaded = await loadFleetEnv(fleet, { envFiles: repeated(data, "env-file") });
+		if (loaded.files.length > 0) {
+			process.stderr.write(`emdash-fleet: loaded ${loaded.files.join(", ")}\n`);
+		}
+		if (loaded.unchecked.length > 0) {
+			process.stderr.write(
+				`emdash-fleet: Git isn't installed, so ${loaded.unchecked.join(", ")} wasn't checked for being tracked\n`,
+			);
+		}
+		const result = await status(fleet, {
+			select: { sites: repeated(data, "site"), groups: repeated(data, "group"), all: args.all },
+			env: loaded.env,
+		});
+		for (const site of result.sites) {
+			if (site.tokenUnsaved) {
+				process.stderr.write(
+					`emdash-fleet: couldn't save the renewed token of ${site.key}, so the next run renews it again: ${site.tokenUnsaved}\n`,
+				);
+			}
+		}
+		const output = args.json
+			? JSON.stringify(result, null, 2)
+			: formatStatus(result, fleet.configPath);
+		process.stdout.write(`${output}\n`);
+		return exitCode(result);
+	},
+});
+
 const subCommands: Record<string, CommandDef> = {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	list: listCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	status: statusCommand as CommandDef,
 };
 
 const main = defineCommand({
@@ -68,27 +189,30 @@ const main = defineCommand({
 });
 
 // citty ignores options a command doesn't declare, so a mistyped one would run
-// the command without it.
-async function argumentProblem(
+// the command without it, and it keeps only the last value of a repeated option.
+async function parseOptions(
 	command: CommandDef,
 	rawArgs: string[],
-): Promise<string | undefined> {
+): Promise<{ values: OptionValues } | { problem: string }> {
 	const args = (await (typeof command.args === "function" ? command.args() : command.args)) ?? {};
-	const options: Record<string, { type: "string" | "boolean" }> = {};
+	const options: Record<string, { type: "string" | "boolean"; multiple?: boolean }> = {};
 	for (const [name, arg] of Object.entries(args)) {
-		options[name] = { type: arg.type === "boolean" ? "boolean" : "string" };
+		options[name] =
+			arg.type === "boolean"
+				? { type: "boolean" }
+				: { type: "string", multiple: REPEATABLE_OPTIONS.has(name) };
 	}
 	try {
 		const { values } = parseArgs({ args: rawArgs, options, allowNegative: true });
-		const empty = Object.keys(values).find((name) => values[name] === "");
-		return empty === undefined ? undefined : `Option '--${empty}' needs a value`;
+		const empty = Object.keys(values).find((name) => [values[name]].flat().includes(""));
+		return empty === undefined ? { values } : { problem: `Option '--${empty}' needs a value` };
 	} catch (error) {
 		if (
 			error instanceof TypeError &&
 			"code" in error &&
 			String(error.code).startsWith("ERR_PARSE_ARGS_")
 		) {
-			return error.message;
+			return { problem: error.message };
 		}
 		throw error;
 	}
@@ -109,18 +233,21 @@ async function run(rawArgs: string[]): Promise<number> {
 		}
 		return EXIT_USAGE;
 	}
-	const problem = await argumentProblem(subCommand, rawArgs.slice(1));
-	if (problem) {
+	const parsed = await parseOptions(subCommand, rawArgs.slice(1));
+	if ("problem" in parsed) {
 		process.stderr.write(`${await renderUsage(subCommand, main)}\n\n`);
-		process.stderr.write(`emdash-fleet: ${problem}\n`);
+		process.stderr.write(`emdash-fleet: ${parsed.problem}\n`);
 		return EXIT_USAGE;
 	}
 
 	try {
-		await runCommand(main, { rawArgs });
-		return EXIT_DONE;
+		const { result } = await runCommand(subCommand, {
+			rawArgs: rawArgs.slice(1),
+			data: parsed.values,
+		});
+		return typeof result === "number" ? result : EXIT_DONE;
 	} catch (error) {
-		if (error instanceof FleetConfigError) {
+		if (error instanceof FleetConfigError || error instanceof FleetUsageError) {
 			process.stderr.write(`emdash-fleet: ${error.message}\n`);
 			return EXIT_USAGE;
 		}
