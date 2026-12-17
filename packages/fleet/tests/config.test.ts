@@ -1,6 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FleetConfigError, resolveFleetConfig } from "../src/config.js";
+import { localProvider } from "../src/conformance/index.js";
+import { FleetUsageError } from "../src/errors.js";
+import { childEnvironment, otherStorageName, requireProvider, siteSpec } from "../src/provider.js";
 
 const PATH = "/fleet/fleet.config.ts";
 
@@ -46,18 +49,159 @@ describe("resolveFleetConfig", () => {
 			PATH,
 		);
 
-		expect(fleet.sites).toEqual([
-			{ key: "bakery", url: "https://bakery.example.com", layout: "shared", groups: ["clients"] },
-			{ key: "harbour", url: "https://harbour.example.com", layout: "repo", groups: ["priority"] },
-			{ key: "lantern", url: "https://lantern.example.com", layout: "shared", groups: [] },
+		expect(fleet.sites.map(({ key, layout, groups }) => ({ key, layout, groups }))).toEqual([
+			{ key: "bakery", layout: "shared", groups: ["clients"] },
+			{ key: "harbour", layout: "repo", groups: ["priority"] },
+			{ key: "lantern", layout: "shared", groups: [] },
 		]);
 	});
 
-	it("loads a config that sets fields later commands read", () => {
-		const provider = { name: "cloudflare", deploy: () => ({ deploymentId: "1" }) };
+	it("applies the default project and shared bindings, which an entry replaces", () => {
+		const fleet = resolveFleetConfig(
+			{
+				name: "agency",
+				defaults: { layout: "shared", project: "./site", sharedBindings: ["CACHE"] },
+				sites: {
+					bakery: { url: "https://bakery.example.com" },
+					harbour: {
+						url: "https://harbour.example.com",
+						project: "./harbour",
+						sharedBindings: [],
+					},
+				},
+			},
+			PATH,
+		);
+
+		expect(
+			fleet.sites.map(({ key, project, sharedBindings }) => ({ key, project, sharedBindings })),
+		).toEqual([
+			{ key: "bakery", project: "./site", sharedBindings: ["CACHE"] },
+			{ key: "harbour", project: "./harbour", sharedBindings: [] },
+		]);
+	});
+
+	it("loads a config without a provider, and one with a provider", () => {
+		const sites = { bakery: { url: "https://bakery.example.com", layout: "shared" } };
+		const provider = localProvider({ root: "/fleet/platform" });
+
+		expect(resolveFleetConfig({ name: "agency", sites }, PATH).provider).toBeUndefined();
+		expect(resolveFleetConfig({ name: "agency", provider, sites }, PATH).provider).toBe(provider);
+	});
+
+	it("derives each resource name from the site key and the name prefix", () => {
 		const config = {
 			name: "agency",
-			provider,
+			defaults: { layout: "shared" },
+			sites: {
+				bakery: { url: "https://www.bakery.example.com/shop" },
+				harbour: {
+					url: "https://harbour.example.com",
+					resources: {
+						worker: "harbour-site",
+						database: "harbour-db",
+						otherStorage: { CACHE: "harbour-cache" },
+					},
+				},
+			},
+		};
+		const fleet = resolveFleetConfig(config, PATH);
+		const prefixed = resolveFleetConfig({ ...config, namePrefix: "north" }, PATH);
+
+		expect(siteSpec(fleet, fleet.sites[0]!).names).toEqual({
+			deployment: "emdash-bakery",
+			database: "emdash-bakery",
+			mediaStorage: "emdash-bakery-media",
+			sessionStore: "emdash-bakery-session",
+			schedule: "emdash-bakery",
+			domain: "www.bakery.example.com",
+		});
+		expect(otherStorageName(siteSpec(fleet, fleet.sites[0]!), "PAGE_CACHE")).toBe(
+			"emdash-bakery-page-cache",
+		);
+		expect(siteSpec(prefixed, prefixed.sites[0]!).names).toMatchObject({
+			deployment: "north-bakery",
+			mediaStorage: "north-bakery-media",
+		});
+		expect(otherStorageName(siteSpec(prefixed, prefixed.sites[0]!), "CACHE")).toBe(
+			"north-bakery-cache",
+		);
+
+		const harbour = siteSpec(prefixed, prefixed.sites[1]!);
+		expect(harbour.names).toMatchObject({
+			deployment: "harbour-site",
+			schedule: "harbour-site",
+			database: "harbour-db",
+			mediaStorage: "north-harbour-media",
+		});
+		expect(otherStorageName(harbour, "CACHE")).toBe("harbour-cache");
+		expect(otherStorageName(harbour, "QUEUE")).toBe("north-harbour-queue");
+	});
+
+	it("refuses a derived storage name that is too long, and takes a named one", () => {
+		const key = `site-${"x".repeat(35)}`;
+		const sites = (entry: object) => ({ [key]: { url: "https://long.example.com", ...entry } });
+		const config = { name: "agency", namePrefix: "north-agency", defaults: { layout: "shared" } };
+		const derived = resolveFleetConfig({ ...config, sites: sites({}) }, PATH);
+		const named = resolveFleetConfig(
+			{ ...config, sites: sites({ resources: { otherStorage: { PAGE_CACHE: "long-cache" } } }) },
+			PATH,
+		);
+
+		expect(() => otherStorageName(siteSpec(derived, derived.sites[0]!), "PAGE_CACHE")).toThrow(
+			expect.objectContaining({
+				code: "NAME_TOO_LONG",
+				message: expect.stringContaining("resources.otherStorage"),
+			}),
+		);
+		expect(otherStorageName(siteSpec(derived, derived.sites[0]!), "KV")).toHaveLength(56);
+		expect(otherStorageName(siteSpec(named, named.sites[0]!), "PAGE_CACHE")).toBe("long-cache");
+	});
+
+	it.each([
+		{ case: "the name of its own storage", bakery: {}, two: {}, binding: "TWO_CACHE" },
+		{
+			case: "its base name, beside a database of its own name",
+			bakery: {},
+			two: { resources: { database: "legacy-two" } },
+			binding: "TWO",
+		},
+		{
+			case: "a name the entry gives",
+			bakery: { resources: { otherStorage: { PAGE_CACHE: "emdash-bakery-two-cache" } } },
+			two: {},
+			binding: "PAGE_CACHE",
+		},
+	])(
+		"refuses a storage name that a site with a longer key derives: $case",
+		({ bakery: bakeryEntry, two: twoEntry, binding }) => {
+			const fleet = resolveFleetConfig(
+				{
+					name: "agency",
+					defaults: { layout: "shared" },
+					sites: {
+						bakery: { url: "https://bakery.example.com", ...bakeryEntry },
+						"bakery-two": { url: "https://two.example.com", ...twoEntry },
+					},
+				},
+				PATH,
+			);
+			const [bakery, two] = fleet.sites.map((site) => siteSpec(fleet, site));
+
+			expect(() => otherStorageName(bakery!, binding)).toThrow(
+				expect.objectContaining({
+					code: "NAME_CONFLICT",
+					message: expect.stringContaining('the site "bakery-two"'),
+				}),
+			);
+			expect(otherStorageName(bakery!, "CACHE")).toBe("emdash-bakery-cache");
+			expect(otherStorageName(two!, "CACHE")).toBe("emdash-bakery-two-cache");
+		},
+	);
+
+	it("loads a config that sets fields later commands read", () => {
+		const config = {
+			name: "agency",
 			repositoryHosts: [{ name: "github", origin: "https://github.com" }],
 			commitAuthor: { name: "Fleet", email: "fleet@example.com" },
 			namePrefix: "client",
@@ -85,8 +229,13 @@ describe("resolveFleetConfig", () => {
 				layout: "repo",
 				groups: [],
 				tokenEnv: "EMDASH_TOKEN_HARBOUR",
+				encryptionKeyEnv: "EMDASH_KEY_HARBOUR",
+				project: "./site",
+				sharedBindings: ["CACHE"],
+				resources: { database: "harbour-db" },
 			},
 		]);
+		expect(fleet.namePrefix).toBe("client");
 		expect(fleet.config).toBe(config);
 	});
 
@@ -158,6 +307,137 @@ describe("resolveFleetConfig", () => {
 			},
 			path: "sites.harbour.tokenEnv: EMDASH_TOKEN_SITE is already the token variable of sites.bakery",
 		},
+		{
+			case: "an encryption key variable that a second site names",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "SITE_KEY" },
+					harbour: { url: "https://harbour.example.com", encryptionKeyEnv: "SITE_KEY" },
+				},
+			},
+			path: "sites.harbour.encryptionKeyEnv: SITE_KEY is already the encryption key variable of sites.bakery",
+		},
+		{
+			case: "an encryption key variable that is another site's token variable",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH_TOKEN_BAKERY" },
+					harbour: { url: "https://harbour.example.com", encryptionKeyEnv: "EMDASH_TOKEN_BAKERY" },
+				},
+			},
+			path: "sites.harbour.encryptionKeyEnv: EMDASH_TOKEN_BAKERY is already the token variable of sites.bakery",
+		},
+		{
+			case: "a provider that isn't one",
+			config: { name: "agency", provider: { name: "cloudflare" }, sites: {} },
+			path: "provider: must be a fleet provider",
+		},
+		{
+			case: "a provider without withContext",
+			config: {
+				name: "agency",
+				provider: { name: "cloudflare", credentialEnv: ["CLOUDFLARE_API_TOKEN"] },
+				sites: {},
+			},
+			path: "provider: must be a fleet provider",
+		},
+		{
+			case: "a provider whose credential variable isn't a variable name",
+			config: {
+				name: "agency",
+				provider: { name: "cloudflare", credentialEnv: ["api token"], withContext: () => ({}) },
+				sites: {},
+			},
+			path: "provider: must be a fleet provider",
+		},
+		{
+			case: "a name prefix that leaves a 40-character key no room",
+			config: { name: "agency", namePrefix: "north-atlantics", sites: {} },
+			path: "namePrefix: must be up to 14 lower-case letters",
+		},
+		{
+			case: "a name prefix that ends in a hyphen",
+			config: { name: "agency", namePrefix: "north-", sites: {} },
+			path: "namePrefix:",
+		},
+		{
+			case: "a name prefix with capitals",
+			config: { name: "agency", namePrefix: "North", sites: {} },
+			path: "namePrefix:",
+		},
+		{
+			case: "a key variable that isn't a variable name",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: { bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "bakery key" } },
+			},
+			path: "sites.bakery.encryptionKeyEnv: must be the name of an environment variable",
+		},
+		{
+			case: "the key variable a project's own build reads",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "EMDASH_ENCRYPTION_KEY" },
+				},
+			},
+			path: "sites.bakery.encryptionKeyEnv: must not be EMDASH_ENCRYPTION_KEY",
+		},
+		{
+			case: "a URL in the defaults",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared", url: "https://example.com" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			path: "defaults.url: belongs in a site's entry",
+		},
+		{
+			case: "a key variable in the defaults",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared", encryptionKeyEnv: "EMDASH_KEY" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			path: "defaults.encryptionKeyEnv: belongs in a site's entry",
+		},
+		{
+			case: "resource names in the defaults",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared", resources: { database: "one-db" } },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			path: "defaults.resources: belongs in a site's entry",
+		},
+		{
+			case: "a shared binding that isn't a binding name",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", sharedBindings: ["CACHE", "page-cache"] },
+				},
+			},
+			path: "sites.bakery.sharedBindings[1]: must be the name of a binding",
+		},
+		{
+			case: "an empty resource name",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", resources: { otherStorage: { CACHE: "" } } },
+				},
+			},
+			path: "sites.bakery.resources.otherStorage.CACHE: must not be empty",
+		},
 	])("names the path of $case", ({ config, path }) => {
 		const error = configError(config);
 
@@ -178,5 +458,84 @@ describe("resolveFleetConfig", () => {
 
 		expect(error.message).toContain("sites.harbour.url");
 		expect(error.message).not.toContain("lantern");
+	});
+});
+
+describe("the provider of a command run", () => {
+	const TOKEN = "local-token-41c7";
+	const fleet = (withProvider = true) =>
+		resolveFleetConfig(
+			{
+				name: "agency",
+				...(withProvider
+					? {
+							provider: localProvider({
+								root: "/fleet/platform",
+								credentialEnv: ["LOCAL_PLATFORM_TOKEN"],
+							}),
+						}
+					: {}),
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: {
+						url: "https://bakery.example.com",
+						tokenEnv: "EMDASH_TOKEN_BAKERY",
+						encryptionKeyEnv: "BAKERY_KEY",
+					},
+				},
+			},
+			PATH,
+		);
+	const context = (env: Record<string, string>) => ({ env, dryRun: false, log: () => {} });
+	const usageError = (run: () => unknown): FleetUsageError => {
+		try {
+			run();
+		} catch (error) {
+			if (error instanceof FleetUsageError) return error;
+			throw error;
+		}
+		throw new Error("expected the command to stop");
+	};
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it("stops a command that needs a provider when the config names none", () => {
+		const error = usageError(() => requireProvider(fleet(false), "provision", context({})));
+
+		expect(error.code).toBe("PROVIDER_REQUIRED");
+		expect(error.message).toContain("`provision` needs one");
+	});
+
+	it("stops when a credential of the provider isn't set, and names the variable", () => {
+		const error = usageError(() => requireProvider(fleet(), "provision", context({})));
+
+		expect(error.code).toBe("CREDENTIAL_MISSING");
+		expect(error.message).toContain("LOCAL_PLATFORM_TOKEN isn't set");
+	});
+
+	it("returns the provider with the credential values to redact", () => {
+		const run = requireProvider(fleet(), "provision", context({ LOCAL_PLATFORM_TOKEN: TOKEN }));
+
+		expect(run.credentials).toEqual([TOKEN]);
+		expect(run.provider.name).toBe(fleet().provider?.name);
+	});
+
+	it("gives a process it starts no site's token or encryption key, only what that process needs", () => {
+		vi.stubEnv("EMDASH_TOKEN_BAKERY", "site-token-9d2e");
+		vi.stubEnv("BAKERY_KEY", "site-key-55aa");
+		vi.stubEnv("FLEET_TEST_UNRELATED", "kept");
+
+		const child = childEnvironment(
+			fleet(),
+			{ LOCAL_PLATFORM_TOKEN: TOKEN, FROM_ENV_FILE: "not passed on" },
+			["LOCAL_PLATFORM_TOKEN"],
+		);
+
+		expect(child).toMatchObject({ FLEET_TEST_UNRELATED: "kept", LOCAL_PLATFORM_TOKEN: TOKEN });
+		expect(child).not.toHaveProperty("EMDASH_TOKEN_BAKERY");
+		expect(child).not.toHaveProperty("BAKERY_KEY");
+		expect(child).not.toHaveProperty("FROM_ENV_FILE");
 	});
 });

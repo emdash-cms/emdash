@@ -4,13 +4,29 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
+import type { FleetProvider } from "./provider.js";
+
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
 const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+// `<prefix>-<key>-session`, the longest name every site has, has to fit the 63
+// characters a resource name can have.
+const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
+const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
 
 export type SiteLayout = "shared" | "repo";
+
+/** The names of an adopted site's resources, where they aren't the derived ones. */
+export interface SiteResources {
+	worker?: string;
+	database?: string;
+	mediaStorage?: string;
+	sessionStore?: string;
+	/** Binding name to resource name. */
+	otherStorage?: Record<string, string>;
+}
 
 export interface SiteEntry {
 	url: string;
@@ -19,14 +35,29 @@ export interface SiteEntry {
 	groups?: string[];
 	/** Name of the environment variable that holds this site's EmDash API token. */
 	tokenEnv?: string;
+	/** Name of the environment variable that holds the encryption key `provision` gives a new site. Without it, the tool generates the key. */
+	encryptionKeyEnv?: string;
+	/** Path of the Astro project, relative to the fleet config. */
+	project?: string;
+	/** Storage bindings every site shares; every other binding gets a per-site resource. */
+	sharedBindings?: string[];
+	/** An adopted site whose resources don't have derived names. */
+	resources?: SiteResources;
 }
 
 export interface FleetConfig {
 	/** Identifies the fleet. */
 	name: string;
+	/** `list` and `status` run without one. */
+	provider?: FleetProvider;
+	/** Replaces `emdash` in derived resource names: up to 14 lower-case letters, digits and hyphens. */
+	namePrefix?: string;
 	/** Only the fields that can apply to every site. */
-	defaults?: Pick<SiteEntry, "layout" | "groups">;
-	/** Keyed by site key: `^[a-z][a-z0-9-]{0,39}$`. */
+	defaults?: Pick<SiteEntry, "layout" | "groups" | "project" | "sharedBindings">;
+	/**
+	 * Keyed by site key: `^[a-z][a-z0-9-]{0,39}$`. A site's resources are
+	 * named after its key, so a key never changes and never names another site.
+	 */
 	sites: Record<string, SiteEntry>;
 }
 
@@ -37,12 +68,18 @@ export interface FleetSite {
 	layout: SiteLayout;
 	groups: string[];
 	tokenEnv?: string;
+	encryptionKeyEnv?: string;
+	project?: string;
+	sharedBindings: string[];
+	resources: SiteResources;
 }
 
 export interface LoadedFleet {
 	name: string;
 	/** Absolute path of the config file. */
 	configPath: string;
+	provider?: FleetProvider;
+	namePrefix?: string;
 	/** Sites in the order the config lists them. */
 	sites: FleetSite[];
 	/** The config's default export as written, including fields this version doesn't read. */
@@ -81,8 +118,29 @@ function isHttpUrl(value: string): boolean {
 	}
 }
 
+function isProvider(value: unknown): value is FleetProvider {
+	if (typeof value !== "object" || value === null) return false;
+	const name: unknown = Reflect.get(value, "name");
+	const credentialEnv: unknown = Reflect.get(value, "credentialEnv");
+	return (
+		typeof name === "string" &&
+		name !== "" &&
+		Array.isArray(credentialEnv) &&
+		credentialEnv.every((item) => typeof item === "string" && ENV_NAME_PATTERN.test(item)) &&
+		typeof Reflect.get(value, "withContext") === "function"
+	);
+}
+
 const layoutSchema = z.enum(["shared", "repo"]);
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
+const envNameSchema = z
+	.string()
+	.regex(ENV_NAME_PATTERN, "must be the name of an environment variable");
+const projectSchema = z.string().min(1, "must not be empty");
+const sharedBindingsSchema = z.array(
+	z.string().regex(ENV_NAME_PATTERN, "must be the name of a binding"),
+);
+const resourceNameSchema = z.string().min(1, "must not be empty");
 
 // Loose objects keep fields that later versions of the config add, so a config
 // written for a newer command still loads here.
@@ -90,20 +148,54 @@ const siteEntrySchema = z.looseObject({
 	url: z.string().refine(isHttpUrl, "must be an http or https URL"),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
-	tokenEnv: z
-		.string()
-		.regex(ENV_NAME_PATTERN, "must be the name of an environment variable")
+	tokenEnv: envNameSchema.optional(),
+	encryptionKeyEnv: envNameSchema
+		.refine(
+			(name) => name !== SITE_KEY_SECRET,
+			`must not be ${SITE_KEY_SECRET}, which a build of the project reads itself: name a variable of the site's own`,
+		)
+		.optional(),
+	project: projectSchema.optional(),
+	sharedBindings: sharedBindingsSchema.optional(),
+	resources: z
+		.looseObject({
+			worker: resourceNameSchema.optional(),
+			database: resourceNameSchema.optional(),
+			mediaStorage: resourceNameSchema.optional(),
+			sessionStore: resourceNameSchema.optional(),
+			otherStorage: z.record(z.string(), resourceNameSchema).optional(),
+		})
 		.optional(),
 });
 
 const defaultsSchema = z.looseObject({
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
+	project: projectSchema.optional(),
+	sharedBindings: sharedBindingsSchema.optional(),
+	url: z.undefined("belongs in a site's entry: each site has its own URL").optional(),
 	tokenEnv: z.undefined("belongs in a site's entry: each site has its own token").optional(),
+	encryptionKeyEnv: z
+		.undefined("belongs in a site's entry: each site has its own encryption key")
+		.optional(),
+	resources: z.undefined("belongs in a site's entry: each site has its own resources").optional(),
 });
 
 const fleetConfigSchema = z.looseObject({
 	name: z.string().min(1, "must not be empty"),
+	provider: z
+		.custom<FleetProvider>(
+			isProvider,
+			"must be a fleet provider, such as cloudflare() from @emdash-cms/cloudflare/fleet",
+		)
+		.optional(),
+	namePrefix: z
+		.string()
+		.regex(
+			NAME_PREFIX_PATTERN,
+			"must be up to 14 lower-case letters, digits and hyphens, starting with a letter and not ending in a hyphen",
+		)
+		.optional(),
 	defaults: defaultsSchema.optional(),
 	sites: z.record(
 		z
@@ -143,9 +235,22 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 		throw new FleetConfigError("CONFIG_INVALID", `${configPath}: ${issue.path}: ${issue.message}`);
 	}
 
-	const { name, defaults, sites } = parsed.data;
+	const { name, provider, namePrefix, defaults, sites } = parsed.data;
 	const resolved: FleetSite[] = [];
-	const tokenEnvOwners = new Map<string, string>();
+	const variableOwners = new Map<string, { key: string; holds: string }>();
+	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
+		const owner = variableOwners.get(variable);
+		if (owner) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is already the ${owner.holds} variable of sites.${owner.key}; each site needs its own`,
+			);
+		}
+		variableOwners.set(variable, {
+			key,
+			holds: field === "tokenEnv" ? "token" : "encryption key",
+		});
+	};
 	for (const [key, entry] of Object.entries(sites)) {
 		const layout = entry.layout ?? defaults?.layout;
 		if (!layout) {
@@ -159,23 +264,32 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 			url: entry.url,
 			layout,
 			groups: entry.groups ?? defaults?.groups ?? [],
+			sharedBindings: entry.sharedBindings ?? defaults?.sharedBindings ?? [],
+			resources: entry.resources ?? {},
 		};
+		const project = entry.project ?? defaults?.project;
+		if (project) site.project = project;
 		if (entry.tokenEnv) {
-			const owner = tokenEnvOwners.get(entry.tokenEnv);
-			if (owner) {
-				throw new FleetConfigError(
-					"CONFIG_INVALID",
-					`${configPath}: sites.${key}.tokenEnv: ${entry.tokenEnv} is already the token variable of sites.${owner}; each site needs its own`,
-				);
-			}
-			tokenEnvOwners.set(entry.tokenEnv, key);
+			claim(entry.tokenEnv, key, "tokenEnv");
 			site.tokenEnv = entry.tokenEnv;
+		}
+		if (entry.encryptionKeyEnv) {
+			claim(entry.encryptionKeyEnv, key, "encryptionKeyEnv");
+			site.encryptionKeyEnv = entry.encryptionKeyEnv;
 		}
 		resolved.push(site);
 	}
 
-	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- validated above; loose objects keep later fields
-	return { name, configPath, sites: resolved, config: value as FleetConfig };
+	const fleet: LoadedFleet = {
+		name,
+		configPath,
+		sites: resolved,
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- validated above; loose objects keep later fields
+		config: value as FleetConfig,
+	};
+	if (provider) fleet.provider = provider;
+	if (namePrefix) fleet.namePrefix = namePrefix;
+	return fleet;
 }
 
 export interface LoadFleetConfigOptions {
