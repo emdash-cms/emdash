@@ -156,15 +156,16 @@ function formatList(result: CommandResult<ListedSite>, configPath: string): stri
 		["KEY", "URL", "LAYOUT", "GROUPS"],
 		...result.sites.map((site) => [
 			site.key,
-			site.url,
+			printable(site.url),
 			site.layout,
-			site.groups.length > 0 ? site.groups.join(", ") : "-",
+			printable(site.groups.join(", ")),
 		]),
 	]);
 }
 
 // A site chooses its version and deployment ID, and has a say in why a request
-// to it failed, so none of them reaches the terminal unfiltered.
+// to it failed, so none of them reaches the terminal unfiltered. Nor does a
+// config value, which a config computes or reads from elsewhere.
 function printable(value: string | undefined): string {
 	return value ? withoutControlCharacters(value) : "-";
 }

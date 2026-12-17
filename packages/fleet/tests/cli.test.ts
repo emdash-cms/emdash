@@ -34,6 +34,31 @@ describe("emdash-fleet list", () => {
 		]);
 	});
 
+	it("keeps control characters in a URL or a group out of the table, and letters as they are", async () => {
+		await writeFile(
+			join(dir, "fleet.config.ts"),
+			`export default ${JSON.stringify({
+				name: "agency",
+				sites: {
+					bakery: {
+						url: "https://b\u00e4ckerei.example.com/\u001b[2J\u202e",
+						layout: "shared",
+						groups: ["kunden\u0007", "\u2066b\u00e4ckerei"],
+					},
+				},
+			})};\n`,
+		);
+
+		const result = await runCli(["list"], dir);
+
+		expect(result.code).toBe(0);
+		for (const character of ["\u001b", "\u202e", "\u0007", "\u2066"]) {
+			expect(result.stdout).not.toContain(character);
+		}
+		expect(result.stdout).toContain("https://b\u00e4ckerei.example.com/?[2J?");
+		expect(result.stdout).toContain("kunden?, ?b\u00e4ckerei");
+	});
+
 	it("prints the command result as JSON", async () => {
 		const result = await runCli(["list", "--json"], AGENCY);
 
