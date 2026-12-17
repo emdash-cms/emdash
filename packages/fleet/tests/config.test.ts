@@ -313,6 +313,11 @@ describe("resolveFleetConfig", () => {
 			path: "name:",
 		},
 		{
+			case: "a name with a control character",
+			config: { name: "agency\u001b[31m", sites: {} },
+			path: "name: must not hold a control character",
+		},
+		{
 			case: "a site key with capitals",
 			config: { name: "agency", sites: { Bakery: { url: "https://bakery.example.com" } } },
 			path: "sites.Bakery: isn't a valid site key",
