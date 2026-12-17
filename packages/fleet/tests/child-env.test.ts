@@ -1,3 +1,5 @@
+import { delimiter } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { gitEnvironment, repositoryCodeEnvironment } from "../src/child-env.js";
@@ -50,6 +52,13 @@ describe("Git's environment", () => {
 	it("gets the SSH agent only for a command that talks to a server", () => {
 		expect(gitEnvironment(SOURCE)).not.toHaveProperty("SSH_AUTH_SOCK");
 		expect(gitEnvironment(SOURCE, {}, { remote: true }).SSH_AUTH_SOCK).toBe("/tmp/agent.sock");
+	});
+
+	it("keeps only the absolute entries of PATH, which a repository's code gets whole", () => {
+		const path = ["./node_modules/.bin", "/usr/bin", "", "bin", "/bin"].join(delimiter);
+
+		expect(gitEnvironment({ PATH: path }).PATH).toBe(["/usr/bin", "/bin"].join(delimiter));
+		expect(repositoryCodeEnvironment({ PATH: path }).PATH).toBe(path);
 	});
 
 	it("never holds a token or a program that asks for a password", () => {

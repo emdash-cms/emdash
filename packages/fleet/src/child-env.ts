@@ -1,6 +1,7 @@
 import type { LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { absolutePath } from "./process.js";
 
 /**
  * What a process that runs a repository's code may see: where programs and
@@ -92,6 +93,8 @@ export function repositoryCodeEnvironment(
 /**
  * The environment for Git: the same variables, plus where its configuration is
  * and, for a command that talks to a server, what it needs to reach one over SSH.
+ * `PATH` keeps its absolute entries only, so nothing Git starts comes from the
+ * directory it runs in.
  */
 export function gitEnvironment(
 	source: FleetEnv = process.env,
@@ -99,6 +102,9 @@ export function gitEnvironment(
 	options: { remote?: boolean } = {},
 ): Record<string, string> {
 	const child = repositoryCodeEnvironment(source);
+	for (const [name, value] of Object.entries(child)) {
+		if (name.toUpperCase() === "PATH") child[name] = absolutePath(value);
+	}
 	for (const name of options.remote ? [...GIT_NAMES, ...GIT_REMOTE_NAMES] : GIT_NAMES) {
 		const value = source[name];
 		if (value !== undefined) child[name] = value;
