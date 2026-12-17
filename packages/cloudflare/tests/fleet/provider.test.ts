@@ -325,26 +325,32 @@ describe("the Cloudflare fleet provider", () => {
 			);
 		});
 
-		it("refuses an object key with a dot segment, and sends no request outside the bucket", async () => {
-			const cloudflare = provider();
-			const site = spec();
-			await cloudflare.ensureDatabase(site);
-			await cloudflare.ensureMediaStorage(site);
-			const [databaseId] = account.databases.keys();
-			const key = `seed/../../../../../d1/database/${databaseId}`;
-			account.buckets.get(site.names.mediaStorage)!.set(key, new Uint8Array([1]));
-			const sent = account.calls.length;
+		it.each([
+			["..", (databaseId: string) => `seed/../../../../../d1/database/${databaseId}`],
+			[".", () => "."],
+		])(
+			"refuses an object key with a %s segment, and sends no request for it",
+			async (_, keyFor) => {
+				const cloudflare = provider();
+				const site = spec();
+				await cloudflare.ensureDatabase(site);
+				await cloudflare.ensureMediaStorage(site);
+				const [databaseId] = account.databases.keys();
+				const key = keyFor(databaseId!);
+				account.buckets.get(site.names.mediaStorage)!.set(key, new Uint8Array([1]));
+				const sent = account.calls.length;
 
-			const error = await failureOf(cloudflare.deleteResources(site, ["mediaStorage"]));
+				const error = await failureOf(cloudflare.deleteResources(site, ["mediaStorage"]));
 
-			expect(error.code).toBe("PLATFORM_ERROR");
-			expect(error.message).toContain(`The object ${key} `);
-			expect(error.message).toContain(
-				"Delete that object in the Cloudflare dashboard, then run the command again.",
-			);
-			expect(account.calls.slice(sent).filter((call) => call.method !== "GET")).toEqual([]);
-			expect(account.databases.has(databaseId!)).toBe(true);
-		});
+				expect(error.code).toBe("PLATFORM_ERROR");
+				expect(error.message).toContain(`The object ${key} `);
+				expect(error.message).toContain(
+					"Delete that object in the Cloudflare dashboard, then run the command again.",
+				);
+				expect(account.calls.slice(sent).filter((call) => call.method !== "GET")).toEqual([]);
+				expect(account.databases.has(databaseId!)).toBe(true);
+			},
+		);
 
 		it("lists a database whose key continues a site's key, unless that site's Worker binds it", async () => {
 			await writeBuildConfig({
@@ -810,6 +816,49 @@ describe("the Cloudflare fleet provider", () => {
 			}
 		});
 
+		it("stops at a queue consumer, also when the entry shares the queue's binding", async () => {
+			await writeBuildConfig({
+				queues: {
+					producers: [{ binding: "JOBS", queue: "jobs" }],
+					consumers: [{ queue: "jobs", max_batch_size: 10 }],
+				},
+			});
+			const site = spec("bakery", { bakery: { sharedBindings: ["JOBS"] } });
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+
+			for (const refused of [
+				() => cloudflare.ensureOtherStorage(site, build()),
+				() => cloudflare.writeDeployConfig(site, build()),
+			]) {
+				// oxlint-disable-next-line no-await-in-loop -- two assertions
+				await expect(refused()).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining("consumes the queue jobs"),
+				});
+			}
+		});
+
+		it("stops at an R2 bucket in a jurisdiction, and keeps a shared one", async () => {
+			const archive = { binding: "ARCHIVE", bucket_name: "agency-archive", jurisdiction: "eu" };
+			await writeBuildConfig({
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }, archive],
+			});
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(spec());
+			await cloudflare.ensureMediaStorage(spec());
+			await cloudflare.ensureSessionStore(spec());
+
+			await expect(cloudflare.ensureOtherStorage(spec(), build())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("binds ARCHIVE to an R2 bucket in the jurisdiction eu"),
+			});
+			const written = await config(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+			expect(written.r2_buckets).toContainEqual(archive);
+		});
+
 		it("keeps a binding to another Worker's Workflow", async () => {
 			const workflow = {
 				binding: "PUBLISH",
@@ -1018,7 +1067,9 @@ describe("the Cloudflare fleet provider", () => {
 			"✘ [ERROR] Too Many Requests",
 			"✘ [ERROR] A request to the Cloudflare API failed. [code: 971]",
 			"✘ [ERROR] Please wait and consider THROTTLING YOUR REQUEST SPEED",
-		])("stops for the rate limit when Wrangler says %s", async (said) => {
+			"Cloudflare API rate limit reached. Retry after 30 seconds.",
+			'{"type":"rate_limit_error","status":429,"errors":[]}',
+		])("stops for the rate limit when the deploy tool says %s", async (said) => {
 			const cloudflare = provider({}, {}, async () => {
 				throw new Error(`Total Upload: 512.40 KiB\n${said}`);
 			});
@@ -1033,11 +1084,15 @@ describe("the Cloudflare fleet provider", () => {
 			expect(error.message).toContain(said);
 		});
 
-		it("reports a failed deploy whose output has 429 or 971 in a number as it is", async () => {
+		it.each([
+			"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c",
+			"env.LOGIN_LIMITER (5 requests/60s)        Rate Limit",
+			"Worker Startup Time: 429 ms",
+			"Uploaded 971 files (12 already uploaded)",
+			"    at file:///site/node_modules/wrangler/wrangler-dist/cli.mjs:429:15",
+		])("reports a failed deploy as it is when its output has %s", async (output) => {
 			const cloudflare = provider({}, {}, async () => {
-				throw new Error(
-					"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c\n✘ [ERROR] Authentication error [code: 10000]",
-				);
+				throw new Error(`${output}\n✘ [ERROR] Authentication error [code: 10000]`);
 			});
 			const site = spec();
 			await createStorage(cloudflare, site);
@@ -1415,6 +1470,32 @@ describe("the Cloudflare fleet provider", () => {
 				code: "BUILD_INVALID",
 				message: expect.stringContaining("defines the Workflow publish"),
 			});
+		});
+
+		it("stops at a queue consumer", async () => {
+			await writeBuildOutput(join(root, "site"), {
+				triggers: [
+					{ type: "scheduled", schedule: "* * * * *" },
+					{ type: "queue", name: "jobs", maxBatchSize: 10 },
+				],
+			});
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("consumes the queue jobs"),
+			});
+		});
+
+		it("stops at an R2 bucket in a jurisdiction, and keeps a shared one", async () => {
+			const archive = { type: "r2", name: "agency-archive", jurisdiction: "eu" };
+			await writeBuildOutput(join(root, "site"), { env: { ARCHIVE: archive } });
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("binds ARCHIVE to an R2 bucket in the jurisdiction eu"),
+			});
+			const worker = await written(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+			expect(worker.env.ARCHIVE).toEqual(archive);
 		});
 
 		it("keeps a workflow binding to another Worker's Workflow", async () => {
