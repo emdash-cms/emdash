@@ -318,6 +318,20 @@ describe("emdash-fleet status", () => {
 		expect(table.stdout + json.stdout).not.toMatch(/[\u202e\u009b]/);
 	});
 
+	it("says a deployment ID was left out beside the failure of a site", async () => {
+		const odd = await serve(
+			emdashSite({ version: "1.5.0", deploymentId: "x".repeat(129), updateStatus: 500 }),
+		);
+		await writeConfig({ odd: { url: odd.url, tokenEnv: "EMDASH_TOKEN_ODD" } });
+
+		const result = await runStatus([], { EMDASH_TOKEN_ODD: "secret" });
+
+		expect(result.code).toBe(1);
+		expect(result.stdout).toMatch(
+			/deployment ID isn't shown.*; couldn't read the newest version: HTTP 500/,
+		);
+	});
+
 	it("keeps control characters out of the NOTE column", async () => {
 		const store = join(dir, "store", "emdash");
 		await mkdir(store);

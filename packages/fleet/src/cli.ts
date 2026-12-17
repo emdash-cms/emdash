@@ -98,9 +98,12 @@ function printable(value: string | undefined): string {
 }
 
 function statusNote(site: StatusSite): string {
-	if (site.error) return site.error.message;
-	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
-	return [detail("health"), site.updateAvailable ? "update available" : detail("latest")]
+	const step = (name: string) => site.steps.find((entry) => entry.name === name);
+	const health = step("health");
+	return [
+		health?.status === "done" ? health.detail : undefined,
+		site.error?.message ?? (site.updateAvailable ? "update available" : step("latest")?.detail),
+	]
 		.filter(Boolean)
 		.join("; ");
 }
