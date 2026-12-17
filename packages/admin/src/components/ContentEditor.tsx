@@ -117,12 +117,12 @@ import {
 	type ContentSettingsPanelProps,
 	EditorActions,
 } from "./ContentSettingsPanel.js";
+import { FieldFrame, useFieldScope } from "./editor-layout/FieldFrame.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
 import { ImageFieldRenderer, type ImageFieldValue } from "./ImageFieldRenderer.js";
 import { NonListFieldValue, isNonListValue } from "./NonListFieldValue.js";
 import { PluginFieldErrorBoundary } from "./PluginFieldErrorBoundary.js";
-import { FieldPresence } from "./presence/FieldPresence.js";
 import { PresenceAvatars } from "./presence/PresenceAvatars.js";
 import { PublishingScheduleDialog } from "./PublishingDateTimeEditor.js";
 import { RepeaterField } from "./RepeaterField.js";
@@ -462,7 +462,7 @@ function resolveEditorBylines(item?: ContentItem | null): {
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
-import { FieldCommentsButton, fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
+import { fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
 import { MarginComments } from "./editorial/MarginComments.js";
 import { useEditorialComments } from "./editorial/useEditorialComments.js";
 import { MediaPickerModal } from "./MediaPickerModal";
@@ -3297,24 +3297,25 @@ export function ContentEditor({
 													);
 													const showFieldComments = canComment && !isViewing && !isDocumentBody;
 													return (
-														<div
+														<FieldFrame
 															key={name}
-															data-editorial-field={name}
-															className={showFieldComments ? "group/field relative" : undefined}
+															name={name}
+															comments={
+																showFieldComments
+																	? {
+																			label: fieldLabels[name] ?? name,
+																			threads: fieldThreads.get(name) ?? [],
+																			activeThreadId: editorial.activeThreadId,
+																			onOpen: openEditorialThread,
+																			onStart: () => startFieldComment(name),
+																		}
+																	: null
+															}
+															room={room}
+															disabled={readOnly}
 														>
-															{showFieldComments && (
-																<FieldCommentsButton
-																	label={fieldLabels[name] ?? name}
-																	threads={fieldThreads.get(name) ?? []}
-																	activeThreadId={editorial.activeThreadId}
-																	onOpen={openEditorialThread}
-																	onStart={() => startFieldComment(name)}
-																/>
-															)}
-															<fieldset disabled={readOnly} className="contents">
-																{fieldEl}
-															</fieldset>
-														</div>
+															{fieldEl}
+														</FieldFrame>
 													);
 												})}
 											</div>
@@ -4723,7 +4724,7 @@ type RoomFieldRendererProps = Omit<FieldRendererProps, "value" | "collaboration"
 /** A field whose value lives in the room's document, re-rendering only when that field changes. */
 function RoomFieldRenderer({ room, ...props }: RoomFieldRendererProps) {
 	const { name, field } = props;
-	const scope = React.useRef<HTMLDivElement>(null);
+	const scope = useFieldScope();
 	// A bound editor renders the field's fragment itself.
 	const bound = field.kind === "portableText" && !field.widget;
 	const value = useRoomFieldValue(room, bound ? null : name);
@@ -4734,15 +4735,12 @@ function RoomFieldRenderer({ room, ...props }: RoomFieldRendererProps) {
 		scope,
 	);
 	return (
-		<div ref={scope} data-co-editing-field={name} className="relative">
-			<FieldRenderer
-				key={remountKey}
-				{...props}
-				value={value}
-				collaboration={bound ? room.richText(name) : undefined}
-			/>
-			<FieldPresence room={room} field={name} />
-		</div>
+		<FieldRenderer
+			key={remountKey}
+			{...props}
+			value={value}
+			collaboration={bound ? room.richText(name) : undefined}
+		/>
 	);
 }
 
