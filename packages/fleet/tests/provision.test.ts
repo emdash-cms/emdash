@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { verifyMagicLink } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
+import { sql } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
@@ -228,6 +229,41 @@ describe("provision", () => {
 		);
 		expect(second.sites[0]?.status).toBe("done");
 	});
+
+	it.each([
+		{ i18n: { defaultLocale: "fr", locales: ["fr", "en"] }, locale: "fr" },
+		{ i18n: undefined, locale: "en" },
+	])(
+		"stores seed content without a locale in the build's default locale: $locale",
+		async ({ i18n, locale }) => {
+			const manifestPath = join(run.root, "site", ".emdash", "migrations.json");
+			const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+			await writeFile(manifestPath, JSON.stringify({ ...manifest, i18n }));
+			const seedDir = join(run.root, "site", "seed");
+			await mkdir(seedDir, { recursive: true });
+			await writeFile(
+				join(seedDir, "seed.json"),
+				JSON.stringify({
+					version: "1",
+					collections: [
+						{
+							slug: "posts",
+							label: "Posts",
+							fields: [{ slug: "title", label: "Title", type: "string" }],
+						},
+					],
+					content: { posts: [{ id: "post-1", slug: "hello", data: { title: "Hello" } }] },
+				}),
+			);
+
+			await provision(run.fleet(), "bakery", commands.options());
+
+			const { rows } = await withSiteDatabase((db) =>
+				sql<{ locale: string }>`SELECT locale FROM ec_posts`.execute(db),
+			);
+			expect(rows).toEqual([{ locale }]);
+		},
+	);
 
 	it("issues a link that opens Security settings and signs the Admin in once", async () => {
 		const result = await provision(run.fleet(), "bakery", commands.options());

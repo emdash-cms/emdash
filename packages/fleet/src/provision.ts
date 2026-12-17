@@ -631,6 +631,7 @@ export async function deploySite(
 					tagline: setup.tagline,
 					includeContent: true,
 					externalAuth: setup.externalAuth === true,
+					...(build.i18n === undefined ? {} : { i18n: build.i18n }),
 				},
 				admin: { email: adminEmail },
 			});
