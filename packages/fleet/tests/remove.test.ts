@@ -383,7 +383,11 @@ describe("remove", () => {
 
 		expect(result.sites[0]?.error).toBeUndefined();
 		expect(result.sites[0]?.status).toBe("done");
-		expect(result.sites[0]?.steps[0]).toMatchObject({ name: "database", status: "skipped" });
+		expect(result.sites[0]?.steps[0]).toEqual({
+			name: "database",
+			status: "skipped",
+			detail: `${run.spec(loaded).names.deployment} doesn't exist`,
+		});
 		expect(removal.exports).toHaveLength(1);
 	});
 

@@ -361,7 +361,11 @@ export async function remove(
 		}
 		const accepted = bound && differs ? { recorded: database, bound } : undefined;
 		if (!bound) {
-			record("database", "skipped", `${spec.names.deployment} is bound to no database`);
+			record(
+				"database",
+				"skipped",
+				`${spec.names.deployment} ${report.found.deployment ? "is bound to no database" : "doesn't exist"}`,
+			);
 		} else if (accepted) {
 			record(
 				"database",
