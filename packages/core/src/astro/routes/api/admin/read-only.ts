@@ -8,19 +8,17 @@
 
 import type { APIContext, APIRoute } from "astro";
 import type { Kysely } from "kysely";
-import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
 import { disableReadOnly, enableReadOnly, getReadOnlyStatus } from "#api/handlers/read-only.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
+import { readOnlyBody } from "#api/schemas/read-only.js";
 import { requireScope } from "#auth/scopes.js";
 import type { Database } from "#db/types.js";
 import { extractRequestMeta } from "#plugins/request-meta.js";
 
 export const prerender = false;
-
-const readOnlyBody = z.object({ message: z.string().nullish() });
 
 interface Authorized {
 	db: Kysely<Database>;

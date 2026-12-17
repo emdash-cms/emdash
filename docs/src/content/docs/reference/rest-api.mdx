@@ -247,6 +247,9 @@ Private review threads on an entry. Every operation needs the `content:read_draf
 | `GET` | `/_emdash/api/settings` | `getSettings` | Get site settings |
 | `PUT` | `/_emdash/api/settings` | `updateSettings` | Update site settings |
 | `POST` | `/_emdash/api/settings/cache/invalidate` | `invalidateCache` | Invalidate cached pages and object cache |
+| `GET` | `/_emdash/api/admin/read-only` | `getReadOnlyMode` | Get read-only mode status |
+| `PUT` | `/_emdash/api/admin/read-only` | `enableReadOnlyMode` | Turn read-only mode on |
+| `DELETE` | `/_emdash/api/admin/read-only` | `disableReadOnlyMode` | Turn read-only mode off |
 
 ### Search
 
@@ -633,36 +636,13 @@ While an import is executing, and after it fails or is cancelled until it is aba
 
 ## Read-only mode
 
-The operations on `/_emdash/api/admin/read-only` read, turn on, and turn off [read-only mode](/guides/read-only-mode/). Every method requires the Admin-only `settings:manage` permission. Bearer tokens also need the `admin` scope, so a token that holds only `settings:manage` receives `403 INSUFFICIENT_SCOPE`. Session requests that change the mode include `X-EmDash-Request: 1`. Read-only mode never refuses these operations.
+Use the three operations on `/_emdash/api/admin/read-only` to read, turn on, and turn off [read-only mode](/guides/read-only-mode/). Every method requires the Admin-only `settings:manage` permission. Bearer tokens also need the `admin` scope, so a token that holds only `settings:manage` receives `403 INSUFFICIENT_SCOPE`. Session requests that change the mode include `X-EmDash-Request: 1`. Read-only mode never refuses these operations.
 
-| Method | Body | Effect |
-| --- | --- | --- |
-| `GET` | None | Returns the status. |
-| `PUT` | `{ "message"?: string \| null }` | Turns the mode on. When the mode is already on, replaces the message and keeps `enabledAt` and `enabledBy`. On PostgreSQL, waits up to 30 seconds for older write transactions to end. |
-| `DELETE` | None | Turns the mode off. Succeeds when the mode is already off. |
+`PUT` turns the mode on. When the mode is already on, it replaces the message and keeps `enabledAt` and `enabledBy`. On PostgreSQL, it waits up to 30 seconds for older write transactions to end. `DELETE` turns the mode off and succeeds when the mode is already off.
 
 The `PUT` body is optional. Leaving out `message`, or sending `null`, turns the mode on without a message. EmDash trims the message and stores each line break as `\n`. A message that is empty after trimming counts as no message. A message longer than 500 characters (UTF-16 code units), or one that contains a tab, any other control character except a line break, or a bidirectional formatting character, returns `400 VALIDATION_ERROR`.
 
-Every method returns the status in `data`:
-
-```ts
-interface ReadOnlyStatus {
-	enabled: boolean;
-	message: string | null;
-	enabledAt: string | null;
-	enabledBy: { id: string; name: string } | null;
-	settled: boolean;
-	activeEditors: Array<{
-		collection: string;
-		entryId: string;
-		locale: string;
-		title: string | null;
-		userId: string;
-		userName: string;
-		acquiredAt: string;
-	}>;
-}
-```
+Every method returns the `ReadOnlyStatus` schema in `data`.
 
 - `enabledAt` is an ISO 8601 timestamp in UTC. `enabledBy.name` is the user's name, or their email address when the user has no name.
 - `settled` is `true` once every write transaction that started before the mode turned on has ended. It is always `true` when the mode is off, and on every database except PostgreSQL. `GET` checks it again on each request, so repeat `GET` until `settled` is `true` before you take a backup.
