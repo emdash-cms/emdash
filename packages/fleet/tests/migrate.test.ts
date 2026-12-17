@@ -53,6 +53,8 @@ describe("the emdash migrate runner", () => {
 		"D1 API request failed: HTTP 429",
 		"Rate limit exceeded",
 		"The API answered Too Many Requests",
+		"A request to the Cloudflare API failed. [code: 971]",
+		"Please wait and consider throttling your request speed",
 	])("reports a failure for the platform's rate limit as RATE_LIMITED: %s", async (said) => {
 		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
 
@@ -107,20 +109,18 @@ describe("the emdash migrate runner", () => {
 		},
 	);
 
-	it("reports any other failure with what emdash migrate printed", async () => {
-		await installEmdash(
-			`console.error("Migration 0429_add_index failed after 429.1 ms: no such table");\nprocess.exit(1);\n`,
-		);
+	it.each([
+		"Migration 0429_add_index failed after 429.1 ms: no such table",
+		"Migration 0971_add_index failed after 971.4 ms in batch 3f2a429b-971c: no such table",
+	])("reports any other failure with what emdash migrate printed: %s", async (said) => {
+		await installEmdash(`console.error(${JSON.stringify(said)});\nprocess.exit(1);\n`);
 
 		const failure = await cliMigrator
 			.status(migration(projectDir))
 			.catch((error: unknown) => error);
 
 		expect(failure).not.toBeInstanceOf(FleetProviderError);
-		expect(failure).toMatchObject({
-			message:
-				"emdash migrate failed: Migration 0429_add_index failed after 429.1 ms: no such table",
-		});
+		expect(failure).toMatchObject({ message: `emdash migrate failed: ${said}` });
 	});
 
 	const STATUS_REPORT = `console.log(JSON.stringify({ target: { fingerprint: "db-1" }, pending: ["001_init"], executed: [] }));\n`;

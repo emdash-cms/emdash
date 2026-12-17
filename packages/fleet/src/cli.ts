@@ -3,6 +3,7 @@ import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 
 import { defineCommand, renderUsage, runCommand, showUsage, type CommandDef } from "citty";
+import { z } from "zod";
 
 import { adopt } from "./adopt.js";
 import { CONFIG_FILE_NAME, FleetConfigError, loadFleetConfig, type LoadedFleet } from "./config.js";
@@ -122,6 +123,18 @@ function linkTtlSeconds(value: string | undefined): number | undefined {
 	return Number(match[1]) * (match[2] === "h" ? 3600 : 60);
 }
 
+// Checked as the setup wizard checks the Admin's address.
+const adminEmailSchema = z.email();
+
+function adminEmail(value: string | undefined): string | undefined {
+	if (value === undefined) return undefined;
+	const email = value.trim();
+	if (!adminEmailSchema.safeParse(email).success) {
+		throw new FleetUsageError("OPTION_INVALID", `--admin takes an email address, not "${email}".`);
+	}
+	return email;
+}
+
 async function loadEnv(fleet: LoadedFleet, data: unknown): Promise<FleetEnv> {
 	const loaded = await loadFleetEnv(fleet, { envFiles: repeated(data, "env-file") });
 	if (loaded.files.length > 0) {
@@ -158,15 +171,16 @@ function formatList(result: CommandResult<ListedSite>, configPath: string): stri
 		["KEY", "URL", "LAYOUT", "GROUPS"],
 		...result.sites.map((site) => [
 			site.key,
-			site.url,
+			printable(site.url),
 			site.layout,
-			site.groups.length > 0 ? site.groups.join(", ") : "-",
+			printable(site.groups.join(", ")),
 		]),
 	]);
 }
 
 // A site chooses its version and deployment ID, and has a say in why a request
-// to it failed, so none of them reaches the terminal unfiltered.
+// to it failed, so none of them reaches the terminal unfiltered. Nor does a
+// config value, which a config computes or reads from elsewhere.
 function printable(value: string | undefined): string {
 	return value ? withoutControlCharacters(value) : "-";
 }
@@ -349,7 +363,7 @@ const provisionCommand = defineCommand({
 		const output = args.json ? process.stderr : process.stdout;
 		const result = await provision(fleet, siteKey(data), {
 			env: await loadEnv(fleet, data),
-			admin: args.admin,
+			admin: adminEmail(args.admin),
 			title: args.title,
 			tagline: args.tagline,
 			externalAuth: args["external-auth"],

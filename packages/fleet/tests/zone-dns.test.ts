@@ -92,6 +92,26 @@ describe("fetchThrough", () => {
 		}
 	});
 
+	it("sends no request with headers over plain http to another machine", async () => {
+		const requests: string[] = [];
+		const server = createServer((request, response) => {
+			requests.push(request.url ?? "");
+			response.end("{}");
+		});
+		await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+		const { port } = server.address() as AddressInfo;
+		try {
+			await expect(
+				fetchThrough("127.0.0.1")(new URL(`http://site.invalid:${port}/_emdash/api/health`), {
+					headers: { "CF-Access-Client-Id": "fleet" },
+				}),
+			).rejects.toThrow(`http://site.invalid:${port} isn't an https address`);
+			expect(requests).toEqual([]);
+		} finally {
+			server.close();
+		}
+	});
+
 	it.each([600, 999])("fails like fetch when the server answers with status %i", async (status) => {
 		const server = createServer((_request, response) => {
 			response.writeHead(status);

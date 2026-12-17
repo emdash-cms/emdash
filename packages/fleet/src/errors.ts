@@ -10,6 +10,8 @@ export type FleetUsageErrorCode =
 	| "OPTION_INVALID"
 	| "PROVIDER_REQUIRED"
 	| "CREDENTIAL_MISSING"
+	| "CREDENTIAL_UNSENDABLE"
+	| "REQUEST_NOT_SENT"
 	| "LAYOUT_UNSUPPORTED"
 	| "BUILD_MISSING"
 	| "PROVIDER_VERSION_MISMATCH"
@@ -24,7 +26,8 @@ export type FleetUsageErrorCode =
 /**
  * A command stopped before it changed anything: a wrong selection or option,
  * an env file it won't read, a missing provider, credential or build, a limit
- * reached, or a site that isn't this fleet's to change.
+ * reached, a site that isn't this fleet's to change, or a request to a site
+ * that can't be sent.
  */
 export class FleetUsageError extends Error {
 	override readonly name = "FleetUsageError";

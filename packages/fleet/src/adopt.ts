@@ -12,6 +12,7 @@ import {
 } from "./result.js";
 import { readSiteDatabase } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { siteTokenSource } from "./site-token.js";
 
 const HEALTH_TIMEOUT_MS = 10_000;
 
@@ -37,7 +38,14 @@ export interface AdoptedSite extends SiteResult {
 	url: string;
 }
 
-class CheckFailed extends Error {}
+class CheckFailed extends Error {
+	readonly code: string;
+
+	constructor(message: string, code = "ADOPT_CHECK_FAILED") {
+		super(message);
+		this.code = code;
+	}
+}
 
 /**
  * Checks an entry for a site that already exists: the URL answers as EmDash,
@@ -55,10 +63,11 @@ export async function adopt(
 		throw new FleetUsageError("SITE_UNKNOWN", `${fleet.configPath} has no site "${key}".`);
 	}
 	const redact = createRedactor();
+	const env = options.env ?? process.env;
 	const run =
 		site.layout === "shared"
 			? requireProvider(fleet, "adopt", {
-					env: options.env ?? process.env,
+					env,
 					dryRun: false,
 					log: () => {},
 				})
@@ -75,8 +84,18 @@ export async function adopt(
 
 	let current = "health";
 	try {
-		const answer = await send(new URL(HEALTH_PATH, site.url), {}, HEALTH_TIMEOUT_MS, options.fetch);
-		if ("failure" in answer) throw new CheckFailed(`${site.url} didn't answer: ${answer.failure}`);
+		const credential = siteTokenSource(site, env);
+		if (credential.problem) throw new CheckFailed(credential.problem, "CREDENTIAL_UNSENDABLE");
+		const answer = await send(
+			new URL(HEALTH_PATH, site.url),
+			{ headers: credential.headers },
+			HEALTH_TIMEOUT_MS,
+			options.fetch,
+		);
+		if ("failure" in answer) {
+			if (answer.unsent) throw new CheckFailed(answer.failure, "REQUEST_NOT_SENT");
+			throw new CheckFailed(`${site.url} didn't answer: ${answer.failure}`);
+		}
 		const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 		if (!health?.success) {
 			throw new CheckFailed(`${site.url} answered HTTP ${answer.status}, not as an EmDash site`);
@@ -150,7 +169,7 @@ export async function adopt(
 		adopted.error = {
 			code:
 				error instanceof CheckFailed
-					? "ADOPT_CHECK_FAILED"
+					? error.code
 					: error instanceof FleetProviderError
 						? error.code
 						: `${current.toUpperCase()}_FAILED`,
