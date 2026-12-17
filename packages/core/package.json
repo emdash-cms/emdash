@@ -158,6 +158,18 @@
       "types": "./dist/cli/credentials.d.mts",
       "default": "./dist/cli/credentials.mjs"
     },
+    "./internal/setup": {
+      "types": "./dist/api/setup.d.mts",
+      "default": "./dist/api/setup.mjs"
+    },
+    "./internal/seed/resolve": {
+      "types": "./dist/seed/resolve.d.mts",
+      "default": "./dist/seed/resolve.mjs"
+    },
+    "./internal/config/secrets": {
+      "types": "./dist/config/secrets.d.mts",
+      "default": "./dist/config/secrets.mjs"
+    },
     "./storage/local": {
       "types": "./dist/storage/local.d.mts",
       "default": "./dist/storage/local.mjs"
