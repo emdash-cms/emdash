@@ -841,6 +841,24 @@ describe("the Cloudflare fleet provider", () => {
 			}
 		});
 
+		it("stops at an R2 bucket in a jurisdiction, and keeps a shared one", async () => {
+			const archive = { binding: "ARCHIVE", bucket_name: "agency-archive", jurisdiction: "eu" };
+			await writeBuildConfig({
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }, archive],
+			});
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(spec());
+			await cloudflare.ensureMediaStorage(spec());
+			await cloudflare.ensureSessionStore(spec());
+
+			await expect(cloudflare.ensureOtherStorage(spec(), build())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("binds ARCHIVE to an R2 bucket in the jurisdiction eu"),
+			});
+			const written = await config(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+			expect(written.r2_buckets).toContainEqual(archive);
+		});
+
 		it("keeps a binding to another Worker's Workflow", async () => {
 			const workflow = {
 				binding: "PUBLISH",
@@ -1466,6 +1484,18 @@ describe("the Cloudflare fleet provider", () => {
 				code: "BUILD_INVALID",
 				message: expect.stringContaining("consumes the queue jobs"),
 			});
+		});
+
+		it("stops at an R2 bucket in a jurisdiction, and keeps a shared one", async () => {
+			const archive = { type: "r2", name: "agency-archive", jurisdiction: "eu" };
+			await writeBuildOutput(join(root, "site"), { env: { ARCHIVE: archive } });
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("binds ARCHIVE to an R2 bucket in the jurisdiction eu"),
+			});
+			const worker = await written(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+			expect(worker.env.ARCHIVE).toEqual(archive);
 		});
 
 		it("keeps a workflow binding to another Worker's Workflow", async () => {

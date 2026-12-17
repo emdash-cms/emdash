@@ -186,6 +186,17 @@ export function workerConsumedQueues(worker: WorkerConfig): string[] {
 	);
 }
 
+/** The R2 bindings that name a jurisdiction. */
+export function workerR2Jurisdictions(
+	worker: WorkerConfig,
+): { binding: string; jurisdiction: string }[] {
+	return bindings(worker).flatMap(([name, binding]) =>
+		binding.type === "r2" && typeof binding.jurisdiction === "string"
+			? [{ binding: name, jurisdiction: binding.jurisdiction }]
+			: [],
+	);
+}
+
 export function workerCronExpressions(worker: WorkerConfig): string[] {
 	const expressions = triggers(worker).flatMap((trigger) =>
 		trigger.type === "scheduled" && typeof trigger.schedule === "string" ? [trigger.schedule] : [],

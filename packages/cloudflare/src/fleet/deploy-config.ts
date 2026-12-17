@@ -100,6 +100,17 @@ export function consumedQueues(config: WranglerConfig): string[] {
 	return bindingEntries(queues, "consumers").map((entry) => String(entry.queue));
 }
 
+/** The R2 bindings that name a jurisdiction. */
+export function r2Jurisdictions(
+	config: WranglerConfig,
+): { binding: string; jurisdiction: string }[] {
+	return bindingEntries(config, "r2_buckets").flatMap((entry) =>
+		typeof entry.binding === "string" && typeof entry.jurisdiction === "string"
+			? [{ binding: entry.binding, jurisdiction: entry.jurisdiction }]
+			: [],
+	);
+}
+
 export function cronExpressions(config: WranglerConfig): string[] {
 	const crons = isRecord(config.triggers) ? config.triggers.crons : undefined;
 	const expressions = Array.isArray(crons)

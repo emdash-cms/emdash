@@ -43,6 +43,7 @@ import {
 	workerConfigPath,
 	workerConsumedQueues,
 	workerCronExpressions,
+	workerR2Jurisdictions,
 	workerStorageBindings,
 	workerUncopiedBindings,
 	workerWorkflows,
@@ -53,6 +54,7 @@ import {
 	consumedQueues,
 	cronExpressions,
 	definedWorkflows,
+	r2Jurisdictions,
 	readBuildConfig,
 	siteDeployConfig,
 	storageBindings,
@@ -696,6 +698,17 @@ class CloudflareProvider implements FleetProvider {
 			throw new FleetProviderError(
 				"BUILD_INVALID",
 				`The project consumes the queue ${queue}. A queue has one consumer, so the sites can't share one, and this provider doesn't give each site its own.`,
+			);
+		}
+		const placed = (
+			build.format === "wrangler"
+				? r2Jurisdictions(build.config)
+				: workerR2Jurisdictions(build.output.worker)
+		).find(({ binding }) => !site.sharedBindings?.includes(binding));
+		if (placed) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The project binds ${placed.binding} to an R2 bucket in the jurisdiction ${placed.jurisdiction}, and this provider creates each site's bucket without a jurisdiction.`,
 			);
 		}
 		const uncopied = (
