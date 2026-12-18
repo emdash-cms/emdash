@@ -17,7 +17,7 @@ import type { TaxonomyTerm } from "../../src/lib/api/taxonomies.js";
 import "../../dist/styles.css";
 import { pressOutside } from "../utils/mouse.ts";
 import { render } from "../utils/render.tsx";
-import { toolbarTableGap } from "../utils/table-toolbar.ts";
+import { toolbarTableGap } from "../utils/table-toolbar.js";
 
 const taxonomyResponse = JSON.stringify({
 	data: {
