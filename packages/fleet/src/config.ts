@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { resourceNames, type FleetProvider } from "./provider.js";
 import type { RepositoryHost } from "./repository-host.js";
+import { LOOPBACK_HOSTS } from "./site-http.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
@@ -21,8 +22,6 @@ const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
 /** A branch name the tool passes to Git and to a Git host as it is. */
 export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*(?:\.\.|\/\/|@\{))[A-Za-z0-9._/-]+(?<![/.])$/;
-/** The names of this machine, where plain HTTP crosses no network. */
-export const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 // An address with a scheme and a server, as against `git@host:path` and a local path.
 const URL_ADDRESS_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
 // Git reads `<transport>::<address>` as a program to run.
