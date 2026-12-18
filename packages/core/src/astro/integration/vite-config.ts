@@ -1032,8 +1032,8 @@ export function createViteConfig(
 					]
 				: [
 						"@emdash-cms/admin",
-						// Plugin admin entries load as source. Optimize their shared providers
-						// separately so the admin bundle cannot inline private contexts.
+						// Source plugin admin entries bypass the optimizer. Optimize shared
+						// providers separately so the admin bundle cannot inline private contexts.
 						"@lingui/core",
 						"@lingui/react",
 						ADMIN_REACT_QUERY_ID,
