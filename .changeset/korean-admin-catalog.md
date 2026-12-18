@@ -2,4 +2,4 @@
 "@emdash-cms/admin": patch
 ---
 
-관리자 화면의 편집, 공동 작업, 게시 예약, 버전 복원 등에 빠져 있던 한국어 번역을 추가합니다. 휴지통으로 이동한 항목은 복원할 수 있고 완전히 삭제한 항목은 복원할 수 없다는 점을 확인창에 명시합니다. 관리자 언어 목록에서 한국어는 계속 비활성화되어 있습니다.
+Updates the Korean (`ko`) admin catalog to translate scheduled publishing, collaborative editing, and revision restore, and clarifies that trashed entries can be restored while permanently deleted entries cannot. Korean remains disabled in the admin language picker.
