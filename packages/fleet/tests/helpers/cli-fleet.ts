@@ -107,18 +107,11 @@ export function useCliFleet(): CliFleet {
 			return site;
 		},
 		run: (args, env = {}) =>
-			runCli(
-				args,
-				dir,
-				undefined,
-				Object.fromEntries(
-					Object.entries({
-						LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
-						EMDASH_TOKEN_BAKERY: SITE_TOKEN,
-						...env,
-					}).filter((entry): entry is [string, string] => entry[1] !== undefined),
-				),
-			),
+			runCli(args, dir, undefined, {
+				LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
+				EMDASH_TOKEN_BAKERY: SITE_TOKEN,
+				...env,
+			}),
 		async writeConfig(options = {}) {
 			await writeFile(
 				join(dir, "fleet.config.ts"),

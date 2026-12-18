@@ -11,13 +11,14 @@ export const STDIN_TERMINAL = ["--import", "data:text/javascript,process.stdin.i
 
 /**
  * Runs the built `emdash-fleet`, with neither stdin nor stdout a terminal.
- * `input`, when given, is all the CLI reads from stdin.
+ * `input`, when given, is all the CLI reads from stdin. A variable given as
+ * `undefined` in `env` isn't set for the CLI, even when this process has it.
  */
 export function runCli(
 	args: string[],
 	cwd: string,
 	nodeFlags: string[] = STRIP_TYPES,
-	env: Record<string, string> = {},
+	env: Record<string, string | undefined> = {},
 	input?: string,
 ) {
 	return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
