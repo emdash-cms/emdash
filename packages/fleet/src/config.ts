@@ -433,6 +433,13 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
 			);
 		}
+		const host = repositoryHosts?.find((candidate) => candidate.credentialEnv.includes(variable));
+		if (host) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the repository host "${host.name}"; name a variable of the site's own`,
+			);
+		}
 		const owner = variableOwners.get(variable);
 		if (owner) {
 			throw new FleetConfigError(

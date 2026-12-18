@@ -472,6 +472,26 @@ describe("resolveFleetConfig", () => {
 			},
 			path: `sites.bakery.${field}: PLATFORM_API_TOKEN is the credential of the provider "platform"; name a variable of the site's own`,
 		})),
+		...(["tokenEnv", "encryptionKeyEnv"] as const).map((field) => ({
+			case: `${field} naming a repository host's credential`,
+			config: {
+				name: "agency",
+				repositoryHosts: [
+					{
+						name: "forge",
+						origin: "https://git.example.com",
+						credentialEnv: ["FORGE_TOKEN"],
+						withContext: () => ({}),
+						findRepository: async () => undefined,
+					},
+				],
+				defaults: { layout: "repo" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", [field]: "FORGE_TOKEN" },
+				},
+			},
+			path: `sites.bakery.${field}: FORGE_TOKEN is the credential of the repository host "forge"; name a variable of the site's own`,
+		})),
 		{
 			case: "a database that a second site names",
 			config: {

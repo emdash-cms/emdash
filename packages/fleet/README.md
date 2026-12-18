@@ -41,7 +41,7 @@ export default defineFleet({
 - `url` is the site's address, `http` or `https`, without a user name or a password.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
-- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `EMDASH_ENCRYPTION_KEY` and the provider's credential variables are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
+- `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `EMDASH_ENCRYPTION_KEY` and the credential variables of the provider and the repository hosts are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups. It takes `layout`, `groups`, `project`, `ref` and `sharedBindings`. The default `project` applies to `shared` sites only.
 
 `provision`, `reconcile` and `adopt` read further fields. The following config adds a provider and the shared project:
@@ -64,7 +64,7 @@ export default defineFleet({
 - `provider` is the platform the sites run on. `list`, `status` and `update` run without one. Every other command stops with exit code 2 when the config names none, except `adopt` for a `repo` site.
 - `namePrefix` replaces `emdash` in the resource names the tool derives from a site key, such as `emdash-bakery` and `emdash-bakery-media`. It is up to 14 lower-case letters, digits and hyphens.
 - `project` is the path of the site's Astro project, relative to the config.
-- `encryptionKeyEnv` names the environment variable that holds the encryption key `provision` gives a new site. Without it, `provision` generates the key. The variable can't be `EMDASH_ENCRYPTION_KEY`, which a project's own build reads, nor `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` or one of the provider's credential variables, whose value would become the site's key.
+- `encryptionKeyEnv` names the environment variable that holds the encryption key `provision` gives a new site. Without it, `provision` generates the key. The variable can't be `EMDASH_ENCRYPTION_KEY`, which a project's own build reads, nor `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN` or a credential variable of the provider or a repository host, whose value would become the site's key.
 - `sharedBindings` lists the storage bindings every site shares. Every other storage binding of the build gets a resource per site.
 - `resources` names the resources of an existing site that don't have the derived names: `worker`, `database`, `mediaStorage`, `sessionStore`, and `otherStorage` by binding name.
 
