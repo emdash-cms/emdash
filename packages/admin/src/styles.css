@@ -503,6 +503,19 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	}
 }
 
+.t-avatar {
+	transform: translateY(var(--shift, 0px)) scale(var(--scale-active, 1));
+	transform-origin: center;
+	transition: transform 320ms var(--avatar-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.t-avatar {
+		transition: none;
+		transform: none;
+	}
+}
+
 [data-sidebar-popup] {
 	width: var(--sidebar-width);
 	transition-property: transform, translate, opacity !important;

@@ -226,6 +226,30 @@ describe("Content list at phone width", () => {
 
 describe("Content list below 42rem", () => {
 	const title = "Announcing springtime collections and recommendations";
+	const bylineName = "Ada Lovelace";
+
+	function credit(id: string, displayName: string) {
+		return {
+			byline: {
+				id,
+				slug: id,
+				displayName,
+				bio: null,
+				avatarMediaId: null,
+				avatarStorageKey: null,
+				websiteUrl: null,
+				userId: null,
+				isGuest: false,
+				createdAt: "2025-01-01T00:00:00Z",
+				updatedAt: "2025-01-01T00:00:00Z",
+				locale: "en",
+				translationGroup: null,
+			},
+			sortOrder: 0,
+			roleLabel: null,
+			source: "explicit" as const,
+		};
+	}
 
 	function NarrowList({ width }: { width: number }) {
 		return (
@@ -241,6 +265,7 @@ describe("Content list below 42rem", () => {
 							draftRevisionId: "rev_draft",
 							locale: "fr",
 							data: { title },
+							bylines: [credit("ada", bylineName), credit("grace", "Grace Hopper")],
 						},
 					]}
 					i18n={{ defaultLocale: "en", locales: ["en", "fr"] }}
@@ -272,7 +297,7 @@ describe("Content list below 42rem", () => {
 			screen.getByRole("columnheader", { name: "Status", includeHidden: true }).element(),
 		).not.toBeVisible();
 		await expect.element(titleCell.getByText("Pending changes")).toBeVisible();
-		for (const text of ["fr", entryDate]) {
+		for (const text of ["fr", entryDate, bylineName]) {
 			const copies = visibleCopies(link.closest("tr")!, text);
 			expect(copies, text).toHaveLength(1);
 			expect(copies[0]!.closest("td"), text).toBe(link.closest("td"));
@@ -303,7 +328,7 @@ describe("Content list below 42rem", () => {
 			.getByRole("link", { name: title, exact: true })
 			.element()
 			.closest("td")!;
-		for (const text of ["fr", entryDate]) {
+		for (const text of ["fr", entryDate, bylineName]) {
 			const copies = visibleCopies(titleCell.closest("tr")!, text);
 			expect(copies, text).toHaveLength(1);
 			expect(copies[0]!.closest("td"), text).not.toBe(titleCell);

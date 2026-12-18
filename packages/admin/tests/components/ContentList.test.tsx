@@ -1469,6 +1469,61 @@ describe("ContentList", () => {
 		});
 	});
 
+	describe("bylines column", () => {
+		function credit(id: string, displayName: string, avatarStorageKey: string | null = null) {
+			return {
+				byline: {
+					id,
+					slug: id,
+					displayName,
+					bio: null,
+					avatarMediaId: avatarStorageKey ? `media_${id}` : null,
+					avatarStorageKey,
+					websiteUrl: null,
+					userId: null,
+					isGuest: false,
+					createdAt: "2025-01-01T00:00:00Z",
+					updatedAt: "2025-01-01T00:00:00Z",
+					locale: "en",
+					translationGroup: null,
+				},
+				sortOrder: 0,
+				roleLabel: null,
+				source: "explicit" as const,
+			};
+		}
+
+		it("shows the first byline and how many more, and names them all to screen readers", async () => {
+			const items = [
+				makeItem({ bylines: [credit("ada", "Ada Lovelace"), credit("grace", "Grace Hopper")] }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+			await expect.element(cell.getByText("+1", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Ada Lovelace and Grace Hopper");
+		});
+
+		it("leaves the cell empty for an entry without bylines", async () => {
+			const items = [makeItem({ bylines: [] })];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			await expect.element(firstRowCell("Bylines")).toBeEmptyDOMElement();
+		});
+
+		it("shows a byline's avatar from the media library", async () => {
+			const items = [makeItem({ bylines: [credit("ada", "Ada Lovelace", "ada.png")] })];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell).toHaveAccessibleName("Ada Lovelace");
+			expect(cell.element().querySelector("img")?.getAttribute("src")).toBe(
+				"/_emdash/api/media/file/ada.png",
+			);
+		});
+	});
+
 	describe("date column sources", () => {
 		it.each([
 			["UTC", "2026-11-25T02:32:22.335Z", "11/25/2026"],
@@ -1956,7 +2011,7 @@ describe("ContentList", () => {
 			await screen.rerender(listWithColumns(columns, { items: [], isLoading: true, listColumns }));
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "6");
+				.toHaveAttribute("colspan", "7");
 		});
 
 		it("isolates broken headers and cells while healthy columns and core rows remain", async () => {
@@ -2020,7 +2075,7 @@ describe("ContentList", () => {
 
 			await expect
 				.element(screen.getByRole("cell", { name: "Loading..." }))
-				.toHaveAttribute("colspan", "5");
+				.toHaveAttribute("colspan", "6");
 		});
 
 		it("does not render contributed columns in Trash", async () => {
