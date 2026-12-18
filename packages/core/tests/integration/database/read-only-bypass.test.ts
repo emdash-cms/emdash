@@ -195,6 +195,23 @@ describeEachDialect("migrations while read-only", (dialect) => {
 				expect(await bypassRow(ctx.db)).toBeNull();
 			});
 
+			it("leaves the row of a runner that wrote it after this run did", async () => {
+				const otherRun = JSON.stringify({ until: "2999-01-01T00:00:00.000Z", run: "other" });
+
+				const { applied } = await migrate({
+					"999_overlapping_run": {
+						async up(db) {
+							await sql`
+								UPDATE options SET value = ${otherRun} WHERE name = ${READ_ONLY_BYPASS_OPTION}
+							`.execute(db);
+						},
+					},
+				});
+
+				expect(applied).toEqual(["999_overlapping_run"]);
+				expect(await bypassRow(ctx.db)).toBe(otherRun);
+			});
+
 			it("writes the row only for migrations after the guard migration", async () => {
 				const statements: unknown[][] = [];
 				const fresh = createTestDatabase();

@@ -732,12 +732,15 @@ export async function runMigrations(
  * strand it. Between two of the migration's statements, never during one,
  * the expiry is refreshed once `refreshMs` has passed. SQLite evaluates
  * `'now'` once per statement, so a statement that starts under the bypass
- * finishes under it. The row is deleted when the run ends; after a crash the
- * triggers apply again once the expiry passes.
+ * finishes under it. The row carries the run's id, and the run deletes it at
+ * the end only while it still holds that id, so it never removes the row of a
+ * runner that wrote after it. After a crash the triggers apply again once the
+ * expiry passes.
  */
 class ReadOnlyBypass {
 	readonly #ttlSeconds: number;
 	readonly #refreshMs: number;
+	readonly #run = crypto.randomUUID();
 	#written = false;
 	#writtenAt = 0;
 
@@ -760,7 +763,11 @@ class ReadOnlyBypass {
 	async clear(db: Kysely<Database>): Promise<void> {
 		if (!this.#written) return;
 		try {
-			await sql`DELETE FROM options WHERE name = ${READ_ONLY_BYPASS_OPTION}`.execute(db);
+			await sql`
+				DELETE FROM options
+				WHERE name = ${READ_ONLY_BYPASS_OPTION}
+					AND json_extract(iif(json_valid(value), value, '{}'), '$.run') = ${this.#run}
+			`.execute(db);
 		} catch (error) {
 			console.error("[migrations] Failed to remove the read-only bypass:", error);
 		}
@@ -800,7 +807,9 @@ class ReadOnlyBypass {
 				${READ_ONLY_BYPASS_OPTION},
 				json_object(
 					'until',
-					strftime(${READ_ONLY_BYPASS_TIME_FORMAT}, 'now', ${`+${this.#ttlSeconds} seconds`})
+					strftime(${READ_ONLY_BYPASS_TIME_FORMAT}, 'now', ${`+${this.#ttlSeconds} seconds`}),
+					'run',
+					${this.#run}
 				)
 			)
 			ON CONFLICT (name) DO UPDATE SET value = excluded.value
