@@ -70,6 +70,7 @@ import {
 	type FieldType,
 	FIELD_TYPE_TO_COLUMN,
 	REPEATER_SUB_FIELD_TYPES,
+	isCollectionSeoSchemaType,
 	isIndexableFieldType,
 	isStoragelessField,
 	RESERVED_FIELD_SLUGS,
@@ -216,11 +217,16 @@ function parseCollectionAdmin(raw: string | null | undefined): CollectionAdminCo
 	const parsed: unknown = JSON.parse(raw);
 	if (!isRecord(parsed)) return undefined;
 	const listColumns = parsed.listColumns;
+	const seo =
+		isRecord(parsed.seo) && isCollectionSeoSchemaType(parsed.seo.schemaType)
+			? { schemaType: parsed.seo.schemaType }
+			: undefined;
 	return {
 		listColumns: Array.isArray(listColumns)
 			? listColumns.filter((value): value is string => typeof value === "string")
 			: undefined,
 		quickCreate: typeof parsed.quickCreate === "boolean" ? parsed.quickCreate : undefined,
+		...(seo ? { seo } : {}),
 	};
 }
 
@@ -1083,7 +1089,7 @@ export class SchemaRegistry {
 	 * Update a collection
 	 */
 	async updateCollection(slug: string, input: UpdateCollectionInput): Promise<Collection> {
-		let titleFieldChanged = false;
+		let headMetadataChanged = false;
 		const updated = await withTransaction(this.db, async (trx) => {
 			const existingRow = await trx
 				.selectFrom("_emdash_collections")
@@ -1154,7 +1160,11 @@ export class SchemaRegistry {
 			if (!row) {
 				throw new SchemaError("Failed to update collection", "UPDATE_FAILED");
 			}
-			titleFieldChanged = row.title_field !== existingRow.title_field;
+			headMetadataChanged =
+				row.title_field !== existingRow.title_field ||
+				row.url_pattern !== existingRow.url_pattern ||
+				row.routable !== existingRow.routable ||
+				row.admin_config !== existingRow.admin_config;
 
 			// Sync FTS state when the supports array changes (e.g. search toggled on/off)
 			if (input.supports !== undefined) {
@@ -1167,8 +1177,8 @@ export class SchemaRegistry {
 
 			return this.mapCollectionRow(row);
 		});
-		// Cached entries carry the collection's titleField, which getSeoMeta() reads.
-		if (titleFieldChanged) invalidateCollectionCache(slug);
+		// Cached entries carry titleField, urlPattern, routable, and seo.schemaType.
+		if (headMetadataChanged) invalidateCollectionCache(slug);
 		this.notifyTypegen();
 		return updated;
 	}

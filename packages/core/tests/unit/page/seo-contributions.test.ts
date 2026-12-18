@@ -18,6 +18,7 @@ import {
 	applySeoPanelToPageContext,
 	generateBaseSeoContributions,
 	generateSiteSeoContributions,
+	resolveSeoPanelPage,
 } from "../../../src/page/seo-contributions.js";
 import { peekSeoPanel, primeSeoPanel } from "../../../src/page/seo-panel.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
@@ -258,6 +259,22 @@ describe("applySeoPanelToPageContext", () => {
 		expect(templateRobots.seo?.robots).toBe("noindex");
 	});
 
+	it("does not double-prefix base-qualified root-relative canonicals when canonicalSiteUrl includes a base path", () => {
+		const result = applySeoPanelToPageContext(
+			createPage({
+				url: "https://example.com/blog/posts/a",
+				path: "/blog/posts/a",
+			}),
+			{ ...emptySeo, canonical: "/blog/posts/a" },
+			{
+				siteUrl: "https://example.com",
+				canonicalSiteUrl: "https://example.com/blog",
+			},
+		);
+
+		expect(result.canonical).toBe("https://example.com/blog/posts/a");
+	});
+
 	it("keeps JSON-LD consistent with the head tags (panel image and canonical)", () => {
 		const result = applySeoPanelToPageContext(
 			createPage({ articleMeta: { publishedTime: "2026-04-03T12:00:00.000Z" } }),
@@ -272,6 +289,87 @@ describe("applySeoPanelToPageContext", () => {
 			url: "https://example.com/posts/other-post",
 			mainEntityOfPage: { "@id": "https://example.com/posts/other-post" },
 		});
+	});
+
+	it("absolutizes relative page images identically for Open Graph, Twitter Card, and JSON-LD", () => {
+		const page = createPage({
+			url: "https://example.com/posts/hello/",
+			path: "/posts/hello/",
+			canonical: "https://example.com/posts/hello/",
+			image: "hero.png",
+		});
+
+		const contributions = generateBaseSeoContributions(page, null, undefined, {
+			siteSettings: { url: "https://example.com" },
+		});
+		const expected = "https://example.com/hero.png";
+
+		expect(contributions).toContainEqual({
+			kind: "property",
+			property: "og:image",
+			content: expected,
+		});
+		expect(contributions).toContainEqual({
+			kind: "meta",
+			name: "twitter:image",
+			content: expected,
+		});
+		const jsonld = contributions.find(
+			(c): c is Extract<typeof c, { kind: "jsonld" }> => c.kind === "jsonld",
+		);
+		const graph = (jsonld?.graph?.["@graph"] as Array<Record<string, unknown>>) ?? [];
+		const primaryImage = graph.find(
+			(n) => n["@id"] === "https://example.com/posts/hello/#primaryimage",
+		);
+		expect(primaryImage).toMatchObject({
+			"@type": "ImageObject",
+			url: expected,
+			contentUrl: expected,
+		});
+	});
+	it("falls back to the template image when the SEO panel image is malformed, has whitespace, or uses an unsafe scheme", () => {
+		const page = createPage({
+			image: "https://example.com/fallback-hero.jpg",
+			seo: { ogImage: "https://example.com/fallback-og.jpg" },
+		});
+
+		for (const badImage of [
+			"https://example.com/bad image.png",
+			"javascript:alert(1)",
+			"https://",
+			"//",
+			"///etc/passwd",
+		]) {
+			const overlaid = applySeoPanelToPageContext(
+				page,
+				{
+					title: null,
+					description: null,
+					image: badImage,
+					canonical: null,
+					noIndex: false,
+				},
+				{ siteUrl: "https://example.com" },
+			);
+			expect(overlaid.image).toBe("https://example.com/fallback-hero.jpg");
+			expect(overlaid.seo?.ogImage).toBe("https://example.com/fallback-og.jpg");
+		}
+	});
+
+	it("trims whitespace around SEO panel canonical values consistently with the sitemap", () => {
+		const page = createPage({ canonical: null });
+		const overlaid = applySeoPanelToPageContext(
+			page,
+			{
+				title: null,
+				description: null,
+				image: null,
+				canonical: " /posts/a ",
+				noIndex: false,
+			},
+			{ siteUrl: "https://example.com" },
+		);
+		expect(overlaid.canonical).toBe("https://example.com/posts/a");
 	});
 });
 
@@ -320,5 +418,30 @@ describe("SEO panel request cache", () => {
 	it("returns null outside a request context instead of throwing", async () => {
 		primeSeoPanel("posts", "01NOCTX", panelSeo);
 		expect(await peekSeoPanel("posts", "01NOCTX")).toBeNull();
+	});
+
+	it("partitions overlay cache per request so overlapping requests keep identical object identity", async () => {
+		const sharedPage: PublicPageContext = {
+			kind: "custom",
+			url: "https://request.example/shared",
+			path: "/shared",
+		};
+		const ctxA = testContext();
+		const ctxB = testContext();
+
+		const headA = await runWithContext(ctxA, () =>
+			resolveSeoPanelPage(sharedPage, "https://tenant-a.example"),
+		);
+		const headB = await runWithContext(ctxB, () =>
+			resolveSeoPanelPage(sharedPage, "https://tenant-b.example"),
+		);
+		const bodyA = await runWithContext(ctxA, () => resolveSeoPanelPage(sharedPage));
+		const bodyC = await runWithContext(testContext(), () => resolveSeoPanelPage(sharedPage));
+
+		expect(headA.siteUrl).toBe("https://tenant-a.example");
+		expect(headB.siteUrl).toBe("https://tenant-b.example");
+		expect(bodyA).toBe(headA);
+		expect(bodyC.siteUrl).toBe("https://request.example");
+		expect(bodyC.canonical).toBe("https://request.example/shared");
 	});
 });

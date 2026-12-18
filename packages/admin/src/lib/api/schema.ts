@@ -95,10 +95,16 @@ export interface SchemaCollection {
 	updatedAt: string;
 }
 
+export type CollectionSeoSchemaType = "BlogPosting" | "Article" | "NewsArticle" | "WebPage";
+
 export interface CollectionAdminConfig {
 	listColumns?: string[];
 	/** Show a "new entry" quick action on the dashboard. Defaults to true. */
 	quickCreate?: boolean;
+	/** Structured data settings for entries in this collection. */
+	seo?: {
+		schemaType?: CollectionSeoSchemaType;
+	};
 }
 
 export interface SchemaField {

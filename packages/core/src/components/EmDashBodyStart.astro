@@ -27,9 +27,11 @@ const runtime = getPageRuntime(Astro.locals as Record<string, unknown>);
 let html = "";
 
 if (runtime) {
-	// Same SEO panel overlay as <EmDashHead>, so body fragment hooks see
-	// the identical page context as head hooks (a request-cache read).
-	const contributions = await runtime.collectPageFragments(await resolveSeoPanelPage(page, undefined, virtualConfig));
+	// Same SEO panel overlay as <EmDashHead>, reusing any in-flight or already
+	// loaded site settings without issuing an extra DB query on routes that only
+	// render body fragments.
+	const resolvedPage = await resolveSeoPanelPage(page, undefined, virtualConfig);
+	const contributions = await runtime.collectPageFragments(resolvedPage);
 	html = renderFragments(contributions, "body:start");
 }
 ---

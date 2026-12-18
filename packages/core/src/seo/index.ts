@@ -30,11 +30,22 @@
  */
 
 import type { ContentSeo } from "../database/repositories/types.js";
-import { buildSeoImageUrl, resolveSeoCanonicalUrl } from "./media-url.js";
+import { resolveSeoCanonicalUrl, resolveValidSeoImageUrl } from "./media-url.js";
 import { getEntryTitleField } from "./title-field.js";
 
 export { getHreflangAlternates, getHreflangAlternatesWithDb } from "./hreflang.js";
 export type { HreflangAlternate, HreflangOptions } from "./hreflang.js";
+export { resolveEntryPublicUrl } from "./public-url.js";
+export type { ResolveEntryPublicUrlInput } from "./public-url.js";
+export {
+	normalizeCanonicalPath,
+	normalizeCanonicalUrl,
+	buildRequestCanonicalUrl,
+	resolveExplicitCanonicalUrl,
+	canonicalUrlsMatch,
+	resolvePageCanonicalUrl,
+} from "./canonical.js";
+export type { NormalizeCanonicalUrlOptions } from "./canonical.js";
 
 const TRAILING_SLASH_RE = /\/$/;
 
@@ -141,7 +152,7 @@ export function getSeoMeta<T>(content: SeoContentInput<T>, options: SeoMetaOptio
 		null;
 
 	// OG image: SEO image > default
-	const ogImage = seo.image ? buildSeoImageUrl(seo.image, siteUrl) : (defaultOgImage ?? null);
+	const ogImage = resolveValidSeoImageUrl(seo.image, siteUrl) ?? defaultOgImage ?? null;
 
 	// Canonical: explicit > path-based > null. The explicit value goes
 	// through the same resolver as the <EmDashHead> overlay, so a panel

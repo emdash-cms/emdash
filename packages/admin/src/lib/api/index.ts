@@ -103,6 +103,7 @@ export {
 
 // Schema (Content Type Builder)
 export {
+	type CollectionSeoSchemaType,
 	type FieldType,
 	type SchemaCollection,
 	type SchemaField,

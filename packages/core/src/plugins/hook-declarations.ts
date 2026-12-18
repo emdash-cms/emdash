@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import type { ContentItem as HostContentItem } from "../database/repositories/types.js";
+import { type PublicPageAuthorInput, sanitizePublicAuthor } from "../page/context.js";
 import { getRequestContext } from "../request-context.js";
 import {
 	contributionList,
@@ -237,10 +238,12 @@ const bylineInfoFields = {
 	avatarMediaId: anyValue,
 	locale: anyValue,
 	translationGroup: anyValue,
+	jobTitle: anyValue,
+	profileLinks: copiedValue,
 } as const satisfies FieldsOf<BylineInfo>;
 
 /** Query parameters the host defines for its own credentials. */
-const HOST_CREDENTIAL_QUERY_PARAMS: ReadonlySet<string> = new Set(["_preview"]);
+export const HOST_CREDENTIAL_QUERY_PARAMS: ReadonlySet<string> = new Set(["_preview"]);
 
 function decodeQueryName(raw: string): string {
 	try {
@@ -286,6 +289,28 @@ export type HookPageContext = PublicPageContext & {
 	preview: boolean;
 };
 
+function sanitizeDeliveredAuthors(value: unknown): unknown {
+	if (!Array.isArray(value)) return value;
+	const projected: BylineInfo[] = [];
+	for (const item of value) {
+		if (!item || typeof item !== "object") continue;
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- runtime object guard above; sanitizePublicAuthor projects only allowlisted public BylineInfo fields
+		projected.push(sanitizePublicAuthor(item as PublicPageAuthorInput));
+	}
+	return projected;
+}
+
+function sanitizeDeliveredGraphIds(value: unknown): unknown {
+	if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+	const projected: Record<string, string> = {};
+	for (const [key, idValue] of Object.entries(value)) {
+		if (typeof idValue === "string") {
+			projected[key] = String(withoutHostCredentials(idValue));
+		}
+	}
+	return projected;
+}
+
 const pageContentFields = {
 	collection: anyValue,
 	id: anyValue,
@@ -301,7 +326,7 @@ const pageContextFields = {
 	title: anyValue,
 	pageTitle: anyValue,
 	description: anyValue,
-	canonical: anyValue,
+	canonical: { deliver: withoutHostCredentials },
 	image: anyValue,
 	content: { fields: pageContentFields },
 	seo: copiedValue,
@@ -309,6 +334,10 @@ const pageContextFields = {
 	siteName: anyValue,
 	breadcrumbs: copiedValue,
 	siteUrl: anyValue,
+	canonicalQueryParams: copiedValue,
+	authors: { deliver: sanitizeDeliveredAuthors },
+	access: copiedValue,
+	graphIds: { deliver: sanitizeDeliveredGraphIds },
 	preview: { compute: isPreviewRender },
 } as const satisfies FieldsOf<HookPageContext>;
 
@@ -337,6 +366,12 @@ const pageMetadataContribution = z.discriminatedUnion("kind", [
 		kind: z.literal("jsonld"),
 		id: z.string().optional(),
 		graph: z.union([z.record(z.string(), z.unknown()), z.array(z.record(z.string(), z.unknown()))]),
+	}),
+	z.object({
+		kind: z.literal("jsonld-node"),
+		id: z.string().min(1),
+		node: z.record(z.string(), z.unknown()).optional(),
+		mode: z.enum(["replace", "merge", "remove"]),
 	}),
 ]);
 

@@ -37,6 +37,7 @@ if (Astro.cache?.enabled) {
 <Base
 	title={`Posts tagged "${term.label}"`}
 	description={`Posts tagged ${term.label}`}
+	canonicalQueryParams={["cursor"]}
 >
 	<h1>Tag: {term.label}</h1>
 
