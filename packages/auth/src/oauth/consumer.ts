@@ -34,7 +34,16 @@ export interface OAuthConsumerConfig {
 	 * Check if self-signup is allowed for this email domain
 	 */
 	canSelfSignup?: CanSelfSignup;
+	/**
+	 * Whether the site is read-only. While it is, a callback signs in only
+	 * accounts already linked to the provider account: it doesn't complete an
+	 * invite, sign up a user or link an account by email. Called only when the
+	 * callback would otherwise do one of those.
+	 */
+	isReadOnly?: IsReadOnly;
 }
+
+export type IsReadOnly = () => Promise<boolean>;
 
 /**
  * Generate an OAuth authorization URL
@@ -137,12 +146,19 @@ export async function handleOAuthCallback(
 	// When the flow carried an invite token, complete the invite instead of
 	// applying the self-signup policy.
 	if (storedState.inviteToken) {
-		return acceptInviteViaOAuth(adapter, providerName, profile, storedState.inviteToken);
+		return acceptInviteViaOAuth(
+			adapter,
+			providerName,
+			profile,
+			storedState.inviteToken,
+			config.isReadOnly,
+		);
 	}
 
 	// Find or create user
 	return findOrCreateOAuthUser(adapter, providerName, profile, config.canSelfSignup, {
 		requireVerifiedEmail: provider.requireVerifiedEmailForSignup,
+		isReadOnly: config.isReadOnly,
 	});
 }
 
@@ -159,6 +175,7 @@ export async function acceptInviteViaOAuth(
 	providerName: string,
 	profile: OAuthProfile,
 	inviteToken: string,
+	isReadOnly?: IsReadOnly,
 ): Promise<User> {
 	let invite: { email: string; role: RoleLevel };
 	try {
@@ -203,6 +220,8 @@ export async function acceptInviteViaOAuth(
 		await adapter.deleteToken(hashToken(inviteToken));
 		return markEmailVerifiedByProvider(adapter, user, profile);
 	}
+
+	await refuseWhileReadOnly(isReadOnly);
 
 	// The invited email already belongs to a user (invite already accepted, or a
 	// pre-existing account): link the OAuth account and consume the invite rather
@@ -372,6 +391,8 @@ export async function findOrCreateOAuthUser(
 	options?: {
 		/** Refuse self-signup when the provider has not verified the email */
 		requireVerifiedEmail?: boolean;
+		/** See {@link OAuthConsumerConfig.isReadOnly}. */
+		isReadOnly?: IsReadOnly;
 	},
 ): Promise<User> {
 	// Check if OAuth account already linked
@@ -383,6 +404,8 @@ export async function findOrCreateOAuthUser(
 		}
 		return markEmailVerifiedByProvider(adapter, user, profile);
 	}
+
+	await refuseWhileReadOnly(options?.isReadOnly);
 
 	// Check if user with this email exists (auto-link)
 	// Only auto-link when the provider has verified the email to prevent
@@ -443,6 +466,15 @@ export async function findOrCreateOAuthUser(
 	}
 
 	throw new OAuthError("signup_not_allowed", "Self-signup not allowed for this email domain");
+}
+
+async function refuseWhileReadOnly(isReadOnly: IsReadOnly | undefined): Promise<void> {
+	if (isReadOnly && (await isReadOnly())) {
+		throw new OAuthError(
+			"site_read_only",
+			"This site is read-only; only accounts already linked can sign in",
+		);
+	}
 }
 
 function markEmailVerifiedByProvider(
@@ -523,7 +555,8 @@ export class OAuthError extends Error {
 			| "invite_invalid"
 			| "invite_email_mismatch"
 			| "invite_email_unverified"
-			| "id_token_invalid",
+			| "id_token_invalid"
+			| "site_read_only",
 		message: string,
 	) {
 		super(message);

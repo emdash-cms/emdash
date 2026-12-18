@@ -110,12 +110,17 @@ export function shouldRunSystemCleanup(currentTime: Date, lastRunAt?: Date | nul
  *   corresponding files in object storage are not removed.
  * @param invalidateRouteCache - Purges route cache tags; called with the media
  *   tags of the stored files this run removed.
+ * @param options.readOnly - The site is read-only: skip removing abandoned
+ *   pending media and pruning revisions, the steps that write guarded tables.
+ *   They report 0.
  */
 export async function runSystemCleanup(
 	db: Kysely<Database>,
 	storage?: Storage,
 	invalidateRouteCache?: (tags: string[]) => Promise<void>,
+	options: { readOnly?: boolean } = {},
 ): Promise<CleanupResult> {
+	const readOnly = options.readOnly === true;
 	const removedKeys: string[] = [];
 	const result: CleanupResult = {
 		challenges: -1,
@@ -151,31 +156,36 @@ export async function runSystemCleanup(
 
 	// 3. Pending media uploads (abandoned after 1 hour)
 	//    Delete DB rows first, then remove corresponding files from storage.
-	try {
-		const mediaRepo = new MediaRepository(db);
-		const orphanedKeys = await mediaRepo.cleanupPendingUploads();
-		result.pendingUploads = orphanedKeys.length;
+	if (readOnly) {
+		result.pendingUploads = 0;
+		result.pendingUploadFiles = 0;
+	} else {
+		try {
+			const mediaRepo = new MediaRepository(db);
+			const orphanedKeys = await mediaRepo.cleanupPendingUploads();
+			result.pendingUploads = orphanedKeys.length;
 
-		// Delete orphaned files from object storage
-		if (storage && orphanedKeys.length > 0) {
-			let filesDeleted = 0;
-			for (const key of orphanedKeys) {
-				try {
-					await storage.delete(key);
-					filesDeleted++;
-					removedKeys.push(key);
-				} catch (error) {
-					// Log per-file failures but continue -- storage.delete is
-					// documented as idempotent, so this is an unexpected error.
-					console.error(`[cleanup] Failed to delete storage file ${key}:`, error);
+			// Delete orphaned files from object storage
+			if (storage && orphanedKeys.length > 0) {
+				let filesDeleted = 0;
+				for (const key of orphanedKeys) {
+					try {
+						await storage.delete(key);
+						filesDeleted++;
+						removedKeys.push(key);
+					} catch (error) {
+						// Log per-file failures but continue -- storage.delete is
+						// documented as idempotent, so this is an unexpected error.
+						console.error(`[cleanup] Failed to delete storage file ${key}:`, error);
+					}
 				}
+				result.pendingUploadFiles = filesDeleted;
+			} else {
+				result.pendingUploadFiles = 0;
 			}
-			result.pendingUploadFiles = filesDeleted;
-		} else {
-			result.pendingUploadFiles = 0;
+		} catch (error) {
+			console.error("[cleanup] Failed to clean pending uploads:", error);
 		}
-	} catch (error) {
-		console.error("[cleanup] Failed to clean pending uploads:", error);
 	}
 
 	// 4. Uploaded objects that lost publication races or outlived their media row
@@ -257,10 +267,14 @@ export async function runSystemCleanup(
 		console.error("[cleanup] Failed to clean expired device codes:", error);
 	}
 
-	try {
-		result.revisionsPruned = await pruneQueuedRevisions(db);
-	} catch (error) {
-		console.error("[cleanup] Failed to prune revisions:", error);
+	if (readOnly) {
+		result.revisionsPruned = 0;
+	} else {
+		try {
+			result.revisionsPruned = await pruneQueuedRevisions(db);
+		} catch (error) {
+			console.error("[cleanup] Failed to prune revisions:", error);
+		}
 	}
 
 	try {

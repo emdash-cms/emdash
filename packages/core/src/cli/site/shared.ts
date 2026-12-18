@@ -61,7 +61,28 @@ const TRANSFER_MESSAGES: Readonly<Record<string, string>> = {
 	TRANSFER_DECISIONS_INVALID: "The import decisions are invalid.",
 	TRANSFER_VERIFICATION_FAILED:
 		"The imported site did not verify against the package, so no receipt was issued. Do not use this site; import into a fresh one.",
+	SITE_READ_ONLY:
+		"This site is read-only, so the change was refused. An administrator can turn read-only mode off with `emdash site read-only off`.",
 };
+
+/** Codes a retry can't change: the site refuses writes until someone acts. */
+const FINAL_CODES = new Set(["TRANSFER_IMPORT_IN_PROGRESS", "SITE_READ_ONLY"]);
+
+const UNPRINTABLE = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
+
+/** Text from the server, safe to print to a terminal: line breaks kept, other control and bidi formatting characters dropped. */
+export function printableText(text: string): string {
+	return text
+		.split("\n")
+		.map((line) => line.replace(UNPRINTABLE, ""))
+		.join("\n");
+}
+
+function readOnlyNote(details: Record<string, unknown> | undefined): string {
+	const message = details?.message;
+	if (typeof message !== "string" || !message.trim()) return "";
+	return `\nMessage from the administrator: ${printableText(message)}`;
+}
 
 const TRANSFORMATION_LABELS: Readonly<
 	Record<ExportTransformationCode | ImportTransformationCode, string>
@@ -101,9 +122,10 @@ function withServerDetail(friendly: string, serverMessage: string): string {
 export function describeError(error: unknown): CliErrorInfo {
 	if (error instanceof EmDashApiError) {
 		const friendly = TRANSFER_MESSAGES[error.code];
+		const note = error.code === "SITE_READ_ONLY" ? readOnlyNote(error.details) : "";
 		return {
 			code: error.code,
-			message: friendly ? withServerDetail(friendly, error.message) : error.message,
+			message: `${friendly ? withServerDetail(friendly, error.message) : error.message}${note}`,
 		};
 	}
 	if (error instanceof SiteTransferCliError) {
@@ -172,7 +194,7 @@ const MAX_BACKOFF_MS = 8000;
 /** Network failures, timeouts, rate limits, and server errors are worth another try. */
 export function isTransient(error: unknown): boolean {
 	if (error instanceof EmDashApiError) {
-		if (error.code === "TRANSFER_IMPORT_IN_PROGRESS") return false;
+		if (FINAL_CODES.has(error.code)) return false;
 		return error.status === 408 || error.status === 429 || error.status >= 500;
 	}
 	if (error instanceof SiteTransferCliError || isTransferError(error)) return false;

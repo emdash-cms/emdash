@@ -196,6 +196,11 @@ export interface EmDashManifest {
 	/** Whether requests that end in a 404 are recorded in the 404 log. False when `notFoundLog: false` is set. */
 	notFoundLog?: boolean;
 	/**
+	 * Read-only mode, or null when it is off. Fields are null when the stored
+	 * state is malformed, which still counts as on.
+	 */
+	readOnly?: { message: string | null; enabledAt: string | null } | null;
+	/**
 	 * i18n configuration from Astro config.
 	 * Only present when i18n is enabled (multiple locales configured).
 	 */
@@ -798,4 +803,7 @@ export interface EmDashHandlers {
 	 * it's only meaningful when an FTS5-capable runtime is wired in.
 	 */
 	ensureSearchHealthy?: () => Promise<void>;
+
+	/** Whether read-only mode is on, read on the primary database rather than a read replica. */
+	isSiteReadOnlyOnPrimary?: () => Promise<boolean>;
 }

@@ -184,6 +184,8 @@ import { COMMIT, VERSION } from "./version.js";
 
 const LEADING_SLASH_PATTERN = /^\//;
 const LOCALE_CASING_REPAIR_OPTION = "emdash:repair_locale_casing";
+const LOCALE_CASING_REPAIR_DEFERRED =
+	"EmDash: The site is read-only; the locale casing repair runs at the first start-up after the mode is off";
 const SETUP_COMPLETE_OPTION = "emdash:setup_complete";
 
 const PLUGIN_COMMENT_STATUSES = new Set<string>(["approved", "pending", "spam"]);
@@ -308,6 +310,7 @@ import {
 	type CommentHookRunner,
 } from "./comments/service.js";
 import { validateEncryptionKeyAtStartup } from "./config/secrets.js";
+import { isReadOnlyGuardError } from "./database/read-only-guard.js";
 import { OptionsRepository } from "./database/repositories/options.js";
 import type { Database } from "./database/types.js";
 import { getDb } from "./loader.js";
@@ -354,6 +357,7 @@ import {
 	syncDeclaredStorageIndexes,
 	type StorageIndexSyncResult,
 } from "./plugins/storage-indexes.js";
+import { parseReadOnlyState, READ_ONLY_OPTION } from "./read-only.js";
 import { getRegistryConfigInput, resolveManifestRegistryConfig } from "./registry/config.js";
 import { requestCached } from "./request-cache.js";
 import { getRequestContext } from "./request-context.js";
@@ -369,7 +373,14 @@ import { SchemaError, SchemaRegistry } from "./schema/registry.js";
 import { FTSManager } from "./search/fts-manager.js";
 import { invalidateSiteSettingsCache } from "./settings/index.js";
 import type { Storage } from "./storage/types.js";
-import { assertSiteWriteAllowed } from "./transfer/fence.js";
+import {
+	assertSiteWriteAllowed,
+	isSiteReadOnly,
+	readSiteWriteFence,
+	recordSiteWrite,
+	SiteWriteBlockedError,
+	type SiteWriteFenceStatus,
+} from "./transfer/fence.js";
 
 const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"data",
@@ -772,6 +783,29 @@ export interface EmDashRuntimeParts {
 	};
 	runtimeDeps: RuntimeDependencies;
 	pipelineRef: { current: HookPipeline };
+	/** Shared with the cron executor's pause guard, so a change of state logs once. */
+	noteSchedulerReadOnly?: (readOnly: boolean) => void;
+	/**
+	 * Configured plugins with no `_plugin_state` row that start-up left
+	 * disabled because the site was read-only. They stay disabled, without an
+	 * install, until the first start-up after the mode is off.
+	 */
+	readOnlyUninstalledPlugins?: ReadonlySet<string>;
+}
+
+function createSchedulerReadOnlyLog(): (readOnly: boolean) => void {
+	let previous: boolean | undefined;
+	return (readOnly) => {
+		if (readOnly === previous) return;
+		if (readOnly) {
+			console.log(
+				"[scheduler] The site is read-only: plugin cron, scheduled publishing, revision pruning and pending media removal are paused, and scheduled backups take one archive",
+			);
+		} else if (previous) {
+			console.log("[scheduler] The site is no longer read-only: paused scheduled work resumes");
+		}
+		previous = readOnly;
+	};
 }
 
 function listConflict() {
@@ -1155,6 +1189,8 @@ export class EmDashRuntime {
 	private runtimeDeps: RuntimeDependencies;
 	/** Mutable ref for the cron invokeCronHook closure to read the current pipeline */
 	private pipelineRef!: { current: HookPipeline };
+	private readonly noteSchedulerReadOnly: (readOnly: boolean) => void;
+	private readonly readOnlyUninstalledPlugins: ReadonlySet<string>;
 	private readonly commentModerationInProgress = new Set<string>();
 
 	/**
@@ -1207,6 +1243,8 @@ export class EmDashRuntime {
 		this.pipelineFactoryOptions = parts.pipelineFactoryOptions;
 		this.runtimeDeps = parts.runtimeDeps;
 		this.pipelineRef = parts.pipelineRef;
+		this.noteSchedulerReadOnly = parts.noteSchedulerReadOnly ?? createSchedulerReadOnlyLog();
+		this.readOnlyUninstalledPlugins = parts.readOnlyUninstalledPlugins ?? new Set();
 	}
 
 	/**
@@ -1239,8 +1277,10 @@ export class EmDashRuntime {
 		onPublished?: (refs: PublishedRef[]) => Promise<void>,
 		upcomingUntil?: Date,
 		currentTime: Date = this.runtimeDeps.now?.() ?? new Date(),
+		fence?: SiteWriteFenceStatus,
 	): Promise<ScheduledSweepResult> {
-		const recordWrite = await assertSiteWriteAllowed(this.db);
+		const status = fence ?? (await readSiteWriteFence(this.db));
+		if (status.error) throw new SiteWriteBlockedError(status.error);
 		const invalidate = this.pluginContentCacheInvalidator;
 		const result = await sweepScheduledContent(this.db, {
 			publish: (collection, id, options) =>
@@ -1257,7 +1297,7 @@ export class EmDashRuntime {
 			currentTime,
 			upcomingUntil,
 		});
-		if (result.published.length > 0) await recordWrite();
+		if (result.published.length > 0 && status.exportRunning) await recordSiteWrite(this.db);
 		return result;
 	}
 
@@ -1286,7 +1326,12 @@ export class EmDashRuntime {
 				currentTime = now();
 			}
 			if (currentTime < next) break;
-			const result = await this.publishScheduledWithFence(onPublished, until, currentTime);
+			const fence = await readSiteWriteFence(this.db);
+			if (fence.readOnly) {
+				this.noteSchedulerReadOnly(true);
+				break;
+			}
+			const result = await this.publishScheduledWithFence(onPublished, until, currentTime, fence);
 			published.push(...result.published);
 			// A `scheduled_at` stored in a non-canonical format can sort after the
 			// current time while parsing to a time at or before it.
@@ -1387,15 +1432,23 @@ export class EmDashRuntime {
 		},
 		currentTime: Date,
 	): Promise<{ published: PublishedRef[] }> {
+		const fence = await readSiteWriteFence(this.db);
+		const { readOnly } = fence;
+		if (fence.error?.code !== "TRANSFER_FENCE_CHECK_FAILED") {
+			this.noteSchedulerReadOnly(readOnly !== null);
+		}
 		let sweep: ScheduledSweepResult = { published: [], nextScheduledAt: null };
-		try {
-			sweep = await this.publishScheduledWithFence(
-				options.onPublished,
-				options.upcomingUntil,
-				currentTime,
-			);
-		} catch (error) {
-			console.error("[scheduled-publish] Sweep failed:", error);
+		if (!readOnly) {
+			try {
+				sweep = await this.publishScheduledWithFence(
+					options.onPublished,
+					options.upcomingUntil,
+					currentTime,
+					fence,
+				);
+			} catch (error) {
+				console.error("[scheduled-publish] Sweep failed:", error);
+			}
 		}
 
 		// Runs alongside the maintenance below so slow cleanup or backups cannot
@@ -1412,7 +1465,7 @@ export class EmDashRuntime {
 					})
 				: undefined;
 
-		await this.runSystemCleanupIfDue(currentTime);
+		await this.runSystemCleanupIfDue(currentTime, readOnly !== null);
 
 		// Retry any plugin storage-index sync that did not complete earlier in
 		// this tick or in a previous tick.
@@ -1423,7 +1476,7 @@ export class EmDashRuntime {
 		}
 
 		// Never throws; no-op unless scheduled backups are enabled and due.
-		await maybeRunScheduledBackup(this.db, this.storage ?? undefined);
+		await maybeRunScheduledBackup(this.db, this.storage ?? undefined, readOnly);
 		await recordSchedulerHeartbeatSafely(this.db, currentTime);
 
 		const published = [...sweep.published];
@@ -1437,7 +1490,7 @@ export class EmDashRuntime {
 		return shouldRunSystemCleanupNow(currentTime, this.lastSystemCleanupAt);
 	}
 
-	private async runSystemCleanupIfDue(currentTime: Date): Promise<void> {
+	private async runSystemCleanupIfDue(currentTime: Date, readOnly: boolean): Promise<void> {
 		if (!this.shouldRunSystemCleanup(currentTime)) return;
 		this.lastSystemCleanupAt = currentTime;
 		try {
@@ -1445,6 +1498,7 @@ export class EmDashRuntime {
 				this.db,
 				this.storage ?? undefined,
 				this.pluginContentCacheInvalidator,
+				{ readOnly },
 			);
 		} catch (error) {
 			console.error("[cleanup] System cleanup failed:", error);
@@ -2289,7 +2343,7 @@ export class EmDashRuntime {
 		}
 		this.pluginStateSnapshot = snapshot;
 		for (const pluginId of this.pluginStates.keys()) {
-			if (states.has(pluginId)) continue;
+			if (states.has(pluginId) || this.readOnlyUninstalledPlugins.has(pluginId)) continue;
 			this.pluginStates.delete(pluginId);
 			this.pluginRefreshFailures.delete(pluginId);
 			const configured =
@@ -2693,16 +2747,28 @@ export class EmDashRuntime {
 		};
 
 		const readSiteInfo = async (readDb: Kysely<Database>) => {
-			const siteOpts = await new OptionsRepository(readDb).getMany([
-				"site:title",
-				"emdash:site_title",
-				"site:url",
-				"emdash:site_url",
-				"emdash:locale",
-				LOCALE_CASING_REPAIR_OPTION,
-				AUTO_SEED_COMPLETE_OPTION,
-				SETUP_COMPLETE_OPTION,
-			]);
+			const rows = await readDb
+				.selectFrom("options")
+				.select(["name", "value"])
+				.where("name", "in", [
+					"site:title",
+					"emdash:site_title",
+					"site:url",
+					"emdash:site_url",
+					"emdash:locale",
+					LOCALE_CASING_REPAIR_OPTION,
+					AUTO_SEED_COMPLETE_OPTION,
+					SETUP_COMPLETE_OPTION,
+					READ_ONLY_OPTION,
+				])
+				.execute();
+			const siteOpts = new Map<string, unknown>();
+			for (const row of rows) {
+				if (row.name !== READ_ONLY_OPTION) siteOpts.set(row.name, JSON.parse(row.value));
+			}
+			const readOnlyState = parseReadOnlyState(
+				rows.find((row) => row.name === READ_ONLY_OPTION)?.value,
+			);
 			const siteTitle = resolveSiteTitle(
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
@@ -2728,6 +2794,7 @@ export class EmDashRuntime {
 					typeof repairVersion === "string" ? repairVersion : undefined,
 				seedComplete: siteOpts.get(AUTO_SEED_COMPLETE_OPTION) === true,
 				setupDone: siteOpts.get(SETUP_COMPLETE_OPTION) === true,
+				readOnly: readOnlyState !== null,
 			};
 		};
 
@@ -2911,10 +2978,22 @@ export class EmDashRuntime {
 				storedLocaleCasingRepairVersion !== undefined) &&
 			storedLocaleCasingRepairVersion !== localeCasingRepairVersion
 		) {
-			await phase("rt.locale", "Repair locale casing", async () => {
-				await repairLocaleCasing(db, configuredLocales);
-				await new OptionsRepository(db).set(LOCALE_CASING_REPAIR_OPTION, localeCasingRepairVersion);
-			});
+			if (reads.site?.readOnly) {
+				console.log(LOCALE_CASING_REPAIR_DEFERRED);
+			} else {
+				await phase("rt.locale", "Repair locale casing", async () => {
+					try {
+						await repairLocaleCasing(db, configuredLocales);
+						await new OptionsRepository(db).set(
+							LOCALE_CASING_REPAIR_OPTION,
+							localeCasingRepairVersion,
+						);
+					} catch (error) {
+						if (!isReadOnlyGuardError(error)) throw error;
+						console.log(LOCALE_CASING_REPAIR_DEFERRED);
+					}
+				});
+			}
 		}
 
 		// Auto-seed the default schema for a first load that skipped the setup
@@ -2974,6 +3053,36 @@ export class EmDashRuntime {
 
 		// The read connection is single-use; everything below uses the singleton.
 		await disposeReadDb();
+
+		// Start-up installs a configured plugin that has no state row, and its
+		// install and activate hooks write plugin data, so while the site is
+		// read-only it stays disabled. The cold-start read can come from a
+		// replica, so this re-reads the flag on the singleton, which reads the
+		// primary.
+		const readOnlyUninstalledPlugins = new Set<string>();
+		const unrecordedConfigPlugins =
+			ownsConfiguredDb && pluginStatesRead
+				? [...deps.plugins, ...deps.sandboxedPluginEntries]
+						.map((plugin) => plugin.id)
+						.filter((pluginId) => !pluginStates.has(pluginId))
+				: [];
+		if (unrecordedConfigPlugins.length > 0) {
+			let readOnly = reads.site?.readOnly ?? false;
+			try {
+				readOnly = await isSiteReadOnly(db);
+			} catch (error) {
+				console.warn("EmDash: Failed to re-read read-only mode on the primary database:", error);
+			}
+			if (readOnly) {
+				for (const pluginId of unrecordedConfigPlugins) {
+					readOnlyUninstalledPlugins.add(pluginId);
+					pluginStates.set(pluginId, "inactive");
+				}
+				console.log(
+					`EmDash: The site is read-only; newly configured plugins stay disabled until the first start-up after the mode is off: ${[...readOnlyUninstalledPlugins].join(", ")}`,
+				);
+			}
+		}
 
 		const enabledPlugins = new Set<string>();
 		for (const plugin of deps.plugins) {
@@ -3278,13 +3387,18 @@ export class EmDashRuntime {
 
 		let cronExecutor: CronExecutor | null = null;
 		let cronScheduler: CronScheduler | null = null;
+		const noteSchedulerReadOnly = createSchedulerReadOnlyLog();
 		// Populated with the constructed runtime just before this method returns,
 		// so the timer scheduler's cleanup can route scheduled publishing through
 		// the runtime wrapper (firing content:afterPublish hooks). The first tick
 		// is ≥1s out, well after the synchronous assignment below.
 		await phase("rt.cron", "Cron init", async () => {
 			try {
-				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now);
+				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now, async () => {
+					const readOnly = await isSiteReadOnly(resolveDb());
+					noteSchedulerReadOnly(readOnly);
+					return readOnly;
+				});
 				// Plugin schedules are always database-backed. On long-lived runtimes this
 				// callback also wakes the timer; on Cloudflare the external Cron Trigger
 				// drives execution, so rescheduling is intentionally a no-op.
@@ -3351,6 +3465,8 @@ export class EmDashRuntime {
 			pipelineFactoryOptions,
 			runtimeDeps: deps,
 			pipelineRef,
+			noteSchedulerReadOnly,
+			readOnlyUninstalledPlugins,
 		});
 		runtime.pipelineFactoryOptions.contentCreate = contentCreate;
 		pipeline.setContextFactory({ contentCreate });
@@ -4321,6 +4437,19 @@ export class EmDashRuntime {
 			registry,
 			registryConfigurationError,
 		};
+	}
+
+	/**
+	 * Whether read-only mode is on, read on the primary database. On SQLite,
+	 * libSQL and D1 that is the singleton: a request's scoped db can be a D1
+	 * session that reads a replica, while the singleton goes through the plain
+	 * binding. Elsewhere the singleton's connection can belong to an earlier
+	 * request, so the request's own db is used, which for EmDash routes reads
+	 * the primary uncached.
+	 */
+	async isSiteReadOnlyOnPrimary(): Promise<boolean> {
+		const usesRequestDb = getRequestContext()?.dbIsIsolated || !isSqlite(this._db);
+		return isSiteReadOnly(usesRequestDb ? this.db : this._db);
 	}
 
 	/**

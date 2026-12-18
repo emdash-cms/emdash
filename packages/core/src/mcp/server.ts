@@ -56,6 +56,7 @@ import { menuTag, siteSettingsTag, taxonomyTag } from "../cache/chrome-tags.js";
 import { invalidateRouteCache } from "../cache/route-cache.js";
 import { convertDataForRead, convertDataForWrite } from "../client/portable-text.js";
 import type { FieldSchema } from "../client/portable-text.js";
+import { isReadOnlyGuardError } from "../database/read-only-guard.js";
 import type { EditorialAnchor } from "../database/repositories/editorial-threads.js";
 import { decodeCursor, InvalidCursorError } from "../database/repositories/types.js";
 import {
@@ -65,6 +66,7 @@ import {
 import { resolveConfiguredLocale } from "../i18n/config.js";
 import { isRouteCachedMedia, mediaCacheTag } from "../media/image-endpoint.js";
 import type { RouteCallerInput } from "../plugins/routes.js";
+import { SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE } from "../read-only.js";
 import {
 	TRANSFER_SCOPES,
 	type TransferApprovalAction,
@@ -532,6 +534,7 @@ class EmDashAuthError extends Error {
  * ignored — the field is reserved for stable string codes.
  */
 function respondHandlerError(error: unknown, fallbackCode = "INTERNAL_ERROR"): ErrorEnvelope {
+	if (isReadOnlyGuardError(error)) return respondError(SITE_READ_ONLY_CODE, SITE_READ_ONLY_MESSAGE);
 	let code = fallbackCode;
 	let message: string;
 	let details: Record<string, unknown> | undefined;
@@ -985,10 +988,13 @@ export function createMcpServer(
 	// POST, so the fence middleware leaves the endpoint to this per-tool
 	// check: every tool is fenced unless it is annotated `readOnlyHint: true`
 	// or is a transfer tool. A tool annotated read-only must never write.
+	// Plugin tools register without the annotation, so read-only mode lets
+	// them run and the guard triggers refuse their writes.
 	//
 	// Type-erased on purpose — the SDK's overloads are too narrow for a
 	// generic wrapper, but the runtime contract (callback returns the tool
 	// result envelope) holds for every registered tool.
+	const registeredPluginNames = new Set<string>();
 	const originalRegisterTool = server.registerTool.bind(server);
 	(server as { registerTool: typeof server.registerTool }).registerTool = ((
 		name: string,
@@ -996,6 +1002,7 @@ export function createMcpServer(
 		callback: (...callbackArgs: unknown[]) => Promise<SuccessEnvelope | ErrorEnvelope>,
 	) => {
 		const fenced = config.annotations?.readOnlyHint !== true && !TRANSFER_TOOL_NAMES.has(name);
+		const scope = { readOnly: !registeredPluginNames.has(name) };
 		const wrapped = async (
 			...callbackArgs: unknown[]
 		): Promise<SuccessEnvelope | ErrorEnvelope> => {
@@ -1004,12 +1011,15 @@ export function createMcpServer(
 				// The SDK passes the request extra as the last callback argument.
 				const extra = callbackArgs.at(-1) as { authInfo?: { extra?: Record<string, unknown> } };
 				const { db } = getEmDash(extra);
-				const fence = await readSiteWriteFence(db);
-				if (fence.error) return respondError(fence.error.code, fence.error.message);
+				const fence = await readSiteWriteFence(db, scope);
+				if (fence.error) {
+					return respondError(fence.error.code, fence.error.message, fence.error.readOnly);
+				}
 				const result = await callback(...callbackArgs);
 				// Recorded after the write so an export whose fence was captured
-				// while this tool ran still sees it.
-				if (fence.exportRunning && !("isError" in result && result.isError)) {
+				// while this tool ran still sees it. While frozen, what passes the
+				// fence can't change portable data.
+				if (fence.exportRunning && !fence.readOnly && !("isError" in result && result.isError)) {
 					await recordSiteWrite(db);
 				}
 				return result;
@@ -1022,7 +1032,6 @@ export function createMcpServer(
 		)(name, config, wrapped);
 	}) as typeof server.registerTool;
 
-	const registeredPluginNames = new Set<string>();
 	for (const tool of pluginTools) {
 		if (!Object.hasOwn(Permissions, tool.permission)) continue;
 		const name = pluginToolName(tool.pluginId, tool.name);

@@ -25,7 +25,8 @@ export const POST: APIRoute = async ({ params, locals }) => {
 	const denied = requirePerm(user, "plugins:manage");
 	if (denied) return denied;
 
-	const writeFence = await checkSiteWriteFence(emdash.db);
+	// Disabling stops a misbehaving plugin, so read-only mode allows it.
+	const writeFence = await checkSiteWriteFence(emdash.db, { readOnly: false });
 	if (writeFence) return writeFence;
 
 	if (!id) {

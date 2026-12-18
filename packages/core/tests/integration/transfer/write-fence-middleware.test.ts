@@ -61,16 +61,21 @@ const UNFENCED_WRITES: Array<[string, string]> = [
 	["POST", "/_emdash/api/auth/logout"],
 	["POST", "/_emdash/api/auth/passkey/verify"],
 	["POST", "/_emdash/api/oauth/token"],
-	["PUT", "/_emdash/api/admin/users/01ABC"],
-	["POST", "/_emdash/api/admin/api-tokens"],
-	["POST", "/_emdash/api/admin/oauth-clients"],
-	["POST", "/_emdash/api/admin/allowed-domains"],
 	["POST", "/_emdash/api/setup/dev-bypass"],
 	["POST", "/_emdash/api/typegen"],
 	["POST", "/_emdash/api/settings/cache/invalidate"],
 	["POST", "/_emdash/api/mcp"],
 	["POST", "/_emdash/api/visual-editing/action-token"],
 	["POST", "/_emdash/api/visual-editing/action-token/"],
+	["POST", "/some/site/page"],
+];
+
+/** Identity changes, room joins and editorial threads: fenced by read-only mode alone. */
+const READ_ONLY_ONLY_WRITES: Array<[string, string]> = [
+	["PUT", "/_emdash/api/admin/users/01ABC"],
+	["POST", "/_emdash/api/admin/api-tokens"],
+	["POST", "/_emdash/api/admin/oauth-clients"],
+	["POST", "/_emdash/api/admin/allowed-domains"],
 	["POST", "/_emdash/api/content/posts/01ABC/room"],
 	["POST", "/_emdash/api/content/posts/01ABC/threads"],
 	["PATCH", "/_emdash/api/content/posts/01ABC/threads/anchors"],
@@ -78,7 +83,6 @@ const UNFENCED_WRITES: Array<[string, string]> = [
 	["DELETE", "/_emdash/api/content/posts/01ABC/threads/01DEF"],
 	["POST", "/_emdash/api/content/posts/01ABC/threads/01DEF/comments"],
 	["PATCH", "/_emdash/api/content/posts/01ABC/threads/01DEF/comments/01GHI"],
-	["POST", "/some/site/page"],
 ];
 
 /** Plugin lifecycle routes check the fence themselves; the middleware only records their writes. */
@@ -107,15 +111,26 @@ describe("siteWriteFenceScope", () => {
 		expect(siteWriteFenceScope(method, pathname)).toBeNull();
 	});
 
+	it.each(READ_ONLY_ONLY_WRITES)("fences %s %s for read-only mode alone", (method, pathname) => {
+		expect(siteWriteFenceScope(method, pathname)).toEqual({
+			transfer: false,
+			mediaUsage: false,
+			readOnly: true,
+			recordWrite: false,
+		});
+	});
+
 	it("applies the media usage fence only to its original paths", () => {
 		expect(siteWriteFenceScope("POST", "/_emdash/api/content/posts")).toEqual({
 			transfer: true,
 			mediaUsage: true,
+			readOnly: true,
 			recordWrite: true,
 		});
 		expect(siteWriteFenceScope("POST", "/_emdash/api/media")).toEqual({
 			transfer: true,
 			mediaUsage: false,
+			readOnly: true,
 			recordWrite: true,
 		});
 	});
@@ -124,6 +139,7 @@ describe("siteWriteFenceScope", () => {
 		expect(siteWriteFenceScope(method, pathname)).toEqual({
 			transfer: false,
 			mediaUsage: false,
+			readOnly: false,
 			recordWrite: true,
 		});
 	});
@@ -132,6 +148,7 @@ describe("siteWriteFenceScope", () => {
 		expect(siteWriteFenceScope(method, pathname)).toEqual({
 			transfer: false,
 			mediaUsage: true,
+			readOnly: true,
 			recordWrite: false,
 		});
 	});
@@ -252,6 +269,9 @@ describeEachDialect("site write fence middleware", (dialect) => {
 			expect((await invoke(method, pathname)).status, `${method} ${pathname}`).toBe(204);
 		}
 		expect(queries).toBe(0);
+		for (const [method, pathname] of READ_ONLY_ONLY_WRITES) {
+			expect((await invoke(method, pathname)).status, `${method} ${pathname}`).toBe(204);
+		}
 	});
 
 	it("allows writes before an import starts writing", async () => {

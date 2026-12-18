@@ -776,6 +776,11 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/core-update.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/admin/read-only",
+		entrypoint: resolveRoute("api/admin/read-only.ts"),
+	});
+
 	// Exclusive hooks admin routes
 	injectRoute({
 		pattern: "/_emdash/api/admin/hooks/exclusive",

@@ -13,6 +13,7 @@ import { sql } from "kysely";
 import { ulid } from "ulidx";
 
 import type { Database } from "../database/types.js";
+import { isSiteReadOnly, siteReadOnlyRefusal } from "../transfer/fence.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 import type { CronAccess, CronEvent, CronTaskInfo } from "./types.js";
 
@@ -56,10 +57,16 @@ export class CronExecutor {
 	 */
 	private readonly resolveDb: () => Kysely<Database>;
 
+	/**
+	 * @param paused Called before each tick and next-due lookup. While it
+	 *   resolves `true`, nothing is claimed and nothing is reported due, so
+	 *   tasks keep their schedule and retry count until it resolves `false`.
+	 */
 	constructor(
 		db: Kysely<Database> | (() => Kysely<Database>),
 		private invokeCronHook: InvokeCronHookFn,
 		private readonly now: () => Date = () => new Date(),
+		private readonly paused?: () => Promise<boolean>,
 	) {
 		this.resolveDb = typeof db === "function" ? db : () => db;
 	}
@@ -77,6 +84,7 @@ export class CronExecutor {
 	 * 4. On failure: reset to idle (retry on next tick).
 	 */
 	async tick(): Promise<number> {
+		if (await this.paused?.()) return 0;
 		const currentTime = this.now();
 		const now = currentTime.toISOString();
 		let processed = 0;
@@ -230,9 +238,10 @@ export class CronExecutor {
 
 	/**
 	 * Get the next due time across all enabled tasks.
-	 * Returns null if no tasks are scheduled.
+	 * Returns null if no tasks are scheduled, or while paused.
 	 */
 	async getNextDueTime(): Promise<string | null> {
+		if (await this.paused?.()) return null;
 		const result = await sql<{ next: string | null }>`
 			SELECT MIN(next_run_at) as next
 			FROM _emdash_cron_tasks
@@ -268,6 +277,7 @@ export class CronAccessImpl implements CronAccess {
 		const nextRun = oneshot ? oneShotTime(opts.schedule) : nextCronTime(opts.schedule, this.now());
 		const dataJson = opts.data ? JSON.stringify(opts.data) : null;
 		const id = ulid();
+		await this.assertWritable();
 
 		// Upsert: if task already exists for this plugin+name, update it.
 		// Guard: don't clobber a task that is currently executing.
@@ -288,12 +298,18 @@ export class CronAccessImpl implements CronAccess {
 	}
 
 	async cancel(name: string): Promise<void> {
+		await this.assertWritable();
 		await sql`
 			DELETE FROM _emdash_cron_tasks
 			WHERE plugin_id = ${this.pluginId} AND task_name = ${name}
 		`.execute(this.db);
 
 		this.reschedule();
+	}
+
+	/** `_emdash_cron_tasks` has no guard trigger, because the scheduler writes it. */
+	private async assertWritable(): Promise<void> {
+		if (await isSiteReadOnly(this.db)) throw siteReadOnlyRefusal();
 	}
 
 	async list(): Promise<CronTaskInfo[]> {

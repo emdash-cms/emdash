@@ -25,7 +25,9 @@ export type AuditAction =
 	| "transfer_import_complete"
 	| "transfer_import_fail"
 	| "transfer_approval_approve"
-	| "transfer_approval_deny";
+	| "transfer_approval_deny"
+	| "site_read_only_enable"
+	| "site_read_only_disable";
 
 export type AuditStatus = "success" | "failure" | "denied";
 
