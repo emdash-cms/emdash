@@ -94,6 +94,11 @@ const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
 const ADMIN_REACT_QUERY_ID = "emdash > @emdash-cms/admin > @tanstack/react-query";
+const ADMIN_MODULE_QUERY_RE = /[?&]emdash-admin(?:[=&]|$)/;
+const REACT_IMPORT_RE = /^react(?:-dom)?(?:\/|$)/;
+const SOURCE_SCRIPT_RE = /\.(?:[jt]sx?|m[jt]s)(?:\?|$)/;
+const UNCOMPILED_SCRIPT_RE = /\.(?:tsx?|jsx|mts)(?:\?|$)/;
+const ASSET_QUERY_RE = /[?&](?:raw|url|worker|sharedworker)(?:[=&]|$)/;
 
 const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
@@ -603,15 +608,40 @@ function canResolveProjectDependency(projectRoot: string, specifier: string): bo
 
 function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: string): Plugin {
 	const entries = new Set(adminEntries);
-	const modules = new Set<string>();
+	const packageRoots = new Map<string, string | undefined>();
+	let cacheDir: string;
+	const hostPackages = new Set(
+		[
+			packageRoot(resolve(adminDistPath, "index.js")),
+			packageRoot(fileURLToPath(import.meta.url)),
+		].filter((root): root is string => root !== undefined),
+	);
+
+	function packageRoot(id: string): string | undefined {
+		const start = dirname(id.split("?")[0]);
+		if (packageRoots.has(start)) return packageRoots.get(start);
+		let directory = start;
+		while (!existsSync(resolve(directory, "package.json"))) {
+			const parent = dirname(directory);
+			if (parent === directory) {
+				packageRoots.set(start, undefined);
+				return undefined;
+			}
+			directory = parent;
+		}
+		packageRoots.set(start, directory);
+		return directory;
+	}
 
 	return {
 		name: "emdash-plugin-admin-query",
 		enforce: "pre",
+		configResolved(config) {
+			cacheDir = config.cacheDir;
+		},
 		async resolveId(id, importer, options) {
-			if (!entries.has(id) && (!importer || !modules.has(importer.split("?")[0]))) return;
-			// Only the graph reached through registered admin entries shares the host
-			// client. Site islands may use a different React Query major and provider.
+			const isEntry = entries.has(id);
+			if (!isEntry && (!importer || !ADMIN_MODULE_QUERY_RE.test(importer))) return;
 			if (id === "@tanstack/react-query") {
 				// A bare optimized Query entry may belong to the site's other major.
 				// Select the admin's nested entry explicitly before the build fallback.
@@ -625,8 +655,30 @@ function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: s
 				);
 			}
 			const resolved = await this.resolve(id, importer, { ...options, skipSelf: true });
-			if (resolved && !resolved.external) modules.add(resolved.id.split("?")[0]);
-			return resolved;
+			if (!resolved || resolved.external || resolved.id.startsWith("\0")) return resolved;
+			if (REACT_IMPORT_RE.test(id) || !SOURCE_SCRIPT_RE.test(resolved.id)) return resolved;
+			const resolvedPackage = packageRoot(resolved.id);
+			if (resolvedPackage && hostPackages.has(resolvedPackage)) return resolved;
+			const importerPackage = importer ? packageRoot(importer) : undefined;
+			// Relative paths, self-references and package-import aliases must give
+			// the same source file one identity within the admin graph. Published
+			// compiled dependencies keep their normal singleton identities.
+			const sourceImport =
+				id.startsWith(".") ||
+				!resolved.id.replaceAll("\\", "/").includes("/node_modules/") ||
+				UNCOMPILED_SCRIPT_RE.test(resolved.id) ||
+				(importerPackage !== undefined && importerPackage === resolvedPackage);
+			if (
+				(!isEntry && !sourceImport) ||
+				ASSET_QUERY_RE.test(resolved.id) ||
+				ADMIN_MODULE_QUERY_RE.test(resolved.id) ||
+				isInside(cacheDir, resolved.id.split("?")[0])
+			)
+				return resolved;
+			return {
+				...resolved,
+				id: `${resolved.id}${resolved.id.includes("?") ? "&" : "?"}emdash-admin`,
+			};
 		},
 	};
 }
@@ -858,7 +910,6 @@ export function createViteConfig(
 							// Admin shell SSR deps, reached only when the admin route is
 							// first rendered.
 							"emdash > @emdash-cms/admin > @lingui/react",
-							ADMIN_REACT_QUERY_ID,
 							"emdash > @emdash-cms/admin > @cloudflare/kumo/primitives",
 							// System email copy resolution (invite, magic link) — reached
 							// only when one of those routes sends an email.

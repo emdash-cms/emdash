@@ -1,8 +1,9 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { AstroConfig } from "astro";
 import * as coreVite from "vite";
@@ -10,11 +11,20 @@ import { describe, expect, it } from "vitest";
 
 import { createViteConfig } from "../../../src/astro/integration/vite-config.js";
 
+const cases = (["core", "astro"] as const).flatMap((viteSource) =>
+	(["site", "plugin"] as const).map((first) => ({ viteSource, first })),
+);
+
 describe("createViteConfig context sharing", () => {
-	it.each(["core", "astro"] as const)(
-		"shares Query with a native plugin graph without changing a site's copy (%s Vite)",
-		async (viteSource) => {
+	it.each(cases)(
+		"isolates a shared helper ($first first, $viteSource Vite)",
+		async ({ viteSource, first }) => {
 			const root = mkdtempSync(join(tmpdir(), "emdash-vite-contexts-"));
+			const file = (path: string, code: string) => {
+				const destination = join(root, path);
+				mkdirSync(dirname(destination), { recursive: true });
+				writeFileSync(destination, code);
+			};
 			try {
 				const require = createRequire(import.meta.url);
 				const vite =
@@ -24,93 +34,169 @@ describe("createViteConfig context sharing", () => {
 								pathToFileURL(createRequire(require.resolve("astro/package.json")).resolve("vite"))
 									.href
 							);
-				const realAdmin = require.resolve("@emdash-cms/admin");
-				const realAdminQuery = dirname(
-					createRequire(realAdmin).resolve("@tanstack/react-query/package.json"),
-				);
-				const nodeModules = join(root, "node_modules");
-				const adminDir = join(nodeModules, "@emdash-cms", "admin");
-				const pluginDir = join(nodeModules, "native-plugin");
-				const siteQueryDir = join(nodeModules, "@tanstack", "react-query");
-				const privatePluginQueryDir = join(pluginDir, "node_modules", "@tanstack", "react-query");
-				const dualPackageDir = join(nodeModules, "dual-package");
-				mkdirSync(adminDir, { recursive: true });
-				mkdirSync(pluginDir, { recursive: true });
-				mkdirSync(privatePluginQueryDir, { recursive: true });
-				mkdirSync(siteQueryDir, { recursive: true });
-				mkdirSync(dualPackageDir, { recursive: true });
-				writeFileSync(join(root, "package.json"), '{"type":"module"}');
-
-				// The host admin has Query 5 nested below its package. The site itself
-				// deliberately has a different Query-shaped module.
-				writeFileSync(
-					join(adminDir, "package.json"),
+				const adminRequire = createRequire(require.resolve("@emdash-cms/admin"));
+				const adminDir = join(root, "node_modules/@emdash-cms/admin");
+				file("package.json", '{"type":"module"}');
+				file(
+					"node_modules/@emdash-cms/admin/package.json",
 					'{"name":"@emdash-cms/admin","main":"index.js"}',
 				);
-				mkdirSync(join(adminDir, "node_modules", "@tanstack"), { recursive: true });
+				mkdirSync(join(adminDir, "node_modules/@tanstack"), { recursive: true });
 				symlinkSync(
-					realAdminQuery,
-					join(adminDir, "node_modules", "@tanstack", "react-query"),
+					dirname(adminRequire.resolve("@tanstack/react-query/package.json")),
+					join(adminDir, "node_modules/@tanstack/react-query"),
 					"junction",
 				);
+				for (const name of ["react", "react-dom"]) {
+					symlinkSync(
+						dirname(adminRequire.resolve(`${name}/package.json`)),
+						join(root, "node_modules", name),
+						"junction",
+					);
+				}
+				file(
+					"node_modules/@emdash-cms/admin/index.js",
+					`
+export { useQueryClient, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+export { useLingui } from "@lingui/react";
+`,
+				);
+				// A v4-shaped site dependency with its own real React context, independent of the host.
+				file(
+					"node_modules/@tanstack/react-query/package.json",
+					'{"name":"@tanstack/react-query","version":"4.0.0","type":"module","main":"index.js"}',
+				);
+				file(
+					"node_modules/@tanstack/react-query/index.js",
+					`
+import { createContext, createElement, useContext } from "react";
+const context = createContext(undefined);
+export function QueryClientProvider({ client, children }) {
+	return createElement(context.Provider, { value: client }, children);
+}
+export function useQueryClient() {
+	const client = useContext(context);
+	if (!client) throw new Error("Missing site Query provider");
+	return client;
+}
+export function Hydrate() {}
+`,
+				);
+				file("node_modules/emdash/package.json", '{"name":"emdash","main":"index.js"}');
+				file("node_modules/emdash/index.js", "export {};");
+				mkdirSync(join(root, "node_modules/emdash/node_modules/@emdash-cms"), { recursive: true });
 				symlinkSync(
-					dirname(createRequire(realAdmin).resolve("react/package.json")),
-					join(nodeModules, "react"),
+					adminDir,
+					join(root, "node_modules/emdash/node_modules/@emdash-cms/admin"),
 					"junction",
 				);
-				writeFileSync(
-					join(adminDir, "index.js"),
-					'export { useQueryClient } from "@tanstack/react-query";\nexport { useLingui } from "@lingui/react";\n',
+				file(
+					"node_modules/native-plugin/package.json",
+					JSON.stringify({
+						name: "native-plugin",
+						exports: { "./admin": "./admin.tsx", "./ctx": "./ctx.js" },
+						imports: { "#ctx": "./ctx.js" },
+					}),
 				);
-				writeFileSync(
-					join(siteQueryDir, "package.json"),
-					'{"name":"@tanstack/react-query","version":"4.0.0","main":"index.js"}',
+				file("workspace-ui/package.json", '{"name":"workspace-ui","main":"index.js"}');
+				file(
+					"workspace-ui/index.js",
+					'export { ReadClient, useQueryClient } from "../shared-helper.js";',
 				);
-				writeFileSync(
-					join(siteQueryDir, "index.js"),
-					"export function Hydrate() {}\nexport function useQueryClient() { return 'site'; }\n",
+				symlinkSync(
+					join(root, "workspace-ui"),
+					join(root, "node_modules/workspace-ui"),
+					"junction",
 				);
-
-				writeFileSync(
-					join(dualPackageDir, "package.json"),
+				file(
+					"node_modules/native-plugin/ctx.js",
+					`
+import { createContext, createElement, useContext } from "react";
+const context = createContext("missing");
+export function OwnProvider({ children }) { return createElement(context.Provider, { value: "plugin-own" }, children); }
+export function useOwn() { return useContext(context); }
+`,
+				);
+				file(
+					"node_modules/native-plugin/node_modules/@tanstack/react-query/package.json",
+					'{"name":"@tanstack/react-query","main":"index.js"}',
+				);
+				file(
+					"node_modules/native-plugin/node_modules/@tanstack/react-query/index.js",
+					'export function useQueryClient() { throw new Error("private plugin Query"); }',
+				);
+				file(
+					"node_modules/native-plugin/admin.tsx",
+					`
+export { ReadClient, useQueryClient, OwnProvider, useViaSubpath, useViaSelf } from "./helper.js";
+export const readDualBranch = () => import("./cjs-consumer.cjs").then((module) => module.dualBranch);
+export { useLingui } from "@lingui/react";
+`,
+				);
+				file(
+					"node_modules/native-plugin/helper.js",
+					`export { ReadClient, useQueryClient } from "workspace-ui";
+export { OwnProvider } from "./ctx.js";
+export { useOwn as useViaSubpath } from "#ctx";
+export { useOwn as useViaSelf } from "native-plugin/ctx";`,
+				);
+				file(
+					"shared-helper.js",
+					`
+import { createElement } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+export { useQueryClient };
+export function ReadClient() {
+	return createElement("output", null, useQueryClient().label);
+}
+`,
+				);
+				file(
+					"site-consumer.js",
+					`
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ReadClient } from "./shared-helper.js";
+export { useQueryClient as siteHook } from "./shared-helper.js";
+export { Hydrate } from "@tanstack/react-query";
+export function renderSite() {
+	return renderToStaticMarkup(createElement(QueryClientProvider, { client: { label: "site" } }, createElement(ReadClient)));
+}
+`,
+				);
+				file(
+					"plugin-consumer.js",
+					`
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@emdash-cms/admin";
+import { ReadClient, OwnProvider, useViaSubpath, useViaSelf } from "native-plugin/admin";
+export { useQueryClient as pluginHook, useLingui as pluginLingui, readDualBranch } from "native-plugin/admin";
+export { useQueryClient as hostHook, useLingui as hostLingui } from "@emdash-cms/admin";
+function ReadOwn() { return createElement("output", null, useViaSubpath() + "/" + useViaSelf()); }
+export function renderOwn() { return renderToStaticMarkup(createElement(OwnProvider, null, createElement(ReadOwn))); }
+export function renderPlugin() {
+	const client = new QueryClient();
+	client.label = "admin";
+	return renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(ReadClient)));
+}
+`,
+				);
+				file(
+					"node_modules/dual-package/package.json",
 					'{"name":"dual-package","exports":{"import":"./esm.js","require":"./cjs.cjs"}}',
 				);
-				writeFileSync(join(dualPackageDir, "esm.js"), "module.exports = 'wrong-esm-branch';\n");
-				writeFileSync(join(dualPackageDir, "cjs.cjs"), "module.exports = 'cjs-branch';\n");
-				writeFileSync(
-					join(pluginDir, "cjs-consumer.cjs"),
-					"exports.dualBranch = require('dual-package');\n",
+				file("node_modules/dual-package/esm.js", 'module.exports = "wrong-esm-branch";');
+				file("node_modules/dual-package/cjs.cjs", 'module.exports = "cjs-branch";');
+				file(
+					"node_modules/native-plugin/cjs-consumer.cjs",
+					'exports.dualBranch = require("dual-package");',
 				);
-
-				const emdashDir = join(nodeModules, "emdash");
-				mkdirSync(join(emdashDir, "node_modules", "@emdash-cms"), { recursive: true });
-				writeFileSync(join(emdashDir, "package.json"), '{"name":"emdash","main":"index.js"}');
-				writeFileSync(join(emdashDir, "index.js"), "export {};");
-				symlinkSync(adminDir, join(emdashDir, "node_modules", "@emdash-cms", "admin"), "junction");
-				writeFileSync(join(pluginDir, "package.json"), '{"name":"native-plugin"}');
-				writeFileSync(
-					join(privatePluginQueryDir, "package.json"),
-					'{"name":"@tanstack/react-query","version":"private","main":"index.js"}',
-				);
-				writeFileSync(
-					join(privatePluginQueryDir, "index.js"),
-					"export function useQueryClient() { throw new Error('private plugin Query'); }\n",
-				);
-				writeFileSync(
-					join(pluginDir, "admin.tsx"),
-					'export { useQueryClient } from "./helper.js";\nexport { dualBranch } from "./cjs-consumer.cjs";\n',
-				);
-				writeFileSync(
-					join(pluginDir, "helper.js"),
-					'export { useQueryClient } from "@tanstack/react-query";\nexport { useLingui } from "@lingui/react";\n',
-				);
-				writeFileSync(
-					join(root, "registry.js"),
-					'export { useQueryClient as pluginQuery, dualBranch } from "native-plugin/admin";\nexport { useQueryClient as hostQuery } from "@emdash-cms/admin";\nexport { Hydrate } from "./site-consumer.js";\n',
-				);
-				writeFileSync(
-					join(root, "site-consumer.js"),
-					'export { Hydrate } from "@tanstack/react-query";\n',
+				const order = first === "site" ? ["site", "plugin"] : ["plugin", "site"];
+				file(
+					"registry.js",
+					order.map((entry) => `export * from "./${entry}-consumer.js";`).join("\n"),
 				);
 
 				const config = createViteConfig(
@@ -120,9 +206,8 @@ describe("createViteConfig context sharing", () => {
 						pluginDescriptors: [
 							{
 								id: "native-plugin",
+								version: "1",
 								entrypoint: "native-plugin",
-								version: "1.0.0",
-								format: "native",
 								adminEntry: "native-plugin/admin",
 							},
 						],
@@ -139,6 +224,7 @@ describe("createViteConfig context sharing", () => {
 					root,
 					logLevel: "silent" as const,
 					plugins: config.plugins,
+					ssr: { noExternal: ["@tanstack/react-query", "native-plugin", "workspace-ui"] },
 					resolve: {
 						...config.resolve,
 						alias: aliases.map((alias) =>
@@ -151,7 +237,6 @@ describe("createViteConfig context sharing", () => {
 						include: config.optimizeDeps?.include?.filter(
 							(id) =>
 								id === "@emdash-cms/admin" ||
-								id === "emdash > @emdash-cms/admin > @tanstack/react-query" ||
 								["@lingui/core", "@lingui/react", "@tanstack/react-query"].some((peer) =>
 									id.endsWith(peer),
 								),
@@ -162,99 +247,145 @@ describe("createViteConfig context sharing", () => {
 					await vite.resolveConfig(viteConfig, "serve"),
 					true,
 				);
+				const query = metadata.optimized["emdash > @emdash-cms/admin > @tanstack/react-query"];
 				const admin = await import(
 					pathToFileURL(metadata.optimized["@emdash-cms/admin"].file).href
 				);
+				const peer = await import(pathToFileURL(query.file).href);
+				expect(peer.useQueryClient).toBe(admin.useQueryClient);
 				const server = await vite.createServer(viteConfig);
 				try {
 					await server.listen(0);
-					const ssrSite = await server.ssrLoadModule("/site-consumer.js");
-					expect(ssrSite.Hydrate).toBeTypeOf("function");
-					const site = await server.transformRequest("/site-consumer.js");
-					const siteQuery = await server.pluginContainer.resolveId(
-						"@tanstack/react-query",
-						join(root, "site-consumer.js"),
-					);
-					await server.transformRequest("/registry.js");
-					const plugin = await server.transformRequest("/node_modules/native-plugin/admin.tsx");
-					const helper = await server.transformRequest("/node_modules/native-plugin/helper.js");
-					const hostQuery = await server.pluginContainer.resolveId(
-						"@tanstack/react-query",
-						join(pluginDir, "helper.js"),
-					);
-					expect(hostQuery && siteQuery).toBeTruthy();
-					const hostQueryId = typeof hostQuery === "string" ? hostQuery : hostQuery!.id;
-					const siteQueryId = typeof siteQuery === "string" ? siteQuery : siteQuery!.id;
-					expect(siteQueryId).toContain(siteQueryDir.replaceAll("\\", "/"));
-					const query = Object.values(metadata.optimized).find(
-						(dep) => dep.id === "emdash > @emdash-cms/admin > @tanstack/react-query",
-					)!;
-					expect(hostQueryId).toContain(query.file);
-					for (const [peer, hook] of [
-						["@lingui/react", "useLingui"],
-						["@tanstack/react-query", "useQueryClient"],
-					] as const) {
-						const optimized = Object.values(metadata.optimized).find(
-							(dep) =>
-								dep.id === peer ||
-								(peer === "@tanstack/react-query" &&
-									dep.id === "emdash > @emdash-cms/admin > @tanstack/react-query"),
-						)!;
-						expect(helper?.code).toContain(optimized.file.slice(root.length));
-						const peerModule = await import(pathToFileURL(optimized.file).href);
-						expect(peerModule[hook]).toBe(admin[hook]);
+					const imports = (code: string) =>
+						Array.from(code.matchAll(/\bfrom\s+["']([^"']+)["']/g), (match) => match[1]);
+					const transformImport = async (code: string, suffix: string) => {
+						const url = imports(code).find((id) => id.split("?")[0].endsWith(suffix));
+						expect(url, `import ${suffix}`).toBeDefined();
+						const result = await server.transformRequest(url!);
+						expect(result).toBeTruthy();
+						return { url: url!, code: result!.code };
+					};
+					const shared = new Map<string, { url: string; code: string }>();
+					for (const entry of order) {
+						const consumer = await server.transformRequest(`/${entry}-consumer.js`);
+						if (entry === "site")
+							shared.set(entry, await transformImport(consumer!.code, "/shared-helper.js"));
+						else {
+							const plugin = await transformImport(consumer!.code, "/admin.tsx");
+							const helper = await transformImport(plugin.code, "/helper.js");
+							const workspace = await transformImport(helper.code, "/workspace-ui/index.js");
+							shared.set(entry, await transformImport(workspace.code, "/shared-helper.js"));
+						}
+						const ssr = await server.ssrLoadModule(`/${entry}-consumer.js`);
+						if (entry === "plugin")
+							expect(ssr.renderOwn()).toBe("<output>plugin-own/plugin-own</output>");
+						expect(entry === "site" ? ssr.renderSite() : ssr.renderPlugin()).toBe(
+							`<output>${entry === "site" ? "site" : "admin"}</output>`,
+						);
 					}
-					expect(hostQueryId).not.toBe(siteQueryId);
-					expect(plugin?.code).toContain("helper.js");
-					expect(site?.code).toContain("Hydrate");
+					const siteShared = shared.get("site")!;
+					const pluginShared = shared.get("plugin")!;
+					expect(siteShared.url.split("?")[0]).toBe(pluginShared.url.split("?")[0]);
+					expect(siteShared.url).not.toBe(pluginShared.url);
+					expect(siteShared.code).toContain("/node_modules/@tanstack/react-query/index.js");
+					expect(pluginShared.code).toContain(query.file.slice(root.length));
 				} finally {
 					await server.close();
 				}
-
-				const discoveryServer = await vite.createServer({
+				await vite.build({
 					...viteConfig,
-					optimizeDeps: {
-						...viteConfig.optimizeDeps,
-						noDiscovery: false,
-						holdUntilCrawlEnd: false,
-						entries: [join(root, "registry.js")],
-						force: true,
+					build: {
+						outDir: join(root, "dist"),
+						lib: { entry: join(root, "registry.js"), formats: ["es"], fileName: "registry" },
 					},
 				});
-				try {
-					await discoveryServer.listen(0);
-					const registry = await discoveryServer.transformRequest("/registry.js");
-					expect(registry?.code).toContain('"/node_modules/native-plugin/admin.tsx');
-					await discoveryServer.transformRequest("/node_modules/native-plugin/admin.tsx");
-					const helper = await discoveryServer.transformRequest(
-						"/node_modules/native-plugin/helper.js",
-					);
-					const query = metadata.optimized["emdash > @emdash-cms/admin > @tanstack/react-query"];
-					expect(helper?.code).toContain(query.file.slice(root.length));
-				} finally {
-					await discoveryServer.close();
-				}
-
-				await expect(
-					vite.build({
-						...viteConfig,
-						build: {
-							outDir: join(root, "dist"),
-							emptyOutDir: true,
-							lib: { entry: join(root, "registry.js"), formats: ["es"], fileName: "registry" },
-						},
-					}),
-				).resolves.toBeDefined();
-				const emitted = await import(
-					`${pathToFileURL(join(root, "dist", "registry.js")).href}?${viteSource}`
+				// Evaluate build output without the test runner's dev-module transforms.
+				const emitted = JSON.parse(
+					execFileSync(
+						process.execPath,
+						[
+							"--input-type=module",
+							"-e",
+							`
+const module = await import(process.argv[1]);
+console.log(JSON.stringify({
+	pluginIsHost: module.pluginHook === module.hostHook,
+	linguiIsHost: module.pluginLingui === module.hostLingui,
+	siteIsHost: module.siteHook === module.hostHook,
+	plugin: module.renderPlugin(), site: module.renderSite(), own: module.renderOwn(),
+	hydrate: typeof module.Hydrate, dualBranch: await module.readDualBranch(),
+}));
+process.exit(0);`,
+							pathToFileURL(join(root, "dist/registry.js")).href,
+						],
+						{ encoding: "utf8", timeout: 15_000 },
+					),
 				);
-				expect(emitted.pluginQuery).toBe(emitted.hostQuery);
-				expect(emitted.Hydrate).toBeTypeOf("function");
-				expect(emitted.dualBranch).toBe("cjs-branch");
+				expect(emitted).toEqual({
+					pluginIsHost: true,
+					linguiIsHost: true,
+					siteIsHost: false,
+					plugin: "<output>admin</output>",
+					own: "<output>plugin-own/plugin-own</output>",
+					site: "<output>site</output>",
+					hydrate: "function",
+					dualBranch: "cjs-branch",
+				});
 			} finally {
 				rmSync(root, { recursive: true, force: true });
 			}
 		},
 		30_000,
 	);
+	it("keeps linked host packages shared during monorepo source development", async () => {
+		const root = mkdtempSync(join(tmpdir(), "emdash-host-identities-"));
+		try {
+			const entry = join(root, "admin.tsx");
+			const site = join(root, "site.js");
+			writeFileSync(entry, "export {};");
+			writeFileSync(site, "export {};");
+			writeFileSync(join(root, "package.json"), '{"type":"module"}');
+			mkdirSync(join(root, "node_modules"));
+			symlinkSync(
+				fileURLToPath(new URL("../../../", import.meta.url)),
+				join(root, "node_modules/emdash"),
+				"junction",
+			);
+			const config = createViteConfig(
+				{
+					serializableConfig: {},
+					resolvedConfig: {} as never,
+					pluginDescriptors: [{ id: "local", version: "1", entrypoint: entry, adminEntry: entry }],
+					astroConfig: {
+						root: new URL("../../../../../demos/simple/", import.meta.url),
+						adapter: { name: "@astrojs/node" },
+					} as AstroConfig,
+				},
+				"dev",
+			);
+			const server = await coreVite.createServer({
+				configFile: false,
+				root,
+				logLevel: "silent",
+				plugins: config.plugins,
+				resolve: config.resolve,
+				optimizeDeps: { noDiscovery: true, include: [] },
+			});
+			try {
+				const plugin = await server.pluginContainer.resolveId(entry, site);
+				expect(plugin).toBeTruthy();
+				expect(plugin!.id).not.toBe(entry);
+				for (const dependency of ["@emdash-cms/admin", "emdash/plugin-utils"]) {
+					const fromSite = await server.pluginContainer.resolveId(dependency, site);
+					const fromPlugin = await server.pluginContainer.resolveId(dependency, plugin!.id);
+					expect(fromSite).toBeTruthy();
+					expect(fromPlugin?.id).toBe(fromSite!.id);
+				}
+			} finally {
+				await server.close();
+			}
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
 });
