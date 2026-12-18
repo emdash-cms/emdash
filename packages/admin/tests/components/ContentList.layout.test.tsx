@@ -9,7 +9,9 @@ import type { ContentAuthor, ContentItem, TrashedContentItem } from "../../src/l
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context.js";
 import { render } from "../utils/render.js";
 
-const entryDate = new Intl.DateTimeFormat("en").format(new Date("2026-01-02T00:00:00Z"));
+const entryDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+	new Date("2026-01-02T00:00:00Z"),
+);
 
 vi.mock("@tanstack/react-router", async () => {
 	const actual = await vi.importActual("@tanstack/react-router");
