@@ -1,4 +1,5 @@
 import { Editor, type JSONContent } from "@tiptap/core";
+import CharacterCount from "@tiptap/extension-character-count";
 import StarterKit from "@tiptap/starter-kit";
 import * as React from "react";
 import { flushSync } from "react-dom";
@@ -9,6 +10,7 @@ import {
 	extractHeadings,
 	findCurrentHeadingIndex,
 } from "../../src/components/editor/DocumentOutline";
+import { countWords } from "../../src/components/PortableTextEditor";
 import { Sidebar, useSidebar } from "../../src/components/Sidebar";
 import { render } from "../utils/render.tsx";
 
@@ -35,7 +37,7 @@ function paragraphs(count: number): JSONContent[] {
 	}));
 }
 
-function createEditor(content: JSONContent[]) {
+function createEditor(content: JSONContent[], extensions = [StarterKit]) {
 	const scroller = document.createElement("div");
 	scroller.style.height = "400px";
 	scroller.style.overflowY = "auto";
@@ -46,7 +48,7 @@ function createEditor(content: JSONContent[]) {
 
 	const editor = new Editor({
 		element,
-		extensions: [StarterKit],
+		extensions,
 		content: { type: "doc", content },
 		editorProps: { scrollMargin: { top: SCROLL_MARGIN_TOP, right: 5, bottom: 5, left: 5 } },
 	});
@@ -169,6 +171,22 @@ describe("findCurrentHeadingIndex", () => {
 });
 
 describe("DocumentOutline", () => {
+	it("shows the body's word count, character count and reading time once it has text", async () => {
+		const { editor } = createEditor(
+			[{ type: "paragraph" }],
+			[StarterKit, CharacterCount.configure({ wordCounter: countWords })],
+		);
+		const screen = await renderOutline(editor);
+		await expect.element(screen.getByText("No headings in document")).toBeVisible();
+		expect(screen.container.textContent).not.toContain("word");
+
+		editor.commands.setContent("<h2>Intro</h2><p>Hello brave new world</p>");
+
+		await expect.element(screen.getByText("5 words")).toBeVisible();
+		await expect.element(screen.getByText("26 characters")).toBeVisible();
+		await expect.element(screen.getByText("1 min read")).toBeVisible();
+	});
+
 	it("puts the caret at the start of the clicked heading and scrolls it below the toolbar margin", async () => {
 		const { editor, scroller } = createEditor(longDocument);
 		const screen = await renderOutline(editor);
