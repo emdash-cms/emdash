@@ -93,6 +93,13 @@ import {
 const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
+const ADMIN_REACT_QUERY_ID = "emdash > @emdash-cms/admin > @tanstack/react-query";
+const ADMIN_MODULE_QUERY_RE = /[?&]emdash-admin(?:[=&]|$)/;
+const REACT_IMPORT_RE = /^react(?:-dom)?(?:\/|$)/;
+const SOURCE_SCRIPT_RE = /\.(?:[jt]sx?|m[jt]s)(?:\?|$)/;
+const UNCOMPILED_SCRIPT_RE = /\.(?:tsx?|jsx|mts)(?:\?|$)/;
+const ASSET_QUERY_RE = /[?&](?:raw|url|worker|sharedworker)(?:[=&]|$)/;
+const PACKAGE_MAJOR_RE = /^(\d+)\./;
 
 const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
@@ -600,6 +607,134 @@ function canResolveProjectDependency(projectRoot: string, specifier: string): bo
 	}
 }
 
+function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: string): Plugin {
+	const entries = new Set(adminEntries);
+	const packageRoots = new Map<string, string | undefined>();
+	const queryMajors = new Map<string, string | undefined>();
+	const compatibleEntries = new Map<string, boolean>();
+	let cacheDir: string;
+	const adminRequire = createRequire(resolve(adminDistPath, "index.js"));
+	const hostQueryMajor = packageMajor(adminRequire.resolve("@tanstack/react-query/package.json"));
+	const hostPackages = new Set(
+		[
+			packageRoot(resolve(adminDistPath, "index.js")),
+			packageRoot(fileURLToPath(import.meta.url)),
+		].filter((root): root is string => root !== undefined),
+	);
+
+	function packageMajor(manifest: string): string | undefined {
+		if (queryMajors.has(manifest)) return queryMajors.get(manifest);
+		let major: string | undefined;
+		try {
+			const info: unknown = JSON.parse(readFileSync(manifest, "utf8"));
+			if (
+				info &&
+				typeof info === "object" &&
+				"version" in info &&
+				typeof info.version === "string"
+			) {
+				major = PACKAGE_MAJOR_RE.exec(info.version)?.[1];
+			}
+		} catch {
+			/* Unknown versions keep their existing resolution. */
+		}
+		queryMajors.set(manifest, major);
+		return major;
+	}
+
+	function usesHostQuery(entry: string): boolean {
+		const target = entry.split("?")[0];
+		if (compatibleEntries.has(target)) return compatibleEntries.get(target)!;
+		let compatible = false;
+		try {
+			const manifest = createRequire(target).resolve("@tanstack/react-query/package.json");
+			compatible = hostQueryMajor !== undefined && packageMajor(manifest) === hostQueryMajor;
+		} catch (error) {
+			compatible =
+				!!error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "MODULE_NOT_FOUND";
+		}
+		compatibleEntries.set(target, compatible);
+		return compatible;
+	}
+
+	function packageRoot(id: string): string | undefined {
+		const start = dirname(id.split("?")[0]);
+		if (packageRoots.has(start)) return packageRoots.get(start);
+		let directory = start;
+		while (!existsSync(resolve(directory, "package.json"))) {
+			const parent = dirname(directory);
+			if (parent === directory) {
+				packageRoots.set(start, undefined);
+				return undefined;
+			}
+			directory = parent;
+		}
+		packageRoots.set(start, directory);
+		return directory;
+	}
+
+	return {
+		name: "emdash-plugin-admin-query",
+		enforce: "pre",
+		configResolved(config) {
+			cacheDir = config.cacheDir;
+		},
+		async resolveId(id, importer, options) {
+			const isEntry = entries.has(id);
+			if (!isEntry && (!importer || !ADMIN_MODULE_QUERY_RE.test(importer))) return;
+			if (id === "@tanstack/react-query") {
+				// A bare optimized Query entry can belong to the site's other major.
+				const optimized = await this.resolve(ADMIN_REACT_QUERY_ID, importer, {
+					...options,
+					skipSelf: true,
+				});
+				return (
+					optimized ??
+					this.resolve(id, resolve(adminDistPath, "index.js"), { ...options, skipSelf: true })
+				);
+			}
+			const resolved = await this.resolve(id, importer, { ...options, skipSelf: true });
+			if (!resolved || resolved.external || resolved.id.startsWith("\0")) return resolved;
+			// Compiled entries and package dependencies keep Vite's normal optimizer
+			// and its transitive CommonJS conversion. Only source transforms are scoped.
+			if (
+				REACT_IMPORT_RE.test(id) ||
+				ASSET_QUERY_RE.test(resolved.id) ||
+				isInside(cacheDir, resolved.id.split("?")[0])
+			)
+				return resolved;
+			if (
+				isEntry &&
+				resolved.id.replaceAll("\\", "/").includes("/node_modules/") &&
+				!UNCOMPILED_SCRIPT_RE.test(resolved.id)
+			)
+				return resolved;
+			if (isEntry && !usesHostQuery(resolved.id)) return resolved;
+			const resolvedPackage = packageRoot(resolved.id);
+			if (resolvedPackage && hostPackages.has(resolvedPackage)) return resolved;
+			const importerPackage = importer ? packageRoot(importer) : undefined;
+			const sourceImport =
+				id.startsWith(".") ||
+				!resolved.id.replaceAll("\\", "/").includes("/node_modules/") ||
+				UNCOMPILED_SCRIPT_RE.test(resolved.id) ||
+				(importerPackage !== undefined && importerPackage === resolvedPackage);
+			if (
+				(!isEntry && !sourceImport) ||
+				!SOURCE_SCRIPT_RE.test(resolved.id) ||
+				ADMIN_MODULE_QUERY_RE.test(resolved.id)
+			)
+				return resolved;
+			return {
+				...resolved,
+				id: `${resolved.id}${resolved.id.includes("?") ? "&" : "?"}emdash-admin`,
+			};
+		},
+	};
+}
+
 /**
  * Creates the Vite config update for EmDash.
  */
@@ -624,6 +759,9 @@ export function createViteConfig(
 	const useSyncExternalStoreWithSelectorShimPath = resolveIntegrationShim(
 		"use-sync-external-store-with-selector.js",
 	);
+	const adminEntries = [...options.pluginDescriptors, ...(options.resolvedConfig.sandboxed ?? [])]
+		.map((descriptor) => descriptor.adminEntry)
+		.filter((entry): entry is string => Boolean(entry));
 	const configuredWatchIgnored = options.astroConfig.vite?.server?.watch?.ignored;
 	const watchIgnored = Array.isArray(configuredWatchIgnored)
 		? configuredWatchIgnored
@@ -693,6 +831,7 @@ export function createViteConfig(
 		},
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
+			createPluginAdminQueryResolver(adminEntries, adminDistPath),
 			createVirtualModulesPlugin(options, isDev),
 			...(corePackageRoot ? [createCoreUiDistResolverPlugin({ corePackageRoot })] : []),
 			...(isDev && !cloudflare
@@ -872,6 +1011,7 @@ export function createViteConfig(
 			include: useSource
 				? [
 						"@astrojs/react/client.js",
+						ADMIN_REACT_QUERY_ID,
 						"emdash > lowlight",
 						"emdash > highlight.js",
 						"emdash > highlight.js/lib/core",
@@ -892,6 +1032,11 @@ export function createViteConfig(
 					]
 				: [
 						"@emdash-cms/admin",
+						// Source plugin admin entries bypass the optimizer. Optimize shared
+						// providers separately so the admin bundle cannot inline private contexts.
+						"@lingui/core",
+						"@lingui/react",
+						ADMIN_REACT_QUERY_ID,
 						"@astrojs/react/client.js",
 						// The admin route hydrates this wrapper, which also pulls in
 						// emdash/plugin-utils from plugin admin pages. The dep scan never
