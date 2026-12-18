@@ -1,6 +1,6 @@
 {
   "name": "emdash",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Astro-native CMS with WordPress migration support",
   "type": "module",
   "main": "dist/index.mjs",
@@ -61,6 +61,10 @@
     "./ui": {
       "types": "./dist/ui.d.mts",
       "default": "./src/ui.ts"
+    },
+    "./ui/hooks": {
+      "types": "./dist/ui-hooks.d.mts",
+      "default": "./src/ui-hooks.ts"
     },
     "./ui/comments": {
       "types": "./dist/ui-comments.d.mts",
@@ -272,6 +276,10 @@
     "./internal/api-path": {
       "types": "./dist/utils/api-path.d.mts",
       "default": "./dist/utils/api-path.mjs"
+    },
+    "./internal/cloudflare-config": {
+      "types": "./dist/utils/cloudflare-config.d.mts",
+      "default": "./dist/utils/cloudflare-config.mjs"
     },
     "./internal/egress": {
       "types": "./dist/egress/index.d.mts",

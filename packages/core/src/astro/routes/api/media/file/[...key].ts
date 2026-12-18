@@ -19,8 +19,8 @@ import {
 	validatorHeaders,
 } from "#media/image-endpoint.js";
 
+import { isRefusedStorageKey } from "../../../../../storage/key-guard.js";
 import { parseRangeHeader, resolveByteRange } from "../../../../../storage/range.js";
-import { isRefusedStorageKey } from "../../../../../transfer/staging/keys.js";
 
 export const prerender = false;
 

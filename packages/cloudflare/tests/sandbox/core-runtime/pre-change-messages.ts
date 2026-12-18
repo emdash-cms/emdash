@@ -234,6 +234,9 @@ export const PRE_CHANGE_MESSAGES: Record<
 	"content/create: options.translationOf 12345": {
 		message: "Parameter translationOf must be a string when provided",
 	},
+	"content/create: invocationId 12345": {
+		message: "Parameter invocationId must be a string when provided",
+	},
 	"content/update: missing collection": {
 		message: "Missing required string parameter: collection",
 	},
@@ -248,6 +251,9 @@ export const PRE_CHANGE_MESSAGES: Record<
 	"content/delete: collection 12345": { message: "Missing required string parameter: collection" },
 	"content/delete: missing id": { message: "Missing required string parameter: id" },
 	"content/delete: id 12345": { message: "Missing required string parameter: id" },
+	"content/delete: invocationId 12345": {
+		message: "Parameter invocationId must be a string when provided",
+	},
 	"content/getVersioned: missing collection": {
 		message: "Missing required string parameter: collection",
 	},

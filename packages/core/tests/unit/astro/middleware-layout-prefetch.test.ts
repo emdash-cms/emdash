@@ -354,13 +354,18 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 			const queriesAfterPrefetch = queryCount;
 			const pageLocale = locale ?? "cs";
 			const menu = await getMenu("primary", { locale: pageLocale });
+			expect(queryCount).toBe(queriesAfterPrefetch);
 			const terms = await getTaxonomyTerms("category", {
 				locale: pageLocale,
 				includeCounts: false,
 			});
 			expect(menu?.label).toBe(pageLocale === "en" ? "Main" : "Hlavní");
 			expect(terms.map((term) => term.label)).toEqual([pageLocale === "en" ? "English" : "Česky"]);
-			expect(queryCount).toBe(queriesAfterPrefetch);
+			// Only the term list is loaded on demand; definitions are prefetched.
+			expect(queryCount).toBe(queriesAfterPrefetch + 1);
+			const queriesAfterTerms = queryCount;
+			await getTaxonomyTerms("category", { locale: pageLocale, includeCounts: false });
+			expect(queryCount).toBe(queriesAfterTerms);
 			return new Response("<html></html>", { headers: { "content-type": "text/html" } });
 		});
 
@@ -374,19 +379,19 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 			i18n: { defaultLocale: "cs", locales: ["cs"] },
 		});
 		expect(counts.queryCount).toBeGreaterThan(0);
-		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch);
+		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch + 1);
 	});
 
 	it("uses the unconfigured i18n locale for implicit helpers", async () => {
 		const counts = await renderImplicitLayout({ targetLocale: "cs", pageLocale: "cs", i18n: null });
 		expect(counts.queryCount).toBeGreaterThan(0);
-		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch);
+		expect(counts.queryCount).toBe(counts.queriesAfterPrefetch + 1);
 	});
 
 	it("measures the explicit-locale prefetch tradeoff for implicit consumers", async () => {
 		const legacy = await renderImplicitLayout({ targetLocale: undefined });
 		const current = await renderImplicitLayout({ targetLocale: "en" });
-		expect(legacy.queryCount).toBe(legacy.queriesAfterPrefetch);
+		expect(legacy.queryCount).toBe(legacy.queriesAfterPrefetch + 1);
 		expect(current.queryCount).toBeLessThanOrEqual(current.queriesAfterPrefetch + 2);
 		expect(current.queryCount).toBeLessThanOrEqual(legacy.queryCount + 2);
 	});

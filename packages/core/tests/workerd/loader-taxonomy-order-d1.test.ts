@@ -8,6 +8,7 @@ import { runMigrations } from "../../src/database/migrations/runner.js";
 import { TaxonomyRepository } from "../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../src/database/types.js";
 import { emdashLoader } from "../../src/loader.js";
+import type { WhereValue } from "../../src/loader.js";
 import { runWithContext } from "../../src/request-context.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import { resetD1Schema } from "./d1-schema.js";
@@ -97,13 +98,16 @@ afterAll(async () => {
 	await db.destroy();
 });
 
-async function load(where: Record<string, string[]>) {
+async function load(
+	where: Record<string, WhereValue>,
+	extra: { limit?: number; orderBy?: { title: "asc" } } = {},
+) {
 	const counted = new Kysely<Database>({
 		dialect: new RawBindingD1Dialect({ database: countRows(env.DB) }),
 	});
 	rows.read = 0;
 	const result = await runWithContext({ db: counted, editMode: false }, () =>
-		emdashLoader().loadCollection!({ filter: { type: COLLECTION, where, limit: 10 } }),
+		emdashLoader().loadCollection!({ filter: { type: COLLECTION, where, limit: 10, ...extra } }),
 	);
 	if (result.error) throw result.error;
 	return { titles: result.entries.map((entry) => entry.data.title as string), rowsRead: rows.read };
@@ -121,5 +125,46 @@ describe("two taxonomy filters on D1", () => {
 		expect(broadFirst.titles).toEqual(narrowFirst.titles);
 		expect(broadFirst.rowsRead).toBeLessThan(BROAD_ENTRIES);
 		expect(narrowFirst.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it("keeps the selective taxonomy path when filtering a field", async () => {
+		await load({ tag: ["narrow"], title: ["Entry 0", "Entry 1"] });
+
+		const result = await load({ tag: ["narrow"], title: ["Entry 0", "Entry 1"] });
+
+		expect(result.titles.toSorted()).toEqual(["Entry 0", "Entry 1"]);
+		expect(result.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it.each([
+		["custom sort", { orderBy: { title: "asc" as const } }],
+		["no limit", { limit: undefined }],
+	])("uses the bounded taxonomy path with an ID filter (%s)", async (_name, extra) => {
+		const row = (await db
+			.selectFrom(`ec_${COLLECTION}` as never)
+			.select("id" as never)
+			.where("title" as never, "=", "Entry 0")
+			.executeTakeFirstOrThrow()) as { id: string };
+
+		await load({ category: ["broad"], id: [row.id] }, extra);
+		const result = await load({ category: ["broad"], id: [row.id] }, extra);
+
+		expect(result.titles).toEqual(["Entry 0"]);
+		expect(result.rowsRead).toBeLessThan(100);
+	});
+
+	it("stops early for a large term with a broad field filter", async () => {
+		await load({ category: ["broad"], title: { gte: "Entry" } });
+		const result = await load({ category: ["broad"], title: { gte: "Entry" } });
+		expect(result.titles).toHaveLength(10);
+		expect(result.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it("supports a large field IN list alongside a taxonomy filter", async () => {
+		const titles = ["Entry 0", "Entry 1", ...Array.from({ length: 53 }, (_, i) => `Missing ${i}`)];
+
+		const result = await load({ tag: ["narrow"], title: titles });
+
+		expect(result.titles.toSorted()).toEqual(["Entry 0", "Entry 1"]);
 	});
 });

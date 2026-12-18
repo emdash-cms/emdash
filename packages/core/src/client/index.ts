@@ -48,6 +48,42 @@ const TRAILING_SLASH_PATTERN = /\/$/;
 const DECIMAL_PATTERN = /^\d+$/;
 const SHA256_ETAG_PATTERN = /^"([0-9a-f]{64})"$/;
 
+const CACHE_ROUTE_STATUSES: ReadonlySet<string> = new Set<CacheRouteLayerStatus>([
+	"invalidated",
+	"not_configured",
+]);
+const CACHE_OBJECT_STATUSES: ReadonlySet<string> = new Set<CacheObjectLayerStatus>([
+	"invalidated",
+	"not_configured",
+	"not_requested",
+]);
+
+function parseCacheInvalidateResult(data: unknown): CacheInvalidateResult {
+	if (typeof data !== "object" || data === null) {
+		throw new Error("Invalid cache invalidation response");
+	}
+	const record = data as Record<string, unknown>;
+	const { routeCache, objectCache, tags, paths } = record;
+	if (
+		typeof routeCache !== "string" ||
+		!CACHE_ROUTE_STATUSES.has(routeCache) ||
+		typeof objectCache !== "string" ||
+		!CACHE_OBJECT_STATUSES.has(objectCache) ||
+		!Array.isArray(tags) ||
+		!tags.every((tag): tag is string => typeof tag === "string") ||
+		!Array.isArray(paths) ||
+		!paths.every((path): path is string => typeof path === "string")
+	) {
+		throw new Error("Invalid cache invalidation response");
+	}
+	return {
+		routeCache: routeCache as CacheRouteLayerStatus,
+		objectCache: objectCache as CacheObjectLayerStatus,
+		tags,
+		paths,
+	};
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -474,6 +510,54 @@ export interface UserSummary {
 	name: string | null;
 	role: number;
 	disabled: boolean;
+}
+
+/** One content entry target for manual cache invalidation */
+export interface CacheInvalidateEntry {
+	collection: string;
+	id: string;
+	locale?: string;
+}
+
+/** Request payload for manual cache invalidation */
+export type CacheInvalidateOptions =
+	| {
+			all: true;
+			entries?: never;
+			paths?: never;
+			tags?: never;
+	  }
+	| {
+			all?: false;
+			entries: [CacheInvalidateEntry, ...CacheInvalidateEntry[]];
+			paths?: string[];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths: [string, ...string[]];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths?: string[];
+			tags: [string, ...string[]];
+	  };
+
+/** Status of the route cache after manual invalidation */
+export type CacheRouteLayerStatus = "invalidated" | "not_configured";
+
+/** Status of the object cache after manual invalidation */
+export type CacheObjectLayerStatus = "invalidated" | "not_configured" | "not_requested";
+
+/** Response payload from manual cache invalidation */
+export interface CacheInvalidateResult {
+	routeCache: CacheRouteLayerStatus;
+	objectCache: CacheObjectLayerStatus;
+	tags: string[];
+	paths: string[];
 }
 
 /** A site transfer operation (export or import) */
@@ -1400,6 +1484,19 @@ export class EmDashClient {
 		if (options?.limit) params.set("limit", String(options.limit));
 		if (options?.cursor) params.set("cursor", options.cursor);
 		return this.request<ListResult<UserSummary>>("GET", withQuery(apiPath`/admin/users`, params));
+	}
+
+	// -----------------------------------------------------------------------
+	// Cache
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Invalidate cached pages and object cache entries (requires `settings:manage`;
+	 * token requests with at least one entry target also require `content:read`).
+	 */
+	async invalidateCache(options: CacheInvalidateOptions): Promise<CacheInvalidateResult> {
+		const data = await this.request<unknown>("POST", apiPath`/settings/cache/invalidate`, options);
+		return parseCacheInvalidateResult(data);
 	}
 
 	// -----------------------------------------------------------------------

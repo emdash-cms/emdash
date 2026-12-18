@@ -513,8 +513,11 @@ export type PluginContentCreateCallback = (
 	collection: string,
 	data: ContentWriteInput,
 	options?: ContentCreateOptions & {
-		/** Save-hook origin supplied by sandbox transports to prevent hook re-entry. */
-		originHook?: "content:beforeSave" | "content:afterSave";
+		/**
+		 * The sandbox invocation making the call. When the host started it for
+		 * a content save hook, the create skips save hooks to prevent re-entry.
+		 */
+		invocationId?: string;
 		sandboxOrigin?: true;
 	},
 ) => Promise<ContentItem>;
@@ -1350,8 +1353,8 @@ export interface HookConfig<THandler> {
 }
 
 /**
- * Acting user that triggered a content hook. Present for authenticated
- * saves; absent for unauthenticated or internal writes.
+ * Acting user that triggered a content or media hook. Present for authenticated
+ * actions; absent for unauthenticated or internal writes.
  */
 export interface ActorInfo {
 	readonly id: string;

@@ -88,9 +88,8 @@ const id = z.object({ id: str("id") });
  * are KV and storage values, content field values (less the attribution the
  * host owns), custom-field filters, storage `where` clauses and `updateIf`
  * changes (which the storage repository validates), cron job data, log data,
- * the HTTP request options, which the handler reads only after the host
- * allowlist check (the workerd adapter decodes their wire encoding first),
- * and `originHook`, which the handler checks after the write fence.
+ * and the HTTP request options, which the handler reads only after the host
+ * allowlist check (the workerd adapter decodes their wire encoding first).
  */
 export const PLUGIN_OPERATIONS = {
 	"kv/get": { capability: null, rpcMethod: "kvGet", input: key },
@@ -243,7 +242,7 @@ export const PLUGIN_OPERATIONS = {
 					{ error: "Parameter options must be an object when provided" },
 				)
 				.optional(),
-			originHook: anyValue(),
+			invocationId: optStr("invocationId"),
 		}),
 	},
 	"content/update": {
@@ -251,7 +250,7 @@ export const PLUGIN_OPERATIONS = {
 		rpcMethod: "contentUpdate",
 		input: entry.extend({ data: contentData() }),
 	},
-	"content/delete": { capability: "content:write", rpcMethod: "contentDelete", input: entry },
+	"content/delete": { capability: "content:write", rpcMethod: "contentDelete", input: entryRead },
 	"content/getVersioned": {
 		capability: "content:publish",
 		rpcMethod: "contentGetVersioned",

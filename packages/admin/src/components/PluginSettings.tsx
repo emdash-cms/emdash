@@ -311,6 +311,7 @@ function SettingFieldInput({
 			return (
 				<Select
 					label={field.label}
+					description={field.description}
 					value={selectedValue === undefined ? null : toSelectValue(selectedValue)}
 					onValueChange={(v) => v !== null && onChange(v.slice("select:".length))}
 					items={items}

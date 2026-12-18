@@ -217,6 +217,8 @@ ordering. Field `sortOrder` must be a non-negative integer.
 | `revision_list` | List Revisions | `content:read` |
 | `revision_restore` | Restore Revision | `content:write` |
 
+`revision_list` accepts a content ID or slug. Pass `locale` to select a specific locale when a slug is shared across translations. Without `locale`, slug lookup prefers the site's default locale, then the lowest locale code. Missing content returns `NOT_FOUND`; an existing entry with no revisions returns an empty list.
+
 ### Editorial comment tools
 
 | Tool | Registered title | Required scope |

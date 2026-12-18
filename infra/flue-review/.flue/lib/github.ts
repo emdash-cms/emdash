@@ -1421,14 +1421,78 @@ const FALLBACK_SUMMARY = "Automated review completed.";
  * when GitHub can't anchor inline comments (a finding points outside the diff),
  * the findings still reach the PR in the review body instead of being dropped.
  */
-function renderFindingsMarkdown(findings: ReviewResult["findings"]): string {
+function renderFindingsMarkdown(findings: ReviewResult["findings"], heading = "Findings"): string {
 	if (findings.length === 0) return "";
 	const lines = findings.map((f) => {
 		const label = f.severity === "needs_fixing" ? "needs fixing" : "suggestion";
 		const range = f.startLine && f.startLine < f.line ? `${f.startLine}-${f.line}` : `${f.line}`;
 		return `- **[${label}]** \`${f.path}:${range}\`\n\n  ${f.body.replace(/\n/g, "\n  ")}`;
 	});
-	return `\n\n---\n\n### Findings\n\n${lines.join("\n\n")}`;
+	return `\n\n---\n\n### ${heading}\n\n${lines.join("\n\n")}`;
+}
+
+const DIFF_FILE_HEADER = /^diff --git a\/.+ b\/(.+)$/;
+const DIFF_HUNK_HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
+
+interface HunkRange {
+	readonly side: "LEFT" | "RIGHT";
+	readonly start: number;
+	readonly end: number;
+}
+
+/** Line ranges of each file's hunks: base-side for LEFT anchors, head-side for RIGHT. */
+function diffHunks(diff: string): Map<string, HunkRange[]> {
+	const hunks = new Map<string, HunkRange[]>();
+	let ranges: HunkRange[] | undefined;
+	for (const text of diff.split("\n")) {
+		const file = DIFF_FILE_HEADER.exec(text);
+		if (file?.[1]) {
+			ranges = hunks.get(file[1]) ?? [];
+			hunks.set(file[1], ranges);
+			continue;
+		}
+		const hunk = DIFF_HUNK_HEADER.exec(text);
+		if (!hunk || !ranges) continue;
+		const base = Number(hunk[1]);
+		const head = Number(hunk[3]);
+		ranges.push(
+			{ side: "LEFT", start: base, end: base + Number(hunk[2] ?? 1) - 1 },
+			{ side: "RIGHT", start: head, end: head + Number(hunk[4] ?? 1) - 1 },
+		);
+	}
+	return hunks;
+}
+
+/**
+ * Moves findings GitHub can't anchor inline (outside the diff's hunks) into the
+ * review body. GitHub rejects a review if any one comment is outside the diff,
+ * which would push every other finding out of its inline comment too.
+ */
+export function foldOffDiffFindings(
+	result: ReviewResult,
+	diff: string,
+): { result: ReviewResult; folded: number } {
+	const hunks = diffHunks(diff);
+	const inline: ReviewResult["findings"] = [];
+	const offDiff: ReviewResult["findings"] = [];
+	for (const finding of result.findings) {
+		const start = finding.startLine ?? finding.line;
+		const inHunk = hunks
+			.get(finding.path)
+			?.some(
+				(range) => range.side === finding.side && range.start <= start && finding.line <= range.end,
+			);
+		(inHunk ? inline : offDiff).push(finding);
+	}
+	if (offDiff.length === 0) return { result, folded: 0 };
+	return {
+		result: {
+			...result,
+			summary: result.summary + renderFindingsMarkdown(offDiff, "Findings outside the diff"),
+			findings: inline,
+		},
+		folded: offDiff.length,
+	};
 }
 
 type ReviewLookup =

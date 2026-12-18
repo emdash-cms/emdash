@@ -300,6 +300,7 @@ export const InlineImageExtension = ImageNode.extend({
 			...this.parent?.(),
 			alignment: { default: null, rendered: false },
 			link: { default: null, rendered: false },
+			darkVariant: { default: null, rendered: false },
 		};
 	},
 

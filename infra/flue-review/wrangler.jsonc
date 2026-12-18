@@ -15,6 +15,14 @@
 			"binding": "LOADER",
 		},
 	],
+	// emdash-red files the security findings a review can't post publicly.
+	"services": [
+		{
+			"binding": "SECURITY_FINDINGS",
+			"service": "emdash-red",
+			"entrypoint": "PullRequestFindingsEntrypoint",
+		},
+	],
 	// Large-file backing store for the cf-shell Workspace. Files over the
 	// inlineThreshold (~1.5 MB), e.g. a git packfile, spill to R2 instead of
 	// the DO SQLite single-blob limit (SQLITE_TOOBIG).
