@@ -197,6 +197,36 @@ describe("deploy", () => {
 		expect(result.sites[0]?.status).toBe("done");
 	});
 
+	it("fails the health step at once and sends nothing when a stored header can't be sent", async () => {
+		const loaded = run.fleet();
+		await createSites(loaded, ["bakery"]);
+		saveCredentials(loaded.sites[0]!.url, {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_stored",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "X-Proxy-Client": "fleet\r\nX-Injected: 1" },
+		});
+		const site = commands.dependencies.fetch!;
+		let requests = 0;
+		commands.dependencies.fetch = async (input, init) => {
+			requests++;
+			return site(input, init);
+		};
+
+		const result = await deploy(loaded, options());
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: {
+				code: "CREDENTIAL_UNSENDABLE",
+				message: expect.stringContaining("the stored header X-Proxy-Client"),
+			},
+		});
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({ name: "health", status: "failed" });
+		expect(JSON.stringify(result)).not.toContain("X-Injected");
+		expect(requests).toBe(0);
+	});
+
 	function unknownHost(): never {
 		throw new TypeError("fetch failed", {
 			cause: Object.assign(new Error("getaddrinfo ENOTFOUND"), { code: "ENOTFOUND" }),
