@@ -2,13 +2,12 @@ import { Button } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import type { Editor } from "@tiptap/react";
-import { useEditorState } from "@tiptap/react";
 import * as React from "react";
 
 import type { HeaderBlock, HeaderMetaPart } from "../../lib/editor-layout.js";
 import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
 import { cn } from "../../lib/utils.js";
-import { calculateReadingTime } from "../PortableTextEditor.js";
+import { useEditorMetrics } from "../PortableTextEditor.js";
 import { PROPERTY_LABEL, PROPERTY_ROW } from "./FieldFrame.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
@@ -235,14 +234,6 @@ function TaxonomyChips({
 	return <TermChips terms={entryTerms} onReveal={onReveal} />;
 }
 
-function useReadingTime(editor: Editor | null): number {
-	const text = useEditorState({
-		editor,
-		selector: (context) => context.editor?.getText() ?? "",
-	});
-	return calculateReadingTime(text ?? "");
-}
-
 /** Consecutive bylines, date and reading time on one line, each shown only when it has a value. */
 function MetaLine({
 	parts,
@@ -260,7 +251,7 @@ function MetaLine({
 	onReveal: (target: string) => void;
 }) {
 	const { t, i18n } = useLingui();
-	const minutes = useReadingTime(parts.includes("readingTime") ? bodyEditor : null);
+	const minutes = useEditorMetrics(parts.includes("readingTime") ? bodyEditor : null).readingTime;
 	const items: { key: string; node: React.ReactNode }[] = [];
 	for (const part of parts) {
 		if (part === "bylines" && bylines.length > 0) {
