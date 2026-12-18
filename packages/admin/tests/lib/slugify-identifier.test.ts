@@ -27,6 +27,12 @@ describe("slugifyIdentifier", () => {
 		expect(slugifyIdentifier("Łódź")).toBe("lodz");
 	});
 
+	it("keeps the Vietnamese đ as d", () => {
+		expect(slugifyIdentifier("Đồng Tháp")).toBe("dong_thap");
+		expect(slugifyIdentifier("đường dẫn")).toBe("duong_dan");
+		expect(slugifyIdentifier("Đồng Tháp".normalize("NFD"))).toBe("dong_thap");
+	});
+
 	it("returns an empty string for labels written entirely in non-Latin scripts", () => {
 		expect(slugifyIdentifier("名前")).toBe("");
 		expect(slugifyIdentifier("Имя")).toBe("");
