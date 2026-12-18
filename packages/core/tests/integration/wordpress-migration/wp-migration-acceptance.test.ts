@@ -382,7 +382,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 		expect(media.map((m) => `${m.width}x${m.height}`).toSorted()).toEqual(["1x1", "4x4"]);
 	});
 
-	it("rewrites content and featured-image URLs to the imported media (URL behavior)", async () => {
+	it("rewrites image URLs and stores local media references with dimensions and placeholders", async () => {
 		expect(rewriteResult.errors).toEqual([]);
 		expect(rewriteResult.urlsRewritten).toBeGreaterThanOrEqual(3);
 
@@ -396,8 +396,30 @@ describe("WordPress migration acceptance (#1691)", () => {
 		const post = await rowBySlug(db, "ec_post", "building-for-the-long-term");
 		expect(String(post.content)).toContain(heroNewUrl);
 		expect(String(post.content)).not.toContain("wp-content/uploads");
-		expect(String(post.featured_image)).toContain(heroNewUrl);
-		expect(String(post.featured_image)).not.toContain("wp-content/uploads");
+		const hero = await db
+			.selectFrom("media")
+			.selectAll()
+			.where("filename", "=", "hero.jpg")
+			.executeTakeFirstOrThrow();
+		expect(JSON.parse(String(post.featured_image))).toMatchObject({
+			provider: "local",
+			id: hero.id,
+			width: 4,
+			height: 4,
+			blurhash: hero.blurhash,
+			dominantColor: hero.dominant_color,
+			meta: { storageKey: hero.storage_key },
+		});
+		expect(JSON.parse(String(post.content))).toContainEqual(
+			expect.objectContaining({
+				_type: "image",
+				asset: expect.objectContaining({ _ref: hero.id, url: heroNewUrl }),
+				width: 4,
+				height: 4,
+				blurhash: hero.blurhash,
+				dominantColor: hero.dominant_color,
+			}),
+		);
 
 		const cloudflare = await rowBySlug(db, "ec_post", "hello-cloudflare");
 		expect(String(cloudflare.content)).toContain(diagramNewUrl);

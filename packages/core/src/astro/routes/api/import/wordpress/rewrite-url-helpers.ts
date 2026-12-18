@@ -1,3 +1,8 @@
+import { INTERNAL_MEDIA_PREFIX } from "#media/normalize.js";
+import type { MediaValue } from "#media/types.js";
+
+import { resolveImageMedia } from "../../../../../content/converters/gallery.js";
+
 const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/g;
 const WORDPRESS_IMAGE_SIZE_SUFFIX = /-\d+x\d+(?=\.[^./?#]+$)/;
 const BASE_URL_EXTENSION = /^(.+)(\.[^./?#]+)$/;
@@ -99,7 +104,11 @@ export interface PortableTextBlock {
 	asset?: {
 		_type?: string;
 		_ref?: string;
+		id?: string;
 		url?: string;
+		src?: string;
+		meta?: Record<string, unknown>;
+		provider?: string;
 	};
 	/** Linked-image target: legacy string, or `{ href, blank? }` from the editor */
 	link?: string | { href?: string; blank?: boolean };
@@ -113,6 +122,11 @@ export interface PortableTextBlock {
 	[key: string]: unknown;
 }
 
+export interface ImportedMediaLookup {
+	byUrl: ReadonlyMap<string, MediaValue>;
+	byId: ReadonlyMap<string, MediaValue>;
+}
+
 /**
  * Rewrite URLs in a Portable Text array, returning whether any changes were made
  */
@@ -120,6 +134,7 @@ export function rewritePortableTextUrls(
 	blocks: PortableTextBlock[],
 	exactMap: Record<string, string>,
 	baseMap: Map<string, string>,
+	importedMedia: ImportedMediaLookup = { byUrl: new Map(), byId: new Map() },
 ): { changed: boolean; urlsRewritten: number } {
 	let changed = false;
 	let urlsRewritten = 0;
@@ -147,7 +162,7 @@ export function rewritePortableTextUrls(
 	};
 	const rewriteNested = (content: PortableTextBlock[] | undefined) => {
 		if (!Array.isArray(content)) return;
-		const result = rewritePortableTextUrls(content, exactMap, baseMap);
+		const result = rewritePortableTextUrls(content, exactMap, baseMap, importedMedia);
 		if (result.changed) {
 			changed = true;
 			urlsRewritten += result.urlsRewritten;
@@ -156,12 +171,55 @@ export function rewritePortableTextUrls(
 
 	for (const block of blocks) {
 		switch (block._type) {
-			case "image":
-				if (block.asset?.url) {
-					const newUrl = findMatchingUrl(block.asset.url, exactMap, baseMap);
-					if (newUrl) {
-						block.asset.url = newUrl;
-						block.asset._ref = newUrl; // Also update the reference
+			case "image": {
+				const asset = block.asset;
+				if (
+					asset &&
+					(!asset.provider || asset.provider === "local" || asset.provider === "external")
+				) {
+					const renderedAsset = resolveImageMedia(block).asset;
+					const source = renderedAsset.url || renderedAsset._ref;
+					const newUrl =
+						typeof asset.url === "string" && asset.url
+							? findMatchingUrl(source, exactMap, baseMap)
+							: null;
+					const media = newUrl
+						? importedMedia.byUrl.get(newUrl)
+						: renderedAsset.url
+							? importedMedia.byUrl.get(source)
+							: (importedMedia.byId.get(source) ?? importedMedia.byUrl.get(source));
+					let imageChanged = false;
+					if (media) {
+						const values = {
+							width: media.width,
+							height: media.height,
+							blurhash: media.blurhash,
+							dominantColor: media.dominantColor,
+						};
+						for (const [key, value] of Object.entries(values)) {
+							if (value != null && block[key] !== value) {
+								block[key] = value;
+								imageChanged = true;
+							}
+						}
+						if (asset.provider === "external") {
+							asset.provider = "local";
+							imageChanged = true;
+						}
+						const storageKey =
+							typeof media.meta?.storageKey === "string" ? media.meta.storageKey : media.id;
+						const url = `${INTERNAL_MEDIA_PREFIX}${storageKey}`;
+						if (asset._ref !== media.id || asset.url !== url) {
+							asset._ref = media.id;
+							asset.url = url;
+							imageChanged = true;
+						}
+					} else if (newUrl && (asset.url !== newUrl || asset._ref !== newUrl)) {
+						asset.url = newUrl;
+						asset._ref = newUrl;
+						imageChanged = true;
+					}
+					if (imageChanged) {
 						changed = true;
 						urlsRewritten++;
 					}
@@ -174,6 +232,7 @@ export function rewritePortableTextUrls(
 					rewriteField(block.link, "href");
 				}
 				break;
+			}
 			case "gallery":
 				rewriteNested(block.images);
 				break;
