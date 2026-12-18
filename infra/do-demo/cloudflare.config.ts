@@ -4,7 +4,7 @@ export default defineConfig({
 	accountId: "1f74638c495bc9f0330ce5c8e64c1b6b",
 	worker: {
 		name: "emdash-demo-do",
-		compatibilityDate: "2026-02-24",
+		compatibilityDate: "2026-12-01",
 		// `experimental` + `replica_routing` enable Durable Object read replicas:
 		// namespace.get() routes to the nearest replica, writes proxy to the primary.
 		// NOTE: local `pnpm dev` (miniflare/workerd) does not implement replica

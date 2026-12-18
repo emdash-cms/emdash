@@ -4,7 +4,7 @@ export default defineConfig({
 	accountId: "1f74638c495bc9f0330ce5c8e64c1b6b",
 	worker: {
 		name: "emdash-demo-cache",
-		compatibilityDate: "2026-02-24",
+		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		domains: ["cache-demo.emdashcms.com"],
