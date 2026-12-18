@@ -73,6 +73,7 @@ import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
+import { PreviewLinkSettings } from "./components/settings/PreviewLinkSettings";
 import { SecuritySettings } from "./components/settings/SecuritySettings";
 import { SeoSettings } from "./components/settings/SeoSettings";
 import { SidebarsSettings } from "./components/settings/SidebarsSettings";
@@ -1469,6 +1470,16 @@ function ContentEditPage() {
 			},
 		[t],
 	);
+	const handlePreviewFailed = React.useCallback(
+		(error: unknown) => {
+			toastManagerRef.current.add({
+				title: t`Couldn’t open the preview`,
+				description: error instanceof Error ? error.message : t`An error occurred`,
+				variant: "error",
+			});
+		},
+		[t],
+	);
 	const handlePreviewNotSaved = React.useCallback(() => {
 		toastManagerRef.current.add({
 			title: t`Preview opens once your edits are saved`,
@@ -2720,6 +2731,7 @@ function ContentEditPage() {
 			roomBlocked={roomBlocked}
 			onSaveOutsideValues={saveOutsideValues}
 			onPreviewNotSaved={handlePreviewNotSaved}
+			onPreviewFailed={handlePreviewFailed}
 			readFormRef={readFormRef}
 			sendReferencesRef={sendReferencesRef}
 		/>
@@ -3288,6 +3300,17 @@ const apiTokenSettingsRoute = createRoute({
 		</RequireAdmin>
 	),
 	staticData: { pageTitle: msg`API Tokens`, breadcrumb: { parent: "/settings" } },
+});
+
+const previewLinkSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/preview-links",
+	component: () => (
+		<RequireAdmin>
+			<PreviewLinkSettings />
+		</RequireAdmin>
+	),
+	staticData: { pageTitle: msg`Preview links`, breadcrumb: { parent: "/settings" } },
 });
 
 // Email settings route
@@ -4137,6 +4160,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	securitySettingsRoute,
 	allowedDomainsSettingsRoute,
 	apiTokenSettingsRoute,
+	previewLinkSettingsRoute,
 	emailSettingsRoute,
 	backupSettingsRoute,
 	transferSettingsRoute,

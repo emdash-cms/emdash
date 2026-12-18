@@ -243,6 +243,7 @@ const EXCLUDED_PREFIXES = [
 	"_emdash_oauth_tokens",
 	"_emdash_authorization_codes",
 	"_emdash_device_codes",
+	"_emdash_preview_links",
 	"_emdash_migrations_lock",
 	"_emdash_transfer_",
 	"_plugin_",

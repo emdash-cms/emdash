@@ -110,6 +110,7 @@ import * as m099 from "./099_editorial_comments.js";
 import * as m100 from "./100_options_prefix_index.js";
 import * as m101 from "./101_verify_setup_owner_email.js";
 import * as m102 from "./102_comments_content_order_index.js";
+import * as m103 from "./103_preview_links.js";
 import { CONTENT_SIZED_MIGRATIONS } from "./content-sized.js";
 
 const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
@@ -214,6 +215,7 @@ const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
 	"100_options_prefix_index": m100,
 	"101_verify_setup_owner_email": m101,
 	"102_comments_content_order_index": m102,
+	"103_preview_links": m103,
 });
 
 /** Ordered names from the statically registered migration set. */

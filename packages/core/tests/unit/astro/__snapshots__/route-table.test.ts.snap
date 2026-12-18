@@ -110,6 +110,11 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/content/[collection]/[id]/revisions  api/content/[collection]/[id]/revisions.ts
 /_emdash/api/content/[collection]/[id]/revisions/editors  api/content/[collection]/[id]/revisions/editors.ts
 /_emdash/api/content/[collection]/[id]/preview-url  api/content/[collection]/[id]/preview-url.ts
+/_emdash/api/content/[collection]/[id]/preview-links  api/content/[collection]/[id]/preview-links/index.ts
+/_emdash/api/content/[collection]/[id]/preview-links/revoke  api/content/[collection]/[id]/preview-links/revoke.ts
+/_emdash/api/preview-links  api/preview-links/index.ts
+/_emdash/api/preview-links/revoke  api/preview-links/revoke.ts
+/_emdash/api/preview-links/[linkId]  api/preview-links/[linkId].ts
 /_emdash/api/content/[collection]/authors  api/content/[collection]/authors.ts
 /_emdash/api/content/[collection]/trash  api/content/[collection]/trash.ts
 /_emdash/api/content/[collection]/[id]/restore  api/content/[collection]/[id]/restore.ts
@@ -177,6 +182,7 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/schema/orphans/[slug]  api/schema/orphans/[slug].ts
 /_emdash/api/settings  api/settings.ts
 /_emdash/api/settings/cache/invalidate  api/settings/cache/invalidate.ts
+/_emdash/api/settings/preview-links  api/settings/preview-links.ts
 /_emdash/api/settings/email  api/settings/email.ts
 /_emdash/api/settings/domain  api/settings/domain.ts
 /_emdash/api/settings/domain/notify  api/settings/domain-notify.ts

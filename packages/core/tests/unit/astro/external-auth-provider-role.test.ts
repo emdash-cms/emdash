@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { PreviewLinkRepository } from "../../../src/database/repositories/preview-links.js";
 import type { Database } from "../../../src/database/types.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -111,5 +112,34 @@ describe("external auth provider role", () => {
 			.where("email", "=", "editor@example.com")
 			.executeTakeFirstOrThrow();
 		expect(row.role).toBe(30);
+	});
+
+	it("turns off a user's preview links when role sync takes away draft access", async () => {
+		await insertUser(db, "user-1", "editor@example.com", 30);
+		const now = new Date();
+		const link = await new PreviewLinkRepository(db).create({
+			collection: "post",
+			entryId: "entry-1",
+			label: null,
+			createdBy: "user-1",
+			expiresAt: new Date(now.getTime() + 60 * 60 * 1000),
+			now,
+		});
+		authenticate.mockResolvedValueOnce({
+			email: "editor@example.com",
+			name: "Provider Name",
+			role: 10,
+			subject: "access-user",
+		});
+
+		await request(db, { syncRoles: true });
+
+		const row = await db
+			.selectFrom("_emdash_preview_links")
+			.select(["revoked_at", "revoked_by"])
+			.where("id", "=", link.id)
+			.executeTakeFirstOrThrow();
+		expect(row.revoked_at).not.toBeNull();
+		expect(row.revoked_by).toBe("user-1");
 	});
 });
