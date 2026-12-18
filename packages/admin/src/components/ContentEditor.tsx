@@ -4870,6 +4870,8 @@ function FieldRenderer({
 							alignOffset={QUIET_SELECT_ALIGN_OFFSET}
 							className={cn(
 								QUIET_SELECT,
+								// A long option shortens to fit the row instead of widening it.
+								"min-w-0",
 								chrome.emptyIssue
 									? "[&_[data-placeholder]]:text-kumo-danger!"
 									: chrome.placeholderSays && "[&_[data-placeholder]]:text-kumo-subtle!",

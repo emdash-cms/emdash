@@ -1,8 +1,8 @@
 /**
  * The content editor drawn from a collection's editor layout: revealing settings panel fields
- * from a blocked publish and a field link, the pinned body toolbar, and the field frame on
- * property rows and panel fields. Each test creates its own collection and sets its layout
- * through the schema API.
+ * from a blocked publish and a field link, the pinned body toolbar, the field frame on
+ * property rows and panel fields, and long header values staying inside the column. Each test
+ * creates its own collection and sets its layout through the schema API.
  */
 
 import type { Page } from "@playwright/test";
@@ -289,6 +289,79 @@ test.describe("Editor layout", () => {
 			}
 		} finally {
 			await setup.cleanup();
+		}
+	});
+
+	test("a long term and byline stay inside the editor column", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const headers = {
+			Authorization: `Bearer ${serverInfo.token}`,
+			"X-EmDash-Request": "1",
+			Origin: serverInfo.baseUrl,
+		};
+		const send = async (method: "post" | "put" | "delete", url: string, body?: unknown) => {
+			const response = await page.request[method](url, { headers, data: body });
+			expect(response.ok(), `${url}: ${await response.text()}`).toBe(true);
+			return response.json();
+		};
+		const setup = await createLayoutCollection(page, serverInfo, { noteRequired: false });
+		const taxonomy = `tags_${crypto.randomUUID().slice(0, 8)}`;
+		let bylineId: string | undefined;
+		let taxonomyCreated = false;
+		try {
+			await send("post", "/_emdash/api/taxonomies", {
+				name: taxonomy,
+				label: "Tags",
+				hierarchical: false,
+				collections: [setup.collection],
+			});
+			taxonomyCreated = true;
+			const term = await send("post", `/_emdash/api/taxonomies/${taxonomy}/terms`, {
+				label: "https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea",
+			});
+			await send(
+				"post",
+				`/_emdash/api/content/${setup.collection}/${setup.entryId}/terms/${taxonomy}`,
+				{ termIds: [term.data.term.id] },
+			);
+			const byline = await send("post", "/_emdash/api/admin/bylines", {
+				slug: `team-${taxonomy.replaceAll("_", "-")}`,
+				displayName: "The Northwind Industries Holdings Editorial & Communications Team",
+				isGuest: true,
+			});
+			bylineId = byline.data.id;
+			await send("put", `/_emdash/api/content/${setup.collection}/${setup.entryId}`, {
+				bylines: [{ bylineId }],
+			});
+			await send("put", `/_emdash/api/schema/collections/${setup.collection}`, {
+				editorLayout: { header: ["terms", "title", "bylines"] },
+			});
+
+			// The column is narrowest with the settings panel open beside it.
+			await page.setViewportSize({ width: 1024, height: 768 });
+			await admin.goToEditContent(setup.collection, setup.entryId);
+			const header = page.locator("[data-emdash-editor-header]");
+			await expect(header.getByRole("button", { name: /developer\.mozilla\.org/ })).toBeVisible();
+			await expect(header.getByRole("button", { name: /Northwind/ })).toBeVisible();
+
+			const outside = await header.evaluate((element) => {
+				let column = element.parentElement;
+				while (column && getComputedStyle(column).overflowX === "visible") {
+					column = column.parentElement;
+				}
+				const edge = column!.getBoundingClientRect().right;
+				return [...element.querySelectorAll("button, textarea")]
+					.filter((control) => control.getBoundingClientRect().right > edge + 1)
+					.map((control) => control.getAttribute("aria-label") ?? control.textContent);
+			});
+			expect(outside).toEqual([]);
+		} finally {
+			await setup.cleanup();
+			if (bylineId) await send("delete", `/_emdash/api/admin/bylines/${bylineId}`);
+			if (taxonomyCreated) await send("delete", `/_emdash/api/taxonomies/${taxonomy}`);
 		}
 	});
 });

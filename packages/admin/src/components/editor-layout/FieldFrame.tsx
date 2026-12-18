@@ -21,6 +21,13 @@ export interface FieldFrameComments {
  */
 export type FieldLabelMode = "control" | "hidden" | "row";
 
+/** A row label's grid: label and control side by side in a wide header, stacked in a narrow one. */
+export const PROPERTY_ROW =
+	"grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
+
+/** A row label: up to two lines, level with the first line of its control. */
+export const PROPERTY_LABEL = "line-clamp-2 py-1 text-kumo-subtle [overflow-wrap:anywhere]";
+
 const FieldScopeContext = React.createContext<React.RefObject<HTMLDivElement | null> | null>(null);
 
 /** The element around a field in a room, which holds focus while someone edits it. */
@@ -87,20 +94,25 @@ export function FieldFrame({
 
 	if (labelMode === "row") {
 		const row = (
-			<div className="grid grid-cols-1 gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
-				<div className="relative flex min-h-8 min-w-0 items-center pe-7">
-					<span id={fieldFrameLabelId(name)} dir="auto" className="truncate text-kumo-subtle">
+			<div className={PROPERTY_ROW}>
+				<div className="relative flex min-h-8 min-w-0 items-start pe-7">
+					<span
+						id={fieldFrameLabelId(name)}
+						dir="auto"
+						title={typeof label === "string" ? label : undefined}
+						className={PROPERTY_LABEL}
+					>
 						{label}
 					</span>
 					{required && (
-						<span aria-hidden="true" className="shrink-0 text-kumo-subtle">
+						<span aria-hidden="true" className="shrink-0 py-1 text-kumo-subtle">
 							*
 						</span>
 					)}
 					{commentsButton}
 					{presence}
 				</div>
-				<div className="grid min-w-0 gap-2">
+				<div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
 					<fieldset disabled={disabled} className="contents">
 						{children}
 					</fieldset>
@@ -140,6 +152,7 @@ export function FieldFrame({
 	return (
 		<div
 			data-editorial-field={name}
+			data-field-comments={comments ? "" : undefined}
 			className={cn(comments && "group/field relative", !room && spaced, className)}
 		>
 			{commentsButton}

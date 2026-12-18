@@ -362,7 +362,7 @@ describe("editor header", () => {
 		await expect
 			.element(screen.getByRole("button", { name: "Lee Chen", exact: true }))
 			.toBeVisible();
-		const line = byline.element().parentElement!.parentElement!;
+		const line = byline.element().closest("[data-emdash-editor-header] > *")!;
 		expect(line.contains(date.element())).toBe(true);
 		expect(line.textContent).toContain("Sam Rivera and Lee Chen");
 		await expect.poll(() => line.textContent).toContain("3 min read");

@@ -149,6 +149,9 @@ export interface ImageFieldRendererProps {
 
 const HOVER_REVEAL =
 	"opacity-0 transition-opacity duration-0 ease-emdash [@media(hover:none)]:opacity-100 pointer-coarse:opacity-100";
+/** A cover narrower than this shows at its own size, because filling the column would blur it. */
+const SMALL_COVER_WIDTH = 360;
+
 const PHOTO_REVEAL = cn(
 	HOVER_REVEAL,
 	"group-hover/photo:opacity-100 group-hover/photo:duration-100 group-[:not([data-quiet-focus]):has(:focus-visible)]/photo:opacity-100",
@@ -353,6 +356,7 @@ export function ImageFieldRenderer({
 	const currentWidth = currentMedia?.width ?? (typeof value === "object" ? value.width : undefined);
 	const currentHeight =
 		currentMedia?.height ?? (typeof value === "object" ? value.height : undefined);
+	const smallCover = isCover && currentWidth !== undefined && currentWidth < SMALL_COVER_WIDTH;
 	const objectPosition =
 		typeof value === "object" && value ? getMediaObjectPosition(value) : undefined;
 	const darkObjectPosition = darkValue ? getMediaObjectPosition(darkValue) : undefined;
@@ -752,7 +756,15 @@ export function ImageFieldRenderer({
 			{isAvatar ? (
 				avatarField
 			) : displayUrl && labelled ? (
-				<div className={cn("group/photo relative", !isCover && "mx-2")} {...quietFocus.groupProps}>
+				<div
+					className={cn(
+						"group/photo relative",
+						!isCover && "mx-2",
+						smallCover &&
+							"flex min-h-20 items-center justify-center rounded-lg bg-kumo-tint pointer-coarse:justify-start pointer-coarse:ps-4",
+					)}
+					{...quietFocus.groupProps}
+				>
 					{imageBroken ? (
 						<div className="flex min-h-20 items-center justify-center gap-2 rounded-lg bg-kumo-tint text-kumo-subtle ring ring-kumo-line">
 							<ImageBroken className="size-5" aria-hidden="true" />
@@ -765,10 +777,12 @@ export function ImageFieldRenderer({
 							alt=""
 							className={cn(
 								IMAGE_EDGE,
-								"emdash-media-transparency-grid min-h-20 w-full rounded-lg object-cover",
+								"emdash-media-transparency-grid w-full rounded-lg object-cover",
+								!smallCover && "min-h-20",
 								isCover ? "max-h-[28rem]" : "max-h-60",
 							)}
 							style={{
+								maxWidth: smallCover ? currentWidth : undefined,
 								objectPosition,
 								aspectRatio:
 									currentWidth && currentHeight ? `${currentWidth} / ${currentHeight}` : "16 / 9",
@@ -779,6 +793,8 @@ export function ImageFieldRenderer({
 					<div
 						className={cn(
 							"absolute end-2 top-2 flex gap-1",
+							// Clear of the field's comment control in the same corner.
+							isCover && "in-data-[field-comments]:end-9",
 							imageBroken ? undefined : PHOTO_REVEAL,
 						)}
 					>
