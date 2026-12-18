@@ -468,6 +468,133 @@ describe("Content list Trash tab at phone width", () => {
 	});
 });
 
+describe("Content list toolbar layout", () => {
+	it.each(["ltr", "rtl"])(
+		"widens the search until the filters reach the tray's end in %s",
+		async (direction) => {
+			const screen = await render(
+				<div dir={direction}>
+					<ContentList
+						collection="posts"
+						collectionLabel="Posts"
+						items={posts.slice(0, 3)}
+						statusFilter="all"
+						onStatusFilterChange={vi.fn()}
+					/>
+				</div>,
+			);
+			const searchbox = screen.getByRole("searchbox").element();
+			const filterElement = screen.getByRole("combobox", { name: "Filter by status" }).element();
+			let trayChild: Element = searchbox;
+			while (!trayChild.parentElement!.contains(filterElement)) {
+				trayChild = trayChild.parentElement!;
+			}
+			const tray = trayChild.parentElement!.getBoundingClientRect();
+			const search = trayChild.getBoundingClientRect();
+			const filter = filterElement.getBoundingClientRect();
+
+			expect(filter.top).toBeCloseTo(search.top, 0);
+			if (direction === "rtl") {
+				expect(filter.left - tray.left).toBeCloseTo(8, 0);
+				expect(search.left - filter.right).toBeCloseTo(8, 0);
+			} else {
+				expect(tray.right - filter.right).toBeCloseTo(8, 0);
+				expect(filter.left - search.right).toBeCloseTo(8, 0);
+			}
+		},
+	);
+});
+
+describe("Content list filters", () => {
+	function filteredList(direction: "ltr" | "rtl" = "ltr") {
+		return (
+			<div dir={direction}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="published"
+					onStatusFilterChange={vi.fn()}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>
+			</div>
+		);
+	}
+
+	const iconSize = (element: Element) => {
+		const { width, height } = [...element.querySelectorAll("svg")].at(-1)!.getBoundingClientRect();
+		return [width, height];
+	};
+
+	it.each(["Filter by status", "Date field to filter on"])(
+		"lists the %s options at the trigger's text size",
+		async (name) => {
+			const screen = await render(filteredList());
+			const trigger = screen.getByRole("combobox", { name });
+			await trigger.click();
+			const option = screen.getByRole("option").first();
+			await expect.element(option).toBeVisible();
+
+			expect(getComputedStyle(option.element()).fontSize).toBe(
+				getComputedStyle(trigger.element()).fontSize,
+			);
+		},
+	);
+
+	it("draws the byline caret and date range icon at the Select caret's size", async () => {
+		const screen = await render(filteredList());
+		const selectCaret = iconSize(
+			screen.getByRole("combobox", { name: "Filter by status" }).element(),
+		);
+
+		expect(iconSize(screen.getByRole("button", { name: "Filter by byline" }).element())).toEqual(
+			selectCaret,
+		);
+		expect(
+			iconSize(screen.getByRole("button", { name: /Filter by date range:/ }).element()),
+		).toEqual(selectCaret);
+	});
+
+	it.each(["ltr", "rtl"] as const)(
+		"puts a stretched byline caret at the far edge like a Select at phone width in %s",
+		async (direction) => {
+			await page.viewport(390, 844);
+			const screen = await render(filteredList(direction));
+			const trigger = screen.getByRole("button", { name: "Filter by byline" }).element();
+			const box = trigger.getBoundingClientRect();
+			const label = screen.getByText("All bylines").element().getBoundingClientRect();
+			const caret = trigger.querySelector("svg")!.getBoundingClientRect();
+			const style = getComputedStyle(trigger);
+			const [startInset, endInset, space] =
+				direction === "rtl"
+					? [box.right - label.right, caret.left - box.left, label.left - caret.right]
+					: [label.left - box.left, box.right - caret.right, caret.left - label.right];
+
+			expect(space).toBeGreaterThan(Number.parseFloat(style.columnGap) * 2);
+			expect(startInset).toBeCloseTo(Number.parseFloat(style.paddingInlineStart), 0);
+			expect(endInset).toBeCloseTo(Number.parseFloat(style.paddingInlineEnd), 0);
+		},
+	);
+
+	it("keeps Clear filters at its own width at phone width", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList());
+		const button = screen.getByRole("button", { name: "Clear filters" }).element();
+		const content = document.createRange();
+		content.selectNodeContents(button);
+		const style = getComputedStyle(button);
+		const ownWidth =
+			content.getBoundingClientRect().width +
+			Number.parseFloat(style.paddingLeft) +
+			Number.parseFloat(style.paddingRight);
+
+		expect(button.getBoundingClientRect().width).toBeCloseTo(ownWidth, 0);
+	});
+});
+
 describe("Content list author filter layout", () => {
 	const author: ContentAuthor = {
 		id: "author-1",

@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 import "../../dist/styles.css";
 import type { NotFoundSummary, Redirect } from "../../src/lib/api/redirects.js";
 import { render } from "../utils/render.js";
+import { toolbarTableGap } from "../utils/table-toolbar.js";
 
 vi.mock("../../src/lib/api/redirects.js", () => ({
 	createRedirect: vi.fn(),
@@ -267,5 +268,20 @@ describe("Redirects loading layout", () => {
 		await expect.element(screen.getByRole("tab", { name: "Redirects 6" })).toBeInTheDocument();
 
 		expect(box()).toEqual(loadingBox);
+	});
+});
+
+describe("Redirects toolbar", () => {
+	it("sits 16px above the table", async () => {
+		vi.mocked(fetchRedirects).mockResolvedValueOnce({ items: redirects, loopRedirectIds: [] });
+		const screen = await render(
+			<Toasty>
+				<Redirects />
+			</Toasty>,
+		);
+		const table = screen.getByRole("table");
+		await expect.element(table).toBeVisible();
+
+		expect(toolbarTableGap(screen.getByRole("searchbox").element(), table.element())).toBe(16);
 	});
 });

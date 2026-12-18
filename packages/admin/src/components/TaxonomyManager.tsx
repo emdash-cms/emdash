@@ -69,7 +69,7 @@ import { DialogError, getMutationError } from "./DialogError.js";
 import { DialogSection } from "./DialogSection.js";
 import { HelpLabel, HelpTooltip } from "./FieldHelpLabel.js";
 import { LocaleSwitcher, useI18nConfig } from "./LocaleSwitcher.js";
-import { TableToolbarSearch } from "./TableToolbar.js";
+import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 import { TranslationsPanel } from "./TranslationsPanel.js";
 
 export function TaxonomyNotFoundMessage({ taxonomyName }: { taxonomyName: string }) {
@@ -1293,17 +1293,19 @@ export function TaxonomyManager({ taxonomyName, onDeleted }: TaxonomyManagerProp
 				</div>
 			</div>
 
-			<div className="flex flex-col gap-3">
+			<div className="flex flex-col gap-4">
 				{taxonomyName === "tag" && (
 					<>
-						<TableToolbarSearch
-							size="base"
-							inputRef={tagSearchRef}
-							placeholder={t`Search tags…`}
-							aria-label={t`Search tags`}
-							value={tagSearch}
-							onChange={(event) => setTagSearch(event.target.value)}
-						/>
+						<TableToolbar>
+							<TableToolbarSearch
+								size="base"
+								inputRef={tagSearchRef}
+								placeholder={t`Search tags…`}
+								aria-label={t`Search tags`}
+								value={tagSearch}
+								onChange={(event) => setTagSearch(event.target.value)}
+							/>
+						</TableToolbar>
 						<span role="status" className="sr-only">
 							{rawSearch
 								? plural(tagMatches?.matchCount ?? 0, {
