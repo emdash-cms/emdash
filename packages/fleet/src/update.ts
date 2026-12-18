@@ -72,8 +72,6 @@ const GIT_SUFFIX_PATTERN = /\.git$/;
 const WORK_ORDER = ".emdash/UPGRADE.md";
 const SKILLS_LOCK = "skills-lock.json";
 const MAX_LISTED_FILES = 20;
-// oxlint-disable-next-line no-control-regex -- a file name can hold any character but NUL
-const CONTROL_PATTERN = /[\u0000-\u001f\u007f]/g;
 const BACKTICKS_PATTERN = /`+/g;
 const TABLE_BREAK_PATTERN = /[|\r\n]/g;
 // GitHub reads the names of an owner and a repository without regard to case,
@@ -216,14 +214,9 @@ function commitMessage(key: string, plan: UpgradePlan): string {
 	return `${updateSubject(plan.version)}\n\n${changes.join("\n")}\n\n${COMMIT_TRAILER}: ${key}\n`;
 }
 
-/** Text on one line, without a character that moves or reorders what a reader sees. */
-function oneLine(text: string): string {
-	return withoutControlCharacters(text).replace(CONTROL_PATTERN, "?");
-}
-
 /** A file name or package name as inline code, whatever characters it holds. */
 function inlineCode(text: string): string {
-	const plain = oneLine(text);
+	const plain = withoutControlCharacters(text);
 	const longest = Math.max(
 		0,
 		...Array.from(plain.matchAll(BACKTICKS_PATTERN), ([run]) => run.length),
@@ -234,7 +227,7 @@ function inlineCode(text: string): string {
 }
 
 function cell(text: string): string {
-	return oneLine(text).replace(TABLE_BREAK_PATTERN, " ");
+	return withoutControlCharacters(text).replace(TABLE_BREAK_PATTERN, " ");
 }
 
 function countedDirectories(files: readonly string[]): string {
