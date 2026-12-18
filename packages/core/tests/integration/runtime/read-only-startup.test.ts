@@ -8,11 +8,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database as DatabaseSchema } from "../../../src/database/types.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import { PluginStateRepository } from "../../../src/plugins/state.js";
+import { READ_ONLY_BYPASS_OPTION, READ_ONLY_OPTION } from "../../../src/read-only.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { freezeSite, unfreezeSite } from "../../utils/read-only.js";
 import { createMemoryStorage } from "../../utils/transfer/memory-storage.js";
@@ -29,7 +31,10 @@ function newsletterPlugin() {
 	return definePlugin({
 		id: PLUGIN_ID,
 		version: "1.0.0",
-		routes: { ping: { public: true, handler: async () => ({ pong: true }) } },
+		routes: {
+			ping: { public: true, handler: async () => ({ pong: true }) },
+			site: { public: true, handler: async (ctx) => ({ name: ctx.site.name }) },
+		},
 		hooks: {
 			"plugin:install": async () => {
 				lifecycle.push("install");
@@ -152,6 +157,45 @@ describe("start-up while the site is read-only", () => {
 		expect(await new PluginStateRepository(runtime.db).get(PLUGIN_ID)).toBeNull();
 		expect(await pingNewsletter(runtime)).toMatchObject({ success: false });
 		expect(await storedLocales()).toEqual(["pt-br"]);
+	});
+
+	it.each([
+		["a value that isn't JSON", "not json"],
+		["a JSON null", "null"],
+	])("counts a flag stored as %s as on", async (_label, value) => {
+		await withPrimary(async (db) => {
+			await sql`INSERT INTO options (name, value) VALUES (${READ_ONLY_OPTION}, ${value})`.execute(
+				db,
+			);
+			// Lets the guard triggers through, so only start-up's own reading of the flag holds the repair back.
+			await sql`
+				INSERT INTO options (name, value)
+				VALUES (${READ_ONLY_BYPASS_OPTION}, ${JSON.stringify({ until: "2999-01-01T00:00:00.000Z" })})
+			`.execute(db);
+		});
+
+		await boot();
+
+		expect(await storedLocales()).toEqual(["pt-br"]);
+	});
+
+	it("keeps the site info when the flag isn't JSON", async () => {
+		await boot({ plugins: true });
+		await withPrimary(async (db) => {
+			await new OptionsRepository(db).set("site:title", "Frozen Site");
+			await freezeSite(db);
+			await sql`UPDATE options SET value = 'not json' WHERE name = ${READ_ONLY_OPTION}`.execute(db);
+		});
+
+		const runtime = await boot({ plugins: true });
+
+		const site = await runtime.handlePluginApiRoute(
+			PLUGIN_ID,
+			"GET",
+			"/site",
+			new Request(`http://test.local/_emdash/api/plugins/${PLUGIN_ID}/site`),
+		);
+		expect(site).toMatchObject({ success: true, data: { name: "Frozen Site" } });
 	});
 
 	it("installs the plugin and repairs locale casing at the first start-up after the freeze", async () => {

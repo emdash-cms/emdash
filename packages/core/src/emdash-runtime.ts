@@ -2759,17 +2759,28 @@ export class EmDashRuntime {
 		};
 
 		const readSiteInfo = async (readDb: Kysely<Database>) => {
-			const siteOpts = await new OptionsRepository(readDb).getMany([
-				"site:title",
-				"emdash:site_title",
-				"site:url",
-				"emdash:site_url",
-				"emdash:locale",
-				LOCALE_CASING_REPAIR_OPTION,
-				AUTO_SEED_COMPLETE_OPTION,
-				SETUP_COMPLETE_OPTION,
-				READ_ONLY_OPTION,
-			]);
+			const rows = await readDb
+				.selectFrom("options")
+				.select(["name", "value"])
+				.where("name", "in", [
+					"site:title",
+					"emdash:site_title",
+					"site:url",
+					"emdash:site_url",
+					"emdash:locale",
+					LOCALE_CASING_REPAIR_OPTION,
+					AUTO_SEED_COMPLETE_OPTION,
+					SETUP_COMPLETE_OPTION,
+					READ_ONLY_OPTION,
+				])
+				.execute();
+			const siteOpts = new Map<string, unknown>();
+			for (const row of rows) {
+				if (row.name !== READ_ONLY_OPTION) siteOpts.set(row.name, JSON.parse(row.value));
+			}
+			const readOnlyState = parseReadOnlyState(
+				rows.find((row) => row.name === READ_ONLY_OPTION)?.value,
+			);
 			const siteTitle = resolveSiteTitle(
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
@@ -2795,7 +2806,7 @@ export class EmDashRuntime {
 					typeof repairVersion === "string" ? repairVersion : undefined,
 				seedComplete: siteOpts.get(AUTO_SEED_COMPLETE_OPTION) === true,
 				setupDone: siteOpts.get(SETUP_COMPLETE_OPTION) === true,
-				readOnly: parseReadOnlyState(siteOpts.get(READ_ONLY_OPTION)) !== null,
+				readOnly: readOnlyState !== null,
 			};
 		};
 
