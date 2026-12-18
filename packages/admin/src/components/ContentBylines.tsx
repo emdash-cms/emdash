@@ -17,7 +17,7 @@ const LIFT_SCALE = 1.05;
 const LIFT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SETTLE_EASE = "cubic-bezier(0.34, 3.85, 0.64, 1)";
 
-const AVATAR_SELECTOR = ".t-avatar";
+const AVATAR_SELECTOR = "[data-byline-avatar]";
 
 function formatBylineNames(credits: readonly Credit[], locale: string): string {
 	return new Intl.ListFormat(locale, { type: "conjunction" }).format(
@@ -32,7 +32,7 @@ export function ContentBylines({ credits }: { credits: readonly Credit[] }) {
 		<div className="grid grid-cols-[auto_minmax(4rem,auto)] items-center justify-start gap-2">
 			<div
 				aria-hidden="true"
-				className="flex shrink-0 items-center"
+				className="emdash-byline-avatars flex shrink-0 items-center"
 				onPointerOver={(event) => {
 					const avatar = avatarOf(event.currentTarget, event.target);
 					if (avatar) lift(event.currentTarget, avatar);
@@ -45,8 +45,9 @@ export function ContentBylines({ credits }: { credits: readonly Credit[] }) {
 						content={byline.displayName}
 						render={
 							<span
+								data-byline-avatar=""
 								className={cn(
-									"t-avatar inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint",
+									"inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint",
 									index > 0 && "-ms-1.5",
 								)}
 							>
@@ -99,7 +100,7 @@ function avatarOf(group: HTMLElement, target: EventTarget): HTMLElement | null {
 function lift(group: HTMLElement, active: HTMLElement) {
 	const avatars = group.querySelectorAll<HTMLElement>(`:scope > ${AVATAR_SELECTOR}`);
 	const index = Array.prototype.indexOf.call(avatars, active);
-	group.style.setProperty("--avatar-ease", LIFT_EASE);
+	group.style.setProperty("--emdash-byline-ease", LIFT_EASE);
 	avatars.forEach((avatar, position) => {
 		const shift = LIFT_PX * LIFT_FALLOFF ** Math.abs(position - index);
 		avatar.style.setProperty("--shift", `${Math.round(shift * 100) / 100}px`);
@@ -108,7 +109,7 @@ function lift(group: HTMLElement, active: HTMLElement) {
 }
 
 function settle(group: HTMLElement) {
-	group.style.setProperty("--avatar-ease", SETTLE_EASE);
+	group.style.setProperty("--emdash-byline-ease", SETTLE_EASE);
 	for (const avatar of group.querySelectorAll<HTMLElement>(`:scope > ${AVATAR_SELECTOR}`)) {
 		avatar.style.setProperty("--shift", "0px");
 		avatar.style.setProperty("--scale-active", "1");
