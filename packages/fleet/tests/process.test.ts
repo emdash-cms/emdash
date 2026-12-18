@@ -1,10 +1,10 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join, relative } from "node:path";
+import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { findProgram, outputTail, ProcessStartError, runProcess } from "../src/process.js";
+import { outputTail, ProcessStartError, runProcess } from "../src/process.js";
 
 const NODE = process.execPath;
 const env = { PATH: process.env.PATH ?? "" };
@@ -111,26 +111,6 @@ describe("runProcess", () => {
 		expect(output.stdout.endsWith("the end")).toBe(true);
 		expect(output.stdout.length).toBeLessThan(20 * 1024 * 1024);
 	});
-});
-
-describe("findProgram", () => {
-	it.skipIf(process.platform === "win32")(
-		"finds a command through the absolute entries of PATH alone",
-		async () => {
-			const file = join(dir, "tool");
-			await writeFile(file, "#!/bin/sh\n", { mode: 0o755 });
-			await writeFile(join(dir, "notes"), "not a program\n");
-
-			expect(findProgram("tool", { PATH: `/nowhere${delimiter}${dir}` })).toBe(file);
-			for (const [command, path] of [
-				["tool", relative(process.cwd(), dir)],
-				["tool", ""],
-				["notes", dir],
-			] as const) {
-				expect(() => findProgram(command, { PATH: path })).toThrow(ProcessStartError);
-			}
-		},
-	);
 });
 
 describe("outputTail", () => {

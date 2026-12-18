@@ -3,7 +3,8 @@ import { dirname } from "node:path";
 import { gitEnvironment } from "./child-env.js";
 import type { CommitAuthor } from "./config.js";
 import type { FleetEnv } from "./env.js";
-import { findProgram, outputTail, runProcess, type ProcessOutput } from "./process.js";
+import { findOnPath } from "./executable.js";
+import { outputTail, ProcessStartError, runProcess, type ProcessOutput } from "./process.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import type { GitCredentials } from "./repository-host.js";
 import { LOOPBACK_HOSTS } from "./site-http.js";
@@ -106,7 +107,8 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 	let program: string | undefined;
 
 	const run = async (args: string[], command: GitCommand = {}): Promise<ProcessOutput> => {
-		program ??= findProgram("git", options.env ?? process.env);
+		program ??= await findOnPath("git", options.env ?? process.env);
+		if (!program) throw new ProcessStartError("git", true, { cause: undefined });
 		const config = [
 			"-c",
 			`core.hooksPath=${NO_HOOKS}`,
