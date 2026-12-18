@@ -139,6 +139,7 @@ function renderCanvas(diff: RevisionDiff, showChanges = true) {
 			diff={diff}
 			fields={FIELDS}
 			titleField="title"
+			bodyField="content"
 			showChanges={showChanges}
 			authorColor={userColor("u-maya")}
 			label="Version from Today, 9:12 AM"
@@ -227,6 +228,7 @@ describe("RevisionViewCanvas", () => {
 									diff={editDiff}
 									fields={FIELDS}
 									titleField="title"
+									bodyField="content"
 									showChanges
 									authorColor={userPaletteColor(index)}
 									label="Version from Today, 9:12 AM"
@@ -647,6 +649,7 @@ describe("RevisionViewCanvas", () => {
 							bodyField(stored.map(([, normalized], index) => unchangedRow(index, normalized))),
 						])}
 						fields={FIELDS}
+						bodyField="content"
 						showChanges
 						authorColor={userColor("u-maya")}
 						label="Version from Today, 9:12 AM"

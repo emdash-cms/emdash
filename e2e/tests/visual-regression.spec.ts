@@ -22,6 +22,8 @@
  * must not depend on data that an earlier test in the run wrote.
  */
 
+import type { Page } from "@playwright/test";
+
 import { test, expect, type AdminPage, type ServerInfo } from "../fixtures";
 
 const VISUAL_ENABLED = process.env.EMDASH_VISUAL === "1";
@@ -225,6 +227,14 @@ async function freezeTableVisual(admin: AdminPage): Promise<void> {
 	});
 }
 
+/**
+ * The table button in the body's pinned formatting toolbar. Found by its marker rather than its
+ * name, which these tests see in English, Arabic and the pseudo locale.
+ */
+function tableTrigger(page: Page) {
+	return page.getByRole("toolbar").locator("[data-emdash-table-trigger]");
+}
+
 async function openTableVisual(
 	admin: AdminPage,
 	rows = 3,
@@ -245,7 +255,7 @@ async function openTableVisual(
 		await page.keyboard.insertText("جدول");
 		await page.keyboard.press("Enter");
 	}
-	await page.locator("#field-body [data-emdash-table-trigger]").click();
+	await tableTrigger(page).click();
 	await page.locator('[role="menu"]:visible').getByRole("menuitem").first().click();
 	if (!header) await page.getByRole("dialog").getByRole("switch").click();
 	await page
@@ -257,7 +267,7 @@ async function openTableVisual(
 }
 
 async function visualAction(admin: AdminPage, name: string) {
-	const trigger = admin.page.locator("#field-body [data-emdash-table-trigger]");
+	const trigger = tableTrigger(admin.page);
 	if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
 	await admin.page.locator('[role="menu"]:visible').getByText(name, { exact: true }).click();
 }
@@ -334,7 +344,7 @@ test.describe("visual regression", () => {
 		await settleTableGeometry(admin);
 		await expect(view.table).toHaveScreenshot("table-a-default.png", tableShot);
 		await visualAction(admin, "Delete table");
-		await page.locator("#field-body [data-emdash-table-trigger]").click();
+		await tableTrigger(page).click();
 		await page.locator('[role="menu"]:visible').getByRole("menuitem").first().click();
 		await expect(page.locator(".kumo-popover-popup:visible")).toHaveScreenshot(
 			"table-a-picker-open.png",
@@ -362,7 +372,7 @@ test.describe("visual regression", () => {
 		);
 		view = await openTableVisual(admin, 3, 3, false, LOCALES[1], "dark");
 		await view.table.locator("td").first().locator("p").click();
-		await page.locator("#field-body [data-emdash-table-trigger]").click();
+		await tableTrigger(page).click();
 		await expect(page.getByRole("menuitem", { name: "حذف الصف", exact: true })).toBeEnabled();
 		await expect(page.locator('[role="menu"]:visible')).toHaveScreenshot(
 			"table-d-delete-enabled.png",
@@ -370,7 +380,7 @@ test.describe("visual regression", () => {
 		);
 		await page.keyboard.press("Escape");
 		await visualAction(admin, "تحديد الجدول");
-		await page.locator("#field-body [data-emdash-table-trigger]").click();
+		await tableTrigger(page).click();
 		await expect(page.getByRole("menuitem", { name: "حذف الصفوف", exact: true })).toBeDisabled();
 		await expect(page.locator('[role="menu"]:visible')).toHaveScreenshot(
 			"table-d-delete-disabled.png",
@@ -452,7 +462,7 @@ test.describe("visual regression", () => {
 			"table-k-split-pane-360.png",
 			tableShot,
 		);
-		await page.locator("#field-body [data-emdash-table-trigger]").click();
+		await tableTrigger(page).click();
 		const pseudoMenu = page.locator('[role="menu"]:visible');
 		await expect(pseudoMenu.getByRole("menuitem").first()).toContainText("Śēĺēćţ ŕōŵ");
 		const menuBounds = (await pseudoMenu.boundingBox())!;
@@ -519,7 +529,7 @@ test.describe("visual regression", () => {
 		await admin.page.evaluate(() => localStorage.setItem("emdash-theme", "dark"));
 		await setLocale(admin, "en");
 		await openAdmin(admin, "/content/posts/new", "ltr");
-		await admin.page.locator("#field-body [data-emdash-table-trigger]").click();
+		await tableTrigger(admin.page).click();
 		await admin.page.locator('[role="menu"]:visible').getByRole("menuitem").first().click();
 		await freezeTableVisual(admin);
 		await expect(admin.page.locator(".kumo-popover-popup:visible")).toHaveScreenshot(
@@ -539,7 +549,7 @@ test.describe("visual regression coarse table picker", () => {
 		await admin.page.evaluate(() => localStorage.setItem("emdash-theme", "dark"));
 		await admin.goToNewContent("posts");
 		await admin.page.setViewportSize({ width: 320, height: 800 });
-		await admin.page.locator("#field-body [data-emdash-table-trigger]").tap();
+		await tableTrigger(admin.page).tap();
 		await admin.page.locator('[role="menu"]:visible').getByRole("menuitem").first().tap();
 		await freezeTableVisual(admin);
 		await expect(admin.page.locator(".kumo-popover-popup:visible")).toHaveScreenshot(

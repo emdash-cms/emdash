@@ -52,6 +52,31 @@ Collections define content types. Each collection becomes a database table (`ec_
 | `search`        | Full-text search indexing                                                             |
 | `seo`           | SEO meta fields in admin                                                              |
 
+### Editor Layout
+
+`editorLayout` arranges a collection's content editor. Every field shows in one place: the **header** (the title and what the entry's page shows above the body), the **page** (the body and the rest of the content), or the **settings panel** (what the entry's page doesn't show).
+
+```json
+{
+	"slug": "projects",
+	"label": "Projects",
+	"editorLayout": {
+		"header": ["title", "summary", "client", "year", "terms:tag", "url", "featured_image"],
+		"panel": ["featured", { "id": "inventory", "label": "Inventory", "fields": ["sku", "stock"] }]
+	},
+	"fields": [ ... ]
+}
+```
+
+Follow one rule when you write a layout. List in `header` what the entry's own page shows above the body, in the same order, using field slugs and the header parts `terms`, `terms:<taxonomy>`, `bylines`, `publishedAt` and `readingTime`. Keep the body and the rest of that page's content on the page. Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. When you change the template, update the layout in the same change.
+
+- Read the template that renders one entry (such as `src/pages/posts/[slug].astro`) to find what shows above the body.
+- `header`, `page` and `panel` are lists. `page` and `panel` can hold groups: `{ "id", "label", "fields" }`, with an `id` in the field slug format. `body` names the Portable Text body field, or is `false`.
+- Every key is optional. Without `header`, the editor uses `terms`, the title, an `excerpt` text field, `bylines`, `publishedAt`, `readingTime` and a `featured_image` image field. Fields no list places show on the page.
+- The title always shows in the header. The header and panel don't accept `portableText`, `blocks` or `repeater` fields, and a field can't be in two places.
+- `npx emdash seed seed/seed.json --validate` reports a layout that names an undeclared field. `terms:<taxonomy>` is accepted before the taxonomy exists.
+- On a running site, set the layout with `schema_update_collection` (MCP) or `emdash schema update <collection> --editor-layout '<json>'`. Confirm the write by checking that the response includes `resolvedEditorLayout`; a site on an older version accepts the call and ignores the setting.
+
 ### Slug Rules
 
 - Lowercase alphanumeric + underscores: `/^[a-z][a-z0-9_]*$/`

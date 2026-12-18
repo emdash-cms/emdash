@@ -161,6 +161,15 @@ vi.mock("../../src/components/MediaDetailPanel.js", () => ({
 				>
 					Use cropped asset
 				</button>
+				<button
+					type="button"
+					onClick={() => {
+						onClose();
+						onClosed?.();
+					}}
+				>
+					Close details
+				</button>
 			</>
 		) : null,
 }));
@@ -196,53 +205,20 @@ beforeEach(() => {
 });
 
 describe("ImageFieldRenderer", () => {
-	it("renders the featured variant as a full-width media card with metadata", async () => {
-		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={selectedImage}
-				onChange={vi.fn()}
-				variant="featured"
-			/>,
-		);
-
-		const filename = screen.getByText("notes-on-simplicity.jpg");
-		await expect.element(filename).toBeVisible();
-		const metadata = screen.getByText("1200 × 800 · image/jpeg");
-		await expect.element(metadata).toBeVisible();
-		expect(metadata.element()).toHaveAttribute("dir", "ltr");
-		const chooseAnotherButton = screen.getByRole("button", { name: "Replace" });
-		await expect.element(chooseAnotherButton).toBeVisible();
-		expect(chooseAnotherButton.element().querySelector("svg")).not.toBeNull();
-		await expect.element(screen.getByRole("button", { name: "Edit asset" })).toBeVisible();
-		const removeButton = screen.getByRole("button", { name: "Remove image" });
-		await expect.element(removeButton).toBeVisible();
-		expect(removeButton.element()).toHaveTextContent("Remove");
-
-		const image = screen.container.querySelector("img");
-		expect(image).toHaveAttribute("src", "/_emdash/api/media/file/featured-image.jpg");
-		expect(image?.style.objectPosition).toBe("25% 75%");
-		expect(getComputedStyle(image!.parentElement!).aspectRatio).toBe("16 / 9");
-	});
-
 	it("previews a local image whose storage key contains slashes (#2871)", async () => {
-		// Keep the current-item refresh pending so the preview comes from the stored value.
-		vi.mocked(fetchMediaItem).mockReturnValue(new Promise(() => {}));
 		const screen = await render(
 			<ImageFieldRenderer
-				label="Featured image"
+				label="Image"
 				value={{ ...selectedImage, meta: { storageKey: "2026/08/photo.jpg" } }}
 				onChange={vi.fn()}
-				variant="featured"
 			/>,
 		);
 
-		await expect.element(screen.getByText("notes-on-simplicity.jpg")).toBeVisible();
 		const image = screen.container.querySelector("img");
 		expect(image).toHaveAttribute("src", "/_emdash/api/media/file/2026/08/photo.jpg");
 	});
 
-	it("refreshes a featured local preview from the current media item", async () => {
+	it("refreshes a cover's local preview from the current media item", async () => {
 		vi.mocked(fetchMediaItem).mockResolvedValueOnce({
 			id: selectedImage.id,
 			filename: selectedImage.filename!,
@@ -259,12 +235,16 @@ describe("ImageFieldRenderer", () => {
 		} as LocalMediaItem);
 
 		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={selectedImage}
-				onChange={vi.fn()}
-				variant="featured"
-			/>,
+			<>
+				<span id="cover-label">Featured image</span>
+				<ImageFieldRenderer
+					label="Featured image"
+					labelledBy="cover-label"
+					value={selectedImage}
+					onChange={vi.fn()}
+					variant="cover"
+				/>
+			</>,
 		);
 
 		await vi.waitFor(() =>
@@ -273,16 +253,17 @@ describe("ImageFieldRenderer", () => {
 				expect.objectContaining({ signal: expect.any(AbortSignal) }),
 			),
 		);
+		const image = screen.container.querySelector("img")!;
 		await expect
-			.element(screen.container.querySelector("img")!)
+			.element(image)
 			.toHaveAttribute(
 				"src",
 				"/_emdash/api/media/file/featured-image.jpg?_emdash_media=sha256%3Acropped",
 			);
-		await expect.element(screen.getByText("449 × 299 · image/jpeg")).toBeVisible();
+		expect(image.style.aspectRatio).toBe("449 / 299");
 	});
 
-	it("refreshes a featured dark mode preview from the current media item", async () => {
+	it("refreshes a cover's dark mode preview from the current media item", async () => {
 		vi.mocked(fetchMediaItem).mockImplementation(async (id) => {
 			const dark = id === "dark-image";
 			return {
@@ -311,13 +292,17 @@ describe("ImageFieldRenderer", () => {
 		};
 
 		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={value}
-				onChange={vi.fn()}
-				variant="featured"
-				darkVariant
-			/>,
+			<>
+				<span id="cover-label">Featured image</span>
+				<ImageFieldRenderer
+					label="Featured image"
+					labelledBy="cover-label"
+					value={value}
+					onChange={vi.fn()}
+					variant="cover"
+					darkVariant
+				/>
+			</>,
 		);
 
 		await vi.waitFor(() =>
@@ -334,31 +319,34 @@ describe("ImageFieldRenderer", () => {
 			);
 	});
 
-	it("falls back cleanly when optional featured-image metadata is missing", async () => {
+	it("returns focus to the photo's Edit asset once Media details closes", async () => {
 		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={{ id: "legacy", src: "https://example.com/legacy.jpg" }}
-				onChange={vi.fn()}
-				variant="featured"
-			/>,
+			<>
+				<span id="photo-label">Photo</span>
+				<ImageFieldRenderer
+					label="Photo"
+					labelledBy="photo-label"
+					value={selectedImage}
+					onChange={vi.fn()}
+				/>
+			</>,
 		);
 
-		await expect.element(screen.getByText("Selected image")).toBeVisible();
-		expect(screen.container.textContent).not.toContain("×");
-		expect(screen.container.textContent).not.toContain("·");
+		await screen.getByRole("button", { name: "Edit asset" }).click();
+		await screen.getByRole("button", { name: "Close details" }).click();
+
+		await expect.element(screen.getByRole("button", { name: "Edit asset" })).toHaveFocus();
 	});
 
 	it("encodes path-unsafe characters in local storage keys", async () => {
 		const screen = await render(
 			<ImageFieldRenderer
-				label="Featured image"
+				label="Image"
 				value={{
 					...selectedImage,
 					meta: { storageKey: "featured?draft#1.jpg" },
 				}}
 				onChange={vi.fn()}
-				variant="featured"
 			/>,
 		);
 
@@ -370,10 +358,9 @@ describe("ImageFieldRenderer", () => {
 		const onChange = vi.fn();
 		const screen = await render(
 			<ImageFieldRenderer
-				label="Featured image"
+				label="Image"
 				value={{ ...selectedImage, caption: "Old per-use credit" }}
 				onChange={onChange}
-				variant="featured"
 			/>,
 		);
 
@@ -397,12 +384,7 @@ describe("ImageFieldRenderer", () => {
 	it("stores an external URL as a renderable direct media value", async () => {
 		const onChange = vi.fn();
 		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={selectedImage}
-				onChange={onChange}
-				variant="featured"
-			/>,
+			<ImageFieldRenderer label="Image" value={selectedImage} onChange={onChange} />,
 		);
 
 		await screen.getByRole("button", { name: "Replace" }).click();
@@ -418,82 +400,14 @@ describe("ImageFieldRenderer", () => {
 		expect(onChange.mock.calls[0]?.[0].previewUrl).toBeUndefined();
 	});
 
-	it("does not offer asset editing in mobile actions for an external featured image", async () => {
-		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={{
-					id: "",
-					provider: "external",
-					src: "https://media.example/external.jpg",
-					filename: "external.jpg",
-					mimeType: "image/jpeg",
-				}}
-				onChange={vi.fn()}
-				variant="featured"
-			/>,
-		);
-
-		await screen.getByRole("button", { name: "Image actions" }).click();
-
-		await expect.element(screen.getByRole("menuitem", { name: "Replace" })).toBeVisible();
-		expect(screen.getByRole("menuitem", { name: "Edit asset" }).query()).toBeNull();
-		await expect.element(screen.getByRole("menuitem", { name: "Remove" })).toBeVisible();
-	});
-
-	it("removes the featured image immediately", async () => {
+	it("removes the image immediately", async () => {
 		const onChange = vi.fn();
 		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={selectedImage}
-				onChange={onChange}
-				variant="featured"
-			/>,
+			<ImageFieldRenderer label="Image" value={selectedImage} onChange={onChange} />,
 		);
 
 		await screen.getByRole("button", { name: "Remove image" }).click();
 		expect(onChange).toHaveBeenCalledWith(null);
-	});
-
-	it("keeps the featured card and actions available when the image is broken", async () => {
-		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={selectedImage}
-				onChange={vi.fn()}
-				variant="featured"
-			/>,
-		);
-		const image = screen.container.querySelector("img");
-		expect(image).not.toBeNull();
-
-		image!.dispatchEvent(new Event("error"));
-
-		await expect.element(screen.getByText("Image not found")).toBeVisible();
-		await expect.element(screen.getByText("notes-on-simplicity.jpg")).toBeVisible();
-		await expect.element(screen.getByRole("button", { name: "Replace" })).toBeVisible();
-		await expect.element(screen.getByRole("button", { name: "Edit asset" })).toBeVisible();
-		await expect.element(screen.getByRole("button", { name: "Remove image" })).toBeVisible();
-	});
-
-	it("opens the picker from the featured empty state and reports required validation", async () => {
-		const screen = await render(
-			<ImageFieldRenderer
-				label="Featured image"
-				value={undefined}
-				onChange={vi.fn()}
-				required
-				variant="featured"
-			/>,
-		);
-
-		const selectButton = screen.getByRole("button", { name: /browse for Featured image/i });
-		await expect.element(selectButton).toBeVisible();
-		await expect.element(screen.getByText("This field is required")).toBeVisible();
-
-		await selectButton.click();
-		await expect.element(screen.getByRole("button", { name: "Choose replacement" })).toBeVisible();
 	});
 
 	it("offers no dark mode slot unless the field enables it", async () => {
@@ -631,24 +545,14 @@ describe("ImageFieldRenderer", () => {
 		);
 	});
 
-	it("does not show featured metadata in the default variant", async () => {
-		const screen = await render(
-			<ImageFieldRenderer label="Image" value={selectedImage} onChange={vi.fn()} />,
-		);
-
-		expect(screen.getByText("notes-on-simplicity.jpg").query()).toBeNull();
-		expect(screen.getByText("1200 × 800 · image/jpeg").query()).toBeNull();
-	});
-
 	it("uses a cropped copy for the field without dropping its dark mode variant", async () => {
 		const darkVariant: ImageFieldValue = { id: "dark-image", provider: "local" };
 		const onChange = vi.fn();
 		const screen = await render(
 			<ImageFieldRenderer
-				label="Featured image"
+				label="Image"
 				value={{ ...selectedImage, darkVariant }}
 				onChange={onChange}
-				variant="featured"
 			/>,
 		);
 

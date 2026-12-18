@@ -59,7 +59,7 @@ Read **[references/site-features.md](references/site-features.md)** for site set
 
 ### 5. Create the seed file
 
-Write `seed/seed.json` with collections, fields, taxonomies, menus, widgets, and sample content.
+Write `seed/seed.json` with collections, fields, taxonomies, menus, widgets, and sample content. Give each collection an `editorLayout` whose `header` lists what its entry page shows above the body, in the same order; see [Editor Layout](references/schema-and-seed.md#editor-layout).
 
 ### 6. Run and verify
 

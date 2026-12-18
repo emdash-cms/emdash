@@ -132,6 +132,7 @@ import { useEditor, EditorContent, useEditorState, type Editor } from "@tiptap/r
 import { BubbleMenu } from "@tiptap/react/menus";
 import Suggestion, { exitSuggestion, SuggestionPluginKey } from "@tiptap/suggestion";
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 import { apiPath, pathSegments, type ApiPath } from "../api-path.js";
 import type { MediaItem } from "../lib/api";
@@ -2081,49 +2082,36 @@ export function calculateReadingTime(text: string): number {
 	);
 }
 
-/**
- * Editor footer showing writing metrics (word count, character count, reading time)
- */
-function EditorFooter({
-	editor,
-	variant = "boxed",
-}: {
-	editor: Editor;
-	variant?: PortableTextEditorProps["variant"];
-}) {
-	const { words, characters, text } = useEditorState({
+/** Word count, character count and reading time in minutes, all 0 without the CharacterCount extension. */
+export function useEditorMetrics(editor: Editor | null) {
+	const metrics = useEditorState({
 		editor,
 		selector: (ctx) => {
-			const storage: { words: () => number; characters: () => number } =
+			// A destroyed editor has no document to read.
+			if (!ctx.editor || ctx.editor.isDestroyed) return { words: 0, characters: 0, text: "" };
+			const storage: { words: () => number; characters: () => number } | undefined =
 				ctx.editor.storage.characterCount;
 			return {
-				words: storage.words(),
-				characters: storage.characters(),
+				words: storage?.words() ?? 0,
+				characters: storage?.characters() ?? 0,
 				text: ctx.editor.getText(),
 			};
 		},
 	});
+	return {
+		words: metrics?.words ?? 0,
+		characters: metrics?.characters ?? 0,
+		readingTime: calculateReadingTime(metrics?.text ?? ""),
+	};
+}
 
+/**
+ * Editor footer showing writing metrics (word count, character count, reading time)
+ */
+function EditorFooter({ editor }: { editor: Editor }) {
+	const { words, characters, readingTime } = useEditorMetrics(editor);
 	// Subscribes to locale changes so the plural messages below re-render.
 	useLinguiContext();
-	const readingTime = calculateReadingTime(text);
-
-	if (variant === "document") {
-		if (characters === 0) return null;
-		return (
-			<div className="flex items-center gap-3">
-				<span aria-hidden="true" className="h-px min-w-6 flex-1 bg-kumo-hairline" />
-				<div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-kumo-subtle tabular-nums">
-					<span>{plural(words, { one: "# word", other: "# words" })}</span>
-					<span aria-hidden="true">·</span>
-					<span>{plural(characters, { one: "# character", other: "# characters" })}</span>
-					<span aria-hidden="true">·</span>
-					<span>{plural(readingTime, { one: "# min read", other: "# min read" })}</span>
-				</div>
-				<span aria-hidden="true" className="h-px min-w-6 flex-1 bg-kumo-hairline" />
-			</div>
-		);
-	}
 
 	return (
 		<div className="border-t px-4 py-2 flex items-center gap-4 text-xs text-kumo-subtle">
@@ -2135,22 +2123,15 @@ function EditorFooter({
 }
 
 /**
- * The space below the last block, holding the word count. Clicking anywhere
- * in it continues writing at the end, like the end of a page.
+ * The space below the last block. Clicking anywhere in it continues writing at
+ * the end, like the end of a page.
  */
-function DocumentEnd({
-	editor,
-	editable,
-	children,
-}: {
-	editor: Editor;
-	editable: boolean;
-	children?: React.ReactNode;
-}) {
-	if (!editable) return <div className="pt-8 pb-6">{children}</div>;
+function DocumentEnd({ editor, editable }: { editor: Editor; editable: boolean }) {
+	if (!editable) return <div className="h-14" />;
 	return (
 		<div
-			className="cursor-text pt-8 pb-6"
+			data-emdash-document-end
+			className="h-14 cursor-text"
 			onMouseDown={(event) => {
 				if (event.button !== 0) return;
 				event.preventDefault();
@@ -2168,9 +2149,7 @@ function DocumentEnd({
 				const extended = TextSelection.between(doc.resolve(anchor), Selection.atEnd(doc).$to);
 				editor.chain().focus().setTextSelection({ from: extended.anchor, to: extended.head }).run();
 			}}
-		>
-			{children}
-		</div>
+		/>
 	);
 }
 
@@ -2248,6 +2227,8 @@ export interface PortableTextEditorProps {
 		onActivate?: (threadId: string) => void;
 		onDeactivate?: () => void;
 	};
+	/** With the `document` variant, renders the toolbar here, pinned above the page, instead of above the text. */
+	toolbarSlot?: HTMLElement | null;
 }
 
 // For external providers, src is only used for admin preview; the frontend Image
@@ -2324,6 +2305,7 @@ export function PortableTextEditor({
 	collaboration: collaborationProp,
 	imageDarkVariant = false,
 	editorialComments,
+	toolbarSlot,
 }: PortableTextEditorProps) {
 	const { t } = useLingui();
 	const editorialBridgeRef = React.useRef<EditorialCommentsBridge>({});
@@ -3636,17 +3618,21 @@ export function PortableTextEditor({
 				data-emdash-editor-surface
 				data-emdash-editor-variant={variant}
 			>
-				{!minimal && (
-					<EditorToolbar
-						toolbarRef={toolbarRef}
-						editor={editor}
-						editable={editable}
-						onInsertBlock={handleTouchInsertBlock}
-						onInsertImage={openToolbarImagePicker}
-						onTableAction={announceTable}
-						variant={variant}
-					/>
-				)}
+				{!minimal &&
+					(() => {
+						const toolbar = (
+							<EditorToolbar
+								toolbarRef={toolbarRef}
+								editor={editor}
+								editable={editable}
+								onInsertBlock={handleTouchInsertBlock}
+								onInsertImage={openToolbarImagePicker}
+								onTableAction={announceTable}
+								variant={variant}
+							/>
+						);
+						return isDocument && toolbarSlot ? createPortal(toolbar, toolbarSlot) : toolbar;
+					})()}
 				<div
 					className="relative overflow-visible"
 					// CSS `content` takes the slash menu's hint as a quoted string.
@@ -3665,11 +3651,9 @@ export function PortableTextEditor({
 					)}
 				</div>
 				{isDocument ? (
-					<DocumentEnd editor={editor} editable={editable}>
-						{!minimal && <EditorFooter editor={editor} variant={variant} />}
-					</DocumentEnd>
+					<DocumentEnd editor={editor} editable={editable} />
 				) : (
-					!minimal && <EditorFooter editor={editor} variant={variant} />
+					!minimal && <EditorFooter editor={editor} />
 				)}
 
 				{/* Slash command menu */}
@@ -5207,6 +5191,8 @@ function EditorToolbar({
 	variant: NonNullable<PortableTextEditorProps["variant"]>;
 }) {
 	const { t } = useLingui();
+	// editor.can() ignores isEditable, so a read-only editor would still offer every command.
+	const locked = !editable;
 	const [showLinkPopover, setShowLinkPopover] = React.useState(false);
 	const [linkUrl, setLinkUrl] = React.useState("");
 	const [linkInvalid, setLinkInvalid] = React.useState(false);
@@ -5344,6 +5330,18 @@ function EditorToolbar({
 	// Keyboard navigation for toolbar (WAI-ARIA toolbar pattern)
 
 	const isDocument = variant === "document";
+	// The document toolbar is one Tab stop: the button last focused in it, or its first.
+	const rovingRef = React.useRef<HTMLElement | null>(null);
+	React.useLayoutEffect(() => {
+		const toolbar = toolbarRef.current;
+		if (!isDocument || !toolbar) return;
+		const items = toolbarItems(toolbar);
+		const current =
+			rovingRef.current && items.includes(rovingRef.current) ? rovingRef.current : items[0];
+		for (const item of toolbar.querySelectorAll<HTMLElement>(TOOLBAR_ITEMS)) {
+			item.tabIndex = item === current ? 0 : -1;
+		}
+	});
 	const linkLabel = editorState.isImage
 		? t`Image link`
 		: editorState.isLink
@@ -5371,6 +5369,7 @@ function EditorToolbar({
 							className={cn(toolbarButtonClassName, "hidden pointer-coarse:flex")}
 							onMouseDown={(event) => event.preventDefault()}
 							onClick={onInsertBlock}
+							disabled={locked}
 							aria-label={t`Insert block after current block`}
 							data-touch-block-insert
 						>
@@ -5381,7 +5380,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => editor.chain().focus().toggleBold().run()}
 					active={editorState.isBold}
-					disabled={!editorState.canFormat.bold}
+					disabled={locked || !editorState.canFormat.bold}
 					title={t`Bold`}
 				>
 					<TextB className="h-4 w-4" aria-hidden="true" />
@@ -5389,7 +5388,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => editor.chain().focus().toggleItalic().run()}
 					active={editorState.isItalic}
-					disabled={!editorState.canFormat.italic}
+					disabled={locked || !editorState.canFormat.italic}
 					title={t`Italic`}
 				>
 					<TextItalic className="h-4 w-4" aria-hidden="true" />
@@ -5397,7 +5396,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => editor.chain().focus().toggleUnderline().run()}
 					active={editorState.isUnderline}
-					disabled={!editorState.canFormat.underline}
+					disabled={locked || !editorState.canFormat.underline}
 					title={t`Underline`}
 				>
 					<TextUnderline className="h-4 w-4" aria-hidden="true" />
@@ -5405,7 +5404,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => editor.chain().focus().toggleStrike().run()}
 					active={editorState.isStrike}
-					disabled={!editorState.canFormat.strike}
+					disabled={locked || !editorState.canFormat.strike}
 					title={t`Strikethrough`}
 				>
 					<TextStrikethrough className="h-4 w-4" aria-hidden="true" />
@@ -5413,7 +5412,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => editor.chain().focus().toggleCode().run()}
 					active={editorState.isCode}
-					disabled={!editorState.canFormat.code}
+					disabled={locked || !editorState.canFormat.code}
 					title={t`Inline Code`}
 				>
 					<Code className="h-4 w-4" aria-hidden="true" />
@@ -5426,6 +5425,7 @@ function EditorToolbar({
 			<ToolbarGroup>
 				<HeadingDropdownMenu
 					editor={editor}
+					disabled={locked}
 					className={toolbarButtonClassName}
 					activeClassName={toolbarActiveClassName}
 				/>
@@ -5438,7 +5438,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => toggleTextBlockType(editor, "bulletList")}
 					active={editorState.isBulletList}
-					disabled={!editorState.canTurnInto}
+					disabled={locked || !editorState.canTurnInto}
 					title={t`Bullet List`}
 				>
 					<List className="h-4 w-4" aria-hidden="true" />
@@ -5446,7 +5446,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => toggleTextBlockType(editor, "orderedList")}
 					active={editorState.isOrderedList}
-					disabled={!editorState.canTurnInto}
+					disabled={locked || !editorState.canTurnInto}
 					title={t`Numbered List`}
 				>
 					<ListNumbers className="h-4 w-4" aria-hidden="true" />
@@ -5455,14 +5455,14 @@ function EditorToolbar({
 					<>
 						<ToolbarButton
 							onClick={() => editor.chain().focus().continueOrderedList().run()}
-							disabled={!editorState.canContinueOrderedList}
+							disabled={locked || !editorState.canContinueOrderedList}
 							title={t`Continue numbering`}
 						>
 							<ArrowUUpRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
 						</ToolbarButton>
 						<ToolbarButton
 							onClick={() => editor.chain().focus().restartOrderedList().run()}
-							disabled={!editorState.canRestartOrderedList}
+							disabled={locked || !editorState.canRestartOrderedList}
 							title={t`Restart numbering`}
 						>
 							<ArrowUUpLeft className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -5472,7 +5472,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => toggleTextBlockType(editor, "blockquote")}
 					active={editorState.isBlockquote}
-					disabled={!editorState.canTurnInto}
+					disabled={locked || !editorState.canTurnInto}
 					title={t`Quote`}
 				>
 					<Quotes className="h-4 w-4" aria-hidden="true" />
@@ -5480,21 +5480,21 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => toggleTextBlockType(editor, "codeBlock")}
 					active={editorState.isCodeBlock}
-					disabled={!editorState.canTurnInto}
+					disabled={locked || !editorState.canTurnInto}
 					title={t`Code Block`}
 				>
 					<CodeBlock className="h-4 w-4" aria-hidden="true" />
 				</ToolbarButton>
 				<ToolbarButton
 					onClick={onInsertImage}
-					disabled={editorState.isInTable}
+					disabled={locked || editorState.isInTable}
 					title={t`Insert image`}
 				>
 					<ImageIcon className="h-4 w-4" aria-hidden="true" />
 				</ToolbarButton>
 				<ToolbarButton
 					onClick={() => insertHtmlBlock(editor)}
-					disabled={editorState.isInTable}
+					disabled={locked || editorState.isInTable}
 					title={t`Insert HTML`}
 				>
 					<BracketsAngle className="h-4 w-4" aria-hidden="true" />
@@ -5513,7 +5513,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => setSelectionTextAlignment(editor, "left")}
 					active={editorState.alignLeftState}
-					disabled={editorState.isAlignmentUnavailable}
+					disabled={locked || editorState.isAlignmentUnavailable}
 					title={t`Align left`}
 				>
 					<TextAlignLeft className="h-4 w-4" aria-hidden="true" />
@@ -5521,7 +5521,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => setSelectionTextAlignment(editor, "center")}
 					active={editorState.alignCenterState}
-					disabled={editorState.isAlignmentUnavailable}
+					disabled={locked || editorState.isAlignmentUnavailable}
 					title={t`Align center`}
 				>
 					<TextAlignCenter className="h-4 w-4" aria-hidden="true" />
@@ -5529,7 +5529,7 @@ function EditorToolbar({
 				<ToolbarButton
 					onClick={() => setSelectionTextAlignment(editor, "right")}
 					active={editorState.alignRightState}
-					disabled={editorState.isAlignmentUnavailable}
+					disabled={locked || editorState.isAlignmentUnavailable}
 					title={t`Align right`}
 				>
 					<TextAlignRight className="h-4 w-4" aria-hidden="true" />
@@ -5561,7 +5561,7 @@ function EditorToolbar({
 											toolbarButtonClassName,
 											(editorState.isLink || editorState.imageHasLink) && toolbarActiveClassName,
 										)}
-										disabled={!editorState.canLink}
+										disabled={locked || !editorState.canLink}
 										onMouseDown={(event) => event.preventDefault()}
 										aria-label={linkLabel}
 										aria-pressed={editorState.isLink || editorState.imageHasLink}
@@ -5628,14 +5628,14 @@ function EditorToolbar({
 			<ToolbarGroup>
 				<ToolbarButton
 					onClick={() => editor.chain().focus().undo().run()}
-					disabled={!editorState.canUndo}
+					disabled={locked || !editorState.canUndo}
 					title={t`Undo`}
 				>
 					<ArrowUUpLeft className="h-4 w-4" aria-hidden="true" />
 				</ToolbarButton>
 				<ToolbarButton
 					onClick={() => editor.chain().focus().redo().run()}
-					disabled={!editorState.canRedo}
+					disabled={locked || !editorState.canRedo}
 					title={t`Redo`}
 				>
 					<ArrowUUpRight className="h-4 w-4" aria-hidden="true" />
@@ -5663,6 +5663,15 @@ function EditorToolbar({
 						: "top-[var(--emdash-editor-sticky-top,-1.5rem)] border-b bg-kumo-tint",
 				)}
 				onKeyDown={(event) => moveToolbarFocus(event, true)}
+				onFocus={(event) => {
+					if (!isDocument || !(event.target instanceof HTMLElement)) return;
+					const toolbar = event.currentTarget;
+					if (!toolbarItems(toolbar).includes(event.target)) return;
+					rovingRef.current = event.target;
+					for (const item of toolbar.querySelectorAll<HTMLElement>(TOOLBAR_ITEMS)) {
+						item.tabIndex = item === event.target ? 0 : -1;
+					}
+				}}
 			>
 				{isDocument ? (
 					<div className="rounded-xl bg-kumo-base shadow-xs ring ring-kumo-line">{controls}</div>
@@ -5680,14 +5689,21 @@ function EditorToolbar({
  * Up and Down do the same when `vertical`; otherwise the menus and selects in
  * the toolbar keep them.
  */
-function moveToolbarFocus(event: React.KeyboardEvent<HTMLElement>, vertical: boolean) {
-	if (event.nativeEvent.isComposing) return;
-	const toolbar = event.currentTarget;
-	const items = [
+const TOOLBAR_ITEMS = 'button, [role="button"], a[href]';
+
+/** A toolbar's enabled buttons and links that are on screen. */
+function toolbarItems(toolbar: HTMLElement): HTMLElement[] {
+	return [
 		...toolbar.querySelectorAll<HTMLElement>(
 			'button:not([disabled]), [role="button"]:not([disabled]), a[href]',
 		),
 	].filter((item) => item.getClientRects().length > 0);
+}
+
+function moveToolbarFocus(event: React.KeyboardEvent<HTMLElement>, vertical: boolean) {
+	if (event.nativeEvent.isComposing) return;
+	const toolbar = event.currentTarget;
+	const items = toolbarItems(toolbar);
 	const currentIndex = items.findIndex((item) => item === document.activeElement);
 	if (currentIndex === -1) return;
 	const forward = getComputedStyle(toolbar).direction === "rtl" ? -1 : 1;

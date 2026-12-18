@@ -34,7 +34,7 @@ import type { Editor } from "@tiptap/react";
 import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 
-import type { ListLayout } from "../lib/admin-layout.js";
+import { arrangeEditor, EMPTY_LIST_LAYOUT, type ListLayout } from "../lib/admin-layout.js";
 import type {
 	BylineCreditInput,
 	BylineSummary,
@@ -72,10 +72,34 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
+import { hasContentPermission } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
+import {
+	buildHeaderBlocks,
+	buildPlaceItems,
+	completeEditorLayout,
+	editorFieldOrder,
+	formEditorLayout,
+	headerImageFields,
+	orderedFields,
+	panelSections,
+	resolveRevealTarget,
+	revealSection,
+	type RevealTarget,
+} from "../lib/editor-layout.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
+import {
+	type Bounds,
+	type FieldValueIssue,
+	fieldValueIssue,
+	hasBounds,
+	isOutOfBounds,
+	isValidUrl,
+	lengthConstraints,
+	rangeConstraints,
+} from "../lib/field-values.js";
 import { useStableCallback } from "../lib/hooks.js";
 import { formatFileSize, getFileIcon, localMediaFileUrl } from "../lib/media-utils";
 import { usePluginAdmins, type PluginAdmins } from "../lib/plugin-context.js";
@@ -90,7 +114,7 @@ import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
 import { useAdminPageTitle } from "./AdminDocumentTitle.js";
 import { ArrowPrev } from "./ArrowIcons.js";
-import { TOAST_REGION } from "./block-field-keyboard.js";
+import { focusableIn, TOAST_REGION } from "./block-field-keyboard.js";
 import {
 	QUIET_DATE,
 	QUIET_HEADING,
@@ -117,12 +141,25 @@ import {
 	type ContentSettingsPanelProps,
 	EditorActions,
 } from "./ContentSettingsPanel.js";
+import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
+import {
+	EditorLayoutHeader,
+	type HeaderByline,
+	type HeaderFieldRole,
+} from "./editor-layout/EditorLayoutHeader.js";
+import {
+	FieldFrame,
+	fieldFrameErrorId,
+	fieldFrameLabelId,
+	useFieldScope,
+} from "./editor-layout/FieldFrame.js";
+import { HeaderLead, HeaderTitle } from "./editor-layout/HeaderControls.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
 import { ImageFieldRenderer, type ImageFieldValue } from "./ImageFieldRenderer.js";
 import { NonListFieldValue, isNonListValue } from "./NonListFieldValue.js";
 import { PluginFieldErrorBoundary } from "./PluginFieldErrorBoundary.js";
-import { FieldPresence } from "./presence/FieldPresence.js";
+import { scrollToField } from "./presence/presence-format.js";
 import { PresenceAvatars } from "./presence/PresenceAvatars.js";
 import { PublishingScheduleDialog } from "./PublishingDateTimeEditor.js";
 import { RepeaterField } from "./RepeaterField.js";
@@ -146,7 +183,6 @@ import type {
 	EditorDraftResponse,
 } from "./SandboxedContentEditorPanel.js";
 import { adoptSavedSeoText, createSeoTextBridge, seoTextInput } from "./SeoPanel.js";
-import { isSettingsField, SettingsFieldLink } from "./SettingsFieldLink.js";
 import { SettingsPanelToggle, useSettingsPanel } from "./SettingsPanelToggle.js";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard.js";
 
@@ -167,6 +203,37 @@ const EDITOR_SETTINGS_KEYBOARD_STEP_PX = 10;
 const LIST_FIELD_KINDS = new Set(["repeater", "portableText", "multiSelect", "blocks"]);
 /** The most entries a save can name for one reference field, in its selection or the list it's based on. */
 const MAX_SAVED_REFERENCES = 1000;
+
+/** The control a field's frame holds, which a reveal focuses. */
+function fieldControl(name: string, frame: Element | null): HTMLElement | null {
+	return (
+		focusableIn(document.getElementById(`field-${name}`)) ??
+		focusableIn(frame?.querySelector("fieldset"))
+	);
+}
+
+/** A field's value in the room, re-rendering only when it changes. A null name reads nothing. */
+function RoomFieldValue({
+	room,
+	name,
+	children,
+}: {
+	room: RoomEditing;
+	name: string | null;
+	children: (value: unknown) => React.ReactNode;
+}) {
+	return children(useRoomFieldValue(room, name));
+}
+
+interface RevealRequest {
+	target: RevealTarget;
+	/** Advances with each reveal, so revealing the same field again focuses it again. */
+	token: number;
+	/** False to bring the field into view without focusing it. */
+	focus: boolean;
+	/** Called once the field is in place, or once a settings control has focus. */
+	onFocused?: () => void;
+}
 
 /** A problem in the blocks field named `name`. */
 interface FieldBlockIssue {
@@ -462,7 +529,7 @@ function resolveEditorBylines(item?: ContentItem | null): {
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
-import { FieldCommentsButton, fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
+import { fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
 import { MarginComments } from "./editorial/MarginComments.js";
 import { useEditorialComments } from "./editorial/useEditorialComments.js";
 import { MediaPickerModal } from "./MediaPickerModal";
@@ -1185,8 +1252,7 @@ export function ContentEditor({
 		[],
 	);
 
-	// Track portableText editor for document outline. Only the "content"
-	// field wires its editor into this slot (see onEditorReady below).
+	/** The body field's editor, which the outline, word count and reading time read. */
 	const [portableTextEditor, setPortableTextEditor] = React.useState<Editor | null>(null);
 	/** Every Portable Text field's editor, by field slug, for editorial comments. */
 	const [editorialEditors, setEditorialEditors] = React.useState<ReadonlyMap<string, Editor>>(
@@ -1267,10 +1333,82 @@ export function ContentEditor({
 		handleBlockSidebarClose();
 		if (!isBelowLg) settingsPanel.reveal();
 	});
-	const settingsField =
-		focusField && !Object.hasOwn(fields, focusField) && isSettingsField(focusField)
-			? focusField
-			: undefined;
+
+	const manifestLayout = manifest?.collections[collection]?.resolvedEditorLayout;
+	const layout = React.useMemo(
+		() =>
+			manifestLayout
+				? completeEditorLayout(manifestLayout, Object.keys(fields))
+				: formEditorLayout(Object.keys(fields)),
+		[manifestLayout, fields],
+	);
+	const bodyField =
+		layout.body && fields[layout.body]?.kind === "portableText" ? layout.body : null;
+	const layoutSections = React.useMemo(() => panelSections(layout), [layout]);
+	const layoutSectionOrder = React.useMemo(
+		() => arrangeEditor(layoutSections, adminLayout ?? EMPTY_LIST_LAYOUT).map((row) => row.id),
+		[layoutSections, adminLayout],
+	);
+	const fieldOrder = React.useMemo(
+		() => editorFieldOrder(layout, layoutSectionOrder),
+		[layout, layoutSectionOrder],
+	);
+	/** Settings panel sections a reveal showed, which stay on screen until the entry closes. */
+	const [revealedSections, setRevealedSections] = React.useState<{
+		entry: string;
+		ids: ReadonlySet<string>;
+	}>({ entry: editorIdentity, ids: new Set() });
+	const shownSections = React.useMemo(() => {
+		const shown = new Set(revealedSections.entry === editorIdentity ? revealedSections.ids : []);
+		for (const section of layoutSections) {
+			if (section.fields.some((name) => fields[name]?.required)) shown.add(section.id);
+		}
+		return shown;
+	}, [revealedSections, editorIdentity, layoutSections, fields]);
+	const [revealRequest, setRevealRequest] = React.useState<RevealRequest | null>(null);
+	/**
+	 * Shows a field wherever the layout puts it, or a settings panel control by its alias, and
+	 * focuses it. A field in the settings panel opens the panel, or the sheet below lg, and its
+	 * section even if the user hid it. False when nothing has that name.
+	 */
+	const revealField = useStableCallback(
+		(name: string, options: { focus?: boolean; onFocused?: () => void } = {}): boolean => {
+			const target = resolveRevealTarget(name, layout, fields);
+			if (!target) return false;
+			const section = revealSection(target);
+			if (section) {
+				setRevealedSections((current) => {
+					const ids = current.entry === editorIdentity ? current.ids : new Set<string>();
+					return ids.has(section)
+						? current
+						: { entry: editorIdentity, ids: new Set([...ids, section]) };
+				});
+			}
+			setRevealRequest((current) => ({
+				target,
+				token: (current?.token ?? 0) + 1,
+				focus: options.focus ?? true,
+				onFocused: options.onFocused,
+			}));
+			return true;
+		},
+	);
+	/** The `?field=` link this entry has revealed, which it reveals once. */
+	const revealedLinkRef = React.useRef<string | null>(null);
+	React.useEffect(() => {
+		if (!focusField) {
+			revealedLinkRef.current = null;
+			return;
+		}
+		if (fieldsLoading) return;
+		const link = `${editorIdentity}:${focusField}`;
+		if (revealedLinkRef.current === link) return;
+		// A blocks field reveals and focuses its own nested controls after mounting them.
+		const root = focusField.split(".")[0] ?? focusField;
+		if (focusField.includes(".") && fields[root]?.kind === "blocks") return;
+		revealedLinkRef.current = link;
+		revealField(focusField, { onFocused: onFieldFocused });
+	}, [focusField, fieldsLoading, editorIdentity, fields, revealField, onFieldFocused]);
 
 	// Autosave with debounce
 	// Track pending autosave to cancel on manual save
@@ -1318,6 +1456,11 @@ export function ContentEditor({
 		if (isBelowLg) settingsButtonRef.current?.focus({ preventScroll: true });
 		else portableTextEditor?.commands.focus(null, { scrollIntoView: false });
 	}, [isBelowLg, portableTextEditor]);
+	/** The fields in the order the editor shows them, which the revision view lists them in. */
+	const fieldsInEditorOrder = React.useMemo(
+		() => orderedFields(fields, fieldOrder),
+		[fields, fieldOrder],
+	);
 	const revisionView = useRevisionView({
 		collection,
 		entryId: item?.id,
@@ -1325,7 +1468,7 @@ export function ContentEditor({
 		enabled: supportsRevisions && !isNew && Boolean(item),
 		draftRevisionId: item?.draftRevisionId,
 		liveRevisionId: item?.liveRevisionId,
-		fields,
+		fields: fieldsInEditorOrder,
 		titleField: documentTitleField,
 		listVisible,
 		canvasRef,
@@ -2191,6 +2334,78 @@ export function ContentEditor({
 	React.useEffect(() => {
 		if (autosaveHeldBy && !firstBlockIssue(formData)) setAutosaveHeldBy(null);
 	}, [autosaveHeldBy, firstBlockIssue, formData]);
+	/** Every field's current value, which a room holds while there is one. */
+	const readFieldValues = React.useCallback(
+		() => (room ? room.fields.read(Object.keys(fields)) : formDataRef.current),
+		[room, fields],
+	);
+	const pluginAdmins = usePluginAdmins();
+	const rendersWidget = React.useCallback(
+		(field: { widget?: string }) =>
+			resolvePluginFieldWidget(field.widget, pluginAdmins, manifest) !== null,
+		[manifest, pluginAdmins],
+	);
+	/** Why a field's value can't be saved, or null when it can. */
+	const fieldIssue = React.useCallback(
+		(field: FieldDescriptor, value: unknown): FieldValueIssue | null => {
+			const issue = fieldValueIssue(field, value, { creating: Boolean(isNew) });
+			// A plugin widget draws the field's control, and its own checks decide whether it's empty.
+			return issue === "required" && rendersWidget(field) ? null : issue;
+		},
+		[rendersWidget, isNew],
+	);
+	/** The first field, in the order the editor shows them, whose value can't be saved. */
+	const firstInvalidField = React.useCallback(
+		(data: Record<string, unknown>): { name: string; blockIssue?: FieldBlockIssue } | null => {
+			for (const name of fieldOrder) {
+				const field = fields[name];
+				if (!field) continue;
+				if (field.kind === "blocks") {
+					const blockTypes = field.blockTypes ?? [];
+					const [issue] = issuesInViewOrder(
+						validateBlocks(data[name], blockTypes),
+						data[name],
+						blockTypes,
+					);
+					if (issue) return { name, blockIssue: { name, issue } };
+					continue;
+				}
+				if (fieldIssue(field, data[name])) return { name };
+			}
+			return null;
+		},
+		[fieldOrder, fields, fieldIssue],
+	);
+	/**
+	 * Stops a save or publish that `data` can't satisfy: shows every field's problem and reveals
+	 * the first one, wherever it is. True when it stopped.
+	 */
+	const stopForInvalidFields = React.useCallback(
+		(data: Record<string, unknown>): boolean => {
+			const found = firstInvalidField(data);
+			if (!found) return false;
+			setSaveAttempted(true);
+			if (found.blockIssue) revealBlockIssue(found.blockIssue);
+			else revealField(found.name);
+			return true;
+		},
+		[firstInvalidField, revealBlockIssue, revealField],
+	);
+	/**
+	 * Stops a schedule, unschedule, unpublish or publication date change. One that saves the
+	 * entry's edits too checks every field, as a save does; one that sends no field values stops
+	 * only for an invalid URL or block. True when it stopped.
+	 */
+	const stopForStatusChange = React.useCallback(
+		(sendsSave: boolean): boolean => {
+			const data = readFieldValues();
+			if (sendsSave) return stopForInvalidFields(data);
+			const blockIssue = firstBlockIssue(data);
+			if (blockIssue) revealBlockIssue(blockIssue);
+			return Boolean(blockIssue) || hasInvalidUrls(data);
+		},
+		[readFieldValues, stopForInvalidFields, firstBlockIssue, revealBlockIssue, hasInvalidUrls],
+	);
 	const createSavePayload = React.useCallback(() => {
 		const payload: {
 			data: Record<string, unknown>;
@@ -2345,35 +2560,17 @@ export function ContentEditor({
 		trackSaveInFlight,
 	]);
 
-	const urlFields = React.useMemo(
-		() =>
-			Object.entries(fields)
-				.filter(([, field]) => field.kind === "url")
-				.map(([name]) => name),
-		[fields],
-	);
-
 	// Cancel pending autosave on manual save
 	const submitSave = () => {
 		setSaveAttempted(true);
 		if (room) {
-			if (isContentSaveBlocked || hasInvalidUrls(room.fields.read(urlFields))) return;
+			if (isContentSaveBlocked || stopForInvalidFields(readFieldValues())) return;
 			// A refused save reaches every tab as a notice, and the button stays unsaved.
 			room.whenCovered({ save: true }).catch(() => undefined);
 			return;
 		}
-		if (
-			isContentSaveBlocked ||
-			isPublishingRef.current ||
-			hasInvalidUrls(formData) ||
-			hasUnsupportedPortableTextMarks
-		)
-			return;
-		const blockIssue = firstBlockIssue(formData);
-		if (blockIssue) {
-			revealBlockIssue(blockIssue);
-			return;
-		}
+		if (isContentSaveBlocked || isPublishingRef.current || hasUnsupportedPortableTextMarks) return;
+		if (stopForInvalidFields(formData)) return;
 		cancelPendingAutosave();
 		const payload = createSavePayload();
 		const saved = beginSave(payload);
@@ -2394,8 +2591,18 @@ export function ContentEditor({
 	};
 	const formRef = React.useRef<HTMLFormElement>(null);
 	const submitShortcutSave = useStableCallback(() => {
-		if (isDirty) formRef.current?.requestSubmit();
+		if (!isDirty || stopForInvalidFields(readFieldValues())) return;
+		formRef.current?.requestSubmit();
 	});
+	// Runs before the browser checks the form's controls, so the first problem revealed is the
+	// first in the editor's order, wherever its field is, rather than the first mounted control.
+	const checkFieldsBeforeSubmit = (event: React.MouseEvent<HTMLFormElement>) => {
+		const button =
+			event.target instanceof Element ? event.target.closest('button[type="submit"]') : null;
+		if (!button || (button as HTMLButtonElement).form !== event.currentTarget) return;
+		if (isContentSaveBlocked || isPublishingRef.current) return;
+		if (stopForInvalidFields(readFieldValues())) event.preventDefault();
+	};
 	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
 		if (
 			event.defaultPrevented ||
@@ -2441,16 +2648,11 @@ export function ContentEditor({
 			isViewingRef.current ||
 			!onPublish ||
 			fieldsLoading ||
-			hasInvalidUrls(room ? room.fields.read(urlFields) : formDataRef.current) ||
 			hasUnsupportedPortableTextMarks ||
 			hasSaveConflictRef.current
 		)
 			return;
-		const blockIssue = firstBlockIssue(readBlockData());
-		if (blockIssue) {
-			revealBlockIssue(blockIssue);
-			return;
-		}
+		if (stopForInvalidFields(readFieldValues())) return;
 		cancelPendingAutosave();
 		const payload =
 			!room && (hasPendingSaveRef.current || pendingAutosaveStateRef.current !== null)
@@ -2485,15 +2687,12 @@ export function ContentEditor({
 		createSavePayload,
 		beginSave,
 		markSaved,
-		hasInvalidUrls,
-		firstBlockIssue,
-		readBlockData,
-		revealBlockIssue,
+		stopForInvalidFields,
+		readFieldValues,
 		hasUnsupportedPortableTextMarks,
 		onPublish,
 		fieldsLoading,
 		room,
-		urlFields,
 	]);
 	const runScheduleChange = React.useCallback(
 		(
@@ -2516,13 +2715,8 @@ export function ContentEditor({
 			if (fieldsLoading) {
 				return Promise.reject(new Error(t`This entry is still loading.`));
 			}
-			const blockIssue = firstBlockIssue(readBlockData());
-			if (
-				hasInvalidUrls(room ? room.fields.read(urlFields) : formDataRef.current) ||
-				blockIssue ||
-				hasUnsupportedPortableTextMarks
-			) {
-				if (blockIssue) revealBlockIssue(blockIssue);
+			const sendsSave = !room && hasPendingSaveRef.current;
+			if (hasUnsupportedPortableTextMarks || stopForStatusChange(sendsSave)) {
 				return Promise.reject(
 					new Error(invalidFieldsMessage ?? t`Fix invalid fields before changing the schedule`),
 				);
@@ -2536,7 +2730,7 @@ export function ContentEditor({
 			}
 
 			cancelPendingAutosave();
-			const payload = !room && hasPendingSaveRef.current ? createSavePayload() : undefined;
+			const payload = sendsSave ? createSavePayload() : undefined;
 			const saved = payload && beginSave(payload);
 			isPublishingRef.current = true;
 			setIsPublishing(true);
@@ -2571,15 +2765,11 @@ export function ContentEditor({
 			createSavePayload,
 			beginSave,
 			markSaved,
-			hasInvalidUrls,
-			firstBlockIssue,
-			readBlockData,
-			revealBlockIssue,
+			stopForStatusChange,
 			hasUnsupportedPortableTextMarks,
 			t,
 			fieldsLoading,
 			room,
-			urlFields,
 		],
 	);
 	const handleSchedule = React.useCallback(
@@ -2631,16 +2821,29 @@ export function ContentEditor({
 	);
 
 	const collectionListLabel = manifest?.collections[collection]?.label ?? collectionLabel;
-	const documentTitleRef = React.useRef<HTMLInputElement>(null);
+	const documentTitleRef = React.useRef<HTMLTextAreaElement>(null);
 	const editorHeadingRef = React.useRef<HTMLHeadingElement>(null);
 	const focusEditorHeading = React.useCallback(() => {
 		editorHeadingRef.current?.focus({ preventScroll: true });
 	}, []);
-	const hasDocumentTitle =
-		documentTitleField !== undefined && fields[documentTitleField]?.kind === "string";
-	const focusDocumentBody = React.useCallback(() => {
-		if (portableTextEditor) focusDocumentStart(portableTextEditor);
-	}, [portableTextEditor]);
+	/** Moves focus from the title to the next header field, or to the body. False when neither is there. */
+	const focusAfterTitle = React.useCallback(() => {
+		const header = fieldsRef.current?.querySelector("[data-emdash-editor-header]");
+		const frames = header
+			? [...header.querySelectorAll<HTMLElement>("[data-editorial-field]")]
+			: [];
+		const title = frames.findIndex((frame) => frame.dataset.editorialField === layout.title);
+		for (const frame of frames.slice(title + 1)) {
+			const control = fieldControl(frame.dataset.editorialField ?? "", frame);
+			if (control) {
+				control.focus();
+				return true;
+			}
+		}
+		if (!portableTextEditor) return false;
+		focusDocumentStart(portableTextEditor);
+		return true;
+	}, [layout.title, portableTextEditor]);
 	const focusDocumentTitle = React.useCallback(() => {
 		const input = documentTitleRef.current;
 		if (!input) return;
@@ -2762,12 +2965,27 @@ export function ContentEditor({
 		[markDirty, room],
 	);
 
-	const pluginAdmins = usePluginAdmins();
-	const rendersWidget = React.useCallback(
-		(field: { widget?: string }) =>
-			resolvePluginFieldWidget(field.widget, pluginAdmins, manifest) !== null,
-		[manifest, pluginAdmins],
+	const collectionTaxonomies = React.useMemo(
+		() => [
+			// The manifest lists a taxonomy once per locale.
+			...new Set(
+				(manifest?.taxonomies ?? [])
+					.filter((taxonomy) => taxonomy.collections.includes(collection))
+					.map((taxonomy) => taxonomy.name),
+			),
+		],
+		[manifest?.taxonomies, collection],
 	);
+	const headerBlocks = React.useMemo(
+		() =>
+			buildHeaderBlocks(layout, fields, collectionTaxonomies, (name) => {
+				const field = fields[name];
+				return field ? rendersWidget(field) : false;
+			}),
+		[layout, fields, collectionTaxonomies, rendersWidget],
+	);
+	const hasDocumentTitle = headerBlocks.some((block) => block.kind === "title");
+	const pageItems = React.useMemo(() => buildPlaceItems(layout.page), [layout.page]);
 
 	/**
 	 * The one step that writes an editor draft patch, trusted or sandboxed, into the editor.
@@ -2933,6 +3151,11 @@ export function ContentEditor({
 		(name: string) => (name === "slug" ? t`Slug` : getFieldLabel(name, fields[name])),
 		[fields, t],
 	);
+	const showPresenceField = useStableCallback((field: string, userId: string) => {
+		if (!room) return;
+		const roomId = room.id;
+		revealField(field, { focus: false, onFocused: () => scrollToField(roomId, field, userId) });
+	});
 	const presencePhotos = React.useMemo(
 		() =>
 			new Map(
@@ -3002,7 +3225,12 @@ export function ContentEditor({
 						</Badge>
 					)}
 					{room && (
-						<PresenceAvatars room={room} fieldLabel={presenceFieldLabel} photos={presencePhotos} />
+						<PresenceAvatars
+							room={room}
+							fieldLabel={presenceFieldLabel}
+							photos={presencePhotos}
+							onShowField={showPresenceField}
+						/>
 					)}
 				</div>
 				{/* On wide screens the settings panel toggle stays enabled for a reader:
@@ -3107,11 +3335,168 @@ export function ContentEditor({
 		</div>
 	);
 
+	const [toolbarSlot, setToolbarSlot] = React.useState<HTMLDivElement | null>(null);
+	const headerBylines = React.useMemo((): HeaderByline[] => {
+		const known = new Map<string, string>();
+		for (const byline of availableBylines ?? []) known.set(byline.id, byline.displayName);
+		for (const credit of item?.bylines ?? [])
+			known.set(credit.byline.id, credit.byline.displayName);
+		const credited = activeBylines.flatMap((credit) => {
+			const name = known.get(credit.bylineId);
+			return name ? [{ id: credit.bylineId, name }] : [];
+		});
+		const inferred = resolvedItemBylines.inferredByline;
+		return credited.length === 0 && inferred && !bylinesTouched
+			? [{ id: inferred.id, name: inferred.displayName }]
+			: credited;
+	}, [
+		availableBylines,
+		item?.bylines,
+		activeBylines,
+		resolvedItemBylines.inferredByline,
+		bylinesTouched,
+	]);
+	const headerDate = item?.publishedAt
+		? { value: item.publishedAt, scheduled: false }
+		: item?.scheduledAt
+			? { value: item.scheduledAt, scheduled: true }
+			: null;
+	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
+		const field = fields[name];
+		if (!field) return null;
+		// Key by item id so all field editors remount cleanly when the
+		// underlying content item changes (e.g. switching translations).
+		// PortableTextEditor in particular freezes its initial content on
+		// mount; without this key, navigating between translations leaves
+		// the previous locale's body in the editor and silently overwrites
+		// the new translation on the next edit.
+		const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
+		const isDocumentBody = role === "page" && name === bodyField;
+		const hostsRichText = field.kind === "portableText" || field.kind === "blocks";
+		const labelMode =
+			role === "property" ? "row" : role === "page" || role === "panel" ? "control" : "hidden";
+		const labelledBy = labelMode === "control" ? undefined : fieldFrameLabelId(name);
+		const label = getFieldLabel(name, field);
+		const showFieldComments = canComment && !isViewing && !isDocumentBody;
+		const drawField = (value: unknown, valueRead = true) => {
+			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
+			// A boxed control shows a length or range limit as its own error, a URL field checks
+			// itself, and an image or file picker says it's required. A plugin widget draws its own
+			// control and may show none of these.
+			const shownByControl =
+				labelMode !== "row" &&
+				!rendersWidget(field) &&
+				(issue === "length" ||
+					issue === "range" ||
+					issue === "url" ||
+					(issue === "required" && (field.kind === "image" || field.kind === "file")));
+			const error =
+				issue && !shownByControl ? (
+					<FieldIssueMessage issue={issue} field={field} value={value} />
+				) : undefined;
+			const errorId = error ? fieldFrameErrorId(name) : undefined;
+			const fieldProps: Omit<FieldRendererProps, "value"> = {
+				name,
+				field,
+				onChange: handleFieldChange,
+				onEditorReady:
+					field.kind === "portableText" ? editorReadyFor(name, isDocumentBody) : undefined,
+				editorialComments: editorialBridges.get(name),
+				isDocumentTitle: role === "title",
+				titleInputRef: role === "title" ? documentTitleRef : undefined,
+				onDocumentTitleExit: role === "title" ? focusAfterTitle : undefined,
+				isLead: role === "lead",
+				coverImage: role === "image",
+				labelledBy,
+				errorId,
+				place: role === "panel" ? "panel" : undefined,
+				isDocumentBody,
+				toolbarSlot: isDocumentBody ? toolbarSlot : undefined,
+				onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
+				minimal: role === "property" || undefined,
+				chrome:
+					role === "property" && labelledBy
+						? {
+								labelledBy,
+								describedBy: errorId,
+								placeholder: field.required ? t`Required` : t`Empty`,
+								placeholderSays: field.required,
+								invalid: Boolean(error),
+								emptyIssue: issue === "required",
+							}
+						: undefined,
+				pluginBlocks,
+				onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
+				onBlockSidebarClose: hostsRichText ? closeBlockSidebarPanel : undefined,
+				manifest,
+				readOnly,
+				timezone,
+				blockReveal: field.kind === "blocks" ? blockReveal : undefined,
+				focusField: field.kind === "blocks" ? focusField : undefined,
+				onFieldFocused: field.kind === "blocks" ? onFieldFocused : undefined,
+				referenceState,
+				onReferenceChange: handleReferenceCurrentChange,
+				onLoadMoreReferences: handleLoadMoreReferences,
+				onRetryReferences: handleRetryReferences,
+				// Existing entries carry their locale on `item`; new entries only
+				// have the URL-derived `entryLocale`. Mirror ContentSettingsPanel.
+				entryLocale: item?.locale ?? entryLocale,
+			};
+			return (
+				<FieldFrame
+					name={name}
+					label={label}
+					labelMode={labelMode}
+					required={field.required}
+					error={error}
+					comments={
+						showFieldComments
+							? {
+									label: fieldLabels[name] ?? name,
+									threads: fieldThreads.get(name) ?? [],
+									activeThreadId: editorial.activeThreadId,
+									onOpen: openEditorialThread,
+									onStart: () => startFieldComment(name),
+								}
+							: null
+					}
+					room={room}
+					disabled={readOnly}
+					className={
+						(role === "title" || role === "lead") && showFieldComments ? "pe-8" : undefined
+					}
+				>
+					{room ? (
+						<RoomFieldRenderer
+							key={`${name}:${item?.id ?? "new"}:${room.id}`}
+							room={room}
+							value={value}
+							{...fieldProps}
+						/>
+					) : (
+						<FieldRenderer key={fieldKey} value={value} {...fieldProps} />
+					)}
+				</FieldFrame>
+			);
+		};
+		if (!room) return drawField(formData[name]);
+		// A rich text field bound to the room renders its fragment itself, so it reads no value.
+		const bound = field.kind === "portableText" && !field.widget;
+		return (
+			<RoomFieldValue room={room} name={bound ? null : name}>
+				{(value) => drawField(value, !bound)}
+			</RoomFieldValue>
+		);
+	};
+	const renderPanelField = (name: string) => renderField(name, "panel");
+	const revisionImageFields = headerImageFields(layout, fields);
+
 	const form = (
 		<form
 			ref={formRef}
 			onSubmit={handleSubmit}
 			data-co-editing-room={room?.id}
+			onClickCapture={checkFieldsBeforeSubmit}
 			// A save the browser's own check stopped never reaches onSubmit.
 			onInvalidCapture={(event) => {
 				setSaveAttempted(true);
@@ -3191,6 +3576,18 @@ export function ContentEditor({
 												description={t`It has formatting this editor can’t keep.`}
 											/>
 										) : null}
+										{bodyField && (
+											<div
+												ref={setToolbarSlot}
+												hidden={isViewing}
+												className="contents"
+												style={
+													{
+														"--emdash-editor-surface": "var(--color-kumo-elevated)",
+													} as React.CSSProperties
+												}
+											/>
+										)}
 										{/* Hidden, not unmounted, while a version is shown, so unsaved edits,
 									    undo history and the outline survive. Comment controls stay enabled
 									    while the entry is read-only, so each field disables itself. */}
@@ -3241,82 +3638,48 @@ export function ContentEditor({
 														<Loader aria-label={t`Loading`} />
 													</div>
 												)}
-												{(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {
-													// Key by item id so all field editors remount cleanly when the
-													// underlying content item changes (e.g. switching translations).
-													// PortableTextEditor in particular freezes its initial content on
-													// mount; without this key, navigating between translations leaves
-													// the previous locale's body in the editor and silently overwrites
-													// the new translation on the next edit.
-													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
-													const isDocumentBody =
-														field.kind === "portableText" && name === "content";
-													const hostsRichText =
-														field.kind === "portableText" || field.kind === "blocks";
-													const fieldProps: Omit<FieldRendererProps, "value"> = {
-														name,
-														field,
-														onChange: handleFieldChange,
-														onEditorReady:
-															field.kind === "portableText"
-																? editorReadyFor(name, isDocumentBody)
-																: undefined,
-														editorialComments: editorialBridges.get(name),
-														isDocumentTitle: name === documentTitleField,
-														titleInputRef:
-															name === documentTitleField ? documentTitleRef : undefined,
-														onDocumentTitleExit: portableTextEditor ? focusDocumentBody : undefined,
-														isDocumentBody,
-														onArrowUpAtStart:
-															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
-														pluginBlocks,
-														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose: hostsRichText ? closeBlockSidebarPanel : undefined,
-														manifest,
-														readOnly,
-														timezone,
-														blockReveal: field.kind === "blocks" ? blockReveal : undefined,
-														focusField: field.kind === "blocks" ? focusField : undefined,
-														onFieldFocused: field.kind === "blocks" ? onFieldFocused : undefined,
-														referenceState,
-														onReferenceChange: handleReferenceCurrentChange,
-														onLoadMoreReferences: handleLoadMoreReferences,
-														onRetryReferences: handleRetryReferences,
-														// Existing entries carry their locale on `item`; new entries only
-														// have the URL-derived `entryLocale`. Mirror ContentSettingsPanel.
-														entryLocale: item?.locale ?? entryLocale,
-													};
-													const fieldEl = room ? (
-														<RoomFieldRenderer
-															key={`${name}:${item?.id ?? "new"}:${room.id}`}
-															room={room}
-															{...fieldProps}
-														/>
-													) : (
-														<FieldRenderer key={fieldKey} value={formData[name]} {...fieldProps} />
-													);
-													const showFieldComments = canComment && !isViewing && !isDocumentBody;
-													return (
-														<div
-															key={name}
-															data-editorial-field={name}
-															className={showFieldComments ? "group/field relative" : undefined}
-														>
-															{showFieldComments && (
-																<FieldCommentsButton
-																	label={fieldLabels[name] ?? name}
-																	threads={fieldThreads.get(name) ?? []}
-																	activeThreadId={editorial.activeThreadId}
-																	onOpen={openEditorialThread}
-																	onStart={() => startFieldComment(name)}
-																/>
-															)}
-															<fieldset disabled={readOnly} className="contents">
-																{fieldEl}
-															</fieldset>
-														</div>
-													);
-												})}
+												{!fieldsLoading && headerBlocks.length > 0 && (
+													<EditorLayoutHeader
+														blocks={headerBlocks}
+														renderField={renderField}
+														collection={collection}
+														entryId={item?.id}
+														entryLocale={item?.locale ?? entryLocale ?? undefined}
+														defaultLocale={i18n?.defaultLocale}
+														bylines={headerBylines}
+														bylinesLinked={hasContentPermission(currentUser, "content:edit_any")}
+														date={headerDate}
+														bodyEditor={portableTextEditor}
+														onReveal={revealField}
+													/>
+												)}
+												{!fieldsLoading &&
+													pageItems.map((pageItem) =>
+														pageItem.kind === "field" ? (
+															<React.Fragment key={pageItem.field}>
+																{renderField(pageItem.field, "page")}
+															</React.Fragment>
+														) : (
+															<section
+																key={`group:${pageItem.id}`}
+																aria-labelledby={`${settingsPanelId}-group-${pageItem.id}`}
+																className="grid gap-6"
+															>
+																<h2
+																	id={`${settingsPanelId}-group-${pageItem.id}`}
+																	dir="auto"
+																	className="text-lg font-semibold text-kumo-default"
+																>
+																	{pageItem.label}
+																</h2>
+																{pageItem.fields.map((name) => (
+																	<React.Fragment key={name}>
+																		{renderField(name, "page")}
+																	</React.Fragment>
+																))}
+															</section>
+														),
+													)}
 											</div>
 										</fieldset>
 										{isViewing ? (
@@ -3325,7 +3688,9 @@ export function ContentEditor({
 													<RevisionViewCanvas
 														diff={revisionView.diff}
 														fields={fields}
-														titleField={documentTitleField}
+														titleField={layout.title ?? undefined}
+														bodyField={bodyField}
+														imageFields={revisionImageFields}
 														showChanges={revisionView.showChanges}
 														authorColor={revisionView.authorColor}
 														label={revisionView.label}
@@ -3412,37 +3777,40 @@ export function ContentEditor({
 							className="flex-1 overflow-y-auto overflow-x-hidden bg-kumo-base"
 							style={isBelowLg ? { paddingTop: ADMIN_HEADER_HEIGHT_PX } : undefined}
 						>
-							<fieldset disabled={readOnly} className="contents">
-								{isBelowLg && blockSidebarPanel?.type !== "image" && (
-									<div className="flex justify-end px-4 pt-3">
-										<MobileSettingsCloseButton />
-									</div>
-								)}
-								<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
-									{isBelowLg &&
-										!room &&
-										!isNew &&
-										supportsDrafts &&
-										supportsRevisions &&
-										onAutosave &&
-										onSave &&
-										!blockSidebarPanel && (
-											<div className="border-b border-kumo-line p-4 sm:hidden">
-												<Button
-													type="submit"
-													variant="secondary"
-													className="w-full"
-													icon={<FloppyDisk />}
-													loading={Boolean(saveFeedbackActive)}
-													disabled={isContentSaveBlocked || autosaveFeedbackActive}
-													data-keep-mobile-sidebar-open=""
-												>
-													{t`Save draft`}
-												</Button>
-											</div>
-										)}
+							{isBelowLg && blockSidebarPanel?.type !== "image" && (
+								<div className="flex justify-end px-4 pt-3">
+									<MobileSettingsCloseButton />
+								</div>
+							)}
+							<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
+								{isBelowLg &&
+									!room &&
+									!isNew &&
+									supportsDrafts &&
+									supportsRevisions &&
+									onAutosave &&
+									onSave &&
+									!blockSidebarPanel && (
+										<div className="border-b border-kumo-line p-4 sm:hidden">
+											<Button
+												type="submit"
+												variant="secondary"
+												className="w-full"
+												icon={<FloppyDisk />}
+												loading={Boolean(saveFeedbackActive)}
+												disabled={isContentSaveBlocked || autosaveFeedbackActive}
+												data-keep-mobile-sidebar-open=""
+											>
+												{t`Save draft`}
+											</Button>
+										</div>
+									)}
+								<EditorFieldRenderContext.Provider value={renderPanelField}>
 									<RoomContentSettingsPanel
 										room={room}
+										layoutSections={layoutSections}
+										shownSections={shownSections}
+										readOnly={readOnly}
 										collection={collection}
 										item={item}
 										isNew={isNew}
@@ -3496,8 +3864,8 @@ export function ContentEditor({
 										editorDraft={editorDraft}
 										seoTextBridge={seoTextBridge}
 									/>
-								</RevisionViewProvider>
-							</fieldset>
+								</EditorFieldRenderContext.Provider>
+							</RevisionViewProvider>
 							{!blockSidebarPanel && (
 								<div className={cn("px-4 pb-4", (isNew || !onDelete) && "border-t pt-4")}>
 									<RouterLinkButton
@@ -3519,16 +3887,12 @@ export function ContentEditor({
 				{/* Below lg, opening a block detail panel must open the sheet. */}
 				<MobileBlockSidebarSync active={!!blockSidebarPanel} />
 				<MobileSidebarPortalGuard />
-				{settingsField && (
-					<SettingsFieldLink
-						key={`${item?.id ?? "new"}:${item?.locale ?? entryLocale ?? ""}:${settingsField}`}
-						field={settingsField}
-						panelId={settingsPanelId}
-						openToken={settingsOpenToken}
-						onReveal={revealSettings}
-						onFocused={onFieldFocused}
-					/>
-				)}
+				<FieldRevealer
+					request={revealRequest}
+					panelId={settingsPanelId}
+					openToken={settingsOpenToken}
+					onRevealPanel={revealSettings}
+				/>
 				<RevisionViewSheetSync sheetRef={revisionView.sheetRef} />
 			</Sidebar.Provider>
 			<span role="status" aria-live="polite" aria-atomic="true" className="sr-only">
@@ -3771,6 +4135,101 @@ function MobileSidebarPortalGuard() {
 	return null;
 }
 
+/**
+ * Carries out a reveal from inside the sidebar's context: opens the settings panel, or the sheet
+ * below lg, for a target in it, waits for it to finish opening, then scrolls to the target and
+ * focuses it. Each request is tried once.
+ */
+function FieldRevealer({
+	request,
+	panelId,
+	openToken,
+	onRevealPanel,
+}: {
+	request: RevealRequest | null;
+	panelId: string;
+	/** Advances once the sidebar finishes opening, after its own mobile autofocus. */
+	openToken: number;
+	/** Opens the desktop panel. */
+	onRevealPanel: () => void;
+}) {
+	const { isMobile, open, openMobile, setOpenMobile } = useSidebar();
+	const startedRef = React.useRef<{ token: number; mobile: boolean } | null>(null);
+	const waitingTokenRef = React.useRef<number | null>(null);
+	const triedRef = React.useRef<number | null>(null);
+	const revealPanel = useStableCallback(onRevealPanel);
+	const focused = useStableCallback(() => request?.onFocused?.());
+
+	React.useEffect(() => {
+		if (!request || triedRef.current === request.token) return;
+		const { target } = request;
+		const section = revealSection(target);
+		const started = startedRef.current;
+		if (started?.token !== request.token || started.mobile !== isMobile) {
+			startedRef.current = { token: request.token, mobile: isMobile };
+			if (section) {
+				waitingTokenRef.current = (isMobile ? openMobile : open) ? null : openToken;
+				revealPanel();
+				if (isMobile) setOpenMobile(true);
+			} else if (isMobile && openMobile) {
+				setOpenMobile(false);
+			}
+		}
+		if (section && (!(isMobile ? openMobile : open) || waitingTokenRef.current === openToken)) {
+			return;
+		}
+		const frame = requestAnimationFrame(() => {
+			if (triedRef.current === request.token) return;
+			triedRef.current = request.token;
+			if (target.kind === "setting") {
+				const panel = document.getElementById(panelId);
+				const marker = panel?.querySelector(`[data-settings-field="${target.alias}"]`);
+				const control = focusableIn(marker);
+				if (!control || control.closest("[inert]")) {
+					panel
+						?.querySelector(`[data-settings-section="${target.section}"]`)
+						?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+					return;
+				}
+				if (!request.focus) {
+					control.scrollIntoView({ block: "center", behavior: "smooth" });
+					focused();
+					return;
+				}
+				control.focus({ preventScroll: true });
+				if (document.activeElement !== control) return;
+				control.scrollIntoView({ block: "center", behavior: "smooth" });
+				focused();
+				return;
+			}
+			const element =
+				document.getElementById(`field-${target.path}`) ??
+				document.querySelector(`[data-editorial-field="${CSS.escape(target.field)}"]`);
+			if (!element) return;
+			const control =
+				target.path === target.field ? fieldControl(target.field, element) : focusableIn(element);
+			element.scrollIntoView({ block: "center", behavior: "smooth" });
+			if (request.focus && control && !control.closest("[inert]")) {
+				control.focus({ preventScroll: true });
+			}
+			focused();
+		});
+		return () => cancelAnimationFrame(frame);
+	}, [
+		request,
+		panelId,
+		openToken,
+		isMobile,
+		open,
+		openMobile,
+		setOpenMobile,
+		revealPanel,
+		focused,
+	]);
+
+	return null;
+}
+
 /** Tells the revision view whether the phone settings sheet is open, and lets it close the sheet. */
 function RevisionViewSheetSync({
 	sheetRef,
@@ -3893,11 +4352,23 @@ interface FieldRendererProps {
 	timezone: string;
 	/** Render this string field as the page's large title. */
 	isDocumentTitle?: boolean;
-	titleInputRef?: React.Ref<HTMLInputElement>;
-	/** Enter, or ArrowDown at the end of the page title, moves on to the body. */
-	onDocumentTitleExit?: () => void;
+	titleInputRef?: React.Ref<HTMLTextAreaElement>;
+	/** Enter, or ArrowDown at the end of the page title, moves on. */
+	onDocumentTitleExit?: () => boolean;
+	/** Render this text field as the header's lead text. */
+	isLead?: boolean;
+	/** Render this image field at the header column's width. */
+	coverImage?: boolean;
+	/** The id of the label the field's frame draws, for a control that draws none. */
+	labelledBy?: string;
+	/** The id of the frame's message about the field's value, which marks the control invalid. */
+	errorId?: string;
+	/** The settings panel, where a text field starts shorter. */
+	place?: "panel";
 	/** Lay out this Portable Text field as the page's body, below the title. */
 	isDocumentBody?: boolean;
+	/** Where the body's toolbar renders, pinned to the top of the page. */
+	toolbarSlot?: HTMLElement | null;
 	/** ArrowUp from the body's first line, to move back to the title. */
 	onArrowUpAtStart?: () => void;
 	/** Binds a rich-text field's editor to the room, which then owns its content. */
@@ -4042,7 +4513,13 @@ function FieldRenderer({
 	isDocumentTitle = false,
 	titleInputRef,
 	onDocumentTitleExit,
+	isLead = false,
+	coverImage = false,
+	labelledBy,
+	errorId,
+	place,
 	isDocumentBody = false,
+	toolbarSlot,
 	onArrowUpAtStart,
 	collaboration,
 	chrome,
@@ -4108,6 +4585,7 @@ function FieldRenderer({
 			<PluginFieldErrorBoundary fieldKind={field.kind}>
 				<BlockKitFieldWidget
 					label={label}
+					labelledBy={chrome?.labelledBy}
 					elements={widget.elements}
 					value={value}
 					onChange={handleChange}
@@ -4148,35 +4626,21 @@ function FieldRenderer({
 					</QuietControl>
 				);
 			}
-			if (isDocumentTitle && !minimal) {
+			if (isDocumentTitle && !minimal && labelledBy) {
 				return (
-					<Input
+					<HeaderTitle
 						ref={titleInputRef}
-						size="lg"
-						label={<span className={labelClass}>{label}</span>}
 						id={id}
+						labelledBy={labelledBy}
 						value={text}
-						onChange={(e) => handleChange(e.target.value)}
-						onKeyDown={(e) => {
-							if (!onDocumentTitleExit || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
-							// Safari commits an IME composition with a 229 key press that isn't marked as composing.
-							if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
-							const input = e.currentTarget;
-							const atEnd =
-								input.selectionStart === input.value.length &&
-								input.selectionEnd === input.value.length;
-							if (e.key !== "Enter" && !(e.key === "ArrowDown" && atEnd)) return;
-							e.preventDefault();
-							onDocumentTitleExit?.();
-						}}
+						onChange={handleChange}
+						onExit={onDocumentTitleExit}
 						required={field.required}
 						maxLength={length.max}
-						aria-invalid={tooLong || undefined}
+						invalid={tooLong || Boolean(errorId)}
+						describedBy={errorId}
 						description={hint}
 						error={boundsError(hint, tooLong)}
-						dir={boxDir}
-						placeholder={boxPlaceholder}
-						className="text-lg!"
 					/>
 				);
 			}
@@ -4188,7 +4652,8 @@ function FieldRenderer({
 					onChange={(e) => handleChange(e.target.value)}
 					required={field.required}
 					maxLength={length.max}
-					aria-invalid={tooLong || undefined}
+					aria-invalid={tooLong || Boolean(errorId) || undefined}
+					aria-describedby={errorId}
 					description={hint}
 					error={boundsError(hint, tooLong)}
 					dir={boxDir}
@@ -4234,7 +4699,8 @@ function FieldRenderer({
 					required={field.required}
 					min={range.min}
 					max={range.max}
-					aria-invalid={outOfRange || undefined}
+					aria-invalid={outOfRange || Boolean(errorId) || undefined}
+					aria-describedby={errorId}
 					description={hint}
 					error={boundsError(hint, outOfRange)}
 				/>
@@ -4290,12 +4756,17 @@ function FieldRenderer({
 			}
 			const labelId = `${id}-label`;
 			return (
-				<div id={id} className={cn(!minimal && "grid gap-2")}>
-					{!minimal && (
-						<Label>
-							<span id={labelId}>{label}</span>
-						</Label>
-					)}
+				<div id={id} className={cn(!minimal && !isDocumentBody && "grid gap-2")}>
+					{!minimal &&
+						(isDocumentBody ? (
+							<span id={labelId} className="sr-only">
+								{label}
+							</span>
+						) : (
+							<Label>
+								<span id={labelId}>{label}</span>
+							</Label>
+						))}
 					<PortableTextEditor
 						value={Array.isArray(value) ? value : []}
 						onChange={handleChange}
@@ -4317,6 +4788,7 @@ function FieldRenderer({
 						editable={!readOnly}
 						collaboration={collaboration}
 						imageDarkVariant={imageDarkVariant}
+						toolbarSlot={isDocumentBody ? toolbarSlot : undefined}
 					/>
 				</div>
 			);
@@ -4329,6 +4801,23 @@ function FieldRenderer({
 			const hint = hasBounds(length) ? (
 				<LengthHint count={text.length} bounds={length} />
 			) : undefined;
+			if (isLead && labelledBy) {
+				return (
+					<HeaderLead
+						id={id}
+						label={label}
+						labelledBy={labelledBy}
+						value={text}
+						onChange={handleChange}
+						required={field.required}
+						maxLength={length.max}
+						invalid={tooLong || Boolean(errorId)}
+						describedBy={errorId}
+						description={hint}
+						error={boundsError(hint, tooLong)}
+					/>
+				);
+			}
 			if (quiet) {
 				return (
 					<QuietControl meta={hint} slotId={chrome?.countSlotId}>
@@ -4350,9 +4839,10 @@ function FieldRenderer({
 					id={id}
 					value={text}
 					onChange={(e) => handleChange(e.target.value)}
-					rows={textareaRows(field.options)}
+					rows={textareaRows(field.options, place === "panel" ? 3 : 10)}
 					maxLength={length.max}
-					aria-invalid={tooLong || undefined}
+					aria-invalid={tooLong || Boolean(errorId) || undefined}
+					aria-describedby={errorId}
 					description={hint}
 					error={boundsError(hint, tooLong)}
 					dir={text ? "auto" : undefined}
@@ -4380,6 +4870,8 @@ function FieldRenderer({
 							alignOffset={QUIET_SELECT_ALIGN_OFFSET}
 							className={cn(
 								QUIET_SELECT,
+								// A long option shortens to fit the row instead of widening it.
+								"min-w-0",
 								chrome.emptyIssue
 									? "[&_[data-placeholder]]:text-kumo-danger!"
 									: chrome.placeholderSays && "[&_[data-placeholder]]:text-kumo-subtle!",
@@ -4468,6 +4960,8 @@ function FieldRenderer({
 						}
 					}}
 					required={quiet ? undefined : field.required}
+					aria-invalid={errorId ? true : undefined}
+					aria-describedby={errorId}
 					{...quiet}
 					className={
 						quiet
@@ -4490,11 +4984,6 @@ function FieldRenderer({
 				<ImageFieldRenderer
 					id={id}
 					label={label}
-					description={
-						name === "featured_image"
-							? t`Used as the main visual for this post on listing pages and at the top of the post`
-							: undefined
-					}
 					value={imageValue}
 					onChange={handleChange}
 					required={field.required}
@@ -4506,9 +4995,9 @@ function FieldRenderer({
 					fieldId={field.id}
 					blockType={field.blockType}
 					blockVersion={field.blockVersion}
-					variant={name === "featured_image" ? "featured" : "default"}
+					variant={coverImage ? "cover" : "default"}
 					darkVariant={!Array.isArray(field.options) && field.options?.darkVariant === true}
-					labelledBy={chrome?.labelledBy}
+					labelledBy={chrome?.labelledBy ?? (coverImage ? labelledBy : undefined)}
 					describedBy={chrome?.describedBy}
 					invalid={chrome?.emptyIssue}
 					thumbnail={chrome?.thumbnail}
@@ -4584,6 +5073,18 @@ function FieldRenderer({
 			// holding one entry id, so it stays the text input it has always been
 			// until an admin gives it a target collection.
 			if (!bound) {
+				if (quiet) {
+					return (
+						<Input
+							id={id}
+							value={typeof value === "string" ? value : ""}
+							onChange={(e) => handleChange(e.target.value)}
+							dir="auto"
+							{...quiet}
+							className={QUIET_INPUT}
+						/>
+					);
+				}
 				return (
 					<Input
 						label={label}
@@ -4591,6 +5092,8 @@ function FieldRenderer({
 						value={typeof value === "string" ? value : ""}
 						onChange={(e) => handleChange(e.target.value)}
 						required={field.required}
+						aria-invalid={errorId ? true : undefined}
+						aria-describedby={errorId}
 						dir="auto"
 						description={t`Holds an entry ID. Set a target collection under Content Types to pick entries instead.`}
 					/>
@@ -4600,6 +5103,7 @@ function FieldRenderer({
 				<div data-emdash-outside="references">
 					<ReferenceFieldRenderer
 						label={label}
+						labelledBy={chrome?.labelledBy}
 						labelClass={labelClass}
 						required={field.required}
 						targetCollection={bound.targetCollection}
@@ -4679,10 +5183,12 @@ function FieldRenderer({
 			return (
 				<JsonFieldEditor
 					label={label}
+					labelledBy={chrome?.labelledBy}
 					id={id}
 					value={jsonString}
 					onChange={handleChange}
 					required={field.required}
+					errorId={errorId}
 				/>
 			);
 		}
@@ -4698,10 +5204,23 @@ function FieldRenderer({
 					required={field.required}
 					placeholder="https://"
 					chrome={chrome}
+					errorId={errorId}
 				/>
 			);
 
 		default:
+			if (quiet) {
+				return (
+					<Input
+						id={id}
+						value={typeof value === "string" ? value : ""}
+						onChange={(e) => handleChange(e.target.value)}
+						dir="auto"
+						{...quiet}
+						className={QUIET_INPUT}
+					/>
+				);
+			}
 			// Default to text input
 			return (
 				<Input
@@ -4710,23 +5229,27 @@ function FieldRenderer({
 					value={typeof value === "string" ? value : ""}
 					onChange={(e) => handleChange(e.target.value)}
 					required={field.required}
+					aria-invalid={errorId ? true : undefined}
+					aria-describedby={errorId}
 					dir="auto"
 				/>
 			);
 	}
 }
 
-type RoomFieldRendererProps = Omit<FieldRendererProps, "value" | "collaboration"> & {
+type RoomFieldRendererProps = Omit<FieldRendererProps, "collaboration"> & {
 	room: RoomEditing;
 };
 
-/** A field whose value lives in the room's document, re-rendering only when that field changes. */
+/**
+ * A field whose value lives in the room's document, given that value by the one subscription
+ * that re-renders it only when the field changes. A bound rich text editor renders the field's
+ * fragment itself.
+ */
 function RoomFieldRenderer({ room, ...props }: RoomFieldRendererProps) {
 	const { name, field } = props;
-	const scope = React.useRef<HTMLDivElement>(null);
-	// A bound editor renders the field's fragment itself.
+	const scope = useFieldScope();
 	const bound = field.kind === "portableText" && !field.widget;
-	const value = useRoomFieldValue(room, bound ? null : name);
 	const remountKey = useRemountKey(
 		room,
 		name,
@@ -4734,15 +5257,11 @@ function RoomFieldRenderer({ room, ...props }: RoomFieldRendererProps) {
 		scope,
 	);
 	return (
-		<div ref={scope} data-co-editing-field={name} className="relative">
-			<FieldRenderer
-				key={remountKey}
-				{...props}
-				value={value}
-				collaboration={bound ? room.richText(name) : undefined}
-			/>
-			<FieldPresence room={room} field={name} />
-		</div>
+		<FieldRenderer
+			key={remountKey}
+			{...props}
+			collaboration={bound ? room.richText(name) : undefined}
+		/>
 	);
 }
 
@@ -4843,6 +5362,7 @@ function referenceRowKey(row: ReferenceEntryRow): string {
  */
 function ReferenceFieldRenderer({
 	label,
+	labelledBy,
 	labelClass,
 	required,
 	targetCollection,
@@ -4855,6 +5375,8 @@ function ReferenceFieldRenderer({
 	entryLocale,
 }: {
 	label: string;
+	/** The id of a label drawn outside the field, which then draws none of its own. */
+	labelledBy?: string;
 	labelClass?: string;
 	required?: boolean;
 	targetCollection: string;
@@ -4932,8 +5454,8 @@ function ReferenceFieldRenderer({
 	// with no code to localize against.
 	const missingRequired = useShowRequiredError(required, rows.length === 0);
 
-	return (
-		<Field label={<span className={labelClass}>{label}</span>} required={required}>
+	const content = (
+		<>
 			<div className="space-y-2">
 				{rows.length === 0 ? (
 					<p className="text-sm text-kumo-subtle">{t`No references selected.`}</p>
@@ -5057,64 +5579,56 @@ function ReferenceFieldRenderer({
 				onConfirm={handleConfirm}
 				locale={entryLocale ?? undefined}
 			/>
+		</>
+	);
+	return labelledBy ? (
+		<div role="group" aria-labelledby={labelledBy}>
+			{content}
+		</div>
+	) : (
+		<Field label={<span className={labelClass}>{label}</span>} required={required}>
+			{content}
 		</Field>
 	);
 }
 
-const URL_PROTOCOL_PATTERN = /^https?:\/\//;
-const SITE_RELATIVE_URL_PATTERN = /^(\/(?![/\\])|#)[^\t\n\r]*$/;
-const CONTACT_URL_PATTERN = /^(mailto|tel):\S/i;
-
-function isValidUrl(val: string): boolean {
-	if (SITE_RELATIVE_URL_PATTERN.test(val) || CONTACT_URL_PATTERN.test(val)) return true;
-	if (!URL_PROTOCOL_PATTERN.test(val)) return false;
-	try {
-		const url = new URL(val);
-		if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-		if (url.hostname.includes("..")) return false;
-		return url.hostname.includes(".") || url.hostname === "localhost";
-	} catch {
-		return false;
-	}
-}
-
-function textareaRows(options: FieldDescriptor["options"]) {
+function textareaRows(options: FieldDescriptor["options"], fallback: number) {
 	const rows = Array.isArray(options) ? undefined : options?.rows;
-	return typeof rows === "number" && Number.isInteger(rows) && rows > 0 ? rows : 10;
-}
-
-interface Bounds {
-	min?: number;
-	max?: number;
-}
-
-function constraintNumber(validation: Record<string, unknown> | undefined, key: string) {
-	const value = validation?.[key];
-	return typeof value === "number" && Number.isFinite(value) ? value : undefined;
-}
-
-function lengthConstraints(validation: Record<string, unknown> | undefined): Bounds {
-	return {
-		min: constraintNumber(validation, "minLength"),
-		max: constraintNumber(validation, "maxLength"),
-	};
-}
-
-function rangeConstraints(validation: Record<string, unknown> | undefined): Bounds {
-	return { min: constraintNumber(validation, "min"), max: constraintNumber(validation, "max") };
-}
-
-function hasBounds({ min, max }: Bounds) {
-	return min !== undefined || max !== undefined;
-}
-
-function isOutOfBounds(value: number, { min, max }: Bounds, hasValue: boolean) {
-	if (max !== undefined && value > max) return true;
-	return hasValue && min !== undefined && value < min;
+	return typeof rows === "number" && Number.isInteger(rows) && rows > 0 ? rows : fallback;
 }
 
 function boundsError(hint: React.ReactNode, violated: boolean) {
 	return violated && hint ? { message: hint, match: true } : undefined;
+}
+
+/** What a field's frame says about a value that can't be saved. */
+function FieldIssueMessage({
+	issue,
+	field,
+	value,
+}: {
+	issue: FieldValueIssue;
+	field: FieldDescriptor;
+	value: unknown;
+}) {
+	const { t } = useLingui();
+	switch (issue) {
+		case "required":
+			return t`This field is required`;
+		case "url":
+			return t`Enter a valid URL (e.g. https://example.com)`;
+		case "integer":
+			return t`Enter a whole number`;
+		case "length":
+			return (
+				<LengthHint
+					count={typeof value === "string" ? value.length : 0}
+					bounds={lengthConstraints(field.validation)}
+				/>
+			);
+		case "range":
+			return <RangeHint bounds={rangeConstraints(field.validation)} />;
+	}
 }
 
 interface BoundsHintProps {
@@ -5183,6 +5697,7 @@ function UrlFieldEditor({
 	required,
 	placeholder,
 	chrome,
+	errorId,
 }: {
 	label: string;
 	labelClass?: string;
@@ -5193,9 +5708,19 @@ function UrlFieldEditor({
 	placeholder?: string;
 	/** The blocks field checks the value itself, so this editor shows no error of its own. */
 	chrome?: FieldChrome;
+	/** The id of the field frame's message about the value. */
+	errorId?: string;
 }) {
 	const { t } = useLingui();
-	const [error, setError] = React.useState<string | null>(null);
+	const ownErrorId = `${id}-url-error`;
+	const [blurError, setError] = React.useState<string | null>(null);
+	const saveAttempted = React.useContext(SaveAttemptedContext);
+	const trimmed = typeof value === "string" ? value.trim() : "";
+	const error =
+		blurError ??
+		(saveAttempted && trimmed && !isValidUrl(trimmed)
+			? t`Enter a valid URL (e.g. https://example.com)`
+			: null);
 
 	const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
 		const raw = e.target.value;
@@ -5214,7 +5739,7 @@ function UrlFieldEditor({
 		}
 	};
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		if (error) setError(null);
+		if (blurError) setError(null);
 		const next = e.target.value;
 		if (next === "") {
 			if (value != null) onChange(null);
@@ -5252,8 +5777,14 @@ function UrlFieldEditor({
 				onBlur={handleBlur}
 				required={required}
 				placeholder={placeholder}
+				aria-invalid={error || errorId ? true : undefined}
+				aria-describedby={[errorId, error && ownErrorId].filter(Boolean).join(" ") || undefined}
 			/>
-			{error && <p className="mt-1 text-xs leading-4 text-kumo-danger">{error}</p>}
+			{error && (
+				<p id={ownErrorId} className="mt-1 text-xs leading-4 text-kumo-danger">
+					{error}
+				</p>
+			)}
 		</div>
 	);
 }
@@ -5263,16 +5794,21 @@ function UrlFieldEditor({
  */
 function JsonFieldEditor({
 	label,
+	labelledBy,
 	id,
 	value,
 	onChange,
 	required,
+	errorId,
 }: {
 	label: string;
+	/** The id of a label drawn outside the field, which then draws none of its own. */
+	labelledBy?: string;
 	id: string;
 	value: string;
 	onChange: (value: unknown) => void;
 	required?: boolean;
+	errorId?: string;
 }) {
 	const { t } = useLingui();
 	const [text, setText] = React.useState(value);
@@ -5309,7 +5845,7 @@ function JsonFieldEditor({
 		<div>
 			<InputArea
 				dir="ltr"
-				label={label}
+				{...(labelledBy ? { "aria-labelledby": labelledBy } : { label })}
 				id={id}
 				value={text}
 				onChange={(e) => handleChange(e.target.value)}
@@ -5317,6 +5853,8 @@ function JsonFieldEditor({
 				rows={8}
 				placeholder="{}"
 				required={required}
+				aria-invalid={errorId ? true : undefined}
+				aria-describedby={errorId}
 				className="font-mono text-base"
 			/>
 			{error && <p className="mt-1 text-xs leading-4 text-kumo-danger">{error}</p>}

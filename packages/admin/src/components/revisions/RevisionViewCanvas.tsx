@@ -14,6 +14,10 @@ export interface RevisionViewCanvasProps {
 	fields: Record<string, FieldDescriptor>;
 	/** The field the editor shows as the document title. */
 	titleField?: string;
+	/** The field the editor lays out as the entry's body. */
+	bodyField?: string | null;
+	/** The image fields the editor's header shows at its column's width. */
+	imageFields?: readonly string[];
 	showChanges: boolean;
 	authorColor: UserColor | null;
 	/** Accessible name, such as "Version from Today, 9:12 AM". */
@@ -47,12 +51,16 @@ function FieldValue({
 	field,
 	descriptor,
 	isTitle,
+	isBody,
+	featured,
 	marked,
 	timezone,
 }: {
 	field: Exclude<FieldDiff, { type: "boolean" }>;
 	descriptor: FieldDescriptor | undefined;
 	isTitle: boolean;
+	isBody: boolean;
+	featured: boolean;
 	marked: boolean;
 	timezone: string;
 }) {
@@ -61,7 +69,7 @@ function FieldValue({
 			return (
 				<RevisionDocument
 					rows={field.rows}
-					variant={field.slug === "content" ? "document" : "boxed"}
+					variant={isBody ? "document" : "boxed"}
 					marked={marked}
 				/>
 			);
@@ -84,6 +92,7 @@ function FieldValue({
 				<ValueFieldValue
 					field={field}
 					descriptor={descriptor}
+					featured={featured}
 					marked={marked}
 					timezone={timezone}
 				/>
@@ -95,12 +104,16 @@ const RevisionField = React.memo(function RevisionField({
 	field,
 	descriptor,
 	isTitle,
+	isBody,
+	featured,
 	marked,
 	timezone,
 }: {
 	field: FieldDiff;
 	descriptor: FieldDescriptor | undefined;
 	isTitle: boolean;
+	isBody: boolean;
+	featured: boolean;
 	marked: boolean;
 	timezone: string;
 }) {
@@ -129,6 +142,8 @@ const RevisionField = React.memo(function RevisionField({
 				field={field}
 				descriptor={descriptor}
 				isTitle={isTitle}
+				isBody={isBody}
+				featured={featured}
 				marked={marked}
 				timezone={timezone}
 			/>
@@ -145,6 +160,8 @@ export function RevisionViewCanvas({
 	diff,
 	fields,
 	titleField,
+	bodyField,
+	imageFields,
 	showChanges,
 	authorColor,
 	label,
@@ -164,6 +181,8 @@ export function RevisionViewCanvas({
 					field={field}
 					descriptor={fields[field.slug]}
 					isTitle={field.slug === titleField}
+					isBody={field.slug === bodyField}
+					featured={imageFields?.includes(field.slug) ?? false}
 					marked={field.status === "unchanged" ? false : marked}
 					timezone={timezone}
 				/>

@@ -303,6 +303,52 @@ describe("ContentEditPage opened from a field link on the site", () => {
 			.not.toHaveAttribute("inert");
 	});
 
+	describe("to a field the layout puts in the settings panel", () => {
+		beforeEach(() => {
+			mockFetch.on("GET", "/_emdash/api/manifest", {
+				data: {
+					...MANIFEST,
+					collections: {
+						pages: {
+							...MANIFEST.collections.pages,
+							fields: {
+								...MANIFEST.collections.pages.fields,
+								note: { kind: "string", label: "Internal note" },
+							},
+							resolvedEditorLayout: {
+								title: "title",
+								body: null,
+								header: ["title"],
+								page: ["items", "content"],
+								panel: [{ id: "internal", label: "Internal", fields: ["note"] }],
+								source: { header: "default", page: "explicit", panel: "explicit", body: "default" },
+							},
+						},
+					},
+				},
+			});
+		});
+
+		it("opens the closed panel and focuses the field", async () => {
+			localStorage.setItem("emdash-editor-settings-panel", "hidden");
+			const { router, screen } = await openField("note");
+			const control = screen.getByLabelText("Internal note", { exact: true });
+			await expect.element(control).toBeInTheDocument();
+			await expect.poll(() => document.activeElement).toBe(control.element());
+			await expect.poll(() => router.state.location.search).toEqual({ locale: "en" });
+			expect(document.querySelector('aside[aria-label="Settings"]')).not.toHaveAttribute("inert");
+		});
+
+		it("opens the settings sheet on mobile", async () => {
+			await page.viewport(390, 844);
+			const { router, screen } = await openField("note");
+			const control = screen.getByLabelText("Internal note", { exact: true });
+			await expect.element(control).toBeInTheDocument();
+			await expect.poll(() => document.activeElement).toBe(control.element());
+			await expect.poll(() => router.state.location.search).toEqual({ locale: "en" });
+		});
+	});
+
 	it("keeps an unavailable SEO alias in the URL without focusing a control", async () => {
 		const { router, screen } = await openField("seo");
 		await new Promise((resolve) => setTimeout(resolve, 100));

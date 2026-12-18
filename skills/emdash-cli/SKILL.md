@@ -156,6 +156,10 @@ npx emdash schema get posts
 # Create collection
 npx emdash schema create articles --label Articles --description "Blog articles"
 
+# Set where fields show in the content editor, or the title field
+npx emdash schema update projects --editor-layout '{"header":["title","summary","client"],"panel":["featured"]}'
+npx emdash schema update projects --title-field headline
+
 # Delete a collection after inspecting it and confirming the target
 npx emdash schema get articles
 npx emdash schema delete articles
@@ -167,6 +171,8 @@ npx emdash schema add-field posts featured --type boolean --required
 # Remove field
 npx emdash schema remove-field posts featured
 ```
+
+`schema update --editor-layout` takes the collection's editor layout as JSON with the keys `header`, `page`, `panel`, and `body`. Each key sent replaces that key, a key set to `null` returns to its default, and `null` removes the whole setting. To move a field between places, send both keys in one call. The command prints the updated collection; its `resolvedEditorLayout` lists where every field shows, and `schema get` returns the same. A rejected layout prints a message that names the field and the fix. A site too old for editor layouts makes the command fail with `This site's EmDash version does not support editor layouts.` The `building-emdash-site` skill explains how to choose a layout.
 
 `schema add-field` supports the field types printed by `npx emdash schema add-field --help`. The full product schema supports additional field types that are not necessarily creatable through this command.
 

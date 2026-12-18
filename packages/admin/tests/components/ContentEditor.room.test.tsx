@@ -1,7 +1,7 @@
 import { Toasty } from "@cloudflare/kumo";
 import { i18n } from "@lingui/core";
 import * as React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
@@ -28,6 +28,7 @@ import {
 	startSession,
 	type TestSession,
 } from "../co-editing/session-harness";
+import { layoutManifest, resolvedLayout } from "../utils/editor-layout.ts";
 import { render } from "../utils/render.tsx";
 
 /** Stands in for the rich-text editor, which reads its value once, like the real one. */
@@ -35,7 +36,8 @@ const richText = vi.hoisted(() => ({
 	mounts: 0,
 	props: null as Record<string, unknown> | null,
 }));
-vi.mock("../../src/components/PortableTextEditor", () => ({
+vi.mock("../../src/components/PortableTextEditor", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../../src/components/PortableTextEditor")>()),
 	PortableTextEditor: (props: Record<string, unknown>) => {
 		richText.props = props;
 		React.useEffect(() => {
@@ -809,6 +811,57 @@ describe("ContentEditor's presence in a room", () => {
 			expect(layout()).toEqual(alone);
 		},
 	);
+});
+
+describe("ContentEditor's presence on fields the layout places", () => {
+	it("marks who is in a property row and in a settings panel field", async () => {
+		const fake = createRoom({ title: "My Post", summary: "", note: "", slug: "my-post" });
+		await renderEditor(fake.room, {
+			currentUser: { id: "u-me", role: 50 },
+			fields: { ...FIELDS, note: { kind: "string", label: "Internal note" } },
+			manifest: layoutManifest(
+				resolvedLayout({ title: "title", header: ["title", "summary"], panel: ["note"] }),
+			),
+		});
+		const pills = (name: string) =>
+			Array.from(
+				document.querySelectorAll(`[data-co-editing-field="${name}"] .emdash-presence-pill`),
+				(pill) => pill.textContent,
+			);
+		await expect.element(page.getByRole("textbox", { name: "Internal note" })).toBeInTheDocument();
+
+		fake.present("u-ana", "Ana Lima", "summary");
+		fake.present("u-ben", "Ben Okafor", "note");
+
+		await expect.poll(() => pills("summary")).toEqual(["Ana Lima"]);
+		await expect.poll(() => pills("note")).toEqual(["Ben Okafor"]);
+		const row = document.querySelector('[data-co-editing-field="summary"]')!;
+		const label = document.getElementById("field-summary-frame-label")!;
+		expect(row.querySelector(".emdash-presence-pill")?.closest("div")?.parentElement).toBe(
+			label.parentElement,
+		);
+	});
+
+	it("opens the closed settings panel to show a person editing a field in it", async () => {
+		localStorage.setItem("emdash-editor-settings-panel", "hidden");
+		onTestFinished(() => localStorage.removeItem("emdash-editor-settings-panel"));
+		const fake = createRoom({ title: "My Post", summary: "", note: "", slug: "my-post" });
+		await renderEditor(fake.room, {
+			currentUser: { id: "u-me", role: 50 },
+			fields: { ...FIELDS, note: { kind: "string", label: "Internal note" } },
+			manifest: layoutManifest(
+				resolvedLayout({ title: "title", header: ["title", "summary"], panel: ["note"] }),
+			),
+		});
+		const panel = () => document.querySelector('aside[aria-label="Settings"]');
+		await expect.poll(() => panel()?.hasAttribute("inert")).toBe(true);
+
+		fake.present("u-ben", "Ben Okafor", "note");
+		await page.getByRole("button", { name: "Ben Okafor · Editing Internal note" }).click();
+
+		await expect.poll(() => panel()?.hasAttribute("inert")).toBe(false);
+		expect(document.activeElement).not.toBe(document.getElementById("field-note"));
+	});
 });
 
 describe("ContentEditor's notices in a room", () => {

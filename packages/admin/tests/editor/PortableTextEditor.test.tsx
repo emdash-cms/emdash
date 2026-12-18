@@ -168,6 +168,12 @@ function simulateTyping(editor: Editor, text: string) {
 	}
 }
 
+function documentEnd(): Element {
+	const element = document.querySelector("[data-emdash-document-end]");
+	if (!element) throw new Error("No document end");
+	return element;
+}
+
 // Shorthand block builders
 function textBlock(
 	text: string,
@@ -1556,13 +1562,13 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("continues writing at the end when the space below the page is clicked", async () => {
-		const { screen, editor, pm } = await renderAndGetEditor({
+		const { editor, pm } = await renderAndGetEditor({
 			variant: "document",
 			value: [textBlock("Hello")],
 		});
 		const before = editor.getJSON();
 
-		await userEvent.click(screen.getByText("1 word"));
+		await userEvent.click(documentEnd());
 
 		await vi.waitFor(() => expect(document.activeElement).toBe(pm));
 		expect(editor.state.selection.empty).toBe(true);
@@ -1571,14 +1577,14 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("extends the selection to the end on a shift-click below the page", async () => {
-		const { screen, editor } = await renderAndGetEditor({
+		const { editor } = await renderAndGetEditor({
 			variant: "document",
 			value: [textBlock("Hello"), textBlock("world")],
 		});
 		editor.chain().focus().setTextSelection(2).run();
 
 		await userEvent.keyboard("{Shift>}");
-		await userEvent.click(screen.getByText("2 words"));
+		await userEvent.click(documentEnd());
 		await userEvent.keyboard("{/Shift}");
 
 		expect(editor.state.selection).toMatchObject({
@@ -1588,7 +1594,7 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("keeps a selected image in the selection on a shift-click below the page", async () => {
-		const { screen, editor } = await renderAndGetEditor({
+		const { editor } = await renderAndGetEditor({
 			variant: "document",
 			value: [
 				textBlock("Above"),
@@ -1599,7 +1605,7 @@ describe("Editor component behaviour", () => {
 		editor.chain().focus().setNodeSelection(editor.state.doc.child(0).nodeSize).run();
 
 		await userEvent.keyboard("{Shift>}");
-		await userEvent.click(screen.getByText("2 words"));
+		await userEvent.click(documentEnd());
 		await userEvent.keyboard("{/Shift}");
 
 		const { from, to } = editor.state.selection;

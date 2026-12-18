@@ -159,6 +159,52 @@ describe("arrangeEditor and resolveEditor", () => {
 			expect.objectContaining({ id: "seo", hidden: true, canHide: true }),
 		]);
 	});
+
+	it("defaults layout sections to directly after Publish, Details first, groups in input order", () => {
+		const input = sections("revisions", "group:specs", "seo", "details", "publish", "group:about");
+		expect(ids(resolveEditor(input, EMPTY_LIST_LAYOUT))).toEqual([
+			"publish",
+			"details",
+			"group:specs",
+			"group:about",
+			"seo",
+			"revisions",
+		]);
+	});
+
+	it("puts layout sections a saved order doesn't list directly after Publish, moving nothing else", () => {
+		const input = sections("publish", "url-language", "seo", "revisions", "details", "group:specs");
+		const saved = list(["revisions", "seo", "publish", "url-language"]);
+		expect(ids(resolveEditor(input, saved))).toEqual([
+			"revisions",
+			"seo",
+			"publish",
+			"details",
+			"group:specs",
+			"url-language",
+		]);
+	});
+
+	it("keeps a saved position for a layout section the user moved", () => {
+		const input = sections("publish", "url-language", "details", "group:specs");
+		const saved = list(["publish", "url-language", "group:specs"]);
+		expect(ids(resolveEditor(input, saved))).toEqual([
+			"publish",
+			"details",
+			"url-language",
+			"group:specs",
+		]);
+	});
+
+	it("renders a hidden section when it is kept shown, without unhiding it", () => {
+		const input = sections("publish", "details", "taxonomies");
+		const saved = list([], ["details", "taxonomies"]);
+		expect(ids(resolveEditor(input, saved, new Set(["taxonomies"])))).toEqual([
+			"publish",
+			"taxonomies",
+		]);
+		expect(arrangeEditor(input, saved).find((row) => row.id === "taxonomies")?.hidden).toBe(true);
+	});
 });
 
 describe("arrangeNav and resolveNav", () => {

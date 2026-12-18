@@ -92,6 +92,8 @@ export const ErrorCode = {
 	TABLE_NOT_FOUND: "TABLE_NOT_FOUND",
 	FIELD_EXISTS: "FIELD_EXISTS",
 	FIELD_TYPE_COLUMN_CHANGE: "FIELD_TYPE_COLUMN_CHANGE",
+	INVALID_EDITOR_LAYOUT: "INVALID_EDITOR_LAYOUT",
+	EDITOR_LAYOUT_CONFLICT: "EDITOR_LAYOUT_CONFLICT",
 	RESERVED_SLUG: "RESERVED_SLUG",
 	INVALID_SLUG: "INVALID_SLUG",
 	CREATE_FAILED: "CREATE_FAILED",
@@ -464,6 +466,7 @@ export function mapErrorStatus(code: string | undefined): number {
 		case ErrorCode.NOT_SUPPORTED:
 		case ErrorCode.INVALID_SLUG:
 		case ErrorCode.RESERVED_SLUG:
+		case ErrorCode.INVALID_EDITOR_LAYOUT:
 		case ErrorCode.INVALID_TYPE:
 		case ErrorCode.NO_FILE:
 		case ErrorCode.INVALID_STATE:
@@ -529,6 +532,7 @@ export function mapErrorStatus(code: string | undefined): number {
 		case ErrorCode.COLLECTION_EXISTS:
 		case ErrorCode.COLLECTION_TABLE_ORPHANED:
 		case ErrorCode.FIELD_EXISTS:
+		case ErrorCode.EDITOR_LAYOUT_CONFLICT:
 		case ErrorCode.CREDENTIAL_EXISTS:
 		case ErrorCode.EMAIL_IN_USE:
 		case ErrorCode.USER_EXISTS:
