@@ -332,6 +332,52 @@ describe("forms editor", () => {
 		await openEditor([existing], false);
 		expect(screen.getByLabelText("Daily digest")).toBeTruthy();
 		expect(screen.getAllByLabelText("Show when field")).toHaveLength(2);
+		expect(screen.getByText(`Editing: ${existing.name}`)).toBeTruthy();
+	});
+
+	it("renders the forms list through the host catalog", async () => {
+		const zh = setupI18n({
+			locale: "zh",
+			messages: { zh: { Forms: "表单", "New Form": "新建表单", Paused: "已暂停" } },
+		});
+		render(
+			<I18nProvider i18n={zh}>
+				<>{React.createElement(page)}</>
+			</I18nProvider>,
+		);
+		await waitFor(() => expect(requests[0]?.route).toBe("forms/list"));
+		await respond(0, { items: [{ ...existing, status: "paused", lastSubmissionAt: null }] });
+		await waitFor(() => expect(screen.getByRole("heading", { name: "表单" })).toBeTruthy());
+		expect(screen.getByRole("button", { name: "新建表单" })).toBeTruthy();
+		expect(screen.getByText("已暂停")).toBeTruthy();
+	});
+
+	it("translates a failed initial load and placeholder messages", async () => {
+		const zh = setupI18n({
+			locale: "zh",
+			messages: {
+				zh: { "Failed to load forms": "无法加载表单", "Editing: {name}": "编辑：{name}" },
+			},
+		});
+		const failing = render(
+			<I18nProvider i18n={zh}>
+				<>{React.createElement(page)}</>
+			</I18nProvider>,
+		);
+		await waitFor(() => expect(requests[0]?.route).toBe("forms/list"));
+		requests[0]!.resolve(new Response("{}", { status: 500 }));
+		await waitFor(() => expect(screen.getByText("无法加载表单")).toBeTruthy());
+		failing.unmount();
+
+		render(
+			<I18nProvider i18n={zh}>
+				<>{React.createElement(page)}</>
+			</I18nProvider>,
+		);
+		await waitFor(() => expect(requests[1]?.route).toBe("forms/list"));
+		await respond(1, { items: [existing] });
+		fireEvent.click(await screen.findByRole("button", { name: "Edit" }));
+		expect(screen.getByText(`编辑：${existing.name}`)).toBeTruthy();
 	});
 
 	it("keeps a condition bound while its controller is cleared, retyped, or auto-renamed", async () => {
