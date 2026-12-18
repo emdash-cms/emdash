@@ -216,7 +216,7 @@ Open update pull requests:
   harbour: https://github.com/example-agency/harbour-site/pull/12
 ```
 
-`PULL REQUEST` is the site's open update pull request with the state of its checks: `passing`, `pending`, `failing`, `none`, or `unknown` when the token can't read them. It is `none` for a site without an open update pull request, and `-` for a site whose pull request wasn't read. A host that refuses its token leaves the site `waiting`. After a request that the host refused for its rate limit, the site fails with `RATE_LIMITED`, and no further site asks that host in this run.
+`PULL REQUEST` is the site's open update pull request with the state of its checks: `passing`, `pending`, `failing`, `none`, or `unknown` when the token can't read them. It is `none` for a site without an open update pull request, and `-` for a site whose pull request wasn't read. A host that refuses its token leaves the site `waiting`. After a request that the host refused for its rate limit, the site fails with `RATE_LIMITED`, and no further site asks that host in this run. When the token variable of a selected site's host is set but empty, the command stops with exit code 2 before it asks any site: set it to the token, or unset it to leave the column out.
 
 `--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status. A `repo` site with a repository also has the step `pull-request` and, while its update pull request is open, `pullRequest` with the URL, title, state and checks. With the two columns, the result names the `provider`, and each site has the step `platform` and, where they were read, `removed`, `removedAt` and `pendingMigrations`.
 

@@ -322,7 +322,7 @@ export async function status(
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 	const platform = platformReader(fleet, env);
-	const pullRequests = pullRequestReader(fleet, env);
+	const pullRequests = pullRequestReader(fleet, env, sites);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
 		const removed = await platform?.removed(site);
 		const withhold = removed ? "removed" : platform && removed === undefined ? "unread" : undefined;
