@@ -32,8 +32,8 @@ import { createOAuthStateStore, oauthStateCookie } from "#auth/oauth-state-store
 import { startUserSession } from "#auth/start-user-session.js";
 import type { AuthProviderDescriptor } from "#auth/types.js";
 import { OptionsRepository } from "#db/repositories/options.js";
-import { isSiteReadOnly } from "#plugins/cron.js";
 
+import { isSiteReadOnly } from "../../../../../../transfer/fence.js";
 import { SESSION_UNAVAILABLE_MESSAGE } from "../../../../../session-user.js";
 
 type ProviderName = "github" | "google" | "microsoft";

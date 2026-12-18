@@ -280,3 +280,29 @@ export async function checkSiteWriteFence(
 	if (status.error) return siteWriteFenceResponse(status.error, true);
 	return null;
 }
+
+/**
+ * Whether read-only mode is on, from its `options` row. The migration runner's
+ * bypass row doesn't count: it lets only the guard triggers through.
+ */
+export async function isSiteReadOnly(db: Kysely<Database>): Promise<boolean> {
+	try {
+		const row = await db
+			.selectFrom("options")
+			.select("name")
+			.where("name", "=", READ_ONLY_OPTION)
+			.executeTakeFirst();
+		return row !== undefined;
+	} catch (error) {
+		if (isMissingTableError(error)) return false;
+		throw error;
+	}
+}
+
+export function siteReadOnlyRefusal(): SiteWriteBlockedError {
+	return new SiteWriteBlockedError({
+		code: SITE_READ_ONLY_CODE,
+		message: SITE_READ_ONLY_MESSAGE,
+		status: 503,
+	});
+}
