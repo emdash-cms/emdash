@@ -7,6 +7,11 @@ import * as React from "react";
 import type { AdminManifest } from "../lib/api/client.js";
 import { useCurrentUser } from "../lib/api/current-user";
 import type { BreadcrumbRouteMeta } from "../lib/breadcrumb-trail.js";
+import {
+	readSidebarPreferences,
+	SIDEBAR_WIDTH,
+	writeSidebarPreferences,
+} from "../lib/sidebar-preferences.js";
 import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
 import { BreadcrumbProvider } from "./AdminBreadcrumbs.js";
@@ -65,6 +70,14 @@ export interface ShellProps {
 	};
 }
 
+function saveSidebarWidth(width: number) {
+	writeSidebarPreferences({ width: Math.round(width) });
+}
+
+function saveSidebarOpen(open: boolean) {
+	writeSidebarPreferences({ open });
+}
+
 /**
  * Admin shell layout with kumo Sidebar component.
  *
@@ -73,6 +86,7 @@ export interface ShellProps {
  */
 export function Shell({ children, manifest }: ShellProps) {
 	const [welcomeModalOpen, setWelcomeModalOpen] = React.useState(false);
+	const [initialSidebar] = React.useState(readSidebarPreferences);
 	const { t, i18n } = useLingui();
 
 	const { data: user } = useCurrentUser();
@@ -147,12 +161,24 @@ export function Shell({ children, manifest }: ShellProps) {
 			pageKey={match?.pathname ?? "/"}
 			pageTitle={pageTitle}
 		>
+			{/* A controlled `open` would also drive the phone sheet, opening it on load. */}
 			<Sidebar.Provider
-				defaultOpen
+				defaultOpen={initialSidebar.open}
+				onOpenChange={saveSidebarOpen}
+				peekable
+				resizable
+				defaultWidth={initialSidebar.width}
+				minWidth={SIDEBAR_WIDTH.min}
+				maxWidth={SIDEBAR_WIDTH.max}
+				onWidthChange={saveSidebarWidth}
 				side={sidebarSide}
+				// The phone sheet leaves a strip of page to tap. The cap is resolved here,
+				// where Kumo sets the width, because a custom property can't refer to itself.
+				className="[&>[data-mobile=true]]:[--sidebar-width:var(--emdash-sidebar-sheet-width)]"
 				style={
 					{
 						"--sidebar-bg": "var(--color-kumo-elevated)",
+						"--emdash-sidebar-sheet-width": "min(var(--sidebar-width), calc(100vw - 3rem))",
 						height: "100svh",
 						minHeight: "0",
 						overflow: "hidden",
