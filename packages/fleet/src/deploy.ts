@@ -1,7 +1,5 @@
 import { dirname, join, relative } from "node:path";
 
-import { getCredentials } from "emdash/internal/cli/credentials";
-
 import {
 	projectDirectory,
 	readProjectBuild,
@@ -32,6 +30,7 @@ import {
 } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { checkOwnership, readSiteDatabase } from "./site-database.js";
+import { siteTokenSource } from "./site-token.js";
 import { orderSites, runWaves } from "./waves.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
@@ -283,6 +282,8 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 		record("check", "done", "the database has the build's migrations and no other");
 
 		current = "health";
+		const credential = siteTokenSource(site, run.env);
+		if (credential.problem) throw new FleetUsageError("CREDENTIAL_UNSENDABLE", credential.problem);
 		const dependencies = options.dependencies ?? {};
 		const reach = withZoneFallback(
 			dependencies.fetch ?? globalThis.fetch,
@@ -300,11 +301,8 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 				setup: { healthTimeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS },
 				dependencies: { ...dependencies, fetch: reach.fetch },
 			},
-			{
-				version: build.version,
-				deploymentId,
-				headers: getCredentials(site.url)?.customHeaders ?? {},
-			},
+			{ version: build.version, deploymentId },
+			credential.headers,
 		);
 		if (last !== undefined) {
 			throw new Error(`${site.url} didn't report ${reported} in time. Its last answer: ${last}.`);

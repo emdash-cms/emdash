@@ -4,15 +4,18 @@ import { pathToFileURL } from "node:url";
 
 import { z } from "zod";
 
-import type { FleetProvider } from "./provider.js";
+import { resourceNames, type FleetProvider } from "./provider.js";
 import type { RepositoryHost } from "./repository-host.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
-const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
+export const SITE_KEY_PATTERN = /^[a-z][a-z0-9-]{0,39}$/;
 // `<prefix>-<key>-session`, the longest name every site has, has to fit the 63
 // characters a resource name can have.
 const NAME_PREFIX_PATTERN = /^[a-z](?:[a-z0-9-]{0,12}[a-z0-9])?$/;
+// Each site's database records the fleet's name, and a record whose name holds
+// a control character isn't read back as the fleet's.
+export const FLEET_NAME_PATTERN = /^\P{Cc}+$/u;
 const TYPESCRIPT_EXTENSIONS = new Set([".ts", ".mts", ".cts"]);
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
@@ -213,6 +216,23 @@ function repositoryProblem(value: string): string | undefined {
 	return undefined;
 }
 
+// As a site's `tokenEnv` or `encryptionKeyEnv`, one of these would go to that
+// site as its EmDash token or its encryption key.
+const OTHER_CREDENTIAL_VARIABLES = new Set([
+	"CLOUDFLARE_API_TOKEN",
+	"GITHUB_TOKEN",
+	"EMDASH_ENCRYPTION_KEY",
+]);
+
+function holdsNoCredentials(value: string): boolean {
+	try {
+		const { username, password } = new URL(value);
+		return username === "" && password === "";
+	} catch {
+		return true;
+	}
+}
+
 const layoutSchema = z.enum(["shared", "repo"]);
 const repositorySchema = z
 	.string()
@@ -235,14 +255,26 @@ const resourceNameSchema = z.string().min(1, "must not be empty");
 // Loose objects keep fields that later versions of the config add, so a config
 // written for a newer command still loads here.
 const siteEntrySchema = z.looseObject({
-	url: z.string().refine(isHttpUrl, "must be an http or https URL"),
+	url: z
+		.string()
+		.refine(isHttpUrl, "must be an http or https URL")
+		.refine(holdsNoCredentials, "must not hold a user name or a password"),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
-	tokenEnv: envNameSchema.optional(),
+	tokenEnv: envNameSchema
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its token; give the site's token a variable of its own",
+		)
+		.optional(),
 	encryptionKeyEnv: envNameSchema
 		.refine(
 			(name) => name !== SITE_KEY_SECRET,
 			`must not be ${SITE_KEY_SECRET}, which a build of the project reads itself: name a variable of the site's own`,
+		)
+		.refine(
+			(name) => !OTHER_CREDENTIAL_VARIABLES.has(name.toUpperCase()),
+			"names the variable of another credential, which would go to the site as its encryption key; give the site's key a variable of its own",
 		)
 		.optional(),
 	project: projectSchema.optional(),
@@ -276,7 +308,10 @@ const defaultsSchema = z.looseObject({
 });
 
 const fleetConfigSchema = z.looseObject({
-	name: z.string().min(1, "must not be empty"),
+	name: z
+		.string()
+		.min(1, "must not be empty")
+		.regex(FLEET_NAME_PATTERN, "must not hold a control character"),
 	provider: z
 		.custom<FleetProvider>(
 			isProvider,
@@ -316,6 +351,33 @@ const fleetConfigSchema = z.looseObject({
 	),
 });
 
+const OWN_RESOURCES = [
+	{ field: "worker", kind: "deployment", label: "Worker" },
+	{ field: "database", kind: "database", label: "database" },
+	{ field: "mediaStorage", kind: "mediaStorage", label: "media storage" },
+	{ field: "sessionStore", kind: "sessionStore", label: "session store" },
+] as const;
+
+/** Stops when two sites resolve to the same Worker, database, media storage or session store. */
+function requireOwnResources(fleet: LoadedFleet): void {
+	for (const { field, kind, label } of OWN_RESOURCES) {
+		const owners = new Map<string, FleetSite>();
+		for (const site of fleet.sites) {
+			const name = resourceNames(fleet, site)[kind];
+			const owner = owners.get(name);
+			if (!owner) {
+				owners.set(name, site);
+				continue;
+			}
+			const [named, other] = site.resources[field] === undefined ? [owner, site] : [site, owner];
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${fleet.configPath}: sites.${named.key}.resources.${field}: ${name} is also the ${label} of sites.${other.key}; each site needs its own`,
+			);
+		}
+	}
+}
+
 function formatPath(path: readonly PropertyKey[]): string {
 	let formatted = "";
 	for (const segment of path) {
@@ -334,7 +396,7 @@ function firstIssue(error: z.ZodError): { path: string; message: string } {
 
 /**
  * Validates a config's default export and applies `defaults` to every site.
- * Throws `CONFIG_INVALID` naming the path of the first wrong value.
+ * Throws `CONFIG_INVALID` naming the path of the first wrong value it finds.
  */
 export function resolveFleetConfig(value: unknown, configPath: string): LoadedFleet {
 	const parsed = fleetConfigSchema.safeParse(value);
@@ -366,6 +428,12 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	const resolved: FleetSite[] = [];
 	const variableOwners = new Map<string, { key: string; holds: string }>();
 	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
+		if (provider?.credentialEnv.includes(variable)) {
+			throw new FleetConfigError(
+				"CONFIG_INVALID",
+				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
+			);
+		}
 		const owner = variableOwners.get(variable);
 		if (owner) {
 			throw new FleetConfigError(
@@ -422,6 +490,7 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	if (provider) fleet.provider = provider;
 	if (commitAuthor) fleet.commitAuthor = { name: commitAuthor.name, email: commitAuthor.email };
 	if (namePrefix) fleet.namePrefix = namePrefix;
+	requireOwnResources(fleet);
 	return fleet;
 }
 
@@ -432,7 +501,10 @@ export interface LoadFleetConfigOptions {
 	cwd?: string;
 }
 
-/** Finds, imports and validates the fleet config. */
+/**
+ * Finds, imports and validates the fleet config. Node.js caches the import, so a
+ * second call for the same path returns the first result even if the file changed.
+ */
 export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Promise<LoadedFleet> {
 	const cwd = options.cwd ?? process.cwd();
 	const configPath = resolve(cwd, options.config ?? CONFIG_FILE_NAME);
@@ -449,7 +521,7 @@ export async function loadFleetConfig(options: LoadFleetConfigOptions = {}): Pro
 	if (TYPESCRIPT_EXTENSIONS.has(extname(configPath)) && !process.features.typescript) {
 		throw new FleetConfigError(
 			"TYPESCRIPT_UNSUPPORTED",
-			`${configPath} is TypeScript, which Node.js ${process.version} doesn't run. Use Node.js 22.18 or later.`,
+			`${configPath} is TypeScript, and Node.js ${process.version} isn't stripping types. Use Node.js 22.18 or later, and leave type stripping on.`,
 		);
 	}
 

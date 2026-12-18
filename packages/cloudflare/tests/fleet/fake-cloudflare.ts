@@ -453,7 +453,7 @@ export class FakeCloudflare {
 	}
 
 	/** Stands in for the project's Wrangler: `deploy --config <path> [--secrets-file <path>]`. */
-	readonly runWrangler = async (run: WranglerRun): Promise<string> => {
+	readonly runWrangler = async ({ signal: _signal, ...run }: WranglerRun): Promise<string> => {
 		const option = (name: string) => {
 			const index = run.args.indexOf(name);
 			return index === -1 ? undefined : run.args[index + 1];
@@ -521,7 +521,7 @@ export class FakeCloudflare {
 	};
 
 	/** A stand-in for `cf deploy --prebuilt`, reading the Build Output in its working directory. */
-	readonly runCf = async (run: CfRun): Promise<string> => {
+	readonly runCf = async ({ signal: _signal, ...run }: CfRun): Promise<string> => {
 		const option = (name: string) => {
 			const at = run.args.indexOf(name);
 			return at === -1 ? undefined : run.args[at + 1];

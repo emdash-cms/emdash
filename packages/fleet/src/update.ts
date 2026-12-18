@@ -30,7 +30,7 @@ import { createGitRunner, type GitRunner } from "./git.js";
 import { InstallPlanError, planInstall, type InstallPlan } from "./package-manager.js";
 import { outputTail, runProcess } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
-import { createRedactor, errorMessage, withoutControlCharacters, type Redactor } from "./redact.js";
+import { createRedactor, errorMessage, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
@@ -48,6 +48,7 @@ import {
 } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { withoutControlCharacters } from "./terminal.js";
 import {
 	cliUpgrader,
 	DIST_TAG_PATTERN,

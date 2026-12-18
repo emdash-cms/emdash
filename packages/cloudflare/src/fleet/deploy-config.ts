@@ -85,6 +85,38 @@ export function uncopiedBindings(config: WranglerConfig): { field: string; bindi
 	);
 }
 
+/** The Workflows the Worker defines itself, rather than binds from another Worker. */
+export function definedWorkflows(config: WranglerConfig): string[] {
+	return bindingEntries(config, "workflows").flatMap((entry) =>
+		entry.script_name === undefined || entry.script_name === config.name
+			? [typeof entry.name === "string" ? entry.name : String(entry.binding)]
+			: [],
+	);
+}
+
+/** The queues the Worker consumes. */
+export function consumedQueues(config: WranglerConfig): string[] {
+	const queues = isRecord(config.queues) ? config.queues : {};
+	return bindingEntries(queues, "consumers").map((entry) => String(entry.queue));
+}
+
+/** The D1 and R2 bindings that name a jurisdiction. */
+export function storageJurisdictions(
+	config: WranglerConfig,
+): { type: "d1" | "r2"; binding: string; jurisdiction: string }[] {
+	const fields = [
+		["d1_databases", "d1"],
+		["r2_buckets", "r2"],
+	] as const;
+	return fields.flatMap(([field, type]) =>
+		bindingEntries(config, field).flatMap((entry) =>
+			typeof entry.binding === "string" && typeof entry.jurisdiction === "string"
+				? [{ type, binding: entry.binding, jurisdiction: entry.jurisdiction }]
+				: [],
+		),
+	);
+}
+
 export function cronExpressions(config: WranglerConfig): string[] {
 	const crons = isRecord(config.triggers) ? config.triggers.crons : undefined;
 	const expressions = Array.isArray(crons)
@@ -182,7 +214,7 @@ export function siteDeployConfig(
 			...base.durable_objects,
 			bindings: base.durable_objects.bindings.map((binding: unknown) =>
 				// The class is the Worker's own, so the binding follows the Worker's name.
-				isRecord(binding) && binding.script_name === base.name
+				isRecord(binding) && typeof base.name === "string" && binding.script_name === base.name
 					? { ...binding, script_name: input.workerName }
 					: binding,
 			),
