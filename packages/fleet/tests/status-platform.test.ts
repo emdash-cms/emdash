@@ -338,6 +338,18 @@ describe("status with a provider", () => {
 		expect(result.sites[0]).not.toHaveProperty("removedAt");
 	});
 
+	it("stops before it asks any site when the provider's credential is set but empty", async () => {
+		await createDatabases();
+
+		await expect(status(fleet(), { env: { LOCAL_PLATFORM_TOKEN: "" } })).rejects.toMatchObject({
+			name: "FleetUsageError",
+			code: "CREDENTIAL_MISSING",
+			message: expect.stringContaining("LOCAL_PLATFORM_TOKEN is set but empty"),
+		});
+
+		for (const site of Object.values(sites)) expect(site.requests).toEqual([]);
+	});
+
 	it.each([
 		["without the provider's credential", {}, {}],
 		["without a provider in the config", { provider: false }, ENV],
