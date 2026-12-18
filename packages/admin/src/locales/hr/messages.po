@@ -1411,6 +1411,10 @@ msgstr "Medijska datoteka nedostaje u paketu"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Iz ovog natpisa nije moguće generirati naziv. Upišite ga ručno; dopuštena su mala slova, brojevi i donje crte."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "Broj je prevelik za bazu podataka ove web-stranice"
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "Suradnik"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4274,6 +4279,11 @@ msgstr "Kopirajte ovaj token sada – više se neće prikazati."
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "Kopiraj token"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr ""
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -5440,7 +5450,7 @@ msgstr "Odbaciti promjene skice?"
 msgid "Discarding..."
 msgstr "Odbacivanje..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -6173,11 +6183,6 @@ msgstr "Ugrađeni sadržaji"
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:269
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
-
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "Dostupan je EmDash {latest} (vaša je verzija {0})"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
@@ -10658,6 +10663,10 @@ msgstr "Nova taksonomija"
 msgid "New Taxonomy"
 msgstr "Nova taksonomija"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr ""
@@ -11414,6 +11423,7 @@ msgstr "Otvori postavke sustava Windows"
 msgid "Open WordPress Profile"
 msgstr "Otvori WordPress profil"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr ""
@@ -12671,7 +12681,7 @@ msgstr "CID izdanja"
 msgid "Release is too new to install"
 msgstr "Izdanje je previše novo za instalaciju"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "Bilješke o izdanju"
 
@@ -17077,10 +17087,6 @@ msgstr "Ažuriranje postavki web-stranice"
 msgid "Update the {0} details"
 msgstr "Ažurirajte detalje: {0}"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "Ažurirajte paket emdash u svom projektu i ponovno ga postavite kako biste dobili najnovije ispravke."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17109,6 +17115,10 @@ msgstr "Vrijeme ažuriranja"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "Ažuriranje URL-ova sadržaja..."
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -18143,6 +18153,10 @@ msgstr "Registrirat ćete se kao <0>{roleName}</0>"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
+msgstr ""
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
 msgstr ""
 
 #. placeholder {0}: window.location.host
