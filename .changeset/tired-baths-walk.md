@@ -2,8 +2,8 @@
 "emdash": patch
 ---
 
-Fixes native plugin admin pages and widgets failing to find the admin's Lingui and React Query providers during `astro dev`, including installed `.js` and `.mjs` admin entries.
+Fixes native plugin admin pages and widgets with TypeScript or JSX entries served as source (such as `.tsx`) failing to find the admin's Lingui and React Query providers during `astro dev`.
 
-Native plugin authors: admin code using React Query v5 now shares the admin's v5 instance even when the plugin declares a separate v5 dependency or provider. Plugin-local provider wrappers are no longer required to access the host's Query client. Plugins using another major retain their own dependency, API and provider; to use the host's Query client, migrate their admin code to v5.
+Native plugin authors: source admin code using React Query v5 can share the admin's v5 client without a plugin-local provider. Plugins using another major retain their own dependency, API and provider. Compiled admin entries under `node_modules` keep Vite's existing optimization behavior.
 
-Site components keep their own dependencies and providers. Source helpers shared with the host-compatible admin graph use each consumer's respective provider in development and production.
+Site components keep their own React Query dependency and provider, including when a site component and a source plugin admin page import the same source module.

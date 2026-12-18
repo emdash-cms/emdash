@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -11,17 +11,14 @@ import { describe, expect, it } from "vitest";
 
 import { createViteConfig } from "../../../src/astro/integration/vite-config.js";
 
-const cases = (["core", "astro"] as const).flatMap((viteSource) => [
-	{ viteSource, first: "site", extension: "tsx" },
-	{ viteSource, first: "plugin", extension: "tsx" },
-	{ viteSource, first: "site", extension: "mjs" },
-	{ viteSource, first: "site", extension: "js" },
-]);
+const cases = (["core", "astro"] as const).flatMap((viteSource) =>
+	(["site", "plugin"] as const).map((first) => ({ viteSource, first })),
+);
 
 describe("createViteConfig context sharing", () => {
 	it.each(cases)(
-		"isolates a shared helper ($first first, $viteSource Vite, .$extension)",
-		async ({ viteSource, first, extension }) => {
+		"isolates a shared helper ($first first, $viteSource Vite)",
+		async ({ viteSource, first }) => {
 			const root = mkdtempSync(join(tmpdir(), "emdash-vite-contexts-"));
 			const file = (path: string, code: string) => {
 				const destination = join(root, path);
@@ -85,29 +82,6 @@ export function useQueryClient() {
 export function Hydrate() {}
 `,
 				);
-				file(
-					"node_modules/legacy-helper/package.json",
-					'{"name":"legacy-helper","main":"index.js"}',
-				);
-				file("node_modules/legacy-helper/index.js", 'module.exports = { value: "legacy-cjs" };');
-				file(
-					"node_modules/bare-esm-dependency/package.json",
-					'{"name":"bare-esm-dependency","main":"index.js","module":"index.js"}',
-				);
-				file("node_modules/bare-esm-dependency/index.js", 'export const value = "bare-esm";');
-				file(
-					"node_modules/side-effect-free-package/package.json",
-					'{"name":"side-effect-free-package","type":"module","sideEffects":false,"main":"index.js","module":"index.js"}',
-				);
-				file(
-					"node_modules/side-effect-free-package/index.js",
-					'globalThis.__emdashUnexpectedSentinel = "side-effect-sentinel";',
-				);
-				file(
-					"node_modules/user-excluded-cjs/package.json",
-					'{"name":"user-excluded-cjs","main":"index.cjs"}',
-				);
-				file("node_modules/user-excluded-cjs/index.cjs", 'module.exports = "user-excluded";');
 				file("node_modules/emdash/package.json", '{"name":"emdash","main":"index.js"}');
 				file("node_modules/emdash/index.js", "export {};");
 				mkdirSync(join(root, "node_modules/emdash/node_modules/@emdash-cms"), { recursive: true });
@@ -120,7 +94,7 @@ export function Hydrate() {}
 					"node_modules/native-plugin/package.json",
 					JSON.stringify({
 						name: "native-plugin",
-						exports: { "./admin": `./admin.${extension}`, "./ctx": "./ctx.js" },
+						exports: { "./admin": "./admin.tsx", "./ctx": "./ctx.js" },
 						imports: { "#ctx": "./ctx.js" },
 					}),
 				);
@@ -152,16 +126,10 @@ export function useOwn() { return useContext(context); }
 					'export function useQueryClient() { throw new Error("private plugin Query"); }',
 				);
 				file(
-					`node_modules/native-plugin/admin.${extension}`,
+					"node_modules/native-plugin/admin.tsx",
 					`
-import { value as bareEsmValue } from "bare-esm-dependency";
-import excludedValue from "user-excluded-cjs";
-import legacy from "legacy-helper";
-import "side-effect-free-package";
-export { bareEsmValue, excludedValue };
-export const legacyValue = legacy.value;
-export { useQueryClient as directQuery } from "@tanstack/react-query";
 export { ReadClient, useQueryClient, OwnProvider, useViaSubpath, useViaSelf } from "./helper.js";
+export { useQueryClient as directQuery } from "@tanstack/react-query";
 export const readDualBranch = () => import("./cjs-consumer.cjs").then((module) => module.dualBranch);
 export { useLingui } from "@lingui/react";
 `,
@@ -205,7 +173,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@emdash-cms/admin";
 import { ReadClient, OwnProvider, useViaSubpath, useViaSelf } from "native-plugin/admin";
-export { useQueryClient as pluginHook, useLingui as pluginLingui, directQuery, legacyValue, bareEsmValue, excludedValue, readDualBranch } from "native-plugin/admin";
+export { useQueryClient as pluginHook, useLingui as pluginLingui, directQuery, readDualBranch } from "native-plugin/admin";
 export { useQueryClient as hostHook, useLingui as hostLingui } from "@emdash-cms/admin";
 function ReadOwn() { return createElement("output", null, useViaSubpath() + "/" + useViaSelf()); }
 export function renderOwn() { return renderToStaticMarkup(createElement(OwnProvider, null, createElement(ReadOwn))); }
@@ -232,11 +200,6 @@ export function renderPlugin() {
 					order.map((entry) => `export * from "./${entry}-consumer.js";`).join("\n"),
 				);
 
-				const astroConfig = {
-					root: pathToFileURL(`${root}/`),
-					adapter: { name: "@astrojs/node" },
-					vite: { optimizeDeps: { exclude: ["user-excluded-cjs"] } },
-				} as AstroConfig;
 				const config = createViteConfig(
 					{
 						serializableConfig: {},
@@ -249,7 +212,10 @@ export function renderPlugin() {
 								adminEntry: "native-plugin/admin",
 							},
 						],
-						astroConfig,
+						astroConfig: {
+							root: pathToFileURL(`${root}/`),
+							adapter: { name: "@astrojs/node" },
+						} as AstroConfig,
 					},
 					"dev",
 				);
@@ -268,10 +234,7 @@ export function renderPlugin() {
 					},
 					optimizeDeps: {
 						...config.optimizeDeps,
-						exclude: [...(config.optimizeDeps?.exclude ?? []), "user-excluded-cjs"],
-						noDiscovery: extension === "tsx",
-						holdUntilCrawlEnd: false,
-						entries: [join(root, "registry.js")],
+						noDiscovery: true,
 						include: config.optimizeDeps?.include?.filter(
 							(id) =>
 								id === "@emdash-cms/admin" ||
@@ -311,37 +274,11 @@ export function renderPlugin() {
 						if (entry === "site")
 							shared.set(entry, await transformImport(consumer!.code, "/shared-helper.js"));
 						else {
-							const plugin = await transformImport(consumer!.code, `/admin.${extension}`);
-							if (extension !== "tsx") {
-								const esmImport = imports(plugin.code).find((id) =>
-									id.split("?")[0].endsWith("/bare-esm-dependency/index.js"),
-								);
-								expect(esmImport).toBeDefined();
-								expect(esmImport).not.toContain("emdash-admin-dep");
-								const excludedImport = imports(plugin.code).find((id) =>
-									id.includes("user-excluded-cjs"),
-								);
-								expect(excludedImport).toBeDefined();
-								expect(excludedImport).not.toContain("emdash-admin-dep");
-							}
+							const plugin = await transformImport(consumer!.code, "/admin.tsx");
 							expect(plugin.code).toContain(
 								metadata.optimized["@lingui/react"].file.slice(root.length),
 							);
 							expect(plugin.code).toContain(query.file.slice(root.length));
-
-							if (extension !== "tsx") {
-								const compiledImports = imports(plugin.code).filter((id) =>
-									id.includes("emdash-admin-dep"),
-								);
-								let optimizedLegacy: { default: { value: string } } | undefined;
-								for (const url of compiledImports) {
-									const result = await server.transformRequest(url);
-									if (!result?.code.includes("legacy-cjs")) continue;
-									optimizedLegacy = await import(pathToFileURL(join(root, url.split("?")[0])).href);
-									break;
-								}
-								expect(optimizedLegacy?.default.value).toBe("legacy-cjs");
-							}
 							const helper = await transformImport(plugin.code, "/helper.js");
 							const workspace = await transformImport(helper.code, "/workspace-ui/index.js");
 							shared.set(entry, await transformImport(workspace.code, "/shared-helper.js"));
@@ -391,7 +328,7 @@ console.log(JSON.stringify({
 	linguiIsHost: module.pluginLingui === module.hostLingui,
 	siteIsHost: module.siteHook === module.hostHook,
 	plugin: module.renderPlugin(), site: module.renderSite(), own: module.renderOwn(),
-	hydrate: typeof module.Hydrate, legacy: module.legacyValue, dualBranch: await module.readDualBranch(),
+	hydrate: typeof module.Hydrate, dualBranch: await module.readDualBranch(),
 }));
 process.exit(0);`,
 							pathToFileURL(join(root, "dist/registry.js")).href,
@@ -399,8 +336,6 @@ process.exit(0);`,
 						{ encoding: "utf8", timeout: 15_000 },
 					),
 				);
-				const productionCode = readFileSync(join(root, "dist/registry.js"), "utf8");
-				expect(productionCode).not.toContain("side-effect-sentinel");
 				expect(emitted).toEqual({
 					pluginIsHost: true,
 					directIsHost: true,
@@ -410,7 +345,6 @@ process.exit(0);`,
 					own: "<output>plugin-own/plugin-own</output>",
 					site: "<output>site</output>",
 					hydrate: "function",
-					legacy: "legacy-cjs",
 					dualBranch: "cjs-branch",
 				});
 			} finally {
@@ -477,10 +411,10 @@ export function Hydrate() { return null; }
 					);
 				file(
 					"node_modules/native-plugin/package.json",
-					'{"name":"native-plugin","type":"module","exports":{"./admin":"./admin.js"}}',
+					'{"name":"native-plugin","type":"module","exports":{"./admin":"./admin.tsx"}}',
 				);
 				file(
-					"node_modules/native-plugin/admin.js",
+					"node_modules/native-plugin/admin.tsx",
 					`
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -525,6 +459,8 @@ export { Hydrate };
 					},
 					optimizeDeps: {
 						...config.optimizeDeps,
+						noDiscovery: true,
+						include: [],
 						entries: [join(root, "registry.js")],
 						holdUntilCrawlEnd: false,
 					},
