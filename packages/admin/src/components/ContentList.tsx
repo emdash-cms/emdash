@@ -64,7 +64,7 @@ import {
 	type BylineFilterState,
 } from "./BylineFilter.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
-import { ContentBylineNames, ContentBylines } from "./ContentBylines.js";
+import { bylineAvatarSlots, ContentBylineNames, ContentBylines } from "./ContentBylines.js";
 import {
 	ContentStatusBadge,
 	ContentStatusLabel,
@@ -1625,7 +1625,7 @@ function ContentListItem({
 				/>
 			))}
 			<td className="max-w-56" {...tertiaryColumn}>
-				<ContentBylines credits={credits} />
+				<ContentBylines credits={credits} slots={bylineAvatarSlots(visibleItems)} />
 			</td>
 			<td {...tertiaryColumn}>{statusBadge}</td>
 			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}

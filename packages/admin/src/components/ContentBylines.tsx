@@ -3,13 +3,13 @@ import { useLingui } from "@lingui/react/macro";
 
 import type { ContentItem } from "../lib/api.js";
 import { localMediaFileUrl } from "../lib/media-utils.js";
-import { cn } from "../lib/utils.js";
 import { UserAvatar } from "./UserAvatar.js";
 
 type Credit = NonNullable<ContentItem["bylines"]>[number];
 
 const MAX_AVATARS = 3;
 const AVATAR_PX = 20;
+const AVATAR_OVERLAP_PX = 6;
 
 const LIFT_PX = -4;
 const LIFT_FALLOFF = 0.45;
@@ -25,7 +25,18 @@ function formatBylineNames(credits: readonly Credit[], locale: string): string {
 	);
 }
 
-export function ContentBylines({ credits }: { credits: readonly Credit[] }) {
+export function bylineAvatarSlots(items: readonly ContentItem[]): number {
+	return Math.min(MAX_AVATARS, Math.max(0, ...items.map((item) => item.bylines?.length ?? 0)));
+}
+
+export function ContentBylines({
+	credits,
+	slots,
+}: {
+	credits: readonly Credit[];
+	/** How many avatars' room to reserve, so names in neighbouring rows start on one line. */
+	slots: number;
+}) {
 	if (credits.length === 0) return null;
 
 	return (
@@ -33,6 +44,7 @@ export function ContentBylines({ credits }: { credits: readonly Credit[] }) {
 			<div
 				aria-hidden="true"
 				className="emdash-byline-avatars flex shrink-0 items-center"
+				style={{ minWidth: slots * AVATAR_PX - (slots - 1) * AVATAR_OVERLAP_PX }}
 				onPointerOver={(event) => {
 					const avatar = avatarOf(event.currentTarget, event.target);
 					if (avatar) lift(event.currentTarget, avatar);
@@ -42,14 +54,12 @@ export function ContentBylines({ credits }: { credits: readonly Credit[] }) {
 				{credits.slice(0, MAX_AVATARS).map(({ byline }, index) => (
 					<Tooltip
 						key={byline.id}
-						content={byline.displayName}
+						content={<bdi>{byline.displayName}</bdi>}
 						render={
 							<span
 								data-byline-avatar=""
-								className={cn(
-									"inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint",
-									index > 0 && "-ms-1.5",
-								)}
+								className="inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint"
+								style={index > 0 ? { marginInlineStart: -AVATAR_OVERLAP_PX } : undefined}
 							>
 								<UserAvatar
 									size={AVATAR_PX}
@@ -80,9 +90,9 @@ export function ContentBylineNames({ credits }: { credits: readonly Credit[] }) 
 	const more = credits.length - 1;
 
 	return (
-		<span className="flex min-w-0">
-			<span aria-hidden="true" className="flex min-w-0" title={names}>
-				<span className="truncate">{first.byline.displayName}</span>
+		<span className="min-w-0 @2xl:flex">
+			<span aria-hidden="true" className="min-w-0 @max-2xl:wrap-anywhere @2xl:flex" title={names}>
+				<bdi className="@2xl:truncate">{first.byline.displayName}</bdi>
 				{more > 0 && <span className="ms-1 shrink-0 text-kumo-subtle">{t`+${more}`}</span>}
 			</span>
 			<span className="sr-only">{names}</span>

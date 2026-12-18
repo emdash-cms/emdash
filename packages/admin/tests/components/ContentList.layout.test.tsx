@@ -50,6 +50,29 @@ const posts: ContentItem[] = Array.from({ length: 50 }, (_, index) => ({
 	draftRevisionId: null,
 }));
 
+function credit(id: string, displayName: string) {
+	return {
+		byline: {
+			id,
+			slug: id,
+			displayName,
+			bio: null,
+			avatarMediaId: null,
+			avatarStorageKey: null,
+			websiteUrl: null,
+			userId: null,
+			isGuest: false,
+			createdAt: "2025-01-01T00:00:00Z",
+			updatedAt: "2025-01-01T00:00:00Z",
+			locale: "en",
+			translationGroup: null,
+		},
+		sortOrder: 0,
+		roleLabel: null,
+		source: "explicit" as const,
+	};
+}
+
 function pagination(totalCount: number) {
 	return {
 		page: 1,
@@ -222,34 +245,95 @@ describe("Content list at phone width", () => {
 			expect(bounds.right).toBeLessThanOrEqual(trayBounds.right);
 		}
 	});
+
+	it("wraps a byline name that has no spaces instead of scrolling sideways", async () => {
+		const screen = await render(
+			<div style={{ width: 272 }}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={[
+						{
+							...posts[0]!,
+							bylines: [
+								credit("bart", "bartholomew.fitzgerald@northwindindustriesholdings.example.com"),
+								credit("ada", "Ada Lovelace"),
+							],
+						},
+					]}
+				/>
+			</div>,
+		);
+		const tray = screen.getByRole("table").element().parentElement!;
+		const titleCell = screen.getByRole("link", { name: "Post 0" }).element().closest("td")!;
+
+		await expect.element(page.elementLocator(titleCell).getByText("+1")).toBeVisible();
+		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Content list bylines column", () => {
+	function visibleName(row: HTMLElement, name: string) {
+		return [...row.querySelectorAll("td *")].find(
+			(element) =>
+				element.textContent === name &&
+				!element.firstElementChild &&
+				element.checkVisibility({ visibilityProperty: true }),
+		)!;
+	}
+
+	it("starts every row's first byline name on one line", async () => {
+		const screen = await render(
+			<ContentList
+				collection="posts"
+				collectionLabel="Posts"
+				items={[
+					{ ...posts[0]!, bylines: [credit("ada", "Ada Lovelace")] },
+					{
+						...posts[1]!,
+						bylines: [
+							credit("grace", "Grace Hopper"),
+							credit("alan", "Alan Turing"),
+							credit("ada", "Ada Lovelace"),
+						],
+					},
+				]}
+			/>,
+		);
+		const row = (title: string) =>
+			screen.getByRole("link", { name: title, exact: true }).element().closest("tr")!;
+		const solo = visibleName(row("Post 0"), "Ada Lovelace").getBoundingClientRect();
+		const team = visibleName(row("Post 1"), "Grace Hopper").getBoundingClientRect();
+
+		expect(solo.left).toBe(team.left);
+	});
+
+	it("keeps a byline name in its own reading order in right-to-left locales", async () => {
+		const screen = await render(
+			<div dir="rtl">
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={[{ ...posts[0]!, bylines: [credit("fox", "🦊 Fox")] }]}
+				/>
+			</div>,
+		);
+		const row = screen.getByRole("link", { name: "Post 0", exact: true }).element().closest("tr")!;
+		const text = visibleName(row, "🦊 Fox").firstChild!;
+		const glyphs = (start: number, end: number) => {
+			const range = document.createRange();
+			range.setStart(text, start);
+			range.setEnd(text, end);
+			return range.getBoundingClientRect();
+		};
+
+		expect(glyphs(0, 2).left).toBeLessThan(glyphs(3, 6).left);
+	});
 });
 
 describe("Content list below 42rem", () => {
 	const title = "Announcing springtime collections and recommendations";
 	const bylineName = "Ada Lovelace";
-
-	function credit(id: string, displayName: string) {
-		return {
-			byline: {
-				id,
-				slug: id,
-				displayName,
-				bio: null,
-				avatarMediaId: null,
-				avatarStorageKey: null,
-				websiteUrl: null,
-				userId: null,
-				isGuest: false,
-				createdAt: "2025-01-01T00:00:00Z",
-				updatedAt: "2025-01-01T00:00:00Z",
-				locale: "en",
-				translationGroup: null,
-			},
-			sortOrder: 0,
-			roleLabel: null,
-			source: "explicit" as const,
-		};
-	}
 
 	function NarrowList({ width }: { width: number }) {
 		return (
