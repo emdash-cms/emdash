@@ -50,6 +50,7 @@
 		"@types/node": "catalog:",
 		"@typescript/native-preview": "7.0.0-dev.20260421.2",
 		"emdash": "workspace:*",
+		"gettext-parser": "^9.1.1",
 		"knip": "^5.84.1",
 		"oxfmt": "^0.59.0",
 		"oxlint": "^1.74.0",
