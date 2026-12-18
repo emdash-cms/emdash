@@ -1,31 +1,15 @@
 import { Badge, Button, Checkbox, Input, InputArea, Label, Select, Switch } from "@cloudflare/kumo";
-import {
-	DndContext,
-	closestCenter,
-	type DragEndEvent,
-	KeyboardSensor,
-	PointerSensor,
-	useSensor,
-	useSensors,
-} from "@dnd-kit/core";
-import {
-	arrayMove,
-	SortableContext,
-	sortableKeyboardCoordinates,
-	useSortable,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { Plus, DotsSixVertical, Pencil, Trash, Database, FileText } from "@phosphor-icons/react";
+import { Plus, Database, FileText } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 
 import { fetchCollections, fetchRelations } from "../lib/api";
 import type {
+	CollectionEditorLayout,
 	SchemaCollectionWithFields,
 	SchemaField,
 	CreateFieldInput,
@@ -40,6 +24,7 @@ import type {
 import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { cn, slugifyIdentifier } from "../lib/utils";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { FieldLayoutList } from "./content-types/FieldLayoutList.js";
 import { EditorHeader } from "./EditorHeader";
 import { FieldEditor } from "./FieldEditor";
 import { RelationImpact } from "./RelationImpact.js";
@@ -64,7 +49,9 @@ export interface ContentTypeEditorProps {
 		fieldSlug: string,
 		options?: { deleteRelation?: boolean },
 	) => void | Promise<unknown>;
-	onReorderFields?: (fieldSlugs: string[]) => void;
+	/** Sends one collection update with the editor layout keys a change sets; rejects with the
+	 * server's message. */
+	onUpdateLayout?: (editorLayout: CollectionEditorLayout) => Promise<unknown>;
 	/** Resolves with the new relation; rejects with the server's message. */
 	onCreateRelation?: (input: CreateRelationInput) => Promise<RelationDef>;
 	/** Resolves once the relation is saved; rejects with the server's message. */
@@ -171,7 +158,7 @@ export function ContentTypeEditor({
 	onAddField,
 	onUpdateField,
 	onDeleteField,
-	onReorderFields,
+	onUpdateLayout,
 	onCreateRelation,
 	onUpdateRelation,
 	onDeleteRelation,
@@ -421,21 +408,6 @@ export function ContentTypeEditor({
 		setDeleteFieldRelation(true);
 		setDeleteFieldTarget(field);
 		deleteField.show();
-	};
-
-	const sensors = useSensors(
-		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-		useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-	);
-
-	const handleDragEnd = (event: DragEndEvent) => {
-		const { active, over } = event;
-		if (!over || active.id === over.id) return;
-		const oldIndex = fields.findIndex((f) => f.id === active.id);
-		const newIndex = fields.findIndex((f) => f.id === over.id);
-		if (oldIndex === -1 || newIndex === -1) return;
-		const reordered = arrayMove(fields, oldIndex, newIndex);
-		onReorderFields?.(reordered.map((f) => f.slug));
 	};
 
 	return (
@@ -822,8 +794,7 @@ export function ContentTypeEditor({
 								</div>
 							</div>
 
-							{/* Custom fields */}
-							{fields.length === 0 ? (
+							{fields.length === 0 || !collection ? (
 								<div className="p-8 text-center text-kumo-subtle">
 									<Database className="mx-auto h-12 w-12 mb-4 opacity-50" />
 									<p className="font-medium">{t`No custom fields yet`}</p>
@@ -835,33 +806,14 @@ export function ContentTypeEditor({
 									)}
 								</div>
 							) : (
-								<>
-									<div className="px-4 py-2 text-xs font-medium text-kumo-subtle uppercase tracking-wider bg-kumo-tint/50 border-b">
-										{t`Custom Fields`}
-									</div>
-									<DndContext
-										sensors={sensors}
-										collisionDetection={closestCenter}
-										onDragEnd={handleDragEnd}
-									>
-										<SortableContext
-											items={fields.map((f) => f.id)}
-											strategy={verticalListSortingStrategy}
-										>
-											<div className="divide-y">
-												{fields.map((field) => (
-													<FieldRow
-														key={field.id}
-														field={field}
-														isFromCode={isFromCode}
-														onEdit={() => handleEditField(field)}
-														onDelete={() => requestDeleteField(field)}
-													/>
-												))}
-											</div>
-										</SortableContext>
-									</DndContext>
-								</>
+								<FieldLayoutList
+									key={collection.slug}
+									collection={collection}
+									readOnly={isFromCode}
+									onEditField={handleEditField}
+									onDeleteField={requestDeleteField}
+									onUpdateLayout={onUpdateLayout}
+								/>
 							)}
 						</div>
 
@@ -931,82 +883,6 @@ export function ContentTypeEditor({
 					</div>
 				)}
 			</ConfirmDialog>
-		</div>
-	);
-}
-
-interface FieldRowProps {
-	field: SchemaField;
-	isFromCode?: boolean;
-	onEdit: () => void;
-	onDelete: () => void;
-}
-
-function FieldRow({ field, isFromCode, onEdit, onDelete }: FieldRowProps) {
-	const { t } = useLingui();
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-		id: field.id,
-		disabled: isFromCode,
-	});
-	const style = { transform: CSS.Transform.toString(transform), transition };
-
-	return (
-		<div
-			ref={setNodeRef}
-			style={style}
-			className={cn(
-				"flex items-center px-4 py-3 hover:bg-kumo-tint/25",
-				isDragging && "opacity-50",
-			)}
-		>
-			{!isFromCode && (
-				<button
-					{...attributes}
-					{...listeners}
-					className="cursor-grab active:cursor-grabbing me-3"
-					aria-label={t`Drag to reorder ${field.label}`}
-				>
-					<DotsSixVertical className="h-5 w-5 text-kumo-subtle" />
-				</button>
-			)}
-			<div className="flex-1 min-w-0">
-				<div className="flex items-center space-x-2">
-					<span className="font-medium">{field.label}</span>
-					<code dir="ltr" className="text-xs bg-kumo-tint px-1.5 py-0.5 rounded text-kumo-subtle">
-						{field.slug}
-					</code>
-				</div>
-				<div className="flex items-center space-x-2 mt-1">
-					<span className={cn("text-xs text-kumo-subtle", !field.unsupportedType && "capitalize")}>
-						{field.unsupportedType?.type ?? field.type}
-					</span>
-					{field.unsupportedType && <Badge variant="secondary">{t`Unsupported`}</Badge>}
-					{field.required && <Badge variant="secondary">{t`Required`}</Badge>}
-					{field.unique && <Badge variant="secondary">{t`Unique`}</Badge>}
-					{field.searchable && <Badge variant="secondary">{t`Searchable`}</Badge>}
-				</div>
-			</div>
-			{!isFromCode && (
-				<div className="flex items-center space-x-1">
-					<Button
-						variant="ghost"
-						shape="square"
-						onClick={onEdit}
-						disabled={Boolean(field.unsupportedType)}
-						aria-label={t`Edit ${field.label} field`}
-					>
-						<Pencil className="h-4 w-4" />
-					</Button>
-					<Button
-						variant="ghost"
-						shape="square"
-						onClick={onDelete}
-						aria-label={t`Delete ${field.label} field`}
-					>
-						<Trash className="h-4 w-4 text-kumo-danger" />
-					</Button>
-				</div>
-			)}
 		</div>
 	);
 }

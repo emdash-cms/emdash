@@ -156,7 +156,8 @@ For reference fields, set `validation.targetCollection` to create a relation, or
 `options.collection` target setting is also accepted.
 
 Call `schema_reorder_fields` with a `collection` slug and a `fieldSlugs` array in
-the desired editor order to reorder fields in one call.
+the desired field order to reorder fields in one call. Field order sets the
+editor's default page order; `editorLayout` arranges the editor.
 
 `schema_update_collection` accepts `admin`, `hidden`, and `sortOrder` along with
 the other collection settings. Pass `admin: { "quickCreate": false, "listColumns":

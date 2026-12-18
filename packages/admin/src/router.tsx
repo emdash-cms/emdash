@@ -114,7 +114,6 @@ import {
 	createField,
 	updateField,
 	deleteField,
-	reorderFields,
 	reorderCollections,
 	fetchOrphanedTables,
 	registerOrphanedTable,
@@ -143,7 +142,9 @@ import {
 	isTerminalRequestError,
 	useCurrentUser,
 	type AdminManifest,
+	type CollectionEditorLayout,
 	type CreateCollectionInput,
+	type SchemaCollectionWithFields,
 	type UpdateCollectionInput,
 	type CreateFieldInput,
 	type BylineCreditInput,
@@ -3978,13 +3979,28 @@ function ContentTypesEditPage() {
 		},
 	});
 
-	const reorderFieldsMutation = useMutation({
-		mutationFn: (fieldSlugs: string[]) => reorderFields(slug, fieldSlugs),
-		onSuccess: () => {
-			void queryClient.invalidateQueries({
-				queryKey: ["schema", "collections", slug],
-			});
+	const layoutMutation = useMutation({
+		mutationFn: (input: { collection: string; editorLayout: CollectionEditorLayout }) =>
+			updateCollection(input.collection, { editorLayout: input.editorLayout }),
+		// A refetch that started before the update would otherwise land after it with the old layout.
+		onMutate: (input) =>
+			queryClient.cancelQueries({ queryKey: ["schema", "collections", input.collection] }),
+		onSuccess: (updated, input) => {
+			queryClient.setQueryData<SchemaCollectionWithFields>(
+				["schema", "collections", input.collection],
+				(current) =>
+					current && {
+						...current,
+						editorLayout: updated.editorLayout,
+						resolvedEditorLayout: updated.resolvedEditorLayout,
+						updatedAt: updated.updatedAt,
+					},
+			);
+			void queryClient.invalidateQueries({ queryKey: ["schema", "collections"], exact: true });
 			void queryClient.invalidateQueries({ queryKey: ["manifest"] });
+		},
+		onSettled: (_updated, _error, input) => {
+			void queryClient.invalidateQueries({ queryKey: ["schema", "collections", input.collection] });
 		},
 	});
 
@@ -4006,7 +4022,9 @@ function ContentTypesEditPage() {
 			onDeleteField={(fieldSlug, options) =>
 				deleteFieldMutation.mutateAsync({ fieldSlug, alsoDeleteRelation: options?.deleteRelation })
 			}
-			onReorderFields={(fieldSlugs) => reorderFieldsMutation.mutate(fieldSlugs)}
+			onUpdateLayout={(editorLayout) =>
+				layoutMutation.mutateAsync({ collection: slug, editorLayout })
+			}
 			onCreateRelation={(input) => createRelationMutation.mutateAsync(input)}
 			onUpdateRelation={(id, input) => updateRelationMutation.mutateAsync({ id, input })}
 			onDeleteRelation={(id) => deleteRelationMutation.mutateAsync(id)}

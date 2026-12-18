@@ -124,6 +124,31 @@ source entry. See [`reference`](/reference/field-types/#reference) for the store
 behavior of a field with no target collection, and [Relations](/guides/relations/) for the workflow
 around it.
 
+## Editor layout
+
+The field list under **Content Types** arranges the content editor. Each field shows in one of
+three areas:
+
+- **Header** shows the title and what the entry's own page shows above the body, in the same order.
+  It can also show the entry's taxonomies, bylines, publication date, and reading time.
+- **Page** shows the body and the rest of the entry's content.
+- **Settings panel** holds what the entry's page doesn't show, such as flags, IDs, and internal
+  notes.
+
+Drag a field by its handle to move it within an area, into another area, or in and out of a group,
+or choose an area in the field's menu. To move a field with the keyboard, focus its handle, press
+Space or Enter, move it with the Up and Down arrow keys, and press Space or Enter again.
+**Add to header** shows the taxonomies, bylines, publication date, or reading time in the header.
+**Add group** collects fields under a heading on the page or in the settings panel.
+
+The title always stays in the header and the body on the page. Rich text, repeater, and blocks
+fields can only go on the page. Each change saves right away and applies to every entry in the
+collection, and a new group is saved once it holds a field. Arranging the editor leaves the field
+order unchanged. Field order sets the default page order and the order the schema API returns
+fields in. See
+[Editor layout](/themes/seed-files/#editor-layout) for the defaults and for setting a layout from a
+seed file, the REST API, MCP, or the CLI.
+
 ## Changing fields later
 
 Labels, validation, search settings, indexes, widget options, and display order can change without
