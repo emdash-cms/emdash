@@ -316,5 +316,17 @@
 		"ownEntry": ["ADMIN"],
 		"otherEntry": ["ADMIN"],
 		"unownedEntry": ["ADMIN"]
+	},
+	"auth:manage_api_tokens": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"auth:manage_oauth_clients": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
 	}
 }
