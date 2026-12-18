@@ -36,6 +36,7 @@ interface AuditEntry {
 	action: string;
 	resourceId: string;
 	userId?: string;
+	source?: "api" | "mcp" | "visual-editor";
 	changes?: { before?: Record<string, unknown>; after?: Record<string, unknown> };
 }
 
@@ -154,38 +155,81 @@ describe("audit-log plugin", () => {
 		expect(entry).toBeDefined();
 		expect(entry?.resourceId).toBe(created.data.item.id);
 		expect(entry?.userId).toBe("editor-user");
+		expect(entry).not.toHaveProperty("source");
 		expect(entry?.changes?.before).toEqual({ title: "Before" });
 		expect(entry?.changes?.after).toEqual({ title: "After" });
 	});
 
-	it.each([false, true])("records the actor on deletes (permanent: %s)", async (permanent) => {
-		const created = await runtime.handleContentCreate("post", {
-			data: { title: "Delete me" },
-			slug: "audited-delete",
-		});
-		if (!created.success) throw new Error("create failed");
-		await waitForDeferredTasks();
-
-		const id = created.data.item.id;
-		const actor = { id: "deleting-user", role: Role.ADMIN, source: "api" as const };
-		const deleted = await runtime.handleContentDelete("post", id, permanent ? {} : { actor });
-		expect(deleted.success).toBe(true);
-		await waitForDeferredTasks();
-		if (permanent) {
-			// Keep the permanent delete's audit record separate from the trash record.
-			await db.deleteFrom("_plugin_storage").where("plugin_id", "=", "audit-log").execute();
-			const result = await runtime.handleContentPermanentDelete("post", id, actor);
-			expect(result.success).toBe(true);
+	it.each(["api", "mcp", "visual-editor"] as const)(
+		"records actor source on content create and update (%s)",
+		async (source) => {
+			const actor = { id: "editor-user", role: Role.EDITOR, source };
+			const created = await runtime.handleContentCreate("post", {
+				data: { title: "Before" },
+				slug: `audited-${source}`,
+				actor,
+			});
+			if (!created.success) throw new Error("create failed");
 			await waitForDeferredTasks();
-		}
 
-		const entry = (await readEntries()).find((e) => e.action === "delete");
-		expect(entry).toMatchObject({ resourceId: id, userId: actor.id });
-	});
+			const updated = await runtime.handleContentUpdate("post", created.data.item.id, {
+				data: { title: "After" },
+				actor,
+			});
+			expect(updated.success).toBe(true);
+			await waitForDeferredTasks();
 
-	it.each([true, false])(
-		"records media uploads with optional attribution (actor: %s)",
-		async (authenticated) => {
+			const entries = await readEntries();
+			expect(entries.find((e) => e.action === "create")).toMatchObject({
+				userId: actor.id,
+				source,
+			});
+			expect(entries.find((e) => e.action === "update")).toMatchObject({
+				resourceId: created.data.item.id,
+				userId: actor.id,
+				source,
+			});
+		},
+	);
+
+	it.each([
+		[false, "api"],
+		[false, "mcp"],
+		[false, "visual-editor"],
+		[true, "api"],
+		[true, "mcp"],
+		[true, "visual-editor"],
+	] as const)(
+		"records the actor on deletes (permanent: %s, source: %s)",
+		async (permanent, source) => {
+			const created = await runtime.handleContentCreate("post", {
+				data: { title: "Delete me" },
+				slug: "audited-delete",
+			});
+			if (!created.success) throw new Error("create failed");
+			await waitForDeferredTasks();
+
+			const id = created.data.item.id;
+			const actor = { id: "deleting-user", role: Role.ADMIN, source };
+			const deleted = await runtime.handleContentDelete("post", id, { actor });
+			expect(deleted.success).toBe(true);
+			await waitForDeferredTasks();
+			if (permanent) {
+				// Keep the permanent delete's audit record separate from the trash record.
+				await db.deleteFrom("_plugin_storage").where("plugin_id", "=", "audit-log").execute();
+				const result = await runtime.handleContentPermanentDelete("post", id, actor);
+				expect(result.success).toBe(true);
+				await waitForDeferredTasks();
+			}
+
+			const entry = (await readEntries()).find((e) => e.action === "delete");
+			expect(entry).toMatchObject({ resourceId: id, userId: actor.id, source });
+		},
+	);
+
+	it.each([undefined, "api", "mcp", "visual-editor"] as const)(
+		"records media upload actor source (%s)",
+		async (source) => {
 			const result = await runtime.handleMediaCreate(
 				{
 					filename: "photo.jpg",
@@ -193,15 +237,16 @@ describe("audit-log plugin", () => {
 					size: 1234,
 					storageKey: "uploads/photo.jpg",
 				},
-				authenticated ? { id: "uploading-user", role: Role.AUTHOR, source: "api" } : undefined,
+				source ? { id: "uploading-user", role: Role.AUTHOR, source } : undefined,
 			);
 			if (!result.success) throw new Error("media create failed");
 			await waitForDeferredTasks();
 
 			const entry = (await readEntries()).find((e) => e.action === "media:upload");
 			expect(entry).toMatchObject({ action: "media:upload", resourceId: result.data.item.id });
-			if (authenticated) expect(entry?.userId).toBe("uploading-user");
+			if (source) expect(entry).toMatchObject({ userId: "uploading-user", source });
 			else expect(entry).not.toHaveProperty("userId");
+			if (!source) expect(entry).not.toHaveProperty("source");
 		},
 	);
 });

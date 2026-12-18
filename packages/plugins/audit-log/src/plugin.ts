@@ -10,7 +10,7 @@
  * degradation -- the entry is still recorded).
  */
 
-import type { PluginContext, SandboxedPlugin } from "emdash/plugin";
+import type { ActorInfo, PluginContext, SandboxedPlugin } from "emdash/plugin";
 
 interface AuditEntry {
 	timestamp: string;
@@ -19,6 +19,7 @@ interface AuditEntry {
 	resourceId: string;
 	resourceType: "content" | "media";
 	userId?: string;
+	source?: ActorInfo["source"];
 	changes?: {
 		before?: Record<string, unknown>;
 		after?: Record<string, unknown>;
@@ -123,6 +124,7 @@ export default {
 					resourceId: contentId,
 					resourceType: "content",
 					...(event.actor ? { userId: event.actor.id } : {}),
+					...(event.actor?.source ? { source: event.actor.source } : {}),
 					changes:
 						beforeRecord || afterRecord ? { before: beforeRecord, after: afterRecord } : undefined,
 					metadata: { slug: event.content.slug, status: event.content.status },
@@ -169,6 +171,7 @@ export default {
 					resourceId: event.id,
 					resourceType: "content",
 					...(event.actor ? { userId: event.actor.id } : {}),
+					...(event.actor?.source ? { source: event.actor.source } : {}),
 					changes: beforeRecord ? { before: beforeRecord } : undefined,
 				};
 
@@ -190,6 +193,7 @@ export default {
 					resourceId: event.media.id,
 					resourceType: "media",
 					...(event.actor ? { userId: event.actor.id } : {}),
+					...(event.actor?.source ? { source: event.actor.source } : {}),
 				};
 
 				try {
