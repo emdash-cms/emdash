@@ -83,6 +83,104 @@ describeEachDialect("sitemap pagination", (dialect) => {
 		}
 	});
 
+	it("deduplicates same-group entries and off-page siblings", async () => {
+		const records = [];
+		for (const locale of ["en", "fr", "de"]) {
+			records.push(
+				await repo.create({
+					type: "post",
+					slug: locale,
+					data: {},
+					status: "published",
+					locale,
+				}),
+			);
+		}
+		const sorted = records.toSorted((a, b) => (a.id < b.id ? -1 : 1));
+		const group = "shared-translation-group";
+		for (const record of sorted) {
+			await sql`UPDATE ec_post SET translation_group = ${group} WHERE id = ${record.id}`.execute(
+				ctx.db,
+			);
+		}
+
+		const result = await handleSitemapData(ctx.db, "post", { page: 1, pageSize: 2 });
+		const collection = result.data!.collections[0]!;
+		const entryIds = collection.entries.map((entry) => entry.id);
+		const translationIds = collection.translations.map((entry) => entry.id);
+		expect(entryIds).toEqual(sorted.slice(0, 2).map((entry) => entry.id));
+		expect(translationIds).toEqual([sorted[2]!.id]);
+	});
+
+	it("filters invalid off-page siblings and ignores ungrouped rows", async () => {
+		const definitions = [
+			["page", "en", "published"],
+			["valid", "fr", "published"],
+			["draft", "de", "draft"],
+			["deleted", "es", "published"],
+			["noindex", "it", "published"],
+			["null-slug", "pt", "published"],
+			["blank-slug", "ja", "published"],
+		] as const;
+		const records = [];
+		for (const [slug, locale, status] of definitions) {
+			records.push(await repo.create({ type: "post", slug, data: {}, status, locale }));
+		}
+		const group = "filterable-translation-group";
+		for (const record of records) {
+			await sql`UPDATE ec_post SET translation_group = ${group} WHERE id = ${record.id}`.execute(
+				ctx.db,
+			);
+		}
+		await sql`UPDATE ec_post SET deleted_at = '2026-01-01 00:00:00' WHERE slug = 'deleted'`.execute(
+			ctx.db,
+		);
+		await sql`UPDATE ec_post SET slug = NULL WHERE slug = 'null-slug'`.execute(ctx.db);
+		await sql`UPDATE ec_post SET slug = '   ' WHERE slug = 'blank-slug'`.execute(ctx.db);
+		await new SeoRepository(ctx.db).upsert("post", records[4]!.id, { noIndex: true });
+
+		const indexable = records.slice(0, 2).toSorted((a, b) => (a.id < b.id ? -1 : 1));
+		const result = await handleSitemapData(ctx.db, "post", { page: 1, pageSize: 1 });
+		const collection = result.data!.collections[0]!;
+		expect(collection.entries.map((entry) => entry.id)).toEqual([indexable[0].id]);
+		expect(collection.translations.map((entry) => entry.id)).toEqual([indexable[1].id]);
+
+		await sql`UPDATE ec_post SET translation_group = NULL`.execute(ctx.db);
+		const ungrouped = await handleSitemapData(ctx.db, "post", { pageSize: 1 });
+		expect(ungrouped.data!.collections[0].entries.map((entry) => entry.id)).toEqual([
+			indexable[0].id,
+		]);
+		expect(ungrouped.data!.collections[0].translations).toEqual([]);
+	});
+
+	it("returns page entries without translations when opted out", async () => {
+		const first = await repo.create({
+			type: "post",
+			slug: "hello",
+			data: {},
+			status: "published",
+			locale: "en",
+		});
+		const second = await repo.create({
+			type: "post",
+			slug: "bonjour",
+			data: {},
+			status: "published",
+			locale: "fr",
+			translationOf: first.id,
+		});
+		const pageIds = [first.id, second.id].toSorted();
+
+		const result = await handleSitemapData(ctx.db, "post", {
+			page: 1,
+			pageSize: 1,
+			includeTranslations: false,
+		});
+		const collection = result.data!.collections[0]!;
+		expect(collection.entries.map((entry) => entry.id)).toEqual([pageIds[0]]);
+		expect(collection.translations).toEqual([]);
+	});
+
 	it("lists one index entry per page with that page's latest update", async () => {
 		const items = [];
 		for (const slug of ["one", "two", "three"]) {
