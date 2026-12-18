@@ -392,12 +392,24 @@ export function RowTitleButton({ className, ...props }: React.ComponentProps<"bu
 }
 
 /** The "…" button that opens a row's actions. Pass `DropdownMenu` items as children. */
-export function RowActionsMenu({ label, children }: { label: string; children: React.ReactNode }) {
+export function RowActionsMenu({
+	label,
+	children,
+	triggerRef,
+	onOpenChange,
+	onOpenChangeComplete,
+}: {
+	label: string;
+	children: React.ReactNode;
+	triggerRef?: React.Ref<HTMLButtonElement>;
+	onOpenChange?: (open: boolean) => void;
+	onOpenChangeComplete?: (open: boolean) => void;
+}) {
 	return (
-		<DropdownMenu>
+		<DropdownMenu onOpenChange={onOpenChange} onOpenChangeComplete={onOpenChangeComplete}>
 			<DropdownMenu.Trigger
 				render={
-					<Button variant="ghost" size="sm" shape="square" aria-label={label}>
+					<Button ref={triggerRef} variant="ghost" size="sm" shape="square" aria-label={label}>
 						<DotsThree weight="bold" size={18} aria-hidden="true" />
 					</Button>
 				}

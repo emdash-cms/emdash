@@ -399,7 +399,11 @@ export function ImageFieldRenderer({
 				size="sm"
 				variant="secondary"
 				icon={<ImageSquare aria-hidden="true" />}
-				onClick={() => openPicker("image")}
+				onClick={(event) => {
+					// Safari and virtual clicks do not focus buttons; the dialog remembers focus on open.
+					event.currentTarget.focus({ preventScroll: true });
+					openPicker("image");
+				}}
 				disabled={assetEditor.isActive}
 			>
 				{t`Replace`}

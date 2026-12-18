@@ -43,6 +43,8 @@ function useNearViewport<T extends Element>(): [React.RefObject<T | null>, boole
 export function MenuCard({ menu, showLocale, onDelete }: MenuCardProps) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
+	const actionsRef = React.useRef<HTMLButtonElement>(null);
+	const pendingDeleteRef = React.useRef(false);
 	const [ref, near] = useNearViewport<HTMLDivElement>();
 
 	const { data } = useQuery({
@@ -105,7 +107,20 @@ export function MenuCard({ menu, showLocale, onDelete }: MenuCardProps) {
 					</div>
 				</div>
 				<div className="relative z-10 -me-1.5 shrink-0">
-					<RowActionsMenu label={t`Actions for ${menu.label}`}>
+					<RowActionsMenu
+						label={t`Actions for ${menu.label}`}
+						triggerRef={actionsRef}
+						onOpenChange={(open) => {
+							if (open) pendingDeleteRef.current = false;
+						}}
+						onOpenChangeComplete={(open) => {
+							if (open || !pendingDeleteRef.current) return;
+							pendingDeleteRef.current = false;
+							// Wait until the menu releases focus before the dialog remembers its opener.
+							actionsRef.current?.focus({ preventScroll: true });
+							onDelete();
+						}}
+					>
 						<DropdownMenu.Item
 							icon={<PencilSimple className="size-4" aria-hidden="true" />}
 							onClick={() => void navigate(linkProps)}
@@ -116,7 +131,9 @@ export function MenuCard({ menu, showLocale, onDelete }: MenuCardProps) {
 						<DropdownMenu.Item
 							variant="danger"
 							icon={<Trash className="size-4" aria-hidden="true" />}
-							onClick={onDelete}
+							onClick={() => {
+								pendingDeleteRef.current = true;
+							}}
 						>
 							{t`Delete`}
 						</DropdownMenu.Item>
