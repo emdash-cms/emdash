@@ -1,8 +1,6 @@
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
 
-import { getCredentials } from "emdash/internal/cli/credentials";
-
 import {
 	alreadyPushed,
 	cloneForUpdate,
@@ -48,6 +46,7 @@ import {
 } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { siteTokenSource } from "./site-token.js";
 import { withoutControlCharacters } from "./terminal.js";
 import {
 	cliUpgrader,
@@ -400,18 +399,30 @@ function judge(
 	};
 }
 
+interface HealthFailure {
+	failure: string;
+	/** Set when nothing was sent to the site: the code that says why. */
+	unsent?: "CREDENTIAL_UNSENDABLE" | "REQUEST_NOT_SENT";
+}
+
 async function readHealth(
 	site: FleetSite,
+	env: FleetEnv,
 	fetch: typeof globalThis.fetch,
-): Promise<{ version: string; deploymentId?: string } | { failure: string }> {
-	const headers = getCredentials(site.url)?.customHeaders ?? {};
+): Promise<{ version: string; deploymentId?: string } | HealthFailure> {
+	const credential = siteTokenSource(site, env);
+	if (credential.problem) return { failure: credential.problem, unsent: "CREDENTIAL_UNSENDABLE" };
 	const answer = await send(
 		new URL(HEALTH_PATH, new URL(site.url).origin),
-		{ headers },
+		{ headers: credential.headers },
 		HEALTH_TIMEOUT_MS,
 		fetch,
 	);
-	if ("failure" in answer) return { failure: answer.failure };
+	if ("failure" in answer) {
+		return answer.unsent
+			? { failure: answer.failure, unsent: "REQUEST_NOT_SENT" }
+			: { failure: answer.failure };
+	}
 	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 	if (!health?.success) return { failure: `HTTP ${answer.status}, not as an EmDash site` };
 	return health.data.data;
@@ -490,9 +501,11 @@ async function updateSite(
 	);
 	let current = "health";
 	try {
-		const health = await readHealth(site, reach.fetch);
+		const health = await readHealth(site, run.env, reach.fetch);
 		if ("failure" in health) {
-			throw new StepFailure("SITE_UNREACHABLE", `${site.url} didn't answer: ${health.failure}`);
+			throw health.unsent
+				? new StepFailure(health.unsent, health.failure)
+				: new StepFailure("SITE_UNREACHABLE", `${site.url} didn't answer: ${health.failure}`);
 		}
 		result.version = health.version;
 		record(
@@ -780,7 +793,7 @@ async function wait(
 
 	for (;;) {
 		// oxlint-disable-next-line no-await-in-loop -- one look at the site per interval
-		const health = await readHealth(site, fetch);
+		const health = await readHealth(site, run.env, fetch);
 		const reported = "failure" in health ? undefined : health.version;
 		if (reported) result.version = reported;
 		if (!("failure" in health) && health.deploymentId) result.deploymentId = health.deploymentId;

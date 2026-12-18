@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
+import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { localGit, localRepositoryHost } from "../src/conformance/local-repository-host.js";
@@ -37,6 +38,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-update-test-")));
+	vi.stubEnv("XDG_CONFIG_HOME", join(root, "config"));
 	registry = await testRegistry(root);
 });
 
@@ -851,6 +853,65 @@ describe("update: failures", () => {
 		expect(result.sites[0]?.error?.code).toBe("SITE_UNREACHABLE");
 		expect(statuses(result.sites[0])).toEqual({ health: "failed" });
 		expect(existsSync(join(root, "installed"))).toBe(false);
+	});
+
+	describe("with a header that emdash login stored for the site", () => {
+		async function storedHeader(url: string, value: string) {
+			saveCredentials(url, {
+				accessToken: "stored",
+				refreshToken: "refresh",
+				expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+				customHeaders: { "CF-Access-Client-Id": value },
+			});
+			const test = testFleet(root, { harbour: { url } });
+			await test.git.createRepository("agency/harbour", siteFiles());
+			test.running.set("harbour", "merged");
+			const sent: (string | null)[] = [];
+			const answer = test.fetch;
+			test.fetch = async (input, init) => {
+				sent.push(new Headers(init?.headers).get("cf-access-client-id"));
+				return answer(input, init);
+			};
+			return { test, sent };
+		}
+
+		it("sends it with the health request", async () => {
+			const { test, sent } = await storedHeader("https://harbour.example.com", "fleet");
+
+			const result = await run(test, { noWait: true });
+
+			expect(statuses(result.sites[0]).health).toBe("done");
+			expect(sent.length).toBeGreaterThan(0);
+			expect(new Set(sent)).toEqual(new Set(["fleet"]));
+		});
+
+		it.each([
+			[
+				"to a site on plain http elsewhere",
+				"http://harbour.example.com",
+				"fleet",
+				"REQUEST_NOT_SENT",
+				"http://harbour.example.com isn't an https address",
+			],
+			[
+				"when the header can't be sent",
+				"https://harbour.example.com",
+				"fleet\r\nX-Injected: 1",
+				"CREDENTIAL_UNSENDABLE",
+				"the stored header CF-Access-Client-Id",
+			],
+		])("sends nothing %s, and says why", async (_case, url, value, code, message) => {
+			const { test, sent } = await storedHeader(url, value);
+
+			const result = await run(test);
+
+			expect(sent).toEqual([]);
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: { code, message: expect.stringContaining(message) },
+			});
+			expect(statuses(result.sites[0])).toEqual({ health: "failed" });
+		});
 	});
 
 	it("fails a repository without a lockfile before it installs anything", async () => {
