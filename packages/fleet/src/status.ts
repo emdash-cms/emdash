@@ -175,7 +175,7 @@ async function siteStatus(
 		result.error = { code, message };
 		return result;
 	};
-	if (credential.problem) {
+	if (credential.problem && withhold !== "removed") {
 		return fail("health", "CREDENTIAL_UNSENDABLE", credential.problem, [
 			latestSkipped("the site wasn't asked"),
 		]);
