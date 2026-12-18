@@ -230,7 +230,7 @@ export function useFolderState() {
  * LinkProvider maps the href to TanStack Router for client-side navigation.
  */
 function NavMenuLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
-	const { state } = useSidebar();
+	const { state, isMobile } = useSidebar();
 	const Icon = item.icon;
 	function IconComponent({ className }: { className?: string }) {
 		return <NavIcon icon={Icon} className={className} isActive={isActive} />;
@@ -240,7 +240,7 @@ function NavMenuLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
 		<KumoSidebar.MenuButton
 			href={resolveItemPath(item)}
 			active={isActive}
-			tooltip={state === "collapsed" ? item.label : undefined}
+			tooltip={state === "collapsed" && !isMobile ? item.label : undefined}
 			icon={IconComponent}
 		>
 			{item.label}
@@ -269,7 +269,7 @@ export function NavFolderMenu({
 	open: boolean;
 	onToggle: () => void;
 }) {
-	const { state } = useSidebar();
+	const { state, isMobile } = useSidebar();
 	const Icon = resolveNavIcon(folder.iconName, ADMIN_NAV_ICONS.folder);
 	const members = folder.items.map((item) => {
 		const path = resolveItemPath(item);
@@ -279,7 +279,7 @@ export function NavFolderMenu({
 	if (!target) return null;
 	const containsActive = target.active;
 
-	if (state === "collapsed") {
+	if (state === "collapsed" && !isMobile) {
 		return (
 			<NavMenuLink
 				item={{ ...target.item, label: folder.label, icon: Icon }}
@@ -778,22 +778,42 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 				<div className="min-w-0 flex-1 overflow-hidden">
 					<p
 						data-testid="admin-version"
-						className="w-40 overflow-hidden truncate ps-2 text-[11px] text-kumo-subtle"
+						className="w-[calc(var(--sidebar-width)-5.75rem)] overflow-hidden truncate ps-2 text-[11px] text-kumo-subtle"
 					>
 						{formatAdminVersion(manifest.version, manifest.commit, manifest.admin?.footerLabel)}
 					</p>
 				</div>
 				<CustomizeSidebarLink />
 			</KumoSidebar.Footer>
+			<SidebarResizeHandle />
 		</KumoSidebar>
+	);
+}
+
+function SidebarResizeHandle() {
+	const { t } = useLingui();
+	const { open, width, minWidth, maxWidth } = useSidebar();
+	return (
+		<KumoSidebar.ResizeHandle
+			role="separator"
+			aria-label={t`Resize sidebar`}
+			aria-orientation="vertical"
+			aria-valuemin={minWidth}
+			aria-valuemax={maxWidth}
+			aria-valuenow={open ? Math.round(width) : minWidth}
+			aria-valuetext={open ? undefined : t`Collapsed to icons`}
+			// A drag that starts in the peek would measure from the rail's width.
+			className="touch-none group-data-[mobile=true]/sidebar:hidden group-data-[state=peeking]/sidebar:pointer-events-none"
+		/>
 	);
 }
 
 function CustomizeSidebarLink() {
 	const { t } = useLingui();
-	const { state, isMobile } = useSidebar();
-	// The phone sheet always shows labels; `state` follows the desktop sidebar.
-	if (state === "collapsed" && !isMobile) return null;
+	const { open, isMobile } = useSidebar();
+	// The footer sits outside Kumo's peek area, so the link would vanish under the
+	// pointer on its way there. The phone sheet always shows labels.
+	if (!open && !isMobile) return null;
 	const label = t`Customize sidebar`;
 	return (
 		<Tooltip
