@@ -1322,7 +1322,7 @@ export function createMcpServer(
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.CONTRIBUTOR);
 			const { emdash, userId, userRole } = getExtra(extra);
-			const actor = { id: userId, role: userRole };
+			const actor = { id: userId, role: userRole, source: "mcp" as const };
 
 			// Writing publishedAt directly (including clearing to null) overwrites
 			// historical record — gate behind publish_any, mirroring the REST POST
@@ -1491,7 +1491,7 @@ export function createMcpServer(
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.CONTRIBUTOR);
 			const { emdash, userId, userRole } = getExtra(extra);
-			const actor = { id: userId, role: userRole };
+			const actor = { id: userId, role: userRole, source: "mcp" as const };
 
 			// Fetch item to check ownership
 			const existing = await emdash.handleContentGetForWrite(args.collection, args.id, args.locale);
