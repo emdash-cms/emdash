@@ -1398,7 +1398,7 @@ export class EmDashRuntime {
 			console.error("[scheduled-publish] Sweep failed:", error);
 		}
 
-		// Runs alongside the maintenance below so slow cleanup or backups cannot
+		// Runs alongside the maintenance below so slow cleanup cannot
 		// delay content scheduled within the window.
 		const upcoming =
 			options.upcomingUntil && sweep.nextScheduledAt
@@ -1422,12 +1422,13 @@ export class EmDashRuntime {
 			console.error("[plugins] Storage index sync failed:", error);
 		}
 
-		// Never throws; no-op unless scheduled backups are enabled and due.
-		await maybeRunScheduledBackup(this.db, this.storage ?? undefined);
 		await recordSchedulerHeartbeatSafely(this.db, currentTime);
 
 		const published = [...sweep.published];
 		if (upcoming) published.push(...(await upcoming));
+
+		// Backups can exhaust the isolate's memory, so finish other maintenance first.
+		await maybeRunScheduledBackup(this.db, this.storage ?? undefined);
 		return { published };
 	}
 
