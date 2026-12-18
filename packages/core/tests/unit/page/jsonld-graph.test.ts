@@ -395,6 +395,7 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 				url: "https://example.com/blog/posts/hello-world",
 				path: "/blog/posts/hello-world",
 				canonical: "https://example.com/blog/posts/hello-world",
+				image: "/_emdash/api/media/file/hero.webp",
 				siteUrl: "https://example.com",
 				authors: [authorWithoutSlug],
 				breadcrumbs: [
@@ -417,6 +418,10 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 		expect(graph.siteUrl).toBe("https://example.com/blog");
 		expect(graph.nodes.get("website")?.url).toBe("https://example.com/blog");
 		expect(graph.nodes.get("publisher")?.url).toBe("https://example.com/blog");
+		// Media API routes stay at site origin rather than being prefixed with basePath.
+		expect(graph.nodes.get("primaryimage")?.url).toBe(
+			"https://example.com/_emdash/api/media/file/hero.webp",
+		);
 		expect(graph.nodes.get("author:tg-42")).toMatchObject({
 			"@id": "https://example.com/blog/authors/by-id-42#person",
 			url: "https://example.com/blog/authors/by-id-42",
@@ -430,6 +435,35 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 				name: "Hello World",
 				item: "https://example.com/blog/posts/hello-world",
 			},
+		]);
+
+		// A siteSettings.url that itself contains a subpath keeps that subpath on
+		// site, publisher, author archive, and breadcrumb URLs.
+		const subpathSiteGraph = buildCorePageGraph(
+			makePage({
+				url: "https://example.com/docs/posts/hello-world",
+				path: "/docs/posts/hello-world",
+				canonical: "https://example.com/docs/posts/hello-world",
+				siteUrl: undefined,
+				authors: [makeAuthor()],
+				breadcrumbs: [{ name: "Home", url: "/" }],
+			}),
+			{
+				trailingSlash: "never",
+				siteSettings: {
+					title: "Docs",
+					url: "https://example.com/docs",
+					seo: { authorUrlPattern: "/authors/{slug}/" },
+				},
+			},
+		);
+		expect(subpathSiteGraph.siteUrl).toBe("https://example.com/docs");
+		expect(subpathSiteGraph.nodes.get("website")?.url).toBe("https://example.com/docs");
+		expect(subpathSiteGraph.nodes.get("author:tg-ada")?.url).toBe(
+			"https://example.com/docs/authors/ada-lovelace",
+		);
+		expect(subpathSiteGraph.nodes.get("breadcrumb")?.itemListElement).toEqual([
+			{ "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/docs" },
 		]);
 	});
 });

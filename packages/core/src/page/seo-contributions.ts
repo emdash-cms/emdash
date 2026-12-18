@@ -11,7 +11,7 @@
  * editor-set values override the template-provided fields.
  */
 
-import { getBasePath } from "../api/public-url.js";
+import { getBasePath, withBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
@@ -237,7 +237,18 @@ export async function resolveSeoPanelPage(
 		return cached.page;
 	}
 
-	let nextPage = seo ? applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl }) : page;
+	const basePath = getBasePath();
+	const publicSiteUrl =
+		resolvedSiteUrl && URL.canParse(resolvedSiteUrl)
+			? withBasePath(resolvedSiteUrl, basePath)
+			: resolvedSiteUrl;
+
+	let nextPage = seo
+		? applySeoPanelToPageContext(page, seo, {
+				siteUrl: resolvedSiteUrl,
+				canonicalSiteUrl: publicSiteUrl,
+			})
+		: page;
 
 	// If no explicit canonical was supplied by the SEO panel or template, derive
 	// it from the primed entry routing metadata (for published routable content)
@@ -254,13 +265,13 @@ export async function resolveSeoPanelPage(
 			urlPattern: headMetadata.urlPattern,
 			routable: headMetadata.routable,
 			siteUrl: resolvedSiteUrl,
-			basePath: getBasePath(),
+			basePath,
 			trailingSlash,
 		});
 	}
 
 	const resolvedCanonical = resolvePageCanonicalUrl(nextPage, {
-		siteUrl: resolvedSiteUrl || undefined,
+		siteUrl: publicSiteUrl || undefined,
 		config,
 		trailingSlash,
 		entryPublicUrl,
@@ -304,11 +315,12 @@ export async function resolveSeoPanelPage(
 export function applySeoPanelToPageContext(
 	page: PublicPageContext,
 	seo: ContentSeo,
-	options: { siteUrl?: string | null } = {},
+	options: { siteUrl?: string | null; canonicalSiteUrl?: string | null } = {},
 ): PublicPageContext {
 	const siteUrl = options.siteUrl ?? undefined;
+	const canonicalSiteUrl = options.canonicalSiteUrl ?? siteUrl;
 	const image = seo.image ? buildSeoImageUrl(seo.image, siteUrl) : null;
-	const canonical = seo.canonical ? resolveSeoCanonicalUrl(seo.canonical, siteUrl) : null;
+	const canonical = seo.canonical ? resolveSeoCanonicalUrl(seo.canonical, canonicalSiteUrl) : null;
 
 	return {
 		...page,

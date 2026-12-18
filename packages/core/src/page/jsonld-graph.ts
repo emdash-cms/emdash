@@ -118,7 +118,10 @@ function resolveGraphSiteUrl(page: PublicPageContext, options: PageGraphBuildOpt
 	for (const candidate of candidates) {
 		const trimmed = candidate?.trim();
 		if (trimmed && HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) {
-			return withBasePath(new URL(trimmed).origin, basePath);
+			const parsed = new URL(trimmed);
+			parsed.search = "";
+			parsed.hash = "";
+			return withBasePath(parsed.href, basePath);
 		}
 	}
 	if (URL.canParse(page.url)) {
@@ -137,11 +140,14 @@ function resolveAbsoluteUrl(
 	if (!trimmed) return null;
 	if (HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) return trimmed;
 	if (trimmed.startsWith("/") && !trimmed.startsWith("//") && URL.canParse(siteUrl)) {
-		const normalizedBase = basePath.replace(TRAILING_SLASH_RE, "");
-		if (normalizedBase && trimmed !== normalizedBase && !trimmed.startsWith(`${normalizedBase}/`)) {
-			return new URL(`${normalizedBase}${trimmed === "/" ? "" : trimmed}` || "/", siteUrl).href;
+		const parsedSite = new URL(siteUrl);
+		const siteBase = parsedSite.pathname.replace(TRAILING_SLASH_RE, "");
+		const effectiveBase = siteBase || basePath.replace(TRAILING_SLASH_RE, "");
+		if (effectiveBase && trimmed !== effectiveBase && !trimmed.startsWith(`${effectiveBase}/`)) {
+			return new URL(`${effectiveBase}${trimmed === "/" ? "" : trimmed}` || "/", parsedSite.origin)
+				.href;
 		}
-		return new URL(trimmed, siteUrl).href;
+		return new URL(trimmed, parsedSite.origin).href;
 	}
 	return null;
 }
@@ -434,7 +440,8 @@ export function buildCorePageGraph(
 	// 4. primaryimage (shares URL with og:image)
 	const ogImageRaw = page.seo?.ogImage || page.image || options.defaultOgImage || null;
 	const primaryImageUrl = ogImageRaw
-		? (resolveAbsoluteUrl(ogImageRaw, siteUrl, basePath) ?? ogImageRaw)
+		? (absolutizeMediaUrl(ogImageRaw, options.siteSettings?.url, page, options.config) ??
+			ogImageRaw)
 		: null;
 	const primaryImageId = graphId("primaryimage", idCtx);
 	if (primaryImageUrl) {

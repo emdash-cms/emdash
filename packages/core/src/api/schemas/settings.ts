@@ -102,7 +102,7 @@ const seoSettingsResponse = z.object({
 	disallowAiTraining: z.boolean().optional(),
 	googleVerification: z.string().max(100).optional(),
 	bingVerification: z.string().max(100).optional(),
-	authorUrlPattern: z.string().max(200).optional(),
+	authorUrlPattern: z.string().optional(),
 });
 
 export const siteSettingsSchema = z
