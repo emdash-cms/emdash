@@ -1,11 +1,21 @@
 import { runMigrations } from "emdash/db";
 import { describe, expect, it } from "vitest";
 
+import { providerContractTests } from "../src/conformance/contract.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { describeProviderConformance } from "../src/conformance/index.js";
 import { localHarness } from "./helpers/local-platform.js";
 
 describeProviderConformance("local test provider", localHarness());
+
+describeProviderConformance(
+	"local test provider without a session store or schedules",
+	localHarness({ schedule: false, sessionStore: false }),
+);
+
+describe("the contract, with a provider that names no credential", () => {
+	providerContractTests(useConformancePlatform(localHarness({ credentialEnv: [] })));
+});
 
 describe("the local test provider's database connections", () => {
 	const run = useConformancePlatform(localHarness());

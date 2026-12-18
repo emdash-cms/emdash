@@ -5,7 +5,13 @@ import type { FleetEnv } from "./env.js";
 import type { CommandDependencies } from "./provision.js";
 import { commandResult, type CommandResult, type SiteResult, type SiteStatus } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
-import { HEALTH_PATH, healthSchema, send, versionSchema } from "./site-http.js";
+import {
+	HEALTH_PATH,
+	healthSchema,
+	reportsDeploymentId,
+	send,
+	versionSchema,
+} from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type TokenSource } from "./site-token.js";
 import { platformReader } from "./status-platform.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
@@ -110,7 +116,12 @@ async function readLatest(
 		requests.read,
 	);
 	if ("failure" in answer) {
-		return { status: "failed", detail: `couldn't read the newest version: ${answer.failure}` };
+		return {
+			status: "failed",
+			detail: answer.unsent
+				? answer.failure
+				: `couldn't read the newest version: ${answer.failure}`,
+		};
 	}
 	if (answer.status === 401 || answer.status === 403) {
 		const fix =
@@ -124,7 +135,9 @@ async function readLatest(
 	if (answer.status !== 200 || !parsed.success) {
 		return {
 			status: "failed",
-			detail: `couldn't read the newest version: HTTP ${answer.status}`,
+			detail: answer.unread
+				? `couldn't read the newest version: HTTP ${answer.status}, but its body couldn't be read: ${answer.unread}`
+				: `couldn't read the newest version: HTTP ${answer.status}`,
 		};
 	}
 	return {
@@ -162,6 +175,11 @@ async function siteStatus(
 		result.error = { code, message };
 		return result;
 	};
+	if (credential.problem) {
+		return fail("health", "CREDENTIAL_UNSENDABLE", credential.problem, [
+			latestSkipped("the site wasn't asked"),
+		]);
+	}
 	const reach = withZoneFallback(
 		dependencies.fetch ?? globalThis.fetch,
 		dependencies.fetchThroughZone ?? fetchThroughZone,
@@ -173,12 +191,22 @@ async function siteStatus(
 		reach.fetch,
 	);
 	if ("failure" in health) {
-		return fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
-			latestSkipped("the site didn't answer"),
-		]);
+		return health.unsent
+			? fail("health", "REQUEST_NOT_SENT", health.failure, [latestSkipped("the site wasn't asked")])
+			: fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
+					latestSkipped("the site didn't answer"),
+				]);
 	}
 	result.reachable = true;
 	result.httpStatus = health.status;
+	if (health.unread) {
+		return fail(
+			"health",
+			"RESPONSE_INCOMPLETE",
+			`${origin} answered with HTTP ${health.status}, but its body couldn't be read: ${health.unread}`,
+			[latestSkipped("the site's answer couldn't be read")],
+		);
+	}
 	const parsed = healthSchema.safeParse(health.body);
 	if (health.status !== 200 || !parsed.success) {
 		const redirected = health.status >= 300 && health.status < 400;
@@ -193,14 +221,18 @@ async function siteStatus(
 	}
 	result.version = parsed.data.data.version;
 	if (parsed.data.data.deploymentId) result.deploymentId = parsed.data.data.deploymentId;
+	const notes = [
+		reach.used
+			? `asked through its zone's nameservers: this machine's resolver doesn't know ${hostname} yet, so a browser here may not open the site for a while`
+			: undefined,
+		!result.deploymentId && reportsDeploymentId(health.body)
+			? "the site's deployment ID isn't shown: it is longer than 128 characters or holds a control character"
+			: undefined,
+	].filter((note) => note !== undefined);
 	result.steps.push({
 		name: "health",
 		status: "done",
-		...(reach.used
-			? {
-					detail: `asked through its zone's nameservers: this machine's resolver doesn't know ${hostname} yet, so a browser here may not open the site for a while`,
-				}
-			: {}),
+		...(notes.length > 0 ? { detail: notes.join("; ") } : {}),
 	});
 
 	if (withhold) {
@@ -214,7 +246,9 @@ async function siteStatus(
 		return result;
 	}
 	if (credential.source === "none") {
-		result.steps.push(latestSkipped("no token"));
+		result.steps.push(
+			latestSkipped(site.tokenEnv ? `no token: ${site.tokenEnv} isn't set` : "no token"),
+		);
 		return result;
 	}
 	const latest = await readLatest(site, origin, env, timeoutMs, {
@@ -233,7 +267,11 @@ async function siteStatus(
 	result.steps.push({
 		name: "latest",
 		status: "done",
-		...(latest.latest ? {} : { detail: "the site has no update information yet" }),
+		...(latest.latest
+			? {}
+			: {
+					detail: "the site reports no newest version: its update check is off or hasn't run yet",
+				}),
 	});
 	return result;
 }

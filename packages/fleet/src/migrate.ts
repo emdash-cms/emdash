@@ -5,10 +5,16 @@ import { dirname, join, resolve } from "node:path";
 
 import { z } from "zod";
 
-import type { SiteSpec } from "./provider.js";
+import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
+const STDERR_LINE_CHARACTERS = 500;
+const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+// The Cloudflare provider's pattern for a deploy: only phrasings that name the API's
+// rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
+const RATE_LIMIT_PATTERN =
+	/\b(?:HTTP|status)"?:? ?429\b|\[code: 971\]|Cloudflare API rate limit reached|rate limit exceeded|too many requests|throttling your request speed/i;
 
 export interface MigrationRun {
 	site: SiteSpec;
@@ -57,20 +63,48 @@ const reportSchema = z.object({
 });
 
 function tail(text: string): string {
-	return text.trim().split("\n").slice(-STDERR_TAIL_LINES).join("\n");
+	return text
+		.trim()
+		.split("\n")
+		.slice(-STDERR_TAIL_LINES)
+		.map((line) =>
+			line.length > STDERR_LINE_CHARACTERS ? `${line.slice(0, STDERR_LINE_CHARACTERS)}…` : line,
+		)
+		.join("\n");
+}
+
+const PROJECT_ROOT_MARKERS = [
+	"pnpm-lock.yaml",
+	"package-lock.json",
+	"yarn.lock",
+	"bun.lock",
+	"bun.lockb",
+	".git",
+];
+
+/** The nearest of `directory` and the directories above it that holds a lockfile or `.git`. */
+function projectRoot(directory: string): string | undefined {
+	if (PROJECT_ROOT_MARKERS.some((marker) => existsSync(join(directory, marker)))) return directory;
+	const parent = dirname(directory);
+	return parent === directory ? undefined : projectRoot(parent);
 }
 
 /**
  * The directory of the package `name` in the `node_modules` of `directory` or
- * of a directory above it. Not `createRequire`: it also searches `NODE_PATH`,
- * which pnpm's command shims set to the workspace's hoisted packages, so a
- * project without `emdash` would run another copy.
+ * of a directory above it, up to the project's root: the nearest directory
+ * with a lockfile or `.git`, such as a workspace's root. Without one, only
+ * `directory` itself, so a package in a shared directory above the project
+ * never runs. Not `createRequire`: it also searches `NODE_PATH`, which pnpm's
+ * command shims set to the workspace's hoisted packages, so a project without
+ * `emdash` would run another copy.
  */
 function installedPackage(directory: string, name: string): string | undefined {
-	const candidate = join(directory, "node_modules", name);
-	if (existsSync(join(candidate, "package.json"))) return candidate;
-	const parent = dirname(directory);
-	return parent === directory ? undefined : installedPackage(parent, name);
+	const root = projectRoot(directory) ?? directory;
+	for (let current = directory; ; current = dirname(current)) {
+		const candidate = join(current, "node_modules", name);
+		if (existsSync(join(candidate, "package.json"))) return candidate;
+		if (current === root) return undefined;
+	}
 }
 
 function runEmdashMigrate(
@@ -91,13 +125,33 @@ function runEmdashMigrate(
 		);
 	}
 	return new Promise((resolveReport, reject) => {
+		const running = new AbortController();
+		const stopOnSignal = (signal: NodeJS.Signals) => {
+			running.abort();
+			process.kill(process.pid, signal);
+		};
+		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
 		execFile(
 			process.execPath,
 			[cli, "migrate", ...args, ...run.target, "--json"],
-			{ cwd: run.projectDir, env: run.env, maxBuffer: MAX_OUTPUT_BYTES },
+			{
+				cwd: run.projectDir,
+				env: run.env,
+				maxBuffer: MAX_OUTPUT_BYTES,
+				signal: running.signal,
+			},
 			(error, stdout, stderr) => {
+				for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 				if (error && !reportingExitCodes.some((code) => code === error.code)) {
-					reject(new Error(`emdash migrate failed: ${tail(stderr) || error.message}`));
+					const said = tail(stderr);
+					reject(
+						RATE_LIMIT_PATTERN.test(said)
+							? new FleetProviderError(
+									"RATE_LIMITED",
+									`emdash migrate failed for the platform's rate limit. Run the command again in a few minutes. It printed: ${said}`,
+								)
+							: new Error(`emdash migrate failed: ${said || error.message}`),
+					);
 					return;
 				}
 				try {

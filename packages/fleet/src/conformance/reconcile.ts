@@ -43,6 +43,27 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect((await run.inspect(loaded)).missing).toEqual([]);
 	});
 
+	it("lets reconcile create a deployed site's missing other storage, and says to deploy the site", async () => {
+		const loaded = run.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await run.provider().deleteResources(run.spec(loaded), ["otherStorage"]);
+		run.observed.calls.length = 0;
+
+		const result = await reconcile(loaded, {
+			select: { all: true },
+			env: run.platform.env,
+			dependencies: commands.dependencies,
+		});
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: { message: expect.stringContaining('Run `deploy` for "bakery"') },
+		});
+		expect(result.sites[0]?.steps.find((step) => step.name === "storage")?.status).toBe("done");
+		expect((await run.inspect(loaded)).missing).not.toContain("otherStorage");
+		expect(run.observed.calls).not.toContain("deploy");
+	});
+
 	it("doesn't let reconcile finish a site with a build of another emdash than the tool runs", async () => {
 		const loaded = run.fleet();
 		run.observed.failNext = "deploy";
@@ -129,6 +150,21 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(result.sites[0]?.signInLink).toBeUndefined();
 		expect(run.observed.calls).not.toContain("ensureDatabase");
 		expect(run.observed.calls).not.toContain("deploy");
+	});
+
+	it("doesn't let reconcile call a site complete when the provider can't tell its other storage", async () => {
+		await provision(run.fleet(), "bakery", commands.options());
+		const neighbour = `bakery-${OTHER_STORAGE.toLowerCase()}`;
+		const loaded = run.fleet({ bakery: {}, [neighbour]: {} });
+		expect((await run.inspect(loaded, "bakery")).otherStorage).toBeUndefined();
+
+		const result = await reconcile(loaded, {
+			select: { sites: ["bakery"] },
+			env: run.platform.env,
+			dependencies: commands.dependencies,
+		});
+
+		expect(result.sites[0]).toMatchObject({ status: "failed", error: { code: "NAME_CONFLICT" } });
 	});
 
 	it("starts no further site after the platform refused a request for its rate", async () => {
@@ -425,6 +461,23 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(after.otherStorage).toEqual([]);
 	});
 
+	it("reports a rate limit while it deletes under the provider's code", async () => {
+		const loaded = run.fleet();
+		await provision(loaded, "bakery", commands.options());
+		run.observed.failNext = "deleteResources";
+		run.observed.failure = new FleetProviderError("RATE_LIMITED", "The platform refused it.");
+
+		const result = await abandon(loaded, "bakery", {
+			env: run.platform.env,
+			confirm: async () => true,
+		});
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: { code: "RATE_LIMITED", message: "The platform refused it." },
+		});
+	});
+
 	it("keeps the storage that the entry names when it abandons a site", async () => {
 		const loaded = run.fleet({
 			bakery: {
@@ -436,6 +489,7 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 			},
 		});
 		await provision(loaded, "bakery", commands.options());
+		const sessions = (await run.inspect(loaded)).found.sessionStore !== undefined;
 		const asked: { resources: string[]; kept: string[] }[] = [];
 
 		const result = await abandon(loaded, "bakery", {
@@ -448,7 +502,7 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 
 		const named = [
 			"otherStorage shared-cache",
-			"sessionStore shared-sessions",
+			...(sessions ? ["sessionStore shared-sessions"] : []),
 			"mediaStorage shared-media",
 		];
 		expect(result.sites[0]?.status).toBe("done");
@@ -457,7 +511,9 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 		expect(asked[0]?.resources.filter((resource) => named.includes(resource))).toEqual([]);
 		expect(result.sites[0]?.steps.at(-1)?.detail).toContain("kept otherStorage shared-cache");
 		const after = await run.inspect(loaded);
-		expect(Object.keys(after.found).toSorted()).toEqual(["mediaStorage", "sessionStore"]);
+		expect(Object.keys(after.found).toSorted()).toEqual(
+			sessions ? ["mediaStorage", "sessionStore"] : ["mediaStorage"],
+		);
 		expect(after.otherStorage?.map((storage) => storage.name)).toEqual(["shared-cache"]);
 	});
 

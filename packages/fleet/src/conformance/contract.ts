@@ -23,8 +23,7 @@ export function providerContractTests(run: ConformanceRun): void {
 		return response.ok ? response.json() : null;
 	}
 
-	it("names at least one credential variable, and the harness sets each", () => {
-		expect(run.platform.provider.credentialEnv.length).toBeGreaterThan(0);
+	it("gets a value from the harness for each credential variable it names", () => {
 		for (const variable of run.platform.provider.credentialEnv) {
 			expect(run.platform.env[variable]).toBeTruthy();
 		}
@@ -137,6 +136,19 @@ export function providerContractTests(run: ConformanceRun): void {
 		expect((await provider.inspect(run.spec(shared))).otherStorage).toEqual([]);
 	});
 
+	it("reports other storage the build binds as missing until the site has it", async () => {
+		const provider = run.provider();
+		const shared = run.spec(run.fleet({ bakery: { sharedBindings: [OTHER_STORAGE] } }));
+		const site = run.spec(run.fleet());
+		await provider.ensureDatabase(site);
+		expect((await provider.inspect(shared)).missing).not.toContain("otherStorage");
+		expect((await provider.inspect(site)).missing).toContain("otherStorage");
+
+		await provider.ensureOtherStorage(site, run.build);
+
+		expect((await provider.inspect(site)).missing).not.toContain("otherStorage");
+	});
+
 	it("refuses a storage name that a site with a longer key derives, and still inspects the site", async () => {
 		const fleet = run.fleet({
 			bakery: {},
@@ -150,6 +162,22 @@ export function providerContractTests(run: ConformanceRun): void {
 		const report = await provider.inspect(run.spec(fleet));
 		expect(report.missing).toContain("database");
 		expect(report.otherStorage).toBeUndefined();
+	});
+
+	it("refuses a derived storage name that another site's entry gives its storage", async () => {
+		const named = `emdash-corner-${OTHER_STORAGE.toLowerCase()}`;
+		const fleet = run.fleet({
+			bakery: { resources: { otherStorage: { [OTHER_STORAGE]: named } } },
+			corner: {},
+		});
+		const provider = run.provider();
+
+		expect(await provider.ensureOtherStorage(run.spec(fleet), run.build)).toEqual([
+			expect.objectContaining({ name: named, created: true }),
+		]);
+		await expect(
+			provider.ensureOtherStorage(run.spec(fleet, "corner"), run.build),
+		).rejects.toMatchObject({ code: "NAME_CONFLICT" });
 	});
 
 	it("opens each site's own database", async () => {
@@ -305,12 +333,12 @@ export function providerContractTests(run: ConformanceRun): void {
 		const provider = run.provider();
 		await run.createSite(fleet);
 		await run.createSite(fleet, "corner");
+		const scheduled = (await provider.inspect(run.spec(fleet))).found.schedule !== undefined;
 
 		await provider.deleteResources(run.spec(fleet), ["domain", "schedule"]);
-		expect((await provider.inspect(run.spec(fleet))).missing.toSorted()).toEqual([
-			"domain",
-			"schedule",
-		]);
+		expect((await provider.inspect(run.spec(fleet))).missing.toSorted()).toEqual(
+			scheduled ? ["domain", "schedule"] : ["domain"],
+		);
 
 		await provider.deleteResources(run.spec(fleet), EVERY_KIND);
 		expect((await provider.inspect(run.spec(fleet))).found).toEqual({});

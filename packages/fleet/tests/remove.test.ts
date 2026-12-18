@@ -451,7 +451,10 @@ describe("remove", () => {
 
 		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
 
-		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(refused).toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("SITE_TOKEN holds a line break"),
+		});
 		expect(String(refused)).not.toContain("ec_pat_first_line");
 		expect(String(refused)).not.toContain("second_line");
 		expect(removal.exports).toEqual([]);

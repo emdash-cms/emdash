@@ -166,12 +166,6 @@ describe("resolveFleetConfig", () => {
 			two: { resources: { database: "legacy-two" } },
 			binding: "TWO",
 		},
-		{
-			case: "a name the entry gives",
-			bakery: { resources: { otherStorage: { PAGE_CACHE: "emdash-bakery-two-cache" } } },
-			two: {},
-			binding: "PAGE_CACHE",
-		},
 	])(
 		"refuses a storage name that a site with a longer key derives: $case",
 		({ bakery: bakeryEntry, two: twoEntry, binding }) => {
@@ -198,6 +192,79 @@ describe("resolveFleetConfig", () => {
 			expect(otherStorageName(two!, "CACHE")).toBe("emdash-bakery-two-cache");
 		},
 	);
+
+	it("refuses a derived storage name that another site's entry gives, unless that site shares the binding", () => {
+		const fleet = (sites: Record<string, object>) => {
+			const loaded = resolveFleetConfig(
+				{
+					name: "agency",
+					defaults: { layout: "shared" },
+					sites: Object.fromEntries(
+						Object.entries(sites).map(([key, entry]) => [
+							key,
+							{ url: `https://${key}.example.com`, ...entry },
+						]),
+					),
+				},
+				PATH,
+			);
+			return loaded.sites.map((site) => siteSpec(loaded, site));
+		};
+		const conflict = (owner: string) =>
+			expect.objectContaining({
+				code: "NAME_CONFLICT",
+				message: expect.stringContaining(`belongs to the site "${owner}"`),
+			});
+
+		const [bakery, corner] = fleet({
+			bakery: { resources: { otherStorage: { CACHE: "emdash-corner-cache" } } },
+			corner: {},
+		});
+		expect(otherStorageName(bakery!, "CACHE")).toBe("emdash-corner-cache");
+		expect(() => otherStorageName(corner!, "CACHE")).toThrow(conflict("bakery"));
+
+		const [longer, two] = fleet({
+			bakery: { resources: { otherStorage: { PAGE_CACHE: "emdash-bakery-two-cache" } } },
+			"bakery-two": {},
+		});
+		expect(() => otherStorageName(longer!, "PAGE_CACHE")).toThrow(
+			expect.objectContaining({ code: "NAME_CONFLICT" }),
+		);
+		expect(() => otherStorageName(two!, "CACHE")).toThrow(conflict("bakery"));
+
+		const [, sharing] = fleet({
+			bakery: {
+				sharedBindings: ["CACHE"],
+				resources: { otherStorage: { CACHE: "emdash-corner-cache" } },
+			},
+			corner: {},
+		});
+		expect(otherStorageName(sharing!, "CACHE")).toBe("emdash-corner-cache");
+	});
+
+	it("lets two entries name the same other storage", () => {
+		const loaded = resolveFleetConfig(
+			{
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: {
+						url: "https://bakery.example.com",
+						resources: { otherStorage: { CACHE: "legacy-cache" } },
+					},
+					corner: {
+						url: "https://corner.example.com",
+						resources: { otherStorage: { PAGE_CACHE: "legacy-cache" } },
+					},
+				},
+			},
+			PATH,
+		);
+		const [bakery, corner] = loaded.sites.map((site) => siteSpec(loaded, site));
+
+		expect(otherStorageName(bakery!, "CACHE")).toBe("legacy-cache");
+		expect(otherStorageName(corner!, "PAGE_CACHE")).toBe("legacy-cache");
+	});
 
 	it("loads a config that sets fields later commands read", () => {
 		const config = {
@@ -246,6 +313,11 @@ describe("resolveFleetConfig", () => {
 			path: "name:",
 		},
 		{
+			case: "a name with a control character",
+			config: { name: "agency\u001b[31m", sites: {} },
+			path: "name: must not hold a control character",
+		},
+		{
 			case: "a site key with capitals",
 			config: { name: "agency", sites: { Bakery: { url: "https://bakery.example.com" } } },
 			path: "sites.Bakery: isn't a valid site key",
@@ -254,6 +326,16 @@ describe("resolveFleetConfig", () => {
 			case: "a URL that isn't http or https",
 			config: { name: "agency", sites: { bakery: { url: "ftp://bakery.example.com" } } },
 			path: "sites.bakery.url: must be an http or https URL",
+		},
+		{
+			case: "a URL with a user name",
+			config: { name: "agency", sites: { bakery: { url: "https://deploy@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
+		},
+		{
+			case: "a URL with a password",
+			config: { name: "agency", sites: { bakery: { url: "https://:s3cret@bakery.example.com" } } },
+			path: "sites.bakery.url: must not hold a user name or a password",
 		},
 		{
 			case: "an unknown layout",
@@ -285,6 +367,17 @@ describe("resolveFleetConfig", () => {
 				sites: { bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH-TOKEN-BAKERY" } },
 			},
 			path: "sites.bakery.tokenEnv: must be the name of an environment variable",
+		},
+		{
+			case: "a token variable that holds another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "CLOUDFLARE_API_TOKEN" },
+				},
+			},
+			path: "sites.bakery.tokenEnv: names the variable of another credential",
 		},
 		{
 			case: "a token variable in the defaults",
@@ -330,6 +423,85 @@ describe("resolveFleetConfig", () => {
 				},
 			},
 			path: "sites.harbour.encryptionKeyEnv: EMDASH_TOKEN_BAKERY is already the token variable of sites.bakery",
+		},
+		{
+			case: "an encryption key variable that names another credential",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "github_token" },
+				},
+			},
+			path: "sites.bakery.encryptionKeyEnv: names the variable of another credential, which would go to the site as its encryption key",
+		},
+		...(["tokenEnv", "encryptionKeyEnv"] as const).map((field) => ({
+			case: `${field} naming the provider's credential`,
+			config: {
+				name: "agency",
+				provider: {
+					name: "platform",
+					credentialEnv: ["PLATFORM_API_TOKEN"],
+					withContext: () => ({}),
+				},
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", [field]: "PLATFORM_API_TOKEN" },
+				},
+			},
+			path: `sites.bakery.${field}: PLATFORM_API_TOKEN is the credential of the provider "platform"; name a variable of the site's own`,
+		})),
+		{
+			case: "a database that a second site names",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", resources: { database: "legacy" } },
+					harbour: { url: "https://harbour.example.com", resources: { database: "legacy" } },
+				},
+			},
+			path: "sites.harbour.resources.database: legacy is also the database of sites.bakery",
+		},
+		{
+			case: "a Worker that another site derives",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com" },
+					corner: { url: "https://corner.example.com", resources: { worker: "emdash-bakery" } },
+				},
+			},
+			path: "sites.corner.resources.worker: emdash-bakery is also the Worker of sites.bakery",
+		},
+		{
+			case: "media storage that a site listed later derives",
+			config: {
+				name: "agency",
+				namePrefix: "north",
+				defaults: { layout: "shared" },
+				sites: {
+					harbour: {
+						url: "https://harbour.example.com",
+						resources: { mediaStorage: "north-bakery-media" },
+					},
+					bakery: { url: "https://bakery.example.com" },
+				},
+			},
+			path: "sites.harbour.resources.mediaStorage: north-bakery-media is also the media storage of sites.bakery",
+		},
+		{
+			case: "a session store that a second site names",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", resources: { sessionStore: "sessions" } },
+					corner: { url: "https://corner.example.com", resources: { sessionStore: "sessions" } },
+				},
+			},
+			path: "sites.corner.resources.sessionStore: sessions is also the session store of sites.bakery",
 		},
 		{
 			case: "a provider that isn't one",

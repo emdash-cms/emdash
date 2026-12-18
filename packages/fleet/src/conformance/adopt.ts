@@ -67,6 +67,37 @@ export function adoptTests(run: ConformanceRun): void {
 		expect(statuses(result.sites[0]!)).toEqual({ health: "done", resources: "failed" });
 	});
 
+	it.each([
+		["fleet", (fleet: string) => ({ fleet: `${fleet}\n✓ health`, key: "bakery" })],
+		["key", (fleet: string) => ({ fleet, key: "bakery\n✓ health" })],
+	] as const)(
+		"doesn't adopt a site whose marker holds a %s this version can't read",
+		async (_, names) => {
+			const fleet = run.fleet();
+			await run.createSite(fleet);
+			const db = await run.provider().connectDatabase(run.spec(fleet));
+			try {
+				await db.deleteFrom("options").where("name", "=", "emdash:fleet").execute();
+				await db
+					.insertInto("options")
+					.values({
+						name: "emdash:fleet",
+						value: JSON.stringify({ ...names(fleet.name), origin: "provisioned" }),
+					})
+					.execute();
+			} finally {
+				await db.destroy();
+			}
+
+			const result = await adopt(fleet, "bakery", options());
+
+			expect(statuses(result.sites[0]!)).toMatchObject({ marker: "failed" });
+			expect(result.sites[0]?.error?.message).toContain(
+				"the database holds a fleet marker this version can't read",
+			);
+		},
+	);
+
 	it("reports a request the platform refused under the provider's code", async () => {
 		const fleet = run.fleet();
 		await run.createSite(fleet);

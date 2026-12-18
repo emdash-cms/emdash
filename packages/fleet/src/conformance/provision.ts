@@ -422,11 +422,10 @@ export function provisionTests(run: ConformanceRun, commands: CommandRun): void 
 		expect((await commands.siteDatabase(other)).marker).toMatchObject({ fleet: "conformance" });
 	});
 
-	it("stops when the database belongs to another site of the fleet", async () => {
+	it("stops when the database belongs to another site of the fleet, whose entry is gone", async () => {
 		const first = run.fleet();
 		await provision(first, "bakery", commands.options());
 		const loaded = run.fleet({
-			bakery: {},
 			corner: { resources: { database: run.spec(first).names.database } },
 		});
 

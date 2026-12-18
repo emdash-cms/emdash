@@ -3,6 +3,7 @@ import type { Database } from "emdash";
 import type { Kysely } from "kysely";
 import { z } from "zod";
 
+import { FLEET_NAME_PATTERN, SITE_KEY_PATTERN } from "./config.js";
 import { FleetProviderError, type SiteSpec } from "./provider.js";
 
 const MARKER_OPTION = "emdash:fleet";
@@ -11,8 +12,8 @@ const SETUP_COMPLETE_OPTION = "emdash:setup_complete";
 const MIGRATIONS_TABLE = "_emdash_migrations";
 
 const markerSchema = z.object({
-	fleet: z.string().min(1),
-	key: z.string().min(1),
+	fleet: z.string().regex(FLEET_NAME_PATTERN),
+	key: z.string().regex(SITE_KEY_PATTERN),
 	origin: z.enum(["provisioned", "adopted"]),
 	removedAt: z.string().min(1).optional(),
 });

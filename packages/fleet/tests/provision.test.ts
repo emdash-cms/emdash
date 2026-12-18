@@ -1,9 +1,13 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
 import { verifyMagicLink } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { saveCredentials } from "emdash/internal/cli/credentials";
+import { sql } from "kysely";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
 import { ADMIN, statuses, useCommands } from "../src/conformance/commands.js";
@@ -55,6 +59,49 @@ function refusingUploads(provider: FleetProvider, error: Error): FleetProvider {
 							}
 							const value: unknown = Reflect.get(store, name, store);
 							return typeof value === "function" ? value.bind(store) : value;
+						},
+					});
+				};
+			}
+			const value: unknown = Reflect.get(target, property, target);
+			return typeof value === "function" ? value.bind(target) : value;
+		},
+	});
+}
+
+/**
+ * Wraps a provider so that another fleet marks a site's database right before
+ * the run's first write to the database's options.
+ */
+function markedByAnotherFleetFirst(provider: FleetProvider, databasePath: string): FleetProvider {
+	return new Proxy(provider, {
+		get(target, property) {
+			if (property === "withContext") {
+				return (context: ProviderContext) =>
+					markedByAnotherFleetFirst(target.withContext(context), databasePath);
+			}
+			if (property === "connectDatabase") {
+				return async (...args: Parameters<FleetProvider["connectDatabase"]>) => {
+					const db = await target.connectDatabase(...args);
+					return new Proxy(db, {
+						get(kysely, name) {
+							if (name === "insertInto") {
+								return (table: Parameters<typeof kysely.insertInto>[0]) => {
+									if (table === "options") {
+										const other = new DatabaseSync(databasePath);
+										other
+											.prepare("INSERT OR IGNORE INTO options (name, value) VALUES (?, ?)")
+											.run(
+												"emdash:fleet",
+												JSON.stringify({ fleet: "other", key: "bakery", origin: "provisioned" }),
+											);
+										other.close();
+									}
+									return kysely.insertInto(table);
+								};
+							}
+							const value: unknown = Reflect.get(kysely, name, kysely);
+							return typeof value === "function" ? value.bind(kysely) : value;
 						},
 					});
 				};
@@ -185,6 +232,41 @@ describe("provision", () => {
 		expect(second.sites[0]?.status).toBe("done");
 	});
 
+	it.each([
+		{ i18n: { defaultLocale: "fr", locales: ["fr", "en"] }, locale: "fr" },
+		{ i18n: undefined, locale: "en" },
+	])(
+		"stores seed content without a locale in the build's default locale: $locale",
+		async ({ i18n, locale }) => {
+			const manifestPath = join(run.root, "site", ".emdash", "migrations.json");
+			const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+			await writeFile(manifestPath, JSON.stringify({ ...manifest, i18n }));
+			const seedDir = join(run.root, "site", "seed");
+			await mkdir(seedDir, { recursive: true });
+			await writeFile(
+				join(seedDir, "seed.json"),
+				JSON.stringify({
+					version: "1",
+					collections: [
+						{
+							slug: "posts",
+							label: "Posts",
+							fields: [{ slug: "title", label: "Title", type: "string" }],
+						},
+					],
+					content: { posts: [{ id: "post-1", slug: "hello", data: { title: "Hello" } }] },
+				}),
+			);
+
+			await provision(run.fleet(), "bakery", commands.options());
+
+			const { rows } = await withSiteDatabase((db) =>
+				sql<{ locale: string }>`SELECT locale FROM ec_posts`.execute(db),
+			);
+			expect(rows).toEqual([{ locale }]);
+		},
+	);
+
 	it("issues a link that opens Security settings and signs the Admin in once", async () => {
 		const result = await provision(run.fleet(), "bakery", commands.options());
 		const link = new URL(result.sites[0]!.signInLink!);
@@ -199,6 +281,31 @@ describe("provision", () => {
 			});
 		});
 	});
+
+	it("issues no link for a site on plain http, and says why", async () => {
+		const fleet = run.fleet({ bakery: { url: "http://bakery.example.com" } });
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(result.sites[0]?.signInLink).toBeUndefined();
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({
+			name: "sign-in-link",
+			status: "waiting",
+			detail: expect.stringContaining("http://bakery.example.com uses plain http"),
+		});
+	});
+
+	it.each(["http://127.0.0.1:8787", "http://localhost:4321"])(
+		"issues the link for a site on this machine at %s",
+		async (url) => {
+			const fleet = run.fleet({ bakery: { url } });
+
+			const result = await provision(fleet, "bakery", commands.options());
+
+			expect(new URL(result.sites[0]!.signInLink!).origin).toBe(url);
+		},
+	);
 
 	it("issues a link that stops working after an hour, or after --link-ttl", async () => {
 		vi.useFakeTimers({ toFake: ["Date"] });
@@ -386,6 +493,64 @@ describe("provision", () => {
 		});
 	});
 
+	it("stops before setup when another fleet marks the database just before this run does", async () => {
+		const names = run.spec(run.fleet()).names;
+		const fleet = resolveFleetConfig(
+			{
+				name: "conformance",
+				provider: markedByAnotherFleetFirst(
+					run.platform.provider,
+					join(run.root, "databases", `${names.database}.db`),
+				),
+				defaults: { layout: "shared", project: "./site" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			join(run.root, "fleet.config.ts"),
+		);
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: {
+				code: "SITE_NOT_OWNED",
+				message: expect.stringContaining('belongs to the fleet "other"'),
+			},
+		});
+		expect(statuses(result.sites[0]!)).toMatchObject({ setup: "failed" });
+		expect(await commands.siteDatabase(fleet)).toMatchObject({ setupComplete: false, users: [] });
+	});
+
+	it.each([
+		["sessionStore", "sessions", "the session store"],
+		["otherStorage", "storage", "the storage"],
+	] as const)(
+		"fails the deploy step when it creates the deployed site's %s anew, and doesn't deploy",
+		async (kind, step, named) => {
+			const fleet = run.fleet();
+			await provision(fleet, "bakery", commands.options());
+			await run.provider().deleteResources(run.spec(fleet), [kind]);
+			const calls = run.observed.calls.length;
+
+			const planned = await provision(fleet, "bakery", commands.options({ dryRun: true }));
+			const result = await provision(fleet, "bakery", commands.options());
+
+			expect(planned.sites[0]?.steps.find((entry) => entry.name === "deploy")).toMatchObject({
+				status: "skipped",
+				detail: expect.stringContaining(`before this run would create ${named}`),
+			});
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: {
+					message: expect.stringContaining(`created ${named}`),
+				},
+			});
+			expect(result.sites[0]?.error?.message).toContain('Run `deploy` for "bakery" to bind it');
+			expect(statuses(result.sites[0]!)).toMatchObject({ [step]: "done", deploy: "failed" });
+			expect(run.observed.calls.slice(calls)).not.toContain("deploy");
+		},
+	);
+
 	it("issues no link on a site with external authentication, and creates the Admin by email", async () => {
 		const fleet = run.fleet();
 
@@ -405,6 +570,23 @@ describe("provision", () => {
 		expect((await commands.siteDatabase(fleet)).users).toEqual([
 			expect.objectContaining({ email: ADMIN, isAdmin: true }),
 		]);
+	});
+
+	it("stops before any change when the Admin's address isn't an email address", async () => {
+		await expect(
+			provision(run.fleet(), "bakery", commands.options({ admin: "not-an-email" })),
+		).rejects.toMatchObject({
+			code: "OPTION_INVALID",
+			message: expect.stringContaining('not "not-an-email"'),
+		});
+		expect(run.observed.calls).toEqual([]);
+	});
+
+	it("creates the Admin without the spaces around the address", async () => {
+		await provision(run.fleet(), "bakery", commands.options({ admin: `  ${ADMIN}  ` }));
+
+		const users = await withSiteDatabase((db) => db.selectFrom("users").select("email").execute());
+		expect(users).toEqual([{ email: ADMIN }]);
 	});
 
 	it("needs --admin until the site has an Admin, and creates nothing without it", async () => {
@@ -656,6 +838,96 @@ describe("provision", () => {
 
 		expect(statuses(result.sites[0]!).health).toBe("failed");
 		expect(result.sites[0]?.error?.message).toContain("Its last answer: ENOTFOUND.");
+	});
+});
+
+describe("provision with headers that emdash login stored for the site", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	let configHome: string;
+
+	beforeEach(async () => {
+		configHome = await mkdtemp(join(tmpdir(), "emdash-fleet-store-"));
+		vi.stubEnv("XDG_CONFIG_HOME", configHome);
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		await rm(configHome, { recursive: true, force: true });
+	});
+
+	function storeHeaders(url: string, value = "fleet"): void {
+		saveCredentials(url, {
+			accessToken: "stored",
+			refreshToken: "refresh",
+			expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Id": value },
+		});
+	}
+
+	/** The stored header that each request to a site carried. */
+	function sentHeaders(): (string | null)[] {
+		const sent: (string | null)[] = [];
+		const site = commands.dependencies.fetch!;
+		commands.dependencies.fetch = async (input, init) => {
+			sent.push(new Headers(init?.headers).get("cf-access-client-id"));
+			return site(input, init);
+		};
+		return sent;
+	}
+
+	it("sends them with each health request to an https site", async () => {
+		storeHeaders(run.platform.siteUrl("bakery"));
+		const sent = sentHeaders();
+
+		const result = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(sent.length).toBeGreaterThan(0);
+		expect(sent.filter((value) => value !== "fleet")).toEqual([]);
+	});
+
+	it("fails the health step at once and sends nothing to a site on plain http elsewhere", async () => {
+		const url = "http://bakery.example.com";
+		storeHeaders(url);
+		const sent = sentHeaders();
+		let waits = 0;
+		commands.dependencies.sleep = async () => {
+			waits++;
+		};
+		const fleet = resolveFleetConfig(
+			{
+				name: "conformance",
+				provider: run.platform.provider,
+				defaults: { layout: "shared", project: "./site" },
+				sites: { bakery: { url } },
+			},
+			join(run.root, "fleet.config.ts"),
+		);
+
+		const result = await provision(fleet, "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "REQUEST_NOT_SENT",
+			message: expect.stringContaining(`${url} isn't an https address`),
+		});
+		expect(sent).toEqual([]);
+		expect(waits).toBe(0);
+	});
+
+	it("fails the health step at once and sends nothing when a stored header can't be sent", async () => {
+		storeHeaders(run.platform.siteUrl("bakery"), "fleet\r\nX-Injected: 1");
+		const sent = sentHeaders();
+
+		const result = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
+		expect(result.sites[0]?.error).toMatchObject({
+			code: "CREDENTIAL_UNSENDABLE",
+			message: expect.stringContaining("the stored header CF-Access-Client-Id"),
+		});
+		expect(sent).toEqual([]);
 	});
 });
 

@@ -301,11 +301,8 @@ async function deploySite(run: Deployment, site: FleetSite, wave: number): Promi
 				setup: { healthTimeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS },
 				dependencies: { ...dependencies, fetch: reach.fetch },
 			},
-			{
-				version: build.version,
-				deploymentId,
-				headers: getCredentials(site.url)?.customHeaders ?? {},
-			},
+			{ version: build.version, deploymentId },
+			getCredentials(site.url)?.customHeaders ?? {},
 		);
 		if (last !== undefined) {
 			throw new Error(`${site.url} didn't report ${reported} in time. Its last answer: ${last}.`);

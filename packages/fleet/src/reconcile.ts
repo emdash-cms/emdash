@@ -181,7 +181,12 @@ async function reconcileSite(
 				);
 			}
 			const hasKey = (await provider.listSecretNames(spec)).includes(ENCRYPTION_KEY_SECRET);
-			if (state.setupComplete && hasKey && report.missing.length === 0) {
+			if (
+				state.setupComplete &&
+				hasKey &&
+				report.missing.length === 0 &&
+				report.otherStorage !== undefined
+			) {
 				return notify({
 					key: site.key,
 					status: "done",
@@ -272,7 +277,11 @@ async function unnamedSites(
 	const named = new Set<string>();
 	for (const site of fleet.sites) {
 		named.add(site.key);
-		for (const name of [site.resources.worker, site.resources.database]) {
+		for (const name of [
+			site.resources.worker,
+			site.resources.database,
+			...Object.values(site.resources.otherStorage ?? {}),
+		]) {
 			if (name?.startsWith(prefix)) named.add(name.slice(prefix.length));
 		}
 	}
@@ -485,7 +494,7 @@ export async function abandon(
 
 	if (report.otherStorage === undefined) {
 		throw refuse(
-			"the provider can't tell which other storage the site has, so build the project first",
+			`the provider can't tell which other storage the site has. Build the project first, or, if it is built, run provision ${key} --dry-run to see which storage name it refuses`,
 		);
 	}
 
@@ -520,7 +529,8 @@ export async function abandon(
 			ABANDON_ORDER.filter((kind) => kind === "otherStorage" || !keptByEntry(spec, kind)),
 		);
 	} catch (error) {
-		return finish("failed", errorMessage(error), "ABANDON_FAILED");
+		const rateLimited = error instanceof FleetProviderError && error.code === "RATE_LIMITED";
+		return finish("failed", errorMessage(error), rateLimited ? error.code : "ABANDON_FAILED");
 	}
 	return finish("done", `deleted ${resources.join(", ")}${keptNote}`);
 }
