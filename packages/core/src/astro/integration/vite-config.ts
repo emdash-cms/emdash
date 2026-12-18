@@ -5,6 +5,7 @@
  * Vite-specific configuration for EmDash.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, isAbsolute, relative, resolve, win32 } from "node:path";
@@ -99,6 +100,11 @@ const REACT_IMPORT_RE = /^react(?:-dom)?(?:\/|$)/;
 const SOURCE_SCRIPT_RE = /\.(?:[jt]sx?|m[jt]s)(?:\?|$)/;
 const UNCOMPILED_SCRIPT_RE = /\.(?:tsx?|jsx|mts)(?:\?|$)/;
 const ASSET_QUERY_RE = /[?&](?:raw|url|worker|sharedworker)(?:[=&]|$)/;
+const COMPILED_SCRIPT_RE = /\.[cm]?js(?:\?|$)/;
+const COMMONJS_SCRIPT_RE = /\.cjs(?:\?|$)/;
+const ADMIN_DEPENDENCY_PREFIX = "emdash-admin-dep:";
+const ADMIN_DEPENDENCY_RE = /^emdash-admin-dep:/;
+const PACKAGE_MAJOR_RE = /^(\d+)\./;
 
 const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
@@ -606,10 +612,110 @@ function canResolveProjectDependency(projectRoot: string, specifier: string): bo
 	}
 }
 
-function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: string): Plugin {
+function hasEsmSyntax(value: unknown, inFunction = false): boolean {
+	if (!value || typeof value !== "object") return false;
+	if (Array.isArray(value)) return value.some((child: unknown) => hasEsmSyntax(child, inFunction));
+	if ("type" in value) {
+		if (
+			value.type === "ImportDeclaration" ||
+			value.type === "ExportNamedDeclaration" ||
+			value.type === "ExportDefaultDeclaration" ||
+			value.type === "ExportAllDeclaration"
+		)
+			return true;
+		if (
+			value.type === "MetaProperty" &&
+			"meta" in value &&
+			value.meta &&
+			typeof value.meta === "object" &&
+			"name" in value.meta &&
+			value.meta.name === "import"
+		)
+			return true;
+		if (
+			!inFunction &&
+			(value.type === "AwaitExpression" ||
+				(value.type === "ForOfStatement" && "await" in value && value.await === true))
+		)
+			return true;
+		inFunction ||=
+			value.type === "FunctionDeclaration" ||
+			value.type === "FunctionExpression" ||
+			value.type === "ArrowFunctionExpression";
+	}
+	return Object.values(value).some((child: unknown) => hasEsmSyntax(child, inFunction));
+}
+
+function isDependencyExcluded(id: string, list: string[]): boolean {
+	return list.some((name) => id === name || id.startsWith(`${name}/`));
+}
+
+function createPluginAdminQueryResolver(
+	adminEntries: string[],
+	adminDistPath: string,
+	dependencyAliases: Map<string, Rollup.PartialResolvedId>,
+	userExcludes: string[],
+): Plugin {
 	const entries = new Set(adminEntries);
 	const packageRoots = new Map<string, string | undefined>();
+	const packageInfos = new Map<string, object | undefined>();
+	const commonJsFiles = new Map<string, boolean>();
+	const compatibleEntries = new Map<string, boolean>();
 	let cacheDir: string;
+	let serve = false;
+	let dependencyExcludes: string[] = [];
+	const adminRequire = createRequire(resolve(adminDistPath, "index.js"));
+	const hostQueryMajor = packageMajor(
+		dirname(adminRequire.resolve("@tanstack/react-query/package.json")),
+	);
+
+	function packageInfo(directory: string | undefined): object | undefined {
+		if (!directory) return undefined;
+		if (packageInfos.has(directory)) return packageInfos.get(directory);
+		let info: object | undefined;
+		try {
+			const parsed: unknown = JSON.parse(readFileSync(resolve(directory, "package.json"), "utf8"));
+			if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) info = parsed;
+		} catch {
+			/* Unreadable package metadata cannot establish compatibility. */
+		}
+		packageInfos.set(directory, info);
+		return info;
+	}
+
+	function packageMajor(directory: string): string | undefined {
+		const info = packageInfo(directory);
+		return info && "version" in info && typeof info.version === "string"
+			? PACKAGE_MAJOR_RE.exec(info.version)?.[1]
+			: undefined;
+	}
+
+	function usesHostQuery(entry: string): boolean {
+		const target = entry.split("?")[0];
+		if (compatibleEntries.has(target)) return compatibleEntries.get(target)!;
+		let compatible = false;
+		try {
+			const manifest = createRequire(target).resolve("@tanstack/react-query/package.json");
+			compatible =
+				hostQueryMajor !== undefined && packageMajor(dirname(manifest)) === hostQueryMajor;
+		} catch (error) {
+			compatible =
+				!!error &&
+				typeof error === "object" &&
+				"code" in error &&
+				error.code === "MODULE_NOT_FOUND";
+		}
+		compatibleEntries.set(target, compatible);
+		return compatible;
+	}
+
+	function dependencyAlias(resolved: Rollup.PartialResolvedId): string {
+		const target = resolved.id.split("?")[0];
+		const alias = ADMIN_DEPENDENCY_PREFIX + createHash("sha256").update(target).digest("hex");
+		dependencyAliases.set(alias, { ...resolved, id: target });
+		return alias;
+	}
+
 	const hostPackages = new Set(
 		[
 			packageRoot(resolve(adminDistPath, "index.js")),
@@ -638,8 +744,11 @@ function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: s
 		enforce: "pre",
 		configResolved(config) {
 			cacheDir = config.cacheDir;
+			serve = config.command === "serve";
+			dependencyExcludes = config.optimizeDeps.exclude ?? [];
 		},
 		async resolveId(id, importer, options) {
+			if (id.startsWith(ADMIN_DEPENDENCY_PREFIX)) return dependencyAliases.get(id) ?? null;
 			const isEntry = entries.has(id);
 			if (!isEntry && (!importer || !ADMIN_MODULE_QUERY_RE.test(importer))) return;
 			if (id === "@tanstack/react-query") {
@@ -654,9 +763,25 @@ function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: s
 					this.resolve(id, resolve(adminDistPath, "index.js"), { ...options, skipSelf: true })
 				);
 			}
-			const resolved = await this.resolve(id, importer, { ...options, skipSelf: true });
+			const resolved = await this.resolve(id, importer, {
+				...options,
+				skipSelf: true,
+				// Entry resolution must not substitute a previously optimized bundle.
+				...(isEntry && serve ? { scan: true } : {}),
+			});
 			if (!resolved || resolved.external || resolved.id.startsWith("\0")) return resolved;
-			if (REACT_IMPORT_RE.test(id) || !SOURCE_SCRIPT_RE.test(resolved.id)) return resolved;
+			if (isEntry && !usesHostQuery(resolved.id)) {
+				// A plugin using another Query major keeps its own provider and API.
+				return serve && !isDependencyExcluded(id, userExcludes)
+					? this.resolve(dependencyAlias(resolved), importer, { ...options, skipSelf: false })
+					: resolved;
+			}
+			if (
+				REACT_IMPORT_RE.test(id) ||
+				ASSET_QUERY_RE.test(resolved.id) ||
+				isInside(cacheDir, resolved.id.split("?")[0])
+			)
+				return resolved;
 			const resolvedPackage = packageRoot(resolved.id);
 			if (resolvedPackage && hostPackages.has(resolvedPackage)) return resolved;
 			const importerPackage = importer ? packageRoot(importer) : undefined;
@@ -668,13 +793,47 @@ function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: s
 				!resolved.id.replaceAll("\\", "/").includes("/node_modules/") ||
 				UNCOMPILED_SCRIPT_RE.test(resolved.id) ||
 				(importerPackage !== undefined && importerPackage === resolvedPackage);
-			if (
-				(!isEntry && !sourceImport) ||
-				ASSET_QUERY_RE.test(resolved.id) ||
-				ADMIN_MODULE_QUERY_RE.test(resolved.id) ||
-				isInside(cacheDir, resolved.id.split("?")[0])
-			)
+			if ((!isEntry && !sourceImport) || !SOURCE_SCRIPT_RE.test(resolved.id)) {
+				// Excluded admin entries still need CJS dependencies optimized. Vite's
+				// pre-alias hook discovers these even for importers in node_modules.
+				if (
+					serve &&
+					!isDependencyExcluded(id, dependencyExcludes) &&
+					!("scan" in options && options.scan === true) &&
+					COMPILED_SCRIPT_RE.test(resolved.id) &&
+					resolved.id.replaceAll("\\", "/").includes("/node_modules/") &&
+					((!id.startsWith(".") && !isAbsolute(id) && !id.startsWith("file:")) ||
+						(id.startsWith(".") && COMMONJS_SCRIPT_RE.test(id)))
+				) {
+					const target = resolved.id.split("?")[0];
+					let commonJs = commonJsFiles.get(target);
+					if (commonJs === undefined) {
+						const info = packageInfo(resolvedPackage);
+						commonJs = COMMONJS_SCRIPT_RE.test(target);
+						if (
+							!commonJs &&
+							target.endsWith(".js") &&
+							!(info && "type" in info && info.type === "module")
+						) {
+							try {
+								commonJs = !hasEsmSyntax(
+									this.parse(readFileSync(target, "utf8"), { allowReturnOutsideFunction: true }),
+								);
+							} catch {
+								commonJs = false;
+							}
+						}
+						commonJsFiles.set(target, commonJs);
+					}
+					if (commonJs)
+						return this.resolve(dependencyAlias(resolved), importer, {
+							...options,
+							skipSelf: false,
+						});
+				}
 				return resolved;
+			}
+			if (ADMIN_MODULE_QUERY_RE.test(resolved.id)) return resolved;
 			return {
 				...resolved,
 				id: `${resolved.id}${resolved.id.includes("?") ? "&" : "?"}emdash-admin`,
@@ -707,6 +866,7 @@ export function createViteConfig(
 	const useSyncExternalStoreWithSelectorShimPath = resolveIntegrationShim(
 		"use-sync-external-store-with-selector.js",
 	);
+	const dependencyAliases = new Map<string, Rollup.PartialResolvedId>();
 	const adminEntries = [...options.pluginDescriptors, ...(options.resolvedConfig.sandboxed ?? [])]
 		.map((descriptor) => descriptor.adminEntry)
 		.filter((entry): entry is string => Boolean(entry));
@@ -734,6 +894,7 @@ export function createViteConfig(
 			// installs, resolving each package from its importer can otherwise load
 			// separate copies even when the versions match.
 			alias: [
+				{ find: ADMIN_DEPENDENCY_RE, replacement: ADMIN_DEPENDENCY_PREFIX },
 				{ find: "@lingui/react", replacement: adminLinguiReactPath },
 				{ find: "@lingui/core", replacement: adminLinguiCorePath },
 				// Array form so more-specific entries are checked first. The styles.css
@@ -779,7 +940,12 @@ export function createViteConfig(
 		},
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
-			createPluginAdminQueryResolver(adminEntries, adminDistPath),
+			createPluginAdminQueryResolver(
+				adminEntries,
+				adminDistPath,
+				dependencyAliases,
+				options.astroConfig.vite?.optimizeDeps?.exclude ?? [],
+			),
 			createVirtualModulesPlugin(options, isDev),
 			...(corePackageRoot ? [createCoreUiDistResolverPlugin({ corePackageRoot })] : []),
 			...(isDev && !cloudflare
@@ -994,7 +1160,7 @@ export function createViteConfig(
 						"emdash > highlight.js",
 						"emdash > highlight.js/lib/core",
 					],
-			exclude: cloudflare ? ["virtual:emdash"] : [...NODE_NATIVE_EXTERNALS, "virtual:emdash"],
+			exclude: [...(cloudflare ? [] : NODE_NATIVE_EXTERNALS), "virtual:emdash", ...adminEntries],
 		},
 	};
 }
