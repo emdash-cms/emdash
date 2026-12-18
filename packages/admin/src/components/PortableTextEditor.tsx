@@ -2082,49 +2082,34 @@ export function calculateReadingTime(text: string): number {
 	);
 }
 
-/**
- * Editor footer showing writing metrics (word count, character count, reading time)
- */
-function EditorFooter({
-	editor,
-	variant = "boxed",
-}: {
-	editor: Editor;
-	variant?: PortableTextEditorProps["variant"];
-}) {
-	const { words, characters, text } = useEditorState({
+/** Word count, character count and reading time in minutes, all 0 without the CharacterCount extension. */
+export function useEditorMetrics(editor: Editor | null) {
+	const metrics = useEditorState({
 		editor,
 		selector: (ctx) => {
-			const storage: { words: () => number; characters: () => number } =
-				ctx.editor.storage.characterCount;
+			const storage: { words: () => number; characters: () => number } | undefined =
+				ctx.editor?.storage.characterCount;
 			return {
-				words: storage.words(),
-				characters: storage.characters(),
-				text: ctx.editor.getText(),
+				words: storage?.words() ?? 0,
+				characters: storage?.characters() ?? 0,
+				text: ctx.editor?.getText() ?? "",
 			};
 		},
 	});
+	return {
+		words: metrics?.words ?? 0,
+		characters: metrics?.characters ?? 0,
+		readingTime: calculateReadingTime(metrics?.text ?? ""),
+	};
+}
 
+/**
+ * Editor footer showing writing metrics (word count, character count, reading time)
+ */
+function EditorFooter({ editor }: { editor: Editor }) {
+	const { words, characters, readingTime } = useEditorMetrics(editor);
 	// Subscribes to locale changes so the plural messages below re-render.
 	useLinguiContext();
-	const readingTime = calculateReadingTime(text);
-
-	if (variant === "document") {
-		if (characters === 0) return null;
-		return (
-			<div className="flex items-center gap-3">
-				<span aria-hidden="true" className="h-px min-w-6 flex-1 bg-kumo-hairline" />
-				<div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs text-kumo-subtle tabular-nums">
-					<span>{plural(words, { one: "# word", other: "# words" })}</span>
-					<span aria-hidden="true">·</span>
-					<span>{plural(characters, { one: "# character", other: "# characters" })}</span>
-					<span aria-hidden="true">·</span>
-					<span>{plural(readingTime, { one: "# min read", other: "# min read" })}</span>
-				</div>
-				<span aria-hidden="true" className="h-px min-w-6 flex-1 bg-kumo-hairline" />
-			</div>
-		);
-	}
 
 	return (
 		<div className="border-t px-4 py-2 flex items-center gap-4 text-xs text-kumo-subtle">
@@ -2136,22 +2121,15 @@ function EditorFooter({
 }
 
 /**
- * The space below the last block, holding the word count. Clicking anywhere
- * in it continues writing at the end, like the end of a page.
+ * The space below the last block. Clicking anywhere in it continues writing at
+ * the end, like the end of a page.
  */
-function DocumentEnd({
-	editor,
-	editable,
-	children,
-}: {
-	editor: Editor;
-	editable: boolean;
-	children?: React.ReactNode;
-}) {
-	if (!editable) return <div className="pt-8 pb-6">{children}</div>;
+function DocumentEnd({ editor, editable }: { editor: Editor; editable: boolean }) {
+	if (!editable) return <div className="h-14" />;
 	return (
 		<div
-			className="cursor-text pt-8 pb-6"
+			data-emdash-document-end
+			className="h-14 cursor-text"
 			onMouseDown={(event) => {
 				if (event.button !== 0) return;
 				event.preventDefault();
@@ -2169,9 +2147,7 @@ function DocumentEnd({
 				const extended = TextSelection.between(doc.resolve(anchor), Selection.atEnd(doc).$to);
 				editor.chain().focus().setTextSelection({ from: extended.anchor, to: extended.head }).run();
 			}}
-		>
-			{children}
-		</div>
+		/>
 	);
 }
 
@@ -3673,11 +3649,9 @@ export function PortableTextEditor({
 					)}
 				</div>
 				{isDocument ? (
-					<DocumentEnd editor={editor} editable={editable}>
-						{!minimal && <EditorFooter editor={editor} variant={variant} />}
-					</DocumentEnd>
+					<DocumentEnd editor={editor} editable={editable} />
 				) : (
-					!minimal && <EditorFooter editor={editor} variant={variant} />
+					!minimal && <EditorFooter editor={editor} />
 				)}
 
 				{/* Slash command menu */}
