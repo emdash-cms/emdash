@@ -13,7 +13,7 @@ import { consola } from "consola";
 
 import type { ReadOnlyStatus, SiteImportPlan, TransferOperation } from "../../client/index.js";
 import { connectionArgs, createClientFromArgs, resolveBaseUrl } from "../client-factory.js";
-import { configureOutputMode, output } from "../output.js";
+import { configureOutputMode, escapeForTerminal, output } from "../output.js";
 import { runSiteExport } from "../site/export.js";
 import {
 	abandonImport,
@@ -355,9 +355,9 @@ function printReadOnlyStatus(status: ReadOnlyStatus): void {
 	if (!status.enabled) {
 		consola.log("Read-only mode is off.");
 	} else {
-		const since = status.enabledAt ? ` since ${status.enabledAt}` : "";
+		const since = status.enabledAt ? ` since ${escapeForTerminal(status.enabledAt)}` : "";
 		const by = status.enabledBy
-			? ` by ${printableText(status.enabledBy.name)} (${status.enabledBy.id})`
+			? ` by ${printableText(status.enabledBy.name)} (${escapeForTerminal(status.enabledBy.id)})`
 			: "";
 		consola.log(`Read-only mode is on${since}${by}.`);
 		if (status.message) consola.log(`  Message: ${printableText(status.message)}`);
@@ -373,8 +373,9 @@ function printReadOnlyStatus(status: ReadOnlyStatus): void {
 		consola.log(`Entries open in the editor (${status.activeEditors.length}):`);
 		for (const editor of status.activeEditors) {
 			const title = editor.title ? ` "${printableText(editor.title)}"` : "";
+			const entry = `${escapeForTerminal(editor.collection)}/${escapeForTerminal(editor.entryId)}`;
 			consola.log(
-				`  ${editor.collection}/${editor.entryId} [${editor.locale}]${title}: ${printableText(editor.userName)} since ${editor.acquiredAt}`,
+				`  ${entry} [${escapeForTerminal(editor.locale)}]${title}: ${printableText(editor.userName)} since ${escapeForTerminal(editor.acquiredAt)}`,
 			);
 		}
 	}

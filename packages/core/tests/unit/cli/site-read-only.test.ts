@@ -225,6 +225,45 @@ describe("emdash site read-only commands", () => {
 		);
 	});
 
+	it("escapes terminal control characters in every field a server sends", async () => {
+		const osc = "\u001b]52;c;cGF3bmVk\u0007";
+		vi.stubGlobal("fetch", async () =>
+			Response.json({
+				success: true,
+				data: {
+					enabled: true,
+					message: null,
+					enabledAt: `2026-12-18${osc}`,
+					enabledBy: { id: `admin${osc}`, name: "Ada" },
+					settled: true,
+					activeEditors: [
+						{
+							collection: `posts${osc}`,
+							entryId: `01J${osc}`,
+							locale: `en${osc}`,
+							title: null,
+							userId: "u1",
+							userName: "Bea",
+							acquiredAt: `2026-12-18${osc}`,
+						},
+					],
+				},
+			}),
+		);
+		const originalIsTTY = process.stdout.isTTY;
+		Object.defineProperty(process.stdout, "isTTY", { value: true, configurable: true });
+		try {
+			await run("status");
+		} finally {
+			Object.defineProperty(process.stdout, "isTTY", { value: originalIsTTY, configurable: true });
+		}
+		const printed = logs.join("\n");
+		expect(printed).toContain("Read-only mode is on");
+		expect(printed).toContain("posts\\x1b]52;c;cGF3bmVk\\x07");
+		expect(printed).not.toContain("\u001b");
+		expect(printed).not.toContain("\u0007");
+	});
+
 	it("reports a validation error and exits with status 1", async () => {
 		await run("on", "--message", "x".repeat(501), "--json");
 		expect(process.exitCode).toBe(1);
