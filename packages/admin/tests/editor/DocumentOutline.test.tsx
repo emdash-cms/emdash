@@ -187,6 +187,25 @@ describe("DocumentOutline", () => {
 		await expect.element(screen.getByText("1 min read")).toBeVisible();
 	});
 
+	it("keeps rendering after its editor is destroyed", async () => {
+		const { editor } = createEditor(
+			[{ type: "paragraph", content: [{ type: "text", text: "Hello world" }] }],
+			[StarterKit, CharacterCount.configure({ wordCounter: countWords })],
+		);
+		const outline = () => (
+			<Sidebar.Provider mobileBreakpoint={100}>
+				<DocumentOutline editor={editor} />
+			</Sidebar.Provider>
+		);
+		const screen = await render(outline());
+		await expect.element(screen.getByText("2 words")).toBeVisible();
+
+		editor.destroy();
+		await screen.rerender(outline());
+
+		await expect.element(screen.getByRole("button", { name: "Outline" })).toBeVisible();
+	});
+
 	it("puts the caret at the start of the clicked heading and scrolls it below the toolbar margin", async () => {
 		const { editor, scroller } = createEditor(longDocument);
 		const screen = await renderOutline(editor);

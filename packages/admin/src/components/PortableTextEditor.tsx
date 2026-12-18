@@ -2087,12 +2087,14 @@ export function useEditorMetrics(editor: Editor | null) {
 	const metrics = useEditorState({
 		editor,
 		selector: (ctx) => {
+			// A destroyed editor has no document to read.
+			if (!ctx.editor || ctx.editor.isDestroyed) return { words: 0, characters: 0, text: "" };
 			const storage: { words: () => number; characters: () => number } | undefined =
-				ctx.editor?.storage.characterCount;
+				ctx.editor.storage.characterCount;
 			return {
 				words: storage?.words() ?? 0,
 				characters: storage?.characters() ?? 0,
-				text: ctx.editor?.getText() ?? "",
+				text: ctx.editor.getText(),
 			};
 		},
 	});
