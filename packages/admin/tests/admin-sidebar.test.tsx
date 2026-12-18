@@ -200,6 +200,23 @@ describe("admin sidebar", () => {
 		await expect.element(screen.getByRole("link", { name: "Pages" })).toBeVisible();
 	});
 
+	it("folds a group's links away under its heading, in the rail too", async () => {
+		const screen = await renderAdmin();
+		await expect.element(screen.getByRole("link", { name: "Users" })).toBeVisible();
+		const heading = screen.getByRole("button", { name: "Admin", exact: true });
+		await heading.click();
+		await expect.element(heading).toHaveAttribute("aria-expanded", "false");
+		expect(screen.getByRole("link", { name: "Users" }).query()).toBeNull();
+		const adminGroup = (heading.element() as HTMLElement).closest('[data-sidebar="group"]')!;
+
+		await collapseToRail(screen);
+		await expect.element(screen.getByRole("link", { name: "Media", exact: true })).toBeVisible();
+		expect(screen.getByRole("link", { name: "Users" }).query()).toBeNull();
+		await vi.waitFor(() =>
+			expect(adminGroup.getBoundingClientRect().height).toBeLessThanOrEqual(2),
+		);
+	});
+
 	it("keeps a wide saved sidebar inside a narrow phone", async () => {
 		localStorage.setItem("emdash-sidebar", JSON.stringify({ width: 360 }));
 		const screen = await renderAdmin();
