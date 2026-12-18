@@ -10,7 +10,11 @@
 import { describe, expect, test } from "vitest";
 
 import { SUPPORTED_LOCALES } from "../../src/locales/config.js";
-import { getInviteEmailStrings, getMagicLinkEmailStrings } from "../../src/locales/emails.js";
+import {
+	getDomainMoveEmailStrings,
+	getInviteEmailStrings,
+	getMagicLinkEmailStrings,
+} from "../../src/locales/emails.js";
 
 describe("getInviteEmailStrings", () => {
 	test("resolves English copy with the site name interpolated", async () => {
@@ -36,6 +40,16 @@ describe("getInviteEmailStrings", () => {
 			}
 		}
 	});
+	test("resolves localized German copy from the server subset", async () => {
+		const [de, en] = await Promise.all([
+			getInviteEmailStrings("de", "Acme"),
+			getInviteEmailStrings("en", "Acme"),
+		]);
+
+		expect(de.subject).not.toBe(en.subject);
+		expect(de.subject).toContain("Acme");
+		expect(de.buttonLabel).not.toBe(en.buttonLabel);
+	});
 });
 
 describe("getMagicLinkEmailStrings", () => {
@@ -47,5 +61,29 @@ describe("getMagicLinkEmailStrings", () => {
 		expect(strings.ignoreNote).toBe(
 			"If you didn't request this, you can safely ignore this email.",
 		);
+	});
+
+	test("resolves localized German copy from the server subset", async () => {
+		const [de, en] = await Promise.all([
+			getMagicLinkEmailStrings("de", "Acme"),
+			getMagicLinkEmailStrings("en", "Acme"),
+		]);
+
+		expect(de.subject).not.toBe(en.subject);
+		expect(de.subject).toContain("Acme");
+		expect(de.buttonLabel).not.toBe(en.buttonLabel);
+	});
+});
+
+describe("getDomainMoveEmailStrings", () => {
+	test("resolves localized German copy from the server subset", async () => {
+		const [de, en] = await Promise.all([
+			getDomainMoveEmailStrings("de", "Acme", "new.example.com"),
+			getDomainMoveEmailStrings("en", "Acme", "new.example.com"),
+		]);
+
+		expect(de.subject).not.toBe(en.subject);
+		expect(de.subject).toContain("Acme");
+		expect(de.subject).toContain("new.example.com");
 	});
 });

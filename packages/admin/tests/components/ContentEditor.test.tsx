@@ -684,7 +684,9 @@ describe("ContentEditor", () => {
 			const open = portableTextProps.current?.onBlockSidebarOpen as
 				| ((panel: unknown) => void)
 				| undefined;
-			const close = portableTextProps.current?.onBlockSidebarClose as (() => void) | undefined;
+			const close = portableTextProps.current?.onBlockSidebarClose as
+				| ((panel: unknown) => void)
+				| undefined;
 			expect(typeof open).toBe("function");
 			expect(typeof close).toBe("function");
 			return { open: open!, close: close! };
@@ -701,7 +703,8 @@ describe("ContentEditor", () => {
 					.not.toBeInTheDocument();
 
 				const { open, close } = getPanelHooks();
-				open(makeBlockPanel());
+				const blockPanel = makeBlockPanel();
+				open(blockPanel);
 
 				// The sheet must open by itself, showing the block detail panel.
 				await expect
@@ -710,7 +713,7 @@ describe("ContentEditor", () => {
 				await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 
 				// Closing the block panel restores the sheet's prior (closed) state.
-				close();
+				close(blockPanel);
 				await expect
 					.element(screen.getByRole("navigation", { name: "Settings" }))
 					.not.toBeInTheDocument();
@@ -2571,7 +2574,7 @@ describe("ContentEditor", () => {
 
 			function getPanelHooks() {
 				const open = portableTextProps.current?.onBlockSidebarOpen as (panel: unknown) => void;
-				const close = portableTextProps.current?.onBlockSidebarClose as () => void;
+				const close = portableTextProps.current?.onBlockSidebarClose as (panel: unknown) => void;
 				expect(typeof open).toBe("function");
 				expect(typeof close).toBe("function");
 				return { open, close };
@@ -2710,12 +2713,13 @@ describe("ContentEditor", () => {
 				expect(panel).toHaveAttribute("inert");
 
 				const { open, close } = getPanelHooks();
-				open(makeBlockPanel());
+				const blockPanel = makeBlockPanel();
+				open(blockPanel);
 				await expect.element(screen.getByText("Image settings")).toBeVisible();
 				expect(panel).not.toHaveAttribute("inert");
 				expect(localStorage.getItem(STORAGE_KEY)).toBe("hidden");
 
-				close();
+				close(blockPanel);
 				await vi.waitFor(() => expect(panel).toHaveAttribute("inert"));
 				expect(localStorage.getItem(STORAGE_KEY)).toBe("hidden");
 			});

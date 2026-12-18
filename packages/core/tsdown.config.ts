@@ -155,6 +155,8 @@ export default defineConfig({
 		"src/auth/auth-cookie.ts",
 		// Path encoder shared with server packages that build upstream URLs.
 		"src/utils/api-path.ts",
+		// Project-local cloudflare.config.ts loader shared between core CLI and @emdash-cms/cloudflare.
+		"src/utils/cloudflare-config.ts",
 		// Outbound HTTP for sibling server packages.
 		"src/egress/index.ts",
 		"src/egress/testing.ts",
@@ -169,6 +171,44 @@ export default defineConfig({
 		"src/auth/providers/github.ts",
 		"src/auth/providers/google.ts",
 		"src/auth/providers/microsoft.ts",
+		// Runtime modules imported by source-shipped Astro UI components and
+		// `.astro` routes. Compiled as 1:1 dist entries so the Vite resolver
+		// redirects component imports to dist instead of bundling a second
+		// copy of core's source tree into consumer SSR builds.
+		"src/api/authorize.ts",
+		"src/api/site-origin.ts",
+		"src/comments/query.ts",
+		"src/content/converters/gallery.ts",
+		"src/content/converters/image-dark-variant.ts",
+		"src/content/converters/image-link.ts",
+		"src/content/converters/numbered-list.ts",
+		"src/content/converters/video.ts",
+		"src/content/portable-text-lists.ts",
+		"src/i18n/config.ts",
+		"src/i18n/resolve.ts",
+		"src/media/focal-point.ts",
+		"src/media/normalize.ts",
+		"src/media/provider-loader.ts",
+		"src/media/responsive.ts",
+		"src/media/url.ts",
+		"src/menus/index.ts",
+		"src/page/absolute-url.ts",
+		"src/page/fragments.ts",
+		"src/page/generator.ts",
+		"src/page/metadata.ts",
+		"src/page/seo-contributions.ts",
+		"src/page/site-identity.ts",
+		"src/query.ts",
+		"src/schema/query.ts",
+		"src/seo/hreflang.ts",
+		"src/settings/index.ts",
+		"src/taxonomies/index.ts",
+		"src/utils/css-value.ts",
+		"src/utils/url.ts",
+		"src/version.ts",
+		"src/widgets/archives.ts",
+		"src/widgets/index.ts",
+		"src/widgets/recent-posts.ts",
 		// Injected API/page routes are added via inputOptions below (their
 		// `[param]` filenames are hostile to tsdown's glob-based `entry`).
 	],

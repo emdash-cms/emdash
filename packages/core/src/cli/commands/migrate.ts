@@ -208,22 +208,24 @@ function onProcessSignal(signal: MigrationSignal, handler: () => Promise<void>):
 	return () => process.removeListener(signal, listener);
 }
 
-const defaultDependencies: MigrateCommandDependencies = {
-	cwd: process.cwd(),
-	env: process.env,
-	interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
-	findProjectRoot,
-	readManifest: readMigrationManifestFile,
-	buildManifestFromConfig: (projectRoot, configFile) =>
-		buildMigrationManifestFromConfig({ projectRoot, configFile }),
-	loadProjectIdentity: loadProjectMigrationIdentity,
-	loadProjectExecutor: loadProjectMigrationExecutor,
-	confirm: confirmWithReadline,
-	writeStdout: (value) => process.stdout.write(`${value}\n`),
-	writeStderr: (value) => process.stderr.write(`${value}\n`),
-	onSignal: onProcessSignal,
-	cleanupTimeoutMs: 2_000,
-};
+function createDefaultDependencies(): MigrateCommandDependencies {
+	return {
+		cwd: process.cwd(),
+		env: process.env,
+		interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
+		findProjectRoot,
+		readManifest: readMigrationManifestFile,
+		buildManifestFromConfig: (projectRoot, configFile) =>
+			buildMigrationManifestFromConfig({ projectRoot, configFile }),
+		loadProjectIdentity: loadProjectMigrationIdentity,
+		loadProjectExecutor: loadProjectMigrationExecutor,
+		confirm: confirmWithReadline,
+		writeStdout: (value) => process.stdout.write(`${value}\n`),
+		writeStderr: (value) => process.stderr.write(`${value}\n`),
+		onSignal: onProcessSignal,
+		cleanupTimeoutMs: 2_000,
+	};
+}
 
 function validateOptions(options: MigrateCommandOptions): void {
 	if (options.manifest && options.fromConfig) {
@@ -400,6 +402,8 @@ function createOverrides(options: MigrateCommandOptions): MigrationTargetOverrid
 		accountId: options.accountId,
 		wranglerConfig: options.wranglerConfig,
 		wranglerEnv: options.wranglerEnv,
+		cloudflareConfig: options.cloudflareConfig,
+		cloudflareMode: options.cloudflareMode,
 	};
 }
 
@@ -475,7 +479,7 @@ function safeCommandMessage(
 
 export async function runMigrateCommand(
 	options: MigrateCommandOptions,
-	dependencies: MigrateCommandDependencies = defaultDependencies,
+	dependencies: MigrateCommandDependencies = createDefaultDependencies(),
 ): Promise<number> {
 	let executor: MigrationExecutor | undefined;
 	let disposePromise: Promise<void> | undefined;
@@ -649,7 +653,16 @@ export const migrateCommand = defineCommand({
 		d1: { type: "string", description: "Override the D1 database UUID or name" },
 		"account-id": { type: "string", description: "Override the Cloudflare account ID" },
 		"wrangler-config": { type: "string", description: "Override the Wrangler config path" },
-		"wrangler-env": { type: "string", description: "Override the Wrangler environment" },
+		"wrangler-env": {
+			type: "string",
+			description: "Override the Wrangler environment (requires --wrangler-config)",
+		},
+		"cloudflare-config": { type: "string", description: "Override the Cloudflare config path" },
+		"cloudflare-mode": {
+			type: "string",
+			description:
+				"Override the Cloudflare config mode (default: production; requires --cloudflare-config)",
+		},
 	},
 	async run({ args }) {
 		process.exitCode = await runMigrateCommand({
@@ -668,6 +681,8 @@ export const migrateCommand = defineCommand({
 			accountId: args["account-id"],
 			wranglerConfig: args["wrangler-config"],
 			wranglerEnv: args["wrangler-env"],
+			cloudflareConfig: args["cloudflare-config"],
+			cloudflareMode: args["cloudflare-mode"],
 		});
 	},
 });

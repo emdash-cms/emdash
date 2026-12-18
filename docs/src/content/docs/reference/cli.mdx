@@ -28,7 +28,7 @@ Commands that connect to a running EmDash instance resolve authentication in thi
 3. **Stored credentials** from `~/.config/emdash/auth.json` (saved by `emdash login`)
 4. **Dev bypass** — if the URL is localhost and no token is available, automatically authenticates via the dev bypass endpoint after setup is complete
 
-The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
+The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
 
 Commands follow an HTTP redirect only when it stays on the instance's origin: the same scheme, host, and port. They do not send tokens or `--header` values to another origin. If the instance URL redirects elsewhere, for example from `http://` to `https://` or from `example.com` to `www.example.com`, the command fails with the redirect status, and `emdash login` names the origin it was redirected to. Pass the final URL with `--url` or `EMDASH_URL`, and run `emdash login` for that URL.
 
@@ -42,10 +42,10 @@ Connection flags vary by command. The grouped commands below mean every subcomma
 
 | Flag                      | Alias | Available on | Description and default |
 | ------------------------- | ----- | ------------ | ----------------------- |
-| `--url`                   | `-u`  | `types`, `login`, `logout`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Instance URL; defaults to `EMDASH_URL` or `http://localhost:4321` |
-| `--token`                 | `-t`  | `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Token from the flag, `EMDASH_TOKEN`, or stored credentials |
-| `--header "Name: Value"` | `-H`  | `types`, `login`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Repeatable header merged with `EMDASH_HEADERS` and stored headers |
-| `--json`                  |       | `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Write raw JSON instead of terminal-formatted output |
+| `--url`                   | `-u`  | `types`, `login`, `logout`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Instance URL; defaults to `EMDASH_URL` or `http://localhost:4321` |
+| `--token`                 | `-t`  | `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Token from the flag, `EMDASH_TOKEN`, or stored credentials |
+| `--header "Name: Value"` | `-H`  | `types`, `login`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Repeatable header merged with `EMDASH_HEADERS` and stored headers |
+| `--json`                  |       | `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Write raw JSON instead of terminal-formatted output |
 
 ## Output
 
@@ -71,17 +71,18 @@ Without `--force`, an initialized database is left unchanged. This command opens
 
 ### `emdash doctor`
 
-Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together.
+Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Cloudflare (`cloudflare.config.ts`) or Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together. When `cloudflare.config.ts` is present, `doctor` evaluates that TypeScript file through `@cloudflare/config`, so run it only in trusted project directories.
 
 ```bash
 npx emdash doctor [options]
 ```
 
-| Option       | Alias | Description               | Default       |
-| ------------ | ----- | ------------------------- | ------------- |
-| `--database` | `-d`  | SQLite database path      | `./data.db`   |
-| `--cwd`      |       | Project working directory | Current directory |
-| `--json`     |       | Emit structured results   | `false`       |
+| Option              | Alias | Description                                                   | Default           |
+| ------------------- | ----- | ------------------------------------------------------------- | ----------------- |
+| `--database`        | `-d`  | SQLite database path                                          | `./data.db`       |
+| `--cwd`             |       | Project working directory                                     | Current directory |
+| `--cloudflare-mode` |       | Cloudflare config mode when inspecting `cloudflare.config.ts` | `production`      |
+| `--json`            |       | Emit structured results                                       | `false`           |
 
 The command reports each check as pass, warning, or failure and exits non-zero when a check fails.
 
@@ -138,7 +139,9 @@ By default the command discovers the project root and reads `.emdash/migrations.
 | `--d1 <uuid-or-name>` | Select a D1 database explicitly |
 | `--account-id <id>` | Select a Cloudflare account explicitly |
 | `--wrangler-config <path>` | Read D1 binding metadata from an explicit Wrangler config |
-| `--wrangler-env <name>` | Select an environment; requires `--wrangler-config` |
+| `--wrangler-env <name>` | Select a Wrangler environment; requires `--wrangler-config` |
+| `--cloudflare-config <path>` | Read D1 binding metadata from an explicit Cloudflare config (e.g. `cloudflare.config.ts`) |
+| `--cloudflare-mode <name>` | Select a Cloudflare config mode (defaults to `production`); requires `--cloudflare-config` |
 
 Interactive human-readable apply, lock release, and lock take-over ask for confirmation. Non-interactive apply, lock release, or lock take-over, and every one of them using `--json`, require the exact fingerprint printed for the target. There is no `down` or `--dry-run`; use `--check` to determine whether work is required.
 
@@ -684,6 +687,30 @@ The import commands exit with these codes:
 | `1` | An error, a declined prompt, an import that ended without a receipt, or a receipt whose digest does not match. For `status`, an import that failed, was cancelled or abandoned, or expired |
 | `2` | Analysis finished, but the plan has blockers |
 
+### `emdash cache`
+
+Invalidate cached pages and object-cache namespaces on a running instance. Authenticates with stored login credentials from `emdash login` or an API token (`--token` / `EMDASH_TOKEN`) with the `settings:manage` scope, plus `content:read` when passing `--entry` (local `astro dev` can also use the dev bypass).
+
+#### `cache invalidate`
+
+Invalidate cached pages and object-cache namespaces from the command line:
+
+```bash
+npx emdash cache invalidate [options]
+```
+
+Prefer `--entry` in scripts because `--all` costs several purge requests.
+
+| Option     | Description                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `--entry`  | Content entry as `collection/id-or-slug` (repeatable). Invalidates `[collection, id]` and clears collection, byline, and taxonomy object caches. |
+| `--locale` | Locale for resolving `--entry` slugs or matching entry IDs. Applies to every `--entry` in the command; requires at least one `--entry`. |
+| `--path`   | Exact URL pathname (without query string) to invalidate, with and without a trailing slash (repeatable). Leaves the object cache unchanged; use `--tag` to purge query-string variants on providers that key by query string. |
+| `--tag`    | Exact cache tag to invalidate directly (repeatable). Leaves the object cache unchanged.              |
+| `--all`    | Invalidate all EmDash collections, site chrome tags, and object-cache namespaces. Cannot be combined with other targets. |
+
+Pass `--url` (or set `EMDASH_URL`) when targeting a deployed site. Pass `--json` for machine-readable output. The command exits with `0` on success and `1` on validation, authentication, or provider errors. See [Manual invalidation](/deployment/route-caching/#manual-invalidation) for target limits and response statuses.
+
 ### `emdash import`
 
 Convert content exported from another CMS into files on disk.
@@ -757,9 +784,9 @@ npx emdash export-seed [options] > seed.json
 
 #### Local Cloudflare D1
 
-When you omit `--database`, the command uses `data.db` in the working directory if it exists. Otherwise, it looks for a single D1 SQLite database in `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, ignoring Wrangler's internal `metadata.sqlite` file. Run your site's dev server and open the site first so Wrangler initializes the local D1 database.
+When you omit `--database`, the command uses `data.db` in the working directory if it exists. Otherwise, it looks for a single D1 SQLite database in `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` or `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, ignoring the internal `metadata.sqlite` file. Run your site's dev server and open the site first so local D1 is initialized.
 
-If multiple files exist, the command lists them and stops. Pass `--database <path>` to select one. An explicit `--database` always takes precedence, even if that file is missing. Custom Wrangler persistence directories require an explicit path. This command does not connect to remote D1 databases.
+If multiple files exist, the command lists them and stops. Pass `--database <path>` to select one. An explicit `--database` always takes precedence, even if that file is missing. Custom persistence directories require an explicit path. This command does not connect to remote D1 databases.
 
 Shell redirection truncates the destination before the command runs, even if the export fails. To preserve an existing seed on failure, export to a temporary file and replace the seed only after a successful export:
 

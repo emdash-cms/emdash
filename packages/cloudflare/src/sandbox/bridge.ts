@@ -121,8 +121,11 @@ export function beginContentActionCallbacks(
 	pluginId: string,
 	invocationId: string,
 	invalidateContentCache?: (tags: string[]) => Promise<void>,
+	hookName?: string,
 ): void {
-	contentActionCallbacks().get(runtimeId)?.begin?.(pluginId, invocationId, invalidateContentCache);
+	contentActionCallbacks()
+		.get(runtimeId)
+		?.begin?.(pluginId, invocationId, invalidateContentCache, hookName);
 }
 
 export function flushContentActionCallbacks(
@@ -426,17 +429,17 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		collection: string,
 		data: Record<string, unknown>,
 		options?: Record<string, unknown>,
-		originHook?: string,
+		invocationId?: string,
 	) {
-		return this.#run("content/create", { collection, data, options, originHook });
+		return this.#run("content/create", { collection, data, options, invocationId });
 	}
 
 	contentUpdate(collection: string, id: string, data: Record<string, unknown>) {
 		return this.#run("content/update", { collection, id, data });
 	}
 
-	contentDelete(collection: string, id: string) {
-		return this.#run("content/delete", { collection, id });
+	contentDelete(collection: string, id: string, invocationId?: string) {
+		return this.#run("content/delete", { collection, id, invocationId });
 	}
 
 	contentGetVersioned(collection: string, id: string) {

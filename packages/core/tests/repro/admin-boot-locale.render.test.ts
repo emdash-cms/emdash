@@ -1,3 +1,4 @@
+import { loadServerMessages, translateAdminShellStrings } from "@emdash-cms/admin/locales/server";
 import type { Messages } from "@lingui/core";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,8 +9,8 @@ vi.mock("@emdash-cms/admin/locales/server", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("@emdash-cms/admin/locales/server")>();
 	return {
 		...actual,
-		loadMessages: async (locale: string) =>
-			catalogOverrides.get(locale) ?? (await actual.loadMessages(locale)),
+		loadServerMessages: async (locale: string) =>
+			catalogOverrides.get(locale) ?? (await actual.loadServerMessages(locale)),
 	};
 });
 
@@ -63,6 +64,11 @@ describe("admin boot shell localization", () => {
 		expect(html).toContain('dir="ltr"');
 		expect(html).toContain("<title>Administración de Acme</title>");
 		expect(extractBootLoaderText(html)).toBe("Cargando Acme...");
+		const islandProps = html.match(/<astro-island[^>]*\bprops="([^"]*)"/)?.[1];
+		expect(islandProps).toBeDefined();
+		expect(islandProps).toContain("es-419");
+		expect(islandProps).not.toContain("messages");
+		expect(islandProps).not.toContain("adminShell.pageTitle");
 	});
 
 	it("renders RTL locale strings and falls back to EmDash when siteName is omitted", async () => {
@@ -87,5 +93,18 @@ describe("admin boot shell localization", () => {
 		expect(html).toContain('lang="fr"');
 		expect(html).toContain("<title>Mon Site Admin</title>");
 		expect(extractBootLoaderText(html)).toBe("Loading Mon Site...");
+	});
+
+	it("renders the boot shell through the real loadServerMessages path without serializing messages", async () => {
+		const html = await renderAdmin({ acceptLanguage: "de", siteName: "Acme" });
+		const expected = translateAdminShellStrings("de", await loadServerMessages("de"), "Acme");
+
+		expect(html).toContain('lang="de"');
+		expect(html).toContain('dir="ltr"');
+		expect(html).toContain(`<title>${expected.pageTitle}</title>`);
+		expect(extractBootLoaderText(html)).toBe(expected.loading);
+		const islandProps = html.match(/<astro-island[^>]*\bprops="([^"]*)"/)?.[1];
+		expect(islandProps).toBeDefined();
+		expect(islandProps).not.toContain("messages");
 	});
 });

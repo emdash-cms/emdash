@@ -77,6 +77,38 @@ export function readAdminLocaleManifest(adminDistPath: string): AdminLocaleManif
 }
 
 /**
+ * Read the optional `serverLocales` map from the admin locale manifest, mapping
+ * each locale code to its server-only catalog chunk. Returns `undefined` if an
+ * older manifest does not include `serverLocales`.
+ */
+export function readAdminServerLocaleManifest(
+	adminDistPath: string,
+): AdminLocaleManifest | undefined {
+	const { manifestPath, parsed } = readManifestJson(adminDistPath);
+	const serverLocales =
+		typeof parsed === "object" && parsed !== null && "serverLocales" in parsed
+			? parsed.serverLocales
+			: undefined;
+	if (serverLocales === undefined) return undefined;
+	if (!isStringRecord(serverLocales) || !Object.hasOwn(serverLocales, SOURCE_LOCALE)) {
+		throw new Error(
+			`The admin locale manifest at ${manifestPath} is invalid: expected "serverLocales" to map ` +
+				`locale codes to chunk files, including "${SOURCE_LOCALE}". ` +
+				"Reinstall or rebuild @emdash-cms/admin.",
+		);
+	}
+	for (const [code, chunk] of Object.entries(serverLocales)) {
+		if (!existsSync(resolve(adminDistPath, chunk))) {
+			throw new Error(
+				`The admin locale manifest at ${manifestPath} lists "${chunk}" for "${code}", ` +
+					"but that file does not exist. Reinstall or rebuild @emdash-cms/admin.",
+			);
+		}
+	}
+	return serverLocales;
+}
+
+/**
  * Read the optional `dateLocales` map from the admin locale manifest, mapping
  * each locale code to its `react-day-picker/locale/*` specifier. Returns
  * `undefined` if an older manifest does not include `dateLocales`.
@@ -211,6 +243,7 @@ interface AdminLocaleResolverOptions {
 	adminSourcePath?: string;
 	locales: readonly string[];
 	manifest: AdminLocaleManifest;
+	serverManifest?: AdminLocaleManifest;
 	dateLocales?: AdminDateLocaleManifest;
 }
 
@@ -219,13 +252,17 @@ interface AdminLocaleResolverOptions {
  * locale's catalog and stubs excluded `react-day-picker/locale/*` imports, so
  * excluded locales are never bundled. Covers both the built admin package
  * (hashed chunks listed in the manifest) and, in dev, the admin source
- * (`./<code>/messages.mjs`).
+ * (`./<code>/messages.mjs` and `./<code>/server-messages.mjs`).
  */
 export function createAdminLocaleResolverPlugin(options: AdminLocaleResolverOptions): Plugin {
-	const { manifest, dateLocales } = options;
+	const { manifest, serverManifest, dateLocales } = options;
 	const sourceLocaleChunk = manifest[SOURCE_LOCALE];
 	if (sourceLocaleChunk === undefined) {
 		throw new Error(`The admin locale manifest has no "${SOURCE_LOCALE}" catalog.`);
+	}
+	const sourceServerLocaleChunk = serverManifest?.[SOURCE_LOCALE];
+	if (serverManifest && sourceServerLocaleChunk === undefined) {
+		throw new Error(`The admin server locale manifest has no "${SOURCE_LOCALE}" catalog.`);
 	}
 
 	const allowed = new Set(options.locales);
@@ -240,6 +277,16 @@ export function createAdminLocaleResolverPlugin(options: AdminLocaleResolverOpti
 				posix.join(sourceDir, "locales", code, "messages.mjs"),
 				posix.join(distDir, "locales", SOURCE_LOCALE, "messages.mjs"),
 			);
+			redirects.set(
+				posix.join(sourceDir, "locales", code, "server-messages.mjs"),
+				posix.join(distDir, "locales", SOURCE_LOCALE, "server-messages.mjs"),
+			);
+		}
+	}
+	if (serverManifest && sourceServerLocaleChunk !== undefined) {
+		for (const [code, chunk] of Object.entries(serverManifest)) {
+			if (code === SOURCE_LOCALE || allowed.has(code)) continue;
+			redirects.set(posix.join(distDir, chunk), posix.join(distDir, sourceServerLocaleChunk));
 		}
 	}
 

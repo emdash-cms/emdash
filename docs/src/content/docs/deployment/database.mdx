@@ -93,16 +93,24 @@ export default defineConfig({
 
 ### Configuration
 
-| Option           | Type     | Default              | Description                           |
-| ---------------- | -------- | -------------------- | ------------------------------------- |
-| `binding`        | `string` | —                    | D1 binding name from `wrangler.jsonc` |
-| `session`        | `string` | `"disabled"`         | D1 Sessions API mode (see below)      |
-| `bookmarkCookie` | `string` | `"__em_d1_bookmark"` | Cookie name for session bookmarks     |
-| `coalesce`       | `boolean` | `false`             | Experimental: batch reads issued together into one round trip (see below) |
+| Option           | Type      | Default              | Description                                                              |
+| ---------------- | --------- | -------------------- | ------------------------------------------------------------------------ |
+| `binding`        | `string`  | —                    | D1 binding name from `cloudflare.config.ts` (or `wrangler.jsonc`)        |
+| `session`        | `string`  | `"disabled"`         | D1 Sessions API mode (see below)                                         |
+| `bookmarkCookie` | `string`  | `"__em_d1_bookmark"` | Cookie name for session bookmarks                                        |
+| `coalesce`       | `boolean` | `false`              | Experimental: batch reads issued together into one round trip (see below) |
 
-### Wrangler binding
+### Cloudflare binding
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    DB: bindings.d1({
+      name: "emdash-db",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -124,7 +132,7 @@ export default defineConfig({
   </TabItem>
 </Tabs>
 
-Wrangler can provision a missing D1 database from this binding during deployment. EmDash migrations are a separate step. Follow [Deploy to Cloudflare](/deployment/cloudflare/) for the complete binding set and [Manage core database migrations](/deployment/core-migrations/) for the migration runbook.
+The Cloudflare CLI (`cf deploy`) and Wrangler can provision a missing D1 database from this binding during deployment. EmDash migrations are a separate step. Follow [Deploy to Cloudflare](/deployment/cloudflare/) for the complete binding set and [Manage core database migrations](/deployment/core-migrations/) for the migration runbook.
 
 ### Read replicas
 
@@ -386,7 +394,7 @@ export default defineConfig({
 
 ### Setup
 
-First [prepare the PostgreSQL role](#database-role-requirements). Then create the Hyperdrive configuration with that role's connection string and add the binding to your Wrangler config:
+First [prepare the PostgreSQL role](#database-role-requirements). Then create the Hyperdrive configuration with that role's connection string and add the binding to your Cloudflare config:
 
 ```sh
 wrangler hyperdrive create emdash-db \
@@ -395,6 +403,14 @@ wrangler hyperdrive create emdash-db \
 ```
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    HYPERDRIVE: bindings.hyperdrive({
+      id: "<your-hyperdrive-id>",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -428,6 +444,11 @@ wrangler hyperdrive create emdash-db \
 
 <Aside type="tip" title="Co-locate the Worker with your database">
 	The request path makes multiple round trips, so pair the deploy with a [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement/) hint to run the Worker in the Cloudflare data center closest to your database's region:
+
+    ```ts
+    // cloudflare.config.ts (worker.placement)
+    placement: { region: "aws:us-east-1" }
+    ```
 
     ```jsonc
     // wrangler.jsonc
@@ -463,14 +484,29 @@ wrangler hyperdrive create emdash-db-cached \
   --connection-string "postgres://user:password@host/db?sslmode=verify-full"
 ```
 
-```jsonc title="wrangler.jsonc"
-{
-	"hyperdrive": [
-		{ "binding": "HYPERDRIVE", "id": "<caching-disabled-id>" },
-		{ "binding": "HYPERDRIVE_CACHED", "id": "<caching-enabled-id>" }
-	]
-}
-```
+<Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    HYPERDRIVE: bindings.hyperdrive({
+      id: "<caching-disabled-id>",
+    }),
+    HYPERDRIVE_CACHED: bindings.hyperdrive({
+      id: "<caching-enabled-id>",
+    }),
+    ```
+  </TabItem>
+  <TabItem label="wrangler.jsonc">
+    ```jsonc
+    {
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "<caching-disabled-id>" },
+        { "binding": "HYPERDRIVE_CACHED", "id": "<caching-enabled-id>" }
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
 
 ```js title="astro.config.mjs"
 database: hyperdrive({ binding: "HYPERDRIVE", cachedBinding: "HYPERDRIVE_CACHED" });

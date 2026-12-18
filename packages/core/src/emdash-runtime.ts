@@ -122,7 +122,11 @@ import {
 	toScheduledRejectionReason,
 	type ScheduledPolicyRejection,
 } from "./plugins/content-policy.js";
-import { createCommentAccess, createTaxonomyAccessWithWrite } from "./plugins/context.js";
+import {
+	createCommentAccess,
+	createTaxonomyAccessWithWrite,
+	normalizeHostPattern,
+} from "./plugins/context.js";
 import type { ContentActionCallbacks, ContentWriteGuard } from "./plugins/context.js";
 import type { PluginContentCacheInvalidator } from "./plugins/routes.js";
 import {
@@ -193,6 +197,16 @@ function assertPluginCommentStatus(
 			code: "COMMENT_STATUS_INVALID",
 		});
 	}
+}
+
+function refusePluginStatusWrite(input: ContentWriteInput): void {
+	if (!Object.hasOwn(input, "status")) return;
+	throw Object.assign(
+		new Error(
+			"status cannot be set in content data; use content.publish(), content.unpublish() or content.schedule()",
+		),
+		{ name: "VALIDATION_ERROR", code: "VALIDATION_ERROR" },
+	);
 }
 
 function getLocaleCasingRepairVersion(locales: readonly string[]): string | null {
@@ -479,6 +493,14 @@ function hasDraftDataChanged(params: {
 const ARRAY_FIELD_TYPES = new Set<string>(["portableText", "multiSelect", "repeater"]);
 const MAX_DRAFT_STAGE_ATTEMPTS = 32;
 const PLUGIN_INVOCATION_RELEASE_GRACE_MS = 60_000;
+
+function isContentSaveHook(hookName: string | undefined): boolean {
+	return hookName === "content:beforeSave" || hookName === "content:afterSave";
+}
+
+function isContentDeleteHook(hookName: string | undefined): boolean {
+	return hookName === "content:beforeDelete" || hookName === "content:afterDelete";
+}
 /** Publish errors a scheduled retry cannot clear: the entry has to change first. */
 const SCHEDULED_REFUSAL_CODES: ReadonlySet<string> = new Set(["VALIDATION_ERROR", "SLUG_CONFLICT"]);
 
@@ -1008,7 +1030,7 @@ function allowedBrowserImageHosts(
 		return ["*"];
 	}
 	if (capabilities.includes("network:request") || capabilities.includes("network:fetch")) {
-		return allowedHosts;
+		return allowedHosts.flatMap((pattern) => normalizeHostPattern(pattern) ?? []);
 	}
 	return [];
 }
@@ -1061,6 +1083,8 @@ export class EmDashRuntime {
 		string,
 		PluginContentCacheInvalidator
 	>();
+	/** The hook each running sandbox hook invocation was started for, by invocation key. */
+	private readonly pluginInvocationHooks = new Map<string, string>();
 	private pluginContentCacheInvalidator?: PluginContentCacheInvalidator;
 
 	/**
@@ -5320,7 +5344,12 @@ export class EmDashRuntime {
 	private async trashEntry(
 		collection: string,
 		id: string,
-		options: { skipHooks?: boolean; exactId?: boolean; actor?: ActorInfo } = {},
+		options: {
+			skipHooks?: boolean;
+			skipAfterDelete?: boolean;
+			exactId?: boolean;
+			actor?: ActorInfo;
+		} = {},
 	) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
@@ -5348,7 +5377,7 @@ export class EmDashRuntime {
 		}
 
 		// Run afterDelete hooks (deferred past the response via after())
-		if (!options.skipHooks && result.success) {
+		if (!options.skipHooks && !options.skipAfterDelete && result.success) {
 			this.runAfterDeleteHooks(id, collection, false, options.actor);
 		}
 
@@ -5364,8 +5393,13 @@ export class EmDashRuntime {
 		currentRuntime: () => EmDashRuntime | null = requireRuntime,
 	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
 		const contentActions: ContentActionCallbacks = {
-			begin: (pluginId, invocationId, invalidateContentCache) =>
-				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
+			begin: (pluginId, invocationId, invalidateContentCache, hookName) =>
+				requireRuntime().beginPluginInvocation(
+					pluginId,
+					invocationId,
+					invalidateContentCache,
+					hookName,
+				),
 			flush: (pluginId, invocationId, final) =>
 				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
 			invalidateMedia: async (pluginId, storageKey, invocationId, invalidateContentCache) =>
@@ -5417,8 +5451,8 @@ export class EmDashRuntime {
 				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
 			update: (pluginId, collection, id, data) =>
 				requireRuntime().pluginContentUpdate(pluginId, collection, id, data),
-			delete: (pluginId, collection, id) =>
-				requireRuntime().pluginContentDelete(pluginId, collection, id),
+			delete: (pluginId, collection, id, invocationId) =>
+				requireRuntime().pluginContentDelete(pluginId, collection, id, invocationId),
 			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
 				requireRuntime().pluginRestore(
 					pluginId,
@@ -5441,6 +5475,7 @@ export class EmDashRuntime {
 		input: ContentWriteInput,
 		options?: Parameters<PluginContentCreateCallback>[3],
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		const { seo, ...data } = input;
 		const result = await this.handleContentCreate(
 			collection,
@@ -5452,7 +5487,7 @@ export class EmDashRuntime {
 			},
 			{
 				skipSaveHooks: options?.sandboxOrigin
-					? options.originHook !== undefined
+					? isContentSaveHook(this.pluginInvocationHook(pluginId, options.invocationId))
 					: getActiveContentSaveHookName() != null,
 				excludeAfterSavePluginId: pluginId,
 			},
@@ -5482,9 +5517,9 @@ export class EmDashRuntime {
 
 	/**
 	 * Save a sandboxed plugin's update to an entry the way the REST API saves
-	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
-	 * is the entry's status; a `status` of another type is ignored. Every other
-	 * key, including `seo`, is a field value. Content save hooks do not run.
+	 * one. `slug` in the plugin's data is the entry's slug. `status` is refused:
+	 * publication state changes only through the publish operations. Every
+	 * other key, including `seo`, is a field value. Content save hooks do not run.
 	 */
 	async pluginContentUpdate(
 		_pluginId: string,
@@ -5492,20 +5527,20 @@ export class EmDashRuntime {
 		id: string,
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
+		refusePluginStatusWrite(input);
 		if (!(await this.pluginWriteTargetExists(collection, id))) {
 			throw Object.assign(new Error(`Content item not found: ${id}`), {
 				name: "NOT_FOUND",
 				code: "NOT_FOUND",
 			});
 		}
-		const { slug, status, ...data } = input;
+		const { slug, ...data } = input;
 		const result = await this.handleContentUpdate(
 			collection,
 			id,
 			{
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
-				...(typeof status === "string" ? { status } : {}),
 			},
 			{ skipSaveHooks: true, exactId: true },
 		);
@@ -5519,13 +5554,23 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Move an entry to Trash for a sandboxed plugin the way the REST API does.
-	 * Resolves `false` when there is no such entry. Content delete hooks do not run.
+	 * Move an entry to Trash for a sandboxed plugin the way the REST API does,
+	 * running the `content:beforeDelete` hooks so they can stop it. Resolves
+	 * `false` when there is no such entry. `content:afterDelete` hooks don't run:
+	 * they act with other plugins' credentials, such as removing syndicated
+	 * copies, which `content:write` alone must not trigger. When the host started
+	 * the calling invocation for a content delete hook, no delete hooks run.
 	 */
-	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
+	async pluginContentDelete(
+		pluginId: string,
+		collection: string,
+		id: string,
+		invocationId?: string,
+	): Promise<boolean> {
 		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const skipHooks = isContentDeleteHook(this.pluginInvocationHook(pluginId, invocationId));
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
-			this.trashEntry(collection, id, { skipHooks: true, exactId: true }),
+			this.trashEntry(collection, id, { skipHooks, skipAfterDelete: true, exactId: true }),
 		);
 		if (result.success) return true;
 		if (result.error.code === "NOT_FOUND") return false;
@@ -7404,8 +7449,13 @@ export class EmDashRuntime {
 		if (!actions || !invalidateContentCache) return actions;
 		return {
 			...actions,
-			begin: (pluginId, invocationId, invocationInvalidator) =>
-				actions.begin?.(pluginId, invocationId, invocationInvalidator ?? invalidateContentCache),
+			begin: (pluginId, invocationId, invocationInvalidator, hookName) =>
+				actions.begin?.(
+					pluginId,
+					invocationId,
+					invocationInvalidator ?? invalidateContentCache,
+					hookName,
+				),
 			invalidateMedia: (pluginId, storageKey, invocationId) =>
 				actions.invalidateMedia?.(pluginId, storageKey, invocationId, invalidateContentCache) ??
 				Promise.resolve(),
@@ -8006,6 +8056,7 @@ export class EmDashRuntime {
 		pluginId: string,
 		invocationId: string,
 		invalidateContentCache?: PluginContentCacheInvalidator,
+		hookName?: string,
 	): void {
 		const key = this.pluginInvocationKey(pluginId, invocationId);
 		this.pendingPluginAfterHooks.delete(key);
@@ -8013,7 +8064,22 @@ export class EmDashRuntime {
 		if (invalidateContentCache)
 			this.pluginInvocationCacheInvalidators.set(key, invalidateContentCache);
 		else this.pluginInvocationCacheInvalidators.delete(key);
+		if (hookName) this.pluginInvocationHooks.set(key, hookName);
+		else this.pluginInvocationHooks.delete(key);
 		this.activePluginInvocations.add(key);
+	}
+
+	/**
+	 * The hook the host started a running sandbox invocation for. Undefined for
+	 * a route invocation, or an invocation ID the host did not start.
+	 */
+	private pluginInvocationHook(
+		pluginId: string,
+		invocationId: string | undefined,
+	): string | undefined {
+		if (!invocationId) return undefined;
+		const key = this.pluginInvocationKey(pluginId, invocationId);
+		return this.activePluginInvocations.has(key) ? this.pluginInvocationHooks.get(key) : undefined;
 	}
 
 	private flushPluginAfterHooks(
@@ -8031,6 +8097,7 @@ export class EmDashRuntime {
 			this.releasedPluginInvocations.delete(key);
 			this.activePluginInvocations.delete(key);
 			this.pluginInvocationCacheInvalidators.delete(key);
+			this.pluginInvocationHooks.delete(key);
 		} else {
 			const timer = setTimeout(() => {
 				const late = this.pendingPluginAfterHooks.get(key) ?? [];
@@ -8039,6 +8106,7 @@ export class EmDashRuntime {
 				this.releasedPluginInvocations.delete(key);
 				this.activePluginInvocations.delete(key);
 				this.pluginInvocationCacheInvalidators.delete(key);
+				this.pluginInvocationHooks.delete(key);
 			}, PLUGIN_INVOCATION_RELEASE_GRACE_MS);
 			if (typeof timer === "object") timer.unref();
 		}

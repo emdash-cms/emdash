@@ -491,7 +491,8 @@ describe("PUT /media/:id/replace", () => {
 	it.each([
 		{ label: "1011-character key", key: `${"a".repeat(1007)}.png`, cacheable: true },
 		{ label: "1012-character key", key: `${"a".repeat(1008)}.png`, cacheable: false },
-		{ label: "nested key", key: "media/hero.png", cacheable: false },
+		{ label: "nested key", key: "media/hero.png", cacheable: true },
+		{ label: "key with comma", key: "hero,1.png", cacheable: false },
 	])("replaces a $label and purges only eligible tags", async ({ key, cacheable }) => {
 		const original = await createImage({ storageKey: key });
 		const cache = routeCache();
