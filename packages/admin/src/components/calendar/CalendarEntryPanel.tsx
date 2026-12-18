@@ -42,7 +42,7 @@ import {
 import { canPublishEntry } from "../../lib/content-permissions.js";
 import { invalidateContentViews } from "../../lib/invalidate-content-views.js";
 import { openPreviewWindow } from "../../lib/preview-window.js";
-import { contentUrl } from "../../lib/url.js";
+import { contentUrl, editorPreviewUrl } from "../../lib/url.js";
 import { cn } from "../../lib/utils.js";
 import { getLocaleLabel } from "../../locales/index.js";
 import { getMutationError } from "../DialogError.js";
@@ -279,13 +279,15 @@ function CalendarEntryPanelContent({
 	};
 	const liveUrl =
 		item.state === "published" && entry?.slug
-			? contentUrl(item.collection, entry.slug, urlPatterns[item.collection], {
-					locale: item.locale,
-					i18n,
-					id: item.id,
-					date: entry.publishedAt,
-					basePath,
-				})
+			? editorPreviewUrl(
+					contentUrl(item.collection, entry.slug, urlPatterns[item.collection], {
+						locale: item.locale,
+						i18n,
+						id: item.id,
+						date: entry.publishedAt,
+						basePath,
+					}),
+				)
 			: undefined;
 
 	const others = (translations.data?.translations ?? []).filter(

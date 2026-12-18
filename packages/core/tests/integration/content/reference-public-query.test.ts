@@ -269,6 +269,23 @@ describeEachDialect("public reference queries", (dialect) => {
 		expect(preview.related_pages?.entries.map((entry) => entry.slug)).toEqual(["page-two"]);
 	});
 
+	it("resolves draft references outside editing controls", async () => {
+		const published = await createPage("Page One");
+		const staged = await createPage("Page Two");
+		const post = await createPost("Hello", [published.id]);
+
+		const updated = await runtime.handleContentUpdate("posts", post.id, {
+			references: { related_pages: [staged.id] },
+		});
+		if (!updated.success) throw new Error("Post update failed");
+
+		const draft = await runWithContext({ editMode: false, draftMode: true, db }, () =>
+			getEmDashReferences("posts", post.id, "related_pages"),
+		);
+
+		expect(draft.entries.map((entry) => entry.id)).toEqual(["page-two"]);
+	});
+
 	it("pages a selection and walks it with the cursor it returns", async () => {
 		const pageIds: string[] = [];
 		for (const title of ["Page One", "Page Two", "Page Three"]) {
