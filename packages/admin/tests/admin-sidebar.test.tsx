@@ -11,6 +11,7 @@ import "../dist/styles.css";
 import { ThemeProvider } from "../src/components/ThemeProvider";
 import type { AdminManifest } from "../src/lib/api";
 import { createAdminRouter } from "../src/router";
+import { focusRingClearance } from "./utils/focus-ring.js";
 import { render } from "./utils/render.tsx";
 
 const manifest: AdminManifest = {
@@ -215,6 +216,23 @@ describe("admin sidebar", () => {
 		await vi.waitFor(() =>
 			expect(adminGroup.getBoundingClientRect().height).toBeLessThanOrEqual(2),
 		);
+	});
+
+	it("rings each kind of sidebar row it focuses from the keyboard", async () => {
+		const screen = await renderAdmin();
+		const rows = [
+			screen.getByRole("link", { name: "Dashboard" }),
+			screen.getByRole("button", { name: "Content", exact: true }),
+			screen.getByRole("button", { name: "Blog" }),
+			screen.getByRole("link", { name: "Posts" }),
+		];
+		await userEvent.keyboard("{Tab}");
+		for (const row of rows) {
+			const element = row.element() as HTMLElement;
+			element.focus();
+			expect(element.matches(":focus-visible")).toBe(true);
+			await vi.waitFor(() => expect(focusRingClearance(element).drawn).toBe(true));
+		}
 	});
 
 	it("keeps a wide saved sidebar inside a narrow phone", async () => {
