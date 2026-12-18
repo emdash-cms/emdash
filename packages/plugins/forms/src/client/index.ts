@@ -408,27 +408,45 @@ function validateVisibleFields(form: HTMLFormElement): boolean {
 function showFieldError(form: HTMLFormElement, fieldName: string, message: string) {
 	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
 	if (errorEl) errorEl.textContent = message;
-	for (const control of fieldControls(form, fieldName)) {
-		control.setAttribute("aria-invalid", "true");
+	for (const target of invalidTargets(form, fieldName)) {
+		target.setAttribute("aria-invalid", "true");
 	}
 }
 
 function clearFieldError(form: HTMLFormElement, fieldName: string) {
 	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
 	if (errorEl) errorEl.textContent = "";
-	for (const control of fieldControls(form, fieldName)) {
-		control.removeAttribute("aria-invalid");
+	for (const target of invalidTargets(form, fieldName)) {
+		target.removeAttribute("aria-invalid");
 	}
 }
 
-/** Every control submitted under a field name: one for most fields, one per option for radios and checkbox groups */
+/**
+ * Where a field's invalid state goes. ARIA does not support `aria-invalid` on the radio role, so a radio field
+ * marks its radiogroup instead; other fields mark each control.
+ */
+function invalidTargets(form: HTMLFormElement, fieldName: string): Element[] {
+	const controls = fieldControls(form, fieldName);
+	const group = controls[0]?.closest('[role="radiogroup"]');
+	const isRadio = controls[0] instanceof HTMLInputElement && controls[0].type === "radio";
+	return isRadio && group ? [group] : controls;
+}
+
+/**
+ * Every control submitted under a field name: one for most fields, one per option for radios and checkbox groups.
+ * Uses the native `elements` getter: browsers expose named controls as form properties, so a field named
+ * "elements" shadows `form.elements`.
+ */
 function fieldControls(form: HTMLFormElement, fieldName: string): Element[] {
-	const item = form.elements.namedItem(fieldName);
+	const elements = Object.getOwnPropertyDescriptor(
+		HTMLFormElement.prototype,
+		"elements",
+	)?.get?.call(form) as HTMLFormControlsCollection | undefined;
+	const item = elements?.namedItem(fieldName);
 	if (!item) return [];
 	return item instanceof RadioNodeList ? [...item].filter((n) => n instanceof Element) : [item];
 }
 
-/** Clears every field's error and invalid state, e.g. before a new attempt or after a reset */
 function clearAllFieldErrors(form: HTMLFormElement) {
 	form.querySelectorAll("[data-error-for]").forEach((el) => {
 		el.textContent = "";
@@ -453,12 +471,13 @@ const INVALID_CONTROL = '[aria-invalid="true"]:not([type="hidden"]):not(:disable
 function focusFirstInvalid(form: HTMLFormElement) {
 	const visible = form.querySelector<HTMLElement>(`[data-page]:not([hidden]) ${INVALID_CONTROL}`);
 	if (visible) {
-		visible.focus();
+		focusableControl(visible).focus();
 		return;
 	}
 
-	const control = form.querySelector<HTMLElement>(INVALID_CONTROL);
-	if (!control) return;
+	const invalid = form.querySelector<HTMLElement>(INVALID_CONTROL);
+	if (!invalid) return;
+	const control = focusableControl(invalid);
 
 	const page = control.closest<HTMLElement>("[data-page]");
 	if (page?.hidden) {
@@ -468,6 +487,16 @@ function focusFirstInvalid(form: HTMLFormElement) {
 		history.pushState({ ecFormPage: index, ecFormId: form.dataset.formId }, "");
 	}
 	control.focus();
+}
+
+/** A radiogroup cannot take focus; its checked radio, or else its first, does */
+function focusableControl(invalid: HTMLElement): HTMLElement {
+	if (invalid.getAttribute("role") !== "radiogroup") return invalid;
+	return (
+		invalid.querySelector<HTMLElement>('input[type="radio"]:checked') ??
+		invalid.querySelector<HTMLElement>('input[type="radio"]') ??
+		invalid
+	);
 }
 
 function showErrors(form: HTMLFormElement, errors: Array<{ field: string; message: string }>) {

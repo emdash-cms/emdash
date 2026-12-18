@@ -64,11 +64,43 @@ describe("field errors", () => {
 		form.requestSubmit();
 
 		const email = form.querySelector<HTMLInputElement>('[name="email"]')!;
-		const radios = [...form.querySelectorAll<HTMLInputElement>('[name="reply"]')];
 		expect(email.getAttribute("aria-invalid")).toBe("true");
-		expect(radios.map((r) => r.getAttribute("aria-invalid"))).toEqual(["true", "true"]);
+		expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-invalid")).toBe("true");
 		expect(form.querySelector('[name="name"]')!.hasAttribute("aria-invalid")).toBe(false);
 		expect(document.activeElement).toBe(email);
+	});
+
+	test("marks a radio group invalid on the group, not on each radio, and focuses its first radio", () => {
+		const form = embed(singlePage);
+		form.querySelector<HTMLInputElement>('[name="email"]')!.value = "a@example.com";
+		form.requestSubmit();
+
+		const radios = [...form.querySelectorAll<HTMLInputElement>('[name="reply"]')];
+		expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-invalid")).toBe("true");
+		expect(radios.map((r) => r.hasAttribute("aria-invalid"))).toEqual([false, false]);
+		expect(document.activeElement).toBe(radios[0]);
+	});
+
+	test('handles a field named "elements", which shadows form.elements', () => {
+		const form = embed(`
+			<form class="ec-form" method="POST" action="/submit" data-ec-form data-form-id="shadow">
+				<fieldset data-page="0">
+					<input type="text" name="elements" required />
+					<span data-error-for="elements"></span>
+				</fieldset>
+				<button type="submit" class="ec-form-submit">Send</button>
+			</form>`);
+		const field = form.querySelector<HTMLInputElement>('[name="elements"]')!;
+		// Browsers expose named controls as form properties; jsdom does not, so the shadowing is recreated here
+		Object.defineProperty(form, "elements", { value: field, configurable: true });
+		form.requestSubmit();
+
+		expect(field.getAttribute("aria-invalid")).toBe("true");
+		expect(document.activeElement).toBe(field);
+
+		field.value = "x";
+		field.dispatchEvent(new Event("input", { bubbles: true }));
+		expect(field.hasAttribute("aria-invalid")).toBe(false);
 	});
 
 	test("clears the invalid state with the error once the reader edits the field", () => {
@@ -81,8 +113,7 @@ describe("field errors", () => {
 
 		expect(email.hasAttribute("aria-invalid")).toBe(false);
 		expect(form.querySelector('[data-error-for="email"]')!.textContent).toBe("");
-		const radio = form.querySelector<HTMLInputElement>('[name="reply"]')!;
-		expect(radio.getAttribute("aria-invalid")).toBe("true");
+		expect(form.querySelector('[role="radiogroup"]')!.getAttribute("aria-invalid")).toBe("true");
 	});
 
 	test("focuses the first invalid field when Next is refused", () => {

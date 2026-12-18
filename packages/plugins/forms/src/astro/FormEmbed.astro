@@ -51,7 +51,6 @@ function fieldId(name: string): string {
 	return `${formId}-${name}-${instance}`;
 }
 
-/** Ids of the help text and error message that describe a field's control, or its group for radios and checkboxes */
 function describedBy(field: FormField): string {
 	const id = fieldId(field.name);
 	return field.helpText ? `${id}-help ${id}-error` : `${id}-error`;
