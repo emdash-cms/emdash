@@ -10,7 +10,7 @@ import {
 	extractHeadings,
 	findCurrentHeadingIndex,
 } from "../../src/components/editor/DocumentOutline";
-import { countWords } from "../../src/components/PortableTextEditor";
+import { countWords } from "../../src/components/PortableTextEditor.js";
 import { Sidebar, useSidebar } from "../../src/components/Sidebar";
 import { render } from "../utils/render.tsx";
 
