@@ -97,6 +97,12 @@ function resizeHandle(): HTMLElement {
 	return handle;
 }
 
+function dragHandle(type: "pointerdown" | "pointermove" | "pointerup", clientX: number) {
+	resizeHandle().dispatchEvent(
+		new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX, clientY: 400 }),
+	);
+}
+
 async function collapseToRail(screen: Screen) {
 	await screen.getByRole("button", { name: "Collapse sidebar" }).click();
 	await expect.element(screen.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
@@ -163,9 +169,31 @@ describe("admin sidebar", () => {
 		await expect.element(handle).toHaveAttribute("aria-valuenow", "242");
 		await vi.waitFor(() => expect(navigation().getBoundingClientRect().width).toBe(242));
 
+		for (let step = 0; step < 6; step++) await userEvent.keyboard("{ArrowLeft}");
+		await expect.element(handle).toHaveAttribute("aria-valuenow", "200");
+		await expect.element(handle).not.toHaveAttribute("aria-valuetext");
+
 		await userEvent.keyboard("{Home}");
 		await expect.element(handle).toHaveAttribute("aria-valuetext", "Collapsed to icons");
 		await expect.element(handle).toHaveAttribute("aria-valuenow", "200");
+	});
+
+	it("holds a drag at the minimum width until it pulls well past it", async () => {
+		const screen = await renderAdmin();
+		const start = resizeHandle().getBoundingClientRect();
+		const x = start.left + start.width / 2;
+
+		dragHandle("pointerdown", x);
+		dragHandle("pointermove", x - 90);
+		await vi.waitFor(() => expect(navigation().getBoundingClientRect().width).toBe(200));
+		expect(navigation().dataset.state).toBe("expanded");
+
+		dragHandle("pointermove", x - 110);
+		await vi.waitFor(() => expect(navigation().dataset.state).toBe("collapsed"));
+		dragHandle("pointerup", x - 110);
+
+		await screen.getByRole("button", { name: "Expand sidebar" }).click();
+		await vi.waitFor(() => expect(navigation().getBoundingClientRect().width).toBe(232));
 	});
 
 	it("lets the pointer pass over the resize handle while the rail peeks", async () => {

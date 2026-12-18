@@ -180,6 +180,8 @@ export function Shell({ children, manifest }: ShellProps) {
 						"--sidebar-bg": "var(--color-kumo-elevated)",
 						"--sidebar-active-bg": "var(--color-emdash-sidebar-active)",
 						"--emdash-sidebar-sheet-width": "min(var(--sidebar-width), calc(100vw - 3rem))",
+						// Kumo's default ease-in-out barely moves for the first frames, which reads as lag.
+						"--sidebar-easing": "cubic-bezier(0.2, 0, 0, 1)",
 						height: "100svh",
 						minHeight: "0",
 						overflow: "hidden",
