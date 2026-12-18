@@ -700,11 +700,13 @@ class CloudflareProvider implements FleetProvider {
 				`The project consumes the queue ${queue}. A queue has one consumer, so the sites can't share one, and this provider doesn't give each site its own.`,
 			);
 		}
+		// `sharedBindings` doesn't share the site's own database and bucket.
+		const own = Object.values(this.#bindings);
 		const placed = (
 			build.format === "wrangler"
 				? storageJurisdictions(build.config)
 				: workerStorageJurisdictions(build.output.worker)
-		).find(({ binding }) => !site.sharedBindings?.includes(binding));
+		).find(({ binding }) => own.includes(binding) || !site.sharedBindings?.includes(binding));
 		if (placed) {
 			const [resource, noun] =
 				placed.type === "d1" ? ["a D1 database", "database"] : ["an R2 bucket", "bucket"];
