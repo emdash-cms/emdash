@@ -151,16 +151,29 @@ export function resolveExplicitCanonicalUrl(
 }
 
 /**
- * Compare two canonical URLs after normalizing fragments and origin case.
- * Used to detect whether an editor's canonical override points away from an
- * entry's own public URL (e.g. for sitemap exclusion).
+ * Compare two canonical URLs after normalizing fragments, origin case, and
+ * optional trailing-slash policy. Used to detect whether an editor's canonical
+ * override points away from an entry's own public URL (e.g. for sitemap
+ * exclusion) without dropping self-canonicals that differ only in trailing
+ * slash form.
  */
-export function canonicalUrlsMatch(a: string, b: string): boolean {
+export function canonicalUrlsMatch(
+	a: string,
+	b: string,
+	options?: { trailingSlash?: "always" | "never" | "ignore" },
+): boolean {
 	if (!URL.canParse(a) || !URL.canParse(b)) return a.trim() === b.trim();
 	const ua = new URL(a);
 	const ub = new URL(b);
 	ua.hash = "";
 	ub.hash = "";
+	if (options?.trailingSlash === "always" || options?.trailingSlash === "never") {
+		ua.pathname = normalizeCanonicalPath(ua.pathname, options.trailingSlash);
+		ub.pathname = normalizeCanonicalPath(ub.pathname, options.trailingSlash);
+	} else {
+		ua.pathname = normalizeCanonicalPath(ua.pathname, "never");
+		ub.pathname = normalizeCanonicalPath(ub.pathname, "never");
+	}
 	return ua.toString() === ub.toString();
 }
 

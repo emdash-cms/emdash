@@ -639,6 +639,12 @@ describe("sitemap-[collection].xml route", () => {
 				data: { title: "Self" },
 				status: "published",
 			});
+			const keptSlashDiff = await repo.create({
+				type: "post",
+				slug: "self-canon-slash",
+				data: { title: "Self Slash" },
+				status: "published",
+			});
 			const syndicated = await repo.create({
 				type: "post",
 				slug: "syndicated",
@@ -648,6 +654,9 @@ describe("sitemap-[collection].xml route", () => {
 			await seoRepo.upsert("post", kept.id, {
 				canonical: "https://example.com/blog/self-canon",
 			});
+			await seoRepo.upsert("post", keptSlashDiff.id, {
+				canonical: "https://example.com/blog/self-canon-slash/",
+			});
 			await seoRepo.upsert("post", syndicated.id, {
 				canonical: "https://origin.example/articles/syndicated",
 			});
@@ -656,6 +665,7 @@ describe("sitemap-[collection].xml route", () => {
 			expect(res.status).toBe(200);
 			const xml = await res.text();
 			expect(xml).toContain("<loc>https://example.com/blog/self-canon</loc>");
+			expect(xml).toContain("<loc>https://example.com/blog/self-canon-slash</loc>");
 			expect(xml).not.toContain("<loc>https://example.com/blog/syndicated</loc>");
 		});
 	});

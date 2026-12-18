@@ -139,7 +139,12 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 			// so the sitemap never lists a non-canonical page.
 			if (absolute !== null && entry.canonical) {
 				const override = resolveExplicitCanonicalUrl(entry.canonical, siteUrl);
-				if (override && !canonicalUrlsMatch(override, absolute)) {
+				if (
+					override &&
+					!canonicalUrlsMatch(override, absolute, {
+						trailingSlash: virtualConfig?.trailingSlash,
+					})
+				) {
 					urlByEntry.set(entry.id, null);
 					return null;
 				}

@@ -152,9 +152,25 @@ describe("canonical URL normalization", () => {
 		expect(
 			canonicalUrlsMatch("https://example.com/posts/a#top", "https://example.com/posts/a"),
 		).toBe(true);
+		expect(canonicalUrlsMatch("https://example.com/posts/a/", "https://example.com/posts/a")).toBe(
+			true,
+		);
+		expect(
+			canonicalUrlsMatch("https://example.com/posts/a", "https://example.com/posts/a/", {
+				trailingSlash: "always",
+			}),
+		).toBe(true);
+		expect(
+			canonicalUrlsMatch("https://example.com/posts/a/", "https://example.com/posts/a", {
+				trailingSlash: "never",
+			}),
+		).toBe(true);
 		expect(canonicalUrlsMatch("https://example.com/posts/a", "https://other.example/posts/a")).toBe(
 			false,
 		);
+		expect(
+			canonicalUrlsMatch("https://example.com/posts/a?page=2", "https://example.com/posts/a"),
+		).toBe(false);
 	});
 
 	it("preserves explicit canonical over entryPublicUrl and falls back to entryPublicUrl then request URL", () => {
