@@ -227,6 +227,13 @@ export function useFolderState() {
 	return { state, setOpen };
 }
 
+/**
+ * Kumo marks a focused row with the active-row background alone, which barely
+ * shows in dark mode. This is the ring Kumo draws on `Sidebar.Trigger`.
+ */
+const SIDEBAR_ROW_FOCUS_RING =
+	"focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset";
+
 /** Nav group headings the user has folded, remembered across visits. Groups start open. */
 export function useFoldedGroups() {
 	const [folded, setFoldedState] = React.useState(() => readSidebarPreferences().foldedGroups);
@@ -280,7 +287,10 @@ export function NavGroupSection({
 						aria-controls={menuId}
 						inert={isRail}
 						onClick={onToggle}
-						className="-mx-3 -my-1 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-2 rounded-lg py-1 ps-3.5 pe-3 text-start outline-none hover:text-kumo-default focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong"
+						className={cn(
+							"-mx-3 -my-1 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-2 rounded-lg py-1 ps-3.5 pe-3 text-start outline-none hover:text-kumo-default focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
+							SIDEBAR_ROW_FOCUS_RING,
+						)}
 					>
 						<span className="min-w-0 flex-1 truncate">{label}</span>
 						<CaretDown
@@ -328,6 +338,7 @@ function NavMenuLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
 			active={isActive}
 			tooltip={state === "collapsed" && !isMobile ? item.label : undefined}
 			icon={IconComponent}
+			className={SIDEBAR_ROW_FOCUS_RING}
 		>
 			{item.label}
 			{item.badge != null && item.badge > 0 && (
@@ -387,6 +398,7 @@ export function NavFolderMenu({
 							icon={IconComponent}
 							active={containsActive && !open}
 							onClick={onToggle}
+							className={SIDEBAR_ROW_FOCUS_RING}
 						>
 							{folder.label}
 							<KumoSidebar.MenuChevron />
@@ -396,7 +408,12 @@ export function NavFolderMenu({
 				<KumoSidebar.CollapsibleContent>
 					<KumoSidebar.MenuSub>
 						{members.map(({ item, path, active }) => (
-							<KumoSidebar.MenuSubButton key={path} href={path} active={active}>
+							<KumoSidebar.MenuSubButton
+								key={path}
+								href={path}
+								active={active}
+								className={SIDEBAR_ROW_FOCUS_RING}
+							>
 								{item.label}
 							</KumoSidebar.MenuSubButton>
 						))}
@@ -830,7 +847,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 			<KumoSidebar.Header className="px-[11px] transition-[padding] duration-(--sidebar-animation-duration) motion-reduce:transition-none group-not-data-[state=collapsed]/sidebar:px-3.5">
 				<Link
 					to="/"
-					className="flex w-[calc(var(--sidebar-width)-1.75rem)] shrink-0 items-center gap-2 overflow-hidden py-1 ps-2.5 group-data-[state=collapsed]/sidebar:-translate-x-[3px] rtl:group-data-[state=collapsed]/sidebar:translate-x-[3px]"
+					className="flex w-[calc(var(--sidebar-width)-1.75rem)] shrink-0 items-center gap-2.5 overflow-hidden py-1 ps-2.5 group-data-[state=collapsed]/sidebar:-translate-x-[3px] rtl:group-data-[state=collapsed]/sidebar:translate-x-[3px]"
 				>
 					<BrandIcon
 						logoUrl={manifest.admin?.logo}
@@ -840,7 +857,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 					/>
 					<span className="grid min-w-0 flex-1 grid-cols-[1fr] transition-[grid-template-columns] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none group-data-[state=collapsed]/sidebar:grid-cols-[0fr]">
 						<span className="min-w-0 overflow-hidden">
-							<span className="block w-[calc(var(--sidebar-width)-4.5rem)] truncate font-semibold">
+							<span className="block w-[calc(var(--sidebar-width)-4.5rem)] truncate text-base font-semibold">
 								{manifest.admin?.siteName || "EmDash"}
 							</span>
 						</span>
@@ -870,7 +887,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 				<div className="min-w-0 flex-1 overflow-hidden">
 					<p
 						data-testid="admin-version"
-						className="w-[calc(var(--sidebar-width)-5.75rem)] overflow-hidden truncate ps-2 text-[11px] text-kumo-subtle"
+						className="w-[calc(var(--sidebar-width)-5.75rem)] overflow-hidden truncate ps-1 text-[11px] text-kumo-subtle"
 					>
 						{formatAdminVersion(manifest.version, manifest.commit, manifest.admin?.footerLabel)}
 					</p>

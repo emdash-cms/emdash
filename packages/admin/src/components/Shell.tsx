@@ -178,6 +178,7 @@ export function Shell({ children, manifest }: ShellProps) {
 				style={
 					{
 						"--sidebar-bg": "var(--color-kumo-elevated)",
+						"--sidebar-active-bg": "var(--color-emdash-sidebar-active)",
 						"--emdash-sidebar-sheet-width": "min(var(--sidebar-width), calc(100vw - 3rem))",
 						height: "100svh",
 						minHeight: "0",
