@@ -61,6 +61,15 @@ describe("atproto plugin manifest", () => {
 		expect(manifest.storage.records.indexes).toContain("lastSyncedAt");
 	});
 
+	it("declares the app password as a secret setting", async () => {
+		const manifest = await loadManifest();
+		expect(manifest.admin.settingsSchema?.appPassword).toEqual({
+			type: "secret",
+			label: "App password",
+		});
+		expect(manifest.admin.settingsSchema?.handle).toMatchObject({ type: "string" });
+	});
+
 	it("declares the admin pages and widgets", async () => {
 		const manifest = await loadManifest();
 		expect(manifest.admin.pages).toHaveLength(1);
