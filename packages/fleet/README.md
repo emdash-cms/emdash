@@ -94,7 +94,7 @@ export default defineFleet({
 ```
 
 - `repositoryHosts` lists the Git hosts of the `repo` sites. A site's `repository` picks its host: `github()` handles `https://github.com/...`, `git({ origin, tokenEnv })` handles one other Git server with a token, and `git()` handles every URL that no other host claims.
-- `repository` is the address of the site's repository: an HTTPS or SSH address, or a path on this machine, without a user name or a token. The config refuses `git://` and plain `http://` to another machine, and a URL with a query, a fragment or an empty path segment. Each site has its own, so `defaults` can't set it.
+- `repository` is the address of the site's repository: an HTTPS or SSH address, or a path on this machine, without a user name or a token. The config refuses a URL with any other scheme, such as `git://` or `ftp://`, plain `http://` to another machine, and a URL with a query, a fragment or an empty path segment. Each site has its own, so `defaults` can't set it.
 - `ref` is the branch that update pull requests go to. Default: the repository's default branch.
 - `project`, for a `repo` site, is the path of the Astro project inside the repository. Default: the repository's root, whatever `defaults.project` says.
 - `commitAuthor` is the author of the commits `update` makes. Default: Git's configured identity. When the config names no author and Git has no identity, as on most CI runners, `update` stops with exit code 2 before it clones anything.

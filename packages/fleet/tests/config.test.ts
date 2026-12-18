@@ -767,7 +767,9 @@ describe("a site's repository in the config", () => {
 		"https://git.example.com/agency/harbour-site.git",
 		"git@git.example.com:agency/harbour-site.git",
 		"ssh://git@git.example.com/agency/harbour-site.git",
+		"git+ssh://git@git.example.com/agency/harbour-site.git",
 		"/srv/git/harbour-site.git",
+		"file:///srv/git/harbour-site.git",
 		"http://127.0.0.1:8080/agency/harbour-site.git",
 	])("takes %s", (repository) => {
 		const fleet = repoFleet({
@@ -797,6 +799,12 @@ describe("a site's repository in the config", () => {
 		[
 			"plain http to another machine",
 			"http://git.example.com/agency/harbour-site.git",
+			"https or ssh",
+		],
+		["ftp", "ftp://git.example.com/agency/harbour-site.git", "https or ssh"],
+		[
+			"a scheme that Git would look up a helper program for",
+			"example://git.example.com/agency/harbour-site.git",
 			"https or ssh",
 		],
 		["a query", "https://git.example.com/agency/harbour-site?ref=main", "query or a fragment"],

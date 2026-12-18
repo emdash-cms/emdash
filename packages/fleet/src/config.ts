@@ -24,6 +24,12 @@ const SITE_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
 export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*(?:\.\.|\/\/|@\{))[A-Za-z0-9._/-]+(?<![/.])$/;
 // An address with a scheme and a server, as against `git@host:path` and a local path.
 const URL_ADDRESS_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
+/** The protocols the tool lets Git fetch and push over. */
+export const GIT_PROTOCOLS = ["file", "http", "https", "ssh"] as const;
+// `git+ssh` and `ssh+git` are Git's other names for `ssh`.
+const REPOSITORY_SCHEMES = new Set(
+	[...GIT_PROTOCOLS, "git+ssh", "ssh+git"].map((protocol) => `${protocol}:`),
+);
 // Git reads `<transport>::<address>` as a program to run.
 const REMOTE_HELPER_PATTERN = /^[A-Za-z0-9+.-]+::/;
 // oxlint-disable-next-line no-control-regex -- a repository address holds no control character
@@ -202,6 +208,9 @@ function repositoryProblem(value: string): string | undefined {
 			return "must be an https or ssh address: over git:// or plain http, the code that the tool installs and runs can be changed on its way from another machine";
 		}
 		if (URL_ADDRESS_PATTERN.test(value)) {
+			if (!REPOSITORY_SCHEMES.has(url.protocol)) {
+				return "must be an https or ssh address, or a path on this machine: the tool runs Git over no other protocol";
+			}
 			if (url.search !== "" || url.hash !== "") {
 				return "must not hold a query or a fragment: a repository's address ends with its path";
 			}
