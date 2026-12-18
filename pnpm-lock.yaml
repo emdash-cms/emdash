@@ -925,6 +925,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@24.10.13)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@24.10.13)(encoding@0.1.13)(vitest@4.1.10)
@@ -962,6 +965,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.1.1)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@26.1.1)(encoding@0.1.13)(vitest@4.1.10)
@@ -1088,6 +1094,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@24.10.13)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@24.10.13)(encoding@0.1.13)(vitest@4.1.10)
@@ -1354,6 +1363,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.1.1)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@26.1.1)(encoding@0.1.13)(vitest@4.1.10)
@@ -1400,6 +1412,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.1.1)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@26.1.1)(encoding@0.1.13)(vitest@4.1.10)
@@ -1461,6 +1476,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.1.1)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@26.1.1)(encoding@0.1.13)(vitest@4.1.10)
@@ -1507,6 +1525,9 @@ importers:
       cf:
         specifier: 'catalog:'
         version: 1.1.0(@types/node@26.1.1)
+      lightningcss:
+        specifier: 'catalog:'
+        version: 1.33.0
       wrangler:
         specifier: 'catalog:'
         version: 4.172.1(@types/node@26.1.1)(encoding@0.1.13)(vitest@4.1.10)
