@@ -846,7 +846,7 @@ export function Redirects() {
 											</span>
 										</th>
 										<th scope="col" {...tertiaryColumn}>
-											{t`Code`}
+											{t({ message: "Code", context: "HTTP status" })}
 										</th>
 										<th scope="col" className="text-end" {...tertiaryColumn}>
 											{t`Hits`}

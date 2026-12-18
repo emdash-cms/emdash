@@ -1083,7 +1083,7 @@ function FilterBar({
 	const dateFieldItems: Record<string, string> = {
 		createdAt: t`Created`,
 		updatedAt: t`Updated`,
-		publishedAt: t`Published`,
+		publishedAt: t({ message: "Published", context: "date field" }),
 	};
 
 	const hasActiveFilter =
