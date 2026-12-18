@@ -800,6 +800,86 @@ export async function fetchUnifiedDiff(
 	return res.text();
 }
 
+const COMPARE_FILES_LIMIT = 300;
+
+export type FollowUpDiff =
+	| { readonly diff: string; readonly reason?: undefined }
+	| { readonly diff?: undefined; readonly reason: "too_large"; readonly lines?: number }
+	| { readonly diff?: undefined; readonly reason: "no_patch" }
+	| { readonly diff?: undefined; readonly reason: "unavailable"; readonly error: string };
+
+interface ComparisonFile {
+	filename?: string;
+	previous_filename?: string;
+	status?: string;
+	additions?: number;
+	deletions?: number;
+	patch?: string;
+}
+
+function comparisonFileDiff(file: ComparisonFile & { filename: string }, patch: string): string {
+	const from = file.previous_filename ?? file.filename;
+	return [
+		`diff --git a/${from} b/${file.filename}`,
+		file.status === "added" ? "--- /dev/null" : `--- a/${from}`,
+		file.status === "removed" ? "+++ /dev/null" : `+++ b/${file.filename}`,
+		patch,
+	].join("\n");
+}
+
+/**
+ * The unified diff of `prFiles` between two PR heads, built from the compare
+ * summary's patches. A full diff after a rebase or a merge of the base branch
+ * carries every upstream change, and parsing it can exceed the Worker's CPU
+ * and memory limits, so other files are left out. Returns a reason instead when the change to `prFiles`
+ * exceeds `maxLines`, cannot be listed completely, or the comparison fails.
+ */
+export async function fetchFollowUpDiff(
+	token: GitHubToken | undefined,
+	owner: string,
+	repo: string,
+	fromHeadSha: string,
+	toHeadSha: string,
+	prFiles: ReadonlySet<string>,
+	maxLines: number,
+): Promise<FollowUpDiff> {
+	const url = `${GITHUB_API}/repos/${owner}/${repo}/compare/${encodeURIComponent(fromHeadSha)}...${encodeURIComponent(toHeadSha)}`;
+	let files: ComparisonFile[];
+	try {
+		const res = token
+			? await coordinatedFetch(token, url, { headers: installationHeaders(token) })
+			: await githubFetch(url, { headers: GITHUB_HEADERS });
+		await requireGitHubResponse(res, "compare pull request heads");
+		files = (await res.json<{ files?: ComparisonFile[] }>()).files ?? [];
+	} catch (error) {
+		if (error instanceof GitHubRateLimitError) throw error;
+		return { reason: "unavailable", error: error instanceof Error ? error.message : String(error) };
+	}
+	const changed = files.filter(
+		(file): file is ComparisonFile & { filename: string } =>
+			file.filename !== undefined && prFiles.has(file.filename),
+	);
+	// GitHub lists at most COMPARE_FILES_LIMIT files, so an unlisted PR file may still have changed.
+	if (files.length >= COMPARE_FILES_LIMIT && changed.length < prFiles.size) {
+		return { reason: "too_large" };
+	}
+	let lines = 0;
+	for (const file of changed) lines += (file.additions ?? 0) + (file.deletions ?? 0);
+	if (lines > maxLines) return { reason: "too_large", lines };
+	const diffs: string[] = [];
+	for (const file of changed) {
+		if (file.patch === undefined) {
+			// GitHub leaves out the patch of a text file too large to show, and of a binary file,
+			// a mode change, or a rename without edits, which the summary cannot tell apart.
+			return (file.additions ?? 0) + (file.deletions ?? 0) > 0
+				? { reason: "too_large" }
+				: { reason: "no_patch" };
+		}
+		diffs.push(comparisonFileDiff(file, file.patch));
+	}
+	return { diff: diffs.join("\n") };
+}
+
 export async function fetchPullRequestRevision(
 	token: GitHubToken,
 	owner: string,
@@ -879,8 +959,6 @@ export async function classifyPullRequestHeadMove(
 const REVIEWER_LOGIN = "emdashbot[bot]";
 
 export type RereviewMove = ReviewHeadMove | "base_merge_only";
-
-const COMPARE_FILES_LIMIT = 300;
 
 async function pullRequestPatches(
 	token: GitHubToken,
