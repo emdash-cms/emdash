@@ -24,6 +24,7 @@ import {
 	type NavEntry,
 	type NavFolder,
 } from "../lib/sidebar-groups.js";
+import { resolveSidebarDrag } from "../lib/sidebar-resize.js";
 import {
 	resolveTaxonomyDefinitions,
 	type LocalizedTaxonomyDefinition,
@@ -226,11 +227,18 @@ export function useFolderState() {
 }
 
 /**
+ * Kumo marks a focused row with the active-row background alone, which barely
+ * shows in dark mode. This is the ring Kumo draws on `Sidebar.Trigger`.
+ */
+const SIDEBAR_ROW_FOCUS_RING =
+	"focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset";
+
+/**
  * Navigation item rendered with Kumo's native Sidebar.MenuButton. Kumo's
  * LinkProvider maps the href to TanStack Router for client-side navigation.
  */
 function NavMenuLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
-	const { state } = useSidebar();
+	const { state, isMobile } = useSidebar();
 	const Icon = item.icon;
 	function IconComponent({ className }: { className?: string }) {
 		return <NavIcon icon={Icon} className={className} isActive={isActive} />;
@@ -240,8 +248,9 @@ function NavMenuLink({ item, isActive }: { item: NavItem; isActive: boolean }) {
 		<KumoSidebar.MenuButton
 			href={resolveItemPath(item)}
 			active={isActive}
-			tooltip={state === "collapsed" ? item.label : undefined}
+			tooltip={state === "collapsed" && !isMobile ? item.label : undefined}
 			icon={IconComponent}
+			className={SIDEBAR_ROW_FOCUS_RING}
 		>
 			{item.label}
 			{item.badge != null && item.badge > 0 && (
@@ -269,7 +278,7 @@ export function NavFolderMenu({
 	open: boolean;
 	onToggle: () => void;
 }) {
-	const { state } = useSidebar();
+	const { state, isMobile } = useSidebar();
 	const Icon = resolveNavIcon(folder.iconName, ADMIN_NAV_ICONS.folder);
 	const members = folder.items.map((item) => {
 		const path = resolveItemPath(item);
@@ -279,7 +288,7 @@ export function NavFolderMenu({
 	if (!target) return null;
 	const containsActive = target.active;
 
-	if (state === "collapsed") {
+	if (state === "collapsed" && !isMobile) {
 		return (
 			<NavMenuLink
 				item={{ ...target.item, label: folder.label, icon: Icon }}
@@ -301,6 +310,7 @@ export function NavFolderMenu({
 							icon={IconComponent}
 							active={containsActive && !open}
 							onClick={onToggle}
+							className={SIDEBAR_ROW_FOCUS_RING}
 						>
 							{folder.label}
 							<KumoSidebar.MenuChevron />
@@ -310,7 +320,12 @@ export function NavFolderMenu({
 				<KumoSidebar.CollapsibleContent>
 					<KumoSidebar.MenuSub>
 						{members.map(({ item, path, active }) => (
-							<KumoSidebar.MenuSubButton key={path} href={path} active={active}>
+							<KumoSidebar.MenuSubButton
+								key={path}
+								href={path}
+								active={active}
+								className={SIDEBAR_ROW_FOCUS_RING}
+							>
 								{item.label}
 							</KumoSidebar.MenuSubButton>
 						))}
@@ -743,7 +758,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 			<KumoSidebar.Header className="px-[11px] transition-[padding] duration-(--sidebar-animation-duration) motion-reduce:transition-none group-not-data-[state=collapsed]/sidebar:px-3.5">
 				<Link
 					to="/"
-					className="flex w-[calc(var(--sidebar-width)-1.75rem)] shrink-0 items-center gap-2 overflow-hidden py-1 ps-2.5 group-data-[state=collapsed]/sidebar:-translate-x-[3px] rtl:group-data-[state=collapsed]/sidebar:translate-x-[3px]"
+					className="flex w-[calc(var(--sidebar-width)-1.75rem)] shrink-0 items-center gap-2.5 overflow-hidden py-1 ps-2.5 group-data-[state=collapsed]/sidebar:-translate-x-[3px] rtl:group-data-[state=collapsed]/sidebar:translate-x-[3px]"
 				>
 					<BrandIcon
 						logoUrl={manifest.admin?.logo}
@@ -753,7 +768,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 					/>
 					<span className="grid min-w-0 flex-1 grid-cols-[1fr] transition-[grid-template-columns] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none group-data-[state=collapsed]/sidebar:grid-cols-[0fr]">
 						<span className="min-w-0 overflow-hidden">
-							<span className="block w-[calc(var(--sidebar-width)-4.5rem)] truncate font-semibold">
+							<span className="block w-[calc(var(--sidebar-width)-4.5rem)] truncate text-base font-semibold">
 								{manifest.admin?.siteName || "EmDash"}
 							</span>
 						</span>
@@ -767,33 +782,196 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 						key={group.key}
 						className={group.key === "top" ? "mt-2 md:mt-1.5" : undefined}
 					>
-						{group.label && <KumoSidebar.GroupLabel>{group.label}</KumoSidebar.GroupLabel>}
+						{group.label && (
+							// Kumo insets the label 12px, 2px short of the icons' ink.
+							<KumoSidebar.GroupLabel className="[&>div>div]:ps-3.5">
+								{group.label}
+							</KumoSidebar.GroupLabel>
+						)}
 						<KumoSidebar.Menu>{renderNavEntries(group.entries)}</KumoSidebar.Menu>
 					</KumoSidebar.Group>
 				))}
 			</KumoSidebar.Content>
 
-			<KumoSidebar.Footer className="gap-0">
+			{/* Kumo animates the footer's width, which would trail a drag. */}
+			<KumoSidebar.Footer className="gap-0 group-has-data-resizing/sidebar:transition-none">
 				<KumoSidebar.Trigger className="rtl:rotate-180" />
 				<div className="min-w-0 flex-1 overflow-hidden">
 					<p
 						data-testid="admin-version"
-						className="w-40 overflow-hidden truncate ps-2 text-[11px] text-kumo-subtle"
+						className="w-[calc(var(--sidebar-width)-5.75rem)] overflow-hidden truncate ps-1 text-[11px] text-kumo-subtle"
 					>
 						{formatAdminVersion(manifest.version, manifest.commit, manifest.admin?.footerLabel)}
 					</p>
 				</div>
 				<CustomizeSidebarLink />
 			</KumoSidebar.Footer>
+			<SidebarResizeHandle />
 		</KumoSidebar>
+	);
+}
+
+const RESIZE_KEYBOARD_STEP = 10;
+
+interface ResizeDrag {
+	pointerId: number;
+	startX: number;
+	startWidth: number;
+	pointerWidth: number;
+	collapsed: boolean;
+	/** The width before the drag, kept for the next expand if the drag collapses the sidebar. */
+	widthBefore: number | undefined;
+	appliedWidth: number;
+	frame: number;
+	settleTimer: ReturnType<typeof setTimeout> | undefined;
+}
+
+/**
+ * Replaces Kumo's drag and keyboard handling so the width stops at the
+ * minimum, and a drag pulled well past it collapses or reopens the sidebar
+ * with the same width transition as the Collapse sidebar button.
+ */
+function SidebarResizeHandle() {
+	const { t } = useLingui();
+	const {
+		open,
+		width,
+		minWidth,
+		maxWidth,
+		side,
+		isResizing,
+		setOpen,
+		setWidth,
+		setIsResizing,
+		animationDuration,
+	} = useSidebar();
+	const dragRef = React.useRef<ResizeDrag | null>(null);
+
+	React.useEffect(
+		() => () => {
+			const drag = dragRef.current;
+			if (!drag) return;
+			cancelAnimationFrame(drag.frame);
+			clearTimeout(drag.settleTimer);
+			setIsResizing(false);
+		},
+		[setIsResizing],
+	);
+
+	function applyDrag(drag: ResizeDrag) {
+		drag.frame = 0;
+		const next = resolveSidebarDrag(drag.pointerWidth, drag.collapsed, {
+			min: minWidth,
+			max: maxWidth,
+		});
+		if (next.collapsed !== drag.collapsed) {
+			drag.collapsed = next.collapsed;
+			clearTimeout(drag.settleTimer);
+			// Kumo turns the width transition off while resizing; turn it back on for the snap.
+			setIsResizing(false);
+			setOpen(!next.collapsed);
+			if (next.collapsed) {
+				if (drag.widthBefore !== undefined) setWidth(drag.widthBefore);
+				drag.appliedWidth = Number.NaN;
+				return;
+			}
+			drag.settleTimer = setTimeout(() => {
+				if (dragRef.current === drag) setIsResizing(true);
+			}, animationDuration);
+		}
+		if (!next.collapsed && next.width !== drag.appliedWidth) {
+			drag.appliedWidth = next.width;
+			setWidth(next.width);
+		}
+	}
+
+	function endDrag(event: React.PointerEvent<HTMLButtonElement>) {
+		const drag = dragRef.current;
+		if (drag?.pointerId !== event.pointerId) return;
+		if (drag.frame) {
+			cancelAnimationFrame(drag.frame);
+			applyDrag(drag);
+		}
+		dragRef.current = null;
+		clearTimeout(drag.settleTimer);
+		setIsResizing(false);
+	}
+
+	function handlePointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+		if (event.button !== 0 || dragRef.current) return;
+		event.preventDefault();
+		event.currentTarget.setPointerCapture(event.pointerId);
+		const aside = event.currentTarget.closest<HTMLElement>('[data-sidebar="sidebar"]');
+		const startWidth = aside?.getBoundingClientRect().width ?? width;
+		dragRef.current = {
+			pointerId: event.pointerId,
+			startX: event.clientX,
+			startWidth,
+			pointerWidth: startWidth,
+			collapsed: !open,
+			widthBefore: open ? width : undefined,
+			appliedWidth: open ? width : Number.NaN,
+			frame: 0,
+			settleTimer: undefined,
+		};
+		setIsResizing(true);
+	}
+
+	function handlePointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+		const drag = dragRef.current;
+		if (drag?.pointerId !== event.pointerId) return;
+		const delta = side === "left" ? event.clientX - drag.startX : drag.startX - event.clientX;
+		drag.pointerWidth = drag.startWidth + delta;
+		if (!drag.frame) drag.frame = requestAnimationFrame(() => applyDrag(drag));
+	}
+
+	function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+		const grow = side === "left" ? "ArrowRight" : "ArrowLeft";
+		const shrink = side === "left" ? "ArrowLeft" : "ArrowRight";
+		if (event.key === grow) {
+			if (open) setWidth(width + RESIZE_KEYBOARD_STEP);
+			else setOpen(true);
+		} else if (event.key === shrink) {
+			if (open) setWidth(width - RESIZE_KEYBOARD_STEP);
+		} else if (event.key === "Home") {
+			setOpen(false);
+		} else if (event.key === "End") {
+			setOpen(true);
+			setWidth(maxWidth);
+		} else {
+			return;
+		}
+		event.preventDefault();
+	}
+
+	return (
+		<KumoSidebar.ResizeHandle
+			role="separator"
+			aria-label={t`Resize sidebar`}
+			aria-orientation="vertical"
+			aria-valuemin={minWidth}
+			aria-valuemax={maxWidth}
+			aria-valuenow={open ? Math.round(width) : minWidth}
+			aria-valuetext={open ? undefined : t`Collapsed to icons`}
+			data-resizing={isResizing ? "" : undefined}
+			onPointerDown={handlePointerDown}
+			onPointerMove={handlePointerMove}
+			onPointerUp={endDrag}
+			onPointerCancel={endDrag}
+			onLostPointerCapture={endDrag}
+			onKeyDown={handleKeyDown}
+			// A drag that starts in the peek would measure from the rail's width.
+			className="touch-none group-data-[mobile=true]/sidebar:hidden group-data-[state=peeking]/sidebar:pointer-events-none"
+		/>
 	);
 }
 
 function CustomizeSidebarLink() {
 	const { t } = useLingui();
-	const { state, isMobile } = useSidebar();
-	// The phone sheet always shows labels; `state` follows the desktop sidebar.
-	if (state === "collapsed" && !isMobile) return null;
+	const { open, isMobile } = useSidebar();
+	// The footer sits outside Kumo's peek area, so the link would vanish under the
+	// pointer on its way there. The phone sheet always shows labels.
+	if (!open && !isMobile) return null;
 	const label = t`Customize sidebar`;
 	return (
 		<Tooltip
