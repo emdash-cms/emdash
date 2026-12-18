@@ -244,7 +244,9 @@ describe("ContentList", () => {
 			await expect
 				.element(
 					screen.getByText(
-						new Intl.DateTimeFormat("en", { timeZone: "UTC" }).format(new Date(openedAt)),
+						new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(
+							new Date(openedAt),
+						),
 					),
 				)
 				.toBeInTheDocument();
@@ -1471,14 +1473,14 @@ describe("ContentList", () => {
 
 	describe("date column sources", () => {
 		it.each([
-			["UTC", "2026-11-25T02:32:22.335Z", "11/25/2026"],
-			["Not/AZone", "2026-11-25T02:32:22.335Z", "11/25/2026"],
-			["Asia/Tokyo", "2026-11-24T20:00", "11/24/2026"],
-			["America/Los_Angeles", "2018-07-04", "7/4/2018"],
-			["America/New_York", "2026-11-25T02:32:22.335Z", "11/24/2026"],
-			["America/New_York", "2026-07-01T02:30:00Z", "6/30/2026"],
-			["America/Los_Angeles", "2026-11-25T06:32:22.335Z", "11/24/2026"],
-			["Asia/Tokyo", "2026-07-01T23:30:00Z", "7/2/2026"],
+			["UTC", "2026-11-25T02:32:22.335Z", "Nov 25, 2026"],
+			["Not/AZone", "2026-11-25T02:32:22.335Z", "Nov 25, 2026"],
+			["Asia/Tokyo", "2026-11-24T20:00", "Nov 24, 2026"],
+			["America/Los_Angeles", "2018-07-04", "Jul 4, 2018"],
+			["America/New_York", "2026-11-25T02:32:22.335Z", "Nov 24, 2026"],
+			["America/New_York", "2026-07-01T02:30:00Z", "Jun 30, 2026"],
+			["America/Los_Angeles", "2026-11-25T06:32:22.335Z", "Nov 24, 2026"],
+			["Asia/Tokyo", "2026-07-01T23:30:00Z", "Jul 2, 2026"],
 		])("formats datetime fields in site timezone %s", async (timezone, value, expected) => {
 			await render(
 				<ContentList
@@ -1493,6 +1495,27 @@ describe("ContentList", () => {
 			await expect.element(firstRowCell("Date")).toHaveTextContent(expected);
 		});
 
+		it("shows the entry's date as a medium date", async () => {
+			await render(
+				<ContentList {...defaultProps} items={[makeItem({ updatedAt: "2026-12-17T15:00:00Z" })]} />,
+			);
+			await expect.element(firstRowCell("Date")).toHaveTextContent("Dec 17, 2026");
+		});
+
+		it("shows when each entry was deleted as a medium date", async () => {
+			const screen = await render(
+				<ContentList
+					{...defaultProps}
+					trashedItems={[makeTrashedItem({ deletedAt: "2026-12-17T15:00:00Z" })]}
+					trashedCount={1}
+				/>,
+			);
+
+			await screen.getByRole("tab", { name: /Trash/ }).click();
+
+			await expect.element(firstRowCell("Deleted")).toHaveTextContent("Dec 17, 2026");
+		});
+
 		it("uses UTC by default for a datetime Date source without a custom column", async () => {
 			await render(
 				<ContentList
@@ -1501,7 +1524,7 @@ describe("ContentList", () => {
 					items={[makeItem({ data: { title: "Event", event_date: "2026-11-25T02:32:22Z" } })]}
 				/>,
 			);
-			await expect.element(firstRowCell("Date")).toHaveTextContent("11/25/2026");
+			await expect.element(firstRowCell("Date")).toHaveTextContent("Nov 25, 2026");
 		});
 
 		it.each([undefined, "createdAt", "updatedAt", "publishedAt", "event_date"])(
@@ -1522,7 +1545,7 @@ describe("ContentList", () => {
 						]}
 					/>,
 				);
-				await expect.element(firstRowCell("Date")).toHaveTextContent("11/24/2026");
+				await expect.element(firstRowCell("Date")).toHaveTextContent("Nov 24, 2026");
 			},
 		);
 
@@ -1535,14 +1558,14 @@ describe("ContentList", () => {
 					items={[makeItem({ data: { title: "Event", event_date: "2018-07-04" } })]}
 				/>,
 			);
-			await expect.element(firstRowCell("Date")).toHaveTextContent("7/4/2018");
+			await expect.element(firstRowCell("Date")).toHaveTextContent("Jul 4, 2018");
 		});
 
 		it.each([
-			["publishedAt", "3/14/2015"],
-			["createdAt", "1/1/2020"],
-			["updatedAt", "9/1/2026"],
-			["event_date", "7/4/2018"],
+			["publishedAt", "Mar 14, 2015"],
+			["createdAt", "Jan 1, 2020"],
+			["updatedAt", "Sep 1, 2026"],
+			["event_date", "Jul 4, 2018"],
 		])("displays and sorts by %s", async (dateField, expectedDate) => {
 			const onSortChange = vi.fn();
 			const screen = await render(
@@ -1583,7 +1606,7 @@ describe("ContentList", () => {
 						items={[makeItem({ updatedAt: "2026-09-01 12:00:00" })]}
 					/>,
 				);
-				await expect.element(firstRowCell("Date")).toHaveTextContent("9/1/2026");
+				await expect.element(firstRowCell("Date")).toHaveTextContent("Sep 1, 2026");
 			},
 		);
 	});
@@ -1602,7 +1625,7 @@ describe("ContentList", () => {
 				]}
 			/>,
 		);
-		await expect.element(firstRowCell("Date")).toHaveTextContent("9/1/2026");
+		await expect.element(firstRowCell("Date")).toHaveTextContent("Sep 1, 2026");
 	});
 
 	describe("sortable headers", () => {

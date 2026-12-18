@@ -541,6 +541,7 @@ export function ContentList({
 					to="/content/$collection/new"
 					params={{ collection }}
 					search={{ locale: activeLocale }}
+					variant="primary"
 					icon={<Plus />}
 				>
 					{t`Add New`}
@@ -1584,7 +1585,9 @@ function ContentListItem({
 		/>
 	);
 	const localeChip = showLocale && <LocaleChip locale={item.locale} />;
-	const formattedDate = <bdi>{formatDate(date, lingui.locale, { timeZone: dateTimezone })}</bdi>;
+	const formattedDate = (
+		<bdi>{formatDate(date, lingui.locale, { dateStyle: "medium", timeZone: dateTimezone })}</bdi>
+	);
 
 	return (
 		<tr data-selected={selected || undefined}>
@@ -1793,7 +1796,7 @@ function formatListColumnValue(
 			const text = scalarListColumnValue(value);
 			if (text === undefined) return emptyLabel;
 			const date = parseListDatetime(text, timezone);
-			return date ? formatDate(date, locale, { timeZone: "UTC" }) : text;
+			return date ? formatDate(date, locale, { dateStyle: "medium", timeZone: "UTC" }) : text;
 		}
 		case "number": {
 			if (typeof value === "number" || typeof value === "bigint") {
@@ -1837,7 +1840,9 @@ function TrashedListItem({
 		onPermanentDelete && (() => onPermanentDelete(item.id)),
 	);
 	const localeChip = showLocale && <LocaleChip locale={item.locale} />;
-	const formattedDeletedDate = <bdi>{formatDate(deletedDate, i18n.locale)}</bdi>;
+	const formattedDeletedDate = (
+		<bdi>{formatDate(deletedDate, i18n.locale, { dateStyle: "medium" })}</bdi>
+	);
 
 	return (
 		<tr>
