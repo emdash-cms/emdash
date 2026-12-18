@@ -6,4 +6,4 @@ Internal shared helpers for EmDash CMS packages (`emdash`, `@emdash-cms/admin`, 
 
 ## Scope
 
-Modules in this package are runtime-neutral, dependency-free TypeScript utilities shared between server/core code and the browser admin UI. UI components, React hooks, Lingui catalogs, TipTap/ProseMirror runtime extensions, and Yjs bindings stay in `@emdash-cms/admin` or `emdash`.
+Modules in this package are runtime-neutral TypeScript utilities shared between server/core code and the browser admin UI. They have no dependencies, except `generate-slug`, which takes its Latin letter spellings from `@sindresorhus/transliterate`. UI components, React hooks, Lingui catalogs, TipTap/ProseMirror runtime extensions, and Yjs bindings stay in `@emdash-cms/admin` or `emdash`.
