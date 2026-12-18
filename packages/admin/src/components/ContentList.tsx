@@ -1108,7 +1108,7 @@ function FilterBar({
 	return (
 		<>
 			<Select
-				size="sm"
+				size="base"
 				className="emdash-status-filter-trigger min-w-32 ps-3.5"
 				aria-label={t`Filter by status`}
 				value={statusFilter}
@@ -1119,7 +1119,7 @@ function FilterBar({
 				items={statusItems}
 			>
 				{Object.entries(statusItems).map(([value]) => (
-					<Select.Option key={value} value={value} className="emdash-compact-select-option text-xs">
+					<Select.Option key={value} value={value} className="emdash-compact-select-option">
 						{renderStatusLabel(value as ContentStatusFilter)}
 					</Select.Option>
 				))}
@@ -1127,7 +1127,7 @@ function FilterBar({
 
 			{showAuthorFilter && (
 				<Select
-					size="sm"
+					size="base"
 					aria-label={t`Filter by author`}
 					disabled={!authors?.length}
 					value={authorFilter}
@@ -1155,7 +1155,7 @@ function FilterBar({
 			{showDateFilter && (
 				<>
 					<Select
-						size="sm"
+						size="base"
 						className="emdash-date-field-filter-trigger min-w-28 ps-3.5"
 						aria-label={t`Date field to filter on`}
 						value={dateFilter.field}
@@ -1165,11 +1165,7 @@ function FilterBar({
 						items={dateFieldItems}
 					>
 						{Object.entries(dateFieldItems).map(([value, label]) => (
-							<Select.Option
-								key={value}
-								value={value}
-								className="emdash-compact-select-option text-xs"
-							>
+							<Select.Option key={value} value={value} className="emdash-compact-select-option">
 								{label}
 							</Select.Option>
 						))}
@@ -1179,7 +1175,13 @@ function FilterBar({
 			)}
 
 			{hasActiveFilter && (
-				<Button variant="ghost" size="sm" onClick={handleClear} icon={<X />}>
+				<Button
+					variant="ghost"
+					size="base"
+					className="max-sm:grow-0!"
+					onClick={handleClear}
+					icon={<X />}
+				>
 					{t`Clear filters`}
 				</Button>
 			)}
@@ -1244,13 +1246,13 @@ function DateRangeFilter({
 				render={
 					<Button
 						variant="secondary"
-						size="sm"
+						size="base"
 						icon={
 							<span
-								className="emdash-date-range-icon flex size-3 shrink-0 items-center justify-center"
+								className="emdash-date-range-icon flex size-4 shrink-0 items-center justify-center"
 								aria-hidden="true"
 							>
-								<Calendar className="size-3" />
+								<Calendar className="size-4" />
 							</span>
 						}
 						aria-label={t`Filter by date range: ${rangeLabel}`}

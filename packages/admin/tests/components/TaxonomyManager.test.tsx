@@ -17,6 +17,7 @@ import type { TaxonomyTerm } from "../../src/lib/api/taxonomies.js";
 import "../../dist/styles.css";
 import { pressOutside } from "../utils/mouse.ts";
 import { render } from "../utils/render.tsx";
+import { toolbarTableGap } from "../utils/table-toolbar.ts";
 
 const taxonomyResponse = JSON.stringify({
 	data: {
@@ -650,6 +651,19 @@ describe("TaxonomyManager", () => {
 			.toHaveValue("Previously saved description");
 		await screen.getByRole("textbox", { name: "Name" }).fill("New name");
 		await expect.element(screen.getByRole("textbox", { name: "Slug" })).toHaveValue("tech");
+	});
+
+	it("puts the tag search 16px above the table", async () => {
+		mockApiFetch(undefined, undefined, tagTaxonomyResponse);
+		const screen = await render(<TaxonomyManager taxonomyName="tag" />, { wrapper: Wrapper });
+		await expect.element(screen.getByText("Technology", { exact: true })).toBeInTheDocument();
+
+		expect(
+			toolbarTableGap(
+				screen.getByRole("searchbox", { name: "Search tags" }).element(),
+				screen.getByRole("table").element(),
+			),
+		).toBe(16);
 	});
 
 	it("filters tags by label or slug without changing their stored order", async () => {

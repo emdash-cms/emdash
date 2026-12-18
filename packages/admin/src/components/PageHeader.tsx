@@ -11,7 +11,6 @@ interface PageHeaderProps {
 	value: string;
 	onValueChange: (value: string) => void;
 	actions?: React.ReactNode;
-	tools?: React.ReactNode;
 	className?: string;
 }
 
@@ -22,7 +21,6 @@ export function PageHeader({
 	value,
 	onValueChange,
 	actions,
-	tools,
 	className,
 }: PageHeaderProps) {
 	return (
@@ -37,21 +35,14 @@ export function PageHeader({
 				)}
 			</div>
 
-			<div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-				<div className="min-w-0">
-					<Tabs
-						value={value}
-						onValueChange={onValueChange}
-						tabs={tabs}
-						className="w-full max-w-full sm:w-fit"
-						listClassName="w-full"
-					/>
-				</div>
-				{tools && (
-					<div className="grid min-w-0 flex-1 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center lg:justify-end">
-						{tools}
-					</div>
-				)}
+			<div className="min-w-0">
+				<Tabs
+					value={value}
+					onValueChange={onValueChange}
+					tabs={tabs}
+					className="w-full max-w-full sm:w-fit"
+					listClassName="w-full"
+				/>
 			</div>
 		</header>
 	);
