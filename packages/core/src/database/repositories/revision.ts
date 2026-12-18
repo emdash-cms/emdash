@@ -114,27 +114,38 @@ export class RevisionRepository {
 			input.kind === "recovery"
 				? input.data
 				: await this.datetimes.normalizeData(input.collection, input.data);
+		const serializedData = JSON.stringify(data);
 
 		const row: Insertable<RevisionTable> = {
 			id,
 			collection: input.collection,
 			entry_id: input.entryId,
-			data: JSON.stringify(data),
+			data: serializedData,
 			author_id: input.authorId ?? null,
 			kind: input.kind ?? null,
 			edited_by: input.editedBy?.length ? JSON.stringify(input.editedBy) : null,
 		};
 
-		await this.db.insertInto("revisions").values(row).execute();
-
-		const revision = await this.findById(id);
-		if (!revision) {
+		const inserted = await this.db
+			.insertInto("revisions")
+			.values(row)
+			.returning("created_at")
+			.executeTakeFirst();
+		if (!inserted) {
 			throw new Error("Failed to create revision");
 		}
 
 		await this.queuePruning(input.collection, input.entryId, id);
 
-		return revision;
+		const parsedData: Record<string, unknown> = JSON.parse(serializedData);
+		return {
+			id,
+			collection: input.collection,
+			entryId: input.entryId,
+			data: parsedData,
+			authorId: input.authorId ?? null,
+			createdAt: inserted.created_at,
+		};
 	}
 
 	/**
