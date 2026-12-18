@@ -12,6 +12,7 @@ import {
 } from "../../settings/index.js";
 import type { SiteSettings, SiteSettingsUpdate } from "../../settings/types.js";
 import type { Storage } from "../../storage/types.js";
+import { isValidAuthorUrlPattern } from "../schemas/settings.js";
 import type { ApiResult } from "../types.js";
 
 /**
@@ -54,6 +55,21 @@ export async function handleSettingsUpdate(
 				error: {
 					code: "VALIDATION_ERROR",
 					message: `timezone: "${timezone}" is not an IANA timezone (for example "Europe/Lisbon" or "UTC")`,
+				},
+			};
+		}
+		const authorUrlPattern = input.seo?.authorUrlPattern;
+		if (
+			typeof authorUrlPattern === "string" &&
+			!isValidAuthorUrlPattern(authorUrlPattern) &&
+			authorUrlPattern !== (await getSiteSettingWithDb("seo", db))?.authorUrlPattern
+		) {
+			return {
+				success: false,
+				error: {
+					code: "VALIDATION_ERROR",
+					message:
+						"seo.authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
 				},
 			};
 		}

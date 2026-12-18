@@ -241,7 +241,7 @@ export async function resolveSeoPanelPage(
 
 	// If no explicit canonical was supplied by the SEO panel or template, derive
 	// it from the primed entry routing metadata (for published routable content)
-	// or fall back to the normalized request URL (rule 8).
+	// or fall back to the normalized request URL.
 	let entryPublicUrl: string | null = null;
 	if (!nextPage.canonical && headMetadata && resolvedSiteUrl) {
 		entryPublicUrl = await resolveEntryPublicUrl({

@@ -45,7 +45,7 @@ function makePage(overrides: Partial<PublicPageContext> = {}): PublicPageContext
 		locale: "en",
 		kind: "content",
 		pageType: "article",
-		title: "Hello World — My Site",
+		title: "Hello World | My Site",
 		pageTitle: "Hello World",
 		description: "Post summary.",
 		canonical: "https://example.com/posts/hello-world",
@@ -382,5 +382,54 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 			"@type": "CustomThing",
 			name: "Override",
 		});
+	});
+
+	it("preserves subpath basePath in site, author archive, and breadcrumb URLs and supports {id}-only author patterns", () => {
+		const authorWithoutSlug = makeAuthor({
+			id: "by-id-42",
+			slug: "",
+			translationGroup: "tg-42",
+		});
+		const graph = buildCorePageGraph(
+			makePage({
+				url: "https://example.com/blog/posts/hello-world",
+				path: "/blog/posts/hello-world",
+				canonical: "https://example.com/blog/posts/hello-world",
+				siteUrl: "https://example.com",
+				authors: [authorWithoutSlug],
+				breadcrumbs: [
+					{ name: "Home", url: "/" },
+					{ name: "Posts", url: "/posts" },
+					{ name: "Hello World", url: "/blog/posts/hello-world" },
+				],
+			}),
+			{
+				basePath: "/blog",
+				trailingSlash: "never",
+				siteSettings: {
+					title: "My Blog",
+					url: "https://example.com",
+					seo: { authorUrlPattern: "/authors/{id}/" },
+				},
+			},
+		);
+
+		expect(graph.siteUrl).toBe("https://example.com/blog");
+		expect(graph.nodes.get("website")?.url).toBe("https://example.com/blog");
+		expect(graph.nodes.get("publisher")?.url).toBe("https://example.com/blog");
+		expect(graph.nodes.get("author:tg-42")).toMatchObject({
+			"@id": "https://example.com/blog/authors/by-id-42#person",
+			url: "https://example.com/blog/authors/by-id-42",
+		});
+		expect(graph.nodes.get("breadcrumb")?.itemListElement).toEqual([
+			{ "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/blog" },
+			{ "@type": "ListItem", position: 2, name: "Posts", item: "https://example.com/blog/posts" },
+			{
+				"@type": "ListItem",
+				position: 3,
+				name: "Hello World",
+				item: "https://example.com/blog/posts/hello-world",
+			},
+		]);
 	});
 });

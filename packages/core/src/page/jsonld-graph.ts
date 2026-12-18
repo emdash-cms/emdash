@@ -8,6 +8,7 @@
  * entire core graph.
  */
 
+import { getBasePath, withBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type {
 	BylineInfo,
@@ -55,6 +56,7 @@ export interface PageGraphBuildOptions {
 	siteSettings?: Partial<SiteSettings> | null;
 	schemaType?: CollectionSeoSchemaType;
 	trailingSlash?: "always" | "never" | "ignore";
+	basePath?: string;
 }
 
 export interface BuiltGraphNode {
@@ -111,25 +113,34 @@ export function graphId(key: CoreGraphNodeKey | (string & {}), context: GraphIdC
 }
 
 function resolveGraphSiteUrl(page: PublicPageContext, options: PageGraphBuildOptions): string {
+	const basePath = options.basePath ?? getBasePath();
 	const candidates = [page.siteUrl, options.siteSettings?.url];
 	for (const candidate of candidates) {
 		const trimmed = candidate?.trim();
 		if (trimmed && HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) {
-			return new URL(trimmed).origin;
+			return withBasePath(new URL(trimmed).origin, basePath);
 		}
 	}
 	if (URL.canParse(page.url)) {
-		return getSiteOrigin(new URL(page.url), options.config);
+		return withBasePath(getSiteOrigin(new URL(page.url), options.config), basePath);
 	}
 	const fallback = page.canonical || page.url;
 	return fallback.replace(TRAILING_SLASH_RE, "");
 }
 
-function resolveAbsoluteUrl(raw: string | null | undefined, siteUrl: string): string | null {
+function resolveAbsoluteUrl(
+	raw: string | null | undefined,
+	siteUrl: string,
+	basePath = "",
+): string | null {
 	const trimmed = raw?.trim();
 	if (!trimmed) return null;
 	if (HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) return trimmed;
 	if (trimmed.startsWith("/") && !trimmed.startsWith("//") && URL.canParse(siteUrl)) {
+		const normalizedBase = basePath.replace(TRAILING_SLASH_RE, "");
+		if (normalizedBase && trimmed !== normalizedBase && !trimmed.startsWith(`${normalizedBase}/`)) {
+			return new URL(`${normalizedBase}${trimmed === "/" ? "" : trimmed}` || "/", siteUrl).href;
+		}
 		return new URL(trimmed, siteUrl).href;
 	}
 	return null;
@@ -143,19 +154,23 @@ export function resolveAuthorArchiveUrl(
 	authorUrlPattern: string | null | undefined,
 	siteUrl: string,
 	trailingSlash?: "always" | "never" | "ignore",
+	basePath?: string,
 ): string | null {
 	const pattern = authorUrlPattern?.trim();
-	if (!pattern || !author.slug || !URL.canParse(siteUrl)) return null;
+	if (!pattern || !URL.canParse(siteUrl)) return null;
+	if (pattern.includes("{slug}") && !author.slug) return null;
+	if (pattern.includes("{id}") && !author.id) return null;
 	const resolvedPath = pattern
-		.replaceAll("{slug}", encodeURIComponent(author.slug))
-		.replaceAll("{id}", encodeURIComponent(author.id));
+		.replaceAll("{slug}", encodeURIComponent(author.slug ?? ""))
+		.replaceAll("{id}", encodeURIComponent(author.id ?? ""));
 	if (!resolvedPath || resolvedPath.includes("{") || resolvedPath.includes("}")) return null;
 	let path = resolvedPath.startsWith("/") ? resolvedPath : `/${resolvedPath}`;
 	if (path !== "/") {
 		if (trailingSlash === "always" && !path.endsWith("/")) path = `${path}/`;
 		else if (trailingSlash === "never" && path.endsWith("/")) path = path.slice(0, -1) || "/";
 	}
-	return `${siteUrl.replace(TRAILING_SLASH_RE, "")}${path}`;
+	const baseSiteUrl = withBasePath(siteUrl, basePath ?? "");
+	return `${baseSiteUrl.replace(TRAILING_SLASH_RE, "")}${path}`;
 }
 
 /**
@@ -321,7 +336,8 @@ export function buildCorePageGraph(
 	page: PublicPageContext,
 	options: PageGraphBuildOptions = {},
 ): BuiltPageGraph {
-	const siteUrl = resolveGraphSiteUrl(page, options);
+	const basePath = options.basePath ?? getBasePath();
+	const siteUrl = resolveGraphSiteUrl(page, { ...options, basePath });
 	const canonical =
 		resolvePageCanonicalUrl(page, {
 			siteUrl: page.siteUrl ?? options.siteSettings?.url ?? siteUrl,
@@ -344,6 +360,7 @@ export function buildCorePageGraph(
 			authorUrlPattern,
 			siteUrl,
 			options.trailingSlash,
+			basePath,
 		);
 		if (archiveUrl) {
 			authorArchiveUrls[author.translationGroup] = archiveUrl;
@@ -417,7 +434,7 @@ export function buildCorePageGraph(
 	// 4. primaryimage (shares URL with og:image)
 	const ogImageRaw = page.seo?.ogImage || page.image || options.defaultOgImage || null;
 	const primaryImageUrl = ogImageRaw
-		? (resolveAbsoluteUrl(ogImageRaw, siteUrl) ?? ogImageRaw)
+		? (resolveAbsoluteUrl(ogImageRaw, siteUrl, basePath) ?? ogImageRaw)
 		: null;
 	const primaryImageId = graphId("primaryimage", idCtx);
 	if (primaryImageUrl) {
@@ -435,7 +452,7 @@ export function buildCorePageGraph(
 		registerNode("breadcrumb", () => {
 			const itemListElement = page.breadcrumbs!.map((crumb, index) => {
 				const isLast = index === page.breadcrumbs!.length - 1;
-				const resolvedItem = resolveAbsoluteUrl(crumb.url, siteUrl);
+				const resolvedItem = resolveAbsoluteUrl(crumb.url, siteUrl, basePath);
 				return cleanJsonLd({
 					"@type": "ListItem",
 					position: index + 1,

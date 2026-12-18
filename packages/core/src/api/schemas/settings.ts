@@ -28,28 +28,23 @@ const socialSettings = z.object({
 
 const ALLOWED_AUTHOR_URL_TOKENS = new Set(["slug", "id"]);
 
-export const authorUrlPattern = z
-	.string()
-	.max(200)
-	.refine(
-		(value) => {
-			if (value === "") return true;
-			if (!value.startsWith("/") || value.startsWith("//")) return false;
-			if (value.includes("?") || value.includes("#")) return false;
-			try {
-				const { paramNames } = compileUrlPattern(value);
-				return (
-					paramNames.length > 0 && paramNames.every((name) => ALLOWED_AUTHOR_URL_TOKENS.has(name))
-				);
-			} catch {
-				return false;
-			}
-		},
-		{
-			message:
-				"authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
-		},
-	);
+export function isValidAuthorUrlPattern(value: string): boolean {
+	if (value === "") return true;
+	if (value.length > 200) return false;
+	if (!value.startsWith("/") || value.startsWith("//")) return false;
+	if (value.includes("?") || value.includes("#")) return false;
+	try {
+		const { paramNames } = compileUrlPattern(value);
+		return paramNames.length > 0 && paramNames.every((name) => ALLOWED_AUTHOR_URL_TOKENS.has(name));
+	} catch {
+		return false;
+	}
+}
+
+export const authorUrlPattern = z.string().max(200).refine(isValidAuthorUrlPattern, {
+	message:
+		"authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
+});
 
 const seoSettingsInput = z.object({
 	titleSeparator: z.string().max(10).optional(),
@@ -58,7 +53,7 @@ const seoSettingsInput = z.object({
 	disallowAiTraining: z.boolean().optional(),
 	googleVerification: z.string().max(100).optional(),
 	bingVerification: z.string().max(100).optional(),
-	authorUrlPattern: authorUrlPattern.nullable().optional(),
+	authorUrlPattern: z.string().nullable().optional(),
 });
 
 export const settingsUpdateBody = z
