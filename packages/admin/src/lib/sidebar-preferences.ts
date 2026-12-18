@@ -1,13 +1,12 @@
 /**
- * Sidebar layout choices remembered per browser: the expanded width, whether
- * the sidebar is expanded or collapsed to the icon rail, and which nav groups
- * are folded. Every field falls back to its default on its own, so one bad
- * value never discards the others.
+ * Sidebar layout choices remembered per browser: the expanded width, and
+ * whether the sidebar is expanded or collapsed to the icon rail. Every field
+ * falls back to its default on its own, so one bad value never discards the
+ * others.
  */
 export interface SidebarPreferences {
 	width: number;
 	open: boolean;
-	foldedGroups: readonly string[];
 }
 
 export const SIDEBAR_WIDTH = { default: 232, min: 200, max: 360 } as const;
@@ -17,7 +16,6 @@ const STORAGE_KEY = "emdash-sidebar";
 const DEFAULT_PREFERENCES: SidebarPreferences = {
 	width: SIDEBAR_WIDTH.default,
 	open: true,
-	foldedGroups: [],
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -41,9 +39,6 @@ export function parseSidebarPreferences(raw: string | null): SidebarPreferences 
 	return {
 		width: parseWidth(parsed.width),
 		open: typeof parsed.open === "boolean" ? parsed.open : DEFAULT_PREFERENCES.open,
-		foldedGroups: Array.isArray(parsed.foldedGroups)
-			? parsed.foldedGroups.filter((key): key is string => typeof key === "string")
-			: DEFAULT_PREFERENCES.foldedGroups,
 	};
 }
 

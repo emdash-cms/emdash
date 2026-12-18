@@ -59,12 +59,12 @@ function requestUrl(input: string | URL | Request) {
 	return typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
 }
 
-async function renderAdmin(path = "/") {
+async function renderAdmin() {
 	const queryClient = new QueryClient({
 		defaultOptions: { queries: { retry: false, gcTime: 0, staleTime: 60_000 } },
 	});
 	const router = createAdminRouter(queryClient);
-	await router.navigate({ to: path });
+	await router.navigate({ to: "/" });
 
 	const screen = await render(
 		<ThemeProvider defaultTheme="light">
@@ -201,48 +201,10 @@ describe("admin sidebar", () => {
 		await expect.element(screen.getByRole("link", { name: "Pages" })).toBeVisible();
 	});
 
-	it("folds a group's links away under its heading, in the rail too", async () => {
-		const screen = await renderAdmin();
-		await expect.element(screen.getByRole("link", { name: "Users" })).toBeVisible();
-		const heading = screen.getByRole("button", { name: "Admin", exact: true });
-		await heading.click();
-		await expect.element(heading).toHaveAttribute("aria-expanded", "false");
-		expect(screen.getByRole("link", { name: "Users" }).query()).toBeNull();
-		const adminGroup = (heading.element() as HTMLElement).closest('[data-sidebar="group"]')!;
-
-		await collapseToRail(screen);
-		await expect.element(screen.getByRole("link", { name: "Media", exact: true })).toBeVisible();
-		expect(screen.getByRole("link", { name: "Users" }).query()).toBeNull();
-		await vi.waitFor(() =>
-			expect(adminGroup.getBoundingClientRect().height).toBeLessThanOrEqual(2),
-		);
-	});
-
-	it("marks a folded heading over the current page like the active row", async () => {
-		const screen = await renderAdmin("/content-types");
-		const activeRow = screen.getByRole("link", { name: "Content Types" });
-		await expect.element(activeRow).toHaveAttribute("data-active", "true");
-		const activeBackground = getComputedStyle(activeRow.element()).backgroundColor;
-
-		const admin = screen.getByRole("button", { name: "Admin", exact: true });
-		const manage = screen.getByRole("button", { name: "Manage", exact: true });
-		await admin.click();
-		await manage.click();
-		await expect.element(admin).toHaveAttribute("aria-expanded", "false");
-		await expect.element(manage).toHaveAttribute("aria-expanded", "false");
-		await userEvent.unhover(manage);
-
-		await vi.waitFor(() =>
-			expect(getComputedStyle(admin.element()).backgroundColor).toBe(activeBackground),
-		);
-		expect(getComputedStyle(manage.element()).backgroundColor).toBe("rgba(0, 0, 0, 0)");
-	});
-
 	it("rings each kind of sidebar row it focuses from the keyboard", async () => {
 		const screen = await renderAdmin();
 		const rows = [
 			screen.getByRole("link", { name: "Dashboard" }),
-			screen.getByRole("button", { name: "Content", exact: true }),
 			screen.getByRole("button", { name: "Blog" }),
 			screen.getByRole("link", { name: "Posts" }),
 		];

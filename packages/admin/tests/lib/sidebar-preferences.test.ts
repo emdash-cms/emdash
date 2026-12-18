@@ -6,13 +6,14 @@ import {
 	writeSidebarPreferences,
 } from "../../src/lib/sidebar-preferences";
 
-const DEFAULTS = { width: 232, open: true, foldedGroups: [] };
+const DEFAULTS = { width: 232, open: true };
 
 describe("parseSidebarPreferences", () => {
 	it("restores stored choices", () => {
-		expect(
-			parseSidebarPreferences(JSON.stringify({ width: 300, open: false, foldedGroups: ["admin"] })),
-		).toEqual({ width: 300, open: false, foldedGroups: ["admin"] });
+		expect(parseSidebarPreferences(JSON.stringify({ width: 300, open: false }))).toEqual({
+			width: 300,
+			open: false,
+		});
 	});
 
 	it.each([null, "", "not json", "[]", "42", "null", '"wide"'])(
@@ -30,11 +31,14 @@ describe("parseSidebarPreferences", () => {
 	);
 
 	it("keeps the valid fields when another one is invalid", () => {
-		expect(
-			parseSidebarPreferences(
-				JSON.stringify({ width: "x", open: "no", foldedGroups: ["admin", 3, null, "custom-shop"] }),
-			),
-		).toEqual({ width: 232, open: true, foldedGroups: ["admin", "custom-shop"] });
+		expect(parseSidebarPreferences(JSON.stringify({ width: "x", open: false }))).toEqual({
+			width: 232,
+			open: false,
+		});
+		expect(parseSidebarPreferences(JSON.stringify({ width: 300, open: "no" }))).toEqual({
+			width: 300,
+			open: true,
+		});
 	});
 });
 
@@ -50,11 +54,6 @@ describe("writeSidebarPreferences", () => {
 	it("updates one field without losing the others", () => {
 		writeSidebarPreferences({ width: 280 });
 		writeSidebarPreferences({ open: false });
-		writeSidebarPreferences({ foldedGroups: ["manage"] });
-		expect(readSidebarPreferences()).toEqual({
-			width: 280,
-			open: false,
-			foldedGroups: ["manage"],
-		});
+		expect(readSidebarPreferences()).toEqual({ width: 280, open: false });
 	});
 });
