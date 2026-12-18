@@ -1,5 +1,28 @@
 # emdash
 
+## 1.8.1
+
+### Patch Changes
+
+- [#5491](https://github.com/emdash-cms/emdash/pull/5491) [`1f93537`](https://github.com/emdash-cms/emdash/commit/1f93537a4653c8635fb47eebddd318be382d3f30) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes external-auth sites returning `400 NOT_SUPPORTED` for their own provider's public login, callback, and sync routes when the auth provider ID matches the external auth type. Other providers' sign-in routes and built-in OAuth sign-in routes remain blocked.
+
+- [#5623](https://github.com/emdash-cms/emdash/pull/5623) [`1734870`](https://github.com/emdash-cms/emdash/commit/1734870cb9f3159d1c84bbab537765b21c701619) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes duplicate cron task execution when multiple processes share a PostgreSQL database and try to claim the same due tasks concurrently.
+
+- [#5543](https://github.com/emdash-cms/emdash/pull/5543) [`848dba2`](https://github.com/emdash-cms/emdash/commit/848dba29be8f50322f371062ba0f73ab927e30a5) Thanks [@swissky](https://github.com/swissky)! - Fixes image optimization, route-cache tagging, and `publicUrl` rewriting for media stored under nested storage keys (keys containing `/`, such as S3 folder prefixes). Previously, nested keys were skipped by the image components, returned `404` from `/_image`, and bypassed media route caching.
+
+- [#5465](https://github.com/emdash-cms/emdash/pull/5465) [`809a08a`](https://github.com/emdash-cms/emdash/commit/809a08ad6043fdd343e1d84a22cb482606e849aa) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes native plugin admin pages and widgets with TypeScript or JSX entries served as source (such as `.tsx`) failing to find the admin's Lingui and React Query providers during `astro dev`.
+  
+  Native plugin authors: source admin code using React Query v5 can share the admin's v5 client without a plugin-local provider. Plugins using another major retain their own dependency, API and provider.
+  
+  Compiled `.js`, `.mjs` and `.cjs` admin entries in `node_modules` are not included in this React Query sharing fix. If they bundle or resolve a separate copy of React Query, they still need a plugin-local `QueryClientProvider`. Bundled private Lingui copies likewise still need their own `I18nProvider`.
+  
+  Site components keep their own React Query dependency and provider, including when a site component and a source plugin admin page import the same source module.
+- Updated dependencies [[`9c82392`](https://github.com/emdash-cms/emdash/commit/9c82392d8981e669356ae925874c79309c0a186b), [`28feed5`](https://github.com/emdash-cms/emdash/commit/28feed59be41159f2c9f6bc725e2ebee8f2ed83c), [`0fe541d`](https://github.com/emdash-cms/emdash/commit/0fe541d47ab6fce4f26ac0e0146b2c07c6ca046d), [`62ff818`](https://github.com/emdash-cms/emdash/commit/62ff81824cd237790340314d0c21c46b2821790e), [`da961b6`](https://github.com/emdash-cms/emdash/commit/da961b6cb2e811e850bfaeb1ea59f314c14db186), [`d9fc005`](https://github.com/emdash-cms/emdash/commit/d9fc005242341cd863be74c839a2c8c59cefd613), [`1d80ba6`](https://github.com/emdash-cms/emdash/commit/1d80ba66d953cef6035e7197954ed8348a5204e8), [`c69b2d7`](https://github.com/emdash-cms/emdash/commit/c69b2d70617678a28b2a3ab47c8fafb40b11266c), [`9df0b99`](https://github.com/emdash-cms/emdash/commit/9df0b9911794b61842da1bc06fabb7f1143cf174), [`b4dc02c`](https://github.com/emdash-cms/emdash/commit/b4dc02c85022f651b80d723f33c3cea5ffdb8a45)]:
+  - @emdash-cms/admin@1.8.1
+  - @emdash-cms/gutenberg-to-portable-text@1.8.1
+  - @emdash-cms/auth@1.8.1
+  - @emdash-cms/blocks@1.8.1
+
 <!-- emdash-changelog-archive: ./changelog/1.6.0-to-1.7.0.md -->
 
 ## 1.8.0
