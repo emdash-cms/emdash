@@ -1696,7 +1696,7 @@ export class MediaUsageRepository {
 
 		return {
 			deleted,
-			source: await this.findSource(sourceKey),
+			source: deleted ? null : await this.findSource(sourceKey),
 		};
 	}
 
@@ -1726,7 +1726,7 @@ export class MediaUsageRepository {
 
 		return {
 			deleted,
-			source: await this.findSource(sourceKey),
+			source: deleted ? null : await this.findSource(sourceKey),
 		};
 	}
 
@@ -2399,7 +2399,15 @@ export class MediaUsageRepository {
 		};
 	}
 
-	async recordIncrementalSuccess(input: MediaUsageIncrementalStatusIdentity): Promise<boolean> {
+	async recordIncrementalSuccess(
+		input: MediaUsageIncrementalStatusIdentity & { expectedChangeEpoch?: number | string },
+	): Promise<boolean> {
+		if (
+			input.expectedChangeEpoch !== undefined &&
+			(await this.updateIncrementalSuccessForEpoch(input, input.expectedChangeEpoch))
+		) {
+			return true;
+		}
 		const observed = await this.db
 			.selectFrom("_emdash_media_usage_index_status")
 			.select("change_epoch")
@@ -2418,7 +2426,13 @@ export class MediaUsageRepository {
 			)
 			.executeTakeFirst();
 		if (!observed) return false;
+		return this.updateIncrementalSuccessForEpoch(input, observed.change_epoch);
+	}
 
+	private async updateIncrementalSuccessForEpoch(
+		input: MediaUsageIncrementalStatusIdentity,
+		changeEpoch: number | string,
+	): Promise<boolean> {
 		const canComplete = sql<boolean>`(
 			reconciliation_required = 0
 			AND status IN ('complete', 'stale', 'partial')
@@ -2447,7 +2461,7 @@ export class MediaUsageRepository {
 			.where("scope_type", "=", "collection")
 			.where("scope_key", "=", input.collectionSlug)
 			.where("collection_id", "=", input.collectionId)
-			.where("change_epoch", "=", observed.change_epoch)
+			.where("change_epoch", "=", changeEpoch)
 			.where("capture_state", "=", "active")
 			.where(
 				sql<boolean>`EXISTS (
@@ -2464,30 +2478,23 @@ export class MediaUsageRepository {
 	async prepareIncrementalFinalization(
 		input: MediaUsageIncrementalStatusIdentity,
 	): Promise<
-		{ outcome: "marked"; marker: string } | { outcome: "not_required" } | { outcome: "lost" }
+		| { outcome: "marked"; marker: string; changeEpoch: number | string }
+		| { outcome: "not_required"; changeEpoch: number | string }
+		| { outcome: "lost" }
 	> {
-		const observed = await this.db
-			.selectFrom("_emdash_media_usage_index_status")
-			.select(["change_epoch", "reconciliation_required"])
-			.where("adapter_id", "=", "content-media")
-			.where("scope_type", "=", "collection")
-			.where("scope_key", "=", input.collectionSlug)
-			.where("collection_id", "=", input.collectionId)
-			.where("capture_state", "=", "active")
-			.executeTakeFirst();
-		if (!observed) return { outcome: "lost" };
-		if (observed.reconciliation_required !== 0) return { outcome: "not_required" };
-		const marker = `incremental-finalize:${String(observed.change_epoch)}:${ulid()}`;
-		const result = await this.db
+		const markerSuffix = ulid();
+		const markerExpr = isPostgres(this.db)
+			? sql<string>`'incremental-finalize:' || change_epoch::text || ':' || ${markerSuffix}`
+			: sql<string>`'incremental-finalize:' || CAST(change_epoch AS text) || ':' || ${markerSuffix}`;
+		const marked = await this.db
 			.updateTable("_emdash_media_usage_index_status")
-			.set({ cursor: marker, updated_at: this.sortableUtcTimestamp() })
+			.set({ cursor: markerExpr, updated_at: this.sortableUtcTimestamp() })
 			.where("adapter_id", "=", "content-media")
 			.where("scope_type", "=", "collection")
 			.where("scope_key", "=", input.collectionSlug)
 			.where("collection_id", "=", input.collectionId)
 			.where("capture_state", "=", "active")
 			.where("reconciliation_required", "=", 0)
-			.where("change_epoch", "=", observed.change_epoch)
 			.where(
 				sql<boolean>`EXISTS (
 					SELECT 1
@@ -2503,10 +2510,26 @@ export class MediaUsageRepository {
 					WHERE deletion.collection_id = ${input.collectionId}
 				)`,
 			)
+			.returning(["change_epoch", "cursor"])
 			.executeTakeFirst();
-		return Number(result.numUpdatedRows ?? 0) > 0
-			? { outcome: "marked", marker }
-			: { outcome: "lost" };
+		if (marked?.cursor) {
+			return { outcome: "marked", marker: marked.cursor, changeEpoch: marked.change_epoch };
+		}
+
+		const observed = await this.db
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["change_epoch", "reconciliation_required"])
+			.where("adapter_id", "=", "content-media")
+			.where("scope_type", "=", "collection")
+			.where("scope_key", "=", input.collectionSlug)
+			.where("collection_id", "=", input.collectionId)
+			.where("capture_state", "=", "active")
+			.executeTakeFirst();
+		if (!observed) return { outcome: "lost" };
+		if (observed.reconciliation_required !== 0) {
+			return { outcome: "not_required", changeEpoch: observed.change_epoch };
+		}
+		return { outcome: "lost" };
 	}
 
 	async recoverIncrementalFinalizations(): Promise<number> {
