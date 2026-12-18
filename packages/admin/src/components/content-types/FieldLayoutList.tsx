@@ -86,6 +86,13 @@ const PART_LABELS: Record<string, MessageDescriptor> = {
 const TERMS_PREFIX = "terms:";
 const NO_GROUP = "";
 
+/** The attributes of the row controls the list keeps focus on as rows move and remount. */
+const FOCUS_ATTRIBUTES = ["data-layout-handle", "data-layout-menu", "data-layout-add"] as const;
+
+function controlSelector(attribute: string, key: string): string {
+	return `[${attribute}="${CSS.escape(key)}"]`;
+}
+
 const silent = () => undefined;
 const SILENT_ANNOUNCEMENTS: Announcements = {
 	onDragStart: silent,
@@ -205,8 +212,47 @@ export function FieldLayoutList({
 	const inFlight = React.useRef(0);
 	const failed = React.useRef(false);
 
+	// Focus to restore after a change moves or remounts the row that had it.
+	const refocus = React.useRef<string | null>(null);
+	// The row control that last had focus. When a failed update puts the rows back, it remounts.
+	const lastFocus = React.useRef<string | null>(null);
+	// Set when an update fails while focus is in the list, or on its way there.
+	const restoreFocus = React.useRef(false);
+	const containerRef = React.useRef<HTMLDivElement>(null);
+	React.useLayoutEffect(() => {
+		if (restoreFocus.current && pending === 0) {
+			restoreFocus.current = false;
+			if (document.activeElement === document.body) refocus.current = lastFocus.current;
+		}
+		if (!refocus.current) return;
+		// After the menu or drag that made the change has let go of focus.
+		const frame = requestAnimationFrame(() => {
+			const selector = refocus.current;
+			refocus.current = null;
+			if (selector) containerRef.current?.querySelector<HTMLElement>(selector)?.focus();
+		});
+		return () => cancelAnimationFrame(frame);
+	});
+	const focusAfterChange = (attribute: string, key: string) => {
+		refocus.current = controlSelector(attribute, key);
+	};
+	const rememberFocus = (event: React.FocusEvent) => {
+		const target = event.target;
+		if (!(target instanceof HTMLElement)) return;
+		for (const attribute of FOCUS_ATTRIBUTES) {
+			const key = target.getAttribute(attribute);
+			if (key !== null) {
+				lastFocus.current = controlSelector(attribute, key);
+				return;
+			}
+		}
+	};
+	// A row the group dialog moved has remounted, so the dialog can't return focus to it.
+	const focusAfterDialog = React.useRef<string | null>(null);
+
 	const commit = (next: LayoutArrangement) => {
-		const update = editorLayoutUpdate(arrangement, next);
+		const before = arrangement;
+		const update = editorLayoutUpdate(before, next);
 		setView((current) => ({ ...current, arrangement: next }));
 		if (!update || !onUpdateLayout) return;
 		setError(null);
@@ -222,8 +268,15 @@ export function FieldLayoutList({
 						? updateError.message
 						: t`The editor layout couldn't be saved.`,
 				);
-				// Show the server's layout again once the queue is done.
-				setView((current) => ({ ...current, key: "" }));
+				// Once the queue is done, the list shows the server's layout again, with the empty
+				// groups it had before this change and any added since.
+				setView((current) => ({
+					key: "",
+					arrangement: keepEmptyGroups(current.arrangement, before),
+				}));
+				if (refocus.current || containerRef.current?.contains(document.activeElement)) {
+					restoreFocus.current = true;
+				}
 			} finally {
 				inFlight.current--;
 				if (inFlight.current === 0) failed.current = false;
@@ -263,25 +316,6 @@ export function FieldLayoutList({
 		const group = groupOf(slot.group)?.label ?? slot.group;
 		return t`${area}, in ${group}, position ${position} of ${count}`;
 	};
-
-	// Focus to restore after a change moves or remounts the row that had it.
-	const refocus = React.useRef<string | null>(null);
-	const containerRef = React.useRef<HTMLDivElement>(null);
-	React.useLayoutEffect(() => {
-		if (!refocus.current) return;
-		// After the menu or drag that made the change has let go of focus.
-		const frame = requestAnimationFrame(() => {
-			const selector = refocus.current;
-			refocus.current = null;
-			if (selector) containerRef.current?.querySelector<HTMLElement>(selector)?.focus();
-		});
-		return () => cancelAnimationFrame(frame);
-	});
-	const focusAfterChange = (attribute: string, key: string) => {
-		refocus.current = `[${attribute}="${CSS.escape(key)}"]`;
-	};
-	// A row the group dialog moved has remounted, so the dialog can't return focus to it.
-	const focusAfterDialog = React.useRef<string | null>(null);
 
 	const boundsOf = React.useCallback(
 		(id: string) =>
@@ -425,20 +459,20 @@ export function FieldLayoutList({
 		if (!target) return;
 		if (target.kind === "rename") {
 			commit(renameGroup(arrangement, target.id, label));
-			focusAfterDialog.current = `[data-layout-menu="${CSS.escape(layoutRowId.group(target.id))}"]`;
+			focusAfterDialog.current = controlSelector("data-layout-menu", layoutRowId.group(target.id));
 			return;
 		}
 		const id = groupIdForLabel(label, groupIds(arrangement));
 		if (target.kind === "area") {
 			commit(addGroup(arrangement, target.place, { id, label }));
-			focusAfterDialog.current = `[data-layout-menu="${CSS.escape(layoutRowId.group(id))}"]`;
+			focusAfterDialog.current = controlSelector("data-layout-menu", layoutRowId.group(id));
 			setAnnouncement(
 				t`Added the ${label} group. Drag fields into it, or choose it in a field's menu.`,
 			);
 			return;
 		}
 		commit(groupField(arrangement, target.slug, { id, label }));
-		focusAfterDialog.current = `[data-layout-menu="${CSS.escape(target.slug)}"]`;
+		focusAfterDialog.current = controlSelector("data-layout-menu", target.slug);
 		const name = nameOf({ kind: "field", slug: target.slug });
 		setAnnouncement(t`Moved ${name} to ${label}.`);
 	};
@@ -514,7 +548,7 @@ export function FieldLayoutList({
 
 	return (
 		<LayoutContext.Provider value={context}>
-			<div ref={containerRef}>
+			<div ref={containerRef} onFocus={rememberFocus}>
 				{error && (
 					<div role="alert" className="border-b p-4">
 						<Banner
@@ -658,10 +692,12 @@ function LayoutArea({
 	const headingId = React.useId();
 	const hintId = layoutRowId.areaHint(place);
 	return (
+		// flow-root keeps a last group's margin inside the area, so a drop just below the group lands
+		// after it instead of in the next area.
 		<section
 			aria-labelledby={headingId}
 			data-layout-row={layoutRowId.area(place)}
-			className="border-t first-of-type:border-t-0"
+			className="flow-root border-t first-of-type:border-t-0"
 		>
 			<div className="flex min-h-9 items-center justify-between gap-3 border-b bg-kumo-tint/50 px-4 py-1.5">
 				<div className="min-w-0">
@@ -1042,7 +1078,7 @@ function GroupBox({ group, place }: { group: EditorLayoutGroup; place: LayoutPla
 						dropAnchor?.id === hintId && "border-kumo-brand bg-kumo-brand/5",
 					)}
 				>
-					{t`Drag fields here, or choose this group in a field's menu.`}
+					{t`Drag fields here, or choose this group in a field's menu. The group is saved once it holds a field.`}
 				</p>
 			) : (
 				<ul className="divide-y border-t">

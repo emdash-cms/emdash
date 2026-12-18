@@ -376,6 +376,9 @@ export function removeHeaderPart(arrangement: LayoutArrangement, part: string): 
 	return { ...arrangement, header: arrangement.header.filter((item) => item !== part) };
 }
 
+/** The taxonomy names `terms:<taxonomy>` accepts. A seed file can create a taxonomy with another name. */
+const TAXONOMY_PART_NAME = /^[a-z][a-z0-9_]*$/;
+
 /**
  * The header parts Add to header offers: each taxonomy while `terms` isn't listed, `terms` while
  * no single taxonomy is, then bylines, the publication date and, with a body, the reading time.
@@ -387,8 +390,9 @@ export function addableHeaderParts(
 	const header = new Set(arrangement.header);
 	const hasAllTerms = header.has("terms");
 	const hasOneTaxonomy = arrangement.header.some((item) => item.startsWith("terms:"));
+	const ownParts = taxonomies.filter((name) => TAXONOMY_PART_NAME.test(name));
 	return [
-		...(hasAllTerms ? [] : taxonomies.map((name) => `terms:${name}`)),
+		...(hasAllTerms ? [] : ownParts.map((name) => `terms:${name}`)),
 		...(taxonomies.length > 0 && !hasOneTaxonomy ? ["terms"] : []),
 		"bylines",
 		"publishedAt",

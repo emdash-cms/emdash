@@ -305,6 +305,15 @@ describe("header parts", () => {
 		const bare: LayoutArrangement = { ...LAYOUT, body: null, header: ["title"] };
 		expect(addableHeaderParts(bare, [])).toEqual(["bylines", "publishedAt"]);
 	});
+
+	it("offers only terms for a taxonomy whose name a single-taxonomy part can't use", () => {
+		const withoutTerms = removeHeaderPart(LAYOUT, "terms");
+		expect(addableHeaderParts(withoutTerms, ["event-category"])).toEqual([
+			"terms",
+			"publishedAt",
+			"readingTime",
+		]);
+	});
 });
 
 describe("editorLayoutUpdate", () => {

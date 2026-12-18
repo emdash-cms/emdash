@@ -108,20 +108,30 @@ function collection(layout: Partial<ResolvedEditorLayout> = {}): SchemaCollectio
 	};
 }
 
+/** An update the server hasn't answered yet. */
+interface HeldUpdate {
+	resolve: () => void;
+	reject: (message: string) => void;
+}
+
 /**
  * The Content Types screen for Posts. Each layout update resolves like the server: the areas it
  * sends replace the resolved ones, which the screen then renders. `reject` fails every update
- * with that message instead.
+ * with that message instead. With `hold`, each update waits until the test answers it through
+ * `held`.
  */
 function renderScreen({
 	layout,
 	reject,
+	hold = false,
 	...props
 }: Partial<ContentTypeEditorProps> & {
 	layout?: Partial<ResolvedEditorLayout>;
 	reject?: string;
+	hold?: boolean;
 } = {}) {
 	const updates: CollectionEditorLayout[] = [];
+	const held: HeldUpdate[] = [];
 	function Screen() {
 		const [current, setCurrent] = React.useState(() => collection(layout));
 		return (
@@ -134,6 +144,11 @@ function renderScreen({
 				{...props}
 				onUpdateLayout={async (update) => {
 					updates.push(update);
+					if (hold) {
+						await new Promise<void>((resolve, fail) => {
+							held.push({ resolve, reject: (message) => fail(new Error(message)) });
+						});
+					}
 					if (reject) throw new Error(reject);
 					setCurrent((previous) => ({
 						...previous,
@@ -148,7 +163,7 @@ function renderScreen({
 			/>
 		);
 	}
-	return { screen: render(<Screen />), updates };
+	return { screen: render(<Screen />), updates, held };
 }
 
 /** The rows an area shows, in order: field slugs, header parts, and groups as `group:<id>`. */
@@ -172,6 +187,8 @@ async function moveWithKeyboard(label: string, by: number) {
 	const handle = page.getByRole("button", { name: `Move ${label}`, exact: true });
 	(handle.element() as HTMLElement).focus();
 	await userEvent.keyboard(" ");
+	// The keyboard sensor starts listening for arrow keys a task after the pickup.
+	await new Promise((resolve) => setTimeout(resolve));
 	for (let press = 0; press < Math.abs(by); press++) {
 		await userEvent.keyboard(by > 0 ? "{ArrowDown}" : "{ArrowUp}");
 	}
@@ -445,13 +462,29 @@ describe("Content Types editor layout", () => {
 		await expect.element(page.getByRole("heading", { name: "Flags" })).toBeInTheDocument();
 		await expectFocus(page.getByRole("button", { name: "Actions for the Flags group" }));
 		await expect
-			.element(page.getByText("Drag fields here, or choose this group in a field's menu."))
+			.element(
+				page.getByText(
+					"Drag fields here, or choose this group in a field's menu. The group is saved once it holds a field.",
+				),
+			)
 			.toBeInTheDocument();
 		expect(updates).toEqual([]);
 
 		await chooseInGroupMenu("Featured", "Flags");
 		await vi.waitFor(() => expect(updates).toHaveLength(1));
 		expect(updates[0]).toEqual({ panel: [{ id: "flags", label: "Flags", fields: ["featured"] }] });
+	});
+
+	it("keeps a new group when the update that adds its first field fails", async () => {
+		const { updates } = renderScreen({ reject: "test rejection" });
+		await page.getByRole("button", { name: "Add group to Settings panel" }).click();
+		await nameGroup("Flags");
+		await chooseInGroupMenu("Featured", "Flags");
+
+		await vi.waitFor(() => expect(updates).toHaveLength(1));
+		await expect.element(page.getByRole("alert")).toHaveTextContent("test rejection");
+		await vi.waitFor(() => expect(areaRows("panel")).toEqual(["featured", "group:flags"]));
+		expect(groupRows("flags")).toEqual([]);
 	});
 
 	it("shows the server's message and keeps the previous layout when an update fails", async () => {
@@ -464,6 +497,80 @@ describe("Content Types editor layout", () => {
 		await expect.element(page.getByRole("alert")).toHaveTextContent(message);
 		await vi.waitFor(() => expect(areaRows("page")).toEqual(["content", "gallery", "sku"]));
 		expect(areaRows("panel")).toEqual(["featured"]);
+	});
+
+	it("sends a change made while an earlier update is on its way once that update succeeds", async () => {
+		const { updates, held } = renderScreen({ hold: true });
+		await openShowIn("SKU");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await openShowIn("Excerpt");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await vi.waitFor(() => expect(areaRows("panel")).toEqual(["featured", "sku", "excerpt"]));
+		expect(updates).toEqual([{ page: ["content", "gallery"], panel: ["featured", "sku"] }]);
+
+		held[0]!.resolve();
+		await vi.waitFor(() => expect(updates).toHaveLength(2));
+		expect(updates[1]).toEqual({
+			header: ["terms", "title", "bylines", "publishedAt", "readingTime", "featured_image"],
+			panel: ["featured", "sku", "excerpt"],
+		});
+		await frame();
+		await frame();
+		// The server's layout from the first update doesn't replace the second change yet.
+		expect(areaRows("panel")).toEqual(["featured", "sku", "excerpt"]);
+
+		held[1]!.resolve();
+		await frame();
+		await frame();
+		expect(areaRows("panel")).toEqual(["featured", "sku", "excerpt"]);
+		expect(areaRows("page")).toEqual(["content", "gallery"]);
+		expect(page.getByRole("alert").query()).toBeNull();
+	});
+
+	it("skips the changes queued behind a failed update, then shows the server's layout and keeps focus", async () => {
+		const { updates, held } = renderScreen({ hold: true });
+		await openShowIn("SKU");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await openShowIn("Excerpt");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await expectFocus(page.getByRole("button", { name: "Show Excerpt in" }));
+		expect(areaRows("panel")).toEqual(["featured", "sku", "excerpt"]);
+
+		held[0]!.reject("test rejection");
+		await expect.element(page.getByRole("alert")).toHaveTextContent("test rejection");
+		await vi.waitFor(() => expect(areaRows("panel")).toEqual(["featured"]));
+		expect(areaRows("page")).toEqual(["content", "gallery", "sku"]);
+		expect(areaRows("header")).toContain("excerpt");
+		expect(updates).toHaveLength(1);
+		await expectFocus(page.getByRole("button", { name: "Show Excerpt in" }));
+	});
+
+	it("keeps a group added while a failing update was on its way", async () => {
+		const { held } = renderScreen({ hold: true });
+		await openShowIn("SKU");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await page.getByRole("button", { name: "Add group to Page" }).click();
+		await nameGroup("Notes");
+		await expect.element(page.getByRole("heading", { name: "Notes" })).toBeInTheDocument();
+
+		held[0]!.reject("test rejection");
+		await expect.element(page.getByRole("alert")).toHaveTextContent("test rejection");
+		await vi.waitFor(() => expect(areaRows("panel")).toEqual(["featured"]));
+		expect(areaRows("page")).toContain("group:notes");
+	});
+
+	it("leaves focus alone when a failed update puts back rows after focus has left the list", async () => {
+		const { held } = renderScreen({ hold: true });
+		await openShowIn("SKU");
+		await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+		await expectFocus(page.getByRole("button", { name: "Show SKU in" }));
+		(document.activeElement as HTMLElement).blur();
+
+		held[0]!.reject("test rejection");
+		await vi.waitFor(() => expect(areaRows("panel")).toEqual(["featured"]));
+		await frame();
+		await frame();
+		expect(document.activeElement).toBe(document.body);
 	});
 
 	it("shows the layout without controls for a collection defined in code", async () => {

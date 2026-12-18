@@ -29,17 +29,18 @@ function codePointLength(text: string): number {
 /** Asks for a new group's label, or a new label for a group. */
 export function GroupLabelDialog({ request, onClose, onClosed, onSubmit }: GroupLabelDialogProps) {
 	const { t } = useLingui();
-	const [label, setLabel] = React.useState("");
+	// The last request, which the dialog keeps showing while it closes.
+	const [shown, setShown] = React.useState(request);
+	const [label, setLabel] = React.useState(request?.label ?? "");
 	const [submitted, setSubmitted] = React.useState(false);
-	const formRef = React.useRef<HTMLFormElement>(null);
-	const formId = React.useId();
-	const isRename = request?.mode === "rename";
-
-	React.useEffect(() => {
-		if (!request) return;
+	if (request && request !== shown) {
+		setShown(request);
 		setLabel(request.label);
 		setSubmitted(false);
-	}, [request]);
+	}
+	const formRef = React.useRef<HTMLFormElement>(null);
+	const formId = React.useId();
+	const isRename = shown?.mode === "rename";
 
 	const trimmed = label.trim();
 	const length = codePointLength(trimmed);
@@ -67,7 +68,7 @@ export function GroupLabelDialog({ request, onClose, onClosed, onSubmit }: Group
 			onOpenChangeComplete={(open: boolean) => {
 				if (!open) onClosed?.();
 			}}
-			{...guardUnsavedInput(label !== (request?.label ?? ""), (nextOpen) => {
+			{...guardUnsavedInput(label !== (shown?.label ?? ""), (nextOpen) => {
 				if (!nextOpen) onClose();
 			})}
 		>

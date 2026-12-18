@@ -27,7 +27,7 @@ Open a collection in Content Types and arrange its fields:
 - Use **Add to header** to show the entry's taxonomies, bylines, publication date or reading time in the header, and each part's menu to remove it.
 - Use **Add group** to collect fields under a heading on the page or in the settings panel. A group's menu renames or removes it, and removing a group keeps its fields.
 
-The title always stays in the header and the body on the page. Each change saves right away. If the server rejects a change, the field list shows its message and keeps the previous layout.
+The title always stays in the header and the body on the page. Each change saves right away, and a new group is saved once it holds a field. If the server rejects a change, the field list shows its message and keeps the previous layout.
 
 To show `excerpt` and `featured_image` on the page again, drag them into the Page area.
 
