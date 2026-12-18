@@ -97,6 +97,8 @@ These keep working while the mode is on:
 
 Sign-in through an external auth provider, such as Cloudflare Access, still creates users and updates each user's name and role, because that provider decides who has access.
 
+Sign-in routes that other auth provider packages add are refused while the mode is on. Only passkeys, magic links, `emdash login`, GitHub, Google, and Microsoft OAuth, and Atmosphere accounts keep working. If you sign in only through another provider, set up one of these methods before you turn the mode on, or you can't sign in to turn it off.
+
 ## What read-only mode refuses
 
 EmDash refuses every other write, and a refused API request fails with `503 SITE_READ_ONLY`. The refused writes include:
