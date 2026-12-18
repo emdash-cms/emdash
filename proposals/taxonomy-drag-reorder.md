@@ -25,7 +25,7 @@ For example, when viewing `/_emdash/admin/taxonomies/tag` with tags `Alpha`, `Be
 
 - Reordering is scoped to siblings sharing the same `parentId` (`movable` group).
 - Drag handles support pointer and keyboard sorting, paired with `useDragAnnouncements` for screen-reader announcements.
-- The existing **Move up** and **Move down** items in the **Actions** menu remain available so single-step menu actions and existing workflows continue to work.
+- The existing **Move up** and **Move down** items in the **Actions** menu remain available as a single-pointer alternative to dragging (WCAG 2.2 SC 2.5.7) so single-step menu actions and existing workflows continue to work.
 
 ## Goals
 
@@ -47,7 +47,7 @@ None. This is a strictly additive admin UI enhancement built on the existing `re
 
 - **Search filter active (`searchActive`)**: When the list is filtered, only a subset of terms is visible. Drag handles are hidden or disabled while searching, matching the current behavior of **Move up** / **Move down**.
 - **Single-item or empty movable group (`movable.length <= 1`)**: Drag handles are omitted or disabled when there is nothing to reorder.
-- **Stranded terms in multi-locale setups**: Terms whose parent has no translation in the active locale (`isStranded(term, parentId)`) belong to a parent group not shown in the current locale. Their drag handle stays disabled (with an accessible description explaining why), matching the current disabled state of **Move up** / **Move down**.
+- **Stranded terms in multi-locale setups**: Terms whose parent has no translation in the active locale (`isStranded(term, parentId)`) belong to a parent group not shown in the current locale. When the drag-handle column is shown (at least one reorderable group exists in the table), their drag handle stays disabled with an accessible description explaining why, matching the current disabled state of **Move up** / **Move down**; if no group in the table is reorderable, the handle column itself is omitted.
 - **Hierarchical terms (nested groups)**: Each `TermGroup` (siblings under the same `parentId`) uses its own `SortableContext` / scoped sorting so dragging a term cannot accidentally move it into a different parent group.
 - **Failed reorder request**: If `reorderTerms` fails, the existing `reorderMutation` `onError` toast and `onSettled` query invalidation restore the server order.
 
