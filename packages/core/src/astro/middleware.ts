@@ -610,6 +610,25 @@ function pushMetricsTimings(
 const PUBLIC_RUNTIME_ROUTES = new Set(["/sitemap.xml", "/robots.txt"]);
 const SITEMAP_COLLECTION_RE = /^\/sitemap-([^/]+)\.xml$/;
 
+const TRAILING_SLASHES_RE = /\/+$/;
+
+function isOAuthDiscoveryPath(pathname: string): boolean {
+	const path = pathname.replace(TRAILING_SLASHES_RE, "");
+	return (
+		path === "/.well-known/oauth-protected-resource" ||
+		path === "/.well-known/oauth-protected-resource/_emdash/api/mcp" ||
+		path === "/.well-known/oauth-authorization-server" ||
+		path === "/.well-known/oauth-authorization-server/_emdash"
+	);
+}
+
+function isOAuthDiscovery(context: APIContext): boolean {
+	return (
+		isOAuthDiscoveryPath(stripBasePath(context.routePattern ?? "")) ||
+		isOAuthDiscoveryPath(stripBasePath(context.url.pathname))
+	);
+}
+
 /** Whether `pathname` is a per-collection sitemap a collection could have. */
 function isCollectionSitemapPath(pathname: string): boolean {
 	const match = SITEMAP_COLLECTION_RE.exec(pathname);
@@ -965,6 +984,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const hasBearerAuth =
 			!context.isPrerendered &&
 			(request.headers.get("authorization") ?? "").toLowerCase().startsWith("bearer ");
+		const requirePrimary = isOAuthDiscovery(context);
 		const isWrite = request.method !== "GET" && request.method !== "HEAD";
 		const isAuthenticated = !!sessionUser || hasBearerAuth;
 		// The Bearer header is unverified here and only steers connection
@@ -978,6 +998,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				adoptedSessionId,
 			);
 		const canUseCachedBinding =
+			!requirePrimary &&
 			!isAuthenticated &&
 			!isWrite &&
 			!playgroundDb &&
@@ -1060,6 +1081,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 						handlePublicPluginApiRoute,
 						getPublicPluginRouteMeta: (pluginId, path) =>
 							getPublicPluginRouteMeta(runtime, pluginId, path),
+						getEnabledPluginMcpTools: runtime.getEnabledPluginMcpTools.bind(runtime),
 						collectPageMetadata: runtime.collectPageMetadata.bind(runtime),
 						collectPageFragments: runtime.collectPageFragments.bind(runtime),
 						getPublicMediaUrl,
@@ -1111,6 +1133,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				isAuthenticated,
 				endedAuthenticated,
 				isWrite,
+				requirePrimary,
 				canUseCachedBinding,
 				cookies,
 				url,
@@ -1397,6 +1420,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				isAuthenticated,
 				endedAuthenticated,
 				isWrite,
+				requirePrimary,
 				canUseCachedBinding,
 				cookies: context.cookies,
 				url,
@@ -1475,6 +1499,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				run,
 			),
 		);
+		if (!(import.meta.env.DEV && devServer) && isOAuthDiscovery(context)) {
+			response.headers.delete("Server-Timing");
+		}
 		applyBuildValidator(context);
 		keepUnsharedResponsesOutOfRouteCache(context, response);
 		return response;

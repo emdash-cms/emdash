@@ -15,26 +15,27 @@ import type { APIRoute } from "astro";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
+import { getOAuthDiscoveryScopes } from "#api/oauth-discovery-scopes.js";
 import { getSiteOrigin } from "#api/site-origin.js";
-import { VALID_SCOPES } from "#auth/api-tokens.js";
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ url, locals }) => {
 	// Anonymous discovery requests omit runtime config; use build-time config
 	// so `siteUrl` can override the proxy's internal origin (#2016).
-	const origin = getSiteOrigin(url, locals.emdash?.config ?? virtualConfig);
+	const config = locals.emdash?.config ?? virtualConfig;
+	const origin = getSiteOrigin(url, config);
 
 	return Response.json(
 		{
 			resource: `${origin}/_emdash/api/mcp`,
 			authorization_servers: [`${origin}/_emdash`],
-			scopes_supported: [...VALID_SCOPES],
+			scopes_supported: await getOAuthDiscoveryScopes(locals.emdash, config?.mcp !== false),
 			bearer_methods_supported: ["header"],
 		},
 		{
 			headers: {
-				"Cache-Control": "public, max-age=3600",
+				"Cache-Control": "private, no-store",
 				"Access-Control-Allow-Origin": "*",
 			},
 		},
