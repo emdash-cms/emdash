@@ -2,7 +2,10 @@ import { type Kysely, sql } from "kysely";
 import { type Migration, type MigrationProvider, Migrator } from "kysely/migration";
 
 import {
+	allowExpiredLeaseTakeOver,
+	assertMigrationLockHeld,
 	busyLockHeldSince,
+	MIGRATION_LOCK_LOST_MESSAGE,
 	MIGRATION_LOCK_TABLE,
 	migrationLockHeldMessage,
 } from "../migration-lock.js";
@@ -224,12 +227,46 @@ const LATEST_MIGRATION = MIGRATION_NAMES.at(-1)!;
 export const MIGRATION_COUNT = MIGRATION_NAMES.length;
 
 /**
+ * Migrations whose SQLite `up` can lose or corrupt data when it runs again from
+ * the top after stopping partway. A D1 lock whose lease expired is not taken
+ * over automatically while one of these is the first pending migration.
+ */
+const REPLAY_UNSAFE_MIGRATIONS: ReadonlySet<string> = new Set([
+	// After the users swap, a rerun maps the new integer roles to subscriber.
+	"008_auth",
+	// A rerun drops ec_*_i18n_tmp, the only copy of a table dropped before its rename.
+	"019_i18n",
+	// A rerun drops _emdash_bylines_new, the only copy once _emdash_bylines is dropped.
+	"040_byline_i18n",
+]);
+
+/**
+ * Each `up` checks that its run still holds the migration lock before it
+ * starts and before the migrator records it (see `assertMigrationLockHeld`).
+ */
+const LOCK_CHECKED_MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze(
+	Object.fromEntries(
+		Object.entries(MIGRATIONS).map(([name, migration]): [string, Migration] => [
+			name,
+			{
+				...migration,
+				async up(db) {
+					await assertMigrationLockHeld(db);
+					await migration.up(db);
+					await assertMigrationLockHeld(db);
+				},
+			},
+		]),
+	),
+);
+
+/**
  * Migration provider that uses statically imported migrations.
  * This approach works well with bundlers and avoids filesystem access.
  */
 class StaticMigrationProvider implements MigrationProvider {
 	async getMigrations(): Promise<Record<string, Migration>> {
-		return MIGRATIONS;
+		return LOCK_CHECKED_MIGRATIONS;
 	}
 }
 
@@ -264,8 +301,11 @@ export class ConcurrentMigrationTimeoutError extends Error {
 
 /**
  * Thrown without waiting when the migration lock is older than
- * MIGRATION_LOCK_WAIT_MAX_AGE_MS. Callers with failure backoff apply it: the
- * holder has most likely stopped, and only a person can release its lock.
+ * MIGRATION_LOCK_WAIT_MAX_AGE_MS and this run did not take it over. Callers
+ * with failure backoff apply it: the holder has most likely stopped. Its lock
+ * is taken over automatically once its lease expires, unless it has no lease
+ * or the first pending migration cannot run again safely; then a person
+ * releases it.
  */
 export class MigrationLockHeldError extends Error {
 	readonly heldSince: number;
@@ -341,6 +381,10 @@ export interface MigrationOptions {
 }
 
 export function createMigrator(db: Kysely<Database>, options?: MigrationOptions): Migrator {
+	allowExpiredLeaseTakeOver(db, async (lockedDb) => {
+		const { pending } = await getExactMigrationStatus(lockedDb, options);
+		return !REPLAY_UNSAFE_MIGRATIONS.has(pending[0] ?? "");
+	});
 	return new Migrator({
 		db,
 		provider: new StaticMigrationProvider(),
@@ -668,16 +712,18 @@ export async function runMigrations(
 		// to finish, then verify the schema is fully migrated and treat as
 		// success.
 		const lockBusy = msg.includes(MIGRATION_LOCK_BUSY_MESSAGE);
+		// The run that took this run's lock over is applying the same migrations.
+		const lockLost = msg.includes(MIGRATION_LOCK_LOST_MESSAGE);
 		const heldSince = lockBusy ? busyLockHeldSince(error) : undefined;
 		if (heldSince !== undefined && Date.now() - heldSince > MIGRATION_LOCK_WAIT_MAX_AGE_MS) {
 			throw new MigrationLockHeldError(heldSince);
 		}
-		if (MIGRATION_RACE_PATTERN.test(msg) || lockBusy) {
+		if (MIGRATION_RACE_PATTERN.test(msg) || lockBusy || lockLost) {
 			const settled = await waitForConcurrentMigrator(db, options?.raceWaitMs);
 			if (settled) {
 				return { applied };
 			}
-			if (lockBusy) {
+			if (lockBusy || lockLost) {
 				// The lock holder didn't finish within the wait window —
 				// either it's slow or its migration is failing. Surface a
 				// distinct error type instead of the raw sentinel message so
