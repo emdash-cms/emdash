@@ -1,4 +1,4 @@
-import { Sidebar as KumoSidebar, Tooltip, useSidebar } from "@cloudflare/kumo";
+import { Button, Sidebar as KumoSidebar, Tooltip, useSidebar } from "@cloudflare/kumo";
 import { isSafePluginPagePath, normalizePluginPagePath } from "@emdash-cms/blocks";
 import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
@@ -247,6 +247,16 @@ export function useFoldedGroups() {
 	return { folded, setFolded };
 }
 
+/** React 18 drops `inert={true}`, so set the attribute on the node, as Kumo does. */
+function useInertRef(inert: boolean) {
+	return React.useCallback(
+		(node: HTMLElement | null) => {
+			node?.toggleAttribute("inert", inert);
+		},
+		[inert],
+	);
+}
+
 /**
  * A nav group under a heading that folds its menu away. A folded group stays
  * folded in the icon rail, so the rail and its peek show the same items. The
@@ -255,12 +265,14 @@ export function useFoldedGroups() {
 export function NavGroupSection({
 	label,
 	folded,
+	containsActive = false,
 	onToggle,
 	className,
 	children,
 }: {
 	label: string | null;
 	folded: boolean;
+	containsActive?: boolean;
 	onToggle: () => void;
 	className?: string;
 	children: React.ReactNode;
@@ -269,6 +281,8 @@ export function NavGroupSection({
 	const menuId = React.useId();
 	const isRail = state === "collapsed" && !isMobile;
 	const hidden = label !== null && folded;
+	const headingRef = useInertRef(isRail);
+	const menuRef = useInertRef(hidden);
 
 	return (
 		<KumoSidebar.Group className={className}>
@@ -281,14 +295,17 @@ export function NavGroupSection({
 						isRail && hidden && "my-0 border-transparent",
 					)}
 				>
-					<button
-						type="button"
+					<Button
+						ref={headingRef}
+						variant="ghost"
 						aria-expanded={!folded}
 						aria-controls={menuId}
-						inert={isRail}
 						onClick={onToggle}
 						className={cn(
-							"-mx-3 -my-1 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-2 rounded-lg py-1 ps-3.5 pe-3 text-start outline-none hover:text-kumo-default focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
+							"-mx-3 -my-1 h-auto w-[calc(100%+1.5rem)] gap-2 py-1 ps-3.5 pe-3 text-start text-sm text-kumo-subtle hover:bg-transparent hover:text-kumo-default focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong",
+							hidden &&
+								containsActive &&
+								"bg-(--sidebar-active-bg) text-kumo-strong hover:bg-(--sidebar-active-bg)",
 							SIDEBAR_ROW_FOCUS_RING,
 						)}
 					>
@@ -301,12 +318,12 @@ export function NavGroupSection({
 								folded && "-rotate-90 rtl:rotate-90",
 							)}
 						/>
-					</button>
+					</Button>
 				</KumoSidebar.GroupLabel>
 			)}
 			<div
+				ref={menuRef}
 				id={menuId}
-				inert={hidden}
 				aria-hidden={hidden}
 				className={cn(
 					"grid transition-[grid-template-rows] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none",
@@ -873,6 +890,11 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 							key={group.key}
 							label={group.label || null}
 							folded={folded}
+							containsActive={group.entries.some((entry) =>
+								(entry.kind === "item" ? [entry.item] : entry.items).some((item) =>
+									isItemActive(resolveItemPath(item), currentPath),
+								),
+							)}
 							onToggle={() => foldedGroups.setFolded(group.key, !folded)}
 							className={group.key === "top" ? "mt-2 md:mt-1.5" : undefined}
 						>
