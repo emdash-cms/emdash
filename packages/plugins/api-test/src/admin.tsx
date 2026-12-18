@@ -207,6 +207,7 @@ function TestPage() {
 
 		const start = Date.now();
 		try {
+			// oxlint-disable-next-line emdash/no-raw-url-path -- route is a literal path tail, which may contain slashes
 			const response = await apiFetch(`/_emdash/api/plugins/api-test/${route}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },

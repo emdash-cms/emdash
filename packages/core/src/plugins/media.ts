@@ -7,13 +7,18 @@ import {
 import type { Database } from "../database/types.js";
 import { isValidFocalPointUpdate } from "../media/focal-point.js";
 import type { Storage } from "../storage/types.js";
+import { apiPath, tryPath } from "../utils/api-path.js";
 import type { MediaBytes, MediaItem, MediaMetadataPatch } from "./types.js";
 
 export const DEFAULT_PLUGIN_MEDIA_READ_BYTES = 10 * 1024 * 1024;
 export const MAX_PLUGIN_MEDIA_READ_BYTES = 16 * 1024 * 1024;
 
-function mediaUrl(item: RepositoryMediaItem): string {
-	return `/_emdash/api/media/asset/${encodeURIComponent(item.id)}/${encodeURIComponent(item.filename)}`;
+/**
+ * The media item's URL on the authenticated asset route, which addresses it by
+ * ID and filename rather than by storage key.
+ */
+export function mediaAssetUrl(item: { id: string; filename: string }): string {
+	return tryPath(() => apiPath`/_emdash/api/media/asset/${item.id}/${item.filename}`) ?? "";
 }
 
 export function toPluginMediaItem(item: RepositoryMediaItem): MediaItem {
@@ -22,7 +27,7 @@ export function toPluginMediaItem(item: RepositoryMediaItem): MediaItem {
 		filename: item.filename,
 		mimeType: item.mimeType,
 		size: item.size,
-		url: mediaUrl(item),
+		url: mediaAssetUrl(item),
 		createdAt: item.createdAt,
 		width: item.width,
 		height: item.height,

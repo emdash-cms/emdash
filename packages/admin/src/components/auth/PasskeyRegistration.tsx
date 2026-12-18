@@ -24,7 +24,9 @@ import {
 } from "@phosphor-icons/react";
 import * as React from "react";
 
-import { apiFetch, parseApiResponse } from "../../lib/api/client";
+import type { ApiPath } from "../../api-path.js";
+// oxlint-disable-next-line emdash/admin-internal-fetch -- endpoint props accept the plain strings plugin and site code passes
+import { parseApiResponse, publicApiFetch } from "../../lib/api/client";
 import {
 	detectPasskeyPlatform,
 	getPasskeyClientCapabilities,
@@ -91,9 +93,9 @@ interface RegistrationResponse {
 
 export interface PasskeyRegistrationProps {
 	/** Endpoint to get registration options */
-	optionsEndpoint: string;
+	optionsEndpoint: string | ApiPath;
 	/** Endpoint to verify registration */
-	verifyEndpoint: string;
+	verifyEndpoint: string | ApiPath;
 	/** Called on successful registration */
 	onSuccess: (response: unknown) => void;
 	/** Called on error */
@@ -325,7 +327,7 @@ export function PasskeyRegistration({
 				// Step 1: Get registration options from server
 				setState({ status: "loading", message: t`Preparing registration...` });
 
-				const optionsResponse = await apiFetch(optionsEndpoint, {
+				const optionsResponse = await publicApiFetch(optionsEndpoint, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(additionalData),
@@ -397,7 +399,7 @@ export function PasskeyRegistration({
 					authenticatorAttachment,
 				};
 
-				const verifyResponse = await apiFetch(verifyEndpoint, {
+				const verifyResponse = await publicApiFetch(verifyEndpoint, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify({

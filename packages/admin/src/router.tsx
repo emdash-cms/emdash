@@ -45,7 +45,7 @@ import {
 	type ContentStatusFilter,
 } from "./components/ContentList";
 import { ContentTypeEditor } from "./components/ContentTypeEditor";
-import { ContentTypeList } from "./components/ContentTypeList";
+import { ContentTypeList, contentTypePlaceholders } from "./components/ContentTypeList";
 import { Dashboard } from "./components/Dashboard";
 import { DeviceAuthorizePage } from "./components/DeviceAuthorizePage";
 import { EntryLockNotice } from "./components/EntryLockNotice";
@@ -69,6 +69,7 @@ import { Settings } from "./components/Settings";
 import { AllowedDomainsSettings } from "./components/settings/AllowedDomainsSettings";
 import { ApiTokenSettings } from "./components/settings/ApiTokenSettings";
 import { BackupSettings } from "./components/settings/BackupSettings";
+import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
@@ -85,7 +86,7 @@ import { Widgets } from "./components/Widgets";
 import { WordPressImport } from "./components/WordPressImport";
 import { useAdminBranding } from "./lib/admin-branding-context.js";
 import {
-	apiFetch,
+	apiPath,
 	parseApiResponse,
 	fetchManifest,
 	fetchContentList,
@@ -157,6 +158,7 @@ import {
 	type UserListItem,
 } from "./lib/api";
 import { useAdminLayout } from "./lib/api/admin-layout.js";
+import { apiFetch } from "./lib/api/client";
 import {
 	fetchComments,
 	fetchCommentCounts,
@@ -676,15 +678,16 @@ function ContentListPage() {
 		};
 	}, [bylineFilter]);
 
-	// The date inputs yield calendar dates; widen them to UTC day boundaries so
-	// the inclusive `dateTo` covers the whole day (timestamps are stored in UTC).
+	// Match the Date column's browser-local days, then serialize the bounds as UTC instants.
 	const dateApiParams = React.useMemo(() => {
 		const hasRange = !!dateFilter.from || !!dateFilter.to;
 		if (!hasRange) return undefined;
 		return {
 			dateField: dateFilter.field,
-			dateFrom: dateFilter.from ? `${dateFilter.from}T00:00:00.000Z` : undefined,
-			dateTo: dateFilter.to ? `${dateFilter.to}T23:59:59.999Z` : undefined,
+			dateFrom: dateFilter.from
+				? new Date(`${dateFilter.from}T00:00:00.000`).toISOString()
+				: undefined,
+			dateTo: dateFilter.to ? new Date(`${dateFilter.to}T23:59:59.999`).toISOString() : undefined,
 		};
 	}, [dateFilter]);
 
@@ -916,6 +919,7 @@ function ContentListPage() {
 			urlPattern={collectionConfig.urlPattern}
 			titleField={collectionConfig.titleField}
 			dateField={collectionConfig.dateField}
+			timezone={manifest.timezone ?? "UTC"}
 			sort={sort}
 			onSortChange={setSortOverride}
 			onSearchChange={setSearchTerm}
@@ -2798,6 +2802,12 @@ function MediaPage() {
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: folderListEnabled,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folder !== undefined &&
+			!(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => folderListQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
@@ -3006,6 +3016,7 @@ function MediaPage() {
 			focusHeadingOnMount={folderChanged}
 			items={isRecoveringPage ? [] : (data?.items ?? [])}
 			isLoading={paginationPending}
+			initialLoading={isLoading}
 			pagination={{
 				page: isRecoveringPage ? lastPage : requestedPage,
 				perPage,
@@ -3021,6 +3032,8 @@ function MediaPage() {
 			onLocalMimeFilterChange={handleMimeFilterChange}
 			folders={folders}
 			foldersLoading={folderListQuery.isLoading}
+			foldersInitialLoading={folderListQuery.isLoading && folderListQuery.errorUpdateCount === 0}
+			foldersStale={folderListQuery.isPlaceholderData}
 			foldersError={folderListQuery.error}
 			hasMoreFolders={folderListQuery.hasNextPage}
 			isLoadingMoreFolders={folderListQuery.isFetchingNextPage}
@@ -3067,7 +3080,7 @@ function CommentsPage() {
 	const { data: currentUser } = useQuery({
 		queryKey: ["currentUser"],
 		queryFn: async (): Promise<{ id: string; role: number }> => {
-			const response = await apiFetch("/_emdash/api/auth/me");
+			const response = await apiFetch(apiPath`/_emdash/api/auth/me`);
 			return parseApiResponse<{ id: string; role: number }>(response, t`Failed to fetch user`);
 		},
 		staleTime: 5 * 60 * 1000,
@@ -3377,6 +3390,20 @@ const seoSettingsRoute = createRoute({
 	},
 });
 
+const cacheSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/cache",
+	component: () => (
+		<RequireAdmin>
+			<CacheSettings />
+		</RequireAdmin>
+	),
+	staticData: {
+		pageTitle: msg`Cache Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Cache` },
+	},
+});
+
 // Plugin manager route
 const pluginManagerRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
@@ -3671,6 +3698,11 @@ function ContentTypesListPage() {
 		queryKey: ["schema", "block-types"],
 		queryFn: fetchBlockTypes,
 	});
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+		refetchOnMount: false,
+	});
 
 	const deleteMutation = useMutation({
 		mutationFn: (slug: string) => deleteCollection(slug, true),
@@ -3720,6 +3752,7 @@ function ContentTypesListPage() {
 				collections={collections ?? []}
 				orphanedTables={orphanedTables}
 				isLoading={collectionsLoading || orphansLoading}
+				loadingCollections={contentTypePlaceholders(manifest?.collections)}
 				onDelete={(slug) => deleteMutation.mutateAsync(slug)}
 				isDeleting={deleteMutation.isPending}
 				deleteError={deleteMutation.error}
@@ -4100,6 +4133,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	generalSettingsRoute,
 	socialSettingsRoute,
 	seoSettingsRoute,
+	cacheSettingsRoute,
 	securitySettingsRoute,
 	allowedDomainsSettingsRoute,
 	apiTokenSettingsRoute,

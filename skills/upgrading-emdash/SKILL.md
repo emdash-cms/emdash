@@ -7,6 +7,8 @@ description: Upgrade an existing EmDash project with upgrade-emdash, interpret .
 
 Use `upgrade-emdash` to resolve the selected npm release tag, update every direct EmDash package, refresh the EmDash skills, and create the project-specific work order. The updater does not edit application code, apply database migrations, or deploy.
 
+`upgrade-emdash` is published from [`packages/upgrade-emdash`](https://github.com/emdash-cms/emdash/tree/main/packages/upgrade-emdash) in the EmDash repository, with npm provenance attestations.
+
 ## Prepare the work order
 
 Run from the project root:

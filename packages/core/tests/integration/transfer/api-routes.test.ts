@@ -658,6 +658,31 @@ describeEachDialect("site transfer API routes", (dialect) => {
 			expect(await new TransferStagedFileRepository(ctx.db).isVerified(id, indexPath)).toBe(false);
 		});
 
+		it("stops reading a body that runs past its Content-Length", async () => {
+			const bytes = packageFiles.get(indexPath)!;
+			const chunk = new Uint8Array(64 * 1024);
+			let pulled = 0;
+			const body = new ReadableStream<Uint8Array>({
+				pull(controller) {
+					pulled += chunk.byteLength;
+					if (pulled > 64 * 1024 * 1024) controller.error(new Error("read without a limit"));
+					else controller.enqueue(pulled === chunk.byteLength ? bytes : chunk);
+				},
+			});
+			const before = stagedKeys();
+
+			const response = await call(filePut, `imports/${id}/files/${indexPath}`, {
+				method: "PUT",
+				params: { id, path: indexPath },
+				body,
+				headers: { "Content-Length": String(bytes.byteLength) },
+			});
+
+			await expectError(response, 422, "TRANSFER_FILE_SIZE_MISMATCH");
+			expect(pulled).toBeLessThan(1024 * 1024);
+			expect(stagedKeys()).toEqual(before);
+		});
+
 		it("rejects valid paths the package does not declare", async () => {
 			const blob = new TextEncoder().encode("hello");
 			const path = `media/${await sha256Hex(blob)}`;

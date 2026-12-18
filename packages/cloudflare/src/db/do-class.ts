@@ -9,9 +9,16 @@
  */
 
 import { DurableObject } from "cloudflare:workers";
+// oxlint-disable-next-line no-restricted-imports -- marks astro dev, guarded below
+import { hostFetch, markDevServer, publicHosts } from "emdash/internal/egress";
+// @ts-ignore - virtual module resolved by the consumer's Astro build
+import { devServer } from "virtual:emdash/build";
 
 /** Default TTL for preview data (1 hour) */
 const DEFAULT_TTL_MS = 60 * 60 * 1000;
+
+/** The source site named in a signed preview link. */
+const PREVIEW_SOURCES = publicHosts({ dns: "system", devLoopback: true });
 
 /** Valid identifier pattern for snapshot table/column names */
 const SAFE_IDENTIFIER = /^[a-z_][a-z0-9_]*$/;
@@ -156,8 +163,10 @@ export class EmDashPreviewDB extends DurableObject {
 		}
 
 		// Fetch snapshot with timeout
+		// This object can run where the EmDash runtime never started.
+		if (import.meta.env.DEV && devServer) markDevServer();
 		const url = `${sourceUrl}/_emdash/api/snapshot${options?.drafts ? "?drafts=true" : ""}`;
-		const response = await fetch(url, {
+		const response = await hostFetch(url, PREVIEW_SOURCES, {
 			headers: { "X-Preview-Signature": signature },
 			signal: AbortSignal.timeout(10_000),
 		});

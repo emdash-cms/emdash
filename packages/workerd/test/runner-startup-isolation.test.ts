@@ -6,7 +6,7 @@ import { NodeSqliteCompatDatabase as Database } from "../../core/src/db/node-sql
 import { WorkerdSandboxRunner } from "../src/sandbox/runner.js";
 
 vi.mock("virtual:emdash/config", () => ({ default: null }), { virtual: true });
-vi.mock("virtual:emdash/build", () => ({ buildTime: 0, devServer: false }), { virtual: true });
+vi.mock("virtual:emdash/build", () => ({ devServer: false }), { virtual: true });
 vi.mock("virtual:emdash/object-cache", () => ({ default: null }), { virtual: true });
 
 let workerdAvailable = false;

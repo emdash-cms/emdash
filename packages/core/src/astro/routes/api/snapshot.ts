@@ -17,7 +17,7 @@ import {
 	parsePreviewSignatureHeader,
 	verifyPreviewSignature,
 } from "#api/handlers/snapshot.js";
-import { getPublicOrigin } from "#api/public-url.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { resolveSecretsCached } from "#config/secrets.js";
 
 import { resolveSessionUser } from "../../session-user.js";
@@ -95,7 +95,7 @@ export const GET: APIRoute = async ({ request, locals, url, session }) => {
 		const includeDrafts = !authorized && url.searchParams.get("drafts") === "true";
 		const snapshot = await generateSnapshot(emdash.db, {
 			includeDrafts,
-			origin: getPublicOrigin(url, emdash.config),
+			origin: getSiteOrigin(url, emdash.config),
 		});
 
 		return apiSuccess(snapshot);

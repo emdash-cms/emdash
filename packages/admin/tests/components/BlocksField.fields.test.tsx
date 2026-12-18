@@ -839,6 +839,28 @@ describe("Checking fields inside a block", () => {
 			.not.toHaveAttribute("aria-invalid");
 	});
 
+	it("marks a required choice as required", async () => {
+		const banner = blockType("banner", "Banner", [
+			{
+				slug: "tone",
+				label: "Tone",
+				type: "select",
+				required: true,
+				validation: { options: ["Calm", "Loud"] },
+			},
+			{ slug: "mood", label: "Mood", type: "select", validation: { options: ["Sunny", "Grey"] } },
+		]);
+		await renderEditor([{ _type: "banner", _version: 1, _key: "banner-1" }], [banner]);
+		await openBlock("Banner");
+
+		await expect
+			.element(page.getByRole("combobox", { name: "Tone" }))
+			.toHaveAttribute("aria-required", "true");
+		await expect
+			.element(page.getByRole("combobox", { name: "Mood" }))
+			.not.toHaveAttribute("aria-required");
+	});
+
 	it("describes an empty required choice as Required and marks it invalid on Save", async () => {
 		const banner = blockType("banner", "Banner", [
 			{ slug: "headline", label: "Headline", type: "string" },

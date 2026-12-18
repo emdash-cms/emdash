@@ -1,3 +1,4 @@
+import { Kysely } from "kysely";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => {
@@ -18,7 +19,7 @@ vi.mock("cloudflare:workers", () => ({
 	env: { DB: mocks.binding },
 }));
 
-import { createRequestScopedDb } from "../../src/db/d1.js";
+import { createCoalescingDialect, createRequestScopedDb } from "../../src/db/d1.js";
 
 const config = { binding: "DB", session: "auto" as const };
 
@@ -159,4 +160,101 @@ describe("D1 request scoping query concurrency", () => {
 			expect(scoped.db.getExecutor().adapter.supportsMultipleConnections).toBe(first > 1);
 		},
 	);
+});
+
+describe("createCoalescingDialect", () => {
+	const SESSION_GUARD_KEY = Symbol.for("emdash:d1-session-guard");
+	const emptyResult = { success: true, results: [], meta: { changes: 0, last_row_id: 0 } };
+
+	function makeStatement(sql: string) {
+		const stmt = {
+			sql,
+			bind: () => stmt,
+			all: vi.fn(async () => emptyResult),
+		};
+		return stmt;
+	}
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		delete (globalThis as Record<symbol, unknown>)[SESSION_GUARD_KEY];
+		mocks.binding.prepare.mockImplementation(makeStatement);
+		mocks.binding.batch.mockImplementation(async (stmts: unknown[]) =>
+			stmts.map(() => emptyResult),
+		);
+		mocks.session.prepare.mockImplementation(makeStatement);
+		mocks.session.batch.mockImplementation(async (stmts: unknown[]) =>
+			stmts.map(() => emptyResult),
+		);
+		mocks.binding.withSession.mockReturnValue(mocks.session);
+	});
+
+	it('uses a "first-unconstrained" session when session is "auto"', async () => {
+		const db = new Kysely<Record<string, Record<string, unknown>>>({
+			dialect: createCoalescingDialect({ binding: "DB", session: "auto" }),
+		});
+		await Promise.all([
+			db.selectFrom("a").selectAll().execute(),
+			db.selectFrom("b").selectAll().execute(),
+		]);
+
+		expect(mocks.binding.withSession).toHaveBeenCalledWith("first-unconstrained");
+		expect(mocks.session.batch).toHaveBeenCalledTimes(1);
+		expect(mocks.binding.batch).not.toHaveBeenCalled();
+	});
+
+	it('uses a "first-primary" session when session is "primary-first"', async () => {
+		const db = new Kysely<Record<string, Record<string, unknown>>>({
+			dialect: createCoalescingDialect({ binding: "DB", session: "primary-first" }),
+		});
+		await db.selectFrom("a").selectAll().execute();
+
+		expect(mocks.binding.withSession).toHaveBeenCalledWith("first-primary");
+		expect(mocks.session.prepare).toHaveBeenCalled();
+		expect(mocks.binding.prepare).not.toHaveBeenCalled();
+	});
+
+	it.each([{ session: "disabled" as const }, {}])(
+		"uses the raw binding without withSession when session is %o",
+		async (sessionOpt) => {
+			const db = new Kysely<Record<string, Record<string, unknown>>>({
+				dialect: createCoalescingDialect({ binding: "DB", ...sessionOpt }),
+			});
+			await db.selectFrom("a").selectAll().execute();
+
+			expect(mocks.binding.withSession).not.toHaveBeenCalled();
+			expect(mocks.binding.prepare).toHaveBeenCalled();
+		},
+	);
+
+	it("falls back to the raw binding when withSession is unavailable", async () => {
+		const originalWithSession = mocks.binding.withSession;
+		Reflect.set(mocks.binding, "withSession", undefined);
+		try {
+			const db = new Kysely<Record<string, Record<string, unknown>>>({
+				dialect: createCoalescingDialect({ binding: "DB", session: "auto" }),
+			});
+			await db.selectFrom("a").selectAll().execute();
+
+			expect(mocks.binding.prepare).toHaveBeenCalled();
+			expect(mocks.session.prepare).not.toHaveBeenCalled();
+		} finally {
+			mocks.binding.withSession = originalWithSession;
+		}
+	});
+
+	it("falls back to the raw binding when the session guard is broken", async () => {
+		(globalThis as Record<symbol, unknown>)[SESSION_GUARD_KEY] = {
+			isBroken: () => true,
+			wrap: vi.fn(),
+		};
+
+		const db = new Kysely<Record<string, Record<string, unknown>>>({
+			dialect: createCoalescingDialect({ binding: "DB", session: "auto" }),
+		});
+		await db.selectFrom("a").selectAll().execute();
+
+		expect(mocks.binding.withSession).not.toHaveBeenCalled();
+		expect(mocks.binding.prepare).toHaveBeenCalled();
+	});
 });

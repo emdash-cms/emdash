@@ -50,6 +50,7 @@ export type ManifestCollectionMap = Record<string, ManifestCollectionDescriptor>
 export interface ManifestCollectionDescriptor {
 	label: string;
 	labelSingular: string;
+	description?: string;
 	supports: string[];
 	hasSeo: boolean;
 	urlPattern?: string;

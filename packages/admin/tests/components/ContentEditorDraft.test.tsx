@@ -30,7 +30,7 @@ const richText = vi.hoisted(() => ({
 	props: null as null | {
 		onChange: (value: unknown) => void;
 		onBlockSidebarOpen?: (panel: unknown) => void;
-		onBlockSidebarClose?: () => void;
+		onBlockSidebarClose?: (panel: unknown) => void;
 	},
 }));
 vi.mock("../../src/components/PortableTextEditor", async (importOriginal) => ({
@@ -39,7 +39,7 @@ vi.mock("../../src/components/PortableTextEditor", async (importOriginal) => ({
 		value: unknown[];
 		onChange: (value: unknown) => void;
 		onBlockSidebarOpen?: (panel: unknown) => void;
-		onBlockSidebarClose?: () => void;
+		onBlockSidebarClose?: (panel: unknown) => void;
 	}) => {
 		richText.props = props;
 		const [initialValue] = React.useState(() => props.value);
@@ -382,14 +382,16 @@ function patchCurrent(draft: ContentEditorDraft, operations: EditorDraftPatchOpe
 const RETIRED = { revision: "", readOnly: true, fields: {}, fieldDefinitions: [] };
 
 function openBlockSidebar() {
-	richText.props?.onBlockSidebarOpen?.({
+	const blockPanel = {
 		type: "image",
 		attrs: { src: "https://example.com/image.png", alt: "Example" },
 		onUpdate: vi.fn(),
 		onReplace: vi.fn(),
 		onDelete: vi.fn(),
 		onClose: vi.fn(),
-	});
+	};
+	richText.props?.onBlockSidebarOpen?.(blockPanel);
+	return blockPanel;
 }
 
 describe("trusted panel draft access", () => {
@@ -517,7 +519,7 @@ describe("trusted panel draft access", () => {
 		const onSeoChange = vi.fn();
 		const { screen } = await renderTrusted({ hasSeo: true, onSeoChange });
 		const draft = currentDraft();
-		openBlockSidebar();
+		const blockPanel = openBlockSidebar();
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 
 		expect(patchCurrent(draft, [{ op: "set", field: "seo.title", value: "Hola" }])).toEqual({
@@ -526,7 +528,7 @@ describe("trusted panel draft access", () => {
 		expect(onSeoChange).toHaveBeenCalledExactlyOnceWith({ title: "Hola" });
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 
-		richText.props?.onBlockSidebarClose?.();
+		richText.props?.onBlockSidebarClose?.(blockPanel);
 		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		expect(onSeoChange).toHaveBeenCalledTimes(1);
@@ -561,7 +563,7 @@ describe("trusted panel draft access", () => {
 			onSeoChange,
 			item: makeItem({ seo: seoOf("Saved SEO title") }),
 		});
-		openBlockSidebar();
+		const blockPanel = openBlockSidebar();
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 
 		await screen.rerender(
@@ -573,7 +575,7 @@ describe("trusted panel draft access", () => {
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 		expect(currentDraft().get().fields["seo.title"]).toBe("Newer SEO title");
 
-		richText.props?.onBlockSidebarClose?.();
+		richText.props?.onBlockSidebarClose?.(blockPanel);
 		await expect
 			.element(screen.getByLabelText("SEO Title", { exact: true }))
 			.toHaveValue("Newer SEO title");
@@ -589,7 +591,7 @@ describe("trusted panel draft access", () => {
 	it("keeps a seo.title patch saved while the block sidebar is open through a read that doesn't reflect it", async () => {
 		const onSeoChange = vi.fn();
 		const { screen, props } = await renderTrusted({ hasSeo: true, onSeoChange });
-		openBlockSidebar();
+		const blockPanel = openBlockSidebar();
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 		expect(
 			patchCurrent(currentDraft(), [{ op: "set", field: "seo.title", value: "Hola" }]),
@@ -603,7 +605,7 @@ describe("trusted panel draft access", () => {
 		);
 		expect(currentDraft().get().fields["seo.title"]).toBe("Hola");
 
-		richText.props?.onBlockSidebarClose?.();
+		richText.props?.onBlockSidebarClose?.(blockPanel);
 		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
 	});
 

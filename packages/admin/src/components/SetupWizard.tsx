@@ -17,6 +17,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { useAdminBranding } from "../lib/admin-branding-context.js";
 import { apiFetch, parseApiResponse } from "../lib/api/client";
 import { useAuthProviderList, type AuthProviderModule } from "../lib/auth-provider-context";
@@ -90,6 +91,8 @@ type StartWith = "sample" | "empty" | "import";
 
 const ADMIN_HOME_URL = "/_emdash/admin";
 const START_IMPORT_URL = "/_emdash/admin/settings/transfer?start=import";
+const SETUP_ADMIN_PATH = apiPath`/_emdash/api/setup/admin`;
+const SETUP_ADMIN_VERIFY_PATH = apiPath`/_emdash/api/setup/admin/verify`;
 
 function completionUrl(startWith: StartWith): string {
 	return startWith === "import" ? START_IMPORT_URL : ADMIN_HOME_URL;
@@ -348,8 +351,8 @@ function AuthMethodStep({ adminData, providers, startWith, onBack }: AuthMethodS
 	return (
 		<div className="space-y-6">
 			<PasskeyRegistration
-				optionsEndpoint="/_emdash/api/setup/admin"
-				verifyEndpoint="/_emdash/api/setup/admin/verify"
+				optionsEndpoint={SETUP_ADMIN_PATH}
+				verifyEndpoint={SETUP_ADMIN_VERIFY_PATH}
 				onSuccess={handleSetupSuccess}
 				additionalData={{ ...adminData }}
 				showEducation
@@ -500,7 +503,7 @@ export function SetupWizard() {
 	} = useQuery({
 		queryKey: ["setup", "status"],
 		queryFn: async () => {
-			const response = await apiFetch("/_emdash/api/setup/status");
+			const response = await apiFetch(apiPath`/_emdash/api/setup/status`);
 			return parseApiResponse<SetupStatusResponse>(response, t`Failed to fetch setup status`);
 		},
 		retry: false,
@@ -516,7 +519,7 @@ export function SetupWizard() {
 			// continuing after the items the previous ones wrote.
 			let lastDone = -1;
 			for (;;) {
-				const response = await apiFetch("/_emdash/api/setup", {
+				const response = await apiFetch(apiPath`/_emdash/api/setup`, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(data),
@@ -549,7 +552,7 @@ export function SetupWizard() {
 	// Admin setup mutation
 	const adminMutation = useMutation({
 		mutationFn: async (data: SetupAdminRequest) => {
-			const response = await apiFetch("/_emdash/api/setup/admin", {
+			const response = await apiFetch(SETUP_ADMIN_PATH, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify(data),

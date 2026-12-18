@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import {
+	isRefusedStorageKey,
+	normalizeStorageKeyForGuard,
+} from "../../../src/storage/key-guard.js";
 import { TransferError } from "../../../src/transfer/errors.js";
 import { canonicalJson } from "../../../src/transfer/format/canonical.js";
 import { sha256Hex } from "../../../src/transfer/format/digest.js";
 import { encodeChunk } from "../../../src/transfer/format/records.js";
 import {
-	isRefusedStorageKey,
 	isTransferStorageKey,
-	normalizeStorageKeyForGuard,
 	stagingKey,
 	stagingPrefix,
 } from "../../../src/transfer/staging/keys.js";

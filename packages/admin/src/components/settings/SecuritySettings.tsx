@@ -11,10 +11,14 @@ import { Plus } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath } from "../../api-path.js";
 import { deletePasskey, fetchManifest, fetchPasskeys, renamePasskey } from "../../lib/api";
 import { PasskeyRegistration } from "../auth/PasskeyRegistration.js";
 import { PasskeyList } from "./PasskeyList.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
+
+const PASSKEY_REGISTER_OPTIONS_PATH = apiPath`/_emdash/api/auth/passkey/register/options`;
+const PASSKEY_REGISTER_VERIFY_PATH = apiPath`/_emdash/api/auth/passkey/register/verify`;
 
 interface SecuritySettingsProps {
 	/** Open the add-passkey form, e.g. after signing in at a new address. */
@@ -178,8 +182,8 @@ export function SecuritySettings({ addPasskey = false }: SecuritySettingsProps) 
 									</Button>
 								</div>
 								<PasskeyRegistration
-									optionsEndpoint="/_emdash/api/auth/passkey/register/options"
-									verifyEndpoint="/_emdash/api/auth/passkey/register/verify"
+									optionsEndpoint={PASSKEY_REGISTER_OPTIONS_PATH}
+									verifyEndpoint={PASSKEY_REGISTER_VERIFY_PATH}
 									onSuccess={handleAddSuccess}
 									onError={(registrationError) =>
 										toastManager.add({

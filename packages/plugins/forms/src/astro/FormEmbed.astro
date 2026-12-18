@@ -24,6 +24,7 @@ const form = await loadPublicFormDefinition({
 	formId,
 	baseUrl: Astro.url,
 	handlePublicPluginApiRoute,
+	locals: Astro.locals,
 });
 if (!form) return;
 
