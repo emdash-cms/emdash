@@ -4441,6 +4441,19 @@ export class EmDashRuntime {
 	}
 
 	/**
+	 * Whether read-only mode is on, read on the primary database. On SQLite,
+	 * libSQL and D1 that is the singleton: a request's scoped db can be a D1
+	 * session that reads a replica, while the singleton goes through the plain
+	 * binding. Elsewhere the singleton's connection can belong to an earlier
+	 * request, so the request's own db is used, which for EmDash routes reads
+	 * the primary uncached.
+	 */
+	async isSiteReadOnlyOnPrimary(): Promise<boolean> {
+		const usesRequestDb = getRequestContext()?.dbIsIsolated || !isSqlite(this._db);
+		return isSiteReadOnly(usesRequestDb ? this.db : this._db);
+	}
+
+	/**
 	 * Repair missing or empty FTS indexes on demand, at most once per worker
 	 * lifetime. Search endpoints check existence and emptiness only: row-count
 	 * verification scans entire content and FTS tables on D1, even for healthy indexes.

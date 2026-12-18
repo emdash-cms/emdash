@@ -803,4 +803,7 @@ export interface EmDashHandlers {
 	 * it's only meaningful when an FTS5-capable runtime is wired in.
 	 */
 	ensureSearchHealthy?: () => Promise<void>;
+
+	/** Whether read-only mode is on, read on the primary database rather than a read replica. */
+	isSiteReadOnlyOnPrimary?: () => Promise<boolean>;
 }

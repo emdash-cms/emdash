@@ -147,6 +147,7 @@ export const GET: APIRoute = async ({ request, locals, session, redirect }) => {
 		const setupComplete = await options.get("emdash:setup_complete");
 		const isFirstUser = setupComplete !== true && setupComplete !== "true";
 		const isReadOnly = async (): Promise<boolean> => {
+			if (emdash.isSiteReadOnlyOnPrimary) return emdash.isSiteReadOnlyOnPrimary();
 			const row = await emdash.db
 				.selectFrom("options")
 				.select("name")

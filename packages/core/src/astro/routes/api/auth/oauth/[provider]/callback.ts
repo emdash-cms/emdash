@@ -32,8 +32,8 @@ import { createOAuthStateStore, oauthStateCookie } from "#auth/oauth-state-store
 import { startUserSession } from "#auth/start-user-session.js";
 import type { AuthProviderDescriptor } from "#auth/types.js";
 import { OptionsRepository } from "#db/repositories/options.js";
+import { isSiteReadOnly } from "#plugins/cron.js";
 
-import { READ_ONLY_OPTION } from "../../../../../../read-only.js";
 import { SESSION_UNAVAILABLE_MESSAGE } from "../../../../../session-user.js";
 
 type ProviderName = "github" | "google" | "microsoft";
@@ -212,14 +212,7 @@ export const GET: APIRoute = async ({ params, request, locals, session, cookies,
 		const config: OAuthConsumerConfig = {
 			baseUrl: `${getSiteOrigin(url, emdash?.config)}/_emdash`,
 			providers,
-			isReadOnly: async () => {
-				const row = await emdash.db
-					.selectFrom("options")
-					.select("name")
-					.where("name", "=", READ_ONLY_OPTION)
-					.executeTakeFirst();
-				return row !== undefined;
-			},
+			isReadOnly: () => emdash.isSiteReadOnlyOnPrimary?.() ?? isSiteReadOnly(emdash.db),
 			canSelfSignup: async (email: string) => {
 				// During setup the first user becomes admin. setup_complete is
 				// written only after that user exists, so concurrent callbacks can

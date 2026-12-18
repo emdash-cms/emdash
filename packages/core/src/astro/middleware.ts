@@ -1319,6 +1319,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					// before querying so a crash-corrupted index gets repaired on
 					// first use rather than stalling every cold start.
 					ensureSearchHealthy: runtime.ensureSearchHealthy.bind(runtime),
+					isSiteReadOnlyOnPrimary: runtime.isSiteReadOnlyOnPrimary.bind(runtime),
 
 					// Direct access (for advanced use cases)
 					storage: runtime.storage,
