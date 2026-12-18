@@ -39,6 +39,42 @@ export type RouterLinkButtonProps = Omit<LinkProps, "children"> &
 		onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 	};
 
+const EMPHASIS_TOKENS: Partial<Record<NonNullable<ButtonStyleProps["variant"]>, string>> = {
+	primary: "var(--color-kumo-brand)",
+	destructive: "var(--color-kumo-danger)",
+};
+
+// Kumo's own buttons set these variables inline and draw the gradient in an overlay;
+// `buttonVariants` alone leaves a primary or destructive link without a background.
+function emphasisStyle(token: string) {
+	return {
+		"--kumo-button-emphasis-ring": `color-mix(in oklch, ${token}, black 10%)`,
+		"--kumo-button-emphasis-bg": `color-mix(in oklch, ${token}, white 30%)`,
+		"--kumo-button-emphasis-gradient-start": `color-mix(in oklch, ${token}, white 15%)`,
+		"--kumo-button-emphasis-gradient-end": token,
+	} as React.CSSProperties;
+}
+
+// Kumo's Button trims the leading padding beside an icon. It uses physical `pl-*`; these are the
+// logical equivalents so the trimmed side follows the icon in RTL.
+const ICON_LEADING_PADDING: Record<NonNullable<ButtonStyleProps["size"]>, string> = {
+	xs: "ps-1",
+	sm: "ps-1.5",
+	base: "ps-2.5",
+	lg: "ps-3.5",
+};
+
+function iconPadding(
+	shape: ButtonStyleProps["shape"],
+	size: ButtonStyleProps["size"],
+	iconNode: React.ReactNode,
+	children: React.ReactNode,
+) {
+	const hasText = React.Children.toArray(children).some((child) => child !== "");
+	if ((shape ?? "base") !== "base" || !hasText || iconNode == null) return undefined;
+	return ICON_LEADING_PADDING[size ?? "base"];
+}
+
 export function RouterLinkButton({
 	className,
 	variant,
@@ -49,17 +85,35 @@ export function RouterLinkButton({
 	...linkProps
 }: RouterLinkButtonProps) {
 	const iconNode = renderIcon(icon);
+	const emphasis = variant && EMPHASIS_TOKENS[variant];
 	return (
 		<Link
 			{...(linkProps as LinkProps)}
+			{...(emphasis && { style: emphasisStyle(emphasis) })}
 			className={cn(
 				buttonVariants({ variant, size, shape }),
+				iconPadding(shape, size, iconNode, children),
 				"flex items-center no-underline!",
 				className,
 			)}
 		>
-			{iconNode}
-			{children}
+			{emphasis ? (
+				<>
+					<span
+						aria-hidden="true"
+						className="absolute inset-0 rounded-[inherit] bg-linear-to-b from-(--kumo-button-emphasis-gradient-start) to-(--kumo-button-emphasis-gradient-end) shadow-[inset_0_1px_0_0_var(--kumo-button-emphasis-bg)] group-hover:from-(--kumo-button-emphasis-bg)"
+					/>
+					<span className="relative flex items-center gap-1.5">
+						{iconNode}
+						{children}
+					</span>
+				</>
+			) : (
+				<>
+					{iconNode}
+					{children}
+				</>
+			)}
 		</Link>
 	);
 }
