@@ -9,6 +9,7 @@ import type { HeaderBlock, HeaderMetaPart } from "../../lib/editor-layout.js";
 import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
 import { cn } from "../../lib/utils.js";
 import { calculateReadingTime } from "../PortableTextEditor.js";
+import { PROPERTY_LABEL, PROPERTY_ROW } from "./FieldFrame.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
 
@@ -34,11 +35,7 @@ export interface EditorLayoutHeaderProps {
 	onReveal: (target: string) => void;
 }
 
-/** The row grid a property row's field frame uses, which a terms row lines up with. */
-const PROPERTY_ROW =
-	"grid grid-cols-1 gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
-
-const CHIP = "h-6 px-2 text-[13px] font-normal";
+const CHIP = "h-6 w-auto max-w-full px-2 text-[13px] font-normal";
 
 /**
  * The header: the title and what the template's page shows above the body, in that order. A
@@ -60,7 +57,10 @@ export function EditorLayoutHeader({
 }: EditorLayoutHeaderProps) {
 	const terms = { collection, entryId, entryLocale, defaultLocale, onReveal };
 	return (
-		<div data-emdash-editor-header="" className="@container/header grid gap-4">
+		<div
+			data-emdash-editor-header=""
+			className="@container/header grid grid-cols-[minmax(0,1fr)] gap-4"
+		>
 			{blocks.map((block, index) => {
 				switch (block.kind) {
 					case "title":
@@ -140,7 +140,9 @@ function TermChips({
 					className={CHIP}
 					onClick={() => onReveal("taxonomies")}
 				>
-					<span dir="auto">{term.label}</span>
+					<span dir="auto" title={term.label} className="min-w-0 truncate">
+						{term.label}
+					</span>
 				</Button>
 			))}
 		</>
@@ -168,12 +170,12 @@ function TermsRow({
 	if (label === undefined) return null;
 	return (
 		<div className={PROPERTY_ROW} role="group" aria-labelledby={labelId}>
-			<div className="flex min-h-8 min-w-0 items-center">
-				<span id={labelId} dir="auto" className="truncate text-kumo-subtle">
+			<div className="flex min-h-8 min-w-0 items-start">
+				<span id={labelId} dir="auto" title={label} className={PROPERTY_LABEL}>
 					{label}
 				</span>
 			</div>
-			<div className="flex min-h-8 min-w-0 flex-wrap items-center gap-1.5 px-2">
+			<div className="flex min-h-8 min-w-0 flex-wrap items-center gap-1.5 px-2 py-1">
 				{entryTerms.length > 0 ? (
 					<TermChips terms={entryTerms} onReveal={onReveal} />
 				) : entryId === undefined ? (
@@ -183,7 +185,7 @@ function TermsRow({
 						type="button"
 						variant="ghost"
 						size="sm"
-						className="-ms-2 h-8 px-2 font-normal text-kumo-placeholder"
+						className="-my-1 -ms-2 h-8 px-2 font-normal text-kumo-placeholder"
 						onClick={() => onReveal("taxonomies")}
 					>
 						{t`Empty`}
@@ -281,10 +283,12 @@ function MetaLine({
 							type="button"
 							variant="ghost"
 							size="xs"
-							className="h-7 px-1 text-sm font-normal text-kumo-default"
+							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-sm font-normal text-kumo-default"
 							onClick={() => onReveal("bylines")}
 						>
-							<span dir="auto">{byline.name}</span>
+							<span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">
+								{byline.name}
+							</span>
 						</Button>
 					) : (
 						<span key={byline.id} dir="auto" className="px-1 text-kumo-default">
@@ -325,12 +329,18 @@ function MetaLine({
 	}
 	if (items.length === 0) return null;
 	return (
-		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-1 text-sm text-kumo-subtle">
+		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
+		// clipped start edge hides its separator instead of leaving one at the end of the line above.
+		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip text-sm text-kumo-subtle [overflow-clip-margin:2px]">
 			{items.map((item, index) => (
-				<React.Fragment key={item.key}>
-					{index > 0 && <span aria-hidden="true">·</span>}
+				<span key={item.key} className="relative flex min-w-0 items-center">
+					{index > 0 && (
+						<span aria-hidden="true" className="absolute -start-3 w-3 text-center">
+							·
+						</span>
+					)}
 					{item.node}
-				</React.Fragment>
+				</span>
 			))}
 		</div>
 	);
