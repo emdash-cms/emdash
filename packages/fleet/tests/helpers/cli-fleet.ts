@@ -80,7 +80,8 @@ export interface CliFleet {
 	readonly site: TestServer;
 	/** Answers a request to the site before the platform's health route does. */
 	answer?: (request: RecordedRequest) => Response | undefined;
-	run(args: string[], env?: Record<string, string>): ReturnType<typeof runCli>;
+	/** A variable given as `undefined` isn't set for the command. */
+	run(args: string[], env?: Record<string, string | undefined>): ReturnType<typeof runCli>;
 	/** `corner` adds a second `shared` site, which `provision` hasn't created. */
 	writeConfig(options?: { provider?: boolean; corner?: boolean }): Promise<void>;
 	platform(): PlatformFile;
@@ -106,11 +107,18 @@ export function useCliFleet(): CliFleet {
 			return site;
 		},
 		run: (args, env = {}) =>
-			runCli(args, dir, undefined, {
-				LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
-				EMDASH_TOKEN_BAKERY: SITE_TOKEN,
-				...env,
-			}),
+			runCli(
+				args,
+				dir,
+				undefined,
+				Object.fromEntries(
+					Object.entries({
+						LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
+						EMDASH_TOKEN_BAKERY: SITE_TOKEN,
+						...env,
+					}).filter((entry): entry is [string, string] => entry[1] !== undefined),
+				),
+			),
 		async writeConfig(options = {}) {
 			await writeFile(
 				join(dir, "fleet.config.ts"),
