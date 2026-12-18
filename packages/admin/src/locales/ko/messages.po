@@ -1080,7 +1080,7 @@ msgstr "{selectedCount, plural, one {#개 선택됨} other {#개 선택됨}}"
 
 #: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
-msgstr "{selectedCount, plural, one {항목 #개를 휴지통으로 이동하시겠어요? 나중에 복원할 수 있습니다.} other {항목 #개를 휴지통으로 이동하시겠어요? 나중에 복원할 수 있습니다.}}"
+msgstr "{selectedCount, plural, one {선택한 항목 #개를 휴지통으로 옮깁니다. 나중에 복원할 수 있습니다.} other {선택한 항목 #개를 휴지통으로 옮깁니다. 나중에 복원할 수 있습니다.}}"
 
 #: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
@@ -1157,7 +1157,7 @@ msgstr "‘{title}’ 게시 완료"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:254
 msgid "{title} now goes live {when}."
-msgstr "‘{title}’ 게시 예정 시각이 {when}입니다."
+msgstr "‘{title}’의 새 게시 예정 시각은 {when}입니다."
 
 #: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
@@ -1655,7 +1655,7 @@ msgstr "캡션 추가"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
-msgstr "직함처럼 모든 저자 정보에 입력할 수 있는 항목을 추가하세요."
+msgstr "‘직책’처럼 저자마다 입력할 수 있는 필드를 추가하세요."
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:169
 msgid "Add a new passkey"
@@ -1760,7 +1760,7 @@ msgstr "필드 추가"
 
 #: packages/admin/src/routes/byline-schema.tsx:275
 msgid "Add fields like \"Job title\" or \"Pronouns\" to enrich every byline."
-msgstr "\"직책\"이나 \"대명사\" 같은 필드를 추가해 저자 정보를 더 풍부하게 구성하세요."
+msgstr "‘직책’이나 ‘대명사’ 같은 필드를 추가해 저자 정보를 더 자세히 작성할 수 있습니다."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:830
 msgid "Add fields to define the structure of your content"
@@ -2502,7 +2502,7 @@ msgstr "아카이브"
 #. placeholder {0}: deletingField.label
 #: packages/admin/src/routes/byline-schema.tsx:356
 msgid "Are you sure you want to delete \"{0}\"? No stored values reference this field."
-msgstr "\"{0}\"을(를) 삭제하시겠습니까? 이 필드를 참조하는 저장된 값이 없습니다."
+msgstr "‘{0}’ 필드에 저장된 값이 없습니다."
 
 #. placeholder {0}: deleteTarget.label
 #: packages/admin/src/components/ContentTypeList.tsx:304
@@ -2516,7 +2516,7 @@ msgstr "정말로 \"{0}\" 필드를 삭제하시겠습니까?"
 
 #: packages/admin/src/components/MenuList.tsx:307
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
-msgstr "이 메뉴를 삭제하시겠습니까? 그러면 모든 메뉴 항목도 삭제됩니다. 이 작업은 취소할 수 없습니다."
+msgstr "이 메뉴를 삭제하시겠습니까? 메뉴에 포함된 모든 항목도 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
 
 #: packages/admin/src/components/WelcomeModal.tsx:61
 msgid "As an administrator, you can invite other users from the Users section."
@@ -2988,12 +2988,12 @@ msgstr "저자 정보 필드"
 #: packages/admin/src/routes/byline-schema.tsx:210
 #: packages/admin/src/routes/bylines.tsx:322
 msgid "Byline schema"
-msgstr "저자 정보 스키마"
+msgstr "저자 정보 필드 설정"
 
 #: packages/admin/src/components/Sidebar.tsx:584
 #: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
-msgstr "저자 정보 스키마"
+msgstr "저자 정보 필드 설정"
 
 #: packages/admin/src/routes/bylines.tsx:295
 msgid "Byline updated"
@@ -3236,7 +3236,7 @@ msgstr "파비콘 변경"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:333
 msgid "Change how bylines fill in this detail."
-msgstr "저자 정보에서 이 항목을 입력하는 방식을 변경하세요."
+msgstr "이 필드의 입력 방식을 변경하세요."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
@@ -3261,7 +3261,7 @@ msgstr "게시 일시 변경"
 #. placeholder {0}: isolate(formattedValue)
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:656
 msgid "Change publication date: {0}"
-msgstr "게시일 변경 ({0})"
+msgstr "게시 일시 변경 ({0})"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:657
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:508
@@ -3423,7 +3423,7 @@ msgstr "코드를 확인하는 중..."
 #. placeholder {0}: deletingField.label
 #: packages/admin/src/routes/byline-schema.tsx:343
 msgid "Checking how many stored values reference \"{0}\"…"
-msgstr "\"{0}\"을(를) 참조하는 저장된 값의 개수를 확인하는 중…"
+msgstr "‘{0}’ 필드에 저장된 값이 몇 개인지 확인하는 중…"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:49
 msgid "Checking media files"
@@ -3508,7 +3508,7 @@ msgstr "분류 항목을 선택하고 게시물을 1개 이상 50개 이하로 �
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:41
 msgid "Choose a time in the future"
-msgstr "현재보다 나중 시각을 선택하세요."
+msgstr "현재 시각 이후로 설정하세요."
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:38
 msgid "Choose a valid date"
@@ -3582,7 +3582,7 @@ msgstr "사이드바에 표시할 항목과 순서를 선택하세요. 이 레�
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:524
 msgid "Choose when the unpublished changes go live."
-msgstr "아직 게시하지 않은 변경 사항을 공개할 시점을 선택하세요."
+msgstr "변경 사항을 게시할 시점을 선택하세요."
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:525
 msgid "Choose when this entry is published."
@@ -4501,7 +4501,7 @@ msgstr "요청을 업데이트하지 못했습니다"
 #. placeholder {0}: deletingField.label
 #: packages/admin/src/routes/byline-schema.tsx:350
 msgid "Couldn't verify how many values reference \"{0}\". Deleting will still remove every stored value for this field — but the count above could not be checked."
-msgstr "\"{0}\"을(를) 참조하는 값의 개수를 확인하지 못했습니다. 삭제하면 이 필드에 저장된 모든 값도 제거됩니다. 위의 개수는 확인할 수 없었습니다."
+msgstr "‘{0}’ 필드에 저장된 값이 몇 개인지 확인하지 못했습니다. 필드를 삭제하면 저장된 값도 모두 삭제됩니다."
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1322
 msgid "Count"
@@ -4943,7 +4943,7 @@ msgstr "콘텐츠 분류에 사용할 새 분류를 정의합니다"
 
 #: packages/admin/src/routes/byline-schema.tsx:212
 msgid "Define custom fields stored on every byline — job title, pronouns, social handles, and more."
-msgstr "직책, 대명사, 소셜 계정 등 각 저자 정보에 저장할 커스텀 필드를 설정하세요."
+msgstr "직책, 대명사, 소셜 계정 등 모든 저자 정보에 공통으로 사용할 필드를 설정하세요."
 
 #: packages/admin/src/components/RelationList.tsx:71
 msgid "Define how content types link to each other"
@@ -5212,13 +5212,13 @@ msgstr "삭제된 사용자"
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
 msgid "Deleting \"{0}\" also deletes every term in it, in all languages, and removes those terms from the content filed under them. The entries themselves are kept. This cannot be undone."
-msgstr "\"{0}\"을(를) 삭제하면 해당 분류의 모든 언어의 모든 항목이 삭제되고, 해당 항목이 지정된 콘텐츠에서 항목 지정이 해제됩니다. 콘텐츠 자체는 유지됩니다. 이 작업은 되돌릴 수 없습니다."
+msgstr "‘{0}’ 분류를 삭제하면 모든 언어의 분류 항목이 삭제됩니다. 콘텐츠는 그대로 남지만 해당 분류 항목과의 연결은 끊어집니다. 이 작업은 되돌릴 수 없습니다."
 
 #. placeholder {0}: deletingField.label
 #. placeholder {1}: deleteUsageQuery.data.totalAffectedRows
 #: packages/admin/src/routes/byline-schema.tsx:352
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
-msgstr "\"{0}\"을(를) 삭제하면 모든 저자 정보에서 {1, plural, one {저장된 값 #개} other {저장된 값 #개}}도 제거됩니다. 이 작업은 되돌릴 수 없습니다."
+msgstr "모든 저자 정보에서 ‘{0}’ 필드와 여기에 저장된 값 {1, plural, one {#개} other {#개}}를 삭제합니다. 이 작업은 되돌릴 수 없습니다."
 
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
@@ -5435,7 +5435,7 @@ msgstr "변경 사항 버리기"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:344
 #: packages/admin/src/components/ContentSettingsPanel.tsx:350
 msgid "Discard changes"
-msgstr "변경사항 버리기"
+msgstr "변경 사항 버리기"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1884
 msgid "Discard changes?"
@@ -8234,7 +8234,7 @@ msgstr "사이트 공개"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:443
 msgid "Go live {countdown}"
-msgstr "{countdown} 공개 예정"
+msgstr "{countdown} 게시 예정"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
@@ -10297,7 +10297,7 @@ msgstr "인기순"
 
 #: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
-msgstr "\"{title}\"을(를) 휴지통으로 이동하시겠습니까? 나중에 복원할 수 있습니다."
+msgstr "‘{title}’ 항목을 휴지통으로 옮깁니다. 나중에 복원할 수 있습니다."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
@@ -11819,7 +11819,7 @@ msgstr "오전/오후"
 
 #: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
-msgstr "\"{title}\"을(를) 영구적으로 삭제하시겠습니까? 이 작업은 취소할 수 없습니다."
+msgstr "‘{title}’ 항목을 완전히 삭제합니다. 이 작업은 되돌릴 수 없습니다."
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:295
 msgid "Permissions"
@@ -13033,7 +13033,7 @@ msgstr "다크 모드용 이미지 교체"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr "다크 모드용 이미지 교체"
+msgstr "다크 모드용 대체 이미지 교체"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
@@ -13671,7 +13671,7 @@ msgstr "\"{0}\"을(를) 저장했습니다."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:723
 msgid "Saved immediately; term changes do not wait for Publish changes."
-msgstr "즉시 저장되었습니다. 분류 항목 변경은 콘텐츠 변경 사항 게시와 별개로 저장됩니다."
+msgstr "분류 항목은 ‘변경 사항 게시’를 누르지 않아도 즉시 저장됩니다."
 
 #: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
@@ -14237,7 +14237,7 @@ msgstr "콘텐츠 선택"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr "다크 모드용 이미지 선택"
+msgstr "다크 모드용 대체 이미지 선택"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -15851,7 +15851,7 @@ msgstr "저장된 미디어 ID는 공유 링크에서 작동하지 않을 수 �
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:241
 msgid "The scheduled changes to {title} stay as a draft."
-msgstr "‘{title}’에 예약했던 변경 사항은 초안으로 남습니다."
+msgstr "‘{title}’의 예약된 변경 사항은 초안으로 남습니다."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:831
 msgid "The selected folder no longer exists. Choose another location and save again."
@@ -15903,15 +15903,15 @@ msgstr "업로드한 패키지가 폐기됩니다. 이 사이트에는 아무것
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:131
 msgid "The version from {when} becomes your draft and goes live at the scheduled time."
-msgstr "{when} 버전이 초안이 되며 예약한 시각에 게시됩니다."
+msgstr "{when} 버전을 초안으로 복원합니다. 예약한 시각에 자동으로 게시됩니다."
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:132
 msgid "The version from {when} becomes your draft. The live site won't change until you publish."
-msgstr "{when} 버전이 초안이 됩니다. 게시하기 전까지 공개 사이트는 바뀌지 않습니다."
+msgstr "{when} 버전을 초안으로 복원합니다. 게시하기 전까지 사이트에 반영되지 않습니다."
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:96
 msgid "The version from {when} is now your draft. It goes live at the scheduled time."
-msgstr "{when} 버전을 초안으로 복원했습니다. 예약한 시각에 게시됩니다."
+msgstr "{when} 버전을 초안으로 복원했습니다. 예약한 시각에 자동으로 게시됩니다."
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:97
 msgid "The version from {when} is now your draft. Publish when you're ready."
@@ -16130,7 +16130,7 @@ msgstr "아직 항목을 불러오는 중입니다."
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:413
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
-msgstr "게시 예정 시각({lateness})이 지났지만 아직 게시되지 않았습니다. 예약 게시 기능이 작동하지 않을 수 있습니다."
+msgstr "이 항목은 {lateness}에 게시될 예정이었지만 아직 게시되지 않았습니다. 예약 게시 기능이 작동하지 않을 수 있습니다."
 
 #: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
@@ -16354,7 +16354,7 @@ msgstr "이 릴리스에는 현재 사이트의 실행 환경보다 최신 환�
 
 #: packages/admin/src/routes/bylines.tsx:538
 msgid "This removes the byline profile. Content byline links are removed and lead pointers are cleared."
-msgstr "저자 정보 프로필이 삭제됩니다. 콘텐츠와 저자 정보의 연결이 제거되고 대표 저자 정보 설정이 해제됩니다."
+msgstr "저자 프로필을 삭제하고 콘텐츠에서 이 저자와의 연결을 끊습니다. 대표 저자 지정도 해제됩니다."
 
 #: packages/admin/src/components/RelationDeleteDialog.tsx:39
 msgid "This removes the relationship, every link stored under it, and the reference fields that use it:"
@@ -16465,21 +16465,21 @@ msgstr "위젯 영역과 그 안의 모든 위젯이 삭제됩니다. 이 작업
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1421
 msgid "This will move the item to trash. You can restore it later from the trash."
-msgstr "항목이 휴지통으로 이동됩니다. 나중에 휴지통에서 복원할 수 있습니다."
+msgstr "이 항목을 휴지통으로 옮깁니다. 나중에 휴지통에서 복원할 수 있습니다."
 
 #. placeholder {0}: deleteTarget?.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1412
 msgid "This will permanently delete \"{0}\" and remove it from all content."
-msgstr "이렇게 하면 \"{0}\"이(가) 영구적으로 삭제되고 모든 콘텐츠에서 제거됩니다."
+msgstr "‘{0}’ 항목을 완전히 삭제하고 모든 콘텐츠에서 이 항목을 제거합니다."
 
 #. placeholder {0}: sectionToDelete?.title
 #: packages/admin/src/components/Sections.tsx:419
 msgid "This will permanently delete \"{0}\". This action cannot be undone."
-msgstr "\"{0}\"이(가) 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다."
+msgstr "‘{0}’ 섹션을 완전히 삭제합니다. 이 작업은 되돌릴 수 없습니다."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:462
 msgid "This will permanently delete this comment. This action cannot be undone."
-msgstr "이 댓글이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다."
+msgstr "이 댓글을 완전히 삭제합니다. 이 작업은 되돌릴 수 없습니다."
 
 #: packages/admin/src/components/PluginManager.tsx:831
 msgid "This will remove the plugin and its bundle from your site."
@@ -16487,7 +16487,7 @@ msgstr "그러면 사이트에서 플러그인과 해당 번들이 제거됩니�
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:349
 msgid "This will revert to the published version. Your draft changes will be lost."
-msgstr "게시된 버전으로 되돌아갑니다. 초안 변경 사항이 손실됩니다."
+msgstr "게시된 버전으로 되돌립니다. 초안에서 수정한 내용은 사라집니다."
 
 #: packages/admin/src/components/SetupWizard.tsx:156
 msgid "Thoughts, tutorials, and more"
@@ -16785,7 +16785,7 @@ msgstr "변환"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:126
 msgid "Turn off pages you don't use, and drag to reorder them within their group."
-msgstr "사용하지 않는 페이지를 끄고 그룹 안에서 드래그해 순서를 변경하세요."
+msgstr "사용하지 않는 페이지는 사이드바에서 숨기고, 같은 그룹 안에서 항목을 드래그해 순서를 바꾸세요."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:578
 msgid "Turn on"
@@ -17194,7 +17194,7 @@ msgstr "파일 업로드"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
-msgstr "여기에 파일을 업로드하거나 미디어 세부 정보에서 이 폴더로 미디어를 옮기세요."
+msgstr "이 폴더에 파일을 업로드하거나 ‘미디어 상세 정보’에서 미디어를 이 폴더로 옮기세요."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
@@ -17418,7 +17418,7 @@ msgstr "식별자로 사용됩니다. 소문자, 숫자, 밑줄만 가능합니�
 
 #: packages/admin/src/components/ContentEditor.tsx:4495
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
-msgstr "목록 페이지와 게시물 상단에서 이 게시물의 기본 시각적 요소로 사용됩니다."
+msgstr "목록과 게시물 상단에 대표 이미지로 표시됩니다."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:533
 msgid "Used by screen readers and when image fails to load"
@@ -17654,16 +17654,16 @@ msgstr "이 경로를 방문하는 방문자에게는 오류가 표시됩니다.
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:236
 msgid "Visitors see the published version until the scheduled update"
-msgstr "예약된 업데이트가 적용될 때까지 방문자에게 기존에 게시된 버전이 표시됩니다"
+msgstr "예약한 시각까지 방문자에게는 현재 게시된 버전이 표시됩니다"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:200
 #: packages/admin/src/components/ContentSettingsPanel.tsx:262
 msgid "Visitors see this published version"
-msgstr "방문자에게는 게시된 이 버전이 표시됩니다"
+msgstr "방문자에게는 이 버전이 표시됩니다"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:210
 msgid "Visitors still see the published version"
-msgstr "방문자에게는 여전히 기존에 게시된 버전이 표시됩니다"
+msgstr "방문자에게는 현재 게시된 버전이 계속 표시됩니다"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:554
 msgid "Visitors will see these changes immediately."
@@ -18099,7 +18099,7 @@ msgstr "사용자, 설정, 전체 콘텐츠를 포함한 사이트 전체를 관
 
 #: packages/admin/src/routes/byline-schema.tsx:165
 msgid "You need admin permissions to manage byline schema."
-msgstr "저자 정보 스키마를 관리하려면 관리자 권한이 필요합니다."
+msgstr "저자 정보 필드를 설정하려면 관리자 권한이 필요합니다."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:306
 msgid "You need Admin permissions to manage media usage tracking."
@@ -18235,11 +18235,11 @@ msgstr "기기의 패스키 창"
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:129
 msgid "Your draft will be replaced with the version from {when}. Your current draft stays in Revisions, and the live site won't change until you publish."
-msgstr "초안을 {when} 버전으로 바꿉니다. 현재 초안은 버전 기록에 남고, 게시하기 전까지 공개 사이트는 바뀌지 않습니다."
+msgstr "현재 초안을 {when} 버전으로 교체합니다. 기존 초안은 버전 기록에 남습니다. 복원한 내용은 게시하기 전까지 사이트에 반영되지 않습니다."
 
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:128
 msgid "Your draft will be replaced with the version from {when}. Your current draft stays in Revisions, and the restored version goes live at the scheduled time."
-msgstr "초안을 {when} 버전으로 바꿉니다. 현재 초안은 버전 기록에 남고, 복원한 버전은 예약한 시각에 게시됩니다."
+msgstr "현재 초안을 {when} 버전으로 교체합니다. 기존 초안은 버전 기록에 남습니다. 복원한 버전은 예약한 시각에 자동으로 게시됩니다."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:171
 msgid "Your earlier edits weren’t kept"
