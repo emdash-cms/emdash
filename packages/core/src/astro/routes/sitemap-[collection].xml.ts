@@ -196,7 +196,7 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 				}
 
 				// x-default: prefer the default-locale sibling, otherwise
-				// the first sibling with a routable URL (siblings are sorted by ID).
+				// the first routable sibling sorted by locale (same fallback as HTML hreflang).
 				const defaultSibling =
 					i18nConfig && alternateEntries.find((s) => s.locale === i18nConfig.defaultLocale);
 				let xDefaultLoc: string | null = null;
@@ -204,7 +204,10 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 					xDefaultLoc = await resolveEntryUrl(defaultSibling);
 				}
 				if (xDefaultLoc === null) {
-					for (const sib of alternateEntries) {
+					const sortedByLocale = alternateEntries.toSorted((a, b) =>
+						a.locale.localeCompare(b.locale),
+					);
+					for (const sib of sortedByLocale) {
 						const sibLoc = await resolveEntryUrl(sib);
 						if (sibLoc !== null) {
 							xDefaultLoc = sibLoc;

@@ -1485,7 +1485,7 @@ async function resolveEmDashEntry<T extends string, D = InferCollectionData<T>>(
 
 	const snapshot = await cachedQuery<ContentSnapshot<CachedEntryValue>>({
 		namespace: namespaces,
-		key: `entry:v2:${id}|loc=${requestedLocale ?? ""}${referenceKey}`,
+		key: `entry:v3:${id}|loc=${requestedLocale ?? ""}${referenceKey}`,
 		load: async () => {
 			const result = await resolveNormal();
 			if (result.error) {

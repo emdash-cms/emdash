@@ -920,13 +920,17 @@ interface PublicPageContext {
 	siteName?: string;
 	breadcrumbs?: Array<{ name: string; url: string }>;
 	siteUrl?: string;
+	canonicalQueryParams?: string[];
+	authors?: BylineInfo[];
+	access?: { free: boolean; selector?: string };
+	graphIds?: Record<string, string>;
 }
 
 interface PageMetadataEvent { page: PublicPageContext & { preview: boolean } }
 interface PageFragmentEvent { page: PublicPageContext & { preview: boolean } }
 ```
 
-`preview` is `true` when the page renders a draft through a preview link. Use it to skip work that only applies to the published page, such as analytics. `url` keeps its query string. A query parameter that EmDash defines for its own credentials keeps its name and loses its value, so `searchParams.has()` reports whether it is present.
+`preview` is `true` when the page renders a draft through a preview link. Use it to skip work that only applies to the published page, such as analytics. `url` keeps its query string; any query parameter EmDash defines for its own credentials keeps its name and loses its value in `url`, so `searchParams.has()` reports whether it is present without exposing the credential. `canonical` strips host credential query parameters and fragments completely. `authors` is always projected to public `BylineInfo` fields. `graphIds` maps core JSON-LD node keys (such as `"publisher"`, `"website"`, `"webpage"`, `"article"`, `"author:<translationGroup>"`) to their resolved `@id` strings on this page.
 
 ### `page:metadata`
 
@@ -935,15 +939,45 @@ interface PageFragmentEvent { page: PublicPageContext & { preview: boolean } }
 Contribute meta tags, Open Graph properties, JSON-LD structured data, or link tags to the page head.
 
 ```ts
-hooks: {
-  "page:metadata": async (event, ctx) => {
-    return [
-      { kind: "meta", name: "generator", content: "EmDash" },
-      { kind: "property", property: "og:site_name", content: event.page.siteName ?? "My Site" },
-      { kind: "jsonld", graph: { "@type": "WebSite", name: event.page.siteName } },
-    ];
-  },
-}
+import { definePlugin, type PageMetadataContribution } from "emdash";
+import { graphId } from "emdash/page";
+
+export default definePlugin({
+	id: "my-seo-plugin",
+	name: "My SEO Plugin",
+	version: "1.0.0",
+	hooks: {
+		"page:metadata": async (event, _ctx) => {
+			const contributions: PageMetadataContribution[] = [
+				{
+					kind: "property",
+					property: "og:site_name",
+					content: event.page.siteName ?? "My Site",
+				},
+				{
+					kind: "jsonld-node",
+					id: "service",
+					mode: "replace",
+					node: {
+						"@type": "Service",
+						"@id": graphId("service", event.page),
+						name: "Consulting",
+						provider: { "@id": graphId("publisher", event.page) },
+					},
+				},
+			];
+			if (event.page.graphIds?.article) {
+				contributions.push({
+					kind: "jsonld-node",
+					id: "article",
+					mode: "merge",
+					node: { wordCount: 842 },
+				});
+			}
+			return contributions;
+		},
+	},
+});
 ```
 
 #### Contribution types
@@ -963,10 +997,24 @@ type PageMetadataContribution =
 			kind: "jsonld";
 			id?: string;
 			graph: Record<string, unknown> | Array<Record<string, unknown>>;
+	  }
+	| {
+			kind: "jsonld-node";
+			id: string;
+			mode: "replace" | "merge" | "remove";
+			node?: Record<string, unknown>;
 	  };
 ```
 
-The `key` field deduplicates contributions — only the last contribution with a given key is used.
+For `jsonld-node` contributions, the first contribution for a given `id` wins:
+
+- `"merge"` shallow-merges `node` into the existing core node (preserving its `@id` unless `node` sets one), or adds a new node when `id` is not in the core graph.
+- `"replace"` replaces the core node (preserving its core `@id` unless `node` sets one), or adds a new node for a custom `id`.
+- `"remove"` deletes the node and prunes `{ "@id": ... }` references to it from remaining nodes.
+
+Use `graphId(key, event.page)` from `emdash/page` to reference core node `@id` values without hardcoding the URL pattern; it reads `event.page.graphIds` when present so base paths and author archive patterns match automatically. Returning `{ kind: "jsonld", id: "primary", graph: ... }` replaces the entire core `@graph`.
+
+The `key` field deduplicates `meta`, `property`, and `link` contributions. Only the first contribution with a given key is used when resolved by `<EmDashHead>`.
 
 Return one contribution, an array of contributions, or `null` when the plugin has nothing to add.
 

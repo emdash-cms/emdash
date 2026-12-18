@@ -73,17 +73,13 @@ if (runtime) {
 		siteSettings.url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), virtualConfig) : "");
 
-	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, virtualConfig);
+	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, {
+		...virtualConfig,
+		siteSettings,
+	});
 	const headMetadata = page.content
 		? await peekEntryHeadMetadata(page.content.collection, page.content.id)
 		: null;
-
-	// Plugin page-metadata contributions and body fragments run in
-	// parallel. Plugin contributions come before site/base contributions.
-	const [pluginContributions, fragments] = await Promise.all([
-		runtime.collectPageMetadata(resolvedPage),
-		runtime.collectPageFragments(resolvedPage),
-	]);
 
 	// Site-level default OG image: applied per-page in base contributions
 	// rather than emitted unconditionally, so per-content images still win.
@@ -93,6 +89,19 @@ if (runtime) {
 		resolvedPage,
 		virtualConfig,
 	);
+	const coreGraph = buildCorePageGraph(resolvedPage, {
+		defaultOgImage,
+		config: virtualConfig,
+		siteSettings,
+		schemaType: headMetadata?.schemaType,
+		trailingSlash: virtualConfig?.trailingSlash,
+	});
+
+	const [pluginContributions, fragments] = await Promise.all([
+		runtime.collectPageMetadata(resolvedPage),
+		runtime.collectPageFragments(resolvedPage),
+	]);
+
 	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
 		resolvedPage,
 		defaultOgImage,
@@ -104,13 +113,6 @@ if (runtime) {
 			includeJsonLd: false,
 		},
 	);
-	const coreGraph = buildCorePageGraph(resolvedPage, {
-		defaultOgImage,
-		config: virtualConfig,
-		siteSettings,
-		schemaType: headMetadata?.schemaType,
-		trailingSlash: virtualConfig?.trailingSlash,
-	});
 
 	// Partial overrides still need core alternates for the remaining locales.
 	// Include aliases because legacy content can store an Astro locale code

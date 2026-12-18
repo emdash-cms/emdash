@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { buildCorePageGraph } from "../../../src/page/jsonld-graph.js";
+import { resolvePageMetadata } from "../../../src/page/metadata.js";
 import { resolveSeoPanelPage } from "../../../src/page/seo-contributions.js";
 import { primeSeoPanel } from "../../../src/page/seo-panel.js";
 import type {
@@ -7,8 +9,9 @@ import type {
 	ResolvedHook,
 	ResolvedPlugin,
 } from "../../../src/plugins/types.js";
-import { setRequestCacheEntry } from "../../../src/request-cache.js";
+import { requestCached } from "../../../src/request-cache.js";
 import { runWithContext } from "../../../src/request-context.js";
+import { peekLoadedSiteSettings } from "../../../src/settings/index.js";
 import { createSandboxTestRuntime } from "../../utils/sandbox-runtime.js";
 import { createTestDatabase } from "../../utils/test-db.js";
 
@@ -78,13 +81,23 @@ describe("SEO panel page contributions", () => {
 			};
 			const { runtime } = createSandboxTestRuntime(db, { plugins: [plugin] });
 			try {
-				await runWithContext({ editMode: false }, async () => {
+				await runWithContext({ editMode: false, routeCacheFill: true }, async () => {
 					primeSeoPanel("posts", "post-id", panel);
 					const page = createPage();
 					delete page.siteUrl;
-					setRequestCacheEntry("siteSettings", { url: "https://example.com" });
+					const siteSettings = {
+						url: "https://example.com",
+						title: "Test Site",
+						seo: { authorUrlPattern: "/authors/{slug}/" },
+					};
 					const head = async () => {
-						const resolved = await resolveSeoPanelPage(page, "https://example.com");
+						const loadedSettings = await requestCached("siteSettings", async () => {
+							await Promise.resolve();
+							return siteSettings;
+						});
+						const resolved = await resolveSeoPanelPage(page, "https://example.com", {
+							siteSettings: loadedSettings,
+						});
 						return Promise.all([
 							runtime.collectPageMetadata(resolved),
 							runtime.collectPageFragments(resolved),
@@ -146,5 +159,156 @@ describe("SEO panel page contributions", () => {
 		const outsideContext = await resolveSeoPanelPage(page);
 		expect(outsideContext.seo).toBeUndefined();
 		expect(outsideContext.canonical).toBe("https://example.com/posts/hello");
+	});
+
+	it("isolates malformed JSON-LD and array-getter contributions per item without suppressing core graph", async () => {
+		const db = createTestDatabase();
+		const throwingNode: Record<string, unknown> = {};
+		Object.defineProperty(throwingNode, "bad", {
+			enumerable: true,
+			get() {
+				throw new Error("getter exploded");
+			},
+		});
+		const cyclicNode: Record<string, unknown> = { "@type": "Thing", name: "Loop" };
+		cyclicNode.self = cyclicNode;
+		const cyclicPrimary: Record<string, unknown> = {
+			"@context": "https://schema.org",
+			"@type": "WebPage",
+		};
+		cyclicPrimary.self = cyclicPrimary;
+
+		const plugin: ResolvedPlugin = {
+			id: "page-test",
+			version: "1.0.0",
+			capabilities: [],
+			allowedHosts: [],
+			storage: {},
+			admin: { pages: [], widgets: [] },
+			routes: {},
+			hooks: {
+				"page:metadata": hook(async () => {
+					const list: unknown[] = [
+						{
+							kind: "meta" as const,
+							name: "robots",
+							content: "index, follow",
+						},
+						undefined,
+						{
+							kind: "jsonld-node" as const,
+							id: "throwing",
+							mode: "replace" as const,
+							node: throwingNode,
+						},
+						{
+							kind: "jsonld-node" as const,
+							id: "cyclic",
+							mode: "replace" as const,
+							node: cyclicNode,
+						},
+						{
+							kind: "jsonld" as const,
+							id: "primary",
+							graph: cyclicPrimary,
+						},
+						{
+							kind: "jsonld-node" as const,
+							id: "valid",
+							mode: "replace" as const,
+							node: { "@type": "Thing", name: "Kept" },
+						},
+					];
+					Object.defineProperty(list, 1, {
+						enumerable: true,
+						get() {
+							throw new Error("array index getter exploded");
+						},
+					});
+					return list;
+				}),
+			},
+		};
+
+		const { runtime } = createSandboxTestRuntime(db, { plugins: [plugin] });
+		try {
+			await runWithContext({ editMode: false }, async () => {
+				const page = createPage();
+				const contributions = await runtime.collectPageMetadata(page);
+				expect(contributions).toContainEqual({
+					kind: "meta",
+					name: "robots",
+					content: "index, follow",
+				});
+				expect(contributions).toContainEqual({
+					kind: "jsonld-node",
+					id: "valid",
+					mode: "replace",
+					node: { "@type": "Thing", name: "Kept" },
+				});
+				expect(contributions.some((c) => c.kind === "jsonld-node" && c.id === "throwing")).toBe(
+					false,
+				);
+				const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+				try {
+					const resolved = resolvePageMetadata(contributions, {
+						coreGraph: buildCorePageGraph(page),
+					});
+					const primary = resolved.jsonld.find((s) => s.id === "primary");
+					const parsed = primary
+						? (JSON.parse(primary.json) as { "@graph"?: Array<Record<string, unknown>> })
+						: null;
+					const graph = parsed?.["@graph"] ?? [];
+					expect(graph.some((n) => n["@type"] === "WebSite")).toBe(true);
+					expect(graph.some((n) => n.name === "Kept")).toBe(true);
+					expect(graph.some((n) => n.name === "Loop")).toBe(false);
+				} finally {
+					warnSpy.mockRestore();
+				}
+			});
+		} finally {
+			await db.destroy();
+		}
+	});
+
+	it("reports the site-settings snapshot version to onRead on both request-cache and snapshot peek paths", async () => {
+		const versionsFromCache: string[] = [];
+		await runWithContext(
+			{
+				editMode: false,
+				siteSettings: {
+					onRead: (version) => versionsFromCache.push(version),
+				},
+			},
+			async () => {
+				await requestCached("siteSettingsSnapshot", async () => ({
+					data: { title: "Cached Site" },
+					version: "v-req-cache",
+				}));
+				await requestCached("siteSettings", async () => ({ title: "Cached Site" }));
+				const peeked = await peekLoadedSiteSettings();
+				expect(peeked?.title).toBe("Cached Site");
+			},
+		);
+		expect(versionsFromCache).toEqual(["v-req-cache"]);
+
+		const versionsFromSnapshot: string[] = [];
+		await runWithContext(
+			{
+				editMode: false,
+				siteSettings: {
+					snapshot: {
+						data: { title: "Snapshot Site" },
+						version: "v-snapshot",
+					},
+					onRead: (version) => versionsFromSnapshot.push(version),
+				},
+			},
+			async () => {
+				const peeked = await peekLoadedSiteSettings();
+				expect(peeked?.title).toBe("Snapshot Site");
+			},
+		);
+		expect(versionsFromSnapshot).toEqual(["v-snapshot"]);
 	});
 });

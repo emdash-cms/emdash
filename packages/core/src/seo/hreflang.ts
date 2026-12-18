@@ -24,36 +24,50 @@
 
 import type { Kysely } from "kysely";
 
+import { withBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
 import { requestCached } from "../request-cache.js";
 import { getCollectionInfoWithDb } from "../schema/query.js";
 import { getSiteSettingsWithDb } from "../settings/index.js";
+import { canonicalUrlsMatch, resolveExplicitCanonicalUrl } from "./canonical.js";
 import { resolveEntryPublicUrl } from "./public-url.js";
 
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
 
+interface VariantSeoHints {
+	noindexIds: Set<string>;
+	canonicals: Map<string, string>;
+}
+
 /**
- * IDs of variants flagged `noindex` in the SEO panel. Entries without
- * an `_emdash_seo` row are indexable by default (same as the sitemap).
- * The id list is bounded by the number of configured locales, so no
- * chunking is needed.
+ * Fetch `noindex` and canonical overrides for a translation group in one query.
+ * Entries without an `_emdash_seo` row are indexable and self-canonical by
+ * default (same as the sitemap). The id list is bounded by the number of
+ * configured locales, so no chunking is needed.
  */
-async function findNoindexIds(
+async function findVariantSeoHints(
 	db: Kysely<Database>,
 	collection: string,
 	ids: string[],
-): Promise<Set<string>> {
-	if (ids.length === 0) return new Set();
+): Promise<VariantSeoHints> {
+	const noindexIds = new Set<string>();
+	const canonicals = new Map<string, string>();
+	if (ids.length === 0) return { noindexIds, canonicals };
 	const rows = await db
 		.selectFrom("_emdash_seo")
-		.select("content_id")
+		.select(["content_id", "seo_no_index", "seo_canonical"])
 		.where("collection", "=", collection)
 		.where("content_id", "in", ids)
-		.where("seo_no_index", "=", 1)
 		.execute();
-	return new Set(rows.map((r) => r.content_id));
+	for (const row of rows) {
+		if (row.seo_no_index === 1) noindexIds.add(row.content_id);
+		if (typeof row.seo_canonical === "string" && row.seo_canonical.trim()) {
+			canonicals.set(row.content_id, row.seo_canonical.trim());
+		}
+	}
+	return { noindexIds, canonicals };
 }
 
 /** A single alternate link, ready to render as `<link rel="alternate">`. */
@@ -144,12 +158,12 @@ export async function getHreflangAlternatesWithDb(
 	let published = variants.filter((v) => v.status === "published");
 	if (published.length === 0) return [];
 
-	// Exclude noindex variants, matching the sitemap's `_emdash_seo`
-	// filter so head and sitemap agree on which variants are
-	// discoverable. When the requested entry itself is noindex, emit
-	// nothing: a page opting out of indexing shouldn't announce an
-	// hreflang set.
-	const noindexIds = await findNoindexIds(
+	// Exclude noindex variants and variants whose canonical override points to
+	// another URL, matching the sitemap's `_emdash_seo` filter so head and
+	// sitemap agree on which variants are discoverable. When the requested entry
+	// itself is noindex or non-canonical, emit nothing: a page opting out of
+	// indexing shouldn't announce an hreflang set.
+	const { noindexIds, canonicals } = await findVariantSeoHints(
 		db,
 		collection,
 		published.map((v) => v.id),
@@ -160,8 +174,10 @@ export async function getHreflangAlternatesWithDb(
 	const info = await getCollectionInfoWithDb(db, collection);
 	const urlPattern = info?.urlPattern ?? null;
 
-	const resolved: Array<{ locale: string; href: string }> = [];
+	const resolved: Array<{ id: string; locale: string; href: string }> = [];
 	const routable = info?.routable ?? true;
+	const basePath = import.meta.env.BASE_URL;
+	const publicSiteUrl = withBasePath(siteUrl, basePath);
 	for (const variant of published) {
 		const locale = variant.locale || "en";
 		const href = await resolveEntryPublicUrl({
@@ -174,11 +190,22 @@ export async function getHreflangAlternatesWithDb(
 			urlPattern,
 			routable,
 			siteUrl,
-			basePath: import.meta.env.BASE_URL,
+			basePath,
 			trailingSlash: options.trailingSlash,
 		});
 		if (href === null) continue;
-		resolved.push({ locale, href });
+		const canonicalOverride = canonicals.get(variant.id);
+		if (canonicalOverride) {
+			const resolvedOverride = resolveExplicitCanonicalUrl(canonicalOverride, publicSiteUrl);
+			if (
+				resolvedOverride &&
+				!canonicalUrlsMatch(resolvedOverride, href, { trailingSlash: options.trailingSlash })
+			) {
+				if (variant.id === item.id) return [];
+				continue;
+			}
+		}
+		resolved.push({ id: variant.id, locale, href });
 	}
 	if (resolved.length === 0) return [];
 

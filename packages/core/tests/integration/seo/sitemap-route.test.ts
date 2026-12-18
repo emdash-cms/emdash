@@ -668,5 +668,36 @@ describe("sitemap-[collection].xml route", () => {
 			expect(xml).toContain("<loc>https://example.com/blog/self-canon-slash</loc>");
 			expect(xml).not.toContain("<loc>https://example.com/blog/syndicated</loc>");
 		});
+
+		it("keeps self-canonical entries when a stored root-relative override already includes Astro's base path", async () => {
+			vi.stubEnv("BASE_URL", "/field-notes");
+			await setSiteSettings({ url: "https://example.com" }, db);
+			const seoRepo = new SeoRepository(db);
+			const kept = await repo.create({
+				type: "post",
+				slug: "base-qualified",
+				data: { title: "Base Qualified" },
+				status: "published",
+			});
+			const external = await repo.create({
+				type: "post",
+				slug: "other-target",
+				data: { title: "Other Target" },
+				status: "published",
+			});
+			await seoRepo.upsert("post", kept.id, {
+				canonical: "/field-notes/blog/base-qualified",
+			});
+			await seoRepo.upsert("post", external.id, {
+				canonical: "/field-notes/blog/different-post",
+			});
+
+			const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
+			expect(res.status).toBe(200);
+			const xml = await res.text();
+			expect(xml).toContain("<loc>https://example.com/field-notes/blog/base-qualified</loc>");
+			expect(xml).not.toContain("/field-notes/field-notes/");
+			expect(xml).not.toContain("<loc>https://example.com/field-notes/blog/other-target</loc>");
+		});
 	});
 });

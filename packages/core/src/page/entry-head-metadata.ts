@@ -27,7 +27,7 @@ export interface EntryHeadMetadata {
 	schemaType?: CollectionSeoSchemaType;
 }
 
-const ENTRY_HEAD_METADATA_SYMBOL: unique symbol = Symbol("emdash:entryHeadMetadata");
+const ENTRY_HEAD_METADATA_SYMBOL = Symbol.for("emdash:entryHeadMetadata");
 
 function entryHeadMetadataCacheKey(collection: string, id: string): string {
 	return `entry-head-meta:${collection}:${id}`;

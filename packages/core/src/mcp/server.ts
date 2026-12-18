@@ -17,7 +17,6 @@ import type { APIContext } from "astro";
 import { z } from "zod";
 
 import {
-	authorUrlPattern,
 	bylineCreateBody,
 	bylineUpdateBody,
 	CONTENT_TYPE_RE,
@@ -228,7 +227,8 @@ const settingsSeoSchema = z.object({
 		.max(100)
 		.optional()
 		.describe("Bing Webmaster Tools verification token"),
-	authorUrlPattern: authorUrlPattern
+	authorUrlPattern: z
+		.string()
 		.nullable()
 		.optional()
 		.describe(

@@ -41,11 +41,6 @@ export function isValidAuthorUrlPattern(value: string): boolean {
 	}
 }
 
-export const authorUrlPattern = z.string().max(200).refine(isValidAuthorUrlPattern, {
-	message:
-		"authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
-});
-
 const seoSettingsInput = z.object({
 	titleSeparator: z.string().max(10).optional(),
 	defaultOgImage: mediaReferenceInput.nullable().optional(),

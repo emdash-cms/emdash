@@ -189,14 +189,13 @@ export function resolvePageMetadata(
 				break;
 			}
 			case "jsonld": {
-				if (c.id) {
-					if (seenJsonLd.has(c.id)) continue;
-					seenJsonLd.add(c.id);
-				}
+				if (c.id && seenJsonLd.has(c.id)) continue;
 				try {
+					const json = safeJsonLdSerialize(c.graph);
+					if (c.id) seenJsonLd.add(c.id);
 					result.jsonld.push({
 						id: c.id,
-						json: safeJsonLdSerialize(c.graph),
+						json,
 					});
 				} catch (error) {
 					console.warn("[page:metadata] Dropped unserializable jsonld contribution:", error);

@@ -20,10 +20,9 @@ import type { CollectionSeoSchemaType } from "../schema/types.js";
 import { resolvePageCanonicalUrl } from "../seo/canonical.js";
 import type { SiteSettings } from "../settings/types.js";
 import { tryPath, upstreamPath } from "../utils/api-path.js";
-import { absolutizeMediaUrl } from "./absolute-url.js";
+import { absolutizeMediaUrl, resolvePrimaryImageUrl } from "./absolute-url.js";
 import { cleanJsonLd } from "./jsonld.js";
 
-const TRAILING_SLASH_RE = /\/+$/;
 const HTTPS_URL_RE = /^https:\/\//i;
 const HTTP_URL_RE = /^https?:\/\//i;
 const ISO_OFFSET_RE = /(Z|[+-]\d{2}:\d{2})$/i;
@@ -32,6 +31,14 @@ const GMT_PREFIX_RE = /^GMT/;
 const ZERO_MS_Z_RE = /\.000Z$/;
 const TRAILING_Z_RE = /Z$/;
 const LEADING_AT_RE = /^@/;
+
+function stripTrailingSlashes(value: string): string {
+	let end = value.length;
+	while (end > 0 && value.charCodeAt(end - 1) === 47) {
+		end--;
+	}
+	return end === value.length ? value : value.slice(0, end);
+}
 
 export type CoreGraphNodeKey =
 	| "publisher"
@@ -48,6 +55,8 @@ export interface GraphIdContext {
 	canonical?: string | null;
 	publisherType?: "Organization" | "Person";
 	authorArchiveUrls?: Readonly<Record<string, string>>;
+	/** Pre-resolved core `@id` map (for example `event.page.graphIds` in `page:metadata` hooks). */
+	graphIds?: Readonly<Record<string, string>>;
 }
 
 export interface PageGraphBuildOptions {
@@ -72,21 +81,34 @@ export interface BuiltPageGraph {
 }
 
 /**
- * Compute the core `@id` for a Schema.org graph node key.
+ * Compute or look up the core `@id` for a Schema.org graph node key.
  *
- * Plugins use this helper to reference core nodes (for example
- * `provider: { "@id": graphId("publisher", { siteUrl }) }`) without hardcoding
- * the `@id` URL pattern.
+ * Plugins inside `page:metadata` hooks can pass `event.page` directly
+ * (`graphId("publisher", event.page)`), which reads `event.page.graphIds` when
+ * populated by `<EmDashHead>` and falls back to deriving the `@id` from
+ * `siteUrl` and `canonical`.
  */
-export function graphId(key: CoreGraphNodeKey | (string & {}), context: GraphIdContext): string {
-	const baseSiteUrl = context.siteUrl.replace(TRAILING_SLASH_RE, "");
+export function graphId(
+	key: CoreGraphNodeKey | (string & {}),
+	context: GraphIdContext | Pick<PublicPageContext, "siteUrl" | "canonical" | "url" | "graphIds">,
+): string {
+	if (context.graphIds && Object.hasOwn(context.graphIds, key)) {
+		const resolvedFromMap = context.graphIds[key];
+		if (typeof resolvedFromMap === "string" && resolvedFromMap.length > 0) {
+			return resolvedFromMap;
+		}
+	}
+
+	const rawSiteUrl =
+		context.siteUrl || ("url" in context && typeof context.url === "string" ? context.url : "");
+	const baseSiteUrl = stripTrailingSlashes(rawSiteUrl);
 	const canonical = context.canonical ?? baseSiteUrl;
+	const publisherType = "publisherType" in context ? context.publisherType : undefined;
+	const authorArchiveUrls = "authorArchiveUrls" in context ? context.authorArchiveUrls : undefined;
 
 	switch (key) {
 		case "publisher":
-			return context.publisherType === "Person"
-				? `${baseSiteUrl}/#person`
-				: `${baseSiteUrl}/#organization`;
+			return publisherType === "Person" ? `${baseSiteUrl}/#person` : `${baseSiteUrl}/#organization`;
 		case "logo":
 			return `${baseSiteUrl}/#logo`;
 		case "website":
@@ -102,7 +124,7 @@ export function graphId(key: CoreGraphNodeKey | (string & {}), context: GraphIdC
 		default: {
 			if (key.startsWith("author:")) {
 				const translationGroup = key.slice("author:".length);
-				const archiveUrl = context.authorArchiveUrls?.[translationGroup];
+				const archiveUrl = authorArchiveUrls?.[translationGroup];
 				if (archiveUrl) return `${archiveUrl}#person`;
 				const fragment = String(upstreamPath`/schema/person/${translationGroup}`);
 				return `${baseSiteUrl}/#${fragment}`;
@@ -128,7 +150,7 @@ function resolveGraphSiteUrl(page: PublicPageContext, options: PageGraphBuildOpt
 		return withBasePath(getSiteOrigin(new URL(page.url), options.config), basePath);
 	}
 	const fallback = page.canonical || page.url;
-	return fallback.replace(TRAILING_SLASH_RE, "");
+	return stripTrailingSlashes(fallback);
 }
 
 function resolveAbsoluteUrl(
@@ -141,8 +163,8 @@ function resolveAbsoluteUrl(
 	if (HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) return trimmed;
 	if (trimmed.startsWith("/") && !trimmed.startsWith("//") && URL.canParse(siteUrl)) {
 		const parsedSite = new URL(siteUrl);
-		const siteBase = parsedSite.pathname.replace(TRAILING_SLASH_RE, "");
-		const effectiveBase = siteBase || basePath.replace(TRAILING_SLASH_RE, "");
+		const siteBase = stripTrailingSlashes(parsedSite.pathname);
+		const effectiveBase = siteBase || stripTrailingSlashes(basePath);
 		if (effectiveBase && trimmed !== effectiveBase && !trimmed.startsWith(`${effectiveBase}/`)) {
 			return new URL(`${effectiveBase}${trimmed === "/" ? "" : trimmed}` || "/", parsedSite.origin)
 				.href;
@@ -176,7 +198,7 @@ export function resolveAuthorArchiveUrl(
 		else if (trailingSlash === "never" && path.endsWith("/")) path = path.slice(0, -1) || "/";
 	}
 	const baseSiteUrl = withBasePath(siteUrl, basePath ?? "");
-	return `${baseSiteUrl.replace(TRAILING_SLASH_RE, "")}${path}`;
+	return `${stripTrailingSlashes(baseSiteUrl)}${path}`;
 }
 
 /**
@@ -393,7 +415,6 @@ export function buildCorePageGraph(
 		ids.set(key, nodeId);
 	};
 
-	// 1. logo
 	const logoUrl = absolutizeMediaUrl(
 		options.siteSettings?.logo?.url,
 		options.siteSettings?.url,
@@ -413,7 +434,6 @@ export function buildCorePageGraph(
 		}));
 	}
 
-	// 2. publisher
 	const publisherId = graphId("publisher", idCtx);
 	const publisherSameAs = collectSocialSameAs(options.siteSettings?.social);
 	registerNode("publisher", () => ({
@@ -425,7 +445,7 @@ export function buildCorePageGraph(
 		sameAs: publisherSameAs.length > 0 ? publisherSameAs : undefined,
 	}));
 
-	// 3. website (sameAs is never set on WebSite)
+	// WebSite never carries sameAs (social profiles belong on the publisher node).
 	const websiteId = graphId("website", idCtx);
 	registerNode("website", () => ({
 		"@type": "WebSite",
@@ -437,12 +457,12 @@ export function buildCorePageGraph(
 		publisher: nodes.has("publisher") ? { "@id": publisherId } : undefined,
 	}));
 
-	// 4. primaryimage (shares URL with og:image)
-	const ogImageRaw = page.seo?.ogImage || page.image || options.defaultOgImage || null;
-	const primaryImageUrl = ogImageRaw
-		? (absolutizeMediaUrl(ogImageRaw, options.siteSettings?.url, page, options.config) ??
-			ogImageRaw)
-		: null;
+	const primaryImageUrl = resolvePrimaryImageUrl(
+		page,
+		options.defaultOgImage,
+		options.config,
+		options.siteSettings?.url,
+	);
 	const primaryImageId = graphId("primaryimage", idCtx);
 	if (primaryImageUrl) {
 		registerNode("primaryimage", () => ({
@@ -453,7 +473,6 @@ export function buildCorePageGraph(
 		}));
 	}
 
-	// 5. breadcrumb
 	const breadcrumbId = graphId("breadcrumb", idCtx);
 	if (page.breadcrumbs && page.breadcrumbs.length > 0) {
 		registerNode("breadcrumb", () => {
@@ -475,7 +494,6 @@ export function buildCorePageGraph(
 		});
 	}
 
-	// 6. author:{translationGroup} nodes
 	const authorIds: string[] = [];
 	const seenAuthorGroups = new Set<string>();
 	for (const author of authors) {
@@ -504,7 +522,6 @@ export function buildCorePageGraph(
 		}
 	}
 
-	// 7. webpage
 	const webpageId = graphId("webpage", idCtx);
 	const webpageType = webPageTypeForPage(page);
 	const pageHeadline = page.seo?.ogTitle ?? page.pageTitle ?? page.title;
@@ -535,7 +552,6 @@ export function buildCorePageGraph(
 		}));
 	}
 
-	// 8. article
 	const effectiveSchemaType = options.schemaType ?? "BlogPosting";
 	const shouldEmitArticle =
 		page.pageType === "article" && Boolean(canonical) && effectiveSchemaType !== "WebPage";
@@ -655,19 +671,22 @@ export function applyJsonLdNodeContributions(
 	graph: BuiltPageGraph,
 	contributions: readonly JsonLdNodeContribution[],
 ): Record<string, unknown> | null {
-	const nodes = new Map<string, Record<string, unknown>>();
+	const nextNodes = new Map<string, Record<string, unknown>>();
 	for (const [key, node] of graph.nodes) {
-		nodes.set(key, { ...node });
+		nextNodes.set(key, { ...node });
 	}
 
 	const appliedKeys = new Set<string>();
 	const removedIds = new Set<string>();
+	const rewrittenIds = new Map<string, string>();
 
 	for (const contrib of contributions) {
 		if (!contrib.id || appliedKeys.has(contrib.id)) continue;
 		const mode: JsonLdNodeContributionMode = contrib.mode;
-		const existing = nodes.get(contrib.id);
+		const existing = nextNodes.get(contrib.id);
 		const coreId = graph.ids.get(contrib.id);
+		const previousId =
+			(existing && typeof existing["@id"] === "string" ? existing["@id"] : undefined) ?? coreId;
 
 		switch (mode) {
 			case "remove": {
@@ -675,7 +694,7 @@ export function applyJsonLdNodeContributions(
 				if (existing) {
 					if (typeof existing["@id"] === "string") removedIds.add(existing["@id"]);
 					if (coreId) removedIds.add(coreId);
-					nodes.delete(contrib.id);
+					nextNodes.delete(contrib.id);
 				}
 				break;
 			}
@@ -683,29 +702,31 @@ export function applyJsonLdNodeContributions(
 				if (!contrib.node || typeof contrib.node !== "object" || Array.isArray(contrib.node)) {
 					continue;
 				}
-				appliedKeys.add(contrib.id);
-				const next = cleanJsonLd({ ...contrib.node });
-				if (typeof next["@id"] !== "string" && coreId) {
-					next["@id"] = coreId;
+				const next = prepareContributionNode(contrib.node, contrib.id, coreId);
+				if (!next) continue;
+				if (previousId && typeof next["@id"] === "string" && next["@id"] !== previousId) {
+					rewrittenIds.set(previousId, next["@id"]);
 				}
-				nodes.set(contrib.id, next);
+				appliedKeys.add(contrib.id);
+				nextNodes.set(contrib.id, next);
 				break;
 			}
 			case "merge": {
 				if (!contrib.node || typeof contrib.node !== "object" || Array.isArray(contrib.node)) {
 					continue;
 				}
-				appliedKeys.add(contrib.id);
-				if (existing) {
-					const merged = cleanJsonLd({ ...existing, ...contrib.node });
-					if (typeof merged["@id"] !== "string" && coreId) {
-						merged["@id"] = coreId;
-					}
-					nodes.set(contrib.id, merged);
-				} else {
-					const added = cleanJsonLd({ ...contrib.node });
-					nodes.set(contrib.id, added);
+				const candidate = prepareContributionNode(
+					contrib.node,
+					contrib.id,
+					existing ? coreId : undefined,
+					existing,
+				);
+				if (!candidate) continue;
+				if (previousId && typeof candidate["@id"] === "string" && candidate["@id"] !== previousId) {
+					rewrittenIds.set(previousId, candidate["@id"]);
 				}
+				appliedKeys.add(contrib.id);
+				nextNodes.set(contrib.id, candidate);
 				break;
 			}
 			default: {
@@ -717,8 +738,9 @@ export function applyJsonLdNodeContributions(
 	}
 
 	const finalNodes: Array<Record<string, unknown>> = [];
-	for (const node of nodes.values()) {
-		finalNodes.push(pruneNodeObject(node, removedIds));
+	for (const node of nextNodes.values()) {
+		const pruned = pruneNodeObject(node, removedIds);
+		finalNodes.push(rewrittenIds.size > 0 ? rewriteNodeReferences(pruned, rewrittenIds) : pruned);
 	}
 
 	if (finalNodes.length === 0) return null;
@@ -727,4 +749,62 @@ export function applyJsonLdNodeContributions(
 		"@context": "https://schema.org",
 		"@graph": finalNodes,
 	};
+}
+
+function prepareContributionNode(
+	raw: Record<string, unknown>,
+	id: string,
+	fallbackId?: string,
+	base?: Record<string, unknown>,
+): Record<string, unknown> | null {
+	try {
+		// Merge and validate inside try so throwing getters, BigInts, and cycles drop only this contribution.
+		const merged = base ? { ...base, ...raw } : { ...raw };
+		const serialized = JSON.stringify(merged);
+		if (typeof serialized !== "string") return null;
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse of a serialized object yields a plain record
+		const cloned = JSON.parse(serialized) as Record<string, unknown>;
+		const cleaned = cleanJsonLd(cloned);
+		if (typeof cleaned["@id"] !== "string" && fallbackId) {
+			cleaned["@id"] = fallbackId;
+		}
+		return cleaned;
+	} catch (error) {
+		console.warn(`[page:metadata] Dropped unserializable jsonld-node contribution "${id}":`, error);
+		return null;
+	}
+}
+
+function rewriteNodeReferences(
+	record: Record<string, unknown>,
+	rewrittenIds: ReadonlyMap<string, string>,
+): Record<string, unknown> {
+	const next: Record<string, unknown> = {};
+	for (const [k, v] of Object.entries(record)) {
+		next[k] = rewriteReferenceValue(v, rewrittenIds);
+	}
+	return next;
+}
+
+function rewriteReferenceValue(value: unknown, rewrittenIds: ReadonlyMap<string, string>): unknown {
+	if (Array.isArray(value)) {
+		return value.map((item) => rewriteReferenceValue(item, rewrittenIds));
+	}
+	if (value && typeof value === "object") {
+		const keys = Object.keys(value);
+		if (keys.length === 1 && keys[0] === "@id") {
+			const refId: unknown = Reflect.get(value, "@id");
+			if (typeof refId === "string") {
+				const replacement = rewrittenIds.get(refId);
+				if (replacement) return { "@id": replacement };
+			}
+			return value;
+		}
+		const next: Record<string, unknown> = {};
+		for (const [k, v] of Object.entries(value)) {
+			next[k] = rewriteReferenceValue(v, rewrittenIds);
+		}
+		return next;
+	}
+	return value;
 }

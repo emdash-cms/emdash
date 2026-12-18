@@ -11,6 +11,7 @@
  */
 
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
+import { HOST_CREDENTIAL_QUERY_PARAMS } from "../plugins/hook-declarations.js";
 import type { PublicPageContext } from "../plugins/types.js";
 import { resolveSeoCanonicalUrl } from "./media-url.js";
 
@@ -76,7 +77,7 @@ export function normalizeCanonicalUrl(
 	if (options.canonicalQueryParams && options.canonicalQueryParams.length > 0) {
 		const seen = new Set<string>();
 		for (const name of options.canonicalQueryParams) {
-			if (!name || seen.has(name)) continue;
+			if (!name || seen.has(name) || HOST_CREDENTIAL_QUERY_PARAMS.has(name)) continue;
 			seen.add(name);
 			const value = originalParams.get(name);
 			if (value !== null && value !== "") {
@@ -117,7 +118,9 @@ export function buildRequestCanonicalUrl(
 		origin = getSiteOrigin(parsedRequest, options.config);
 	}
 
-	const target = new URL(parsedRequest.pathname + parsedRequest.search, origin);
+	const target = new URL(origin);
+	target.pathname = parsedRequest.pathname;
+	target.search = parsedRequest.search;
 	return normalizeCanonicalUrl(target.toString(), {
 		canonicalQueryParams: options.canonicalQueryParams,
 		trailingSlash: options.trailingSlash,
@@ -145,6 +148,29 @@ export function resolveExplicitCanonicalUrl(
 	const parsed = new URL(resolved);
 	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
 		return null;
+	}
+	if (parsed.search) {
+		const rawPairs = parsed.search.slice(1).split("&");
+		const keptPairs: string[] = [];
+		let removedAny = false;
+		for (const pair of rawPairs) {
+			const eq = pair.indexOf("=");
+			const rawKey = eq === -1 ? pair : pair.slice(0, eq);
+			let decodedKey = rawKey;
+			try {
+				decodedKey = decodeURIComponent(rawKey.replaceAll("+", " "));
+			} catch {
+				// Keep rawKey if malformed percent-encoding.
+			}
+			if (HOST_CREDENTIAL_QUERY_PARAMS.has(decodedKey)) {
+				removedAny = true;
+			} else {
+				keptPairs.push(pair);
+			}
+		}
+		if (removedAny) {
+			parsed.search = keptPairs.length > 0 ? `?${keptPairs.join("&")}` : "";
+		}
 	}
 	parsed.hash = "";
 	return parsed.toString();
@@ -180,14 +206,12 @@ export function canonicalUrlsMatch(
 /**
  * Resolve the effective canonical URL for a page context.
  *
- * Precedence:
- * 1. Explicit `page.canonical` (from template or SEO panel overlay), resolved
- *    to absolute and stripped of fragments.
- * 2. Entry public URL (`entryPublicUrl`, resolved via `resolveEntryPublicUrl`)
- *    for content pages.
- * 3. Normalized request URL under the site origin (custom routes or content
- *    entries without primed routing metadata), applying `trailingSlash` and
- *    `canonicalQueryParams`.
+ * Uses an explicit `page.canonical` (from template or SEO panel overlay) first,
+ * resolved to an absolute URL without fragments or host-credential parameters.
+ * Falls back to `entryPublicUrl` (resolved via `resolveEntryPublicUrl`) for
+ * content pages, preserving any allowlisted `canonicalQueryParams` from the
+ * request URL, and otherwise normalizes the request URL under the site origin
+ * with `trailingSlash` and `canonicalQueryParams`.
  */
 export function resolvePageCanonicalUrl(
 	page: PublicPageContext,
@@ -203,7 +227,22 @@ export function resolvePageCanonicalUrl(
 		if (explicit) return explicit;
 	}
 	if (options.entryPublicUrl) {
-		const fromEntry = normalizeCanonicalUrl(options.entryPublicUrl, {
+		let entryTarget = options.entryPublicUrl;
+		if (
+			page.canonicalQueryParams &&
+			page.canonicalQueryParams.length > 0 &&
+			page.url &&
+			URL.canParse(page.url) &&
+			URL.canParse(entryTarget)
+		) {
+			const requestSearch = new URL(page.url).search;
+			if (requestSearch) {
+				const withRequestQuery = new URL(entryTarget);
+				withRequestQuery.search = requestSearch;
+				entryTarget = withRequestQuery.toString();
+			}
+		}
+		const fromEntry = normalizeCanonicalUrl(entryTarget, {
 			canonicalQueryParams: page.canonicalQueryParams,
 		});
 		if (fromEntry) return fromEntry;

@@ -23,6 +23,7 @@ import * as React from "react";
 
 import {
 	fetchSettings,
+	fetchSiteDomain,
 	updateSettings,
 	type MediaItem,
 	type SiteSettingsUpdate,
@@ -56,6 +57,10 @@ export function SeoSettings() {
 		queryKey: ["settings"],
 		queryFn: fetchSettings,
 		staleTime: Infinity,
+	});
+	const { data: siteDomain, isSuccess: siteDomainLoaded } = useQuery({
+		queryKey: ["site-domain"],
+		queryFn: fetchSiteDomain,
 	});
 
 	const [formData, setFormData] = React.useState<SiteSettingsUpdate>({});
@@ -167,7 +172,7 @@ export function SeoSettings() {
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="seo-settings-form" onSubmit={handleSubmit} className="grid gap-8">
-				{!formData.url?.trim() && (
+				{!formData.url?.trim() && siteDomainLoaded && !siteDomain?.configuredUrl && (
 					<Banner
 						variant="alert"
 						title={t`Site URL is not set`}

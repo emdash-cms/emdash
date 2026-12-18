@@ -145,6 +145,14 @@ describe("canonical URL normalization", () => {
 		).toBe("https://example.com/about");
 	});
 
+	it("keeps the configured origin when a request path starts with double slashes", () => {
+		expect(
+			buildRequestCanonicalUrl("https://request.example//evil.example/phish?utm_source=x", {
+				siteUrl: "https://example.com",
+			}),
+		).toBe("https://example.com//evil.example/phish");
+	});
+
 	it("resolves explicit canonicals and compares normalized URLs", () => {
 		expect(resolveExplicitCanonicalUrl("/posts/override#sec", "https://example.com")).toBe(
 			"https://example.com/posts/override",
@@ -171,6 +179,18 @@ describe("canonical URL normalization", () => {
 		expect(
 			canonicalUrlsMatch("https://example.com/posts/a?page=2", "https://example.com/posts/a"),
 		).toBe(false);
+		expect(
+			resolveExplicitCanonicalUrl(
+				"https://example.com/posts/a?title=hello%20world&sig=abc%2F123",
+				"https://example.com",
+			),
+		).toBe("https://example.com/posts/a?title=hello%20world&sig=abc%2F123");
+		expect(
+			resolveExplicitCanonicalUrl(
+				"https://example.com/posts/a?title=hello%20world&_preview=secret-token",
+				"https://example.com",
+			),
+		).toBe("https://example.com/posts/a?title=hello%20world");
 	});
 
 	it("preserves explicit canonical over entryPublicUrl and falls back to entryPublicUrl then request URL", () => {
@@ -209,5 +229,65 @@ describe("canonical URL normalization", () => {
 				trailingSlash: "always",
 			}),
 		).toBe("https://example.com/posts/hello/");
+	});
+
+	it("never copies host credential params into request-derived canonicals even if allowlisted", () => {
+		expect(
+			normalizeCanonicalUrl("https://example.com/posts/draft?cursor=2&_preview=secret-token-xyz", {
+				canonicalQueryParams: ["cursor", "_preview"],
+			}),
+		).toBe("https://example.com/posts/draft?cursor=2");
+
+		expect(
+			buildRequestCanonicalUrl("https://example.com/posts/draft?_preview=secret-token-xyz&page=3", {
+				siteUrl: "https://example.com",
+				canonicalQueryParams: ["_preview", "page"],
+			}),
+		).toBe("https://example.com/posts/draft?page=3");
+	});
+
+	it("strips host credential params from explicit canonical overrides and preserves allowlisted query params on entry canonicals", () => {
+		expect(
+			resolveExplicitCanonicalUrl("https://example.com/posts/draft?_preview=secret-token&page=2"),
+		).toBe("https://example.com/posts/draft?page=2");
+
+		expect(
+			resolvePageCanonicalUrl(
+				{
+					url: "https://example.com/posts/hello?page=2&utm_source=x&_preview=secret",
+					path: "/posts/hello",
+					locale: "en",
+					kind: "content",
+					pageType: "article",
+					title: "Hello",
+					description: null,
+					canonical: null,
+					image: null,
+					canonicalQueryParams: ["page", "_preview"],
+				},
+				{
+					siteUrl: "https://example.com",
+					entryPublicUrl: "https://example.com/2026/04/hello",
+				},
+			),
+		).toBe("https://example.com/2026/04/hello?page=2");
+	});
+
+	it("does not double-prefix base-qualified root-relative canonical overrides on subpath sites", () => {
+		expect(resolveExplicitCanonicalUrl("/blog/posts/a", "https://example.com/blog")).toBe(
+			"https://example.com/blog/posts/a",
+		);
+		expect(resolveExplicitCanonicalUrl("/posts/a", "https://example.com/blog")).toBe(
+			"https://example.com/blog/posts/a",
+		);
+		expect(resolveExplicitCanonicalUrl("/blog", "https://example.com/blog")).toBe(
+			"https://example.com/blog",
+		);
+		expect(resolveExplicitCanonicalUrl("/blog?page=2", "https://example.com/blog")).toBe(
+			"https://example.com/blog?page=2",
+		);
+		expect(resolveExplicitCanonicalUrl("/blogger/posts/a", "https://example.com/blog")).toBe(
+			"https://example.com/blog/blogger/posts/a",
+		);
 	});
 });

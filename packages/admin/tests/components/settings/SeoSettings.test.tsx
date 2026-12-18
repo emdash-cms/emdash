@@ -3,10 +3,11 @@ import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import type { MediaItem, SiteSettings, SiteSettingsUpdate } from "../../../src/lib/api";
+import type { MediaItem, SiteDomain, SiteSettings, SiteSettingsUpdate } from "../../../src/lib/api";
 import { render } from "../../utils/render";
 
 const mockFetchSettings = vi.fn<() => Promise<Partial<SiteSettings>>>();
+const mockFetchSiteDomain = vi.fn<() => Promise<SiteDomain>>();
 const mockUpdateSettings =
 	vi.fn<(settings: SiteSettingsUpdate) => Promise<Partial<SiteSettings>>>();
 
@@ -27,6 +28,7 @@ vi.mock("../../../src/lib/api", async () => {
 	return {
 		...actual,
 		fetchSettings: () => mockFetchSettings(),
+		fetchSiteDomain: () => mockFetchSiteDomain(),
 		updateSettings: (settings: SiteSettingsUpdate) => mockUpdateSettings(settings),
 	};
 });
@@ -96,6 +98,7 @@ async function renderSeoSettings() {
 beforeEach(() => {
 	vi.clearAllMocks();
 	mockFetchSettings.mockResolvedValue(defaultSettings);
+	mockFetchSiteDomain.mockResolvedValue({ configuredUrl: null, siteOrigin: null });
 	mockUpdateSettings.mockImplementation(async (settings) => {
 		mockFetchSettings.mockResolvedValue(settings);
 		return settings;
@@ -319,11 +322,22 @@ describe("SeoSettings", () => {
 		});
 	});
 
-	it("warns when site URL is unset and hides the warning when configured", async () => {
+	it("warns when site URL is unset and hides the warning when configured via settings or config", async () => {
 		const unsetScreen = await renderSeoSettings();
 		await expect.element(unsetScreen.getByText("Site URL is not set")).toBeInTheDocument();
 		await unsetScreen.unmount();
 
+		mockFetchSiteDomain.mockResolvedValue({
+			configuredUrl: "https://configured.example.com",
+			siteOrigin: "https://configured.example.com",
+		});
+		const configOriginScreen = await renderSeoSettings();
+		await expect
+			.element(configOriginScreen.getByText("Site URL is not set"))
+			.not.toBeInTheDocument();
+		await configOriginScreen.unmount();
+
+		mockFetchSiteDomain.mockResolvedValue({ configuredUrl: null, siteOrigin: null });
 		mockFetchSettings.mockResolvedValue({
 			...defaultSettings,
 			url: "https://example.com",

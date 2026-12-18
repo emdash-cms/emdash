@@ -15,12 +15,14 @@ import { getBasePath, withBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
+import { getRequestContext } from "../request-context.js";
 import type { CollectionSeoSchemaType } from "../schema/types.js";
 import { resolvePageCanonicalUrl } from "../seo/canonical.js";
-import { buildSeoImageUrl, resolveSeoCanonicalUrl } from "../seo/media-url.js";
+import { resolveSeoCanonicalUrl, resolveValidSeoImageUrl } from "../seo/media-url.js";
 import { resolveEntryPublicUrl } from "../seo/public-url.js";
-import { getSiteSettings } from "../settings/index.js";
+import { peekLoadedSiteSettings } from "../settings/index.js";
 import type { SeoSettings, SiteSettings } from "../settings/types.js";
+import { absolutizeMediaUrl, resolvePrimaryImageUrl } from "./absolute-url.js";
 import { type EntryHeadMetadata, peekEntryHeadMetadata } from "./entry-head-metadata.js";
 import { applyJsonLdNodeContributions, buildCorePageGraph } from "./jsonld-graph.js";
 import { peekSeoPanel } from "./seo-panel.js";
@@ -57,7 +59,7 @@ export function generateBaseSeoContributions(
 	const description = page.description;
 	const ogTitle = page.seo?.ogTitle ?? page.pageTitle ?? page.title;
 	const ogDescription = page.seo?.ogDescription || description;
-	const ogImage = page.seo?.ogImage || page.image || defaultOgImage || null;
+	const ogImage = resolvePrimaryImageUrl(page, defaultOgImage, config, options.siteSettings?.url);
 	const robots = page.seo?.robots;
 	const canonical = resolvePageCanonicalUrl(page, {
 		siteUrl: page.siteUrl ?? options.siteSettings?.url,
@@ -183,10 +185,16 @@ type SeoPanelOverlay = {
 	headMetadata: EntryHeadMetadata | null;
 	siteUrl: string;
 	trailingSlash: "always" | "never" | "ignore" | undefined;
-	page: PublicPageContext;
+	authorUrlPattern: string | undefined;
+	siteSettingsUrl: string | undefined;
+	siteSettingsTitle: string | undefined;
+	logoUrl: string | undefined;
+	defaultOgImageUrl: string | undefined;
+	promise: Promise<PublicPageContext>;
 };
 
 const OVERLAYS_KEY = Symbol.for("emdash:seo-panel-overlays");
+const REQUEST_OVERLAYS_KEY = Symbol.for("emdash:seo-panel-request-overlays");
 const g = globalThis as Record<symbol, unknown>;
 const seoPanelOverlays =
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton shared across SSR chunks
@@ -196,12 +204,36 @@ const seoPanelOverlays =
 		g[OVERLAYS_KEY] = cache;
 		return cache;
 	})();
+const requestSeoPanelOverlays =
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton shared across SSR chunks
+	(g[REQUEST_OVERLAYS_KEY] as
+		| WeakMap<object, WeakMap<PublicPageContext, SeoPanelOverlay>>
+		| undefined) ??
+	(() => {
+		const cache = new WeakMap<object, WeakMap<PublicPageContext, SeoPanelOverlay>>();
+		g[REQUEST_OVERLAYS_KEY] = cache;
+		return cache;
+	})();
+
+function getOverlayStore(
+	requestContext: object | undefined,
+): WeakMap<PublicPageContext, SeoPanelOverlay> {
+	if (!requestContext) return seoPanelOverlays;
+	let store = requestSeoPanelOverlays.get(requestContext);
+	if (!store) {
+		store = new WeakMap<PublicPageContext, SeoPanelOverlay>();
+		requestSeoPanelOverlays.set(requestContext, store);
+	}
+	return store;
+}
 
 /**
- * Resolve the page context for rendering:
- * 1. Overlay the entry's SEO panel values when primed for this request.
- * 2. Compute the canonical URL using shared entry routing metadata (zero DB
- *    queries, from request cache) or normalized request URL fallback.
+ * Resolve the page context for rendering.
+ *
+ * Overlays the entry's SEO panel values when primed for this request, computes
+ * the canonical URL from shared entry routing metadata (zero DB queries, from
+ * request cache) or normalized request URL fallback, and attaches the resolved
+ * graph site URL and core node `@id` map (`graphIds`).
  *
  * Used by `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>` so
  * head tags, JSON-LD, and every plugin hook -- head and body fragments alike
@@ -210,89 +242,159 @@ const seoPanelOverlays =
 export async function resolveSeoPanelPage(
 	page: PublicPageContext,
 	siteUrl?: string,
-	config?: SiteUrlConfig & { trailingSlash?: "always" | "never" | "ignore" },
+	config?: SiteUrlConfig & {
+		trailingSlash?: "always" | "never" | "ignore";
+		siteSettings?: Partial<SiteSettings> | null;
+	},
 ): Promise<PublicPageContext> {
+	const requestContext = getRequestContext();
+	const overlayStore = getOverlayStore(requestContext);
 	const seo = page.content ? await peekSeoPanel(page.content.collection, page.content.id) : null;
 	const headMetadata = page.content
 		? await peekEntryHeadMetadata(page.content.collection, page.content.id)
 		: null;
 	const trailingSlash = config?.trailingSlash;
+	const loadedSiteSettings = config?.siteSettings ?? (await peekLoadedSiteSettings());
+
+	// Reuse a cached overlay for the same page within the same request when
+	// the caller did not supply explicit site settings and none were loaded yet
+	// on this request (e.g. <EmDashBodyStart>/<EmDashBodyEnd> racing or
+	// following <EmDashHead> without issuing an extra site-settings DB query).
+	const cached = overlayStore.get(page);
+	if (
+		cached &&
+		requestContext !== undefined &&
+		!siteUrl &&
+		!loadedSiteSettings &&
+		cached.seo === seo &&
+		cached.headMetadata === headMetadata &&
+		cached.trailingSlash === trailingSlash
+	) {
+		return cached.promise;
+	}
+
+	const siteSettings = loadedSiteSettings ?? {};
+	const authorUrlPattern = siteSettings.seo?.authorUrlPattern;
+	const siteSettingsUrl = siteSettings.url;
+	const siteSettingsTitle = siteSettings.title;
+	const logoUrl = siteSettings.logo?.url;
+	const defaultOgImageUrl = siteSettings.seo?.defaultOgImage?.url;
 
 	const resolvedSiteUrl =
 		siteUrl ||
 		page.siteUrl ||
-		(await getSiteSettings()).url ||
+		siteSettings.url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), config) : "");
 
-	// Contribution collection is keyed by page identity. Head and body callers
-	// must share the overlay even when only head supplies the resolved site URL.
-	const cached = seoPanelOverlays.get(page);
+	// Contribution collection is keyed by page identity. Share the in-flight
+	// promise so concurrent head and body callers within the same request
+	// receive the exact same resolved object identity and never run hooks twice.
 	if (
 		cached &&
 		cached.seo === seo &&
 		cached.headMetadata === headMetadata &&
 		cached.siteUrl === resolvedSiteUrl &&
-		cached.trailingSlash === trailingSlash
+		cached.trailingSlash === trailingSlash &&
+		cached.authorUrlPattern === authorUrlPattern &&
+		cached.siteSettingsUrl === siteSettingsUrl &&
+		cached.siteSettingsTitle === siteSettingsTitle &&
+		cached.logoUrl === logoUrl &&
+		cached.defaultOgImageUrl === defaultOgImageUrl
 	) {
-		return cached.page;
+		return cached.promise;
 	}
 
-	const basePath = getBasePath();
-	const publicSiteUrl =
-		resolvedSiteUrl && URL.canParse(resolvedSiteUrl)
-			? withBasePath(resolvedSiteUrl, basePath)
-			: resolvedSiteUrl;
+	const promise = (async () => {
+		const basePath = getBasePath();
+		const publicSiteUrl =
+			resolvedSiteUrl && URL.canParse(resolvedSiteUrl)
+				? withBasePath(resolvedSiteUrl, basePath)
+				: resolvedSiteUrl;
 
-	let nextPage = seo
-		? applySeoPanelToPageContext(page, seo, {
+		let nextPage = seo
+			? applySeoPanelToPageContext(page, seo, {
+					siteUrl: resolvedSiteUrl,
+					canonicalSiteUrl: publicSiteUrl,
+				})
+			: page;
+
+		// If no explicit canonical was supplied by the SEO panel or template, derive
+		// it from the primed entry routing metadata (for published routable content)
+		// or fall back to the normalized request URL.
+		let entryPublicUrl: string | null = null;
+		if (!nextPage.canonical && headMetadata && resolvedSiteUrl) {
+			entryPublicUrl = await resolveEntryPublicUrl({
+				collection: headMetadata.collection,
+				id: headMetadata.id,
+				slug: headMetadata.slug,
+				status: headMetadata.status,
+				publishedAt: headMetadata.publishedAt,
+				locale: headMetadata.locale,
+				urlPattern: headMetadata.urlPattern,
+				routable: headMetadata.routable,
 				siteUrl: resolvedSiteUrl,
-				canonicalSiteUrl: publicSiteUrl,
-			})
-		: page;
+				basePath,
+				trailingSlash,
+			});
+		}
 
-	// If no explicit canonical was supplied by the SEO panel or template, derive
-	// it from the primed entry routing metadata (for published routable content)
-	// or fall back to the normalized request URL.
-	let entryPublicUrl: string | null = null;
-	if (!nextPage.canonical && headMetadata && resolvedSiteUrl) {
-		entryPublicUrl = await resolveEntryPublicUrl({
-			collection: headMetadata.collection,
-			id: headMetadata.id,
-			slug: headMetadata.slug,
-			status: headMetadata.status,
-			publishedAt: headMetadata.publishedAt,
-			locale: headMetadata.locale,
-			urlPattern: headMetadata.urlPattern,
-			routable: headMetadata.routable,
-			siteUrl: resolvedSiteUrl,
-			basePath,
+		const resolvedCanonical = resolvePageCanonicalUrl(nextPage, {
+			siteUrl: publicSiteUrl || undefined,
+			config,
 			trailingSlash,
+			entryPublicUrl,
 		});
-	}
 
-	const resolvedCanonical = resolvePageCanonicalUrl(nextPage, {
-		siteUrl: publicSiteUrl || undefined,
-		config,
-		trailingSlash,
-		entryPublicUrl,
-	});
+		if (resolvedCanonical && resolvedCanonical !== nextPage.canonical) {
+			nextPage = { ...nextPage, canonical: resolvedCanonical };
+		}
 
-	if (resolvedCanonical && resolvedCanonical !== nextPage.canonical) {
-		nextPage = { ...nextPage, canonical: resolvedCanonical };
-	}
+		const defaultOgImage = absolutizeMediaUrl(
+			siteSettings.seo?.defaultOgImage?.url,
+			siteSettings.url,
+			nextPage,
+			config,
+		);
+		const coreGraph = buildCorePageGraph(
+			publicSiteUrl && !nextPage.siteUrl ? { ...nextPage, siteUrl: publicSiteUrl } : nextPage,
+			{
+				defaultOgImage,
+				config,
+				siteSettings,
+				schemaType: headMetadata?.schemaType,
+				trailingSlash,
+				basePath,
+			},
+		);
+		const graphIds = Object.fromEntries(coreGraph.ids);
+		return {
+			...nextPage,
+			siteUrl: coreGraph.siteUrl || nextPage.siteUrl,
+			graphIds,
+		};
+	})();
 
-	if (nextPage === page) {
-		return page;
-	}
-
-	seoPanelOverlays.set(page, {
+	const entry: SeoPanelOverlay = {
 		seo,
 		headMetadata,
 		siteUrl: resolvedSiteUrl,
 		trailingSlash,
-		page: nextPage,
-	});
-	return nextPage;
+		authorUrlPattern,
+		siteSettingsUrl,
+		siteSettingsTitle,
+		logoUrl,
+		defaultOgImageUrl,
+		promise,
+	};
+	overlayStore.set(page, entry);
+	try {
+		return await promise;
+	} catch (error) {
+		if (overlayStore.get(page) === entry) {
+			overlayStore.delete(page);
+		}
+		throw error;
+	}
 }
 
 /**
@@ -319,7 +421,7 @@ export function applySeoPanelToPageContext(
 ): PublicPageContext {
 	const siteUrl = options.siteUrl ?? undefined;
 	const canonicalSiteUrl = options.canonicalSiteUrl ?? siteUrl;
-	const image = seo.image ? buildSeoImageUrl(seo.image, siteUrl) : null;
+	const image = resolveValidSeoImageUrl(seo.image, siteUrl);
 	const canonical = seo.canonical ? resolveSeoCanonicalUrl(seo.canonical, canonicalSiteUrl) : null;
 
 	return {

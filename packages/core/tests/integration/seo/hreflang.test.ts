@@ -236,6 +236,27 @@ describe("getHreflangAlternates (#1690)", () => {
 		expect(await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE })).toEqual([]);
 	});
 
+	it("excludes siblings with off-page canonical overrides and returns empty when the entry itself is non-canonical", async () => {
+		const { en, fr } = await createPair();
+		await db
+			.insertInto("_emdash_seo")
+			.values({
+				collection: "post",
+				content_id: fr.id,
+				seo_no_index: 0,
+				seo_canonical: "https://syndicated.example/fr/hello",
+			})
+			.execute();
+
+		const alternates = await getHreflangAlternatesWithDb(db, "post", en.id, { siteUrl: SITE });
+		expect(alternates.map((a) => a.hreflang)).toEqual(["en", "x-default"]);
+
+		const fromNonCanonical = await getHreflangAlternatesWithDb(db, "post", fr.id, {
+			siteUrl: SITE,
+		});
+		expect(fromNonCanonical).toEqual([]);
+	});
+
 	it("returns empty for a missing entry", async () => {
 		expect(await getHreflangAlternatesWithDb(db, "post", "nope", { siteUrl: SITE })).toEqual([]);
 	});

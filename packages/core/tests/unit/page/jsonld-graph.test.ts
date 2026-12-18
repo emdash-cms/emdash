@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type {
 	BylineSummary,
@@ -366,6 +366,150 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 		});
 	});
 
+	it("drops only an unserializable jsonld-node contribution and preserves the core graph and other valid nodes", () => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const core = buildCorePageGraph(
+				makePage({
+					authors: [makeAuthor()],
+					breadcrumbs: [{ name: "Home", url: "/" }],
+				}),
+			);
+			const contributions: PageMetadataContribution[] = [
+				{
+					kind: "jsonld-node",
+					id: "article",
+					mode: "merge",
+					// BigInt passes Zod record validation but fails JSON.stringify.
+					node: { wordCount: 842n },
+				},
+				{
+					kind: "jsonld-node",
+					id: "service",
+					mode: "replace",
+					node: {
+						"@type": "Service",
+						"@id": "https://example.com/#service",
+						name: "Editorial Audit",
+					},
+				},
+			];
+
+			const resolved = resolvePageMetadata(contributions, { coreGraph: core });
+			expect(resolved.jsonld).toHaveLength(1);
+			const parsed = JSON.parse(resolved.jsonld[0]!.json) as {
+				"@graph": Array<Record<string, unknown>>;
+			};
+			const byId = new Map(parsed["@graph"].map((n) => [String(n["@id"]), n]));
+			expect(byId.has("https://example.com/#organization")).toBe(true);
+			expect(byId.has("https://example.com/#website")).toBe(true);
+			expect(byId.has("https://example.com/posts/hello-world#webpage")).toBe(true);
+			expect(byId.get("https://example.com/posts/hello-world#article")?.wordCount).toBeUndefined();
+			expect(byId.get("https://example.com/#service")).toMatchObject({
+				"@type": "Service",
+				name: "Editorial Audit",
+			});
+			expect(warn).toHaveBeenCalled();
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("drops cyclic jsonld-node contributions safely without discarding the core graph", () => {
+		const core = buildCorePageGraph(makePage());
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const cyclic: Record<string, unknown> = { name: "Loop" };
+			cyclic.self = cyclic;
+			const throwingGetterNode = Object.defineProperty({}, "bad", {
+				enumerable: true,
+				get() {
+					throw new Error("getter boom");
+				},
+			}) as Record<string, unknown>;
+			const resolved = resolvePageMetadata(
+				[
+					{
+						kind: "jsonld-node",
+						id: "article",
+						mode: "merge",
+						node: cyclic,
+					},
+					{
+						kind: "jsonld-node",
+						id: "service",
+						mode: "replace",
+						node: throwingGetterNode,
+					},
+				],
+				{ coreGraph: core },
+			);
+			expect(resolved.jsonld).toHaveLength(1);
+			const parsed = JSON.parse(resolved.jsonld[0]!.json) as {
+				"@graph": Array<Record<string, unknown>>;
+			};
+			expect(parsed["@graph"].some((n) => n["@type"] === "BlogPosting")).toBe(true);
+			expect(parsed["@graph"].some((n) => n["@type"] === "Service")).toBe(false);
+			expect(warn).toHaveBeenCalledTimes(2);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("rewrites references across the graph when a jsonld-node contribution changes a core node @id", () => {
+		const core = buildCorePageGraph(makePage());
+		const assembled = applyJsonLdNodeContributions(core, [
+			{
+				kind: "jsonld-node",
+				id: "publisher",
+				mode: "replace",
+				node: {
+					"@type": "Organization",
+					"@id": "https://example.com/#custom-org",
+					name: "Custom Org",
+				},
+			},
+		]);
+		const graphNodes = (assembled?.["@graph"] as Array<Record<string, unknown>>) ?? [];
+		const website = graphNodes.find((n) => n["@type"] === "WebSite");
+		const article = graphNodes.find((n) => n["@type"] === "BlogPosting");
+		expect(website?.publisher).toEqual({ "@id": "https://example.com/#custom-org" });
+		expect(article?.publisher).toEqual({ "@id": "https://example.com/#custom-org" });
+	});
+
+	it("lets graphId() look up core node @ids from page.graphIds including base paths and author archive patterns", () => {
+		const graph = buildCorePageGraph(
+			makePage({
+				url: "https://example.com/blog/posts/hello-world",
+				path: "/blog/posts/hello-world",
+				canonical: "https://example.com/blog/posts/hello-world",
+				siteUrl: "https://example.com",
+				authors: [makeAuthor()],
+			}),
+			{
+				basePath: "/blog",
+				trailingSlash: "never",
+				siteSettings: {
+					title: "My Blog",
+					url: "https://example.com",
+					seo: { authorUrlPattern: "/authors/{slug}/" },
+				},
+			},
+		);
+		const hookPage: PublicPageContext = makePage({
+			siteUrl: graph.siteUrl,
+			canonical: graph.canonical,
+			graphIds: Object.fromEntries(graph.ids),
+		});
+
+		expect(graphId("publisher", hookPage)).toBe("https://example.com/blog/#organization");
+		expect(graphId("website", hookPage)).toBe("https://example.com/blog/#website");
+		expect(graphId("article", hookPage)).toBe("https://example.com/blog/posts/hello-world#article");
+		expect(graphId("author:tg-ada", hookPage)).toBe(
+			"https://example.com/blog/authors/ada-lovelace#person",
+		);
+	});
+
 	it("still lets { kind: 'jsonld', id: 'primary' } replace the entire core graph", () => {
 		const core = buildCorePageGraph(makePage());
 		const contributions: PageMetadataContribution[] = [
@@ -465,5 +609,16 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 		expect(subpathSiteGraph.nodes.get("breadcrumb")?.itemListElement).toEqual([
 			{ "@type": "ListItem", position: 1, name: "Home", item: "https://example.com/docs" },
 		]);
+	});
+
+	it("ignores inherited Object.prototype properties when reading graphIds", () => {
+		const page = makePage({
+			graphIds: {
+				publisher: "https://example.com/#organization",
+			},
+		});
+		expect(graphId("constructor", page)).toBe("https://example.com/posts/hello-world#constructor");
+		expect(graphId("toString", page)).toBe("https://example.com/posts/hello-world#toString");
+		expect(graphId("publisher", page)).toBe("https://example.com/#organization");
 	});
 });

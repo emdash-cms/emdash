@@ -1632,6 +1632,13 @@ export interface PublicPageContext {
 		free: boolean;
 		selector?: string;
 	};
+	/**
+	 * Resolved `@id` values for the page's core JSON-LD graph nodes (for example
+	 * `publisher`, `website`, `webpage`, `article`, `author:<translationGroup>`),
+	 * populated by `<EmDashHead>` before page hooks run so plugins can reference
+	 * core nodes without reconstructing the site URL or author archive pattern.
+	 */
+	graphIds?: Record<string, string>;
 }
 
 // ── page:metadata ───────────────────────────────────────────────

@@ -16,6 +16,33 @@
  */
 const TRAILING_SLASH_RE = /\/$/;
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
+const DATA_IMAGE_RE = /^data:image\//i;
+const OTHER_SCHEME_RE = /^[a-z][a-z0-9+.-]*:/i;
+// eslint-disable-next-line no-control-regex -- intentional: rejecting control chars is the whole point of this regex
+const WHITESPACE_OR_CONTROL_RE = /[\s\u0000-\u001f\u007f-\u009f]/;
+
+/**
+ * Validate and resolve a stored SEO image reference to a usable URL, returning
+ * `null` for malformed, whitespace/control-char, or unsafe-scheme inputs so
+ * callers can fall back to the next valid image candidate.
+ */
+export function resolveValidSeoImageUrl(
+	imageRef: string | null | undefined,
+	siteUrl?: string,
+): string | null {
+	if (!imageRef || WHITESPACE_OR_CONTROL_RE.test(imageRef)) return null;
+	if (DATA_IMAGE_RE.test(imageRef)) return imageRef;
+	if (ABSOLUTE_URL_RE.test(imageRef)) {
+		return URL.canParse(imageRef) ? imageRef : null;
+	}
+	if (imageRef.startsWith("//")) {
+		return imageRef.length > 2 && imageRef[2] !== "/" && URL.canParse(`https:${imageRef}`)
+			? imageRef
+			: null;
+	}
+	if (OTHER_SCHEME_RE.test(imageRef)) return null;
+	return buildSeoImageUrl(imageRef, siteUrl);
+}
 
 export function buildSeoImageUrl(imageRef: string, siteUrl?: string): string {
 	// Already absolute — use as-is.
@@ -46,16 +73,43 @@ export function buildSeoImageUrl(imageRef: string, siteUrl?: string): string {
  * The SEO panel accepts absolute URLs, root-relative paths, and bare
  * relative paths. Relative paths are joined with `siteUrl` (adding a
  * leading slash when missing, so we never produce
- * `https://example.composts/x`). Without a `siteUrl` the value is
- * returned as-is. Absolute output matters here: the resolved value feeds
- * `<link rel="canonical">` and `og:url`, both of which search engines and
- * scrapers expect fully qualified.
+ * `https://example.composts/x`). When `siteUrl` includes a base path (for
+ * example `https://example.com/blog`) and `canonical` is already qualified
+ * with that base path (`/blog/posts/a`), the base path is not duplicated.
+ * Without a `siteUrl` the value is returned as-is.
  */
 export function resolveSeoCanonicalUrl(canonical: string, siteUrl?: string): string {
+	const trimmed = canonical.trim();
 	// `//host/path` is protocol-relative — already qualified, not a path.
-	if (!siteUrl || ABSOLUTE_URL_RE.test(canonical) || canonical.startsWith("//")) {
-		return canonical;
+	if (!trimmed || !siteUrl || ABSOLUTE_URL_RE.test(trimmed) || trimmed.startsWith("//")) {
+		return trimmed;
 	}
-	const path = canonical.startsWith("/") ? canonical : `/${canonical}`;
-	return `${siteUrl.replace(TRAILING_SLASH_RE, "")}${path}`;
+	const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+	const trimmedSite = stripTrailingSlashes(siteUrl);
+	if (ABSOLUTE_URL_RE.test(trimmedSite) && URL.canParse(trimmedSite)) {
+		const parsedSite = new URL(trimmedSite);
+		const siteBase = stripTrailingSlashes(parsedSite.pathname);
+		const pathname = extractPathOnly(path);
+		if (siteBase && (pathname === siteBase || pathname.startsWith(`${siteBase}/`))) {
+			return `${parsedSite.origin}${path}`;
+		}
+	}
+	return `${trimmedSite}${path}`;
+}
+
+function extractPathOnly(pathWithSuffix: string): string {
+	let end = pathWithSuffix.length;
+	const q = pathWithSuffix.indexOf("?");
+	if (q !== -1 && q < end) end = q;
+	const h = pathWithSuffix.indexOf("#");
+	if (h !== -1 && h < end) end = h;
+	return pathWithSuffix.slice(0, end);
+}
+
+function stripTrailingSlashes(value: string): string {
+	let end = value.length;
+	while (end > 0 && value.charCodeAt(end - 1) === 47) {
+		end--;
+	}
+	return end === value.length ? value : value.slice(0, end);
 }
