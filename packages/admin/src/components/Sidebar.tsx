@@ -4,7 +4,7 @@ import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui as useLinguiContext } from "@lingui/react";
 import { useLingui } from "@lingui/react/macro";
-import { Gear, PencilSimple, Storefront, Users } from "@phosphor-icons/react";
+import { CaretDown, Gear, PencilSimple, Storefront, Users } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import * as React from "react";
@@ -24,10 +24,12 @@ import {
 	type NavEntry,
 	type NavFolder,
 } from "../lib/sidebar-groups.js";
+import { readSidebarPreferences, writeSidebarPreferences } from "../lib/sidebar-preferences.js";
 import {
 	resolveTaxonomyDefinitions,
 	type LocalizedTaxonomyDefinition,
 } from "../lib/taxonomy-definitions.js";
+import { cn } from "../lib/utils.js";
 import {
 	ADMIN_NAV_ICONS,
 	getCollectionNavIcon,
@@ -223,6 +225,90 @@ export function useFolderState() {
 		});
 	}, []);
 	return { state, setOpen };
+}
+
+/** Nav group headings the user has folded, remembered across visits. Groups start open. */
+export function useFoldedGroups() {
+	const [folded, setFoldedState] = React.useState(() => readSidebarPreferences().foldedGroups);
+	const setFolded = React.useCallback((key: string, fold: boolean) => {
+		setFoldedState((prev) => {
+			const next = fold ? [...prev.filter((k) => k !== key), key] : prev.filter((k) => k !== key);
+			writeSidebarPreferences({ foldedGroups: next });
+			return next;
+		});
+	}, []);
+	return { folded, setFolded };
+}
+
+/**
+ * A nav group under a heading that folds its menu away. A folded group stays
+ * folded in the icon rail, so the rail and its peek show the same items. The
+ * rail draws the heading as a divider, so the group unfolds from the peek.
+ */
+export function NavGroupSection({
+	label,
+	folded,
+	onToggle,
+	className,
+	children,
+}: {
+	label: string | null;
+	folded: boolean;
+	onToggle: () => void;
+	className?: string;
+	children: React.ReactNode;
+}) {
+	const { state, isMobile } = useSidebar();
+	const menuId = React.useId();
+	const isRail = state === "collapsed" && !isMobile;
+	const hidden = label !== null && folded;
+
+	return (
+		<KumoSidebar.Group className={className}>
+			{label !== null && (
+				// Kumo clips the label box; the heading's hit area reaches past it. In the
+				// rail the label is a divider, which a folded group has nothing under.
+				<KumoSidebar.GroupLabel
+					className={cn(
+						"[&>div>div]:overflow-visible",
+						isRail && hidden && "my-0 border-transparent",
+					)}
+				>
+					<button
+						type="button"
+						aria-expanded={!folded}
+						aria-controls={menuId}
+						inert={isRail}
+						onClick={onToggle}
+						className="-mx-3 -my-1 flex w-[calc(100%+1.5rem)] cursor-pointer items-center gap-2 rounded-lg py-1 ps-3.5 pe-3 text-start outline-none hover:text-kumo-default focus-visible:bg-(--sidebar-active-bg) focus-visible:text-kumo-strong"
+					>
+						<span className="min-w-0 flex-1 truncate">{label}</span>
+						<CaretDown
+							aria-hidden="true"
+							weight="bold"
+							className={cn(
+								"size-3 shrink-0 opacity-60 transition-[rotate] duration-150 motion-reduce:transition-none",
+								folded && "-rotate-90 rtl:rotate-90",
+							)}
+						/>
+					</button>
+				</KumoSidebar.GroupLabel>
+			)}
+			<div
+				id={menuId}
+				inert={hidden}
+				aria-hidden={hidden}
+				className={cn(
+					"grid transition-[grid-template-rows] duration-(--sidebar-animation-duration) ease-(--sidebar-easing) motion-reduce:transition-none",
+					hidden ? "grid-rows-[0fr]" : "grid-rows-[1fr]",
+				)}
+			>
+				<div className="min-h-0 overflow-hidden">
+					<KumoSidebar.Menu>{children}</KumoSidebar.Menu>
+				</div>
+			</div>
+		</KumoSidebar.Group>
+	);
 }
 
 /**
@@ -710,6 +796,7 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 	);
 
 	const folders = useFolderState();
+	const foldedGroups = useFoldedGroups();
 
 	function renderNavEntries(entries: readonly NavEntry<NavLink>[]) {
 		return entries.map((entry, index) => {
@@ -762,15 +849,20 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 			</KumoSidebar.Header>
 
 			<KumoSidebar.Content>
-				{groups.map((group) => (
-					<KumoSidebar.Group
-						key={group.key}
-						className={group.key === "top" ? "mt-2 md:mt-1.5" : undefined}
-					>
-						{group.label && <KumoSidebar.GroupLabel>{group.label}</KumoSidebar.GroupLabel>}
-						<KumoSidebar.Menu>{renderNavEntries(group.entries)}</KumoSidebar.Menu>
-					</KumoSidebar.Group>
-				))}
+				{groups.map((group) => {
+					const folded = foldedGroups.folded.includes(group.key);
+					return (
+						<NavGroupSection
+							key={group.key}
+							label={group.label || null}
+							folded={folded}
+							onToggle={() => foldedGroups.setFolded(group.key, !folded)}
+							className={group.key === "top" ? "mt-2 md:mt-1.5" : undefined}
+						>
+							{renderNavEntries(group.entries)}
+						</NavGroupSection>
+					);
+				})}
 			</KumoSidebar.Content>
 
 			<KumoSidebar.Footer className="gap-0">
