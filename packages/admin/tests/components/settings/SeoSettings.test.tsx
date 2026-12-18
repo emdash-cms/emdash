@@ -318,4 +318,38 @@ describe("SeoSettings", () => {
 			);
 		});
 	});
+
+	it("warns when site URL is unset and hides the warning when configured", async () => {
+		const unsetScreen = await renderSeoSettings();
+		await expect.element(unsetScreen.getByText("Site URL is not set")).toBeInTheDocument();
+		await unsetScreen.unmount();
+
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			url: "https://example.com",
+		});
+		const configuredScreen = await renderSeoSettings();
+		await expect.element(configuredScreen.getByText("Site URL is not set")).not.toBeInTheDocument();
+	});
+
+	it("edits and saves authorUrlPattern", async () => {
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			url: "https://example.com",
+		});
+		const screen = await renderSeoSettings();
+		const input = screen.getByLabelText("Author Archive URL Pattern");
+		await input.fill("/authors/{slug}/");
+
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).all()[0]);
+		await vi.waitFor(() => {
+			expect(mockUpdateSettings).toHaveBeenCalledWith(
+				expect.objectContaining({
+					seo: expect.objectContaining({
+						authorUrlPattern: "/authors/{slug}/",
+					}),
+				}),
+			);
+		});
+	});
 });

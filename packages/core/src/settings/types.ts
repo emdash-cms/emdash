@@ -50,6 +50,13 @@ export interface SeoSettings {
 	googleVerification?: string;
 	/** Bing Webmaster Tools verification meta tag content */
 	bingVerification?: string;
+	/**
+	 * Public author archive URL pattern (e.g. `"/authors/{slug}/"`).
+	 * When set, author JSON-LD nodes use this URL and `{authorArchiveUrl}#person`
+	 * as their `@id`. When unset, author nodes fall back to the byline's
+	 * `websiteUrl` and `{siteUrl}/#/schema/person/{translationGroup}`.
+	 */
+	authorUrlPattern?: string;
 }
 
 /** Site settings schema */
@@ -89,9 +96,13 @@ export interface SiteSettings {
 	seo?: SeoSettings;
 }
 
-/** Partial SEO update. `null` removes the configured default image. */
-export interface SeoSettingsUpdate extends Omit<SeoSettings, "defaultOgImage"> {
+/** Partial SEO update. `null` removes the configured default image or author URL pattern. */
+export interface SeoSettingsUpdate extends Omit<
+	SeoSettings,
+	"defaultOgImage" | "authorUrlPattern"
+> {
 	defaultOgImage?: MediaReference | null;
+	authorUrlPattern?: string | null;
 }
 
 /** Site-settings write shape. `null` removes media references; omitted fields are unchanged. */

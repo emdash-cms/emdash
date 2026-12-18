@@ -35,6 +35,17 @@ import { getEntryTitleField } from "./title-field.js";
 
 export { getHreflangAlternates, getHreflangAlternatesWithDb } from "./hreflang.js";
 export type { HreflangAlternate, HreflangOptions } from "./hreflang.js";
+export { resolveEntryPublicUrl } from "./public-url.js";
+export type { ResolveEntryPublicUrlInput } from "./public-url.js";
+export {
+	normalizeCanonicalPath,
+	normalizeCanonicalUrl,
+	buildRequestCanonicalUrl,
+	resolveExplicitCanonicalUrl,
+	canonicalUrlsMatch,
+	resolvePageCanonicalUrl,
+} from "./canonical.js";
+export type { NormalizeCanonicalUrlOptions } from "./canonical.js";
 
 const TRAILING_SLASH_RE = /\/$/;
 

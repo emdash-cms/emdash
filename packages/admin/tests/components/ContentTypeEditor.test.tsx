@@ -1265,4 +1265,31 @@ describe("ContentTypeEditor", () => {
 				.toBeInTheDocument();
 		});
 	});
+
+	describe("SEO structured data type", () => {
+		it("saves the selected structured data schemaType in admin.seo", async () => {
+			const onSave = vi.fn();
+			const screen = await render(
+				<ContentTypeEditor
+					{...defaultProps({
+						collection: makeCollection({ admin: { quickCreate: false } }),
+						onSave,
+					})}
+				/>,
+			);
+
+			await screen.getByRole("combobox", { name: "Structured data type" }).click();
+			await screen.getByRole("option", { name: "NewsArticle" }).click();
+			await screen.getByRole("button", { name: "Save", exact: true }).last().click();
+
+			expect(onSave).toHaveBeenCalledWith(
+				expect.objectContaining({
+					admin: expect.objectContaining({
+						quickCreate: false,
+						seo: { schemaType: "NewsArticle" },
+					}),
+				}),
+			);
+		});
+	});
 });

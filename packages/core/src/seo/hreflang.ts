@@ -24,14 +24,13 @@
 
 import type { Kysely } from "kysely";
 
-import { withBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
-import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
 import { requestCached } from "../request-cache.js";
 import { getCollectionInfoWithDb } from "../schema/query.js";
 import { getSiteSettingsWithDb } from "../settings/index.js";
+import { resolveEntryPublicUrl } from "./public-url.js";
 
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
 
@@ -131,7 +130,6 @@ export async function getHreflangAlternatesWithDb(
 	// hreflang requires fully-qualified URLs; a relative site URL would
 	// produce invalid output (and EmDashHead's isSafeHref would drop it).
 	if (!siteUrl || !ABSOLUTE_URL_RE.test(siteUrl) || !URL.canParse(siteUrl)) return [];
-	siteUrl = withBasePath(siteUrl, import.meta.env.BASE_URL);
 
 	const repo = new ContentRepository(db);
 	const item = await repo.findByIdOrSlug(collection, entryId);
@@ -163,19 +161,24 @@ export async function getHreflangAlternatesWithDb(
 	const urlPattern = info?.urlPattern ?? null;
 
 	const resolved: Array<{ locale: string; href: string }> = [];
+	const routable = info?.routable ?? true;
 	for (const variant of published) {
 		const locale = variant.locale || "en";
-		const path = await resolveLocalizedContentRoutePath({
-			pattern: urlPattern,
+		const href = await resolveEntryPublicUrl({
 			collection,
-			slug: variant.slug || variant.id,
 			id: variant.id,
-			date: variant.publishedAt,
+			slug: variant.slug || variant.id,
+			status: variant.status,
+			publishedAt: variant.publishedAt,
 			locale,
+			urlPattern,
+			routable,
+			siteUrl,
+			basePath: import.meta.env.BASE_URL,
 			trailingSlash: options.trailingSlash,
 		});
-		if (path === null) continue;
-		resolved.push({ locale, href: `${siteUrl}${path}` });
+		if (href === null) continue;
+		resolved.push({ locale, href });
 	}
 	if (resolved.length === 0) return [];
 

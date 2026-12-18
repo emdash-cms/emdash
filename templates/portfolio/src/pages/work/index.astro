@@ -74,7 +74,10 @@ const thumbSizes = "(min-width: 1024px) 128px, (min-width: 768px) 112px, 88px";
 const previewSizes = "(min-width: 1680px) 384px, 25vw";
 ---
 
-<Base title={activeLabel ? `${activeLabel} — Work` : "Work"}>
+<Base
+	title={activeLabel ? `${activeLabel} — Work` : "Work"}
+	canonicalQueryParams={["tag", "cursor"]}
+>
 	<div class="work frame">
 		<header class="work-head">
 			<h1 class="work-title">

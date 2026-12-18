@@ -25,8 +25,9 @@ import { getPublicSiteUrl } from "#api/public-url.js";
 import { getSiteSettingsWithDb } from "#settings/index.js";
 
 import { getI18nConfig, isI18nEnabled } from "../../i18n/config.js";
-import { resolveLocalizedContentRoutePath } from "../../i18n/resolve.js";
+import { canonicalUrlsMatch, resolveExplicitCanonicalUrl } from "../../seo/canonical.js";
 import { buildSeoImageUrl } from "../../seo/media-url.js";
+import { resolveEntryPublicUrl } from "../../seo/public-url.js";
 import { parseCollectionSitemapName } from "../../seo/sitemap-name.js";
 
 export const prerender = false;
@@ -121,19 +122,28 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 		const urlByEntry = new Map<string, string | null>();
 		const resolveEntryUrl = async (entry: Entry): Promise<string | null> => {
 			if (urlByEntry.has(entry.id)) return urlByEntry.get(entry.id) ?? null;
-			const absolutePath = await resolveLocalizedContentRoutePath({
-				pattern: col.urlPattern,
+			const absolute = await resolveEntryPublicUrl({
 				collection: col.collection,
-				slug: entry.slug || entry.id,
 				id: entry.id,
-				// Published date keeps date-token permalinks stable across edits;
-				// no updatedAt fallback — tokens stay literal without a publish
-				// date, consistent with the resolver's documented behavior.
-				date: entry.publishedAt,
+				slug: entry.slug || entry.id,
+				status: "published",
+				publishedAt: entry.publishedAt,
 				locale: entry.locale,
+				urlPattern: col.urlPattern,
+				routable: true,
+				siteUrl,
+				basePath,
 				trailingSlash: virtualConfig?.trailingSlash,
 			});
-			const absolute = absolutePath === null ? null : `${siteUrl}${absolutePath}`;
+			// Exclude entries whose SEO canonical override points at a different URL,
+			// so the sitemap never lists a non-canonical page.
+			if (absolute !== null && entry.canonical) {
+				const override = resolveExplicitCanonicalUrl(entry.canonical, siteUrl);
+				if (override && !canonicalUrlsMatch(override, absolute)) {
+					urlByEntry.set(entry.id, null);
+					return null;
+				}
+			}
 			urlByEntry.set(entry.id, absolute);
 			return absolute;
 		};

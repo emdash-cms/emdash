@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { compileUrlPattern } from "../../schema/url-pattern.js";
 import { httpUrl } from "./common.js";
 
 // ---------------------------------------------------------------------------
@@ -25,6 +26,31 @@ const socialSettings = z.object({
 	youtube: z.string().optional(),
 });
 
+const ALLOWED_AUTHOR_URL_TOKENS = new Set(["slug", "id"]);
+
+export const authorUrlPattern = z
+	.string()
+	.max(200)
+	.refine(
+		(value) => {
+			if (value === "") return true;
+			if (!value.startsWith("/") || value.startsWith("//")) return false;
+			if (value.includes("?") || value.includes("#")) return false;
+			try {
+				const { paramNames } = compileUrlPattern(value);
+				return (
+					paramNames.length > 0 && paramNames.every((name) => ALLOWED_AUTHOR_URL_TOKENS.has(name))
+				);
+			} catch {
+				return false;
+			}
+		},
+		{
+			message:
+				"authorUrlPattern must be empty or a root-relative path pattern using {slug} or {id} (e.g. /authors/{slug}/)",
+		},
+	);
+
 const seoSettingsInput = z.object({
 	titleSeparator: z.string().max(10).optional(),
 	defaultOgImage: mediaReferenceInput.nullable().optional(),
@@ -32,6 +58,7 @@ const seoSettingsInput = z.object({
 	disallowAiTraining: z.boolean().optional(),
 	googleVerification: z.string().max(100).optional(),
 	bingVerification: z.string().max(100).optional(),
+	authorUrlPattern: authorUrlPattern.nullable().optional(),
 });
 
 export const settingsUpdateBody = z
@@ -80,6 +107,7 @@ const seoSettingsResponse = z.object({
 	disallowAiTraining: z.boolean().optional(),
 	googleVerification: z.string().max(100).optional(),
 	bingVerification: z.string().max(100).optional(),
+	authorUrlPattern: z.string().max(200).optional(),
 });
 
 export const siteSettingsSchema = z

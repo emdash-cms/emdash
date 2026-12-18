@@ -26,6 +26,7 @@ import * as React from "react";
 
 import { fetchCollections, fetchRelations } from "../lib/api";
 import type {
+	CollectionSeoSchemaType,
 	SchemaCollectionWithFields,
 	SchemaField,
 	CreateFieldInput,
@@ -202,6 +203,9 @@ export function ContentTypeEditor({
 
 	// SEO state
 	const [hasSeo, setHasSeo] = React.useState(collection?.hasSeo ?? false);
+	const [seoSchemaType, setSeoSchemaType] = React.useState<CollectionSeoSchemaType | "">(
+		collection?.admin?.seo?.schemaType ?? "",
+	);
 
 	// Comment settings state
 	const [commentsEnabled, setCommentsEnabled] = React.useState(
@@ -254,6 +258,7 @@ export function ContentTypeEditor({
 			group !== (collection.group ?? "") ||
 			hidden !== (collection.hidden ?? false) ||
 			quickCreate !== (collection.admin?.quickCreate ?? true) ||
+			seoSchemaType !== (collection.admin?.seo?.schemaType ?? "") ||
 			JSON.stringify([...supports].toSorted()) !==
 				JSON.stringify(collection.supports.filter((s) => s !== "seo").toSorted()) ||
 			hasSeo !== collection.hasSeo ||
@@ -277,6 +282,7 @@ export function ContentTypeEditor({
 		group,
 		hidden,
 		quickCreate,
+		seoSchemaType,
 		supports,
 		hasSeo,
 		commentsEnabled,
@@ -310,6 +316,26 @@ export function ContentTypeEditor({
 
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
+		const nextAdminConfig = () => {
+			const nextSeo = seoSchemaType ? { schemaType: seoSchemaType } : undefined;
+			const nextQuickCreate = quickCreate ? undefined : false;
+			if (isNew) {
+				if (nextQuickCreate === undefined && !nextSeo) return undefined;
+				return {
+					...(nextQuickCreate === false ? { quickCreate: false } : {}),
+					...(nextSeo ? { seo: nextSeo } : {}),
+				};
+			}
+			const quickCreateChanged = quickCreate !== (collection?.admin?.quickCreate ?? true);
+			const schemaTypeChanged = seoSchemaType !== (collection?.admin?.seo?.schemaType ?? "");
+			if (!quickCreateChanged && !schemaTypeChanged) return undefined;
+			return {
+				...collection?.admin,
+				quickCreate: nextQuickCreate,
+				seo: nextSeo,
+			};
+		};
+
 		if (isNew) {
 			onSave({
 				slug,
@@ -322,7 +348,7 @@ export function ContentTypeEditor({
 				icon: icon.trim() || undefined,
 				group: group.trim() || undefined,
 				hidden,
-				admin: quickCreate ? undefined : { quickCreate: false },
+				admin: nextAdminConfig(),
 				supports,
 				hasSeo,
 			});
@@ -338,10 +364,7 @@ export function ContentTypeEditor({
 				icon: icon.trim(),
 				group: group.trim() || null,
 				hidden,
-				admin:
-					quickCreate !== (collection?.admin?.quickCreate ?? true)
-						? { ...collection?.admin, quickCreate: quickCreate ? undefined : false }
-						: undefined,
+				admin: nextAdminConfig(),
 				supports,
 				hasSeo,
 				commentsEnabled,
@@ -679,7 +702,7 @@ export function ContentTypeEditor({
 							)}
 
 							{/* SEO toggle */}
-							<div className="pt-2 border-t">
+							<div className="pt-2 border-t space-y-4">
 								<Switch
 									checked={hasSeo}
 									onCheckedChange={(checked) => setHasSeo(checked)}
@@ -693,6 +716,35 @@ export function ContentTypeEditor({
 										</div>
 									}
 								/>
+								<div className="space-y-2">
+									<Select
+										label={t`Structured data type`}
+										value={seoSchemaType}
+										onValueChange={(value) => {
+											if (
+												value === "BlogPosting" ||
+												value === "Article" ||
+												value === "NewsArticle" ||
+												value === "WebPage"
+											) {
+												setSeoSchemaType(value);
+											} else {
+												setSeoSchemaType("");
+											}
+										}}
+										items={{
+											"": t`BlogPosting (default)`,
+											BlogPosting: t`BlogPosting`,
+											Article: t`Article`,
+											NewsArticle: t`NewsArticle`,
+											WebPage: t`WebPage (no article node)`,
+										}}
+										disabled={isFromCode}
+									/>
+									<p className="text-xs text-kumo-subtle">
+										{t`Schema.org type emitted in JSON-LD for published entries in this collection.`}
+									</p>
+								</div>
 							</div>
 						</div>
 

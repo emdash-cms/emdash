@@ -306,4 +306,55 @@ describe("EmDashHead", () => {
 		await render({ url: "https://example.com" }, runtimeWithPluginMetadata([]));
 		expect(executedSql).toHaveLength(0);
 	});
+
+	it("emits a connected @graph, strips tracking params, keeps canonicalQueryParams, and applies jsonld-node contributions with zero extra queries", async () => {
+		setI18nConfig(null);
+		const archivePage: PublicPageContext = {
+			...page,
+			url: "https://example.com/posts?utm_source=x&cursor=next123",
+			path: "/posts",
+			pageType: "archive",
+			canonical: null,
+			canonicalQueryParams: ["cursor"],
+		};
+		executedSql = [];
+		const html = await runWithContext({ db, editMode: false }, () =>
+			render(
+				{ title: "A Blog", url: "https://example.com" },
+				runtimeWithPluginMetadata([
+					{
+						kind: "jsonld-node",
+						id: "website",
+						mode: "merge",
+						node: { alternateName: "BlogAlt" },
+					},
+				]),
+				archivePage,
+			),
+		);
+
+		expect(executedSql).toHaveLength(0);
+		expect(html).toContain(
+			'<link rel="canonical" href="https://example.com/posts?cursor=next123">',
+		);
+		expect(html).toContain(
+			'<meta property="og:url" content="https://example.com/posts?cursor=next123">',
+		);
+		const match = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+		expect(match).not.toBeNull();
+		const parsed = JSON.parse(match![1]!) as { "@graph": Array<Record<string, unknown>> };
+		expect(parsed["@graph"]).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					"@type": "WebSite",
+					"@id": "https://example.com/#website",
+					alternateName: "BlogAlt",
+				}),
+				expect.objectContaining({
+					"@type": "CollectionPage",
+					"@id": "https://example.com/posts?cursor=next123#webpage",
+				}),
+			]),
+		);
+	});
 });

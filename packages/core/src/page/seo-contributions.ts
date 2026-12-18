@@ -2,42 +2,55 @@
  * Generate base SEO metadata contributions from PublicPageContext.
  *
  * EmDashHead.astro composes the final contribution list as
- * `[...plugin, ...site, ...base]` and feeds it to `resolvePageMetadata()`,
- * which is first-wins. That ordering means plugin contributions override
- * site-level ones override base ones for any given key — base values are
- * the fallback, not the source of truth. For content pages, the entry's
- * SEO panel values are overlaid onto the page context before the base
- * contributions (and JSON-LD) are generated, so editor-set values
- * override the template-provided fields.
- *
- * This replaces the per-template SEO.astro components, eliminating
- * the class of XSS bugs where templates hand-rolled JSON-LD serialization.
+ * `[...staging, ...plugin, ...site, ...base]` and feeds it to
+ * `resolvePageMetadata()`, which is first-wins. That ordering means plugin
+ * contributions override site-level ones override base ones for any given
+ * key -- base values are the fallback, not the source of truth. For content
+ * pages, the entry's SEO panel values and canonical URL are resolved onto the
+ * page context before the base contributions (and JSON-LD) are generated, so
+ * editor-set values override the template-provided fields.
  */
 
+import { getBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
+import type { CollectionSeoSchemaType } from "../schema/types.js";
+import { resolvePageCanonicalUrl } from "../seo/canonical.js";
 import { buildSeoImageUrl, resolveSeoCanonicalUrl } from "../seo/media-url.js";
+import { resolveEntryPublicUrl } from "../seo/public-url.js";
 import { getSiteSettings } from "../settings/index.js";
-import type { SeoSettings } from "../settings/types.js";
-import { buildBlogPostingJsonLd, buildWebSiteJsonLd } from "./jsonld.js";
+import type { SeoSettings, SiteSettings } from "../settings/types.js";
+import { type EntryHeadMetadata, peekEntryHeadMetadata } from "./entry-head-metadata.js";
+import { applyJsonLdNodeContributions, buildCorePageGraph } from "./jsonld-graph.js";
 import { peekSeoPanel } from "./seo-panel.js";
+
+export interface GenerateBaseSeoOptions {
+	siteSettings?: Partial<SiteSettings> | null;
+	schemaType?: CollectionSeoSchemaType;
+	trailingSlash?: "always" | "never" | "ignore";
+	/**
+	 * When false, omits the `"primary"` JSON-LD contribution so the caller
+	 * (such as `EmDashHead.astro`) can pass a `coreGraph` to
+	 * `resolvePageMetadata()` and let `jsonld-node` contributions extend it.
+	 */
+	includeJsonLd?: boolean;
+}
 
 /**
  * Generate base metadata contributions from a page context's SEO data.
  *
  * @param page - Page context produced by the runtime for the current request.
- * @param defaultOgImage - Optional site-wide fallback OG image URL, used when
+ * @param defaultOgImage - Optional site-wide fallback image URL, used when
  *   the page has no own OG image (i.e., neither `seo.ogImage` nor `image`).
- *   Sourced from `SiteSettings.seo.defaultOgImage` by `EmDashHead`.
  * @param config - The EmDash config, for its `siteUrl`.
- *
- * Returns an empty array if no SEO-relevant data is present.
+ * @param options - Optional graph and canonicalization options.
  */
 export function generateBaseSeoContributions(
 	page: PublicPageContext,
 	defaultOgImage?: string | null,
 	config?: SiteUrlConfig,
+	options: GenerateBaseSeoOptions = {},
 ): PageMetadataContribution[] {
 	const contributions: PageMetadataContribution[] = [];
 
@@ -46,8 +59,12 @@ export function generateBaseSeoContributions(
 	const ogDescription = page.seo?.ogDescription || description;
 	const ogImage = page.seo?.ogImage || page.image || defaultOgImage || null;
 	const robots = page.seo?.robots;
-	const canonical = page.canonical;
-	const siteName = page.siteName;
+	const canonical = resolvePageCanonicalUrl(page, {
+		siteUrl: page.siteUrl ?? options.siteSettings?.url,
+		config,
+		trailingSlash: options.trailingSlash,
+	});
+	const siteName = page.siteName ?? options.siteSettings?.title;
 
 	// -- Meta tags --
 
@@ -142,15 +159,19 @@ export function generateBaseSeoContributions(
 
 	// -- JSON-LD --
 
-	if (page.pageType === "article") {
-		const blogPosting = buildBlogPostingJsonLd(page, defaultOgImage ?? null, config);
-		if (blogPosting) {
-			contributions.push({ kind: "jsonld", id: "primary", graph: blogPosting });
-		}
-	} else if (siteName) {
-		const webSite = buildWebSiteJsonLd(page, config);
-		if (webSite) {
-			contributions.push({ kind: "jsonld", id: "primary", graph: webSite });
+	if (options.includeJsonLd !== false) {
+		const pageWithCanonical =
+			canonical && canonical !== page.canonical ? { ...page, canonical } : page;
+		const coreGraph = buildCorePageGraph(pageWithCanonical, {
+			defaultOgImage: defaultOgImage ?? null,
+			config,
+			siteSettings: options.siteSettings,
+			schemaType: options.schemaType,
+			trailingSlash: options.trailingSlash,
+		});
+		const assembled = applyJsonLdNodeContributions(coreGraph, []);
+		if (assembled) {
+			contributions.push({ kind: "jsonld", id: "primary", graph: assembled });
 		}
 	}
 
@@ -158,8 +179,10 @@ export function generateBaseSeoContributions(
 }
 
 type SeoPanelOverlay = {
-	seo: ContentSeo;
+	seo: ContentSeo | null;
+	headMetadata: EntryHeadMetadata | null;
 	siteUrl: string;
+	trailingSlash: "always" | "never" | "ignore" | undefined;
 	page: PublicPageContext;
 };
 
@@ -175,39 +198,90 @@ const seoPanelOverlays =
 	})();
 
 /**
- * Resolve the page context for rendering: overlay the entry's SEO panel
- * values when they were primed for this request.
+ * Resolve the page context for rendering:
+ * 1. Overlay the entry's SEO panel values when primed for this request.
+ * 2. Compute the canonical URL using shared entry routing metadata (zero DB
+ *    queries, from request cache) or normalized request URL fallback.
  *
  * Used by `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>` so
- * head tags, JSON-LD, and every plugin hook — head and body fragments
- * alike — see the same overlaid context. Returns the context unchanged
- * for non-content pages or when nothing was primed. The peek is a
- * request-cache read; site settings are only consulted when a panel
- * exists (and are request-cached themselves), so this adds no queries.
- *
- * @param config - The EmDash config, for its `siteUrl`.
+ * head tags, JSON-LD, and every plugin hook -- head and body fragments alike
+ * -- see the identical resolved context.
  */
 export async function resolveSeoPanelPage(
 	page: PublicPageContext,
 	siteUrl?: string,
-	config?: SiteUrlConfig,
+	config?: SiteUrlConfig & { trailingSlash?: "always" | "never" | "ignore" },
 ): Promise<PublicPageContext> {
-	if (!page.content) return page;
-	const seo = await peekSeoPanel(page.content.collection, page.content.id);
-	if (!seo) return page;
+	const seo = page.content ? await peekSeoPanel(page.content.collection, page.content.id) : null;
+	const headMetadata = page.content
+		? await peekEntryHeadMetadata(page.content.collection, page.content.id)
+		: null;
+	const trailingSlash = config?.trailingSlash;
+
 	const resolvedSiteUrl =
 		siteUrl ||
 		page.siteUrl ||
 		(await getSiteSettings()).url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), config) : "");
+
 	// Contribution collection is keyed by page identity. Head and body callers
 	// must share the overlay even when only head supplies the resolved site URL.
 	const cached = seoPanelOverlays.get(page);
-	if (cached?.seo === seo && cached.siteUrl === resolvedSiteUrl) return cached.page;
+	if (
+		cached &&
+		cached.seo === seo &&
+		cached.headMetadata === headMetadata &&
+		cached.siteUrl === resolvedSiteUrl &&
+		cached.trailingSlash === trailingSlash
+	) {
+		return cached.page;
+	}
 
-	const resolved = applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
-	seoPanelOverlays.set(page, { seo, siteUrl: resolvedSiteUrl, page: resolved });
-	return resolved;
+	let nextPage = seo ? applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl }) : page;
+
+	// If no explicit canonical was supplied by the SEO panel or template, derive
+	// it from the primed entry routing metadata (for published routable content)
+	// or fall back to the normalized request URL (rule 8).
+	let entryPublicUrl: string | null = null;
+	if (!nextPage.canonical && headMetadata && resolvedSiteUrl) {
+		entryPublicUrl = await resolveEntryPublicUrl({
+			collection: headMetadata.collection,
+			id: headMetadata.id,
+			slug: headMetadata.slug,
+			status: headMetadata.status,
+			publishedAt: headMetadata.publishedAt,
+			locale: headMetadata.locale,
+			urlPattern: headMetadata.urlPattern,
+			routable: headMetadata.routable,
+			siteUrl: resolvedSiteUrl,
+			basePath: getBasePath(),
+			trailingSlash,
+		});
+	}
+
+	const resolvedCanonical = resolvePageCanonicalUrl(nextPage, {
+		siteUrl: resolvedSiteUrl || undefined,
+		config,
+		trailingSlash,
+		entryPublicUrl,
+	});
+
+	if (resolvedCanonical && resolvedCanonical !== nextPage.canonical) {
+		nextPage = { ...nextPage, canonical: resolvedCanonical };
+	}
+
+	if (nextPage === page) {
+		return page;
+	}
+
+	seoPanelOverlays.set(page, {
+		seo,
+		headMetadata,
+		siteUrl: resolvedSiteUrl,
+		trailingSlash,
+		page: nextPage,
+	});
+	return nextPage;
 }
 
 /**
@@ -219,8 +293,8 @@ export async function resolveSeoPanelPage(
  * and the JSON-LD builders alike, structured data and head tags always
  * agree. Plugins still override the rendered output via first-wins dedup.
  *
- * The `<title>` element itself stays the template's responsibility —
- * head components can't replace it — so `seo.title` feeds
+ * The `<title>` element itself stays the template's responsibility --
+ * head components can't replace it -- so `seo.title` feeds
  * `og:title` / `twitter:title` / the JSON-LD headline only. Templates that
  * want the panel title in `<title>` keep using `getSeoMeta()`.
  *

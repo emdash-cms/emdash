@@ -70,6 +70,7 @@ import {
 	type FieldType,
 	FIELD_TYPE_TO_COLUMN,
 	REPEATER_SUB_FIELD_TYPES,
+	isCollectionSeoSchemaType,
 	isIndexableFieldType,
 	isStoragelessField,
 	RESERVED_FIELD_SLUGS,
@@ -216,11 +217,16 @@ function parseCollectionAdmin(raw: string | null | undefined): CollectionAdminCo
 	const parsed: unknown = JSON.parse(raw);
 	if (!isRecord(parsed)) return undefined;
 	const listColumns = parsed.listColumns;
+	const seo =
+		isRecord(parsed.seo) && isCollectionSeoSchemaType(parsed.seo.schemaType)
+			? { schemaType: parsed.seo.schemaType }
+			: undefined;
 	return {
 		listColumns: Array.isArray(listColumns)
 			? listColumns.filter((value): value is string => typeof value === "string")
 			: undefined,
 		quickCreate: typeof parsed.quickCreate === "boolean" ? parsed.quickCreate : undefined,
+		...(seo ? { seo } : {}),
 	};
 }
 

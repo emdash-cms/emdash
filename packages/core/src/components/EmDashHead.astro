@@ -3,20 +3,17 @@
  * Renders base SEO metadata, plugin-contributed metadata, the EmDash generator
  * tag, and trusted head fragments.
  *
- * Base SEO metadata (meta tags, OG, Twitter Card, canonical, JSON-LD) is generated
- * from the page context's seo/articleMeta/siteName fields. When the page renders
- * a content entry (`page.content` is set) that was fetched through EmDash's
- * content APIs in this request (`getEmDashEntry()` or the live loader,
- * including warm object-cache hits), the entry's SEO panel values are overlaid
- * onto the page context automatically: the entry query folds the
- * `_emdash_seo` row in as a subselect and primes a request-scoped cache, so
- * the overlay costs zero additional queries. Editor-set values flow into the
- * base contributions, the JSON-LD builders, and plugin hooks — the body
- * fragment components apply the same overlay. Contributions are composed in
- * the order `[...staging, ...plugin, ...site, ...base]` and resolved by
- * `resolvePageMetadata()` with first-wins dedup. While the site is in
- * staging, its `noindex` robots tag comes first and wins; otherwise plugin
- * contributions override site-level ones, which override base ones.
+ * Base SEO metadata (meta tags, OG, Twitter Card, canonical, connected JSON-LD
+ * `@graph`) is generated from the page context's seo/articleMeta/siteName/authors
+ * fields. When the page renders a content entry (`page.content` is set) that was
+ * fetched through EmDash's content APIs in this request (`getEmDashEntry()` or
+ * the live loader, including warm object-cache hits), the entry's SEO panel and
+ * routing metadata are overlaid onto the page context automatically from the
+ * request cache at zero additional DB query cost.
+ *
+ * Contributions are composed in the order
+ * `[...staging, ...plugin, ...site, ...base, ...hreflang]` and resolved by
+ * `resolvePageMetadata()` with first-wins dedup.
  *
  * Usage:
  * ```astro
@@ -42,6 +39,8 @@ import {
 	generateSiteSeoContributions,
 	resolveSeoPanelPage,
 } from "../page/seo-contributions.js";
+import { buildCorePageGraph } from "../page/jsonld-graph.js";
+import { peekEntryHeadMetadata } from "../page/entry-head-metadata.js";
 import { renderSiteIdentity } from "../page/site-identity.js";
 import { getPageRuntime } from "../page/index.js";
 import { getSiteSettings } from "../settings/index.js";
@@ -67,24 +66,17 @@ let jsonLdScripts: ResolvedPageMetadata["jsonld"] = [];
 if (runtime) {
 	// `getSiteSettings()` is request-cached and worker-cached, so when
 	// a parent template has already called it (the standard pattern in
-	// `Base.astro`), this is free. Otherwise it's a single batched
-	// query that supersedes any per-key fetch this component would
-	// otherwise have done. Loaded first because the site URL feeds the
-	// SEO-panel overlay below.
+	// `Base.astro`), this is free.
 	const siteSettings = await getSiteSettings();
 	const siteUrl =
 		page.siteUrl ||
 		siteSettings.url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), virtualConfig) : "");
 
-	// SEO panel values for the rendered content entry, primed by
-	// the entry query's folded _emdash_seo column — a request-cache read,
-	// never a database query. Overlaid onto the page context before
-	// anything consumes it, so editor-set description/image/canonical/
-	// noindex take effect by default — in the rendered head tags, in the
-	// JSON-LD builders, and in what plugin hooks see — without the
-	// template wiring getSeoMeta().
 	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, virtualConfig);
+	const headMetadata = page.content
+		? await peekEntryHeadMetadata(page.content.collection, page.content.id)
+		: null;
 
 	// Plugin page-metadata contributions and body fragments run in
 	// parallel. Plugin contributions come before site/base contributions.
@@ -95,13 +87,6 @@ if (runtime) {
 
 	// Site-level default OG image: applied per-page in base contributions
 	// rather than emitted unconditionally, so per-content images still win.
-	// `resolveMediaReference` populates `.url` on read; only the mediaId is
-	// stored, so an empty/orphaned reference safely yields undefined here.
-	//
-	// Absolutize so `og:image` / `twitter:image` / JSON-LD `image` carry a
-	// fully-qualified URL: many social-card scrapers (Slack, LinkedIn) refuse
-	// to follow relative paths even when the rest of the page provides
-	// canonical context.
 	const defaultOgImage = absolutizeMediaUrl(
 		siteSettings.seo?.defaultOgImage?.url,
 		siteSettings.url,
@@ -112,7 +97,20 @@ if (runtime) {
 		resolvedPage,
 		defaultOgImage,
 		virtualConfig,
+		{
+			siteSettings,
+			schemaType: headMetadata?.schemaType,
+			trailingSlash: virtualConfig?.trailingSlash,
+			includeJsonLd: false,
+		},
 	);
+	const coreGraph = buildCorePageGraph(resolvedPage, {
+		defaultOgImage,
+		config: virtualConfig,
+		siteSettings,
+		schemaType: headMetadata?.schemaType,
+		trailingSlash: virtualConfig?.trailingSlash,
+	});
 
 	// Partial overrides still need core alternates for the remaining locales.
 	// Include aliases because legacy content can store an Astro locale code
@@ -148,15 +146,27 @@ if (runtime) {
 		...baseContributions,
 		...hreflangContributions,
 	];
-	const resolved = resolvePageMetadata(allContributions);
+	const resolved = resolvePageMetadata(allContributions, { coreGraph });
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });
 	siteIdentityHtml = renderSiteIdentity({ favicon: siteSettings.favicon });
 	fragmentsHtml = renderFragments(fragments, "head");
 } else {
-	// No runtime (EmDash not initialized) — still render base SEO
-	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page, undefined, virtualConfig);
-	const resolved = resolvePageMetadata(baseContributions);
+	// No runtime (EmDash not initialized): still render base SEO
+	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
+		page,
+		undefined,
+		virtualConfig,
+		{
+			trailingSlash: virtualConfig?.trailingSlash,
+			includeJsonLd: false,
+		},
+	);
+	const coreGraph = buildCorePageGraph(page, {
+		config: virtualConfig,
+		trailingSlash: virtualConfig?.trailingSlash,
+	});
+	const resolved = resolvePageMetadata(baseContributions, { coreGraph });
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });
 }

@@ -35,6 +35,7 @@ function seoSettingsSnapshot(settings: SiteSettingsUpdate) {
 	return JSON.stringify({
 		titleSeparator: settings.seo?.titleSeparator ?? "",
 		defaultOgImage: settings.seo?.defaultOgImage ?? null,
+		authorUrlPattern: settings.seo?.authorUrlPattern ?? "",
 		googleVerification: settings.seo?.googleVerification ?? "",
 		bingVerification: settings.seo?.bingVerification ?? "",
 		robotsTxt: settings.seo?.robotsTxt ?? "",
@@ -166,6 +167,13 @@ export function SeoSettings() {
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="seo-settings-form" onSubmit={handleSubmit} className="grid gap-8">
+				{!formData.url?.trim() && (
+					<Banner
+						variant="alert"
+						title={t`Site URL is not set`}
+						description={t`Canonical links, sitemaps, and structured data fall back to the request host until a Site URL is configured in General Settings.`}
+					/>
+				)}
 				<SettingsSection title={t`Search Engine Optimization`}>
 					<SettingRow>
 						<Input
@@ -174,6 +182,16 @@ export function SeoSettings() {
 							placeholder="|"
 							onChange={(e) => handleSeoChange("titleSeparator", e.target.value)}
 							description={t`Character between page title and site name (e.g., "My Post | My Site")`}
+						/>
+					</SettingRow>
+					<SettingRow>
+						<Input
+							dir="ltr"
+							label={t`Author Archive URL Pattern`}
+							value={formData.seo?.authorUrlPattern ?? ""}
+							placeholder="/authors/{slug}/"
+							onChange={(e) => handleSeoChange("authorUrlPattern", e.target.value)}
+							description={t`Public path pattern for author archive pages used in structured data (supports {slug} and {id}). Leave empty to use each byline's website URL.`}
 						/>
 					</SettingRow>
 					<SettingRow>

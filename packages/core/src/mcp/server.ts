@@ -17,6 +17,7 @@ import type { APIContext } from "astro";
 import { z } from "zod";
 
 import {
+	authorUrlPattern,
 	bylineCreateBody,
 	bylineUpdateBody,
 	CONTENT_TYPE_RE,
@@ -227,6 +228,12 @@ const settingsSeoSchema = z.object({
 		.max(100)
 		.optional()
 		.describe("Bing Webmaster Tools verification token"),
+	authorUrlPattern: authorUrlPattern
+		.nullable()
+		.optional()
+		.describe(
+			"URL pattern for public author archive pages (e.g. /authors/{slug}/); empty string or null clears it",
+		),
 });
 
 const mediaUsageRepairToolSchema = z
@@ -271,7 +278,7 @@ const schemaUpdateCollectionToolSchema = z.object({
 	description: updateCollectionBody.shape.description.describe("New collection description"),
 	icon: updateCollectionBody.shape.icon.describe("New admin UI icon name"),
 	admin: updateCollectionBody.shape.admin.describe(
-		"Admin list columns and quick-create settings; replaces the current admin configuration",
+		"Admin list columns, quick-create, and SEO schemaType settings; replaces the current admin configuration",
 	),
 	hidden: updateCollectionBody.shape.hidden.describe("Hide the collection from the admin sidebar"),
 	sortOrder: updateCollectionBody.shape.sortOrder.describe(

@@ -9,7 +9,9 @@ import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
 import {
+	COLLECTION_SEO_SCHEMA_TYPES,
 	FIELD_TYPES,
+	isCollectionSeoSchemaType,
 	isIndexableFieldType,
 	MAX_COLLECTION_GROUP_LENGTH,
 	MAX_COLLECTION_ICON_LENGTH,
@@ -286,6 +288,18 @@ export function validateSeed(
 						typeof collection.admin.quickCreate !== "boolean"
 					) {
 						errors.push(`${prefix}.admin.quickCreate: must be a boolean`);
+					}
+					if (isRecord(collection.admin) && collection.admin.seo !== undefined) {
+						if (!isRecord(collection.admin.seo)) {
+							errors.push(`${prefix}.admin.seo: must be an object`);
+						} else if (
+							collection.admin.seo.schemaType !== undefined &&
+							!isCollectionSeoSchemaType(collection.admin.seo.schemaType)
+						) {
+							errors.push(
+								`${prefix}.admin.seo.schemaType: must be one of ${COLLECTION_SEO_SCHEMA_TYPES.join(", ")}`,
+							);
+						}
 					}
 				}
 

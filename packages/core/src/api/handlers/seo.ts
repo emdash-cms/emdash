@@ -42,6 +42,12 @@ export interface SitemapContentEntry {
 	 * URL and emits it as an `<image:image>` sitemap entry.
 	 */
 	image: string | null;
+	/**
+	 * Stored SEO canonical override (`_emdash_seo.seo_canonical`), or null when
+	 * unset. Entries whose canonical points at another URL are excluded from
+	 * the sitemap so the site never submits a non-canonical URL.
+	 */
+	canonical?: string | null;
 }
 
 /** Per-collection sitemap data with entries and URL pattern */
@@ -253,6 +259,7 @@ export async function handleSitemapData(
 					locale: string;
 					translation_group: string | null;
 					seo_image: string | null;
+					seo_canonical: string | null;
 					seo_updated_at: string | null;
 					on_page: number | string;
 				}>`
@@ -263,7 +270,7 @@ export async function handleSitemapData(
 						LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
 					)
 					SELECT c.slug, c.id, c.updated_at, c.published_at, c.locale, c.translation_group,
-						s.seo_image, s.updated_at AS seo_updated_at,
+						s.seo_image, s.seo_canonical, s.updated_at AS seo_updated_at,
 						CASE WHEN c.id IN (SELECT id FROM page) THEN 1 ELSE 0 END AS on_page
 					${from}
 					AND (
@@ -284,6 +291,7 @@ export async function handleSitemapData(
 						locale: row.locale,
 						translationGroup: row.translation_group,
 						image: row.seo_image ?? null,
+						...(row.seo_canonical ? { canonical: row.seo_canonical } : {}),
 					};
 					(Number(row.on_page) === 1 ? entries : translations).push(entry);
 				}

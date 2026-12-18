@@ -130,15 +130,21 @@ describe("SEO panel page contributions", () => {
 	it("does not cache an absent panel or leak an overlay to another request", async () => {
 		const page = createPage();
 		await runWithContext({ editMode: false }, async () => {
-			expect(await resolveSeoPanelPage(page)).toBe(page);
+			const beforePrime = await resolveSeoPanelPage(page);
+			expect(beforePrime.seo).toBeUndefined();
+			expect(beforePrime.canonical).toBe("https://example.com/posts/hello");
 			primeSeoPanel("posts", "post-id", panel);
 			expect((await resolveSeoPanelPage(page)).seo?.ogTitle).toBe(panel.title);
 		});
 		await runWithContext({ editMode: false }, async () => {
-			expect(await resolveSeoPanelPage(page)).toBe(page);
+			const freshRequest = await resolveSeoPanelPage(page);
+			expect(freshRequest.seo).toBeUndefined();
+			expect(freshRequest.canonical).toBe("https://example.com/posts/hello");
 			primeSeoPanel("posts", "post-id", { ...panel, title: "New request title" });
 			expect((await resolveSeoPanelPage(page)).seo?.ogTitle).toBe("New request title");
 		});
-		expect(await resolveSeoPanelPage(page)).toBe(page);
+		const outsideContext = await resolveSeoPanelPage(page);
+		expect(outsideContext.seo).toBeUndefined();
+		expect(outsideContext.canonical).toBe("https://example.com/posts/hello");
 	});
 });

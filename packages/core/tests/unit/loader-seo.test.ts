@@ -4,6 +4,7 @@ import { handleContentCreate } from "../../src/api/index.js";
 import { ContentRepository } from "../../src/database/repositories/content.js";
 import { SeoRepository } from "../../src/database/repositories/seo.js";
 import { emdashLoader } from "../../src/loader.js";
+import { getEntryHeadMetadata, peekEntryHeadMetadata } from "../../src/page/entry-head-metadata.js";
 import { peekSeoPanel } from "../../src/page/seo-panel.js";
 import { runWithContext } from "../../src/request-context.js";
 import { getSeoMeta } from "../../src/seo/index.js";
@@ -193,6 +194,38 @@ describeEachDialect("Loader SEO hydration (#1270)", (dialect) => {
 			await loader.loadEntry!({ filter: { type: "post", id: post.slug! } });
 
 			expect(await peekSeoPanel("post", post.id)).toBeNull();
+		});
+	});
+
+	it("folds collection url_pattern, routable, and admin.seo.schemaType into entry head metadata", async () => {
+		const { SchemaRegistry } = await import("../../src/schema/registry.js");
+		const registry = new SchemaRegistry(ctx.db);
+		await registry.updateCollection("post", {
+			urlPattern: "/articles/{year}/{slug}/",
+			routable: true,
+			admin: { seo: { schemaType: "NewsArticle" } },
+		});
+
+		const post = await createPublishedPost("Folded Head Meta");
+		const loader = emdashLoader();
+
+		await runWithContext({ db: ctx.db }, async () => {
+			const loaded = await loader.loadEntry!({ filter: { type: "post", id: post.slug! } });
+			const data = (loaded as { data: Record<string, unknown> }).data;
+
+			const primed = await peekEntryHeadMetadata("post", post.id);
+			const attached = getEntryHeadMetadata(data);
+			expect(primed).toMatchObject({
+				collection: "post",
+				id: post.id,
+				slug: post.slug,
+				status: "published",
+				locale: "en",
+				urlPattern: "/articles/{year}/{slug}/",
+				routable: true,
+				schemaType: "NewsArticle",
+			});
+			expect(attached).toEqual(primed);
 		});
 	});
 });

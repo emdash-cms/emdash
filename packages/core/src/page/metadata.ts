@@ -6,6 +6,11 @@
  */
 
 import type { PageMetadataContribution, PageMetadataLinkRel } from "../plugins/types.js";
+import {
+	applyJsonLdNodeContributions,
+	type BuiltPageGraph,
+	type JsonLdNodeContribution,
+} from "./jsonld-graph.js";
 
 // ── Resolved output ─────────────────────────────────────────────
 
@@ -109,12 +114,23 @@ export async function registerJsonLdCspHashes(
 
 // ── Merge / dedupe ──────────────────────────────────────────────
 
+export interface ResolvePageMetadataOptions {
+	/**
+	 * Core Schema.org `@graph` built for this page. When provided (and no
+	 * `{ kind: "jsonld", id: "primary" }` contribution replaces it),
+	 * `jsonld-node` contributions are applied onto this graph and emitted as
+	 * the `"primary"` JSON-LD script block.
+	 */
+	coreGraph?: BuiltPageGraph;
+}
+
 /**
  * Resolve a flat list of contributions into deduplicated metadata.
  * First contribution wins for any given dedupe key.
  */
 export function resolvePageMetadata(
 	contributions: PageMetadataContribution[],
+	options: ResolvePageMetadataOptions = {},
 ): ResolvedPageMetadata {
 	const result: ResolvedPageMetadata = {
 		meta: [],
@@ -127,6 +143,7 @@ export function resolvePageMetadata(
 	const seenProperties = new Set<string>();
 	const seenLinks = new Set<string>();
 	const seenJsonLd = new Set<string>();
+	const nodeContributions: JsonLdNodeContribution[] = [];
 
 	for (const c of contributions) {
 		switch (c.kind) {
@@ -176,10 +193,18 @@ export function resolvePageMetadata(
 					if (seenJsonLd.has(c.id)) continue;
 					seenJsonLd.add(c.id);
 				}
-				result.jsonld.push({
-					id: c.id,
-					json: safeJsonLdSerialize(c.graph),
-				});
+				try {
+					result.jsonld.push({
+						id: c.id,
+						json: safeJsonLdSerialize(c.graph),
+					});
+				} catch (error) {
+					console.warn("[page:metadata] Dropped unserializable jsonld contribution:", error);
+				}
+				break;
+			}
+			case "jsonld-node": {
+				nodeContributions.push(c);
 				break;
 			}
 			default:
@@ -187,6 +212,27 @@ export function resolvePageMetadata(
 				// TypeScript catches this at compile time for typed callers,
 				// but sandboxed plugins may return unexpected shapes.
 				break;
+		}
+	}
+
+	if (!seenJsonLd.has("primary")) {
+		const baseGraph: BuiltPageGraph | null =
+			options.coreGraph ??
+			(nodeContributions.length > 0
+				? { siteUrl: "", canonical: null, nodes: new Map(), ids: new Map() }
+				: null);
+		if (baseGraph) {
+			const assembled = applyJsonLdNodeContributions(baseGraph, nodeContributions);
+			if (assembled) {
+				try {
+					result.jsonld.push({
+						id: "primary",
+						json: safeJsonLdSerialize(assembled),
+					});
+				} catch (error) {
+					console.warn("[page:metadata] Dropped unserializable primary jsonld graph:", error);
+				}
+			}
 		}
 	}
 

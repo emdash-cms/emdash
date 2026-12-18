@@ -1,12 +1,12 @@
 import type { Kysely } from "kysely";
 
-import { getBasePath, withBasePath } from "../api/public-url.js";
+import { getBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { normalizeRevisionLimit, RevisionRepository } from "../database/repositories/revision.js";
 import { SeoRepository } from "../database/repositories/seo.js";
 import type { Database } from "../database/types.js";
-import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
 import { SchemaRegistry } from "../schema/registry.js";
+import { resolveEntryPublicUrl } from "../seo/public-url.js";
 import type {
 	ContentAccess,
 	ContentItem,
@@ -128,21 +128,22 @@ export function createContentAccess(
 				contentRepo.findById(collection, id),
 				new SchemaRegistry(db).getCollection(collection),
 			]);
-			if (!item || item.status !== "published" || !item.slug || !collectionInfo?.routable) {
+			if (!item || !collectionInfo) {
 				return null;
 			}
-			const path = await resolveLocalizedContentRoutePath({
-				pattern: collectionInfo.urlPattern ?? null,
+			return resolveEntryPublicUrl({
 				collection,
-				slug: item.slug,
 				id: item.id,
-				date: item.publishedAt,
+				slug: item.slug,
+				status: item.status,
+				publishedAt: item.publishedAt,
 				locale: item.locale || site.locale,
+				urlPattern: collectionInfo.urlPattern ?? null,
+				routable: collectionInfo.routable ?? true,
+				siteUrl: site.url,
+				basePath: accessOptions?.basePath ?? getBasePath(),
 				trailingSlash: site.trailingSlash,
 			});
-			return path === null
-				? null
-				: `${withBasePath(site.url, accessOptions?.basePath ?? getBasePath())}${path}`;
 		},
 
 		...(accessOptions?.revisions

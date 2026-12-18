@@ -237,6 +237,8 @@ const bylineInfoFields = {
 	avatarMediaId: anyValue,
 	locale: anyValue,
 	translationGroup: anyValue,
+	jobTitle: anyValue,
+	profileLinks: copiedValue,
 } as const satisfies FieldsOf<BylineInfo>;
 
 /** Query parameters the host defines for its own credentials. */
@@ -309,6 +311,9 @@ const pageContextFields = {
 	siteName: anyValue,
 	breadcrumbs: copiedValue,
 	siteUrl: anyValue,
+	canonicalQueryParams: copiedValue,
+	authors: copiedValue,
+	access: copiedValue,
 	preview: { compute: isPreviewRender },
 } as const satisfies FieldsOf<HookPageContext>;
 
@@ -337,6 +342,12 @@ const pageMetadataContribution = z.discriminatedUnion("kind", [
 		kind: z.literal("jsonld"),
 		id: z.string().optional(),
 		graph: z.union([z.record(z.string(), z.unknown()), z.array(z.record(z.string(), z.unknown()))]),
+	}),
+	z.object({
+		kind: z.literal("jsonld-node"),
+		id: z.string().min(1),
+		node: z.record(z.string(), z.unknown()).optional(),
+		mode: z.enum(["replace", "merge", "remove"]),
 	}),
 ]);
 
