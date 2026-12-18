@@ -24,6 +24,7 @@ import {
 	type NavEntry,
 	type NavFolder,
 } from "../lib/sidebar-groups.js";
+import { resolveSidebarDrag } from "../lib/sidebar-resize.js";
 import {
 	resolveTaxonomyDefinitions,
 	type LocalizedTaxonomyDefinition,
@@ -792,7 +793,8 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 				))}
 			</KumoSidebar.Content>
 
-			<KumoSidebar.Footer className="gap-0">
+			{/* Kumo animates the footer's width, which would trail a drag. */}
+			<KumoSidebar.Footer className="gap-0 group-has-data-resizing/sidebar:transition-none">
 				<KumoSidebar.Trigger className="rtl:rotate-180" />
 				<div className="min-w-0 flex-1 overflow-hidden">
 					<p
@@ -809,9 +811,139 @@ export function SidebarNav({ manifest }: SidebarNavProps) {
 	);
 }
 
+const RESIZE_KEYBOARD_STEP = 10;
+
+interface ResizeDrag {
+	pointerId: number;
+	startX: number;
+	startWidth: number;
+	pointerWidth: number;
+	collapsed: boolean;
+	/** The width before the drag, kept for the next expand if the drag collapses the sidebar. */
+	widthBefore: number | undefined;
+	appliedWidth: number;
+	frame: number;
+	settleTimer: ReturnType<typeof setTimeout> | undefined;
+}
+
+/**
+ * Replaces Kumo's drag and keyboard handling so the width stops at the
+ * minimum, and a drag pulled well past it collapses or reopens the sidebar
+ * with the same width transition as the Collapse sidebar button.
+ */
 function SidebarResizeHandle() {
 	const { t } = useLingui();
-	const { open, width, minWidth, maxWidth } = useSidebar();
+	const {
+		open,
+		width,
+		minWidth,
+		maxWidth,
+		side,
+		isResizing,
+		setOpen,
+		setWidth,
+		setIsResizing,
+		animationDuration,
+	} = useSidebar();
+	const dragRef = React.useRef<ResizeDrag | null>(null);
+
+	React.useEffect(
+		() => () => {
+			const drag = dragRef.current;
+			if (!drag) return;
+			cancelAnimationFrame(drag.frame);
+			clearTimeout(drag.settleTimer);
+			setIsResizing(false);
+		},
+		[setIsResizing],
+	);
+
+	function applyDrag(drag: ResizeDrag) {
+		drag.frame = 0;
+		const next = resolveSidebarDrag(drag.pointerWidth, drag.collapsed, {
+			min: minWidth,
+			max: maxWidth,
+		});
+		if (next.collapsed !== drag.collapsed) {
+			drag.collapsed = next.collapsed;
+			clearTimeout(drag.settleTimer);
+			// Kumo turns the width transition off while resizing; turn it back on for the snap.
+			setIsResizing(false);
+			setOpen(!next.collapsed);
+			if (next.collapsed) {
+				if (drag.widthBefore !== undefined) setWidth(drag.widthBefore);
+				drag.appliedWidth = Number.NaN;
+				return;
+			}
+			drag.settleTimer = setTimeout(() => {
+				if (dragRef.current === drag) setIsResizing(true);
+			}, animationDuration);
+		}
+		if (!next.collapsed && next.width !== drag.appliedWidth) {
+			drag.appliedWidth = next.width;
+			setWidth(next.width);
+		}
+	}
+
+	function endDrag(event: React.PointerEvent<HTMLButtonElement>) {
+		const drag = dragRef.current;
+		if (drag?.pointerId !== event.pointerId) return;
+		if (drag.frame) {
+			cancelAnimationFrame(drag.frame);
+			applyDrag(drag);
+		}
+		dragRef.current = null;
+		clearTimeout(drag.settleTimer);
+		setIsResizing(false);
+	}
+
+	function handlePointerDown(event: React.PointerEvent<HTMLButtonElement>) {
+		if (event.button !== 0 || dragRef.current) return;
+		event.preventDefault();
+		event.currentTarget.setPointerCapture(event.pointerId);
+		const aside = event.currentTarget.closest<HTMLElement>('[data-sidebar="sidebar"]');
+		const startWidth = aside?.getBoundingClientRect().width ?? width;
+		dragRef.current = {
+			pointerId: event.pointerId,
+			startX: event.clientX,
+			startWidth,
+			pointerWidth: startWidth,
+			collapsed: !open,
+			widthBefore: open ? width : undefined,
+			appliedWidth: open ? width : Number.NaN,
+			frame: 0,
+			settleTimer: undefined,
+		};
+		setIsResizing(true);
+	}
+
+	function handlePointerMove(event: React.PointerEvent<HTMLButtonElement>) {
+		const drag = dragRef.current;
+		if (drag?.pointerId !== event.pointerId) return;
+		const delta = side === "left" ? event.clientX - drag.startX : drag.startX - event.clientX;
+		drag.pointerWidth = drag.startWidth + delta;
+		if (!drag.frame) drag.frame = requestAnimationFrame(() => applyDrag(drag));
+	}
+
+	function handleKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+		const grow = side === "left" ? "ArrowRight" : "ArrowLeft";
+		const shrink = side === "left" ? "ArrowLeft" : "ArrowRight";
+		if (event.key === grow) {
+			if (open) setWidth(width + RESIZE_KEYBOARD_STEP);
+			else setOpen(true);
+		} else if (event.key === shrink) {
+			if (open) setWidth(width - RESIZE_KEYBOARD_STEP);
+		} else if (event.key === "Home") {
+			setOpen(false);
+		} else if (event.key === "End") {
+			setOpen(true);
+			setWidth(maxWidth);
+		} else {
+			return;
+		}
+		event.preventDefault();
+	}
+
 	return (
 		<KumoSidebar.ResizeHandle
 			role="separator"
@@ -821,6 +953,13 @@ function SidebarResizeHandle() {
 			aria-valuemax={maxWidth}
 			aria-valuenow={open ? Math.round(width) : minWidth}
 			aria-valuetext={open ? undefined : t`Collapsed to icons`}
+			data-resizing={isResizing ? "" : undefined}
+			onPointerDown={handlePointerDown}
+			onPointerMove={handlePointerMove}
+			onPointerUp={endDrag}
+			onPointerCancel={endDrag}
+			onLostPointerCapture={endDrag}
+			onKeyDown={handleKeyDown}
 			// A drag that starts in the peek would measure from the rail's width.
 			className="touch-none group-data-[mobile=true]/sidebar:hidden group-data-[state=peeking]/sidebar:pointer-events-none"
 		/>
