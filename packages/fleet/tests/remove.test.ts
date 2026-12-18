@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -625,9 +625,9 @@ describe("the export process", () => {
 		return path;
 	}
 
-	const exported = (output: string) => ({
-		site: { key: "bakery", url: "https://bakery.example.com" } as never,
-		url: "https://bakery.example.com",
+	const exported = (output: string, url = "https://bakery.example.com") => ({
+		site: { key: "bakery", url } as never,
+		url,
 		output,
 		env: { ...process.env, EMDASH_TOKEN: EXPORT_TOKEN } as Record<string, string>,
 	});
@@ -666,6 +666,60 @@ process.exit(1);`,
 			cliExporter(cli, 300).export(exported(join(dir, "bakery.emdash"))),
 		).rejects.toThrow("emdash site export didn't finish within 0.3 seconds and was stopped");
 	});
+
+	it("starts no export for a site on plain http elsewhere", async () => {
+		const started = join(dir, "started");
+		const cli = await stub(
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(started)}, "");\n`,
+		);
+
+		await expect(
+			cliExporter(cli).export(exported(join(dir, "bakery.emdash"), "http://bakery.example.com")),
+		).rejects.toThrow("http://bakery.example.com isn't an https address, so no token");
+
+		expect(existsSync(started)).toBe(false);
+	});
+
+	it("runs the export for a site on this machine over plain http", async () => {
+		const cli = await stub(
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv.at(-2), "package");\n`,
+		);
+		const output = join(dir, "bakery.emdash");
+
+		await cliExporter(cli).export(exported(output, "http://localhost:4321"));
+
+		expect(existsSync(output)).toBe(true);
+	});
+
+	it.for(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+		"stops the export on %s, then passes the signal on",
+		async (signal) => {
+			const pidFile = join(dir, "export.pid");
+			const cli = await stub(
+				`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetTimeout(() => {}, 10_000);\n`,
+			);
+			const realKill = process.kill.bind(process);
+			const kill = vi
+				.spyOn(process, "kill")
+				.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+			const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+			const listeners = signals.map((name) => process.listenerCount(name));
+			try {
+				const exporting = cliExporter(cli).export(exported(join(dir, "bakery.emdash")));
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				const pid = Number(readFileSync(pidFile, "utf8"));
+
+				process.emit(signal, signal);
+
+				await expect(exporting).rejects.toThrow("emdash site export failed");
+				await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+				expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				expect(signals.map((name) => process.listenerCount(name))).toEqual(listeners);
+			} finally {
+				kill.mockRestore();
+			}
+		},
+	);
 
 	it("reports what a failed export printed", async () => {
 		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);
