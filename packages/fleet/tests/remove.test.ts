@@ -473,9 +473,58 @@ describe("remove", () => {
 
 		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
 
-		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(refused).toMatchObject({
+			code: "CREDENTIAL_UNSENDABLE",
+			message: expect.stringContaining(
+				"the stored header CF-Access-Client-Secret holds a line break",
+			),
+		});
 		expect(String(refused)).not.toContain("bakery-secret");
 		expect(String(refused)).not.toContain("wrapped-line");
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("refuses a token variable that is set but empty, although a token is stored", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: EXPORT_TOKEN,
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+		});
+		const before = await run.inspect(loaded);
+
+		await expect(
+			remove(loaded, "bakery", removal.options({ env: { ...run.platform.env, SITE_TOKEN: "" } })),
+		).rejects.toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("SITE_TOKEN is set but empty"),
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+	});
+
+	it("sends no token to a site whose url isn't an https address, and says so as it is", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const plain: LoadedFleet = {
+			...loaded,
+			sites: loaded.sites.map((site) => ({ ...site, url: "http://bakery.example.com" })),
+		};
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		const sent: Headers[] = [];
+		options.dependencies!.fetch = async (input, init) => {
+			sent.push(new Headers(init?.headers));
+			return site(input, init);
+		};
+
+		await expect(remove(plain, "bakery", options)).rejects.toMatchObject({
+			code: "REQUEST_NOT_SENT",
+			message:
+				"\"bakery\" wasn't removed: http://bakery.example.com isn't an https address, so no token or stored header is sent to it; set the site's url to its https address. Nothing was changed.",
+		});
+
+		expect(sent.some((headers) => headers.has("authorization"))).toBe(false);
 		expect(removal.exports).toEqual([]);
 	});
 

@@ -35,8 +35,8 @@ import {
 	readSiteDatabase,
 	type SiteDatabaseState,
 } from "./site-database.js";
-import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
-import { resolveSiteToken, type SiteToken } from "./site-token.js";
+import { HEALTH_PATH, healthSchema, send, type Answer } from "./site-http.js";
+import { resolveSiteToken, siteTokenSource, type SiteToken } from "./site-token.js";
 
 const EXPORTS_PATH = "/_emdash/api/admin/transfer/exports?limit=1";
 const EXPORT_SCOPE = "transfer:export";
@@ -153,11 +153,30 @@ export interface RemovedSite extends SiteResult {
 }
 
 function refusal(
-	code: "EXPORT_TOKEN_MISSING" | "EXPORT_TOKEN_REFUSED" | "REMOVE_REFUSED" | "EXPORT_EXISTS",
+	code:
+		| "EXPORT_TOKEN_MISSING"
+		| "EXPORT_TOKEN_REFUSED"
+		| "REMOVE_REFUSED"
+		| "EXPORT_EXISTS"
+		| "CREDENTIAL_UNSENDABLE"
+		| "REQUEST_NOT_SENT",
 	key: string,
 	reason: string,
 ): FleetUsageError {
 	return new FleetUsageError(code, `"${key}" wasn't removed: ${reason} Nothing was changed.`);
+}
+
+function unanswered(
+	site: FleetSite,
+	answer: Extract<Answer, { failure: string }>,
+): FleetUsageError {
+	return answer.unsent
+		? refusal("REQUEST_NOT_SENT", site.key, `${answer.failure}.`)
+		: refusal(
+				"REMOVE_REFUSED",
+				site.key,
+				`${new URL(site.url).origin} didn't answer (${answer.failure}), so the site can't be exported.`,
+			);
 }
 
 /**
@@ -167,23 +186,13 @@ function refusal(
  */
 async function requireEmdashSite(
 	site: FleetSite,
+	headers: Record<string, string>,
 	fetch: typeof globalThis.fetch | undefined,
 	deployment: { name: string; id: string } | undefined,
 ): Promise<void> {
 	const origin = new URL(site.url).origin;
-	const answer = await send(
-		new URL(HEALTH_PATH, origin),
-		{ headers: getCredentials(site.url)?.customHeaders ?? {} },
-		REQUEST_TIMEOUT_MS,
-		fetch,
-	);
-	if ("failure" in answer) {
-		throw refusal(
-			"REMOVE_REFUSED",
-			site.key,
-			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
-		);
-	}
+	const answer = await send(new URL(HEALTH_PATH, origin), { headers }, REQUEST_TIMEOUT_MS, fetch);
+	if ("failure" in answer) throw unanswered(site, answer);
 	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 	if (!health?.success) {
 		throw refusal(
@@ -227,13 +236,7 @@ async function requireExportToken(
 		REQUEST_TIMEOUT_MS,
 		fetch,
 	);
-	if ("failure" in answer) {
-		throw refusal(
-			"REMOVE_REFUSED",
-			site.key,
-			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
-		);
-	}
+	if ("failure" in answer) throw unanswered(site, answer);
 	if (answer.status === 401 || answer.status === 403) {
 		throw refusal(
 			"EXPORT_TOKEN_REFUSED",
@@ -442,8 +445,17 @@ export async function remove(
 			for (const value of Object.values(getCredentials(site.url)?.customHeaders ?? {})) {
 				redact.add(value);
 			}
+			const credential = siteTokenSource(site, env);
+			if (credential.problem) {
+				throw refusal("CREDENTIAL_UNSENDABLE", key, `${credential.problem}.`);
+			}
 			try {
-				await requireEmdashSite(site, options.dependencies?.fetch, report.found.deployment);
+				await requireEmdashSite(
+					site,
+					credential.headers,
+					options.dependencies?.fetch,
+					report.found.deployment,
+				);
 				token = await resolveSiteToken(site, env, {
 					timeoutMs: REQUEST_TIMEOUT_MS,
 					fetch: options.dependencies?.fetch,
