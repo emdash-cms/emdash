@@ -79,7 +79,11 @@ describeEachDialect("site write fence: read-only mode", (dialect) => {
 		expect(response?.status).toBe(503);
 		expect(await response?.json()).toEqual({
 			success: false,
-			error: { code: "SITE_READ_ONLY", message: "This site is read-only" },
+			error: {
+				code: "SITE_READ_ONLY",
+				message: "This site is read-only",
+				details: { message: FROZEN.message, enabledAt: FROZEN.enabledAt },
+			},
 		});
 	});
 

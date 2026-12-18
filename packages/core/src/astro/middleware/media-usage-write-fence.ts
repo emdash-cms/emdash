@@ -1,12 +1,11 @@
 import { defineMiddleware } from "astro:middleware";
 
-import { apiError } from "#api/error.js";
 import { stripBasePath } from "#api/public-url.js";
 
 import {
 	readSiteWriteFence,
 	recordSiteWrite,
-	type SiteWriteFenceError,
+	siteWriteFenceResponse,
 } from "../../transfer/fence.js";
 
 const API_PREFIX = "/_emdash/api/";
@@ -235,11 +234,6 @@ export function siteWriteFenceScope(
 }
 
 /** Only signed-in callers see the administrator's message. */
-function fenceErrorResponse(error: SiteWriteFenceError, signedIn: boolean): Response {
-	const details = signedIn && error.readOnly ? { ...error.readOnly } : undefined;
-	return apiError(error.code, error.message, error.status, details);
-}
-
 export const onRequest = defineMiddleware(async (context, next) => {
 	const scope = siteWriteFenceScope(context.request.method, stripBasePath(context.url.pathname));
 	if (!scope) return next();
@@ -251,7 +245,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return response;
 	}
 	const fence = await readSiteWriteFence(db, scope);
-	if (fence.error) return fenceErrorResponse(fence.error, Boolean(context.locals.user));
+	if (fence.error) return siteWriteFenceResponse(fence.error, Boolean(context.locals.user));
 	const response = await next();
 	// Recorded after the write so an export whose fence was captured while
 	// this request ran still sees it. While frozen, what passes the fence

@@ -260,16 +260,23 @@ export async function assertSiteWriteAllowed(db: Kysely<Database>): Promise<Reco
 	return status.exportRunning ? () => recordSiteWrite(db) : NOTHING_TO_RECORD;
 }
 
+/** A fence error as an API response; only signed-in callers get the administrator's message. */
+export function siteWriteFenceResponse(error: SiteWriteFenceError, signedIn: boolean): Response {
+	const details = signedIn && error.readOnly ? { ...error.readOnly } : undefined;
+	return apiError(error.code, error.message, error.status, details);
+}
+
 /**
  * The fence as an API error response, or null when writes are allowed.
- * Records nothing: for the plugin lifecycle routes that call it, the fence
- * middleware records a successful response's write.
+ * Call it after authorization, because a read-only refusal carries the
+ * administrator's message. Records nothing: for the plugin lifecycle routes
+ * that call it, the fence middleware records a successful response's write.
  */
 export async function checkSiteWriteFence(
 	db: Kysely<Database>,
 	scope: SiteWriteFenceScope = {},
 ): Promise<Response | null> {
 	const status = await readSiteWriteFence(db, scope);
-	if (status.error) return apiError(status.error.code, status.error.message, status.error.status);
+	if (status.error) return siteWriteFenceResponse(status.error, true);
 	return null;
 }
