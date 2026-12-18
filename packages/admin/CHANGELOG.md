@@ -1,5 +1,29 @@
 # @emdash-cms/admin
 
+## 1.8.1
+
+### Patch Changes
+
+- [#5615](https://github.com/emdash-cms/emdash/pull/5615) [`9c82392`](https://github.com/emdash-cms/emdash/commit/9c82392d8981e669356ae925874c79309c0a186b) Thanks [@DavidPivert](https://github.com/DavidPivert)! - Updates the French translation so every string in the admin catalog is translated, including revisions, editorial comments, menus, cache settings and email settings. The button that confirms a media choice now reads “Sélectionner” instead of “Liste déroulante”.
+
+- [#5558](https://github.com/emdash-cms/emdash/pull/5558) [`28feed5`](https://github.com/emdash-cms/emdash/commit/28feed59be41159f2c9f6bc725e2ebee8f2ed83c) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Updates the EmDash update banner on the admin dashboard to show the `npx upgrade-emdash@latest` command with a copy button, with links to the new version's release notes and the updating guide.
+
+- [#5626](https://github.com/emdash-cms/emdash/pull/5626) [`0fe541d`](https://github.com/emdash-cms/emdash/commit/0fe541d47ab6fce4f26ac0e0146b2c07c6ca046d) Thanks [@DavidPivert](https://github.com/DavidPivert)! - Corrects existing French admin translations. Passkey messages no longer say “mot de passe” (password), mistranslated buttons and status labels now match what they do, and terms such as “autorisation” and “place de marché” are used consistently.
+
+- [#5524](https://github.com/emdash-cms/emdash/pull/5524) [`62ff818`](https://github.com/emdash-cms/emdash/commit/62ff81824cd237790340314d0c21c46b2821790e) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates the Indonesian (`id`) admin catalog to translate the cache settings screen, cache invalidation messages, and admin shell load-failure notices.
+
+- [#5568](https://github.com/emdash-cms/emdash/pull/5568) [`da961b6`](https://github.com/emdash-cms/emdash/commit/da961b6cb2e811e850bfaeb1ea59f314c14db186) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes content-list date filters to use browser-local calendar days, matching the dates shown in the list instead of excluding entries near midnight in non-UTC time zones.
+
+- [#5634](https://github.com/emdash-cms/emdash/pull/5634) [`d9fc005`](https://github.com/emdash-cms/emdash/commit/d9fc005242341cd863be74c839a2c8c59cefd613) Thanks [@arjen-mediasoep](https://github.com/arjen-mediasoep)! - Updates the Dutch (nl) admin translation so every string in the catalog is translated, including editorial comments, co-editing, revisions, sidebars, menus, cache settings and email settings, which previously appeared in English. Byline labels now consistently use “auteursvermelding”, and editorial comments use “opmerking” so they are not confused with visitor comments (“reactie”).
+
+- [#5588](https://github.com/emdash-cms/emdash/pull/5588) [`1d80ba6`](https://github.com/emdash-cms/emdash/commit/1d80ba66d953cef6035e7197954ed8348a5204e8) Thanks [@kegren](https://github.com/kegren)! - Translates the Swedish admin strings added in 1.8, including the redesigned menu editor, the Cache settings page, dark mode image variants, the admin loading screen and the core update banner.
+
+- [#5569](https://github.com/emdash-cms/emdash/pull/5569) [`c69b2d7`](https://github.com/emdash-cms/emdash/commit/c69b2d70617678a28b2a3ab47c8fafb40b11266c) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes content lists showing datetime fields on a different calendar day from the editor when the browser and site timezones differ. Custom datetime columns and datetime fields used as the Date column now use the site timezone; system timestamps keep their existing display behavior.
+
+- [#5572](https://github.com/emdash-cms/emdash/pull/5572) [`b4dc02c`](https://github.com/emdash-cms/emdash/commit/b4dc02c85022f651b80d723f33c3cea5ffdb8a45) Thanks [@zaochih](https://github.com/zaochih)! - Adds Simplified Chinese (zh-CN) translations for the menu editor, the cache settings page, dark mode image variants, the update banner and the admin loading screen, fixes mistranslated and awkward zh-CN strings, and makes the wording consistent: the admin now addresses you as 你 instead of 您, and terms such as collection and taxonomy are translated the same way everywhere.
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.8.1
+
 ## 1.8.0
 
 ### Minor Changes
