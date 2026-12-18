@@ -112,12 +112,12 @@ export function BylineFilter({ value, onChange, locale }: BylineFilterProps) {
 			<Popover.Trigger asChild>
 				<Button
 					variant="secondary"
-					size="sm"
+					size="base"
 					aria-label={t`Filter by byline`}
-					className="emdash-byline-filter-trigger gap-1 px-3.5 font-normal"
+					className="emdash-byline-filter-trigger justify-between gap-1.5 px-3.5 font-normal"
 				>
 					<span className="max-w-[140px] truncate">{label}</span>
-					<CaretDown className="size-3 shrink-0" aria-hidden="true" />
+					<CaretDown className="size-4 shrink-0 text-kumo-subtle" aria-hidden="true" />
 				</Button>
 			</Popover.Trigger>
 
