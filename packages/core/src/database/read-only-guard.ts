@@ -49,6 +49,7 @@ export const READ_ONLY_EXEMPT_OPTION_NAMES: readonly string[] = Object.freeze([
 	"emdash:preview_secret",
 	"emdash:ip_salt",
 	"emdash:core_update_check",
+	"emdash:plugins:generation",
 	"_redirect_loop_ids",
 ]);
 

@@ -27,6 +27,7 @@ const EXEMPT_OPTION_NAMES = [
 	"emdash:preview_secret",
 	"emdash:ip_salt",
 	"emdash:core_update_check",
+	"emdash:plugins:generation",
 	"_redirect_loop_ids",
 ];
 const EXEMPT_OPTION_PREFIX = "emdash:exclusive_hook:";
