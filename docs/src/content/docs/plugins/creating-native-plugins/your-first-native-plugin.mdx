@@ -216,10 +216,16 @@ Wrap a native route in `definePluginRoute()` when it declares `request.body`; th
 Import both helpers from `emdash`. The shared API route guide lists the body modes, limits, response
 policy, and compatibility defaults.
 
-**Webhook signatures:** declare `request.body` and verify on `ctx.input` (see
+For webhook signatures, declare `request.body` and verify on `ctx.input` (see
 [Webhook signature verification](/plugins/creating-plugins/api-routes/#webhook-signature-verification)).
-Undeclared JSON routes are not suitable for raw-body HMAC — the stream is consumed when `ctx.input` is
-filled.
+Choose `request: { body: "bytes" }` when verification needs the original bytes.
+
+For a legacy JSON route without a `request` declaration, read parsed data from `ctx.input` and
+use `await ctx.request.clone().text()` when verifying a webhook signature against the original
+request body. The 100 MiB JSON body limit still applies. Preserving the original body retains an
+additional raw-body buffer during parsing, which increases memory use for large legacy requests.
+Prefer declared text/bytes input for new routes to avoid that copy. Declared body modes consume the
+original request, so use `ctx.input` rather than cloning it for those routes.
 
 <Aside type="caution">
 	Capabilities gate the APIs exposed through `ctx`, but a native plugin has no isolation boundary. It can import host packages, access environment variables, call `fetch()` directly, and affect the host process. Install native packages only from publishers you trust.

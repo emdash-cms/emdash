@@ -27,21 +27,12 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 
 export { PluginRouteError };
 
-/**
- * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs and
- * exposes the result as `ctx.input`. For webhooks, declare `request.body` (`text`, `bytes`, …) and
- * verify HMAC on `ctx.input` — undeclared JSON routes consume the stream and cannot re-read raw bytes
- * via `ctx.request`. The guard blocks spent-stream reads with a message pointing at `ctx.input`.
- */
+/** Direct body reads use ctx.input; legacy routes can read the raw body through clone(). */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
 /**
- * Wrap the request handed to a plugin route handler so an accidental
- * `ctx.request.json()` (or `.text()`, `.formData()`, …) fails with a message
- * pointing at `ctx.input` rather than the runtime's cryptic "body already read"
- * error. Every non-body member passes through unchanged; function members are
- * bound to the underlying request so methods like `clone()` don't throw an
- * "Illegal invocation" when called on the proxy.
+ * Guide direct body reads toward ctx.input. Bind other methods to the original
+ * request so clone() works through the proxy without an illegal invocation.
  */
 function guardConsumedRequestBody(request: Request): Request {
 	return new Proxy(request, {
@@ -144,9 +135,11 @@ export async function parseRouteInput(
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
 		let text: string;
 		try {
-			text = await readRequestText(request, UNDECLARED_PLUGIN_ROUTE_BODY_BYTES);
+			text = await readRequestText(request.clone(), UNDECLARED_PLUGIN_ROUTE_BODY_BYTES);
 		} catch (error) {
 			if (error instanceof BodyTooLargeError) {
+				// oxlint-disable-next-line emdash/no-direct-request-body -- cancel the unread tee branch so the bounded reader can cancel the source
+				void request.body?.cancel().catch(() => undefined);
 				throw new PluginRouteRequestError(
 					`Plugin route request body exceeds ${UNDECLARED_PLUGIN_ROUTE_BODY_BYTES} bytes`,
 					413,

@@ -825,6 +825,46 @@ describe("parseRouteInput (#2146)", () => {
 		}
 	});
 
+	it.each(["POST", "PUT", "PATCH"])(
+		"preserves the exact %s body for signature verification in a handler",
+		async (method) => {
+			const rawBody = '{ "name": "Ada", "amount": 1.00 }\n';
+			const plugin = createTestPlugin({
+				routes: {
+					webhook: {
+						input: z.object({ name: z.string(), amount: z.number() }),
+						handler: async (ctx) => ({
+							input: ctx.input,
+							raw: await ctx.request.clone().text(),
+						}),
+					},
+				},
+			});
+			const handler = new PluginRouteHandler(plugin, createMockFactoryOptions());
+			const request = new Request("http://test.com/webhook", {
+				method,
+				headers: { "content-type": "application/json" },
+				// oxlint-disable-next-line unicorn/no-invalid-fetch-options -- each parameterized method allows a body
+				body: rawBody,
+			});
+			const result = await handler.invoke("webhook", {
+				request,
+				body: await parseRouteInput(request),
+			});
+			expect(result.success).toBe(true);
+			expect(result.data).toEqual({ input: { name: "Ada", amount: 1 }, raw: rawBody });
+		},
+	);
+
+	it("preserves non-JSON bodies when legacy JSON parsing fails", async () => {
+		const request = new Request("http://test.com/webhook", {
+			method: "POST",
+			body: "not JSON",
+		});
+		expect(await parseRouteInput(request)).toBeUndefined();
+		expect(await request.clone().text()).toBe("not JSON");
+	});
+
 	it("returns undefined for a body method with no/invalid JSON", async () => {
 		expect(
 			await parseRouteInput(new Request("http://test.com/x", { method: "POST" })),

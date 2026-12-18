@@ -31,7 +31,7 @@ interface BoundedBody {
  * once more than `maxBytes` bytes pass through it. A declared
  * `Content-Length` over the budget errors the stream before any byte is read.
  */
-function boundBody(request: Request, maxBytes: number): BoundedBody {
+function boundBody(request: Pick<Request, "body" | "headers">, maxBytes: number): BoundedBody {
 	if (!Number.isFinite(maxBytes) || maxBytes < 0) {
 		throw new RangeError(`Request body budget must be a finite byte count, got ${maxBytes}`);
 	}
@@ -131,7 +131,7 @@ export async function readRequestBytes(
  * is decoded as it arrives, so the raw bytes are never held all at once.
  */
 export async function readRequestText(
-	request: Request,
+	request: Pick<Request, "body" | "headers">,
 	maxBytes: number = DEFAULT_REQUEST_BODY_BYTES,
 ): Promise<string> {
 	const { stream } = boundBody(request, maxBytes);
