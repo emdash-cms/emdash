@@ -727,15 +727,14 @@ export async function runMigrations(
  * SQLite, libSQL and D1, where a trigger can't tell which connection writes.
  *
  * Every migration after the guard-trigger migration first writes the
- * `emdash:read_only_bypass` row, whose expiry the database computes, whether
- * or not the mode is on, so a freeze that starts during the run doesn't
- * strand it. Between two of the migration's statements, never during one,
- * the expiry is refreshed once `refreshMs` has passed. SQLite evaluates
- * `'now'` once per statement, so a statement that starts under the bypass
- * finishes under it. The row carries the run's id, and the run deletes it at
- * the end only while it still holds that id, so it never removes the row of a
- * runner that wrote after it. After a crash the triggers apply again once the
- * expiry passes.
+ * `emdash:read_only_bypass` row, with an expiry the database computes,
+ * whether or not the mode is on, so a freeze that starts mid-run doesn't
+ * strand it. The expiry is refreshed between statements, never during one,
+ * once `refreshMs` has passed; SQLite evaluates `'now'` once per statement,
+ * so a statement that starts under the bypass finishes under it. The row
+ * carries the run's id and is deleted at the end only while it still holds
+ * that id, so a later runner's row survives. After a crash the triggers apply
+ * again once the expiry passes.
  */
 class ReadOnlyBypass {
 	readonly #ttlSeconds: number;

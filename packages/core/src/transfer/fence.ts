@@ -65,10 +65,6 @@ const READ_ONLY: SiteWriteFenceError = {
 	status: 503,
 };
 
-/**
- * {@link SiteWriteBlockedError} for a database error raised by a read-only
- * guard trigger, or null for any other error.
- */
 export function readOnlyGuardBlockedError(error: unknown): SiteWriteBlockedError | null {
 	if (error instanceof SiteWriteBlockedError || !isReadOnlyGuardError(error)) return null;
 	return new SiteWriteBlockedError(READ_ONLY, { cause: error });

@@ -56,7 +56,6 @@ export async function isSiteReadOnly(db: Kysely<Database>): Promise<boolean> {
 	}
 }
 
-/** The error a plugin receives for a write refused because the site is read-only. */
 export function siteReadOnlyRefusal(): SiteWriteBlockedError {
 	return new SiteWriteBlockedError({
 		code: SITE_READ_ONLY_CODE,

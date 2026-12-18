@@ -37,7 +37,6 @@ function pathSource(path: string): string {
 	return path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("\\{id\\}", "[^/]+");
 }
 
-/** Exactly the path. */
 function exact(path: string): RegExp {
 	return new RegExp(`^${pathSource(path)}$`);
 }
@@ -166,7 +165,6 @@ const READ_ONLY_ALLOWLIST = [
 	"/_emdash/api/settings/backups/archives",
 ].map(exact);
 
-/** Only read-only mode applies, and nothing is recorded for exports. */
 const READ_ONLY_ONLY: RuleScope = {
 	transfer: false,
 	mediaUsage: false,

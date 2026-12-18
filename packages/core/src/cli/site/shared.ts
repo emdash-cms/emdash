@@ -78,7 +78,6 @@ export function printableText(text: string): string {
 		.join("\n");
 }
 
-/** The administrator's read-only message from a `SITE_READ_ONLY` error's details. */
 function readOnlyNote(details: Record<string, unknown> | undefined): string {
 	const message = details?.message;
 	if (typeof message !== "string" || !message.trim()) return "";

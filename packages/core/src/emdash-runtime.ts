@@ -797,10 +797,6 @@ export interface EmDashRuntimeParts {
 	readOnlyUninstalledPlugins?: ReadonlySet<string>;
 }
 
-/**
- * Logs once when scheduled work starts pausing because the site is read-only
- * and once when it resumes, instead of on every tick.
- */
 function createSchedulerReadOnlyLog(): (readOnly: boolean) => void {
 	let previous: boolean | undefined;
 	return (readOnly) => {
@@ -1281,10 +1277,6 @@ export class EmDashRuntime {
 		return published;
 	}
 
-	/**
-	 * @param fence The site write fence, when the caller has just read it;
-	 *   read here otherwise.
-	 */
 	private async publishScheduledWithFence(
 		onPublished?: (refs: PublishedRef[]) => Promise<void>,
 		upcomingUntil?: Date,
@@ -3066,11 +3058,11 @@ export class EmDashRuntime {
 		// The read connection is single-use; everything below uses the singleton.
 		await disposeReadDb();
 
-		// A configured plugin with no state row counts as enabled once start-up
-		// installs it. Its install and activate hooks write plugin data, so while
-		// the site is read-only it stays disabled instead. The cold-start read can
-		// come from a replica, so the decision re-reads the flag on the
-		// singleton, which reads the primary database.
+		// Start-up installs a configured plugin that has no state row, and its
+		// install and activate hooks write plugin data, so while the site is
+		// read-only it stays disabled. The cold-start read can come from a
+		// replica, so this re-reads the flag on the singleton, which reads the
+		// primary.
 		const readOnlyUninstalledPlugins = new Set<string>();
 		const unrecordedConfigPlugins =
 			ownsConfiguredDb && pluginStatesRead

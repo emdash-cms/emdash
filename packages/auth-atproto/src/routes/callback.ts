@@ -39,7 +39,6 @@ import type { Kysely } from "kysely";
 
 import { recordLogin } from "../record-login.js";
 
-/** The `options` row that is present while the site is read-only. */
 const READ_ONLY_OPTION = "emdash:read_only";
 
 export const GET: APIRoute = async ({ request, locals, session, redirect }) => {

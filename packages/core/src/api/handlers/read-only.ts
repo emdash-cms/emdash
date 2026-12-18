@@ -1,6 +1,4 @@
 /**
- * Read-only mode controls: status, turning the mode on and off.
- *
  * The state is the `emdash:read_only` options row (see `read-only.ts`). On
  * PostgreSQL the guard triggers see the row only once its insert commits, so
  * turning the mode on records the first unassigned transaction ID and waits

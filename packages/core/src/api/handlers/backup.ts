@@ -287,10 +287,6 @@ export async function deleteBackupArchive(
  * tick alongside scheduled publishing and system cleanup — never from a
  * request. Never throws.
  *
- * `readOnly` is read-only mode as the tick read it. While it is on, a run
- * that already happened after `enabledAt` makes later runs skip; an
- * unreadable `enabledAt` leaves the usual daily schedule.
- *
  * ponytail: last-run bookkeeping is a plain read-then-write, so two isolates
  * ticking simultaneously could both back up. Worst case is a duplicate
  * archive that retention prunes; not worth a lock.
