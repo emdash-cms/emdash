@@ -376,7 +376,7 @@ describe("deploy", () => {
 		);
 		await writeFile(
 			join(emdash, "cli.mjs"),
-			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pids)} + "/" + process.pid, "");\nsetTimeout(() => {}, 10_000);\n`,
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pids)} + "/" + process.pid, "");\nsetTimeout(() => {}, 60_000);\n`,
 		);
 		const realKill = process.kill.bind(process);
 		const kill = vi
@@ -403,11 +403,14 @@ describe("deploy", () => {
 			);
 			process.emit("SIGTERM", "SIGTERM");
 
+			await vi.waitFor(
+				() => {
+					for (const pid of running) expect(() => realKill(pid, 0)).toThrow();
+				},
+				{ timeout: 10_000 },
+			);
 			const result = await deploying;
 			expect(result.sites.map((site) => site.status)).toEqual(keys.map(() => "failed"));
-			await vi.waitFor(() => {
-				for (const pid of running) expect(() => realKill(pid, 0)).toThrow();
-			});
 			expect(kill.mock.calls.filter(([pid]) => pid === process.pid)).toEqual([
 				[process.pid, "SIGTERM"],
 			]);
