@@ -62,5 +62,6 @@ export { restore } from "./restore.js";
 export type { RestoredSite, RestoreOptions } from "./restore.js";
 export { cliExporter, remove } from "./remove.js";
 export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.js";
+export { onStopSignal } from "./stop-signals.js";
 export { orderSites, readSiteOrder, runWaves } from "./waves.js";
 export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";

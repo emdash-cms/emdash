@@ -343,7 +343,7 @@ for (const site of result.sites) {
 
 ## Write a provider
 
-A provider implements `FleetProvider` from `@emdash-cms/fleet`: it finds or creates a site's database, media storage and session store by name, deploys a build, and attaches the site's hostname. Name a site's other storage with `otherStorageName()`, which refuses a name that belongs to another site of the fleet. `@emdash-cms/cloudflare/fleet` is the provider for Cloudflare.
+A provider implements `FleetProvider` from `@emdash-cms/fleet`: it finds or creates a site's database, media storage and session store by name, deploys a build, and attaches the site's hostname. Name a site's other storage with `otherStorageName()`, which refuses a name that belongs to another site of the fleet. A provider that starts a process of its own registers a function that stops it with `onStopSignal()`, so the process ends when the command is interrupted, and calls the function that `onStopSignal()` returns once the process has ended. `@emdash-cms/cloudflare/fleet` is the provider for Cloudflare.
 
 `@emdash-cms/fleet/conformance` holds the tests a provider has to pass. It needs `vitest`. The following test file runs them against the local test provider, which keeps its platform in a directory:
 
