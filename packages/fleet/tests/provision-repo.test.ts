@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -14,7 +14,7 @@ import {
 import { EXPORT_TOKEN } from "../src/conformance/remove.js";
 import { FleetUsageError } from "../src/errors.js";
 import { github } from "../src/hosts/github.js";
-import type { Migrator } from "../src/migrate.js";
+import { cliMigrator, type Migrator } from "../src/migrate.js";
 import {
 	FleetProviderError,
 	otherStorageName,
@@ -594,6 +594,30 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(seen[0]?.LOCAL_PLATFORM_TOKEN).toBe(PLATFORM_TOKEN);
 		expect(seen[0]?.LOCAL_HOST_TOKEN).toBeUndefined();
 		expect(seen[0]?.GITHUB_TOKEN).toBeUndefined();
+	});
+
+	it("doesn't run an emdash from above the site's checkout when the template installs none", async () => {
+		const ran = join(root, "the-emdash-above-ran");
+		const download = test.templates.download;
+		test.templates.download = async (template, directory, credentials) => {
+			await download(template, directory, credentials);
+			const above = join(dirname(directory), "node_modules", "emdash");
+			await mkdir(above, { recursive: true });
+			await writeFile(
+				join(above, "package.json"),
+				JSON.stringify({ name: "emdash", type: "module", exports: { "./cli": "./cli.mjs" } }),
+			);
+			await writeFile(
+				join(above, "cli.mjs"),
+				`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(ran)}, "");\n`,
+			);
+		};
+
+		const site = await run({ dependencies: { ...test.dependencies, migrator: cliMigrator } });
+
+		expect(statuses(site)).toMatchObject({ build: "done", migrate: "failed" });
+		expect(site.error?.message).toContain("has no `emdash` installed");
+		expect(existsSync(ran)).toBe(false);
 	});
 
 	it("fails the build step when the template has no lockfile and names no package manager", async () => {
