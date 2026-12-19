@@ -439,7 +439,7 @@
     "publint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vite": "^6.0.0",
+    "vite": "^6.4.6",
     "vitest": "catalog:",
     "zod-openapi": "^5.4.6"
   },
