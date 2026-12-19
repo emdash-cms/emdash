@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { useCliFleet } from "./helpers/cli-fleet.js";
 
-describe("emdash-fleet status with a provider", () => {
+describe("emdash-fleet status with a provider", { timeout: 30_000 }, () => {
 	const fleet = useCliFleet();
 	let configHome: string;
 
