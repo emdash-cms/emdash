@@ -334,23 +334,27 @@ class GitHubHost implements RepositoryHost {
 		return runs.data.total_count > runs.data.check_runs.length ? "unknown" : "passing";
 	}
 
-	async #state(repository: Repository, pull: PullRequest): Promise<PullRequestState> {
-		const state = pull.merged_at ? "merged" : pull.state;
-		const checks =
-			state === "open"
-				? combine(
-						...(await Promise.all([
-							this.#statuses(repository, pull.head.sha),
-							this.#checkRuns(repository, pull.head.sha),
-						])),
-					)
-				: "unknown";
+	async #checks(repository: Repository, pull: PullRequest): Promise<Checks> {
+		if (pull.merged_at || pull.state !== "open") return "unknown";
+		return combine(
+			...(await Promise.all([
+				this.#statuses(repository, pull.head.sha),
+				this.#checkRuns(repository, pull.head.sha),
+			])),
+		);
+	}
+
+	#described(repository: Repository, pull: PullRequest, checks: Checks): PullRequestState {
 		return {
 			url: `${ORIGIN}/${repository.owner}/${repository.name}/pull/${pull.number}`,
 			title: pull.title,
-			state,
+			state: pull.merged_at ? "merged" : pull.state,
 			checks,
 		};
+	}
+
+	async #state(repository: Repository, pull: PullRequest): Promise<PullRequestState> {
+		return this.#described(repository, pull, await this.#checks(repository, pull));
 	}
 
 	/**
@@ -402,7 +406,15 @@ class GitHubHost implements RepositoryHost {
 				});
 		const pull = pullRequestSchema.safeParse(answer.body);
 		if (!pull.success) throw this.#unreadable("the pull request");
-		return this.#state(repository, pull.data);
+		let checks: Checks;
+		try {
+			checks = await this.#checks(repository, pull.data);
+		} catch (error) {
+			if (!(error instanceof RepositoryHostError) || error.code !== "RATE_LIMITED") throw error;
+			// The pull request is written by now, and a later read gets its checks.
+			checks = "unknown";
+		}
+		return this.#described(repository, pull.data, checks);
 	}
 }
 

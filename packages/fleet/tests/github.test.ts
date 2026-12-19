@@ -374,6 +374,46 @@ describe("the GitHub repository host", () => {
 
 				expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: 60 });
 			});
+
+			it.each([
+				["check runs", "/check-runs"],
+				["statuses", "/status"],
+			])(
+				"leaves the checks of a pull request it just opened unknown when it meets the read of its %s",
+				async (_read, ending) => {
+					const checked = createGitHubHost(
+						{},
+						{
+							fetch: async (input, init) =>
+								new URL(input instanceof Request ? input.url : input).pathname.endsWith(ending)
+									? limited(403)
+									: api.fetch(input, init),
+						},
+					).withContext({ env: { GITHUB_TOKEN } });
+
+					const opened = await checked.ensurePullRequest!(site(), INPUT);
+
+					expect(opened).toMatchObject({ state: "open", checks: "unknown" });
+					expect(opened.url).toBe(`https://github.com/${REPOSITORY}/pull/1`);
+					expect(api.repositories.get(REPOSITORY)!.pulls).toHaveLength(1);
+				},
+			);
+		});
+
+		it("fails for a pull request it just opened when the read of its checks fails for another reason", async () => {
+			const checked = createGitHubHost(
+				{},
+				{
+					fetch: async (input, init) =>
+						new URL(input instanceof Request ? input.url : input).pathname.endsWith("/check-runs")
+							? new Response("{}", { status: 500 })
+							: api.fetch(input, init),
+				},
+			).withContext({ env: { GITHUB_TOKEN } });
+
+			const error = await failure(checked.ensurePullRequest!(site(), INPUT));
+
+			expect(error.code).toBe("HOST_ERROR");
 		});
 
 		it("names the variable of a token GitHub refuses, and not the token", async () => {
