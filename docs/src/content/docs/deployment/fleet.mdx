@@ -452,6 +452,8 @@ A later run does the following:
 | The same, and its pull request is merged, or closed for another release | Fails the site. Delete the branch, then run `update` again.                       |
 | The pull request for this release was closed without merging            | Skips the site. `--reopen` opens a new pull request, and so does a newer release. |
 
+When `update` sets a pull request's text again, a description that someone edited on the Git host gets the tool's text back.
+
 ### What update runs on your machine
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
