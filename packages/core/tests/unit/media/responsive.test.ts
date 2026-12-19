@@ -277,17 +277,25 @@ describe("optimizableMediaUrl", () => {
 		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.jpg", ORIGIN)).toBe(
 			"https://example.com/_emdash/api/media/file/01ABC.jpg",
 		);
+		expect(optimizableMediaUrl("/_emdash/api/media/file/site/01ABC.jpg", ORIGIN)).toBe(
+			"https://example.com/_emdash/api/media/file/site/01ABC.jpg",
+		);
 	});
 
 	it("leaves another site's media URL unoptimized", () => {
 		expect(
 			optimizableMediaUrl("https://other.example/_emdash/api/media/file/01ABC.jpg", ORIGIN),
 		).toBeNull();
+		expect(
+			optimizableMediaUrl("https://other.example/_emdash/api/media/file/site/01ABC.jpg", ORIGIN),
+		).toBeNull();
 	});
 
 	it("leaves this site's media unoptimized when the image endpoint can't read its key", () => {
 		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.jpg%20(1)", ORIGIN)).toBeNull();
 		expect(optimizableMediaUrl("/_emdash/api/media/file/01ABC.j%C3%A9pg", ORIGIN)).toBeNull();
+		expect(optimizableMediaUrl("/_emdash/api/media/file/backups/01ABC.jpg", ORIGIN)).toBeNull();
+		expect(optimizableMediaUrl("/_emdash/api/media/file/transfers/x/01ABC.jpg", ORIGIN)).toBeNull();
 	});
 
 	it("leaves media unoptimized without an origin", () => {

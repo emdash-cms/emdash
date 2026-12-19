@@ -218,7 +218,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# komentář importován} few {# komentáře importovány} many {# komentáře importováno} other {# komentářů importováno}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3166
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# komentář aktualizován} few {# komentáře aktualizovány} many {# komentáře aktualizováno} other {# komentářů aktualizováno}}"
 
@@ -579,17 +579,17 @@ msgid "{0} of {1} steps · {2} of {3}"
 msgstr "{0} z {1} kroků · {2} z {3}"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:848
+#: packages/admin/src/router.tsx:849
 msgid "{0} of {total} could not be deleted"
 msgstr "{0} z {total} se nepodařilo smazat"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:805
 msgid "{0} of {total} could not be published"
 msgstr "{0} z {total} se nepodařilo publikovat"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:827
+#: packages/admin/src/router.tsx:828
 msgid "{0} of {total} could not be updated"
 msgstr "{0} z {total} se nepodařilo aktualizovat"
 
@@ -926,7 +926,7 @@ msgstr "{name} · upravuje pole „{field}“"
 msgid "{name} · Viewing"
 msgstr "{name} · prohlíží si položku"
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1286
 msgid "{name} changed this entry"
 msgstr "Změna této položky · {name}"
 
@@ -1078,31 +1078,31 @@ msgstr "Vložena tabulka {rows} × {columns}"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# vybráno} few {# vybráno} many {# vybráno} other {# vybráno}}"
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:743
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Přesunout # položku do koše? Později ji lze obnovit.} few {Přesunout # položky do koše? Později je lze obnovit.} many {Přesunout # položky do koše? Později je lze obnovit.} other {Přesunout # položek do koše? Později je lze obnovit.}}"
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:626
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {Publikovat # položku?} few {Publikovat # položky?} many {Publikovat # položky?} other {Publikovat # položek?}}"
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:667
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {Převést # položku na koncept?} few {Převést # položky na koncepty?} many {Převést # položky na koncepty?} other {Převést # položek na koncepty?}}"
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:632
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {Plánované publikování se zruší a položka se ihned publikuje.} few {Plánované publikování se zruší a položky se ihned publikují.} many {Plánované publikování se zruší a položky se ihned publikují.} other {Plánované publikování se zruší a položky se ihned publikují.}}"
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:673
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Plánované publikování se zruší. Návštěvníci položku uvidí, až ji znovu publikujete.} few {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.} many {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.} other {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.}}"
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:636
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {Návštěvníci ji uvidí okamžitě.} few {Návštěvníci je uvidí okamžitě.} many {Návštěvníci je uvidí okamžitě.} other {Návštěvníci je uvidí okamžitě.}}"
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:678
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Návštěvníci položku uvidí, až ji znovu publikujete.} few {Návštěvníci tyto položky uvidí, až je znovu publikujete.} many {Návštěvníci tyto položky uvidí, až je znovu publikujete.} other {Návštěvníci tyto položky uvidí, až je znovu publikujete.}}"
 
@@ -1411,6 +1411,10 @@ msgstr "V balíčku chybí mediální soubor"
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Z tohoto popisku nelze vytvořit název. Zadejte ho ručně. Použijte jen malá písmena, číslice a podtržítka."
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr "Je k dispozici nová verze EmDash"
+
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
 msgstr "Číslo je příliš velké pro databázi tohoto webu"
@@ -1528,7 +1532,7 @@ msgstr "Přijmout pozvánku"
 msgid "Access denied"
 msgstr "Přístup odepřen"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3188
 msgid "Access Denied"
 msgstr "Přístup odepřen"
 
@@ -1559,7 +1563,7 @@ msgstr "Pole ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
+#: packages/admin/src/components/ContentList.tsx:839
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
@@ -1587,8 +1591,8 @@ msgstr "Akce pro „{0}“"
 msgid "Actions for {label}"
 msgstr "Akce pro položku „{label}“"
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1655
+#: packages/admin/src/components/ContentList.tsx:1854
 msgid "Actions for {title}"
 msgstr "Akce pro „{title}“"
 
@@ -1626,7 +1630,7 @@ msgstr "Přidat"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:717
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1819,7 +1823,7 @@ msgstr "Přidat odkaz"
 msgid "Add MIME type or extension"
 msgstr "Přidat MIME typ nebo příponu"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:546
 msgid "Add New"
 msgstr "Přidat položku"
 
@@ -1884,7 +1888,7 @@ msgstr "Přidat podřízené pole"
 msgid "Add tag"
 msgstr "Přidat štítek"
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:718
 msgid "Add term"
 msgstr "Přidat termín"
 
@@ -2084,7 +2088,7 @@ msgstr "Zarovnat vpravo"
 msgid "Alignment"
 msgstr "Zarovnání"
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:558
 msgid "All"
 msgstr "Vše"
 
@@ -2176,7 +2180,7 @@ msgid "Allowed block types"
 msgstr "Povolené typy bloků"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "Allowed Domains"
 msgstr "Povolené domény"
 
@@ -2294,21 +2298,21 @@ msgstr "Šifrovaný digitální klíč, který odemknete otiskem prstu, rozpozn�
 #: packages/admin/src/components/TaxonomySidebar.tsx:721
 #: packages/admin/src/components/TaxonomySidebar.tsx:884
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
-#: packages/admin/src/router.tsx:758
-#: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:759
+#: packages/admin/src/router.tsx:780
+#: packages/admin/src/router.tsx:1007
+#: packages/admin/src/router.tsx:1231
+#: packages/admin/src/router.tsx:1397
+#: packages/admin/src/router.tsx:1465
+#: packages/admin/src/router.tsx:1824
+#: packages/admin/src/router.tsx:2002
+#: packages/admin/src/router.tsx:2027
+#: packages/admin/src/router.tsx:2114
+#: packages/admin/src/router.tsx:2146
+#: packages/admin/src/router.tsx:3138
+#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3728
+#: packages/admin/src/router.tsx:3923
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Došlo k chybě"
@@ -2411,7 +2415,7 @@ msgstr "Vše, co během obnovování zadáte do dotčených polí, se ztratí."
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "API Tokens"
 msgstr "API tokeny"
 
@@ -2680,7 +2684,7 @@ msgstr "Automatické zálohy"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Automatické zálohy vyžadují úložiště (R2, S3 nebo lokální). Povolíte je nastavením úložiště v konfiguraci EmDash."
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1969
 msgid "Autosave failed"
 msgstr "Automatické uložení selhalo"
 
@@ -2785,7 +2789,7 @@ msgstr "Nastavení záloh uloženo"
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3317
 msgid "Backups"
 msgstr "Zálohy"
 
@@ -2987,7 +2991,7 @@ msgid "Byline schema"
 msgstr "Schéma autorského podpisu"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
 msgstr "Schéma autorského podpisu"
 
@@ -3002,7 +3006,7 @@ msgstr "Autorský podpis aktualizován"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3649
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Autorské podpisy"
@@ -3021,11 +3025,11 @@ msgstr "C++"
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3403
 msgid "Cache"
 msgstr "Mezipaměť"
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
 msgstr "Nastavení mezipaměti"
 
@@ -3342,7 +3346,7 @@ msgstr "Seznam změn"
 msgid "Changes apply everywhere this byline appears."
 msgstr "Změny se projeví všude, kde se tento autorský podpis zobrazuje."
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2045
 msgid "Changes discarded"
 msgstr "Změny byly zahozeny"
 
@@ -3774,9 +3778,9 @@ msgstr "Kolekce „{0}“ obsahuje položky"
 msgid "Collection “{0}” was created on this site"
 msgstr "Kolekce „{0}“ byla vytvořena na tomto webu"
 
-#: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:869
+#: packages/admin/src/router.tsx:1074
+#: packages/admin/src/router.tsx:2568
 msgid "Collection \"{collection}\" not found"
 msgstr "Kolekce „{collection}“ nebyla nalezena"
 
@@ -3928,7 +3932,7 @@ msgstr "Vlákno komentářů"
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3063
 msgid "Comments"
 msgstr "Komentáře"
 
@@ -4086,7 +4090,7 @@ msgstr "Chyby obsahu ({0})"
 msgid "Content found:"
 msgstr "Nalezený obsah:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2095
 msgid "Content has been scheduled for publishing"
 msgstr "Obsah byl naplánován k publikování"
 
@@ -4094,7 +4098,7 @@ msgstr "Obsah byl naplánován k publikování"
 msgid "Content ID:"
 msgstr "ID obsahu:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Content is now live"
 msgstr "Obsah je nyní veřejný"
 
@@ -4119,11 +4123,11 @@ msgstr "Obsah odkazuje na média neplatným způsobem"
 msgid "Content refers to media that is not in the package"
 msgstr "Obsah odkazuje na média, která nejsou v balíčku"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Content removed from public view"
 msgstr "Obsah byl odebrán z veřejného zobrazení"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2107
 msgid "Content reverted to draft"
 msgstr "Obsah byl vrácen do konceptu"
 
@@ -4150,7 +4154,7 @@ msgstr "Typy obsahu"
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3668
 msgid "Content Types"
 msgstr "Typy obsahu"
 
@@ -4221,6 +4225,7 @@ msgid "Contributor"
 msgstr "Přispěvatel"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:278
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
@@ -4274,6 +4279,11 @@ msgstr "Zkopírujte token nyní — znovu se nezobrazí."
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "Kopírovat token"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr "Kopírovat příkaz k aktualizaci"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -4672,7 +4682,7 @@ msgstr "Vytvořte si účet"
 msgid "Create your first content type"
 msgstr "Vytvořte svůj první typ obsahu"
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:875
 msgid "Create your first one"
 msgstr "Vytvořte první položku"
 
@@ -4716,7 +4726,7 @@ msgid "Created {0}"
 msgstr "Vytvořeno {0}"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "Created {0} translation"
 msgstr "Překlad vytvořen ({0})"
 
@@ -4862,8 +4872,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Definice uložené v databázi, které jsou dostupné pro pole bloků."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:827
 msgid "Date"
 msgstr "Datum"
 
@@ -5112,17 +5122,17 @@ msgid "Delete menu item?"
 msgstr "Smazat položku nabídky?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Delete permanently"
 msgstr "Smazat trvale"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1874
 msgid "Delete Permanently"
 msgstr "Smazat trvale"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 msgid "Delete Permanently?"
 msgstr "Smazat trvale?"
 
@@ -5213,7 +5223,7 @@ msgstr "Smazáním „{0}“ se odstraní také {1, plural, one {# uložená hod
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1875
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5440,7 +5450,7 @@ msgstr "Zahodit změny konceptu?"
 msgid "Discarding..."
 msgstr "Zahazování..."
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -5741,7 +5751,7 @@ msgstr "Položka „{label}“ byla přesunuta pod položku „{parent}“ na po
 msgid "Dropped {label}."
 msgstr "Přesouvání položky „{label}“ ukončeno."
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1691
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5792,7 +5802,7 @@ msgstr "Každý segment cesty může obsahovat nejvýše jeden zástupný symbol
 msgid "Earliest saved version"
 msgstr "Nejstarší uložená verze"
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1667
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5876,12 +5886,12 @@ msgstr "Upravit popisek"
 msgid "Edit comment"
 msgstr "Upravit komentář"
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1118
 msgid "Edit content"
 msgstr "Upravit obsah"
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3869
+#: packages/admin/src/router.tsx:3888
 msgid "Edit content type"
 msgstr "Upravit typ obsahu"
 
@@ -5933,7 +5943,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Upravovat alternativní texty, popisky a ohniska médií"
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3563
 msgid "Edit menu"
 msgstr "Upravit nabídku"
 
@@ -5960,7 +5970,7 @@ msgid "Edit role"
 msgstr "Upravit roli"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3613
 msgid "Edit section"
 msgstr "Upravit sekci"
 
@@ -6082,7 +6092,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3304
 msgid "Email"
 msgstr "E-mail"
 
@@ -6123,7 +6133,7 @@ msgstr "Poskytovatel e-mailu je aktivní"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Email Settings"
 msgstr "Nastavení e-mailu"
 
@@ -6174,11 +6184,6 @@ msgstr "Vložený obsah"
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
 
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "Je dostupný EmDash {latest} (používáte {0})"
-
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
 msgstr "Mezipaměti EmDash byly obnoveny"
@@ -6219,7 +6224,7 @@ msgstr "EmDash skenuje stávající obsah."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash nikdy neobdrží váš PIN, heslo ani biometrické údaje."
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2610
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "Od otevření položky došlo ke změně systému EmDash nebo polí položky."
 
@@ -6538,7 +6543,7 @@ msgstr "položka na odkazující straně"
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4210
 msgid "Error"
 msgstr "Chyba"
 
@@ -6878,7 +6883,7 @@ msgid "Failed to create term translation"
 msgstr "Nepodařilo se vytvořit překlad položky taxonomie"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2143
 msgid "Failed to create translation"
 msgstr "Nepodařilo se vytvořit překlad"
 
@@ -6890,7 +6895,7 @@ msgstr "Nepodařilo se vytvořit widget"
 msgid "Failed to create widget area"
 msgstr "Nepodařilo se vytvořit oblast widgetů"
 
-#: packages/admin/src/router.tsx:847
+#: packages/admin/src/router.tsx:848
 msgid "Failed to delete"
 msgstr "Nepodařilo se smazat"
 
@@ -7020,7 +7025,7 @@ msgstr "Nepodařilo se zavřít uvítání"
 msgid "Failed to download a package file"
 msgstr "Soubor balíčku se nepodařilo stáhnout"
 
-#: packages/admin/src/router.tsx:778
+#: packages/admin/src/router.tsx:779
 msgid "Failed to duplicate"
 msgstr "Nepodařilo se duplikovat"
 
@@ -7290,7 +7295,7 @@ msgstr "Stav aktualizace se nepodařilo načíst"
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3084
 msgid "Failed to fetch user"
 msgstr "Nepodařilo se načíst uživatele"
 
@@ -7491,7 +7496,7 @@ msgid "Failed to lock the entry"
 msgstr "Položku se nepodařilo uzamknout"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3173
 msgid "Failed to perform bulk action"
 msgstr "Nepodařilo se provést hromadnou akci"
 
@@ -7508,9 +7513,9 @@ msgstr "Nepodařilo se připravit import"
 msgid "Failed to probe URL"
 msgstr "Nepodařilo se ověřit URL adresu"
 
-#: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2353
 msgid "Failed to publish"
 msgstr "Nepodařilo se publikovat"
 
@@ -7526,7 +7531,7 @@ msgstr "Nepodařilo se načíst využití pole autorského podpisu"
 msgid "Failed to refresh path"
 msgstr "Cestu se nepodařilo obnovit"
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
 msgstr "Nepodařilo se zaregistrovat tabulku „{slug}“"
 
@@ -7585,7 +7590,7 @@ msgstr "Obrázek v médiích se nepodařilo nahradit"
 msgid "Failed to reply"
 msgstr "Nepodařilo se odeslat odpověď"
 
-#: packages/admin/src/router.tsx:757
+#: packages/admin/src/router.tsx:758
 msgid "Failed to restore"
 msgstr "Nepodařilo se obnovit"
 
@@ -7609,9 +7614,9 @@ msgstr "Nepodařilo se přepsat URL"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:3922
 msgid "Failed to save"
 msgstr "Nepodařilo se uložit"
 
@@ -7687,8 +7692,8 @@ msgstr "Import se nepodařilo spustit"
 msgid "Failed to uninstall plugin"
 msgstr "Nepodařilo se odinstalovat plugin"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2401
 msgid "Failed to unpublish"
 msgstr "Nepodařilo se zrušit publikování"
 
@@ -7696,8 +7701,8 @@ msgstr "Nepodařilo se zrušit publikování"
 msgid "Failed to unpublish content"
 msgstr "Nepodařilo se zrušit publikování obsahu"
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2495
 msgid "Failed to unschedule"
 msgstr "Nepodařilo se zrušit naplánování"
 
@@ -7705,7 +7710,7 @@ msgstr "Nepodařilo se zrušit naplánování"
 msgid "Failed to unschedule content"
 msgstr "Nepodařilo se zrušit naplánované publikování obsahu"
 
-#: packages/admin/src/router.tsx:826
+#: packages/admin/src/router.tsx:827
 msgid "Failed to update"
 msgstr "Nepodařilo se aktualizovat"
 
@@ -7800,7 +7805,7 @@ msgstr "Nepodařilo se aktualizovat sekci"
 msgid "Failed to update settings"
 msgstr "Nepodařilo se aktualizovat nastavení"
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3137
 msgid "Failed to update status"
 msgstr "Nepodařilo se aktualizovat stav"
 
@@ -8016,7 +8021,7 @@ msgstr "Filtrovat podle typu autorského podpisu"
 msgid "Filter: {activeCount} selected"
 msgstr "Filtr: vybráno {activeCount}"
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1242
 msgid "Find it in this entry’s revisions."
 msgstr "Najdete ji mezi revizemi této položky."
 
@@ -8071,7 +8076,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Ohnisko. Přesuňte ho pomocí šipek."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2991
 msgid "Folder"
 msgstr "Složka"
 
@@ -8079,7 +8084,7 @@ msgstr "Složka"
 msgid "Folder deleted"
 msgstr "Složka byla smazána"
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2778
 msgid "Folder no longer exists"
 msgstr "Složka již neexistuje"
 
@@ -8182,12 +8187,12 @@ msgid "Gallery settings"
 msgstr "Nastavení galerie"
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "General"
 msgstr "Obecné"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3358
 msgid "General Settings"
 msgstr "Obecné nastavení"
 
@@ -8236,7 +8241,7 @@ msgid "Go to block"
 msgstr "Přejít na blok"
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Přejít na přehled"
 
@@ -8744,7 +8749,7 @@ msgid "Import failed"
 msgstr "Import selhal"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Import z WordPressu"
 
@@ -9127,7 +9132,7 @@ msgstr "Je uložen v autentizátoru nebo správci přihlašovacích údajů, kte
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Import byl spuštěn jinde, proto již nelze jeho plán změnit. Zde se zobrazí jeho průběh."
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2631
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Položku si můžete pouze přečíst. Pokud je v koši, můžete ji odtud obnovit."
 
@@ -9581,7 +9586,7 @@ msgstr "Načíst náhled"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4185
 msgid "Loading"
 msgstr "Načítání"
 
@@ -9616,8 +9621,8 @@ msgstr "Načítání kolekcí..."
 msgid "Loading comments..."
 msgstr "Načítání komentářů..."
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4187
+#: packages/admin/src/router.tsx:4199
 msgid "Loading configuration..."
 msgstr "Načítání konfigurace..."
 
@@ -9715,7 +9720,7 @@ msgstr "Načítání využití"
 msgid "Loading widgets..."
 msgstr "Načítání widgetů..."
 
-#: packages/admin/src/components/ContentList.tsx:860
+#: packages/admin/src/components/ContentList.tsx:859
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:992
 #: packages/admin/src/components/ContentList.tsx:1016
@@ -9762,8 +9767,8 @@ msgstr "Místní čas"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:819
 #: packages/admin/src/components/ContentList.tsx:976
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
@@ -9929,11 +9934,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Tržiště"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3536
 msgid "Marketplace browsing is no longer available."
 msgstr "Procházení tržiště již není dostupné."
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Procházení tržiště již není dostupné. Nainstalované pluginy spravujte v sekci Pluginy."
 
@@ -9985,7 +9990,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Média"
 
@@ -10047,13 +10052,13 @@ msgstr "Čtení médií"
 msgid "Media results"
 msgstr "Výsledky médií"
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3241
 msgid "Media Usage"
 msgstr "Využití médií"
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3242
 msgid "Media usage tracking"
 msgstr "Sledování využití médií"
 
@@ -10136,7 +10141,7 @@ msgstr "Nabídka přejmenována"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Nabídky"
 
@@ -10290,7 +10295,7 @@ msgstr "Tomuto odkazu odpovídá více než jeden příspěvek"
 msgid "Most Popular"
 msgstr "Nejoblíbenější"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1707
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Přesunout „{title}“ do koše? Položku bude možné později obnovit."
 
@@ -10350,21 +10355,21 @@ msgstr "Přesunout na konec"
 msgid "Move to top"
 msgstr "Přesunout na začátek"
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:738
+#: packages/admin/src/components/ContentList.tsx:1700
 msgid "Move to trash"
 msgstr "Přesunout do koše"
 
+#: packages/admin/src/components/ContentList.tsx:747
 #: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:1708
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:1706
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Přesunout do koše?"
@@ -10395,11 +10400,11 @@ msgstr "Položka „{moved}“ přesunuta na pozici {position} z {total}"
 msgid "Moved {name} to position {position} of {total}"
 msgstr "Položka „{name}“ přesunuta na pozici {position} z {total}"
 
-#: packages/admin/src/router.tsx:823
+#: packages/admin/src/router.tsx:824
 msgid "Moved {total} items to draft"
 msgstr "{total, plural, one {Přesunuta # položka do konceptů} few {Přesunuty # položky do konceptů} many {Přesunuto # položky do konceptů} other {Přesunuto # položek do konceptů}}"
 
-#: packages/admin/src/router.tsx:844
+#: packages/admin/src/router.tsx:845
 msgid "Moved {total} items to trash"
 msgstr "{total, plural, one {Přesunuta # položka do koše} few {Přesunuty # položky do koše} many {Přesunuto # položky do koše} other {Přesunuto # položek do koše}}"
 
@@ -10479,7 +10484,7 @@ msgstr "Přesouvání {label} bylo zrušeno."
 msgid "Moving from another EmDash site?"
 msgstr "Přecházíte z jiného webu EmDash?"
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1709
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Přesouvání do koše…"
@@ -10555,7 +10560,7 @@ msgstr "Vyžaduje pozornost"
 msgid "Never"
 msgstr "Nikdy"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "new"
 msgstr "nový"
 
@@ -10590,11 +10595,11 @@ msgstr "Nové pole autorského podpisu"
 msgid "New collection"
 msgstr "Nová kolekce"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:954
 msgid "New content"
 msgstr "Nový obsah"
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3771
 msgid "New content type"
 msgstr "Nový typ obsahu"
 
@@ -10658,6 +10663,10 @@ msgstr "Nová taxonomie"
 msgid "New Taxonomy"
 msgstr "Nová taxonomie"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr "Nová verze"
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "Novější verze"
@@ -10701,7 +10710,7 @@ msgstr "Dále se otevře {0}"
 msgid "Next, the browser's passkey window will open"
 msgstr "Dále se otevře okno přístupových klíčů v prohlížeči"
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1728
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10712,7 +10721,7 @@ msgid "No (shared across translations)"
 msgstr "Ne (sdíleno napříč překlady)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:868
 msgid "No {0} yet."
 msgstr "Zatím nejsou žádné položky ({0})."
 
@@ -11079,8 +11088,8 @@ msgstr "Zatím žádné vztahy."
 msgid "No results"
 msgstr "Žádné výsledky"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:865
+#: packages/admin/src/components/ContentList.tsx:882
 msgid "No results for \"{activeSearch}\""
 msgstr "Žádné výsledky pro „{activeSearch}“"
 
@@ -11191,7 +11200,7 @@ msgstr "Neuloženo"
 msgid "Not saved yet"
 msgstr "Zatím neuloženo"
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1727
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11414,6 +11423,7 @@ msgstr "Otevřít nastavení Windows"
 msgid "Open WordPress Profile"
 msgstr "Otevřít profil ve WordPressu"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
 msgstr "Otevře se na nové kartě"
@@ -11573,11 +11583,11 @@ msgstr "Kontrolní otisk balíčku"
 msgid "Package downloaded"
 msgstr "Balíček stažen"
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4096
 msgid "Page not found"
 msgstr "Stránka nenalezena"
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4225
 msgid "Page Not Found"
 msgstr "Stránka nenalezena"
 
@@ -11807,7 +11817,7 @@ msgstr "Na stránku"
 msgid "Period"
 msgstr "Část dne (AM/PM)"
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1873
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Trvale smazat „{title}“? Tuto akci nelze vrátit zpět."
 
@@ -11885,7 +11895,7 @@ msgid "Please enter a valid URL"
 msgstr "Zadejte platnou URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -11923,8 +11933,8 @@ msgid "Plugin details"
 msgstr "Podrobnosti pluginu"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3478
+#: packages/admin/src/router.tsx:3486
 msgid "Plugin Details"
 msgstr "Podrobnosti o pluginu"
 
@@ -11949,7 +11959,7 @@ msgstr "Chyba pluginu ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Instalace pluginu vyžaduje výslovný souhlas"
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3470
 msgid "Plugin Marketplace"
 msgstr "Tržiště pluginů"
 
@@ -11989,7 +11999,7 @@ msgid "Plugin Permissions"
 msgstr "Oprávnění pluginu"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Plugin Registry"
 msgstr "Registr pluginů"
 
@@ -11998,8 +12008,8 @@ msgstr "Registr pluginů"
 msgid "Plugin registry configuration error"
 msgstr "Chyba konfigurace registru pluginů"
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3463
+#: packages/admin/src/router.tsx:3500
 msgid "Plugin registry is not configured."
 msgstr "Registr pluginů není nakonfigurován."
 
@@ -12009,7 +12019,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Plugin vrátil stav {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4057
 msgid "Plugin Settings"
 msgstr "Nastavení pluginu"
 
@@ -12040,7 +12050,7 @@ msgstr "Chyba widgetu pluginu"
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3412
 msgid "Plugins"
 msgstr "Pluginy"
 
@@ -12156,7 +12166,7 @@ msgstr "Náhled konceptu"
 msgid "Preview of {0}"
 msgstr "Náhled: {0}"
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1474
 msgid "Preview opens once your edits are saved"
 msgstr "Náhled se otevře po uložení vašich úprav"
 
@@ -12244,9 +12254,9 @@ msgstr "Datum publikace"
 msgid "visualEditing.publish"
 msgstr "Publikovat"
 
-#: packages/admin/src/components/ContentList.tsx:622
+#: packages/admin/src/components/ContentList.tsx:621
+#: packages/admin/src/components/ContentList.tsx:641
 #: packages/admin/src/components/ContentList.tsx:642
-#: packages/admin/src/components/ContentList.tsx:643
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12288,7 +12298,7 @@ msgstr "Publikovat obsah, rušit jeho publikaci a nastavovat nebo rušit plánov
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "Publikováno"
 
@@ -12306,7 +12316,7 @@ msgstr "Publikováno {0}"
 msgid "Published {liveSince}"
 msgstr "Publikováno {liveSince}"
 
-#: packages/admin/src/router.tsx:800
+#: packages/admin/src/router.tsx:801
 msgid "Published {total} items"
 msgstr "{total, plural, one {Publikována # položka} few {Publikovány # položky} many {Publikováno # položky} other {Publikováno # položek}}"
 
@@ -12446,7 +12456,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Číst taxonomie a jejich položky"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2593
 msgid "Read-only"
 msgstr "Pouze pro čtení"
 
@@ -12537,7 +12547,7 @@ msgstr "Přesměrování na přihlašovací stránku…"
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3598
 msgid "Redirects"
 msgstr "Přesměrování"
 
@@ -12643,7 +12653,7 @@ msgstr "Registrace byla zrušena nebo vypršel časový limit. Zkuste to prosím
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Registry"
 msgstr "Registr"
 
@@ -12652,7 +12662,7 @@ msgstr "Registr"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3807
 msgid "Relations"
 msgstr "Vztahy"
 
@@ -12671,12 +12681,12 @@ msgstr "CID vydání"
 msgid "Release is too new to install"
 msgstr "Toto vydání zatím nelze nainstalovat, protože je příliš nové"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "Poznámky k vydání"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
+#: packages/admin/src/router.tsx:2618
 msgid "Reload"
 msgstr "Načíst znovu"
 
@@ -12693,7 +12703,7 @@ msgstr "Po aktualizaci EmDash stránku znovu načtěte a zkuste to znovu."
 msgid "Reload page"
 msgstr "Obnovit stránku"
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2609
 msgid "Reloading the admin"
 msgstr "Administrace se znovu načítá"
 
@@ -13255,7 +13265,7 @@ msgstr "Zjišťuje se identifikátor vydavatele..."
 msgid "Restart numbering"
 msgstr "Začít číslování znovu"
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1859
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13312,7 +13322,7 @@ msgstr "Vyřazeno"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4213
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13367,7 +13377,7 @@ msgstr "Opakuji…"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Znovupoužitelné bloky obsahu, které lze vložit do libovolného obsahu"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2046
 msgid "Reverted to published version"
 msgstr "Obnovena publikovaná verze"
 
@@ -13744,7 +13754,7 @@ msgstr "Naplánování zrušeno"
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
 #: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
 msgstr "Naplánováno"
 
@@ -13842,12 +13852,12 @@ msgid "Search"
 msgstr "Hledání"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:580
 msgid "Search {0}"
 msgstr "Hledat: {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:579
 msgid "Search {0}..."
 msgstr "Hledat: {0}…"
 
@@ -14074,7 +14084,7 @@ msgstr "Název sekce"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3605
 msgid "Sections"
 msgstr "Sekce"
 
@@ -14090,7 +14100,7 @@ msgstr "Zabezpečení účtu"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3253
 msgid "Security"
 msgstr "Zabezpečení"
 
@@ -14132,7 +14142,7 @@ msgstr "Chyba zabezpečení. Ujistěte se, že používáte zabezpečené připo
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3252
 msgid "Security Settings"
 msgstr "Nastavení zabezpečení"
 
@@ -14166,7 +14176,7 @@ msgstr "Vybrat obrázek „{darkLabel}“"
 msgid "Select {label}"
 msgstr "Vybrat: {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1594
 msgid "Select {title}"
 msgstr "Vybrat {title}"
 
@@ -14200,7 +14210,7 @@ msgid "Select a release before verifying it"
 msgstr "Před ověřením vyberte vydání"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:790
 msgid "Select all on this page"
 msgstr "Vybrat vše na této stránce"
 
@@ -14301,7 +14311,7 @@ msgstr "Pokud chcete přidat komentář, označte text v rámci jednoho odstavce
 msgid "Select text within one paragraph to comment on it"
 msgstr "Pokud chcete přidat komentář, označte text v rámci jednoho odstavce"
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:723
 msgid "Select up to 50 posts at a time."
 msgstr "Najednou vyberte nejvýše 50 příspěvků."
 
@@ -14354,7 +14364,7 @@ msgstr "Akce s výběrem"
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3277
 msgid "Self-Signup Domains"
 msgstr "Domény pro samoregistraci"
 
@@ -14420,7 +14430,7 @@ msgstr "Odesílání..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3389
 msgid "SEO"
 msgstr "SEO"
 
@@ -14431,7 +14441,7 @@ msgid "SEO settings"
 msgstr "Nastavení SEO"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3388
 msgid "SEO Settings"
 msgstr "Nastavení SEO"
 
@@ -14473,9 +14483,9 @@ msgstr "Nastavit roli"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Nastavte 0, pokud se komentáře nemají nikdy automaticky zavírat."
 
-#: packages/admin/src/components/ContentList.tsx:664
+#: packages/admin/src/components/ContentList.tsx:663
+#: packages/admin/src/components/ContentList.tsx:683
 #: packages/admin/src/components/ContentList.tsx:684
-#: packages/admin/src/components/ContentList.tsx:685
 msgid "Set to draft"
 msgstr "Nastavit jako koncept"
 
@@ -14513,7 +14523,7 @@ msgstr "Nastavování..."
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Nastavení"
 
@@ -14649,7 +14659,7 @@ msgstr "Zobrazuje tlačítko pro vytvoření nové položky"
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3338
 msgid "Sidebars"
 msgstr "Postranní panely"
 
@@ -14928,7 +14938,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "Social Links"
 msgstr "Odkazy na sociální sítě"
 
@@ -14945,7 +14955,7 @@ msgstr "Odkazy na profily na sociálních sítích"
 msgid "Social Profiles"
 msgstr "Profily na sociálních sítích"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3373
 msgid "Social Settings"
 msgstr "Nastavení sociálních sítí"
 
@@ -14990,7 +15000,7 @@ msgstr "Některé odkazy na média se nepodařilo přiřadit k souborům"
 msgid "Some references point to content that is not in the package"
 msgstr "Některé reference odkazují na obsah, který není v balíčku"
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1284
 msgid "Someone"
 msgstr "Někdo"
 
@@ -15148,8 +15158,8 @@ msgstr "STARTTLS (port 587)"
 msgid "State"
 msgstr "Stav"
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:511
+#: packages/admin/src/components/ContentList.tsx:811
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15341,7 +15351,7 @@ msgstr "Cílový jazyk"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3576
 msgid "Taxonomies"
 msgstr "Taxonomie"
 
@@ -15487,7 +15497,7 @@ msgstr "pole {0} u {1}, které vypisuje položky odkazující na tuto položku"
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "pole {0} u {1}, které vybírá položky, na něž tato položka odkazuje"
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1217
 msgid "The admin was updated"
 msgstr "Administrace byla aktualizována"
 
@@ -15768,7 +15778,7 @@ msgstr "Obsah balíčku se zapíše na tento web. Po spuštění nelze import vr
 msgid "The package’s file index is not valid."
 msgstr "Index souborů balíčku není platný."
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4227
 msgid "The page you're looking for doesn't exist."
 msgstr "Hledaná stránka neexistuje."
 
@@ -15923,7 +15933,7 @@ msgstr "Šablona"
 msgid "Theme \"{id}\" not found"
 msgstr "Šablona „{id}“ nebyla nalezena"
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3527
 msgid "Theme Details"
 msgstr "Podrobnosti o šabloně"
 
@@ -15932,7 +15942,7 @@ msgstr "Podrobnosti o šabloně"
 msgid "Theme ID: {0}"
 msgstr "ID šablony: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3519
 msgid "Theme Marketplace"
 msgstr "Tržiště šablon"
 
@@ -15977,7 +15987,7 @@ msgstr "Některé novější komentáře tu mohou chybět."
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "Tyto nástroje zůstanou po instalaci vypnuté, dokud výslovně nepovolíte přístup agenta."
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1287
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr "Změnil se stav nebo termín publikování, případně byl nahrazen koncept."
 
@@ -16090,15 +16100,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr "Po otevření byla tato položka změněna jinde."
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1590
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Tato položka byla změněna jinde. Přesto ji uložte nebo obnovte stránku a načtěte novější verzi."
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Tato položka neexistuje nebo není publikovaná. Vaše role umožňuje zobrazit jen publikovaný obsah."
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2581
 msgid "This entry doesn't exist or was deleted."
 msgstr "Tato položka neexistuje nebo byla smazána."
 
@@ -16122,7 +16132,7 @@ msgstr "Položka se stále načítá."
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Tato položka měla být publikována {lateness}, ale dosud publikována nebyla. Naplánované publikování možná neběží."
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
 msgstr "Položka byla přesunuta do koše nebo smazána"
 
@@ -16504,8 +16514,8 @@ msgstr "Časy jsou v pásmu {zoneName}. Váš prohlížeč používá {viewerZon
 msgid "Timezone"
 msgstr "Časové pásmo"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
+#: packages/admin/src/components/ContentList.tsx:510
+#: packages/admin/src/components/ContentList.tsx:800
 #: packages/admin/src/components/ContentList.tsx:973
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
@@ -16613,7 +16623,7 @@ msgstr "Sledujte, kde se v rámci vašeho obsahu používají multimediální pr
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Transfer"
 msgstr "Přenos"
 
@@ -16642,7 +16652,7 @@ msgstr "Překládání..."
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2137
 msgid "Translation created"
 msgstr "Překlad vytvořen"
 
@@ -16663,7 +16673,7 @@ msgstr "koš"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:564
 msgid "Trash"
 msgstr "Koš"
 
@@ -16723,7 +16733,7 @@ msgstr "Zkusit znovu"
 msgid "Try Again"
 msgstr "Zkusit znovu"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1475
 msgid "Try again in a moment."
 msgstr "Zkuste to za chvíli znovu."
 
@@ -16967,7 +16977,7 @@ msgstr "Zrušit publikování položky ({itemLabel})"
 msgid "Unpublish {itemLabel}?"
 msgstr "Zrušit publikování položky ({itemLabel})?"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Unpublished"
 msgstr "Nepublikováno"
 
@@ -16998,7 +17008,7 @@ msgstr "Neuložené změny"
 msgid "Unsaved content may leave your site"
 msgstr "Neuložený obsah může opustit váš web"
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2106
 msgid "Unscheduled"
 msgstr "Nenaplánováno"
 
@@ -17077,10 +17087,6 @@ msgstr "Aktualizovat nastavení webu"
 msgid "Update the {0} details"
 msgstr "Upravit podrobnosti položky ({0})"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "Chcete-li získat nejnovější opravy, aktualizujte balíček emdash ve svém projektu a znovu ho nasaďte."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17109,6 +17115,10 @@ msgstr "Datum aktualizace"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "Aktualizace URL obsahu..."
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr "Návod k aktualizaci"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -17468,7 +17478,7 @@ msgstr "Uživatelské jméno"
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3627
 msgid "Users"
 msgstr "Uživatelé"
 
@@ -17601,7 +17611,7 @@ msgstr "Zobrazit na webu"
 msgid "View mode"
 msgstr "Režim zobrazení"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1683
 msgid "View published"
 msgstr "Zobrazit publikovanou verzi"
 
@@ -17906,7 +17916,7 @@ msgstr "Widget aktualizován"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widgety"
 
@@ -18015,7 +18025,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Ročně"
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1731
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18103,7 +18113,7 @@ msgstr "K přenosu tohoto webu potřebujete oprávnění správce."
 msgid "You need admin permissions to view this page."
 msgstr "K zobrazení této stránky potřebujete oprávnění správce."
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3189
 msgid "You need Editor permissions to moderate comments."
 msgstr "K moderování komentářů potřebujete oprávnění editora."
 
@@ -18144,6 +18154,10 @@ msgstr "Registrujete se s rolí <0>{roleName}</0>"
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
 msgstr "Jste offline"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
+msgstr "Používáte verzi <0>{current}</0>"
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
@@ -18231,11 +18245,11 @@ msgstr "Váš koncept nahradí verze „{when}“. Současný koncept zůstane v
 msgid "Your earlier edits weren’t kept"
 msgstr "Dřívější úpravy se nezachovaly"
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1218
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr "Vaše úpravy jsou stále na této stránce. Chcete-li upravovat obsah společně s ostatními, načtěte stránku znovu."
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1439
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr "Úpravy se nepodařilo uložit, proto se akce neprovedla. Zkuste to znovu."
 
@@ -18259,7 +18273,7 @@ msgstr "Vaše uživatelské jméno na Instagramu"
 msgid "Your last edits weren’t saved"
 msgstr "Poslední úpravy se neuložily"
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1251
 msgid "Your latest edits couldn’t be saved"
 msgstr "Poslední úpravy se nepodařilo uložit"
 
@@ -18285,11 +18299,11 @@ msgstr "Vaše jméno (nepovinné)"
 msgid "Your Role"
 msgstr "Vaše role"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "Vaše role umožňuje upravovat vlastní položky jen tehdy, když jsou ještě koncepty."
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2597
 msgid "Your role can't edit this entry."
 msgstr "Vaše role neumožňuje upravovat tuto položku."
 
@@ -18324,15 +18338,15 @@ msgstr "Vaše uživatelské jméno na Twitteru/X (např. @username)"
 msgid "Your unsaved changes will be lost."
 msgstr "O neuložené změny přijdete."
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1241
 msgid "Your unsaved edits are in a recovery revision"
 msgstr "Neuložené úpravy najdete v revizi pro obnovení"
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1226
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr "Neuložené úpravy najdete v revizi pro obnovení. Chcete-li upravovat obsah společně s ostatními, načtěte stránku znovu."
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1230
 msgid "Your unsaved edits couldn’t be kept"
 msgstr "Neuložené úpravy se nepodařilo zachovat"
 
