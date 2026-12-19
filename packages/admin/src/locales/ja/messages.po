@@ -422,7 +422,7 @@ msgstr "{0, plural, one {#件の動画を追加} other {#件の動画を追加}}
 #. placeholder {0}: createdIds.length
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
 msgid "{0, plural, one {Added # item} other {Added # items}}"
-msgstr ""
+msgstr "{0, plural, one {#件の項目を追加しました} other {#件の項目を追加しました}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5140
@@ -675,7 +675,7 @@ msgstr "全{0}件中、{completedCount}件のアップロードが完了"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "{completedPurges, plural, one {#件のパージリクエストが完了した後、キャッシュの無効化に失敗しました。完了したパージの分はクリアされたままです。必要な場合を除き、広範囲の更新を繰り返さないでください。} other {#件のパージリクエストが完了した後、キャッシュの無効化に失敗しました。完了したパージの分はクリアされたままです。必要な場合を除き、広範囲の更新を繰り返さないでください。}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -701,11 +701,11 @@ msgstr "{count, plural, one {#件} other {#件}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
 msgid "{count, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{count, plural, one {#件を選択中} other {#件を選択中}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
 msgid "{count, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, one {#件の項目を追加} other {#件の項目を追加}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:201
@@ -814,11 +814,11 @@ msgstr "{label}は常に表示されます"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:226
 msgid "{label} is at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label}は最上位の全{count}件中{position}番目にあります。"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:222
 msgid "{label} is inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label}は{parent}の中の全{count}件中{position}番目にあります。"
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1145,7 +1145,7 @@ msgstr "{subLabel}（{label}、{position}番目）"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:305
 msgid "{taxonomyLabel} · {termLabel}"
-msgstr ""
+msgstr "{taxonomyLabel} · {termLabel}"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1413,7 +1413,7 @@ msgstr "このラベルから名前を生成できません。英小文字、数
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:134
 msgid "A new version of EmDash is ready"
-msgstr ""
+msgstr "EmDashの新しいバージョンが利用できます"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -1589,7 +1589,7 @@ msgstr "「{0}」の操作"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:482
 msgid "Actions for {label}"
-msgstr ""
+msgstr "「{label}」の操作"
 
 #: packages/admin/src/components/ContentList.tsx:1655
 #: packages/admin/src/components/ContentList.tsx:1854
@@ -1672,7 +1672,7 @@ msgstr "コンテンツに執筆者として表示する個人やチームを追
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr ""
+msgstr "この見出しをリンクにするには、URLを入力するかページを選択してください。"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -1680,11 +1680,11 @@ msgstr "別の執筆者を追加"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another heading"
-msgstr ""
+msgstr "見出しをもう1つ追加"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another link"
-msgstr ""
+msgstr "リンクをもう1つ追加"
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1801,7 +1801,7 @@ msgstr "下に項目を追加"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:494
 msgid "Add item inside"
-msgstr ""
+msgstr "子項目を追加"
 
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
@@ -1811,7 +1811,7 @@ msgstr "{label}に項目を追加"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
 msgid "Add items"
-msgstr ""
+msgstr "項目を追加"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4070
 #: packages/admin/src/components/PortableTextEditor.tsx:4902
@@ -1843,7 +1843,7 @@ msgstr "リンクボタンを1つ以上追加"
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Add pages, posts, categories, or links to build this menu."
-msgstr ""
+msgstr "ページ、投稿、カテゴリー、リンクを追加して、このメニューを作成しましょう。"
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1895,7 +1895,7 @@ msgstr "分類項目を追加"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr ""
+msgstr "追加先"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -2095,13 +2095,13 @@ msgstr "すべて"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
 msgid "All {0}"
-msgstr ""
+msgstr "{0}一覧"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:297
 #: packages/admin/src/components/menus/use-link-suggestions.ts:168
 #: packages/admin/src/components/menus/use-link-suggestions.ts:310
 msgid "All {label}"
-msgstr ""
+msgstr "{label}一覧"
 
 #: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
@@ -2210,7 +2210,7 @@ msgstr "執筆者が設定されていない場合、コンテンツの投稿者
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "<0>all</0>タグが付いたページも更新"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -3027,15 +3027,15 @@ msgstr "C++"
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
 #: packages/admin/src/router.tsx:3403
 msgid "Cache"
-msgstr ""
+msgstr "キャッシュ"
 
 #: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
-msgstr ""
+msgstr "キャッシュ設定"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "このサイトではキャッシュが設定されていません"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -3144,7 +3144,7 @@ msgstr "キャンセルしました。{label}は全{count}件中{position}番目
 
 #: packages/admin/src/components/menus/MenuTree.tsx:262
 msgid "Cancelled. {label} is back where it was."
-msgstr ""
+msgstr "キャンセルしました。{label}は元の位置に戻りました。"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3240,7 +3240,7 @@ msgstr "執筆者がこの項目に入力する方法を変更します。"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
-msgstr ""
+msgstr "この項目のメニューでの表示を変更します。"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
@@ -3248,7 +3248,7 @@ msgstr "画像を変更"
 
 #: packages/admin/src/components/menus/LinkField.tsx:87
 msgid "Change link"
-msgstr ""
+msgstr "リンクを変更"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -4283,7 +4283,7 @@ msgstr "トークンをコピー"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:153
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
 msgid "Copy update command"
-msgstr ""
+msgstr "更新コマンドをコピー"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -4326,7 +4326,7 @@ msgstr "{pluralLower}を読み込めませんでした。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:17
 msgid "adminShell.loadFailed"
-msgstr ""
+msgstr "{siteName}を読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4435,7 +4435,7 @@ msgstr "インポート計画を読み込めませんでした"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
 msgid "Couldn't load this list."
-msgstr ""
+msgstr "この一覧を読み込めませんでした。"
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4467,7 +4467,7 @@ msgstr "インポート計画を再読み込みできませんでした"
 
 #: packages/admin/src/components/MenuEditor.tsx:197
 msgid "Couldn’t save the new order"
-msgstr ""
+msgstr "新しい並び順を保存できませんでした"
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4824,7 +4824,7 @@ msgstr "カスタムフィールド"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
 msgid "Custom link"
-msgstr ""
+msgstr "カスタムリンク"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -5740,11 +5740,11 @@ msgstr "{label}を全{count}件中{position}番目に配置しました。"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:225
 msgid "Dropped {label} at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label}を最上位の全{count}件中{position}番目に配置しました。"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:221
 msgid "Dropped {label} inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label}を{parent}の中の全{count}件中{position}番目に配置しました。"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
@@ -5949,7 +5949,7 @@ msgstr "メニューを編集"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
 msgid "Edit menu item"
-msgstr ""
+msgstr "メニュー項目を編集"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
@@ -6077,7 +6077,7 @@ msgstr "エディターのサイドバーのセクション"
 
 #: packages/admin/src/components/FieldEditor.tsx:1819
 msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
-msgstr ""
+msgstr "編集者は、本文内の各画像について、サイトのダークモードで表示する別の画像を選択できます。"
 
 #: packages/admin/src/components/FieldEditor.tsx:1749
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -6186,11 +6186,11 @@ msgstr "EmDash {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "EmDashのキャッシュを更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "EmDashのコンテンツとサイト共通要素のキャッシュは更新しましたが、「all」タグが付いたページの更新に失敗しました。もう一度実行すると、「all」タグが付いたページの更新だけを再試行します。"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6281,7 +6281,7 @@ msgstr "リダイレクト「{0}」を有効化"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "ルートキャッシュのルールで、すべてのページに「all」タグを付けている場合は有効にしてください。"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6389,7 +6389,7 @@ msgstr "数値を入力してください。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "「/」で始まるパスを入力してください。"
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -7362,7 +7362,7 @@ msgstr "プラグインのインストールに失敗しました"
 
 #: packages/admin/src/lib/api/settings.ts:186
 msgid "Failed to invalidate cache"
-msgstr ""
+msgstr "キャッシュの無効化に失敗しました"
 
 #: packages/admin/src/lib/api/users.ts:168
 msgid "Failed to invite user"
@@ -7529,7 +7529,7 @@ msgstr "執筆者情報の項目の使用状況を取得できませんでした
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "パスの更新に失敗しました"
 
 #: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
@@ -8343,7 +8343,7 @@ msgstr "ヘッダー"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
 #: packages/admin/src/components/menus/menu-item-target.ts:293
 msgid "Heading"
-msgstr ""
+msgstr "見出し"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
@@ -8838,7 +8838,7 @@ msgstr "分類項目と執筆者をインポート中"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
 msgid "In menu"
-msgstr ""
+msgstr "メニューに追加済み"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
@@ -8872,7 +8872,7 @@ msgstr "列幅を拡大"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr ""
+msgstr "1つ下の階層へ移動"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9065,11 +9065,11 @@ msgstr "無効なポート番号"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "すべてのコンテンツタイプ、サイト設定、メニュー、分類グループ、ウィジェットエリアのキャッシュを無効化します。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "指定した1つのURLパスのキャッシュを無効化します（末尾のスラッシュの有無は問いません）。"
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9227,7 +9227,7 @@ msgstr "アスペクト比を保つ"
 
 #: packages/admin/src/components/menus/LinkField.tsx:289
 msgid "Keep current link"
-msgstr ""
+msgstr "現在のリンクを維持"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9536,7 +9536,7 @@ msgstr "リスト表示"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr ""
+msgstr "一覧ページ"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9901,7 +9901,7 @@ msgstr "手動"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "EmDashの外部で変更を加えた後に、キャッシュされたページを手動で更新します。"
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Map Authors"
@@ -10152,7 +10152,7 @@ msgstr "メニュー（{0}）"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr ""
+msgstr "メニューには、サイトのヘッダー、フッター、サイドバーに表示するリンクをまとめます。メニューを作成して、ページ、投稿、リンクを追加しましょう。"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10325,7 +10325,7 @@ msgstr "{0}を上へ移動"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:472
 msgid "Move {label}"
-msgstr ""
+msgstr "{label}を移動"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
 #: packages/admin/src/components/menus/MenuTree.tsx:509
@@ -10665,7 +10665,7 @@ msgstr "分類グループを追加"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:125
 msgid "New version"
-msgstr ""
+msgstr "新バージョン"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10792,7 +10792,7 @@ msgstr "執筆者はまだいません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "クリアするキャッシュが設定されておらず、「all」タグが付いたページの更新にも失敗しました。もう一度実行すると、「all」タグが付いたページの更新だけを再試行します。"
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -11176,7 +11176,7 @@ msgstr "この環境には対応していません"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "Not found"
-msgstr ""
+msgstr "見つかりません"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
@@ -11212,11 +11212,11 @@ msgstr "今月はほかに公開予約がありません。"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
 msgid "Nothing here yet."
-msgstr ""
+msgstr "まだ何もありません。"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr ""
+msgstr "「{debouncedSearch}」に一致する項目はありません。"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11269,7 +11269,7 @@ msgstr "OAuth接続の承認にはHTTPSが必要です。認証情報を手動�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "オブジェクトキャッシュを更新しました"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11366,7 +11366,7 @@ msgstr "{0}を新しいタブで開く"
 
 #: packages/admin/src/components/menus/LinkField.tsx:26
 msgid "Open {name}"
-msgstr ""
+msgstr "{name}を開く"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11426,7 +11426,7 @@ msgstr "WordPressプロフィールを開く"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "新しいタブで開きます"
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11532,7 +11532,7 @@ msgstr "オンラインに戻ると、ほかのユーザーの編集内容がこ
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr ""
+msgstr "1つ上の階層へ移動"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11598,7 +11598,7 @@ msgstr "ページ番号"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "ページのパス"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11743,11 +11743,11 @@ msgstr "パス"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "パスにはクエリ文字列やフラグメント（#）を含められません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "パスは「/」1つで始めてください（例：/blog）。"
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -11839,7 +11839,7 @@ msgstr "PHP"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
 msgid "Pick from any source, then add them all at once."
-msgstr ""
+msgstr "種類を問わず項目を選んで、まとめて追加できます。"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
@@ -12579,21 +12579,21 @@ msgstr "参照先のファビコンを利用できません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "パスを指定して更新"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "キャッシュされたすべてのページを更新しますか？"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "すべてのページを更新"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "キャッシュされたページとオブジェクトキャッシュを更新"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12602,7 +12602,7 @@ msgstr "ページを再読み込み"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "パスを更新"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12618,16 +12618,16 @@ msgstr "ページを再読み込みするか、もう一度お試しください
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "{isolatedPath}を更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "「all」タグが付いたページを更新しました"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "更新中…"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -12693,7 +12693,7 @@ msgstr "再読み込み"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
-msgstr ""
+msgstr "再読み込み"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
 msgid "Reload after updating EmDash before trying again."
@@ -13033,7 +13033,7 @@ msgstr "ダークモード用の画像を置き換え"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr ""
+msgstr "ダークモード用の画像を置き換え"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
@@ -13330,7 +13330,7 @@ msgstr "再試行"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "「all」タグのページの更新を再試行"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13520,7 +13520,7 @@ msgstr "個別ページを有効にする"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "このサイトではルートキャッシュが設定されていません"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13679,7 +13679,7 @@ msgstr "ここでコンテンツタイプを指定して保存すると、この
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "EmDashでコンテンツを保存すると、影響を受けるページは自動的に更新されます。この操作は、外部からのデータベース更新や移行の後、またはパージに失敗したときに使用してください。"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -14034,7 +14034,7 @@ msgstr "一部のコンテンツタイプでは検索が無効になります"
 
 #: packages/admin/src/components/menus/LinkField.tsx:272
 msgid "Search your site, or enter a URL"
-msgstr ""
+msgstr "サイト内を検索、またはURLを入力"
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14237,7 +14237,7 @@ msgstr "コンテンツを選択"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr ""
+msgstr "ダークモード用の画像を選択"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14610,7 +14610,7 @@ msgstr "古い版を表示"
 
 #: packages/admin/src/components/menus/LinkField.tsx:274
 msgid "Show pages"
-msgstr ""
+msgstr "ページを表示"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -15533,11 +15533,11 @@ msgstr "ビルド来歴は、このリリースとパッケージに一致して
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "キャッシュの無効化リクエストに失敗しました。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "キャッシュの無効化リクエストが拒否されました。対象とパージの上限を確認してください。"
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -15969,7 +15969,7 @@ msgstr "テーマ"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr ""
+msgstr "テーマはgetMenu(\"{0}\")でこのメニューを読み込みます"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
@@ -16053,7 +16053,7 @@ msgstr "この操作は取り消せません"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "サイト全体のEmDashのコンテンツとサイト共通要素のキャッシュをクリアします。この操作で発生するパージリクエストは、キャッシュプロバイダーのレート制限の対象になります。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -16228,7 +16228,7 @@ msgstr "これはカスタムセクションです。"
 
 #: packages/admin/src/components/menus/LinkField.tsx:320
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
-msgstr ""
+msgstr "これは{matchName}ページのURLを直接入力したリンクです。ページのURLが変わるとリンク切れになります。"
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16545,7 +16545,7 @@ msgstr "項目をつかむには、スペースキーまたはEnterキーを押�
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "項目をつかむには、スペースキーを押します。上下の矢印キーで移動し、左右の矢印キーで階層の深さを変更します。もう一度スペースキーを押して配置するか、Escキーでキャンセルします。"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16606,7 +16606,7 @@ msgstr "最上部"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
 msgid "Top level"
-msgstr ""
+msgstr "最上位"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -17118,7 +17118,7 @@ msgstr "コンテンツURLを更新中…"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:112
 msgid "Updating guide"
-msgstr ""
+msgstr "更新ガイド"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -17394,7 +17394,7 @@ msgstr "先頭は半角英小文字にし、半角英小文字・数字・アン
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr ""
+msgstr "ページにリンク"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
@@ -18083,7 +18083,7 @@ msgstr "この画像を編集する権限がありません。"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "キャッシュを無効化する権限がありません。"
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
@@ -18157,7 +18157,7 @@ msgstr "オフラインです"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:138
 msgid "You're on <0>{current}</0>"
-msgstr ""
+msgstr "現在のバージョン：<0>{current}</0>"
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
