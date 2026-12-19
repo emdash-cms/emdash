@@ -1512,15 +1512,55 @@ describe("ContentList", () => {
 			await expect.element(firstRowCell("Bylines")).toBeEmptyDOMElement();
 		});
 
-		it("shows a byline's avatar from the media library", async () => {
-			const items = [makeItem({ bylines: [credit("ada", "Ada Lovelace", "ada.png")] })];
+		it("marks a byline inferred from the entry's author as automatic", async () => {
+			const items = [
+				makeItem({ bylines: [{ ...credit("dev", "Dev Admin"), source: "inferred" as const }] }),
+			];
 			await render(<ContentList {...defaultProps} items={items} />);
 
 			const cell = firstRowCell("Bylines");
-			await expect.element(cell).toHaveAccessibleName("Ada Lovelace");
-			expect(cell.element().querySelector("img")?.getAttribute("src")).toBe(
-				"/_emdash/api/media/file/ada.png",
-			);
+			await expect.element(cell.getByText("(automatic)", { exact: true })).toBeVisible();
+			await expect.element(cell).toHaveAccessibleName("Dev Admin (automatic)");
+		});
+
+		it("shows at most three avatars and counts the rest", async () => {
+			const names = [
+				"Ada Lovelace",
+				"Grace Hopper",
+				"Alan Turing",
+				"Edsger Dijkstra",
+				"Barbara Liskov",
+			];
+			const items = [
+				makeItem({ bylines: names.map((name, index) => credit(`byline_${index}`, name)) }),
+			];
+			await render(<ContentList {...defaultProps} items={items} />);
+
+			const cell = firstRowCell("Bylines");
+			await expect.element(cell.getByText("+4", { exact: true })).toBeVisible();
+			expect(cell.element().querySelectorAll("[data-byline-avatar]")).toHaveLength(3);
+		});
+
+		it("loads a small rendition of a byline's avatar, then the original if that fails", async () => {
+			const requested: string[] = [];
+			const recordFailure = (event: Event) => {
+				if (event.target instanceof HTMLImageElement) requested.push(event.target.src);
+			};
+			document.addEventListener("error", recordFailure, true);
+			try {
+				const items = [makeItem({ bylines: [credit("ada", "Ada Lovelace", "ada.png")] })];
+				await render(<ContentList {...defaultProps} items={items} />);
+
+				const original = `${location.origin}/_emdash/api/media/file/ada.png`;
+				await expect.poll(() => requested).toHaveLength(2);
+				const rendition = new URL(requested[0]!);
+				expect(rendition.pathname).toBe("/_image");
+				expect(rendition.searchParams.get("href")).toBe(original);
+				expect(rendition.searchParams.get("w")).toBe("40");
+				expect(requested[1]).toBe(original);
+			} finally {
+				document.removeEventListener("error", recordFailure, true);
+			}
 		});
 	});
 

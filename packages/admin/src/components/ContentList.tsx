@@ -379,6 +379,7 @@ export function ContentList({
 	const paginatedItems = paged
 		? filteredItems
 		: filteredItems.slice(clampedPage * PAGE_SIZE, (clampedPage + 1) * PAGE_SIZE);
+	const bylineSlots = bylineAvatarSlots(paginatedItems);
 
 	// Auto-fetch the next API page when the user is on a client page whose
 	// items haven't been loaded yet. Skip during client-side search because
@@ -891,6 +892,7 @@ export function ContentList({
 										key={item.id}
 										item={item}
 										visibleItems={paginatedItems}
+										bylineSlots={bylineSlots}
 										collection={collection}
 										onDelete={deleteRow}
 										onDuplicate={!canDuplicate || canDuplicate(item) ? onDuplicate : undefined}
@@ -1525,6 +1527,7 @@ function renderItemCount({
 interface ContentListItemProps {
 	item: ContentItem;
 	visibleItems: readonly ContentItem[];
+	bylineSlots: number;
 	collection: string;
 	onDelete?: RowRequest;
 	onDuplicate?: (id: string) => void;
@@ -1545,6 +1548,7 @@ interface ContentListItemProps {
 function ContentListItem({
 	item,
 	visibleItems,
+	bylineSlots,
 	collection,
 	onDelete,
 	onDuplicate,
@@ -1625,7 +1629,7 @@ function ContentListItem({
 				/>
 			))}
 			<td className="max-w-56" {...tertiaryColumn}>
-				<ContentBylines credits={credits} slots={bylineAvatarSlots(visibleItems)} />
+				<ContentBylines credits={credits} slots={bylineSlots} />
 			</td>
 			<td {...tertiaryColumn}>{statusBadge}</td>
 			{showLocale && <td {...tertiaryColumn}>{localeChip}</td>}

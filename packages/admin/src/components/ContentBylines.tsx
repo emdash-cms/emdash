@@ -1,8 +1,8 @@
 import { Tooltip } from "@cloudflare/kumo";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 
 import type { ContentItem } from "../lib/api.js";
-import { localMediaFileUrl } from "../lib/media-utils.js";
+import { getMediaThumbnailUrl, localMediaFileUrl } from "../lib/media-utils.js";
 import { UserAvatar } from "./UserAvatar.js";
 
 type Credit = NonNullable<ContentItem["bylines"]>[number];
@@ -18,6 +18,7 @@ const LIFT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SETTLE_EASE = "cubic-bezier(0.34, 3.85, 0.64, 1)";
 
 const AVATAR_SELECTOR = "[data-byline-avatar]";
+const SVG_KEY = /\.svg$/i;
 
 function formatBylineNames(credits: readonly Credit[], locale: string): string {
 	return new Intl.ListFormat(locale, { type: "conjunction" }).format(
@@ -48,33 +49,47 @@ export function ContentBylines({
 				onPointerOver={(event) => {
 					const avatar = avatarOf(event.currentTarget, event.target);
 					if (avatar) lift(event.currentTarget, avatar);
+					else settle(event.currentTarget);
 				}}
 				onPointerLeave={(event) => settle(event.currentTarget)}
 			>
-				{credits.slice(0, MAX_AVATARS).map(({ byline }, index) => (
-					<Tooltip
-						key={byline.id}
-						content={<bdi>{byline.displayName}</bdi>}
-						render={
-							<span
-								data-byline-avatar=""
-								className="inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint"
-								style={index > 0 ? { marginInlineStart: -AVATAR_OVERLAP_PX } : undefined}
-							>
-								<UserAvatar
-									size={AVATAR_PX}
-									user={{
-										id: byline.id,
-										name: byline.displayName,
-										avatarUrl: byline.avatarStorageKey
-											? localMediaFileUrl(byline.avatarStorageKey) || null
-											: null,
-									}}
-								/>
-							</span>
-						}
-					/>
-				))}
+				{credits.slice(0, MAX_AVATARS).map(({ byline, source }, index) => {
+					const { displayName } = byline;
+					const avatar = byline.avatarStorageKey ? avatarUrls(byline.avatarStorageKey) : null;
+					return (
+						<Tooltip
+							key={byline.id}
+							content={
+								source === "inferred" ? (
+									<Trans>
+										<bdi>{displayName}</bdi> (automatic)
+									</Trans>
+								) : (
+									<bdi>{displayName}</bdi>
+								)
+							}
+							render={
+								<span
+									data-byline-avatar=""
+									className="inline-flex rounded-full"
+									style={index > 0 ? { marginInlineStart: -AVATAR_OVERLAP_PX } : undefined}
+								>
+									<span className="inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint">
+										<UserAvatar
+											size={AVATAR_PX}
+											user={{
+												id: byline.translationGroup ?? byline.id,
+												name: displayName,
+												avatarUrl: avatar?.thumbnail ?? null,
+											}}
+											fallbackAvatarUrl={avatar?.original}
+										/>
+									</span>
+								</span>
+							}
+						/>
+					);
+				})}
 			</div>
 			<ContentBylineNames credits={credits} />
 		</div>
@@ -87,17 +102,31 @@ export function ContentBylineNames({ credits }: { credits: readonly Credit[] }) 
 	if (!first) return null;
 
 	const names = formatBylineNames(credits, i18n.locale);
+	const automatic = first.source === "inferred";
+	const label = automatic ? t`${names} (automatic)` : names;
 	const more = credits.length - 1;
 
 	return (
 		<span className="min-w-0 @2xl:flex">
-			<span aria-hidden="true" className="min-w-0 @max-2xl:wrap-anywhere @2xl:flex" title={names}>
+			<span aria-hidden="true" className="min-w-0 @max-2xl:wrap-anywhere @2xl:flex" title={label}>
 				<bdi className="@2xl:truncate">{first.byline.displayName}</bdi>
-				{more > 0 && <span className="ms-1 shrink-0 text-kumo-subtle">{t`+${more}`}</span>}
+				{(automatic || more > 0) && (
+					<span className="ms-1 shrink-0 text-kumo-subtle">
+						{automatic ? t`(automatic)` : t`+${more}`}
+					</span>
+				)}
 			</span>
-			<span className="sr-only">{names}</span>
+			{/* RowMeta sets white-space on its descendants; sr-only text must not wrap. */}
+			<span className="sr-only whitespace-nowrap!">{label}</span>
 		</span>
 	);
+}
+
+function avatarUrls(storageKey: string) {
+	const original = localMediaFileUrl(storageKey);
+	if (!original) return null;
+	const mimeType = SVG_KEY.test(storageKey) ? "image/svg+xml" : "image/*";
+	return { original, thumbnail: getMediaThumbnailUrl(original, mimeType, AVATAR_PX * 2) };
 }
 
 function avatarOf(group: HTMLElement, target: EventTarget): HTMLElement | null {
