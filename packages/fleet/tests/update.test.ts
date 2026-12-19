@@ -1379,6 +1379,12 @@ describe("update: waves and selection", () => {
 				"ssh://git@git.example.test/agency/harbour",
 				"ssh://git@git.example.test:22/agency/harbour",
 			],
+			[
+				"Git's other name for an SSH URL",
+				"ssh://git@git.example.test/agency/harbour",
+				"git+ssh://git@git.example.test/agency/harbour.git",
+			],
+			["a file URL of its path", "/srv/git/agency/harbour.git", "file:///srv/git/agency/harbour"],
 		])("knows a repository that a second site names with %s", async (_case, first, second) => {
 			expect(await stopFor(first, second)).toMatchObject({ code: "REPOSITORY_SHARED" });
 		});
@@ -1399,6 +1405,7 @@ describe("update: waves and selection", () => {
 				"https://github.com/agency/harbour",
 				"https://github.com:8443/agency/harbour",
 			],
+			["a file URL that is no path", "/srv/git/agency/harbour", "file:///srv/git/agency%2Fharbour"],
 		])("takes %s for a second repository", async (_case, first, second) => {
 			expect(await stopFor(first, second)).toMatchObject({ code: "GIT_MISSING" });
 		});

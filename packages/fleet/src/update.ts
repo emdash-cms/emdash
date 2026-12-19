@@ -1,5 +1,6 @@
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
 	alreadyPushed,
@@ -18,6 +19,7 @@ import {
 import { credentialVariables, passedVariables, repositoryCodeEnvironment } from "./child-env.js";
 import {
 	BRANCH_NAME_PATTERN,
+	SSH_SCHEME_ALIASES,
 	type FleetSite,
 	type LoadedFleet,
 	type SiteLayout,
@@ -76,6 +78,7 @@ const TABLE_BREAK_PATTERN = /[|\r\n]/g;
 // GitHub reads the names of an owner and a repository without regard to case,
 // and serves one repository under the same name over HTTPS and SSH.
 const CASELESS_HOSTS = new Set(["github.com"]);
+const SSH_ALIASES = new Set<string>(SSH_SCHEME_ALIASES);
 // `user@host:path`, which Git reads as SSH. A slash before the colon makes it
 // a path, and so does a single letter, which is a drive on Windows.
 const SCP_ADDRESS_PATTERN = /^(?:[^/:@]+@)?([^/:@]{2,}):(?!\/\/)(.+)$/;
@@ -910,8 +913,10 @@ function checkOptions(options: UpdateOptions): void {
 
 /**
  * An address without a trailing slash or `.git`, and a URL also with its host
- * in lower case and without the port its scheme uses anyway. A repository on
- * a host in `CASELESS_HOSTS` has one key for every way to reach it.
+ * in lower case and without the port its scheme uses anyway. A `file:` URL
+ * has the key of its path, and an SSH URL one key for each of Git's names for
+ * its scheme. A repository on a host in `CASELESS_HOSTS` has one key for
+ * every way to reach it.
  */
 function repositoryKey(address: string): string {
 	const bare = (text: string) =>
@@ -927,12 +932,20 @@ function repositoryKey(address: string): string {
 	} catch {
 		return bare(address);
 	}
+	if (url.protocol === "file:" && url.hostname === "") {
+		try {
+			return repositoryKey(fileURLToPath(url));
+		} catch {
+			// Not every file URL names a path: this one keeps the key of a URL.
+		}
+	}
+	const protocol = SSH_ALIASES.has(url.protocol) ? "ssh:" : url.protocol;
 	const hostname = url.hostname.toLowerCase();
 	const path = bare(url.pathname);
-	const port = url.protocol === "ssh:" && url.port === "22" ? "" : url.port;
+	const port = protocol === "ssh:" && url.port === "22" ? "" : url.port;
 	if (CASELESS_HOSTS.has(hostname) && port === "") return `${hostname}${path.toLowerCase()}`;
 	const user = url.username ? `${url.username}@` : "";
-	return `${url.protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
+	return `${protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
 }
 
 function requireOwnRepositories(sites: FleetSite[]): void {

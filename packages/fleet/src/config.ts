@@ -26,10 +26,12 @@ export const BRANCH_NAME_PATTERN = /^(?![-/.])(?!.*(?:\.\.|\/\/|@\{))[A-Za-z0-9.
 const URL_ADDRESS_PATTERN = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
 /** The protocols the tool lets Git fetch and push over. */
 export const GIT_PROTOCOLS = ["file", "http", "https", "ssh"] as const;
-// `git+ssh` and `ssh+git` are Git's other names for `ssh`.
-const REPOSITORY_SCHEMES = new Set(
-	[...GIT_PROTOCOLS, "git+ssh", "ssh+git"].map((protocol) => `${protocol}:`),
-);
+/** Git's other names for the scheme of an SSH URL. */
+export const SSH_SCHEME_ALIASES = ["git+ssh:", "ssh+git:"] as const;
+const REPOSITORY_SCHEMES = new Set<string>([
+	...GIT_PROTOCOLS.map((protocol) => `${protocol}:`),
+	...SSH_SCHEME_ALIASES,
+]);
 // Git reads `<transport>::<address>` as a program to run.
 const REMOTE_HELPER_PATTERN = /^[A-Za-z0-9+.-]+::/;
 // oxlint-disable-next-line no-control-regex -- a repository address holds no control character
