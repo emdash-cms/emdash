@@ -655,14 +655,14 @@ function fieldTypeToTypeScript(field: {
 		case "select":
 			const options = field.validation?.options;
 			if (options && options.length > 0) {
-				return options.map((o) => `"${o}"`).join(" | ");
+				return options.map((o) => JSON.stringify(o)).join(" | ");
 			}
 			return "string";
 
 		case "multiSelect":
 			const multiOptions = field.validation?.options;
 			if (multiOptions && multiOptions.length > 0) {
-				return `(${multiOptions.map((o) => `"${o}"`).join(" | ")})[]`;
+				return `(${multiOptions.map((o) => JSON.stringify(o)).join(" | ")})[]`;
 			}
 			return "string[]";
 
