@@ -231,34 +231,52 @@ describe("adopt: a repo site's repository", () => {
 		expect(JSON.stringify(result)).not.toContain(GITHUB_TOKEN);
 	});
 
-	it("cuts a long line of the host's answer only after it took the token out of it", async () => {
+	describe("a host's answer with long lines that hold its token", () => {
 		const token = "zqxjv-9f3k7d1b5m2p8r4t6w0y";
-		const example: RepositoryHost = {
-			name: "Example Git",
-			origin: "https://git.example.com",
-			credentialEnv: ["EXAMPLE_TOKEN"],
-			withContext: () => example,
-			async findRepository() {
-				throw new RepositoryHostError(
-					"HOST_ERROR",
-					Array.from(
-						{ length: 8 },
-						(_, shift) => "x".repeat(shift * 3) + token.repeat(40) + "y".repeat(100_000),
-					).join("\n"),
-				);
-			},
+		const answer = Array.from(
+			{ length: 8 },
+			(_, shift) => "x".repeat(shift * 3) + token.repeat(40) + "y".repeat(100_000),
+		).join("\n");
+
+		const adoptWith = (findRepository: RepositoryHost["findRepository"]) => {
+			const example: RepositoryHost = {
+				name: "Example Git",
+				origin: "https://git.example.com",
+				credentialEnv: ["EXAMPLE_TOKEN"],
+				withContext: () => example,
+				findRepository,
+			};
+			const fleet = fleetOf(
+				{ harbour: { repository: "https://git.example.com/agency/harbour.git" } },
+				[example],
+			);
+			return adoptOne(fleet, { EXAMPLE_TOKEN: token });
 		};
-		const fleet = fleetOf(
-			{ harbour: { repository: "https://git.example.com/agency/harbour.git" } },
-			[example],
-		);
 
-		const result = await adoptOne(fleet, { EXAMPLE_TOKEN: token });
+		it("is cut in an error only after the token is taken out of it", async () => {
+			const result = await adoptWith(async () => {
+				throw new RepositoryHostError("HOST_ERROR", answer);
+			});
 
-		expect(result.sites[0]!.error).toMatchObject({ code: "HOST_ERROR" });
-		expect(result.sites[0]!.error!.message).toContain("[redacted]");
-		expect(JSON.stringify(result).length).toBeLessThan(20_000);
-		expect(JSON.stringify(result)).not.toContain("zqx");
+			expect(result.sites[0]!.error).toMatchObject({ code: "HOST_ERROR" });
+			expect(result.sites[0]!.error!.message).toContain("[redacted]");
+			expect(JSON.stringify(result).length).toBeLessThan(20_000);
+			expect(JSON.stringify(result)).not.toContain("zqx");
+		});
+
+		it("is cut in a step's detail only after the token is taken out of it", async () => {
+			const result = await adoptWith(async () => ({
+				repository: answer,
+				cloneUrl: "https://git.example.com/agency/harbour.git",
+				defaultBranch: "main",
+				empty: false,
+			}));
+
+			expect(result.sites[0]!.status).toBe("done");
+			expect(result.sites[0]!.steps.at(-1)!.detail).toContain("found [redacted]");
+			expect(JSON.stringify(result).length).toBeLessThan(20_000);
+			expect(JSON.stringify(result)).not.toContain("zqx");
+		});
 	});
 
 	it("stops before any request when no host handles the repository or its token isn't set", async () => {

@@ -1105,6 +1105,28 @@ describe("update: the wait", () => {
 		expect(result.sites[0]?.pullRequest?.state).toBe("open");
 	});
 
+	it("cuts a long line of the host's answer in the wait's detail only after it took the token out of it", async () => {
+		const answer = Array.from(
+			{ length: 8 },
+			(_, shift) => "x".repeat(shift * 3) + HOST_TOKEN.repeat(40) + "y".repeat(100_000),
+		).join("\n");
+		const flaky = failingFromRead(
+			localRepositoryHost({ root, credentialEnv: ["LOCAL_HOST_TOKEN"] }),
+			2,
+			new RepositoryHostError("HOST_ERROR", answer),
+		);
+		const test = testFleet(root, { harbour: {} }, { config: { repositoryHosts: [flaky] } });
+		await test.git.createRepository("agency/harbour", siteFiles());
+		test.running.set("harbour", "merged");
+
+		const result = await run(test);
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(detail(result.sites[0], "wait")).toContain("couldn't be read again: [redacted]");
+		expect(JSON.stringify(result).length).toBeLessThan(20_000);
+		expect(JSON.stringify(result)).not.toContain(HOST_TOKEN.slice(0, 12));
+	});
+
 	it("leaves the pull request alone until the host's rate limit allows a request again", async () => {
 		const counter = { reads: 0 };
 		const limited = failingFromRead(
