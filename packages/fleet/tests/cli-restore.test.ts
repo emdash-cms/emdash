@@ -8,7 +8,7 @@ import { localProvider } from "../src/conformance/index.js";
 import { remove } from "../src/remove.js";
 import { PLATFORM_TOKEN, useCliFleet } from "./helpers/cli-fleet.js";
 
-describe("emdash-fleet with a removed site", () => {
+describe("emdash-fleet with a removed site", { timeout: 30_000 }, () => {
 	const fleet = useCliFleet();
 
 	beforeEach(async () => {

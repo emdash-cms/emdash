@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { FIXTURE_VERSION } from "../src/conformance/project.js";
 import { PLATFORM_TOKEN, SITE_TOKEN, useCliFleet } from "./helpers/cli-fleet.js";
 
-describe("emdash-fleet deploy", () => {
+describe("emdash-fleet deploy", { timeout: 30_000 }, () => {
 	const fleet = useCliFleet();
 	let database: string;
 

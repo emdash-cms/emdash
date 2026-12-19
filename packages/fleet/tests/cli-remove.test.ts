@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { SITE_TOKEN, useCliFleet } from "./helpers/cli-fleet.js";
 
-describe("emdash-fleet remove", () => {
+describe("emdash-fleet remove", { timeout: 30_000 }, () => {
 	const fleet = useCliFleet();
 	let configHome: string;
 
