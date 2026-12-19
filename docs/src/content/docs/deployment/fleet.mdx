@@ -123,13 +123,15 @@ The commands read the token from `CLOUDFLARE_API_TOKEN`, in the environment or i
 
 </Steps>
 
-Setup is complete before the site has a public address: the Worker gets its custom domain only after its database holds the first Admin. A new site starts in staging, like a site set up through the wizard, and goes live when its Admin selects **Go live**.
+Setup is complete before the site has a public address: the Worker gets its custom domain only after its database holds the first Admin. A new site starts in staging, like a site set up through the wizard, and goes live when its Admin selects **Go live**. As in the wizard, seed content that names no locale of its own gets the default locale of the project's `i18n` config.
 
 `provision` writes each site's deployment config to `.emdash/fleet/<key>/` beside `fleet.config.ts`. For a project with `cloudflare.config.ts`, that's a copy of the build in `.cloudflare/output/v1/` with the site's own Worker config, and the copy links the build's files where the file system allows it. For a project with a Wrangler config, it's a `wrangler.json`. The config is generated from the build on every run, so add `.emdash/` to `.gitignore`.
 
 ### The sign-in link
 
 The link lets anyone who reads it sign in as the Admin until it is used or expires. `provision` prints it only on an interactive terminal. In a CI job, the step reports `waiting` and the command exits with code 3. Pass `--print-sign-in-link` to print the link there, or run `provision <key>` again on a terminal: while the Admin has no passkey, each run issues a new link.
+
+When the site's `url` uses plain `http`, other than on `localhost` or a loopback address, `provision` issues no link and the step reports `waiting`: opening the link would send its token unencrypted, and a browser adds no passkey on such a site. Give the site an `https` URL and run `provision <key>` again.
 
 Right after the domain is attached, the computer that runs `provision` can get the answer that the hostname doesn't exist, from an earlier lookup or from the command's own first request, and keep it for up to the zone's negative caching time. `provision` then reaches the site through the zone's nameservers and says so in the health step. A browser on that computer opens the link once that answer has expired.
 
@@ -161,6 +163,10 @@ A shared D1 database or KV namespace needs its ID in the project's config, `clou
 
 The provider creates D1 databases, R2 buckets and KV namespaces. When the project binds a Vectorize index, an AI Search instance or namespace, a Hyperdrive configuration, a queue, an Analytics Engine dataset, an Agent Memory namespace, an Artifacts namespace or a Pipelines stream, `provision` stops and names the binding, because every site would use the same resource. To share it between the sites, list the binding in `sharedBindings`.
 
+`provision` also stops at a project that defines a Workflow or consumes a queue, and `sharedBindings` doesn't change that: a Workflow's name is unique in the account and a queue has one consumer, so the sites can't share one, and the provider doesn't give each site its own. A binding to another Worker's Workflow stays as it is.
+
+The provider creates each site's D1 databases and R2 buckets without a jurisdiction, so `provision` also stops at a D1 or R2 binding that names one. The site's own database and media bucket always stop it, even when `sharedBindings` lists them. Another binding listed in `sharedBindings` keeps the project's database or bucket, jurisdiction included, and doesn't stop it.
+
 The **storage** step fails when a derived name is another site's database, bucket or session namespace, as with a binding `CACHE` on the site `shop` beside a site `shop-cache`. Name another resource for the binding under `resources.otherStorage` in the entry, or list the binding in `sharedBindings`.
 
 ## Finish a run that stopped
@@ -183,7 +189,7 @@ To delete the resources of a site nobody has used yet, run `reconcile --abandon`
 npx emdash-fleet reconcile --abandon bakery
 ```
 
-The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the storage that the site's entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, it can't tell which other storage the site has and deletes nothing: build the project first.
+The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the media storage, session store and other storage that the site's entry names under `resources`, because something else can use them: another site's entry can name the same storage, and storage the entry names can be in use outside the fleet. It deletes the Worker and the database even when the entry names them. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, or when the provider refuses one of the site's storage names, it can't tell which other storage the site has and deletes nothing: build the project first, or run `provision <key> --dry-run` to see the name it refuses.
 
 ### A database that belongs to another site
 
@@ -307,6 +313,8 @@ npx emdash-fleet adopt bakery
 ```
 
 `adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
+
+When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `adopt`, `provision`, `deploy` and `update` send them with their health requests, to an `https` URL only.
 
 When the site's resources don't have the derived names, name them in the entry:
 
@@ -634,6 +642,8 @@ A later run does the following:
 | The same, and its pull request is merged, or closed for another release | Fails the site. Delete the branch, then run `update` again.                       |
 | The pull request for this release was closed without merging            | Skips the site. `--reopen` opens a new pull request, and so does a newer release. |
 
+When `update` sets a pull request's text again, a description that someone edited on the Git host gets the tool's text back.
+
 ### What update runs on your machine
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
@@ -697,7 +707,7 @@ The site's line names the reason, and `--json` adds an error code:
 
 `remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
 
-The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
+The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing. For a site whose `url` is plain `http` on another machine, it does the same: the token goes to an `https` URL only.
 
 <Steps>
 

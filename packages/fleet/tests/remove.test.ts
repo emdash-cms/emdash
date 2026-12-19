@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -451,7 +451,10 @@ describe("remove", () => {
 
 		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
 
-		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(refused).toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("SITE_TOKEN holds a line break"),
+		});
 		expect(String(refused)).not.toContain("ec_pat_first_line");
 		expect(String(refused)).not.toContain("second_line");
 		expect(removal.exports).toEqual([]);
@@ -470,9 +473,58 @@ describe("remove", () => {
 
 		const refused = await remove(loaded, "bakery", options).catch((error: unknown) => error);
 
-		expect(refused).toMatchObject({ code: "REMOVE_REFUSED" });
+		expect(refused).toMatchObject({
+			code: "CREDENTIAL_UNSENDABLE",
+			message: expect.stringContaining(
+				"the stored header CF-Access-Client-Secret holds a line break",
+			),
+		});
 		expect(String(refused)).not.toContain("bakery-secret");
 		expect(String(refused)).not.toContain("wrapped-line");
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("refuses a token variable that is set but empty, although a token is stored", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: EXPORT_TOKEN,
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+		});
+		const before = await run.inspect(loaded);
+
+		await expect(
+			remove(loaded, "bakery", removal.options({ env: { ...run.platform.env, SITE_TOKEN: "" } })),
+		).rejects.toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("SITE_TOKEN is set but empty"),
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+	});
+
+	it("sends no token to a site whose url isn't an https address, and says so as it is", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const plain: LoadedFleet = {
+			...loaded,
+			sites: loaded.sites.map((site) => ({ ...site, url: "http://bakery.example.com" })),
+		};
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		const sent: Headers[] = [];
+		options.dependencies!.fetch = async (input, init) => {
+			sent.push(new Headers(init?.headers));
+			return site(input, init);
+		};
+
+		await expect(remove(plain, "bakery", options)).rejects.toMatchObject({
+			code: "REQUEST_NOT_SENT",
+			message:
+				"\"bakery\" wasn't removed: http://bakery.example.com isn't an https address, so no token or stored header is sent to it; set the site's url to its https address. Nothing was changed.",
+		});
+
+		expect(sent.some((headers) => headers.has("authorization"))).toBe(false);
 		expect(removal.exports).toEqual([]);
 	});
 
@@ -573,9 +625,9 @@ describe("the export process", () => {
 		return path;
 	}
 
-	const exported = (output: string) => ({
-		site: { key: "bakery", url: "https://bakery.example.com" } as never,
-		url: "https://bakery.example.com",
+	const exported = (output: string, url = "https://bakery.example.com") => ({
+		site: { key: "bakery", url } as never,
+		url,
 		output,
 		env: { ...process.env, EMDASH_TOKEN: EXPORT_TOKEN } as Record<string, string>,
 	});
@@ -614,6 +666,60 @@ process.exit(1);`,
 			cliExporter(cli, 300).export(exported(join(dir, "bakery.emdash"))),
 		).rejects.toThrow("emdash site export didn't finish within 0.3 seconds and was stopped");
 	});
+
+	it("starts no export for a site on plain http elsewhere", async () => {
+		const started = join(dir, "started");
+		const cli = await stub(
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(started)}, "");\n`,
+		);
+
+		await expect(
+			cliExporter(cli).export(exported(join(dir, "bakery.emdash"), "http://bakery.example.com")),
+		).rejects.toThrow("http://bakery.example.com isn't an https address, so no token");
+
+		expect(existsSync(started)).toBe(false);
+	});
+
+	it("runs the export for a site on this machine over plain http", async () => {
+		const cli = await stub(
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(process.argv.at(-2), "package");\n`,
+		);
+		const output = join(dir, "bakery.emdash");
+
+		await cliExporter(cli).export(exported(output, "http://localhost:4321"));
+
+		expect(existsSync(output)).toBe(true);
+	});
+
+	it.for(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+		"stops the export on %s, then passes the signal on",
+		async (signal) => {
+			const pidFile = join(dir, "export.pid");
+			const cli = await stub(
+				`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pidFile)}, String(process.pid));\nsetTimeout(() => {}, 10_000);\n`,
+			);
+			const realKill = process.kill.bind(process);
+			const kill = vi
+				.spyOn(process, "kill")
+				.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+			const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+			const listeners = signals.map((name) => process.listenerCount(name));
+			try {
+				const exporting = cliExporter(cli).export(exported(join(dir, "bakery.emdash")));
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				const pid = Number(readFileSync(pidFile, "utf8"));
+
+				process.emit(signal, signal);
+
+				await expect(exporting).rejects.toThrow("emdash site export failed");
+				await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+				expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				expect(signals.map((name) => process.listenerCount(name))).toEqual(listeners);
+			} finally {
+				kill.mockRestore();
+			}
+		},
+	);
 
 	it("reports what a failed export printed", async () => {
 		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);

@@ -132,6 +132,7 @@ export function removeTests(run: ConformanceRun, commands: CommandRun): void {
 
 	it("finishes on a second run after a step failed, without a token and without a second export", async () => {
 		const loaded = await provisioned();
+		const scheduled = (await run.inspect(loaded)).found.schedule !== undefined;
 		run.observed.failNext = "detachDomain";
 
 		const first = await remove(loaded, "bakery", removal.options());
@@ -155,7 +156,7 @@ export function removeTests(run: ConformanceRun, commands: CommandRun): void {
 			"export skipped",
 			"marker skipped",
 			"domain done",
-			"schedule done",
+			`schedule ${scheduled ? "done" : "skipped"}`,
 		]);
 		expect(second.sites[0]).toMatchObject({ status: "done", removedAt: REMOVED_AT });
 		expect(second.sites[0]?.steps[1]?.detail).toContain("isn't in that export");

@@ -1,6 +1,7 @@
 import { UPDATE_BRANCH } from "./checkout.js";
 import type { FleetSite, LoadedFleet } from "./config.js";
-import type { FleetEnv } from "./env.js";
+import { envVariable, type FleetEnv } from "./env.js";
+import { FleetUsageError } from "./errors.js";
 import { siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import { RepositoryHostError, repositoryHostFor, type RepositoryHost } from "./repository-host.js";
@@ -18,9 +19,26 @@ export interface PullRequestReader {
  * Reads the newest pull request for the update branch from each site's
  * repository host and reports it while it is open. A site gets no step when
  * it has no repository, and a skipped one when its host has no pull requests
- * or no token. It changes nothing on the Git host.
+ * or no token. Throws when the host of one of `sites` has a token variable
+ * that is set but empty. It changes nothing on the Git host.
  */
-export function pullRequestReader(fleet: LoadedFleet, env: FleetEnv): PullRequestReader {
+export function pullRequestReader(
+	fleet: LoadedFleet,
+	env: FleetEnv,
+	sites: readonly FleetSite[],
+): PullRequestReader {
+	for (const site of sites) {
+		if (site.layout !== "repo" || !site.repository) continue;
+		const host = repositoryHostFor(fleet, site);
+		if (!host?.pullRequest) continue;
+		const empty = host.credentialEnv.find((name) => envVariable(env, name).state === "empty");
+		if (empty) {
+			throw new FleetUsageError(
+				"CREDENTIAL_MISSING",
+				`${empty} is set but empty. \`status\` reads update pull requests with it for the ${host.name} repository host: set it to the token, or unset it to leave the PULL REQUEST column out.`,
+			);
+		}
+	}
 	const bound = new Map<RepositoryHost, RepositoryHost>();
 	const limited = new Set<RepositoryHost>();
 	const redact = createRedactor();

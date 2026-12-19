@@ -1,11 +1,11 @@
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { loadFleetEnv } from "../src/env.js";
+import { envVariable, gitTracking, loadFleetEnv } from "../src/env.js";
 import { FleetUsageError } from "../src/errors.js";
 import { git as gitIn } from "./helpers/git.js";
 
@@ -170,6 +170,40 @@ describe("loadFleetEnv", () => {
 			},
 		);
 
+		it("stops at a file that Git tracks under the same name in another case", async (context) => {
+			await writeFile(join(dir, ".Env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			// A file system that tells `.Env` from `.env` has no `.env` to read here.
+			if (!existsSync(join(dir, ".env"))) return context.skip();
+			git("add", "--force", ".Env");
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
+		it("stops at a link to a file that Git tracks", async () => {
+			await writeFile(join(dir, "shared.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			git("add", "--force", "shared.env");
+			await symlink("shared.env", join(dir, ".env"));
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
+		it.skipIf(process.platform === "win32")("stops when Git doesn't answer in time", async () => {
+			const bin = join(dir, "bin");
+			await mkdir(bin);
+			await writeFile(join(bin, "git"), "#!/bin/sh\nexec sleep 5\n", { mode: 0o755 });
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			vi.stubEnv("PATH", `${bin}${delimiter}${process.env.PATH}`);
+
+			const error = await envError(gitTracking(join(dir, ".env"), { timeoutMs: 100 }));
+
+			expect(error.code).toBe("ENV_FILE_UNCHECKED");
+			expect(error.message).toContain("within 0.1 seconds");
+		});
+
 		it("reads a file that Git doesn't track", async () => {
 			await writeFile(join(dir, ".gitignore"), ".env\n");
 			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=secret\n");
@@ -202,5 +236,15 @@ describe("loadFleetEnv", () => {
 			expect(error.code).toBe("ENV_FILE_UNCHECKED");
 			expect(error.message).toContain(join(dir, ".env"));
 		});
+	});
+});
+
+describe("envVariable", () => {
+	it("tells a variable that is set but empty from one that isn't set", () => {
+		const env = { FILLED: "value", EMPTY: "" };
+
+		expect(envVariable(env, "FILLED")).toEqual({ state: "set", value: "value" });
+		expect(envVariable(env, "EMPTY")).toEqual({ state: "empty" });
+		expect(envVariable(env, "MISSING")).toEqual({ state: "unset" });
 	});
 });

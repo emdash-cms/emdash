@@ -1,19 +1,17 @@
 import { spawn } from "node:child_process";
-import { accessSync, constants, statSync } from "node:fs";
-import { delimiter, isAbsolute, join } from "node:path";
+import { delimiter, isAbsolute } from "node:path";
+
+import { onStopSignal } from "./stop-signals.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const KILL_GRACE_MS = 5000;
 // How long output is read after the command itself has ended.
 const DRAIN_GRACE_MS = 2000;
 const GROUPS = process.platform !== "win32";
-const PASSED_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const WINDOWS_SHIMS = new Set(["npm", "npx", "pnpm", "yarn"]);
-// What Windows tries for a command name that has no ending.
-const WINDOWS_ENDINGS = [".com", ".exe"];
 const SHELL_SAFE_PATTERN = /^[A-Za-z0-9@._=:/-]+$/;
 const TAIL_LINES = 8;
-const TAIL_LINE_LENGTH = 500;
+const LINE_LENGTH = 500;
 // oxlint-disable-next-line no-control-regex -- terminal escape sequences start with the ESC control character
 const ANSI_PATTERN = /\u001B\[[0-9;?]*[ -/]*[@-~]/g;
 
@@ -60,38 +58,6 @@ export function absolutePath(value: string): string {
 		.split(delimiter)
 		.filter((entry) => isAbsolute(entry))
 		.join(delimiter);
-}
-
-function isProgram(file: string): boolean {
-	try {
-		if (!statSync(file).isFile()) return false;
-		accessSync(file, constants.X_OK);
-		return true;
-	} catch {
-		return false;
-	}
-}
-
-/**
- * The file a command name stands for, from the absolute entries of `PATH`.
- * A process started by the bare name could be another file: Windows looks in
- * the working directory first, and a relative `PATH` entry is read from the
- * working directory on every system.
- */
-export function findProgram(command: string, env: Record<string, string | undefined>): string {
-	const windows = process.platform === "win32";
-	const path = windows
-		? Object.entries(env).find(([name]) => name.toUpperCase() === "PATH")?.[1]
-		: env.PATH;
-	const names = windows ? WINDOWS_ENDINGS.map((ending) => `${command}${ending}`) : [command];
-	for (const directory of absolutePath(path ?? "").split(delimiter)) {
-		if (directory === "") continue;
-		for (const name of names) {
-			const file = join(directory, name);
-			if (isProgram(file)) return file;
-		}
-	}
-	throw new ProcessStartError(command, true, { cause: undefined });
 }
 
 class Collector {
@@ -145,18 +111,24 @@ function end(): void {
 	endings.clear();
 }
 
-function passOn(signal: NodeJS.Signals): void {
+let unregister: (() => void) | undefined;
+
+function endOnSignal(): void {
 	end();
 	listen();
-	process.kill(process.pid, signal);
 }
 
 function listen(): void {
-	process.removeListener("exit", end);
-	for (const signal of PASSED_SIGNALS) process.removeListener(signal, passOn);
-	if (running.size === 0 && endings.size === 0) return;
-	process.once("exit", end);
-	for (const signal of PASSED_SIGNALS) process.once(signal, passOn);
+	const needed = running.size > 0 || endings.size > 0;
+	if (needed === (unregister !== undefined)) return;
+	if (needed) {
+		process.once("exit", end);
+		unregister = onStopSignal(endOnSignal);
+	} else {
+		process.removeListener("exit", end);
+		unregister?.();
+		unregister = undefined;
+	}
 }
 
 function track(pid: number): void {
@@ -280,7 +252,8 @@ export function runProcess(
 
 /**
  * The last lines of a tool's output, without terminal colours, for an error
- * message. A longer line keeps its start.
+ * message. A line keeps its whole length: `shortLines` cuts it once the
+ * message is redacted.
  */
 export function outputTail(output: ProcessOutput): string {
 	const text = (output.stderr.trim() || output.stdout.trim()).replace(ANSI_PATTERN, "");
@@ -289,8 +262,17 @@ export function outputTail(output: ProcessOutput): string {
 		.map((line) => line.trimEnd())
 		.filter((line) => line !== "")
 		.slice(-TAIL_LINES)
-		.map((line) =>
-			line.length > TAIL_LINE_LENGTH ? `${line.slice(0, TAIL_LINE_LENGTH)}...` : line,
-		)
+		.join("\n");
+}
+
+/**
+ * Cuts each line that is longer than a message can carry. It takes text that
+ * is redacted already: a cut through a secret leaves a start of it that no
+ * redactor knows.
+ */
+export function shortLines(text: string): string {
+	return text
+		.split("\n")
+		.map((line) => (line.length > LINE_LENGTH ? `${line.slice(0, LINE_LENGTH)}...` : line))
 		.join("\n");
 }

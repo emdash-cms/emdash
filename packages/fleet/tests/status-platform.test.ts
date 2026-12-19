@@ -233,6 +233,27 @@ describe("status with a provider", () => {
 		expect(sites.corner.requests.at(-1)?.headers.authorization).toBe("Bearer ec_pat_stored_token");
 	});
 
+	it("asks a removed site although a header stored for it can't be sent", async () => {
+		await createDatabases(["bakery"]);
+		saveCredentials(sites.bakery.url, {
+			accessToken: "ec_pat_stored_token",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret": "stored\nsecret" },
+		});
+
+		const result = await status(fleet(), { env: ENV, select: { sites: ["bakery"] } });
+
+		expect(result.sites[0]).toMatchObject({
+			key: "bakery",
+			status: "done",
+			removed: true,
+			reachable: true,
+		});
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(sites.bakery.requests.map((request) => request.path)).toEqual(["/_emdash/api/health"]);
+	});
+
 	it("counts every migration of the build as pending for a database that was never migrated", async () => {
 		const loaded = fleet();
 		const provider = loaded.provider!.withContext({
@@ -315,6 +336,18 @@ describe("status with a provider", () => {
 			error: { code: "SITE_UNREACHABLE" },
 		});
 		expect(result.sites[0]).not.toHaveProperty("removedAt");
+	});
+
+	it("stops before it asks any site when the provider's credential is set but empty", async () => {
+		await createDatabases();
+
+		await expect(status(fleet(), { env: { LOCAL_PLATFORM_TOKEN: "" } })).rejects.toMatchObject({
+			name: "FleetUsageError",
+			code: "CREDENTIAL_MISSING",
+			message: expect.stringContaining("LOCAL_PLATFORM_TOKEN is set but empty"),
+		});
+
+		for (const site of Object.values(sites)) expect(site.requests).toEqual([]);
 	});
 
 	it.each([

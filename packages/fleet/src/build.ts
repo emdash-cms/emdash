@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 
+import type { I18nConfig } from "emdash";
 import { z } from "zod";
 
 import type { FleetSite, LoadedFleet } from "./config.js";
@@ -11,9 +12,20 @@ import type { BuildInfo, FleetProvider } from "./provider.js";
 
 const MIGRATION_MANIFEST = join(".emdash", "migrations.json");
 
+// The project's locales as `astro build` records them: what setup needs to
+// store seed content without its own locale in the project's default locale.
+const i18nSchema = z.object({
+	defaultLocale: z.string().min(1),
+	locales: z.array(z.string().min(1)).min(1),
+	localeAliases: z.record(z.string(), z.string()).optional(),
+	fallback: z.record(z.string(), z.string()).optional(),
+	prefixDefaultLocale: z.boolean().optional(),
+});
+
 const manifestSchema = z.object({
 	emdashVersion: z.string().min(1).max(64),
 	migrationSet: z.object({ names: z.array(z.string()) }),
+	i18n: i18nSchema.nullable().optional(),
 });
 
 const packageSchema = z.object({ version: z.string() });
@@ -25,6 +37,8 @@ export interface ProjectBuild extends BuildInfo {
 	migrations: number;
 	/** Their names, in the order they run. */
 	migrationNames: string[];
+	/** The project's locales; `null` for a project without any, absent when the build doesn't say. */
+	i18n?: I18nConfig | null;
 }
 
 /** The directory of a site's Astro project: its `project`, relative to the fleet config. */
@@ -63,6 +77,7 @@ export async function readProjectBuild(projectDir: string): Promise<ProjectBuild
 		version: manifest.emdashVersion,
 		migrations: manifest.migrationSet.names.length,
 		migrationNames: manifest.migrationSet.names,
+		...(manifest.i18n === undefined ? {} : { i18n: manifest.i18n }),
 	};
 }
 

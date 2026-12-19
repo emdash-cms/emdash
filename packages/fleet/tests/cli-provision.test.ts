@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { localSiteFetch } from "../src/conformance/index.js";
 import { FIXTURE_VERSION, writeProjectFixture } from "../src/conformance/project.js";
-import { runCli } from "./helpers/cli.js";
+import { runCli, STDIN_TERMINAL, STRIP_TYPES } from "./helpers/cli.js";
 import { serve, stopServers, type TestServer } from "./helpers/sites.js";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -110,13 +110,19 @@ export default defineFleet({
 		);
 	}
 
-	function fleet(args: string[], env: Record<string, string> = {}) {
-		return runCli(args, dir, undefined, {
-			LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
-			EMDASH_TOKEN_BAKERY: SITE_TOKEN,
-			BAKERY_KEY: encryptionKey,
-			...env,
-		});
+	function fleet(args: string[], env: Record<string, string> = {}, input?: string) {
+		return runCli(
+			args,
+			dir,
+			input === undefined ? undefined : [...STRIP_TYPES, ...STDIN_TERMINAL],
+			{
+				LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN,
+				EMDASH_TOKEN_BAKERY: SITE_TOKEN,
+				BAKERY_KEY: encryptionKey,
+				...env,
+			},
+			input,
+		);
 	}
 
 	function platform(): {
@@ -219,6 +225,10 @@ export default defineFleet({
 		{ args: ["provision"], message: "Missing the site's key" },
 		{ args: ["provision", "bakery", "corner"], message: "Unexpected argument 'corner'" },
 		{ args: ["provision", "bakery"], message: '"bakery" has no Admin yet. Pass --admin <email>.' },
+		{
+			args: ["provision", "bakery", "--admin", "not-an-email"],
+			message: '--admin takes an email address, not "not-an-email"',
+		},
 		{ args: [...PROVISION, "--link-ttl", "2d"], message: "--link-ttl takes minutes or hours" },
 		{ args: [...PROVISION, "--link-ttl", "25h"], message: "1 minute to 24 hours" },
 		{ args: [...PROVISION, "--import", "site.emdash"], message: "Unknown option '--import'" },
@@ -233,6 +243,26 @@ export default defineFleet({
 		expect(result.stderr).toContain(message);
 		expect(result.code).toBe(2);
 		expect(existsSync(join(dir, "platform", "platform.json"))).toBe(false);
+	});
+
+	it("creates the Admin without the spaces around the --admin address", async () => {
+		const result = await fleet([
+			"provision",
+			"bakery",
+			"--admin",
+			"  owner@example.com  ",
+			"--print-sign-in-link",
+		]);
+
+		expect(result.code).toBe(0);
+		const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
+		try {
+			expect(database.prepare("SELECT email FROM users").all()).toEqual([
+				{ email: "owner@example.com" },
+			]);
+		} finally {
+			database.close();
+		}
 	});
 
 	it("stops when the key variable holds no valid key, and names the variable only", async () => {
@@ -266,20 +296,27 @@ export default defineFleet({
 		expect(result.stderr).toContain("LOCAL_PLATFORM_TOKEN isn't set");
 	});
 
-	it("keeps control characters from a site's database out of the terminal", async () => {
-		await fleet(PROVISION);
-		const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
-		database
-			.prepare("UPDATE options SET value = ? WHERE name = 'emdash:fleet'")
-			.run(JSON.stringify({ fleet: "other\u001b[31m", key: "bakery", origin: "provisioned" }));
-		database.close();
+	it.each([
+		["other\u202e", 'belongs to the fleet "other?"'],
+		["other\u001b[31m", "holds a fleet marker this version can't read"],
+	])(
+		"keeps control characters from a site's database out of the terminal: %j",
+		async (fleetName, refusal) => {
+			await fleet(PROVISION);
+			const database = new DatabaseSync(join(dir, "platform", "databases", "emdash-bakery.db"));
+			database
+				.prepare("UPDATE options SET value = ? WHERE name = 'emdash:fleet'")
+				.run(JSON.stringify({ fleet: fleetName, key: "bakery", origin: "provisioned" }));
+			database.close();
 
-		const result = await fleet(PROVISION);
+			const result = await fleet(PROVISION);
 
-		expect(result.code).toBe(2);
-		expect(result.stderr).toContain('belongs to the fleet "other?[31m"');
-		expect(result.stderr).not.toContain("\u001b");
-	});
+			expect(result.code).toBe(2);
+			expect(result.stderr).toContain(refusal);
+			expect(result.stderr).not.toContain("\u001b");
+			expect(result.stderr).not.toContain("\u202e");
+		},
+	);
 
 	it("adopts a provisioned site and changes nothing", async () => {
 		await fleet(PROVISION);
@@ -332,6 +369,23 @@ export default defineFleet({
 		expect(platform().databases).toHaveProperty("emdash-bakery");
 
 		const result = await fleet(["reconcile", "--abandon", "bakery", "--yes"]);
+		expect(result.code).toBe(0);
+		expect(result.stdout).toMatch(/bakery\s+done/);
+		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });
+	});
+
+	it("abandons on a terminal when the answer is y or yes, and on no other answer", async () => {
+		await fleet(PROVISION);
+
+		for (const answer of ["n", "yess", ""]) {
+			// oxlint-disable-next-line no-await-in-loop -- one answer at a time
+			const declined = await fleet(["reconcile", "--abandon", "bakery"], {}, `${answer}\n`);
+			expect(declined.stderr).toContain('Delete the resources of "bakery"? [y/N]');
+			expect(declined.stdout).toMatch(/bakery\s+skipped\s+not confirmed/);
+		}
+		expect(platform().databases).toHaveProperty("emdash-bakery");
+
+		const result = await fleet(["reconcile", "--abandon", "bakery"], {}, " Yes\n");
 		expect(result.code).toBe(0);
 		expect(result.stdout).toMatch(/bakery\s+done/);
 		expect(platform()).toMatchObject({ databases: {}, deployments: {}, domains: {} });

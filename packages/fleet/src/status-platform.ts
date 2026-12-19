@@ -5,7 +5,8 @@ import { sql, type Kysely } from "kysely";
 
 import { projectDirectory, readProjectBuild, type ProjectBuild } from "./build.js";
 import type { FleetSite, LoadedFleet } from "./config.js";
-import type { FleetEnv } from "./env.js";
+import { envVariable, type FleetEnv } from "./env.js";
+import { FleetUsageError } from "./errors.js";
 import { childEnvironment, FleetProviderError, siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import type { SiteStep } from "./result.js";
@@ -54,12 +55,27 @@ async function appliedMigrations(db: Kysely<Database>): Promise<Set<string>> {
  * Reads, through the provider's database connection, whether a site was
  * removed and how many of its build's core migrations its database lacks.
  * `undefined` when the config names no provider or one of the provider's
- * credentials isn't set. It writes nothing and starts no process.
+ * credentials isn't set. Throws for a credential variable that is set but
+ * empty. It writes nothing and starts no process.
  */
 export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReader | undefined {
 	const unbound = fleet.provider;
-	if (!unbound || !unbound.credentialEnv.every((name) => env[name])) return undefined;
-	const redact = createRedactor(unbound.credentialEnv.map((name) => env[name]));
+	if (!unbound) return undefined;
+	const credentials: string[] = [];
+	let unset = false;
+	for (const name of unbound.credentialEnv) {
+		const variable = envVariable(env, name);
+		if (variable.state === "empty") {
+			throw new FleetUsageError(
+				"CREDENTIAL_MISSING",
+				`${name} is set but empty. \`status\` reads each site's database with it for the ${unbound.name} provider: set it to the credential, or unset it to leave the MIGRATIONS and REMOVED columns out.`,
+			);
+		}
+		if (variable.state === "set") credentials.push(variable.value);
+		else unset = true;
+	}
+	if (unset) return undefined;
+	const redact = createRedactor(credentials);
 	const provider = unbound.withContext({
 		env,
 		fleetDir: dirname(fleet.configPath),

@@ -148,6 +148,41 @@ describe("status: the update pull request of a repo site", () => {
 		expect(api.calls).toEqual([]);
 	});
 
+	it("stops before it asks any site when the host's token variable is set but empty", async () => {
+		const api = new FakeGitHub();
+		const fleet = fleetOf(
+			{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
+			[createGitHubHost({}, { fetch: api.fetch })],
+		);
+
+		await expect(status(fleet, { env: { GITHUB_TOKEN: "" } })).rejects.toMatchObject({
+			code: "CREDENTIAL_MISSING",
+			message: expect.stringContaining("GITHUB_TOKEN is set but empty"),
+		});
+		expect(site.requests).toEqual([]);
+		expect(api.calls).toEqual([]);
+	});
+
+	it("reads the selected sites when only a site outside the selection is on the host with the empty token", async () => {
+		const api = new FakeGitHub();
+		const fleet = fleetOf(
+			{
+				bakery: { layout: "shared" },
+				harbour: { repository: "https://github.com/example-agency/harbour-site" },
+			},
+			[createGitHubHost({}, { fetch: api.fetch })],
+		);
+
+		const result = await status(fleet, {
+			env: { GITHUB_TOKEN: "" },
+			select: { sites: ["bakery"] },
+		});
+
+		expect(result.sites.map((entry) => entry.key)).toEqual(["bakery"]);
+		expect(result.sites[0]).toMatchObject({ status: "done", version: "1.5.0" });
+		expect(api.calls).toEqual([]);
+	});
+
 	it("says why it reads no pull request on a host without them, or without a host", async () => {
 		const repository = platform.directory("harbour");
 		await platform.createRepository("harbour", { "README.md": "x\n" });

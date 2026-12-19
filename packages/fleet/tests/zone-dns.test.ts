@@ -3,6 +3,7 @@ import type { AddressInfo } from "node:net";
 
 import { describe, expect, it } from "vitest";
 
+import { send } from "../src/site-http.js";
 import { fetchThrough, resolveAtZone, withZoneFallback, type ZoneDns } from "../src/zone-dns.js";
 
 function dnsError(code: string): Error {
@@ -91,6 +92,50 @@ describe("fetchThrough", () => {
 			server.close();
 		}
 	});
+
+	it("sends no request with headers over plain http to another machine", async () => {
+		const requests: string[] = [];
+		const server = createServer((request, response) => {
+			requests.push(request.url ?? "");
+			response.end("{}");
+		});
+		await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+		const { port } = server.address() as AddressInfo;
+		try {
+			await expect(
+				fetchThrough("127.0.0.1")(new URL(`http://site.invalid:${port}/_emdash/api/health`), {
+					headers: { "CF-Access-Client-Id": "fleet" },
+				}),
+			).rejects.toThrow(`http://site.invalid:${port} isn't an https address`);
+			expect(requests).toEqual([]);
+		} finally {
+			server.close();
+		}
+	});
+
+	it.each([600, 999])(
+		"reports a status outside 200-599 as the site's answer, not as a request it couldn't send: %i",
+		async (status) => {
+			const server = createServer((_request, response) => {
+				response.writeHead(status);
+				response.end("odd");
+			});
+			await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
+			const { port } = server.address() as AddressInfo;
+			try {
+				const answer = await send(
+					new URL(`http://site.invalid:${port}/_emdash/api/health`),
+					{},
+					5_000,
+					fetchThrough("127.0.0.1"),
+				);
+
+				expect(answer).toEqual({ failure: `the server answered with status ${status}` });
+			} finally {
+				server.close();
+			}
+		},
+	);
 });
 
 describe("withZoneFallback", () => {

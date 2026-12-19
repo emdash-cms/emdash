@@ -13,12 +13,12 @@ import { list, type ListedSite } from "./list.js";
 import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
-import { withoutControlCharacters } from "./redact.js";
 import { remove, type RemovedSite } from "./remove.js";
 import { RepositoryHostError } from "./repository-host.js";
 import { restore, type RestoredSite } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusResult, type StatusSite } from "./status.js";
+import { withoutControlCharacters } from "./terminal.js";
 import { update, updateExitCode, type UpdateResult } from "./update.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
 
@@ -28,8 +28,6 @@ const EXIT_USAGE = 2;
 const EXIT_WAITING = 3;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-// A site chooses its own version and deployment ID, so neither reaches the terminal unfiltered.
-const UNPRINTABLE_PATTERN = /[^\x20-\x7e]/g;
 const WHITESPACE_PATTERN = /\s+/g;
 
 const commonArgs = {
@@ -197,15 +195,18 @@ function formatList(result: CommandResult<ListedSite>, configPath: string): stri
 		["KEY", "URL", "LAYOUT", "GROUPS"],
 		...result.sites.map((site) => [
 			site.key,
-			site.url,
+			printable(site.url),
 			site.layout,
-			site.groups.length > 0 ? site.groups.join(", ") : "-",
+			printable(site.groups.join(", ")),
 		]),
 	]);
 }
 
+// A site chooses its version and deployment ID, and has a say in why a request
+// to it failed, so none of them reaches the terminal unfiltered. Nor does a
+// config value, which a config computes or reads from elsewhere.
 function printable(value: string | undefined): string {
-	return value ? value.replace(UNPRINTABLE_PATTERN, "?") : "-";
+	return value ? withoutControlCharacters(value) : "-";
 }
 
 // A step's detail can carry a tool's output of several lines.
@@ -214,12 +215,18 @@ function oneLine(value: string | undefined): string {
 }
 
 function statusNote(site: StatusSite): string {
-	if (site.error) return site.error.message;
 	if (site.removed && site.status === "skipped") return "removed, not in service";
-	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
-	const waiting = site.steps.find((step) => step.status === "waiting")?.detail;
-	const latest = waiting ?? (site.updateAvailable ? "update available" : detail("latest"));
-	return [latest, detail("health")].filter(Boolean).join("; ");
+	const step = (name: string) => site.steps.find((entry) => entry.name === name);
+	const health = step("health");
+	const waiting = site.steps.find((entry) => entry.status === "waiting")?.detail;
+	return [
+		health?.status === "done" ? health.detail : undefined,
+		site.error?.message ??
+			waiting ??
+			(site.updateAvailable ? "update available" : step("latest")?.detail),
+	]
+		.filter(Boolean)
+		.join("; ");
 }
 
 function pullRequestCell(site: StatusSite): string {
@@ -269,7 +276,7 @@ function formatStatus(result: StatusResult, configPath: string): string {
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
 			...(platform ? [pendingMigrations(site), removedOn(site)] : []),
 			...(pullRequests ? [pullRequestCell(site)] : []),
-			statusNote(site),
+			withoutControlCharacters(statusNote(site)),
 		]),
 	]);
 	const open = result.sites.flatMap((site) =>
@@ -379,7 +386,7 @@ async function confirmOnTerminal(question: string): Promise<boolean> {
 	const prompt = createInterface({ input: process.stdin, output: process.stderr });
 	try {
 		const answer = await prompt.question(`${question} [y/N] `);
-		return answer.trim().toLowerCase() === "y";
+		return ["y", "yes"].includes(answer.trim().toLowerCase());
 	} finally {
 		prompt.close();
 	}

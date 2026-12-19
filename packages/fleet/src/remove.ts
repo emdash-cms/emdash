@@ -35,8 +35,9 @@ import {
 	readSiteDatabase,
 	type SiteDatabaseState,
 } from "./site-database.js";
-import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
-import { resolveSiteToken, type SiteToken } from "./site-token.js";
+import { HEALTH_PATH, healthSchema, LOOPBACK_HOSTS, send, type Answer } from "./site-http.js";
+import { resolveSiteToken, siteTokenSource, type SiteToken } from "./site-token.js";
+import { onStopSignal } from "./stop-signals.js";
 
 const EXPORTS_PATH = "/_emdash/api/admin/transfer/exports?limit=1";
 const EXPORT_SCOPE = "transfer:export";
@@ -84,7 +85,9 @@ export interface Exporter {
  * Runs `emdash site export` as its own process. The token reaches it through
  * its environment or the `emdash login` store, never as an argument. The
  * export waits for the site for as long as the site reports it as running, so
- * the process is stopped after `timeoutMs`.
+ * the process is stopped after `timeoutMs`. It is stopped too when this
+ * process gets a signal to stop, and it isn't started for a site whose URL
+ * would carry the token over plain HTTP to another machine.
  */
 export function cliExporter(
 	cli: string = createRequire(import.meta.url).resolve("emdash/cli"),
@@ -97,11 +100,28 @@ export function cliExporter(
 	return {
 		export: (run) =>
 			new Promise((done, reject) => {
+				const { protocol, hostname, origin } = new URL(run.url);
+				if (protocol !== "https:" && !LOOPBACK_HOSTS.has(hostname)) {
+					reject(
+						new Error(
+							`${origin} isn't an https address, so no token or stored header is sent to it; set the site's url to its https address`,
+						),
+					);
+					return;
+				}
+				const running = new AbortController();
+				const unregister = onStopSignal(() => running.abort());
 				execFile(
 					process.execPath,
 					[cli, "site", "export", "--url", run.url, "--output", run.output, "--json"],
-					{ env: run.env, maxBuffer: MAX_OUTPUT_BYTES, timeout: timeoutMs },
+					{
+						env: run.env,
+						maxBuffer: MAX_OUTPUT_BYTES,
+						timeout: timeoutMs,
+						signal: running.signal,
+					},
 					(error, stdout, stderr) => {
+						unregister();
 						if (!error) return done();
 						if (error.killed && error.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
 							return reject(
@@ -153,11 +173,30 @@ export interface RemovedSite extends SiteResult {
 }
 
 function refusal(
-	code: "EXPORT_TOKEN_MISSING" | "EXPORT_TOKEN_REFUSED" | "REMOVE_REFUSED" | "EXPORT_EXISTS",
+	code:
+		| "EXPORT_TOKEN_MISSING"
+		| "EXPORT_TOKEN_REFUSED"
+		| "REMOVE_REFUSED"
+		| "EXPORT_EXISTS"
+		| "CREDENTIAL_UNSENDABLE"
+		| "REQUEST_NOT_SENT",
 	key: string,
 	reason: string,
 ): FleetUsageError {
 	return new FleetUsageError(code, `"${key}" wasn't removed: ${reason} Nothing was changed.`);
+}
+
+function unanswered(
+	site: FleetSite,
+	answer: Extract<Answer, { failure: string }>,
+): FleetUsageError {
+	return answer.unsent
+		? refusal("REQUEST_NOT_SENT", site.key, `${answer.failure}.`)
+		: refusal(
+				"REMOVE_REFUSED",
+				site.key,
+				`${new URL(site.url).origin} didn't answer (${answer.failure}), so the site can't be exported.`,
+			);
 }
 
 /**
@@ -167,23 +206,13 @@ function refusal(
  */
 async function requireEmdashSite(
 	site: FleetSite,
+	headers: Record<string, string>,
 	fetch: typeof globalThis.fetch | undefined,
 	deployment: { name: string; id: string } | undefined,
 ): Promise<void> {
 	const origin = new URL(site.url).origin;
-	const answer = await send(
-		new URL(HEALTH_PATH, origin),
-		{ headers: getCredentials(site.url)?.customHeaders ?? {} },
-		REQUEST_TIMEOUT_MS,
-		fetch,
-	);
-	if ("failure" in answer) {
-		throw refusal(
-			"REMOVE_REFUSED",
-			site.key,
-			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
-		);
-	}
+	const answer = await send(new URL(HEALTH_PATH, origin), { headers }, REQUEST_TIMEOUT_MS, fetch);
+	if ("failure" in answer) throw unanswered(site, answer);
 	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 	if (!health?.success) {
 		throw refusal(
@@ -227,13 +256,7 @@ async function requireExportToken(
 		REQUEST_TIMEOUT_MS,
 		fetch,
 	);
-	if ("failure" in answer) {
-		throw refusal(
-			"REMOVE_REFUSED",
-			site.key,
-			`${origin} didn't answer (${answer.failure}), so the site can't be exported.`,
-		);
-	}
+	if ("failure" in answer) throw unanswered(site, answer);
 	if (answer.status === 401 || answer.status === 403) {
 		throw refusal(
 			"EXPORT_TOKEN_REFUSED",
@@ -442,8 +465,17 @@ export async function remove(
 			for (const value of Object.values(getCredentials(site.url)?.customHeaders ?? {})) {
 				redact.add(value);
 			}
+			const credential = siteTokenSource(site, env);
+			if (credential.problem) {
+				throw refusal("CREDENTIAL_UNSENDABLE", key, `${credential.problem}.`);
+			}
 			try {
-				await requireEmdashSite(site, options.dependencies?.fetch, report.found.deployment);
+				await requireEmdashSite(
+					site,
+					credential.headers,
+					options.dependencies?.fetch,
+					report.found.deployment,
+				);
 				token = await resolveSiteToken(site, env, {
 					timeoutMs: REQUEST_TIMEOUT_MS,
 					fetch: options.dependencies?.fetch,

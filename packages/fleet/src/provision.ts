@@ -7,6 +7,7 @@ import { generateEncryptionKey, parseEncryptionKeys } from "emdash/internal/conf
 import { resolveSeed } from "emdash/internal/seed/resolve";
 import { runSetup } from "emdash/internal/setup";
 import type { Kysely } from "kysely";
+import { z } from "zod";
 
 import {
 	projectDirectory,
@@ -40,11 +41,13 @@ import {
 import {
 	checkOwnership,
 	readAdmin,
+	readMarker,
 	readSiteDatabase,
 	writeProvisionedMarker,
 	type SiteDatabaseState,
 } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { siteTokenSource } from "./site-token.js";
 import type { TemplateSource } from "./template.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
@@ -76,7 +79,10 @@ export interface CommandDependencies {
 }
 
 export interface SiteSetupOptions {
-	/** Email of the site's first Admin. Needed until the site has one. */
+	/**
+	 * Email of the site's first Admin. Needed until the site has one. Spaces
+	 * around it are dropped; anything that isn't an email address is refused.
+	 */
 	admin?: string;
 	/** Default: the seed's title, or the site key. */
 	title?: string;
@@ -265,14 +271,16 @@ export interface HealthTarget {
 	/** Left out when this run didn't deploy: the site then runs whatever build it got last. */
 	version?: string;
 	deploymentId: string;
-	/** Sent with each request, for a site behind a proxy that asks for them. */
-	headers?: Record<string, string>;
 }
 
-/** Polls the site's health route. Returns its last answer when the site never reported `target` in time. */
+/**
+ * Polls the site's health route until it reports the target. Returns the last
+ * answer when the time is up. Throws at once when the request can't be sent.
+ */
 export async function waitForHealth(
 	run: SiteRun,
 	target: HealthTarget,
+	headers: Record<string, string>,
 ): Promise<string | undefined> {
 	const fetch = run.dependencies.fetch ?? globalThis.fetch;
 	const sleep =
@@ -283,13 +291,9 @@ export async function waitForHealth(
 	let last = "no answer";
 	while (true) {
 		// oxlint-disable-next-line no-await-in-loop -- polls until the site reports the deployment
-		const answer = await send(
-			url,
-			target.headers ? { headers: target.headers } : {},
-			HEALTH_REQUEST_TIMEOUT_MS,
-			fetch,
-		);
+		const answer = await send(url, { headers }, HEALTH_REQUEST_TIMEOUT_MS, fetch);
 		if ("failure" in answer) {
+			if (answer.unsent) throw new FleetUsageError("REQUEST_NOT_SENT", answer.failure);
 			last = answer.failure;
 		} else {
 			const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
@@ -328,6 +332,12 @@ export interface Provisioning {
 	suppliedKey: string | undefined;
 	/** `false` in a dry run that would create the database. */
 	databaseExists: boolean;
+	/**
+	 * The session store and other storage bound by ID that this run created or
+	 * would create, as "the session store <name>". A deployment from before the
+	 * run isn't bound to them.
+	 */
+	createdStorage: string[];
 	readonly linkTtlSeconds: number;
 }
 
@@ -380,6 +390,7 @@ export async function runProvisioning(
 		needsKey: false,
 		suppliedKey: undefined,
 		databaseExists: false,
+		createdStorage: [],
 		linkTtlSeconds: linkTtlSeconds(run.setup),
 	};
 	const result = (extra: Partial<ProvisionedSite> = {}): ProvisionedSite => ({
@@ -535,17 +546,17 @@ export async function createSiteStorage(provisioning: Provisioning): Promise<voi
 	ensured("media", await provider.ensureMediaStorage(spec), "");
 
 	provisioning.begin("sessions");
-	ensured(
-		"sessions",
-		await provider.ensureSessionStore(spec),
-		"the platform needs no session store",
-	);
+	const sessionStore = await provider.ensureSessionStore(spec);
+	ensured("sessions", sessionStore, "the platform needs no session store");
+	if (sessionStore?.created && !sessionStore.boundByName) {
+		provisioning.createdStorage.push(`the session store ${sessionStore.name}`);
+	}
 }
 
 /** Records the **storage** step from the other storage a provider ensured. */
 export function recordOtherStorage(
 	provisioning: Provisioning,
-	other: readonly { name: string; created: boolean }[],
+	other: readonly { name: string; created: boolean; boundByName?: boolean }[],
 	none: string,
 ): void {
 	const { dryRun } = provisioning.run;
@@ -554,6 +565,9 @@ export function recordOtherStorage(
 		return;
 	}
 	const created = other.filter((ref) => ref.created);
+	provisioning.createdStorage.push(
+		...created.filter((ref) => !ref.boundByName).map((ref) => `the storage ${ref.name}`),
+	);
 	provisioning.record(
 		"storage",
 		created.length > 0 && !dryRun ? "done" : "skipped",
@@ -644,6 +658,7 @@ export async function deploySite(
 			const adminOnly = state.setupComplete;
 			const { build } = built();
 			await writeProvisionedMarker(db, spec);
+			requireOwnership(spec, { ...state, marker: await readMarker(db) });
 			const seed = resolveSeed(build.projectDir);
 			const title = setup.title ?? seed.seed.settings?.title ?? spec.key;
 			const failedUploads: unknown[] = [];
@@ -657,6 +672,7 @@ export async function deploySite(
 					tagline: setup.tagline,
 					includeContent: true,
 					externalAuth: setup.externalAuth === true,
+					...(build.i18n === undefined ? {} : { i18n: build.i18n }),
 				},
 				admin: { email: adminEmail },
 			});
@@ -706,7 +722,18 @@ export async function deploySite(
 			? (await provider.inspect(spec)).found.deployment
 			: undefined;
 	const deployment = needsKey ? deployedMeanwhile : report.found.deployment;
-	if (deployment) {
+	const unbound = report.found.deployment ? provisioning.createdStorage : [];
+	if (deployment && unbound.length > 0) {
+		const them = unbound.length === 1 ? "it" : "them";
+		const reason = `${deployment.name} was deployed before this run ${dryRun ? "would create" : "created"} ${unbound.join(" and ")}, so it isn't bound to ${them}`;
+		if (!dryRun) {
+			throw new Error(
+				`${reason}. Run \`deploy\` for "${spec.key}" to bind ${them}: \`provision\` doesn't deploy a deployed site.`,
+			);
+		}
+		deploymentId = deployment.id;
+		record("deploy", "skipped", `found ${deployment.name}; ${reason}`);
+	} else if (deployment) {
 		deploymentId = deployment.id;
 		record("deploy", "skipped", `found ${deployment.name}`);
 	} else {
@@ -741,6 +768,20 @@ export async function deploySite(
 	return { deploymentId, deployedNow, admin, adminEmail, adminHasPasskey };
 }
 
+const LOOPBACK_IPV4_PATTERN = /^127(?:\.\d{1,3}){3}$/;
+
+/** Whether a browser treats the origin as secure: https, or http on this machine. */
+function isSecureOrigin(origin: URL): boolean {
+	if (origin.protocol === "https:") return true;
+	const host = origin.hostname;
+	return (
+		host === "localhost" ||
+		host.endsWith(".localhost") ||
+		host === "[::1]" ||
+		LOOPBACK_IPV4_PATTERN.test(host)
+	);
+}
+
 /** The steps **health** and **sign-in-link**. Returns what they add to the site's result. */
 export async function completeSite(
 	provisioning: Provisioning,
@@ -762,6 +803,8 @@ export async function completeSite(
 	} else {
 		const version = deployedNow ? build?.version : undefined;
 		const expected = `${version ? `emdash ${version}, ` : ""}deployment ${shortId(deploymentId)}`;
+		const credential = siteTokenSource(site, run.env);
+		if (credential.problem) throw new FleetUsageError("CREDENTIAL_UNSENDABLE", credential.problem);
 		const reach = withZoneFallback(
 			run.dependencies.fetch ?? globalThis.fetch,
 			run.dependencies.fetchThroughZone ?? fetchThroughZone,
@@ -769,6 +812,7 @@ export async function completeSite(
 		const last = await waitForHealth(
 			{ ...run, dependencies: { ...run.dependencies, fetch: reach.fetch } },
 			{ version, deploymentId },
+			credential.headers,
 		);
 		if (last !== undefined) {
 			throw new Error(`${site.url} didn't report ${expected} in time. Its last answer: ${last}.`);
@@ -792,6 +836,12 @@ export async function completeSite(
 		);
 	} else if (adminHasPasskey) {
 		record("sign-in-link", "skipped", `${admin?.email ?? "the Admin"} has a passkey`);
+	} else if (!isSecureOrigin(new URL(site.url))) {
+		record(
+			"sign-in-link",
+			"waiting",
+			`not created: ${new URL(site.url).origin} uses plain http, which would send the link unencrypted, and a browser adds no passkey there; give the site an https URL and run the command again`,
+		);
 	} else if (dryRun) {
 		record("sign-in-link", "skipped", "would create a one-time sign-in link for the Admin");
 	} else if (!setup.signInLink) {
@@ -874,6 +924,18 @@ export function provisionSharedSite(run: SiteRun): Promise<ProvisionedSite> {
 	});
 }
 
+// Checked as the setup wizard checks the Admin's address.
+const adminEmailSchema = z.email();
+
+function checkedAdminEmail(value: string | undefined): string | undefined {
+	if (value === undefined) return undefined;
+	const email = value.trim();
+	if (!adminEmailSchema.safeParse(email).success) {
+		throw new FleetUsageError("OPTION_INVALID", `--admin takes an email address, not "${email}".`);
+	}
+	return email;
+}
+
 function findSite(fleet: LoadedFleet, key: string): FleetSite {
 	const site = fleet.sites.find((candidate) => candidate.key === key);
 	if (!site) {
@@ -892,6 +954,7 @@ export async function provision(
 	options: ProvisionOptions = {},
 ): Promise<CommandResult<ProvisionedSite>> {
 	const site = findSite(fleet, key);
+	const admin = checkedAdminEmail(options.admin);
 	const env = options.env ?? process.env;
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
@@ -924,7 +987,7 @@ export async function provision(
 		env,
 		redact,
 		dryRun,
-		setup: options,
+		setup: { ...options, admin },
 		onStep: options.onStep,
 		dependencies: options.dependencies ?? {},
 	});

@@ -7,7 +7,8 @@ import { fileURLToPath } from "node:url";
 import {
 	abandon,
 	provision,
-	remove,
+	reconcile,
+	remove as removeSite,
 	resolveFleetConfig,
 	restore,
 	type ProvisionOptions,
@@ -178,6 +179,45 @@ describe("provision on Cloudflare", () => {
 		expect(waited).toBeGreaterThanOrEqual(300_000);
 	});
 
+	it.each([
+		[
+			"an R2 bucket, which the Worker binds by name,",
+			"done",
+			{ r2_buckets: [{ binding: "UPLOADS", bucket_name: "shared-project-uploads" }] },
+			() => account.buckets.delete("emdash-bakery-uploads"),
+		],
+		[
+			"a KV namespace, which the Worker binds by ID,",
+			"failed",
+			{ kv_namespaces: [{ binding: "CACHE" }] },
+			() => {
+				for (const [id, title] of account.namespaces) {
+					if (title === "emdash-bakery-cache") account.namespaces.delete(id);
+				}
+			},
+		],
+	] as const)(
+		"creates %s anew for a deployed site and ends %s",
+		async (_, status, extra, remove) => {
+			const config = join(root, "site", "dist", "server", "wrangler.json");
+			const base = JSON.parse(await readFile(config, "utf8")) as Record<string, unknown[]>;
+			const fields = Object.entries(extra).map(([field, entries]) => [
+				field,
+				[...(base[field] ?? []), ...entries],
+			]);
+			await writeFile(config, JSON.stringify({ ...base, ...Object.fromEntries(fields) }));
+			const { fleet, options } = setup();
+			expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+			remove();
+
+			const result = await provision(fleet, "bakery", options);
+
+			expect(result.sites[0]?.status).toBe(status);
+			expect(result.sites[0]?.steps.find((step) => step.name === "storage")?.status).toBe("done");
+			expect(account.wranglerRuns).toHaveLength(1);
+		},
+	);
+
 	it("provisions a site from Cloudflare's Build Output with the project's cf", async () => {
 		await rm(join(root, "site", "dist"), { recursive: true, force: true });
 		await writeBuildOutput(join(root, "site"));
@@ -231,6 +271,43 @@ describe("provision on Cloudflare", () => {
 		);
 		expect(JSON.stringify(result)).not.toContain(account.token);
 		expect(JSON.stringify(result)).not.toContain(key);
+	});
+
+	it("doesn't list a database an entry names as its other storage as an unnamed site", async () => {
+		await writeFile(
+			join(root, "site", "dist", "server", "wrangler.json"),
+			JSON.stringify({
+				name: "shared-project",
+				main: "entry.mjs",
+				d1_databases: [
+					{ binding: "DB", database_name: "shared-project" },
+					{ binding: "ANALYTICS", database_name: "shared-project-analytics" },
+				],
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }],
+				kv_namespaces: [{ binding: "SESSION" }],
+			}),
+		);
+		const { fleet, options } = setup();
+		const named = resolveFleetConfig(
+			{
+				...fleet.config,
+				sites: {
+					bakery: {
+						url: "https://bakery.example.com",
+						resources: { otherStorage: { ANALYTICS: "emdash-stats" } },
+					},
+				},
+			},
+			fleet.configPath,
+		);
+		expect((await provision(named, "bakery", options)).sites[0]?.status).toBe("done");
+
+		const result = await reconcile(named, { select: { all: true }, env: options.env });
+
+		expect(Array.from(account.databases.values(), (database) => database.name)).toContain(
+			"emdash-stats",
+		);
+		expect(result.unnamed).toEqual([]);
 	});
 
 	it("refuses to abandon a site whose Worker is bound to no database", async () => {
@@ -316,7 +393,7 @@ describe("provision on Cloudflare", () => {
 			expect((await provision(fleet, "bakery", { ...options, env })).sites[0]?.status).toBe("done");
 			const worker = [...account.workers.values()][0]!;
 			expect(worker.crons).toEqual([cron]);
-			const removed = await remove(fleet, "bakery", {
+			const removed = await removeSite(fleet, "bakery", {
 				out: "exports",
 				cwd: root,
 				env,

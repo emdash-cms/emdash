@@ -1,10 +1,11 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join, relative } from "node:path";
+import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { findProgram, outputTail, ProcessStartError, runProcess } from "../src/process.js";
+import { atEnd, outputTail, ProcessStartError, runProcess, shortLines } from "../src/process.js";
+import { onStopSignal } from "../src/stop-signals.js";
 
 const NODE = process.execPath;
 const env = { PATH: process.env.PATH ?? "" };
@@ -113,24 +114,72 @@ describe("runProcess", () => {
 	});
 });
 
-describe("findProgram", () => {
-	it.skipIf(process.platform === "win32")(
-		"finds a command through the absolute entries of PATH alone",
-		async () => {
-			const file = join(dir, "tool");
-			await writeFile(file, "#!/bin/sh\n", { mode: 0o755 });
-			await writeFile(join(dir, "notes"), "not a program\n");
+describe("a signal that ends the tool", () => {
+	const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+	let listeners: number[];
 
-			expect(findProgram("tool", { PATH: `/nowhere${delimiter}${dir}` })).toBe(file);
-			for (const [command, path] of [
-				["tool", relative(process.cwd(), dir)],
-				["tool", ""],
-				["notes", dir],
-			] as const) {
-				expect(() => findProgram(command, { PATH: path })).toThrow(ProcessStartError);
-			}
-		},
-	);
+	beforeEach(() => {
+		listeners = SIGNALS.map((name) => process.listenerCount(name));
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	function listening(): number[] {
+		return SIGNALS.map((name, index) => process.listenerCount(name) - listeners[index]!);
+	}
+
+	it("is heard through the one listener that the tool's other processes share", async () => {
+		const unregister = onStopSignal(() => {});
+		const takeBack = atEnd(() => {});
+		const running = script("setTimeout(() => {}, 200)");
+		try {
+			expect(listening()).toEqual([1, 1, 1]);
+		} finally {
+			await running;
+			takeBack();
+			unregister();
+		}
+
+		expect(listening()).toEqual([0, 0, 0]);
+	});
+
+	it("stops a running process, calls what was left to do, and is passed on once", async () => {
+		const kill = process.kill.bind(process);
+		const passedOn: unknown[][] = [];
+		vi.spyOn(process, "kill").mockImplementation((pid, signal) => {
+			if (pid !== process.pid) return kill(pid, signal);
+			passedOn.push([pid, signal]);
+			return true;
+		});
+		const ending = vi.fn();
+		atEnd(ending);
+		const running = script("setTimeout(() => {}, 30_000)");
+
+		process.emit("SIGTERM", "SIGTERM");
+
+		expect((await running).code).toBeNull();
+		expect(ending).toHaveBeenCalledOnce();
+		expect(passedOn).toEqual([[process.pid, "SIGTERM"]]);
+		expect(listening()).toEqual([0, 0, 0]);
+	});
+
+	it("is heard again for what is left to do after an earlier signal", () => {
+		vi.spyOn(process, "kill").mockImplementation(() => true);
+		const before = vi.fn();
+		const after = vi.fn();
+		atEnd(before);
+		process.emit("SIGINT", "SIGINT");
+
+		atEnd(after);
+		expect(listening()).toEqual([1, 1, 1]);
+		process.emit("SIGINT", "SIGINT");
+
+		expect(before).toHaveBeenCalledOnce();
+		expect(after).toHaveBeenCalledOnce();
+		expect(listening()).toEqual([0, 0, 0]);
+	});
 });
 
 describe("outputTail", () => {
@@ -148,18 +197,14 @@ describe("outputTail", () => {
 		expect(tail.split("\n")).toHaveLength(8);
 		expect(tail.endsWith("line 12\nfailed")).toBe(true);
 	});
+});
 
-	it("cuts a line that is longer than a message can carry", () => {
-		const tail = outputTail({
-			code: 1,
-			stdout: "",
-			stderr: `Error: the build failed\n${"x".repeat(100_000)}\n`,
-			timedOut: false,
-			truncated: false,
-		});
+describe("shortLines", () => {
+	it("cuts a line that is longer than a message can carry, and no other", () => {
+		const short = shortLines(`Error: the build failed\n${"x".repeat(100_000)}\nat line 2`);
 
-		expect(tail.startsWith("Error: the build failed\nxxx")).toBe(true);
-		expect(tail.length).toBeLessThan(1000);
-		expect(tail.endsWith("...")).toBe(true);
+		expect(short.startsWith("Error: the build failed\nxxx")).toBe(true);
+		expect(short.endsWith("x...\nat line 2")).toBe(true);
+		expect(short.length).toBeLessThan(1000);
 	});
 });

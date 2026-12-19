@@ -440,13 +440,14 @@ class LocalProvider implements FleetProvider {
 			else report.missing.push(kind);
 		}
 		try {
-			report.otherStorage = (this.#options.otherStorage ?? [])
+			const expected = (this.#options.otherStorage ?? [])
 				.filter((binding) => !site.sharedBindings?.includes(binding))
-				.flatMap((binding) => {
-					const name = otherStorageName(site, binding);
-					const id = platform.otherStorage[name];
-					return id ? [{ binding, name, id }] : [];
-				});
+				.map((binding) => ({ binding, name: otherStorageName(site, binding) }));
+			report.otherStorage = expected.flatMap(({ binding, name }) => {
+				const id = platform.otherStorage[name];
+				return id ? [{ binding, name, id }] : [];
+			});
+			if (report.otherStorage.length < expected.length) report.missing.push("otherStorage");
 		} catch (error) {
 			if (!(error instanceof FleetProviderError)) throw error;
 		}

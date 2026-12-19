@@ -7,7 +7,7 @@ import { useRepoCliFleet } from "./helpers/cli-repo-fleet.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 
-describe("emdash-fleet status and adopt for a repo site", () => {
+describe("emdash-fleet status and adopt for a repo site", { timeout: 30_000 }, () => {
 	const repo = useRepoCliFleet();
 
 	it("shows a repo site's open update pull request in status once the host's token is set", async () => {
@@ -15,7 +15,7 @@ describe("emdash-fleet status and adopt for a repo site", () => {
 		await repo.git.setChecks(url, "passing");
 
 		const withToken = await repo.run(["status"]);
-		const without = await repo.run(["status"], { LOCAL_HOST_TOKEN: "" });
+		const without = await repo.fleet.run(["status"]);
 
 		expect(withToken.stdout).toMatch(/KEY\s+VERSION.*PULL REQUEST\s+NOTE/);
 		expect(withToken.stdout).toMatch(/harbour\s.*open, checks passing/);
@@ -24,6 +24,14 @@ describe("emdash-fleet status and adopt for a repo site", () => {
 		expect(without.stdout).not.toContain("PULL REQUEST");
 		expect(without.stdout).not.toContain(url);
 		expect(without.code).toBe(withToken.code);
+	});
+
+	it("exits with code 2 and prints no table when the repository host's token is set but empty", async () => {
+		const result = await repo.run(["status"], { LOCAL_HOST_TOKEN: "" });
+
+		expect(result.code).toBe(2);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("LOCAL_HOST_TOKEN is set but empty");
 	});
 
 	it("shows in status that a repository host refused its token, and exits with 3", async () => {

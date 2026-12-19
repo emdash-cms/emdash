@@ -52,7 +52,10 @@ export interface RepositoryHost {
 	findRepository(site: SiteSpec): Promise<RepositoryRef | null>;
 	/** Creates the repository empty. Without it, the operator creates the repository. */
 	createRepository?(site: SiteSpec): Promise<RepositoryRef>;
-	/** Opens the pull request for `branch`, or updates the open one. Without it, the operator opens it. */
+	/**
+	 * Opens the pull request for `branch`, or sets the title, the text and the
+	 * base branch of the open one. Without it, the operator opens it.
+	 */
 	ensurePullRequest?(site: SiteSpec, input: PullRequestInput): Promise<PullRequestState>;
 	/** The newest pull request for `branch`, or `null`. */
 	pullRequest?(site: SiteSpec, branch: string): Promise<PullRequestState | null>;

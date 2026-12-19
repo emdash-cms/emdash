@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
+import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { localGit, localRepositoryHost } from "../src/conformance/local-repository-host.js";
@@ -37,6 +38,7 @@ vi.setConfig({ testTimeout: 60_000 });
 
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-update-test-")));
+	vi.stubEnv("XDG_CONFIG_HOME", join(root, "config"));
 	registry = await testRegistry(root);
 });
 
@@ -853,6 +855,65 @@ describe("update: failures", () => {
 		expect(existsSync(join(root, "installed"))).toBe(false);
 	});
 
+	describe("with a header that emdash login stored for the site", () => {
+		async function storedHeader(url: string, value: string) {
+			saveCredentials(url, {
+				accessToken: "stored",
+				refreshToken: "refresh",
+				expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+				customHeaders: { "CF-Access-Client-Id": value },
+			});
+			const test = testFleet(root, { harbour: { url } });
+			await test.git.createRepository("agency/harbour", siteFiles());
+			test.running.set("harbour", "merged");
+			const sent: (string | null)[] = [];
+			const answer = test.fetch;
+			test.fetch = async (input, init) => {
+				sent.push(new Headers(init?.headers).get("cf-access-client-id"));
+				return answer(input, init);
+			};
+			return { test, sent };
+		}
+
+		it("sends it with the health request", async () => {
+			const { test, sent } = await storedHeader("https://harbour.example.com", "fleet");
+
+			const result = await run(test, { noWait: true });
+
+			expect(statuses(result.sites[0]).health).toBe("done");
+			expect(sent.length).toBeGreaterThan(0);
+			expect(new Set(sent)).toEqual(new Set(["fleet"]));
+		});
+
+		it.each([
+			[
+				"to a site on plain http elsewhere",
+				"http://harbour.example.com",
+				"fleet",
+				"REQUEST_NOT_SENT",
+				"http://harbour.example.com isn't an https address",
+			],
+			[
+				"when the header can't be sent",
+				"https://harbour.example.com",
+				"fleet\r\nX-Injected: 1",
+				"CREDENTIAL_UNSENDABLE",
+				"the stored header CF-Access-Client-Id",
+			],
+		])("sends nothing %s, and says why", async (_case, url, value, code, message) => {
+			const { test, sent } = await storedHeader(url, value);
+
+			const result = await run(test);
+
+			expect(sent).toEqual([]);
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: { code, message: expect.stringContaining(message) },
+			});
+			expect(statuses(result.sites[0])).toEqual({ health: "failed" });
+		});
+	});
+
 	it("fails a repository without a lockfile before it installs anything", async () => {
 		const test = await oneSite({
 			lockfile: false,
@@ -1042,6 +1103,28 @@ describe("update: the wait", () => {
 			"(the pull request couldn't be read again: the Git host answered with 502)",
 		);
 		expect(result.sites[0]?.pullRequest?.state).toBe("open");
+	});
+
+	it("cuts a long line of the host's answer in the wait's detail only after it took the token out of it", async () => {
+		const answer = Array.from(
+			{ length: 8 },
+			(_, shift) => "x".repeat(shift * 3) + HOST_TOKEN.repeat(40) + "y".repeat(100_000),
+		).join("\n");
+		const flaky = failingFromRead(
+			localRepositoryHost({ root, credentialEnv: ["LOCAL_HOST_TOKEN"] }),
+			2,
+			new RepositoryHostError("HOST_ERROR", answer),
+		);
+		const test = testFleet(root, { harbour: {} }, { config: { repositoryHosts: [flaky] } });
+		await test.git.createRepository("agency/harbour", siteFiles());
+		test.running.set("harbour", "merged");
+
+		const result = await run(test);
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(detail(result.sites[0], "wait")).toContain("couldn't be read again: [redacted]");
+		expect(JSON.stringify(result).length).toBeLessThan(20_000);
+		expect(JSON.stringify(result)).not.toContain(HOST_TOKEN.slice(0, 12));
 	});
 
 	it("leaves the pull request alone until the host's rate limit allows a request again", async () => {
@@ -1318,6 +1401,12 @@ describe("update: waves and selection", () => {
 				"ssh://git@git.example.test/agency/harbour",
 				"ssh://git@git.example.test:22/agency/harbour",
 			],
+			[
+				"Git's other name for an SSH URL",
+				"ssh://git@git.example.test/agency/harbour",
+				"git+ssh://git@git.example.test/agency/harbour.git",
+			],
+			["a file URL of its path", "/srv/git/agency/harbour.git", "file:///srv/git/agency/harbour"],
 		])("knows a repository that a second site names with %s", async (_case, first, second) => {
 			expect(await stopFor(first, second)).toMatchObject({ code: "REPOSITORY_SHARED" });
 		});
@@ -1338,6 +1427,7 @@ describe("update: waves and selection", () => {
 				"https://github.com/agency/harbour",
 				"https://github.com:8443/agency/harbour",
 			],
+			["a file URL that is no path", "/srv/git/agency/harbour", "file:///srv/git/agency%2Fharbour"],
 		])("takes %s for a second repository", async (_case, first, second) => {
 			expect(await stopFor(first, second)).toMatchObject({ code: "GIT_MISSING" });
 		});
@@ -1594,6 +1684,23 @@ describe("update: the code of a site's repository", () => {
 
 		expect(result.sites[0]?.error?.message).toContain("registry said no to [redacted]");
 		expect(JSON.stringify(result)).not.toContain("registry-token-1f4a7d9b88");
+	});
+
+	it("cuts a long line of a tool's output only after it took a passed variable's value out of it", async () => {
+		const test = await oneSite({
+			postinstall: `for (let shift = 0; shift < 8; shift++) console.error("x".repeat(shift * 3) + process.env.NPM_TOKEN.repeat(40) + "y".repeat(100_000));\nprocess.exit(1);\n`,
+		});
+
+		const result = await run(test, {
+			passEnv: ["NPM_TOKEN"],
+			env: { ...test.env, NPM_TOKEN: "zqxjv-9f3k7d1b5m2p8r4t6w0y" },
+		});
+
+		const message = result.sites[0]?.error?.message ?? "";
+		expect(message).toContain("[redacted]");
+		expect(message).toContain("...");
+		expect(JSON.stringify(result).length).toBeLessThan(20_000);
+		expect(JSON.stringify(result)).not.toContain("zqx");
 	});
 
 	it("keeps the repository host's and the EmDash token out of the result, wherever one turns up", async () => {

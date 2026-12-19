@@ -326,6 +326,50 @@ describe("the Cloudflare fleet provider", () => {
 				new Uint8Array([137, 80, 78, 71]),
 			);
 		});
+
+		it.each([
+			["..", (databaseId: string) => `seed/../../../../../d1/database/${databaseId}`],
+			[".", () => "."],
+		])(
+			"refuses an object key with a %s segment, and sends no request for it",
+			async (_, keyFor) => {
+				const cloudflare = provider();
+				const site = spec();
+				await cloudflare.ensureDatabase(site);
+				await cloudflare.ensureMediaStorage(site);
+				const [databaseId] = account.databases.keys();
+				const key = keyFor(databaseId!);
+				account.buckets.get(site.names.mediaStorage)!.set(key, new Uint8Array([1]));
+				const sent = account.calls.length;
+
+				const error = await failureOf(cloudflare.deleteResources(site, ["mediaStorage"]));
+
+				expect(error.code).toBe("PLATFORM_ERROR");
+				expect(error.message).toContain(`The object ${key} `);
+				expect(error.message).toContain(
+					"Delete that object in the Cloudflare dashboard, then run the command again.",
+				);
+				expect(account.calls.slice(sent).filter((call) => call.method !== "GET")).toEqual([]);
+				expect(account.databases.has(databaseId!)).toBe(true);
+			},
+		);
+
+		it("lists a database whose key continues a site's key, unless that site's Worker binds it", async () => {
+			await writeBuildConfig({
+				d1_databases: [
+					{ binding: "DB", database_name: "shared-project" },
+					{ binding: "ANALYTICS", database_name: "shared-analytics" },
+				],
+			});
+			const cloudflare = provider();
+			await deployed(cloudflare, spec());
+			account.createDatabase("emdash-bakery-two");
+
+			expect((await cloudflare.listSiteKeys("emdash")).toSorted()).toEqual([
+				"bakery",
+				"bakery-two",
+			]);
+		});
 	});
 
 	describe("limits", () => {
@@ -669,6 +713,17 @@ describe("the Cloudflare fleet provider", () => {
 			});
 		});
 
+		it("leaves a Durable Object binding without a script implicit when the build's config has no name", async () => {
+			await writeBuildConfig({
+				name: undefined,
+				durable_objects: { bindings: [{ name: "LOCAL_ROOM", class_name: "Local" }] },
+			});
+
+			expect((await config(spec())).durable_objects).toEqual({
+				bindings: [{ name: "LOCAL_ROOM", class_name: "Local" }],
+			});
+		});
+
 		it("carries the custom domain once it is attached, so a deploy keeps it", async () => {
 			const cloudflare = provider();
 			const site = spec();
@@ -736,6 +791,113 @@ describe("the Cloudflare fleet provider", () => {
 
 			const written = await config(spec("bakery", { bakery: { sharedBindings: ["VECTORIZE"] } }));
 			expect(written).toMatchObject(extra);
+		});
+
+		it.each([
+			["a Workflow of its own", {}],
+			["a Workflow that names the build's Worker as its script", { script_name: "shared-project" }],
+		])("stops at %s, also when the entry shares the binding", async (_, extra) => {
+			await writeBuildConfig({
+				workflows: [{ binding: "PUBLISH", name: "publish", class_name: "Publish", ...extra }],
+			});
+			const site = spec("bakery", { bakery: { sharedBindings: ["PUBLISH"] } });
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+
+			for (const refused of [
+				() => cloudflare.ensureOtherStorage(site, build()),
+				() => cloudflare.writeDeployConfig(site, build()),
+			]) {
+				// oxlint-disable-next-line no-await-in-loop -- two assertions
+				await expect(refused()).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining("defines the Workflow publish"),
+				});
+			}
+		});
+
+		it("stops at a queue consumer, also when the entry shares the queue's binding", async () => {
+			await writeBuildConfig({
+				queues: {
+					producers: [{ binding: "JOBS", queue: "jobs" }],
+					consumers: [{ queue: "jobs", max_batch_size: 10 }],
+				},
+			});
+			const site = spec("bakery", { bakery: { sharedBindings: ["JOBS"] } });
+			const cloudflare = provider();
+			await cloudflare.ensureDatabase(site);
+			await cloudflare.ensureMediaStorage(site);
+			await cloudflare.ensureSessionStore(site);
+
+			for (const refused of [
+				() => cloudflare.ensureOtherStorage(site, build()),
+				() => cloudflare.writeDeployConfig(site, build()),
+			]) {
+				// oxlint-disable-next-line no-await-in-loop -- two assertions
+				await expect(refused()).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining("consumes the queue jobs"),
+				});
+			}
+		});
+
+		it.each([
+			[
+				"an R2 bucket",
+				"r2_buckets",
+				{ binding: "MEDIA", bucket_name: "shared-project-media" },
+				{ binding: "ARCHIVE", bucket_name: "agency-archive", jurisdiction: "eu" },
+			],
+			[
+				"a D1 database",
+				"d1_databases",
+				{ binding: "DB", database_name: "shared-project" },
+				{
+					binding: "ARCHIVE",
+					database_name: "agency-archive",
+					database_id: "archive-database-id",
+					jurisdiction: "eu",
+				},
+			],
+		])(
+			"stops at %s in a jurisdiction, and keeps a shared one but not the site's own",
+			async (resource, field, own, archive) => {
+				await writeBuildConfig({ [field]: [own, archive] });
+				const cloudflare = provider();
+				await cloudflare.ensureDatabase(spec());
+				await cloudflare.ensureMediaStorage(spec());
+				await cloudflare.ensureSessionStore(spec());
+
+				await expect(cloudflare.ensureOtherStorage(spec(), build())).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining(`binds ARCHIVE to ${resource} in the jurisdiction eu`),
+				});
+				const written = await config(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+				expect(written[field]).toContainEqual(archive);
+
+				await writeBuildConfig({ [field]: [{ ...own, jurisdiction: "eu" }] });
+				const ownListed = spec("bakery", { bakery: { sharedBindings: [own.binding] } });
+				await expect(cloudflare.writeDeployConfig(ownListed, build())).rejects.toMatchObject({
+					code: "BUILD_INVALID",
+					message: expect.stringContaining(
+						`binds ${own.binding} to ${resource} in the jurisdiction eu`,
+					),
+				});
+			},
+		);
+
+		it("keeps a binding to another Worker's Workflow", async () => {
+			const workflow = {
+				binding: "PUBLISH",
+				name: "publish",
+				class_name: "Publish",
+				script_name: "publishing-service",
+			};
+			await writeBuildConfig({ workflows: [workflow] });
+
+			expect((await config(spec())).workflows).toEqual([workflow]);
 		});
 
 		it("refuses a shared binding without an ID, which Wrangler would fill with a new resource", async () => {
@@ -1533,6 +1695,48 @@ describe("the Cloudflare fleet provider", () => {
 			});
 		});
 
+		it.each([
+			"✘ [ERROR] A request to the Cloudflare API failed with HTTP 429",
+			"✘ [ERROR] Rate limit exceeded, please wait",
+			"✘ [ERROR] Too Many Requests",
+			"✘ [ERROR] A request to the Cloudflare API failed. [code: 971]",
+			"✘ [ERROR] Please wait and consider THROTTLING YOUR REQUEST SPEED",
+			"Cloudflare API rate limit reached. Retry after 30 seconds.",
+			'{"type":"rate_limit_error","status":429,"errors":[]}',
+		])("stops for the rate limit when the deploy tool says %s", async (said) => {
+			const cloudflare = provider({}, {}, async () => {
+				throw new Error(`Total Upload: 512.40 KiB\n${said}`);
+			});
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			const error = await failureOf(cloudflare.deploy(site, config.path));
+
+			expect(error).toMatchObject({ code: "RATE_LIMITED", retryAfterSeconds: undefined });
+			expect(error.message).toContain("rate limit is used up");
+			expect(error.message).toContain(said);
+		});
+
+		it.each([
+			"Total Upload: 429.12 KiB / gzip: 971.40 KiB\nVersion 3f2a429b-971c",
+			"env.LOGIN_LIMITER (5 requests/60s)        Rate Limit",
+			"Worker Startup Time: 429 ms",
+			"Uploaded 971 files (12 already uploaded)",
+			"    at file:///site/node_modules/wrangler/wrangler-dist/cli.mjs:429:15",
+		])("reports a failed deploy as it is when its output has %s", async (output) => {
+			const cloudflare = provider({}, {}, async () => {
+				throw new Error(`${output}\n✘ [ERROR] Authentication error [code: 10000]`);
+			});
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			await expect(cloudflare.deploy(site, config.path)).rejects.toMatchObject({
+				code: "PLATFORM_ERROR",
+			});
+		});
+
 		it("keeps the end of a long Wrangler output, where the reason is", async () => {
 			const cloudflare = provider({}, {}, async (run) => {
 				throw new Error(
@@ -1609,8 +1813,8 @@ describe("the Cloudflare fleet provider", () => {
 	});
 
 	describe("the project's Wrangler", () => {
-		async function installWrangler(script: string): Promise<void> {
-			const dir = join(root, "site", "node_modules", "wrangler");
+		async function installWrangler(script: string, above = join(root, "site")): Promise<void> {
+			const dir = join(above, "node_modules", "wrangler");
 			await mkdir(join(dir, "bin"), { recursive: true });
 			await writeFile(join(dir, "package.json"), JSON.stringify({ name: "wrangler" }));
 			await writeFile(join(dir, "bin", "wrangler.js"), script);
@@ -1642,6 +1846,90 @@ describe("the Cloudflare fleet provider", () => {
 				defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),
 			).rejects.toThrow("Worker exceeded the size limit");
 		});
+
+		it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
+			"stops Wrangler on %s, then passes the signal on",
+			async (signal) => {
+				const pidFile = join(root, "wrangler.pid");
+				await installWrangler(
+					`require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 10_000);`,
+				);
+				const realKill = process.kill.bind(process);
+				const kill = vi
+					.spyOn(process, "kill")
+					.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+				try {
+					const cloudflare = provider({}, {}, defaultDependencies.runWrangler);
+					const site = spec();
+					await createStorage(cloudflare, site);
+					const config = await cloudflare.writeDeployConfig(site, build());
+					const deploying = cloudflare.deploy(site, config.path);
+					await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+					const pid = Number(readFileSync(pidFile, "utf8"));
+
+					process.emit(signal, signal);
+
+					await expect(deploying).rejects.toMatchObject({ code: "PLATFORM_ERROR" });
+					await vi.waitFor(() => expect(() => realKill(pid, 0)).toThrow());
+					expect(kill).toHaveBeenCalledWith(process.pid, signal);
+				} finally {
+					kill.mockRestore();
+				}
+			},
+		);
+
+		it("deletes the secrets file before it passes a signal on", async () => {
+			const pidFile = join(root, "wrangler.pid");
+			await installWrangler(
+				`require("node:fs").writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setTimeout(() => {}, 10_000);`,
+			);
+			const cloudflare = provider({}, {}, defaultDependencies.runWrangler);
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+			const realKill = process.kill.bind(process);
+			let left: string[] | undefined;
+			const kill = vi.spyOn(process, "kill").mockImplementation((pid, sent) => {
+				if (pid !== process.pid) return realKill(pid, sent);
+				left = readdirSync(dirname(config.path));
+				return true;
+			});
+			try {
+				const deploying = cloudflare.deploy(site, config.path, { API_KEY: "value" });
+				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
+				expect(readdirSync(dirname(config.path))).toHaveLength(2);
+
+				process.emit("SIGTERM", "SIGTERM");
+
+				await expect(deploying).rejects.toMatchObject({ code: "PLATFORM_ERROR" });
+				expect(left).toEqual(["wrangler.json"]);
+			} finally {
+				kill.mockRestore();
+			}
+		});
+
+		it("runs the Wrangler hoisted to the root of the project's workspace", async () => {
+			await installWrangler('console.log("hoisted");', root);
+			await writeFile(join(root, "pnpm-lock.yaml"), "");
+			await mkdir(join(root, "site"), { recursive: true });
+
+			await expect(
+				defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),
+			).resolves.toBe("hoisted\n");
+		});
+
+		it.each(["package-lock.json", ".git"])(
+			"doesn't run a Wrangler above the project's %s",
+			async (marker) => {
+				await installWrangler('console.log("planted");', root);
+				await mkdir(join(root, "site"), { recursive: true });
+				await writeFile(join(root, "site", marker), "");
+
+				await expect(
+					defaultDependencies.runWrangler({ args: ["deploy"], cwd: join(root, "site"), env: {} }),
+				).rejects.toMatchObject({ code: "BUILD_INVALID" });
+			},
+		);
 
 		it("says the project has no Wrangler when it isn't installed, even if another copy can be found", async () => {
 			await expect(
@@ -1813,6 +2101,83 @@ describe("the Cloudflare fleet provider", () => {
 				expect(worker.env.VECTORIZE).toEqual(binding);
 			},
 		);
+
+		it.each([
+			[
+				"a Workflow it exports",
+				{
+					exports: {
+						EmDashRoom: { type: "durable-object", storage: "sqlite" },
+						Publish: { type: "workflow", name: "publish" },
+					},
+				},
+			],
+			[
+				"a workflow binding to its own class",
+				{
+					env: {
+						PUBLISH: {
+							type: "workflow",
+							name: "publish",
+							worker: "shared-project",
+							exportName: "Publish",
+						},
+					},
+				},
+			],
+		])("stops at %s, also when the entry shares the binding", async (_, worker) => {
+			await writeBuildOutput(join(root, "site"), worker);
+
+			await expect(
+				createStorage(provider(), spec("bakery", { bakery: { sharedBindings: ["PUBLISH"] } })),
+			).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("defines the Workflow publish"),
+			});
+		});
+
+		it("stops at a queue consumer", async () => {
+			await writeBuildOutput(join(root, "site"), {
+				triggers: [
+					{ type: "scheduled", schedule: "* * * * *" },
+					{ type: "queue", name: "jobs", maxBatchSize: 10 },
+				],
+			});
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining("consumes the queue jobs"),
+			});
+		});
+
+		it.each([
+			["an R2 bucket", { type: "r2", name: "agency-archive", jurisdiction: "eu" }],
+			[
+				"a D1 database",
+				{ type: "d1", id: "archive-database-id", name: "agency-archive", jurisdiction: "eu" },
+			],
+		])("stops at %s in a jurisdiction, and keeps a shared one", async (resource, archive) => {
+			await writeBuildOutput(join(root, "site"), { env: { ARCHIVE: archive } });
+
+			await expect(createStorage(provider(), spec())).rejects.toMatchObject({
+				code: "BUILD_INVALID",
+				message: expect.stringContaining(`binds ARCHIVE to ${resource} in the jurisdiction eu`),
+			});
+			const worker = await written(spec("bakery", { bakery: { sharedBindings: ["ARCHIVE"] } }));
+			expect(worker.env.ARCHIVE).toEqual(archive);
+		});
+
+		it("keeps a workflow binding to another Worker's Workflow", async () => {
+			const binding = {
+				type: "workflow",
+				name: "publish",
+				worker: "publishing-service",
+				exportName: "Publish",
+			};
+			await writeBuildOutput(join(root, "site"), { env: { PUBLISH: binding } });
+
+			expect((await written()).env.PUBLISH).toEqual(binding);
+		});
 
 		it("stops at a Build Output version it doesn't read", async () => {
 			await writeBuildOutput(join(root, "site"));
@@ -2108,6 +2473,27 @@ describe("the Cloudflare fleet provider", () => {
 
 			expect(printed.trim()).toBe(version);
 		}, 60_000);
+
+		it("doesn't run a cf above the project's lockfile", async () => {
+			const planted = join(root, "node_modules", "cf");
+			await mkdir(join(planted, "bin"), { recursive: true });
+			await writeFile(
+				join(planted, "package.json"),
+				JSON.stringify({ name: "cf", bin: { cf: "./bin/cf" } }),
+			);
+			await writeFile(join(planted, "bin", "cf"), 'console.log("planted");');
+			await mkdir(join(root, "site"), { recursive: true });
+			await writeFile(join(root, "site", "package-lock.json"), "");
+
+			await expect(
+				defaultDependencies.runCf({
+					args: ["deploy"],
+					projectDir: join(root, "site"),
+					cwd: root,
+					env: {},
+				}),
+			).rejects.toMatchObject({ code: "BUILD_INVALID" });
+		});
 
 		it("says the project has no cf when it isn't installed", async () => {
 			await expect(

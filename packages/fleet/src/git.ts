@@ -1,11 +1,13 @@
 import { dirname } from "node:path";
 
 import { gitEnvironment } from "./child-env.js";
-import { LOOPBACK_HOSTS, type CommitAuthor } from "./config.js";
+import { GIT_PROTOCOLS, type CommitAuthor } from "./config.js";
 import type { FleetEnv } from "./env.js";
-import { findProgram, outputTail, runProcess, type ProcessOutput } from "./process.js";
+import { findOnPath } from "./executable.js";
+import { outputTail, ProcessStartError, runProcess, type ProcessOutput } from "./process.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import type { GitCredentials } from "./repository-host.js";
+import { LOOPBACK_HOSTS } from "./site-http.js";
 
 const TRAILING_LINE_BREAK_PATTERN = /\r?\n$/;
 const USERNAME_VARIABLE = "EMDASH_FLEET_GIT_USERNAME";
@@ -13,7 +15,6 @@ const PASSWORD_VARIABLE = "EMDASH_FLEET_GIT_PASSWORD";
 // Git runs a helper that starts with `!` through its shell. The values come
 // from Git's environment, so they are in no argument and in no file.
 const CREDENTIAL_HELPER = `!f() { if test "$1" = get; then printf 'username=%s\\npassword=%s\\n' "$${USERNAME_VARIABLE}" "$${PASSWORD_VARIABLE}"; fi; }; f`;
-const ALLOWED_PROTOCOLS = "file:http:https:ssh";
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 // A hooks path that can't be a directory, so nothing can be put into it.
 const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
@@ -105,7 +106,8 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 	let program: string | undefined;
 
 	const run = async (args: string[], command: GitCommand = {}): Promise<ProcessOutput> => {
-		program ??= findProgram("git", options.env ?? process.env);
+		program ??= await findOnPath("git", options.env ?? process.env);
+		if (!program) throw new ProcessStartError("git", true, { cause: undefined });
 		const config = [
 			"-c",
 			`core.hooksPath=${NO_HOOKS}`,
@@ -123,7 +125,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		];
 		const env: Record<string, string> = {
 			GIT_TERMINAL_PROMPT: "0",
-			GIT_ALLOW_PROTOCOL: ALLOWED_PROTOCOLS,
+			GIT_ALLOW_PROTOCOL: GIT_PROTOCOLS.join(":"),
 			GIT_NO_REPLACE_OBJECTS: "1",
 			LC_ALL: "C",
 			...identity,

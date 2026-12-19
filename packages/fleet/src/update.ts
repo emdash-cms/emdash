@@ -1,7 +1,6 @@
 import { mkdir, readFile, realpath, writeFile } from "node:fs/promises";
 import { basename, join, relative, resolve, sep } from "node:path";
-
-import { getCredentials } from "emdash/internal/cli/credentials";
+import { fileURLToPath } from "node:url";
 
 import {
 	alreadyPushed,
@@ -20,6 +19,7 @@ import {
 import { credentialVariables, passedVariables, repositoryCodeEnvironment } from "./child-env.js";
 import {
 	BRANCH_NAME_PATTERN,
+	SSH_SCHEME_ALIASES,
 	type FleetSite,
 	type LoadedFleet,
 	type SiteLayout,
@@ -28,9 +28,9 @@ import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { createGitRunner, type GitRunner } from "./git.js";
 import { InstallPlanError, planInstall, type InstallPlan } from "./package-manager.js";
-import { outputTail, runProcess } from "./process.js";
+import { outputTail, runProcess, shortLines } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
-import { createRedactor, errorMessage, withoutControlCharacters, type Redactor } from "./redact.js";
+import { createRedactor, errorMessage, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
@@ -48,6 +48,8 @@ import {
 } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import { siteTokenSource } from "./site-token.js";
+import { withoutControlCharacters } from "./terminal.js";
 import {
 	cliUpgrader,
 	DIST_TAG_PATTERN,
@@ -71,13 +73,12 @@ const GIT_SUFFIX_PATTERN = /\.git$/;
 const WORK_ORDER = ".emdash/UPGRADE.md";
 const SKILLS_LOCK = "skills-lock.json";
 const MAX_LISTED_FILES = 20;
-// oxlint-disable-next-line no-control-regex -- a file name can hold any character but NUL
-const CONTROL_PATTERN = /[\u0000-\u001f\u007f]/g;
 const BACKTICKS_PATTERN = /`+/g;
 const TABLE_BREAK_PATTERN = /[|\r\n]/g;
 // GitHub reads the names of an owner and a repository without regard to case,
 // and serves one repository under the same name over HTTPS and SSH.
 const CASELESS_HOSTS = new Set(["github.com"]);
+const SSH_ALIASES = new Set<string>(SSH_SCHEME_ALIASES);
 // `user@host:path`, which Git reads as SSH. A slash before the colon makes it
 // a path, and so does a single letter, which is a drive on Windows.
 const SCP_ADDRESS_PATTERN = /^(?:[^/:@]+@)?([^/:@]{2,}):(?!\/\/)(.+)$/;
@@ -215,14 +216,9 @@ function commitMessage(key: string, plan: UpgradePlan): string {
 	return `${updateSubject(plan.version)}\n\n${changes.join("\n")}\n\n${COMMIT_TRAILER}: ${key}\n`;
 }
 
-/** Text on one line, without a character that moves or reorders what a reader sees. */
-function oneLine(text: string): string {
-	return withoutControlCharacters(text).replace(CONTROL_PATTERN, "?");
-}
-
 /** A file name or package name as inline code, whatever characters it holds. */
 function inlineCode(text: string): string {
-	const plain = oneLine(text);
+	const plain = withoutControlCharacters(text);
 	const longest = Math.max(
 		0,
 		...Array.from(plain.matchAll(BACKTICKS_PATTERN), ([run]) => run.length),
@@ -233,7 +229,7 @@ function inlineCode(text: string): string {
 }
 
 function cell(text: string): string {
-	return oneLine(text).replace(TABLE_BREAK_PATTERN, " ");
+	return withoutControlCharacters(text).replace(TABLE_BREAK_PATTERN, " ");
 }
 
 function countedDirectories(files: readonly string[]): string {
@@ -406,18 +402,30 @@ function judge(
 	};
 }
 
+interface HealthFailure {
+	failure: string;
+	/** Set when nothing was sent to the site: the code that says why. */
+	unsent?: "CREDENTIAL_UNSENDABLE" | "REQUEST_NOT_SENT";
+}
+
 async function readHealth(
 	site: FleetSite,
+	env: FleetEnv,
 	fetch: typeof globalThis.fetch,
-): Promise<{ version: string; deploymentId?: string } | { failure: string }> {
-	const headers = getCredentials(site.url)?.customHeaders ?? {};
+): Promise<{ version: string; deploymentId?: string } | HealthFailure> {
+	const credential = siteTokenSource(site, env);
+	if (credential.problem) return { failure: credential.problem, unsent: "CREDENTIAL_UNSENDABLE" };
 	const answer = await send(
 		new URL(HEALTH_PATH, new URL(site.url).origin),
-		{ headers },
+		{ headers: credential.headers },
 		HEALTH_TIMEOUT_MS,
 		fetch,
 	);
-	if ("failure" in answer) return { failure: answer.failure };
+	if ("failure" in answer) {
+		return answer.unsent
+			? { failure: answer.failure, unsent: "REQUEST_NOT_SENT" }
+			: { failure: answer.failure };
+	}
 	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
 	if (!health?.success) return { failure: `HTTP ${answer.status}, not as an EmDash site` };
 	return health.data.data;
@@ -484,7 +492,7 @@ async function updateSite(
 		wave,
 	};
 	const record = (name: string, status: SiteStatus, detail: string) => {
-		const step: SiteStep = { name, status, detail: redact(detail) };
+		const step: SiteStep = { name, status, detail: shortLines(redact(detail)) };
 		steps.push(step);
 		options.onStep?.(site.key, step);
 	};
@@ -496,9 +504,11 @@ async function updateSite(
 	);
 	let current = "health";
 	try {
-		const health = await readHealth(site, reach.fetch);
+		const health = await readHealth(site, run.env, reach.fetch);
 		if ("failure" in health) {
-			throw new StepFailure("SITE_UNREACHABLE", `${site.url} didn't answer: ${health.failure}`);
+			throw health.unsent
+				? new StepFailure(health.unsent, health.failure)
+				: new StepFailure("SITE_UNREACHABLE", `${site.url} didn't answer: ${health.failure}`);
 		}
 		result.version = health.version;
 		record(
@@ -746,7 +756,7 @@ async function updateSite(
 		if (error instanceof SiteSkipped) {
 			result.status = "skipped";
 		} else {
-			const message = redact(errorMessage(error));
+			const message = shortLines(redact(errorMessage(error)));
 			record(current, "failed", message);
 			result.status = "failed";
 			result.error = {
@@ -786,7 +796,7 @@ async function wait(
 
 	for (;;) {
 		// oxlint-disable-next-line no-await-in-loop -- one look at the site per interval
-		const health = await readHealth(site, fetch);
+		const health = await readHealth(site, run.env, fetch);
 		const reported = "failure" in health ? undefined : health.version;
 		if (reported) result.version = reported;
 		if (!("failure" in health) && health.deploymentId) result.deploymentId = health.deploymentId;
@@ -903,8 +913,10 @@ function checkOptions(options: UpdateOptions): void {
 
 /**
  * An address without a trailing slash or `.git`, and a URL also with its host
- * in lower case and without the port its scheme uses anyway. A repository on
- * a host in `CASELESS_HOSTS` has one key for every way to reach it.
+ * in lower case and without the port its scheme uses anyway. A `file:` URL
+ * has the key of its path, and an SSH URL one key for each of Git's names for
+ * its scheme. A repository on a host in `CASELESS_HOSTS` has one key for
+ * every way to reach it.
  */
 function repositoryKey(address: string): string {
 	const bare = (text: string) =>
@@ -920,12 +932,20 @@ function repositoryKey(address: string): string {
 	} catch {
 		return bare(address);
 	}
+	if (url.protocol === "file:" && url.hostname === "") {
+		try {
+			return repositoryKey(fileURLToPath(url));
+		} catch {
+			// Not every file URL names a path: this one keeps the key of a URL.
+		}
+	}
+	const protocol = SSH_ALIASES.has(url.protocol) ? "ssh:" : url.protocol;
 	const hostname = url.hostname.toLowerCase();
 	const path = bare(url.pathname);
-	const port = url.protocol === "ssh:" && url.port === "22" ? "" : url.port;
+	const port = protocol === "ssh:" && url.port === "22" ? "" : url.port;
 	if (CASELESS_HOSTS.has(hostname) && port === "") return `${hostname}${path.toLowerCase()}`;
 	const user = url.username ? `${url.username}@` : "";
-	return `${url.protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
+	return `${protocol}//${user}${hostname}${port ? `:${port}` : ""}${path}`;
 }
 
 function requireOwnRepositories(sites: FleetSite[]): void {
