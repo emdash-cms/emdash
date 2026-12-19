@@ -203,7 +203,7 @@ corner  -        -       -           no         -     none        2026-11-29  re
 - `MIGRATIONS` says how many core migrations of the project's build the database of a `shared` site lacks, or `none`. It is `-` for a `repo` site and for a project that isn't built.
 - `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1. The command reads the site's database before it contacts the site, and asks a removed site without the site's stored headers and token, because the hostname may belong to someone else by then. A site whose database it couldn't read isn't sent its token either, so that run shows no newest version for it.
 
-Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable.
+Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable. A credential variable that is set but empty stops the command with exit code 2 before it asks any site: set it to the credential, or unset it.
 
 When a `repo` site's repository host has its token, the table has the column `PULL REQUEST` before `NOTE`, and the open pull requests are listed under the table:
 
@@ -458,7 +458,7 @@ for (const site of result.sites) {
 
 ## Write a provider
 
-A provider implements `FleetProvider` from `@emdash-cms/fleet`: it finds or creates a site's database, media storage and session store by name, deploys a build, and attaches the site's hostname. Name a site's other storage with `otherStorageName()`, which refuses a name that belongs to another site of the fleet. `@emdash-cms/cloudflare/fleet` is the provider for Cloudflare.
+A provider implements `FleetProvider` from `@emdash-cms/fleet`: it finds or creates a site's database, media storage and session store by name, deploys a build, and attaches the site's hostname. Name a site's other storage with `otherStorageName()`, which refuses a name that belongs to another site of the fleet. A provider that starts a process of its own registers a function that stops it with `onStopSignal()`, so the process ends when the command is interrupted, and calls the function that `onStopSignal()` returns once the process has ended. `@emdash-cms/cloudflare/fleet` is the provider for Cloudflare.
 
 `@emdash-cms/fleet/conformance` holds the tests a provider has to pass. It needs `vitest`. The following test file runs them against the local test provider, which keeps its platform in a directory:
 

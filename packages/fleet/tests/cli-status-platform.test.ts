@@ -24,7 +24,7 @@ describe("emdash-fleet status with a provider", () => {
 		await rm(configHome, { recursive: true, force: true });
 	});
 
-	const status = (args: string[] = [], env: Record<string, string> = {}) =>
+	const status = (args: string[] = [], env: Record<string, string | undefined> = {}) =>
 		fleet.run(["status", ...args], { XDG_CONFIG_HOME: configHome, ...env });
 
 	it("shows the pending migrations and whether a site was removed", async () => {
@@ -47,8 +47,16 @@ describe("emdash-fleet status with a provider", () => {
 		});
 	});
 
+	it("exits with code 2 and prints no table when the provider's credential is set but empty", async () => {
+		const result = await status(["--site", "bakery"], { LOCAL_PLATFORM_TOKEN: "" });
+
+		expect(result.code).toBe(2);
+		expect(result.stdout).toBe("");
+		expect(result.stderr).toContain("LOCAL_PLATFORM_TOKEN is set but empty");
+	});
+
 	it.each([
-		["the provider's credential isn't set", { LOCAL_PLATFORM_TOKEN: "" }, true],
+		["the provider's credential isn't set", { LOCAL_PLATFORM_TOKEN: undefined }, true],
 		["the config names no provider", {}, false],
 	])("leaves both columns out when %s", async (_name, env, provider) => {
 		await fleet.writeConfig({ provider });

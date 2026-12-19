@@ -80,7 +80,8 @@ export interface CliFleet {
 	readonly site: TestServer;
 	/** Answers a request to the site before the platform's health route does. */
 	answer?: (request: RecordedRequest) => Response | undefined;
-	run(args: string[], env?: Record<string, string>): ReturnType<typeof runCli>;
+	/** A variable given as `undefined` isn't set for the command. */
+	run(args: string[], env?: Record<string, string | undefined>): ReturnType<typeof runCli>;
 	/** `corner` adds a second `shared` site, which `provision` hasn't created. */
 	writeConfig(options?: { provider?: boolean; corner?: boolean }): Promise<void>;
 	platform(): PlatformFile;

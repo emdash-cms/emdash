@@ -6,11 +6,11 @@ import { dirname, join, resolve } from "node:path";
 import { z } from "zod";
 
 import { FleetProviderError, type SiteSpec } from "./provider.js";
+import { onStopSignal } from "./stop-signals.js";
 
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const STDERR_TAIL_LINES = 5;
 const STDERR_LINE_CHARACTERS = 500;
-export const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 // The Cloudflare provider's pattern for a deploy: only phrasings that name the API's
 // rate limit, since a bare 429, 971 or "rate limit" turns up in other output.
 const RATE_LIMIT_PATTERN =
@@ -126,11 +126,7 @@ function runEmdashMigrate(
 	}
 	return new Promise((resolveReport, reject) => {
 		const running = new AbortController();
-		const stopOnSignal = (signal: NodeJS.Signals) => {
-			running.abort();
-			process.kill(process.pid, signal);
-		};
-		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
+		const unregister = onStopSignal(() => running.abort());
 		execFile(
 			process.execPath,
 			[cli, "migrate", ...args, ...run.target, "--json"],
@@ -141,7 +137,7 @@ function runEmdashMigrate(
 				signal: running.signal,
 			},
 			(error, stdout, stderr) => {
-				for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
+				unregister();
 				if (error && !reportingExitCodes.some((code) => code === error.code)) {
 					const said = tail(stderr);
 					reject(

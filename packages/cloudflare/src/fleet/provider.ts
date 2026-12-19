@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 
 import {
 	FleetProviderError,
+	onStopSignal,
 	otherStorageName,
 	type BuildInfo,
 	type FleetProvider,
@@ -87,7 +88,6 @@ const WRANGLER_OUTPUT_TAIL = 12;
 const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
 const D1_QUERY_TIMEOUT_MS = 30_000;
 const SECRETS_FILE_PATTERN = /^\.secrets-.+\.json$/;
-const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 export interface CloudflareFleetOptions {
 	/** The account the fleet's sites live in. */
@@ -913,12 +913,10 @@ class CloudflareProvider implements FleetProvider {
 			if (SECRETS_FILE_PATTERN.test(name)) await rm(join(secretsDir, name), { force: true });
 		}
 		const running = new AbortController();
-		const stopOnSignal = (signal: NodeJS.Signals) => {
+		const unregister = onStopSignal(() => {
 			running.abort();
 			rmSync(secretsPath, { force: true });
-			process.kill(process.pid, signal);
-		};
-		for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
+		});
 		try {
 			if (hasSecrets) {
 				await writeFile(secretsPath, JSON.stringify(secrets), { mode: 0o600, flag: "wx" });
@@ -967,7 +965,7 @@ class CloudflareProvider implements FleetProvider {
 			);
 		} finally {
 			await rm(secretsPath, { force: true });
-			for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
+			unregister();
 		}
 
 		const deploymentId = await this.#runningVersion(site);

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -9,6 +10,7 @@ import type { LoadedFleet } from "../src/config.js";
 import { useCommands } from "../src/conformance/commands.js";
 import { useConformancePlatform } from "../src/conformance/harness.js";
 import { deploy, type DeployOptions } from "../src/deploy.js";
+import { cliMigrator } from "../src/migrate.js";
 import { FleetProviderError } from "../src/provider.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
 
@@ -359,6 +361,67 @@ describe("deploy", () => {
 		]);
 		expect(run.observed.calls).toEqual(["inspect"]);
 	});
+
+	it("listens once per stop signal for a wave of eleven sites, stops each site's migration and passes the signal on once", async () => {
+		const keys = Array.from({ length: 11 }, (_, index) => `site-${index + 1}`);
+		const loaded = run.fleet(Object.fromEntries(keys.map((key) => [key, {}])));
+		await createSites(loaded, keys);
+		const pids = join(run.root, "pids");
+		await mkdir(pids);
+		const emdash = join(run.root, "site", "node_modules", "emdash");
+		await mkdir(emdash, { recursive: true });
+		await writeFile(
+			join(emdash, "package.json"),
+			JSON.stringify({ name: "emdash", type: "module", exports: { "./cli": "./cli.mjs" } }),
+		);
+		await writeFile(
+			join(emdash, "cli.mjs"),
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(pids)} + "/" + process.pid, "");\nsetTimeout(() => {}, 60_000);\n`,
+		);
+		const realKill = process.kill.bind(process);
+		const kill = vi
+			.spyOn(process, "kill")
+			.mockImplementation((pid, sent) => (pid === process.pid ? true : realKill(pid, sent)));
+		const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+		const listeners = signals.map((name) => process.listenerCount(name));
+		const warnings: string[] = [];
+		const onWarning = (warning: Error) => warnings.push(warning.name);
+		process.on("warning", onWarning);
+		try {
+			const deploying = deploy(
+				loaded,
+				options({
+					waveSize: 11,
+					dependencies: { ...commands.dependencies, migrator: cliMigrator },
+				}),
+			);
+			await vi.waitFor(() => expect(readdirSync(pids)).toHaveLength(11), { timeout: 20_000 });
+			const running = readdirSync(pids).map(Number);
+
+			expect(signals.map((name) => process.listenerCount(name))).toEqual(
+				listeners.map((count) => count + 1),
+			);
+			process.emit("SIGTERM", "SIGTERM");
+
+			await vi.waitFor(
+				() => {
+					for (const pid of running) expect(() => realKill(pid, 0)).toThrow();
+				},
+				{ timeout: 10_000 },
+			);
+			const result = await deploying;
+			expect(result.sites.map((site) => site.status)).toEqual(keys.map(() => "failed"));
+			expect(kill.mock.calls.filter(([pid]) => pid === process.pid)).toEqual([
+				[process.pid, "SIGTERM"],
+			]);
+			expect(signals.map((name) => process.listenerCount(name))).toEqual(listeners);
+			await new Promise((resolve) => setImmediate(resolve));
+			expect(warnings).not.toContain("MaxListenersExceededWarning");
+		} finally {
+			process.removeListener("warning", onWarning);
+			kill.mockRestore();
+		}
+	}, 60_000);
 
 	it("reads no further site in a dry run after the platform refused a request for its rate", async () => {
 		const loaded = run.fleet({ bakery: {}, corner: {} });

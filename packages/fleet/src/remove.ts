@@ -12,7 +12,6 @@ import { z } from "zod";
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
-import { STOP_SIGNALS } from "./migrate.js";
 import {
 	childEnvironment,
 	FleetProviderError,
@@ -38,6 +37,7 @@ import {
 } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, LOOPBACK_HOSTS, send, type Answer } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type SiteToken } from "./site-token.js";
+import { onStopSignal } from "./stop-signals.js";
 
 const EXPORTS_PATH = "/_emdash/api/admin/transfer/exports?limit=1";
 const EXPORT_SCOPE = "transfer:export";
@@ -110,11 +110,7 @@ export function cliExporter(
 					return;
 				}
 				const running = new AbortController();
-				const stopOnSignal = (signal: NodeJS.Signals) => {
-					running.abort();
-					process.kill(process.pid, signal);
-				};
-				for (const signal of STOP_SIGNALS) process.once(signal, stopOnSignal);
+				const unregister = onStopSignal(() => running.abort());
 				execFile(
 					process.execPath,
 					[cli, "site", "export", "--url", run.url, "--output", run.output, "--json"],
@@ -125,7 +121,7 @@ export function cliExporter(
 						signal: running.signal,
 					},
 					(error, stdout, stderr) => {
-						for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
+						unregister();
 						if (!error) return done();
 						if (error.killed && error.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") {
 							return reject(
