@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { atEnd, outputTail, ProcessStartError, runProcess } from "../src/process.js";
+import { atEnd, outputTail, ProcessStartError, runProcess, shortLines } from "../src/process.js";
 import { onStopSignal } from "../src/stop-signals.js";
 
 const NODE = process.execPath;
@@ -197,18 +197,14 @@ describe("outputTail", () => {
 		expect(tail.split("\n")).toHaveLength(8);
 		expect(tail.endsWith("line 12\nfailed")).toBe(true);
 	});
+});
 
-	it("cuts a line that is longer than a message can carry", () => {
-		const tail = outputTail({
-			code: 1,
-			stdout: "",
-			stderr: `Error: the build failed\n${"x".repeat(100_000)}\n`,
-			timedOut: false,
-			truncated: false,
-		});
+describe("shortLines", () => {
+	it("cuts a line that is longer than a message can carry, and no other", () => {
+		const short = shortLines(`Error: the build failed\n${"x".repeat(100_000)}\nat line 2`);
 
-		expect(tail.startsWith("Error: the build failed\nxxx")).toBe(true);
-		expect(tail.length).toBeLessThan(1000);
-		expect(tail.endsWith("...")).toBe(true);
+		expect(short.startsWith("Error: the build failed\nxxx")).toBe(true);
+		expect(short.endsWith("x...\nat line 2")).toBe(true);
+		expect(short.length).toBeLessThan(1000);
 	});
 });

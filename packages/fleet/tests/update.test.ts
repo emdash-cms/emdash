@@ -1664,6 +1664,23 @@ describe("update: the code of a site's repository", () => {
 		expect(JSON.stringify(result)).not.toContain("registry-token-1f4a7d9b88");
 	});
 
+	it("cuts a long line of a tool's output only after it took a passed variable's value out of it", async () => {
+		const test = await oneSite({
+			postinstall: `for (let shift = 0; shift < 8; shift++) console.error("x".repeat(shift * 3) + process.env.NPM_TOKEN.repeat(40) + "y".repeat(100_000));\nprocess.exit(1);\n`,
+		});
+
+		const result = await run(test, {
+			passEnv: ["NPM_TOKEN"],
+			env: { ...test.env, NPM_TOKEN: "zqxjv-9f3k7d1b5m2p8r4t6w0y" },
+		});
+
+		const message = result.sites[0]?.error?.message ?? "";
+		expect(message).toContain("[redacted]");
+		expect(message).toContain("...");
+		expect(JSON.stringify(result).length).toBeLessThan(20_000);
+		expect(JSON.stringify(result)).not.toContain("zqx");
+	});
+
 	it("keeps the repository host's and the EmDash token out of the result, wherever one turns up", async () => {
 		const test = await oneSite({
 			postinstall: `console.error("leaked ${HOST_TOKEN} and emdash-token-4b8d2e6f10");\nprocess.exit(1);\n`,

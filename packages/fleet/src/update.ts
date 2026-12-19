@@ -28,7 +28,7 @@ import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { createGitRunner, type GitRunner } from "./git.js";
 import { InstallPlanError, planInstall, type InstallPlan } from "./package-manager.js";
-import { outputTail, runProcess } from "./process.js";
+import { outputTail, runProcess, shortLines } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
 import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
@@ -492,7 +492,7 @@ async function updateSite(
 		wave,
 	};
 	const record = (name: string, status: SiteStatus, detail: string) => {
-		const step: SiteStep = { name, status, detail: redact(detail) };
+		const step: SiteStep = { name, status, detail: shortLines(redact(detail)) };
 		steps.push(step);
 		options.onStep?.(site.key, step);
 	};
@@ -756,7 +756,7 @@ async function updateSite(
 		if (error instanceof SiteSkipped) {
 			result.status = "skipped";
 		} else {
-			const message = redact(errorMessage(error));
+			const message = shortLines(redact(errorMessage(error)));
 			record(current, "failed", message);
 			result.status = "failed";
 			result.error = {

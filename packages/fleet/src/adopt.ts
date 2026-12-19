@@ -1,6 +1,7 @@
 import type { LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { shortLines } from "./process.js";
 import { FleetProviderError, requireProvider, siteSpec, type ResourceKind } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import { RepositoryHostError, requireRepositoryHosts } from "./repository-host.js";
@@ -83,7 +84,7 @@ export async function adopt(
 
 	const steps: SiteStep[] = [];
 	const record = (name: string, status: SiteStatus, detail: string) => {
-		const step: SiteStep = { name, status, detail: redact(detail) };
+		const step: SiteStep = { name, status, detail: shortLines(redact(detail)) };
 		steps.push(step);
 		options.onStep?.(key, step);
 	};
@@ -186,7 +187,7 @@ export async function adopt(
 			marker ? `marked for ${fleet.name} (${marker.origin})` : "no marker: an adopted site",
 		);
 	} catch (error) {
-		const message = redact(errorMessage(error));
+		const message = shortLines(redact(errorMessage(error)));
 		record(current, "failed", message);
 		adopted.status = "failed";
 		adopted.error = {

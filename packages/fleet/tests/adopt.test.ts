@@ -10,7 +10,7 @@ import { resolveFleetConfig } from "../src/config.js";
 import { LocalGitHost, localRepositoryHost } from "../src/conformance/index.js";
 import { FleetUsageError } from "../src/errors.js";
 import { createGitHubHost } from "../src/hosts/github.js";
-import type { RepositoryHost } from "../src/repository-host.js";
+import { RepositoryHostError, type RepositoryHost } from "../src/repository-host.js";
 import { FakeGitHub, GITHUB_TOKEN } from "./helpers/fake-github.js";
 import { emdashSite, serve, stopServers, type TestServer } from "./helpers/sites.js";
 
@@ -229,6 +229,36 @@ describe("adopt: a repo site's repository", () => {
 
 		expect(result.sites[0]!.error).toMatchObject({ code: "CREDENTIAL_REFUSED" });
 		expect(JSON.stringify(result)).not.toContain(GITHUB_TOKEN);
+	});
+
+	it("cuts a long line of the host's answer only after it took the token out of it", async () => {
+		const token = "zqxjv-9f3k7d1b5m2p8r4t6w0y";
+		const example: RepositoryHost = {
+			name: "Example Git",
+			origin: "https://git.example.com",
+			credentialEnv: ["EXAMPLE_TOKEN"],
+			withContext: () => example,
+			async findRepository() {
+				throw new RepositoryHostError(
+					"HOST_ERROR",
+					Array.from(
+						{ length: 8 },
+						(_, shift) => "x".repeat(shift * 3) + token.repeat(40) + "y".repeat(100_000),
+					).join("\n"),
+				);
+			},
+		};
+		const fleet = fleetOf(
+			{ harbour: { repository: "https://git.example.com/agency/harbour.git" } },
+			[example],
+		);
+
+		const result = await adoptOne(fleet, { EXAMPLE_TOKEN: token });
+
+		expect(result.sites[0]!.error).toMatchObject({ code: "HOST_ERROR" });
+		expect(result.sites[0]!.error!.message).toContain("[redacted]");
+		expect(JSON.stringify(result).length).toBeLessThan(20_000);
+		expect(JSON.stringify(result)).not.toContain("zqx");
 	});
 
 	it("stops before any request when no host handles the repository or its token isn't set", async () => {
