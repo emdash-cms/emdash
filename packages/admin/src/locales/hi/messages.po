@@ -1895,7 +1895,7 @@ msgstr "शब्द जोड़ें"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr "यहाँ जोड़ें"
+msgstr "इसमें जोड़ें"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
