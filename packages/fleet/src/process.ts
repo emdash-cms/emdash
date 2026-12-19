@@ -1,12 +1,13 @@
 import { spawn } from "node:child_process";
 import { delimiter, isAbsolute } from "node:path";
 
+import { onStopSignal } from "./stop-signals.js";
+
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
 const KILL_GRACE_MS = 5000;
 // How long output is read after the command itself has ended.
 const DRAIN_GRACE_MS = 2000;
 const GROUPS = process.platform !== "win32";
-const PASSED_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const WINDOWS_SHIMS = new Set(["npm", "npx", "pnpm", "yarn"]);
 const SHELL_SAFE_PATTERN = /^[A-Za-z0-9@._=:/-]+$/;
 const TAIL_LINES = 8;
@@ -110,18 +111,24 @@ function end(): void {
 	endings.clear();
 }
 
-function passOn(signal: NodeJS.Signals): void {
+let unregister: (() => void) | undefined;
+
+function endOnSignal(): void {
 	end();
 	listen();
-	process.kill(process.pid, signal);
 }
 
 function listen(): void {
-	process.removeListener("exit", end);
-	for (const signal of PASSED_SIGNALS) process.removeListener(signal, passOn);
-	if (running.size === 0 && endings.size === 0) return;
-	process.once("exit", end);
-	for (const signal of PASSED_SIGNALS) process.once(signal, passOn);
+	const needed = running.size > 0 || endings.size > 0;
+	if (needed === (unregister !== undefined)) return;
+	if (needed) {
+		process.once("exit", end);
+		unregister = onStopSignal(endOnSignal);
+	} else {
+		process.removeListener("exit", end);
+		unregister?.();
+		unregister = undefined;
+	}
 }
 
 function track(pid: number): void {
