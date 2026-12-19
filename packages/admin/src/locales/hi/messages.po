@@ -9069,7 +9069,7 @@ msgstr "हर कलेक्शन, साइट सेटिंग, मेन
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr "एक URL पथ इनवैलिडेट करें (आखिरी स्लैश के साथ और उसके बिना, दोनों)।"
+msgstr "एक सटीक URL पथ इनवैलिडेट करें (आखिरी स्लैश के साथ और उसके बिना, दोनों)।"
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
