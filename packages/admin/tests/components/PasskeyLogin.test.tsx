@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { render } from "../utils/render.tsx";
+import { render } from "../utils/render.js";
 
 const mockApiFetch = vi.fn();
 
