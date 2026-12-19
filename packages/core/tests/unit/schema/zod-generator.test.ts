@@ -1400,4 +1400,74 @@ describe("Zod Generator", () => {
 			expect(ts).toContain("author: ReferencePage;");
 		});
 	});
+
+	describe("select options in generated types", () => {
+		// `validation.options` is `z.array(z.string())` on the schema API, so an
+		// option can hold any character an editor types.
+		const OPTIONS = ['12" vinyl', "C:\\music", "it's", "a\nb", "${x}"];
+
+		function makeOptionsCollection(type: "select" | "multiSelect"): CollectionWithFields {
+			return {
+				id: "c1",
+				slug: "records",
+				label: "Records",
+				supports: [],
+				createdAt: new Date().toISOString(),
+				updatedAt: new Date().toISOString(),
+				fields: [
+					{
+						id: "f1",
+						collectionId: "c1",
+						slug: "format",
+						label: "Format",
+						type,
+						columnType: type === "select" ? "TEXT" : "JSON",
+						required: true,
+						unique: false,
+						sortOrder: 0,
+						createdAt: new Date().toISOString(),
+						validation: { options: OPTIONS },
+					},
+				],
+			};
+		}
+
+		// The string literals of the `format` type, read back out of the file.
+		function formatLiteralsOf(file: string): { literals: string[]; syntaxErrors: number } {
+			const parsed = tsc.createSourceFile("emdash-env.d.ts", file, tsc.ScriptTarget.Latest, true);
+			const syntaxErrors = (parsed as unknown as { parseDiagnostics: readonly tsc.Diagnostic[] })
+				.parseDiagnostics.length;
+			const literals: string[] = [];
+			const collect = (node: tsc.Node): void => {
+				if (tsc.isLiteralTypeNode(node) && tsc.isStringLiteral(node.literal)) {
+					literals.push(node.literal.text);
+				} else {
+					tsc.forEachChild(node, collect);
+				}
+			};
+			const visit = (node: tsc.Node): void => {
+				if (
+					tsc.isPropertySignature(node) &&
+					tsc.isIdentifier(node.name) &&
+					node.name.text === "format" &&
+					node.type
+				) {
+					collect(node.type);
+					return;
+				}
+				tsc.forEachChild(node, visit);
+			};
+			visit(parsed);
+			return { literals, syntaxErrors };
+		}
+
+		it.each(["select", "multiSelect"] as const)(
+			"types a %s field as the exact options it accepts",
+			(type) => {
+				const file = generateTypesFile([makeOptionsCollection(type)]);
+
+				expect(formatLiteralsOf(file)).toEqual({ literals: OPTIONS, syntaxErrors: 0 });
+			},
+		);
+	});
 });
