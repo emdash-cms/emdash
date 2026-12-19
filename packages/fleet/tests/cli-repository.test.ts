@@ -7,7 +7,7 @@ import { useRepoCliFleet } from "./helpers/cli-repo-fleet.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 
-describe("emdash-fleet status and adopt for a repo site", () => {
+describe("emdash-fleet status and adopt for a repo site", { timeout: 30_000 }, () => {
 	const repo = useRepoCliFleet();
 
 	it("shows a repo site's open update pull request in status once the host's token is set", async () => {

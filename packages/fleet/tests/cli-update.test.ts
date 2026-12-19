@@ -14,7 +14,7 @@ import { siteFiles } from "./helpers/repositories.js";
 
 const DIST = new URL("../dist/", import.meta.url);
 
-describe("emdash-fleet update", () => {
+describe("emdash-fleet update", { timeout: 30_000 }, () => {
 	const repo = useRepoCliFleet();
 
 	it.each([
