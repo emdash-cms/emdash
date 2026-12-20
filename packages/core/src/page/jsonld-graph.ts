@@ -659,6 +659,34 @@ function pruneRemovedReferences(value: unknown, removedIds: ReadonlySet<string>)
 
 export type JsonLdNodeContribution = Extract<PageMetadataContribution, { kind: "jsonld-node" }>;
 
+const MAX_NODE_DEPTH = 64;
+const MAX_NODE_VALUES = 10_000;
+const MAX_GRAPH_CONTRIBUTION_VALUES = 50_000;
+
+// Count children before queuing them so a wide array cannot grow the stack past the budget.
+function fitsTraversalBudget(
+	node: Record<string, unknown>,
+	budget: { remaining: number },
+): boolean {
+	const stack: Array<{ value: unknown; depth: number }> = [{ value: node, depth: 0 }];
+	budget.remaining--;
+	let count = 1;
+	while (stack.length > 0) {
+		const entry = stack.pop()!;
+		const { value, depth } = entry;
+		if (!value || typeof value !== "object") continue;
+		if (depth >= MAX_NODE_DEPTH) return false;
+		for (const key in value) {
+			if (!Object.hasOwn(value, key)) continue;
+			count++;
+			if (count > MAX_NODE_VALUES || budget.remaining <= 0) return false;
+			budget.remaining--;
+			stack.push({ value: Reflect.get(value, key), depth: depth + 1 });
+		}
+	}
+	return true;
+}
+
 const MAX_REPLACEMENT_ID_BYTES = 2048;
 const MAX_REWRITTEN_REFERENCE_BYTES = 256 * 1024;
 const encoder = new TextEncoder();
@@ -705,11 +733,13 @@ export function applyJsonLdNodeContributions(
 		nextNodes.set(key, { ...node });
 	}
 
+	const budget = { remaining: MAX_GRAPH_CONTRIBUTION_VALUES };
 	const appliedKeys = new Set<string>();
 	const removedIds = new Set<string>();
 	const replacements = new Map<string, { key: string; id: string; bytes: number }>();
 
 	for (const contrib of contributions) {
+		if (budget.remaining <= 0) break;
 		if (!contrib.id || appliedKeys.has(contrib.id)) continue;
 		const mode: JsonLdNodeContributionMode = contrib.mode;
 		const existing = nextNodes.get(contrib.id);
@@ -735,6 +765,7 @@ export function applyJsonLdNodeContributions(
 				const candidate = prepareContributionNode(
 					contrib.node,
 					contrib.id,
+					budget,
 					mode === "replace" || existing ? coreId : undefined,
 					mode === "merge" ? existing : undefined,
 				);
@@ -824,6 +855,7 @@ export function applyJsonLdNodeContributions(
 function prepareContributionNode(
 	raw: Record<string, unknown>,
 	id: string,
+	budget: { remaining: number },
 	fallbackId?: string,
 	base?: Record<string, unknown>,
 ): Record<string, unknown> | null {
@@ -834,6 +866,7 @@ function prepareContributionNode(
 		if (typeof serialized !== "string") return null;
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- JSON.parse of a serialized object yields a plain record
 		const cloned = JSON.parse(serialized) as Record<string, unknown>;
+		if (!fitsTraversalBudget(cloned, budget)) return null;
 		const cleaned = cleanJsonLd(cloned);
 		if (typeof cleaned["@id"] !== "string" && fallbackId) {
 			cleaned["@id"] = fallbackId;

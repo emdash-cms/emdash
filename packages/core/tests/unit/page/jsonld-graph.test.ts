@@ -550,6 +550,76 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 		});
 	});
 
+	it.each(["nested arrays", "nested objects", "wide arrays"])(
+		"discards oversized %s before pruning and accepts a later valid merge",
+		(shape) => {
+			const core = buildCorePageGraph(makePage());
+			let value: unknown = "extra";
+			for (let i = 0; i < 100; i++) {
+				value = shape === "nested arrays" ? [value] : { child: value };
+			}
+			if (shape === "wide arrays") value = Array.from({ length: 12_000 }).fill("extra");
+
+			const resolved = resolvePageMetadata(
+				[
+					{ kind: "jsonld-node", id: "publisher", mode: "remove" },
+					{ kind: "jsonld-node", id: "article", mode: "merge", node: { extra: value } },
+					{ kind: "jsonld-node", id: "article", mode: "merge", node: { wordCount: 42 } },
+				],
+				{ coreGraph: core },
+			);
+
+			const json = resolved.jsonld[0]!.json;
+			expect(json).toContain('"wordCount":42');
+			expect(json).not.toContain('"extra"');
+			expect(json).not.toContain("#organization");
+			expect(json).toContain("#website");
+		},
+	);
+
+	it("limits traversal across many contributions without losing the core article", () => {
+		const core = buildCorePageGraph(makePage());
+		const parts = Array.from({ length: 1000 }).fill("part");
+		const contributions = Array.from(
+			{ length: 60 },
+			(_, i): PageMetadataContribution => ({
+				kind: "jsonld-node",
+				id: `service-${i}`,
+				mode: "replace",
+				node: { name: `service-${i}`, parts },
+			}),
+		);
+		const json = resolvePageMetadata(contributions, { coreGraph: core }).jsonld[0]!.json;
+		expect(json).toContain('"service-0"');
+		expect(json).not.toContain('"service-59"');
+		expect(json).toContain("#article");
+	});
+
+	it("restores the unchanged core graph when applying contributions throws", () => {
+		const core = buildCorePageGraph(makePage());
+		const expected = resolvePageMetadata([], { coreGraph: core });
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const result = resolvePageMetadata(
+				[
+					{ kind: "jsonld-node", id: "publisher", mode: "remove" },
+					{
+						kind: "jsonld-node",
+						id: "service",
+						mode: "replace",
+						get node(): never {
+							throw new Error("Unavailable node");
+						},
+					},
+				],
+				{ coreGraph: core },
+			);
+			expect(result.jsonld).toEqual(expected.jsonld);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
 	it("drops only an unserializable jsonld-node contribution and preserves the core graph and other valid nodes", () => {
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
 		try {

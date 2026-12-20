@@ -224,11 +224,19 @@ export function resolvePageMetadata(
 				? { siteUrl: "", canonical: null, nodes: new Map(), ids: new Map() }
 				: null);
 		if (baseGraph) {
-			const assembled = applyJsonLdNodeContributions(
-				baseGraph,
-				nodeContributions,
-				options.hookGraphIds,
-			);
+			let assembled: Record<string, unknown> | null;
+			try {
+				assembled = applyJsonLdNodeContributions(
+					baseGraph,
+					nodeContributions,
+					options.hookGraphIds,
+				);
+			} catch (error) {
+				console.warn("[page:metadata] Failed to apply JSON-LD contributions:", error);
+				assembled = baseGraph.nodes.size
+					? { "@context": "https://schema.org", "@graph": [...baseGraph.nodes.values()] }
+					: null;
+			}
 			if (assembled) {
 				try {
 					result.jsonld.push({
