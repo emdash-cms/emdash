@@ -7,6 +7,7 @@ import { emdashLoader } from "../../src/loader.js";
 import { getEntryHeadMetadata, peekEntryHeadMetadata } from "../../src/page/entry-head-metadata.js";
 import { peekSeoPanel } from "../../src/page/seo-panel.js";
 import { runWithContext } from "../../src/request-context.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import { getSeoMeta } from "../../src/seo/index.js";
 import {
 	describeEachDialect,
@@ -119,7 +120,6 @@ describeEachDialect("Loader SEO hydration (#1270)", (dialect) => {
 	it("does not shadow a user field named seo_title with the joined SEO column", async () => {
 		// A collection is free to define a `seo_title` field (it's a valid,
 		// non-reserved slug). The join must not clobber it.
-		const { SchemaRegistry } = await import("../../src/schema/registry.js");
 		const registry = new SchemaRegistry(ctx.db);
 		await registry.createField("post", { slug: "seo_title", label: "SEO Title", type: "string" });
 
@@ -161,7 +161,6 @@ describeEachDialect("Loader SEO hydration (#1270)", (dialect) => {
 	});
 
 	it("falls back to the collection's titleField for the getSeoMeta title", async () => {
-		const { SchemaRegistry } = await import("../../src/schema/registry.js");
 		const registry = new SchemaRegistry(ctx.db);
 		await registry.createField("post", { slug: "headline", label: "Headline", type: "string" });
 		await registry.updateCollection("post", { titleField: "headline" });
@@ -198,7 +197,6 @@ describeEachDialect("Loader SEO hydration (#1270)", (dialect) => {
 	});
 
 	it("folds collection url_pattern, routable, and admin.seo.schemaType into entry head metadata", async () => {
-		const { SchemaRegistry } = await import("../../src/schema/registry.js");
 		const registry = new SchemaRegistry(ctx.db);
 		await registry.updateCollection("post", {
 			urlPattern: "/articles/{year}/{slug}/",

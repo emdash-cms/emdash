@@ -742,7 +742,7 @@ export function ContentTypeEditor({
 										disabled={isFromCode}
 									/>
 									<p className="text-xs text-kumo-subtle">
-										{t`Schema.org type emitted in JSON-LD for published entries in this collection.`}
+										{t`Applies when the template sets the page type to article. Choose WebPage to omit the article from structured data.`}
 									</p>
 								</div>
 							</div>

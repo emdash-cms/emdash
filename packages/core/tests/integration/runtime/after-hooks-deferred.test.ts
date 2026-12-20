@@ -163,10 +163,13 @@ describe("runtime defers lifecycle hooks through after()", () => {
 	it("lets a beforeDelete hook stop a sandboxed plugin's delete", async () => {
 		const item = await repo.create({ type: "post", data: { title: "Keep me" } });
 		beforeDeleteHandler.mockResolvedValueOnce(false);
+		const invalidate = vi.fn(async () => {});
+		runtime.setPluginContentCacheInvalidator(invalidate);
 
 		await expect(
 			runtime.pluginContentDelete("sandboxed-writer", "post", item.id),
 		).rejects.toMatchObject({ code: "DELETE_BLOCKED" });
+		expect(invalidate).not.toHaveBeenCalled();
 		expect((await runtime.handleContentGet("post", item.id)).success).toBe(true);
 	});
 

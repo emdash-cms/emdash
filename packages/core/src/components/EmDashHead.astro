@@ -37,14 +37,13 @@ import JsonLdScript from "./JsonLdScript.astro";
 import {
 	generateBaseSeoContributions,
 	generateSiteSeoContributions,
-	resolveSeoPanelPage,
+	resolveSeoHead,
 } from "../page/seo-contributions.js";
 import { buildCorePageGraph } from "../page/jsonld-graph.js";
-import { peekEntryHeadMetadata } from "../page/entry-head-metadata.js";
+import { resolveExplicitCanonicalUrl } from "../seo/index.js";
 import { renderSiteIdentity } from "../page/site-identity.js";
 import { getPageRuntime } from "../page/index.js";
 import { getSiteSettings } from "../settings/index.js";
-import { absolutizeMediaUrl } from "../page/absolute-url.js";
 import { getSiteOrigin } from "../api/site-origin.js";
 import { getHreflangAlternates } from "../seo/hreflang.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
@@ -73,45 +72,43 @@ if (runtime) {
 		siteSettings.url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), virtualConfig) : "");
 
-	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, {
-		...virtualConfig,
-		siteSettings,
-	});
-	const headMetadata = page.content
-		? await peekEntryHeadMetadata(page.content.collection, page.content.id)
-		: null;
-
-	// Site-level default OG image: applied per-page in base contributions
-	// rather than emitted unconditionally, so per-content images still win.
-	const defaultOgImage = absolutizeMediaUrl(
-		siteSettings.seo?.defaultOgImage?.url,
-		siteSettings.url,
-		resolvedPage,
-		virtualConfig,
-	);
-	const coreGraph = buildCorePageGraph(resolvedPage, {
-		defaultOgImage,
-		config: virtualConfig,
-		siteSettings,
-		schemaType: headMetadata?.schemaType,
-		trailingSlash: virtualConfig?.trailingSlash,
-	});
-
-	const [pluginContributions, fragments] = await Promise.all([
-		runtime.collectPageMetadata(resolvedPage),
-		runtime.collectPageFragments(resolvedPage),
+	const head = await resolveSeoHead(page, siteUrl, { ...virtualConfig, siteSettings });
+	const [metadata, fragments] = await Promise.all([
+		runtime.collectPageMetadata(head.hookPage),
+		runtime.collectPageFragments(head.hookPage),
 	]);
 
-	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
+	let resolvedPage = head.page;
+	let coreGraph = head.coreGraph;
+	const pluginContributions: PageMetadataContribution[] = [];
+	let hasCanonical = false;
+	for (const contribution of metadata) {
+		if (contribution.kind !== "link" || contribution.rel !== "canonical") {
+			pluginContributions.push(contribution);
+			continue;
+		}
+		if (hasCanonical) continue;
+		const href = resolveExplicitCanonicalUrl(contribution.href);
+		if (!href) continue;
+		hasCanonical = true;
+		pluginContributions.push({ ...contribution, href });
+		if (href !== head.page.canonical) {
+			resolvedPage = { ...head.page, canonical: href };
+			coreGraph = buildCorePageGraph(resolvedPage, {
+				defaultOgImage: head.defaultOgImage,
+				config: virtualConfig,
+				siteSettings,
+				schemaType: head.schemaType,
+				trailingSlash: virtualConfig?.trailingSlash,
+			});
+		}
+	}
+
+	const baseContributions = generateBaseSeoContributions(
 		resolvedPage,
-		defaultOgImage,
+		head.defaultOgImage,
 		virtualConfig,
-		{
-			siteSettings,
-			schemaType: headMetadata?.schemaType,
-			trailingSlash: virtualConfig?.trailingSlash,
-			includeJsonLd: false,
-		},
+		{ siteSettings, trailingSlash: virtualConfig?.trailingSlash, includeJsonLd: false },
 	);
 
 	// Partial overrides still need core alternates for the remaining locales.
@@ -148,7 +145,10 @@ if (runtime) {
 		...baseContributions,
 		...hreflangContributions,
 	];
-	const resolved = resolvePageMetadata(allContributions, { coreGraph });
+	const resolved = resolvePageMetadata(allContributions, {
+		coreGraph,
+		hookGraphIds: resolvedPage === head.hookPage ? undefined : head.hookPage.graphIds,
+	});
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });
 	siteIdentityHtml = renderSiteIdentity({ favicon: siteSettings.favicon });

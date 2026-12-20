@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { withBasePath } from "../../../src/api/public-url.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { _resetAstroI18nCacheForTests } from "../../../src/i18n/resolve.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
@@ -117,6 +118,34 @@ describe("canonical URL normalization", () => {
 		).toBe("https://example.com/posts/hello");
 	});
 
+	it("keeps repeated non-empty values once per listed name on request and entry URLs", () => {
+		const page = {
+			kind: "content" as const,
+			path: "/read",
+			url: "https://example.com/read?tag=&tag=a&cursor=2&tag=b&tag=a",
+			canonicalQueryParams: ["tag", "cursor", "tag"],
+		};
+		expect(resolvePageCanonicalUrl(page)).toBe(
+			"https://example.com/read?tag=a&tag=b&tag=a&cursor=2",
+		);
+		expect(
+			resolvePageCanonicalUrl(page, { entryPublicUrl: "https://example.com/posts?cursor=1" }),
+		).toBe("https://example.com/posts?cursor=1&tag=a&tag=b&tag=a");
+	});
+
+	it("ignores padding before fragments without dropping encoded spaces", () => {
+		const site = "https://example.com/blog #top";
+		const url = "https://example.com/blog/post #top";
+		expect(withBasePath(site, "/blog")).toBe("https://example.com/blog");
+		expect(resolveExplicitCanonicalUrl("/post #top", site)).toBe("https://example.com/blog/post");
+		expect(normalizeCanonicalUrl(url)).toBe("https://example.com/blog/post");
+		expect(buildRequestCanonicalUrl(url)).toBe("https://example.com/blog/post");
+		expect(canonicalUrlsMatch(url, "https://example.com/blog/post")).toBe(true);
+		expect(normalizeCanonicalUrl("https://example.com/post%20#top")).toBe(
+			"https://example.com/post%20",
+		);
+	});
+
 	it("keeps only whitelisted canonicalQueryParams in the declared order and drops empty ones", () => {
 		expect(
 			normalizeCanonicalUrl(
@@ -173,6 +202,10 @@ describe("canonical URL normalization", () => {
 				trailingSlash: "never",
 			}),
 		).toBe(true);
+		expect(
+			canonicalUrlsMatch("https://example.com/%c3%bcber", "https://example.com/%C3%BCber"),
+		).toBe(true);
+		expect(canonicalUrlsMatch("https://example.com/a%2fb", "https://example.com/a/b")).toBe(false);
 		expect(canonicalUrlsMatch("https://example.com/posts/a", "https://other.example/posts/a")).toBe(
 			false,
 		);
@@ -192,6 +225,42 @@ describe("canonical URL normalization", () => {
 			),
 		).toBe("https://example.com/posts/a?title=hello%20world");
 	});
+
+	it.each([
+		["one", "ignore", "/read"],
+		["two", "ignore", "/read"],
+		["two", "always", "/read/"],
+		["one", "never", "/read"],
+	] as const)(
+		"keeps the URL pattern identity for %s separate from request filters (%s)",
+		async (slug, trailingSlash, pathname) => {
+			const entryPublicUrl = await resolveEntryPublicUrl({
+				collection: "posts",
+				id: slug,
+				slug,
+				status: "published",
+				routable: true,
+				locale: "en",
+				publishedAt: null,
+				siteUrl: "https://example.com",
+				urlPattern: "/read?post={slug}",
+				trailingSlash,
+			});
+			expect(entryPublicUrl).toBe(`https://example.com${pathname}?post=${slug}`);
+			const page = {
+				kind: "content" as const,
+				path: "/read",
+				url: "https://example.com/read?post=other&cursor=2&utm_source=s&_preview=x",
+			};
+			expect(resolvePageCanonicalUrl(page, { entryPublicUrl })).toBe(entryPublicUrl);
+			expect(
+				resolvePageCanonicalUrl(
+					{ ...page, canonicalQueryParams: ["cursor", "post", "_preview"] },
+					{ entryPublicUrl },
+				),
+			).toBe(`${entryPublicUrl}&cursor=2`);
+		},
+	);
 
 	it("preserves explicit canonical over entryPublicUrl and falls back to entryPublicUrl then request URL", () => {
 		const page: PublicPageContext = {

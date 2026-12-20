@@ -157,6 +157,113 @@ describe("graphId", () => {
 });
 
 describe("buildCorePageGraph", () => {
+	it("uses the supplied base for relative canonicals and page IDs", () => {
+		const graph = buildCorePageGraph(
+			makePage({ siteUrl: "https://example.com", canonical: "/posts/a" }),
+			{ basePath: "/blog" },
+		);
+		expect(graph.canonical).toBe("https://example.com/blog/posts/a");
+		expect(graph.ids.get("webpage")).toBe("https://example.com/blog/posts/a#webpage");
+	});
+
+	it.each([42, "/authors/", "/authors/{slug}/../", "authors/{id}", "/authors/?name={slug}"])(
+		"keeps authors distinct for an invalid stored archive pattern %j",
+		(authorUrlPattern) => {
+			const authors = [
+				makeAuthor(),
+				makeAuthor({ id: "b2", slug: "grace", translationGroup: "tg-grace", websiteUrl: null }),
+			];
+			const graph = buildCorePageGraph(makePage({ authors }), {
+				siteSettings: {
+					seo: {
+						// @ts-expect-error Stored settings can predate input validation.
+						authorUrlPattern,
+					},
+				},
+			});
+			expect(graph.nodes.get("article")?.author).toEqual([
+				{ "@id": "https://example.com/#/schema/person/tg-ada" },
+				{ "@id": "https://example.com/#/schema/person/tg-grace" },
+			]);
+			expect(graph.nodes.get("author:tg-ada")?.url).toBe("https://ada.example");
+			expect(graph.nodes.get("author:tg-grace")?.url).toBeUndefined();
+		},
+	);
+
+	it.each([
+		["UCabcdefghijklmnopqrstuv", "https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv"],
+		["@UCabcdefghijklmnopqrstuv", "https://www.youtube.com/@UCabcdefghijklmnopqrstuv"],
+		["creator", "https://www.youtube.com/@creator"],
+		["@creator", "https://www.youtube.com/@creator"],
+		["https://youtu.be/example", "https://youtu.be/example"],
+	])("keeps valid YouTube profiles %s", (youtube, expected) => {
+		const graph = buildCorePageGraph(makePage(), { siteSettings: { social: { youtube } } });
+		expect(graph.nodes.get("publisher")?.sameAs).toEqual([expected]);
+	});
+
+	it("falls back to UTC for malformed timezone settings", () => {
+		const graph = buildCorePageGraph(makePage(), {
+			trailingSlash: "always",
+			// @ts-expect-error Legacy settings may contain a non-string timezone.
+			siteSettings: { timezone: 42 },
+		});
+		expect(graph.nodes.get("article")?.datePublished).toMatch(
+			/^2026-04-15T10:30:00(?:\.000)?(?:Z|\+00:00)$/,
+		);
+	});
+
+	it("uses the new permalink for a final breadcrumb pointing at the current request path", () => {
+		const graph = buildCorePageGraph(
+			makePage({
+				canonical: "https://example.com/2026/04/hello-world/",
+				breadcrumbs: [
+					{ name: "Posts", url: "/posts" },
+					{ name: "Hello World", url: "/posts/hello-world" },
+				],
+			}),
+		);
+		expect(graph.nodes.get("breadcrumb")?.itemListElement).toMatchObject([
+			{ item: "https://example.com/posts" },
+			{ item: "https://example.com/2026/04/hello-world/" },
+		]);
+	});
+
+	it("aligns only the current breadcrumb with the canonical slash form", () => {
+		const graph = buildCorePageGraph(
+			makePage({
+				canonical: "https://example.com/posts/a/",
+				breadcrumbs: [
+					{ name: "Posts", url: "/posts" },
+					{ name: "A", url: "/posts/a" },
+				],
+			}),
+			{ trailingSlash: "always" },
+		);
+		expect(graph.nodes.get("breadcrumb")?.itemListElement).toMatchObject([
+			{ item: "https://example.com/posts" },
+			{ item: "https://example.com/posts/a/" },
+		]);
+	});
+
+	it("omits insecure YouTube links", () => {
+		const graph = buildCorePageGraph(makePage(), {
+			siteSettings: { social: { youtube: "http://youtube.com/c/example" } },
+		});
+		expect(graph.nodes.get("publisher")).not.toHaveProperty("sameAs");
+	});
+
+	it.each([".", "..", "bad\\id"])("isolates an invalid author group %s", (translationGroup) => {
+		const graph = buildCorePageGraph(
+			makePage({ authors: [makeAuthor({ translationGroup }), makeAuthor()] }),
+		);
+		expect(graph.nodes.has(`author:${translationGroup}`)).toBe(false);
+		expect(graph.nodes.has("publisher")).toBe(true);
+		expect(graph.nodes.has("website")).toBe(true);
+		expect(graph.nodes.get("article")?.author).toEqual({
+			"@id": "https://example.com/#/schema/person/tg-ada",
+		});
+	});
+
 	it("assembles a connected @graph for an article with publisher, logo, author, image, and breadcrumbs", () => {
 		const page = makePage({
 			authors: [makeAuthor()],
@@ -259,7 +366,11 @@ describe("buildCorePageGraph", () => {
 	});
 
 	it("omits the article node when schemaType is WebPage and supports ProfilePage / CollectionPage", () => {
-		const landing = buildCorePageGraph(makePage(), { schemaType: "WebPage" });
+		const landing = buildCorePageGraph(makePage({ authors: [makeAuthor()] }), {
+			schemaType: "WebPage",
+		});
+		expect(landing.nodes.has("author:tg-ada")).toBe(false);
+		expect(landing.ids.has("author:tg-ada")).toBe(false);
 		expect(landing.nodes.has("article")).toBe(false);
 		expect(landing.nodes.get("webpage")?.["@type"]).toBe("WebPage");
 
@@ -279,6 +390,79 @@ describe("buildCorePageGraph", () => {
 			"@type": "ProfilePage",
 			mainEntity: { "@id": "https://example.com/#/schema/person/tg-ada" },
 		});
+		expect(profile.nodes.get("webpage")).not.toHaveProperty("dateCreated");
+		expect(profile.nodes.get("webpage")).not.toHaveProperty("dateModified");
+		expect(profile.nodes.get("webpage")).not.toHaveProperty("datePublished");
+	});
+
+	it.each(["author", "profile"])("uses the subject's byline dates for %s pages", (pageType) => {
+		const summary: BylineSummary = {
+			...makeAuthor(),
+			userId: "private-id",
+			isGuest: false,
+			customFields: { note: "private-note" },
+			createdAt: "2025-01-01 08:00:00",
+			updatedAt: "2025-06-10 10:00:00",
+		};
+		const page = createPublicPageContext({
+			url: "https://example.com/authors/ada",
+			kind: "custom",
+			pageType,
+			authors: [
+				pageType === "author"
+					? summary
+					: { byline: summary, source: "explicit", roleLabel: null, sortOrder: 0 },
+			],
+			articleMeta: makePage().articleMeta,
+		});
+		expect(JSON.stringify(page)).not.toMatch(/private-id|private-note|isGuest/);
+		expect(page.authors?.map(sanitizePublicAuthor)).toEqual([makeAuthor()]);
+		const graph = buildCorePageGraph(page, {
+			siteSettings: { title: "Site", timezone: "Europe/Zurich" },
+		});
+		const profile = graph.nodes.get("webpage");
+		expect(profile).toMatchObject({
+			"@type": "ProfilePage",
+			dateCreated: "2025-01-01T09:00:00+01:00",
+			dateModified: "2025-06-10T12:00:00+02:00",
+		});
+		expect(profile).not.toHaveProperty("datePublished");
+		expect(graph.nodes.has("article")).toBe(false);
+	});
+
+	it("omits paywall sections without a paid selector", () => {
+		for (const access of [undefined, { free: true, selector: ".ignored" }, { free: false }]) {
+			const article = buildCorePageGraph(makePage({ access })).nodes.get("article");
+			expect(article).toBeDefined();
+			expect(article).not.toHaveProperty("hasPart");
+			if (access) expect(article?.isAccessibleForFree).toBe(access.free);
+			else expect(article).not.toHaveProperty("isAccessibleForFree");
+		}
+	});
+
+	it.each(["/über", "/%C3%BCber"])("does not repeat %s on graph paths", (prefix) => {
+		const graph = buildCorePageGraph(
+			makePage({
+				authors: [makeAuthor()],
+				breadcrumbs: [
+					{ name: "Posts", url: `${prefix}/posts` },
+					{ name: "Other", url: "/überall" },
+					{ name: "Home", url: `${prefix}?page=2` },
+				],
+			}),
+			{
+				basePath: "/über",
+				siteSettings: { title: "Site", seo: { authorUrlPattern: `${prefix}/authors/{slug}` } },
+			},
+		);
+		expect(graph.nodes.get("breadcrumb")?.itemListElement).toMatchObject([
+			{ item: "https://example.com/%C3%BCber/posts" },
+			{ item: "https://example.com/%C3%BCber/%C3%BCberall" },
+			{ item: "https://example.com/%C3%BCber?page=2" },
+		]);
+		expect(graph.nodes.get("author:tg-ada")?.url).toBe(
+			"https://example.com/%C3%BCber/authors/ada-lovelace",
+		);
 	});
 
 	it("falls back to articleMeta.author when page.authors is absent", () => {
@@ -456,6 +640,103 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 		}
 	});
 
+	it.each(["merge", "replace"] as const)(
+		"skips a new %s node with a non-string ID without claiming its key",
+		(mode) => {
+			const core = buildCorePageGraph(makePage());
+			const service = { "@type": "Service", "@id": "https://example.com/#service" };
+			const resolved = resolvePageMetadata(
+				[
+					{ kind: "jsonld-node", id: "service", mode, node: { "@type": "Service", "@id": 42 } },
+					{ kind: "jsonld-node", id: "service", mode, node: service },
+				],
+				{ coreGraph: core },
+			);
+			const parsed = JSON.parse(resolved.jsonld[0]!.json) as {
+				"@graph": Array<Record<string, unknown>>;
+			};
+			expect(parsed["@graph"].filter((node) => node["@type"] === "Service")).toEqual([service]);
+			expect(parsed["@graph"]).toContainEqual(core.nodes.get("publisher"));
+		},
+	);
+
+	it.each(["merge", "replace"] as const)(
+		"ignores an oversized %s ID without claiming the key",
+		(mode) => {
+			const core = buildCorePageGraph(makePage());
+			const resolved = resolvePageMetadata(
+				[
+					{
+						kind: "jsonld-node",
+						id: "publisher",
+						mode,
+						node: { "@id": "é".repeat(1025), name: "Dropped" },
+					},
+					{ kind: "jsonld-node", id: "publisher", mode: "merge", node: { name: "Accepted" } },
+				],
+				{ coreGraph: core },
+			);
+			const parsed = JSON.parse(resolved.jsonld[0]!.json) as {
+				"@graph": Array<Record<string, unknown>>;
+			};
+			expect(parsed["@graph"]).toContainEqual({
+				...core.nodes.get("publisher"),
+				name: "Accepted",
+			});
+		},
+	);
+
+	it("keeps the canonical even when an alternate uses the same key", () => {
+		const result = resolvePageMetadata([
+			{ kind: "link", rel: "alternate", key: "canonical", href: "https://example.com/fr" },
+			{ kind: "link", rel: "canonical", href: "https://example.com/" },
+		]);
+		expect(result.links.map((link) => link.rel)).toEqual(["alternate", "canonical"]);
+	});
+
+	it.each(["", "   "])("ignores a blank replacement ID %j", (id) => {
+		const core = buildCorePageGraph(makePage());
+		const graph = applyJsonLdNodeContributions(core, [
+			{ kind: "jsonld-node", id: "publisher", mode: "merge", node: { "@id": id, name: "Dropped" } },
+		]);
+		expect(graph?.["@graph"]).toContainEqual(core.nodes.get("publisher"));
+		expect(graph?.["@graph"]).toContainEqual(core.nodes.get("website"));
+	});
+
+	it("bounds rewritten IDs across nodes and keeps unrelated contributions and core references", () => {
+		const core = buildCorePageGraph(makePage());
+		const refs = (key: string) => Array.from({ length: 80 }, () => ({ "@id": core.ids.get(key) }));
+		const publisherId = "p".repeat(2048);
+		const resolved = resolvePageMetadata(
+			[
+				{ kind: "jsonld-node", id: "publisher", mode: "replace", node: { "@id": publisherId } },
+				{
+					kind: "jsonld-node",
+					id: "website",
+					mode: "merge",
+					node: { "@id": "w".repeat(2048), name: "Dropped" },
+				},
+				{
+					kind: "jsonld-node",
+					id: "service",
+					mode: "merge",
+					node: { providers: refs("publisher"), sites: refs("website") },
+				},
+				{ kind: "jsonld-node", id: "article", mode: "merge", node: { wordCount: 42 } },
+			],
+			{ coreGraph: core },
+		);
+		const { "@graph": nodes } = JSON.parse(resolved.jsonld[0]!.json) as {
+			"@graph": Array<Record<string, unknown>>;
+		};
+		expect(nodes).toContainEqual({
+			...core.nodes.get("website"),
+			publisher: { "@id": publisherId },
+		});
+		expect(nodes.find((node) => node["@type"] === "BlogPosting")?.wordCount).toBe(42);
+		expect(nodes.find((node) => node.sites)?.sites).toEqual(refs("website"));
+	});
+
 	it("rewrites references across the graph when a jsonld-node contribution changes a core node @id", () => {
 		const core = buildCorePageGraph(makePage());
 		const assembled = applyJsonLdNodeContributions(core, [
@@ -502,7 +783,11 @@ describe("jsonld-node contributions in resolvePageMetadata", () => {
 			graphIds: Object.fromEntries(graph.ids),
 		});
 
-		expect(graphId("publisher", hookPage)).toBe("https://example.com/blog/#organization");
+		expect(graphId("publisher", hookPage)).toBe("https://example.com/#organization");
+		expect(graph.nodes.get("publisher")?.url).toBe("https://example.com/blog");
+		expect(graph.nodes.get("article")?.publisher).toEqual({
+			"@id": "https://example.com/#organization",
+		});
 		expect(graphId("website", hookPage)).toBe("https://example.com/blog/#website");
 		expect(graphId("article", hookPage)).toBe("https://example.com/blog/posts/hello-world#article");
 		expect(graphId("author:tg-ada", hookPage)).toBe(

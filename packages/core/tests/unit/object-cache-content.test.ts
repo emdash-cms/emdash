@@ -811,19 +811,18 @@ describe("object cache: content read-through", () => {
 		expect(warm).toEqual(first);
 		expect(getLiveEntry).toHaveBeenCalledTimes(1);
 
-		// Updating urlPattern, routable, or admin.seo.schemaType must invalidate
-		// the collection cache so subsequent reads see the updated metadata.
-		await registry.updateCollection("post", {
-			urlPattern: "/news/{slug}/",
-			routable: false,
-			admin: { seo: { schemaType: "NewsArticle" } },
-		});
+		await registry.updateCollection("post", { urlPattern: "/news/{slug}/" });
+		await flush();
+		expect((await readHeadMeta())?.urlPattern).toBe("/news/{slug}/");
 		await flush();
 
-		const refreshed = await readHeadMeta();
-		expect(getLiveEntry).toHaveBeenCalledTimes(2);
-		expect(refreshed?.urlPattern).toBe("/news/{slug}/");
-		expect(refreshed?.routable).toBe(false);
-		expect(refreshed?.schemaType).toBe("NewsArticle");
+		await registry.updateCollection("post", { routable: false });
+		await flush();
+		expect((await readHeadMeta())?.routable).toBe(false);
+		await flush();
+
+		await registry.updateCollection("post", { admin: { seo: { schemaType: "NewsArticle" } } });
+		await flush();
+		expect((await readHeadMeta())?.schemaType).toBe("NewsArticle");
 	});
 });

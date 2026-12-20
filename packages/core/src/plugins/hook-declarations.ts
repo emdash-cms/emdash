@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import type { ContentItem as HostContentItem } from "../database/repositories/types.js";
 import { type PublicPageAuthorInput, sanitizePublicAuthor } from "../page/context.js";
+import { isRecord } from "../plugin-utils.js";
 import { getRequestContext } from "../request-context.js";
 import {
 	contributionList,
@@ -341,8 +342,27 @@ const pageContextFields = {
 	preview: { compute: isPreviewRender },
 } as const satisfies FieldsOf<HookPageContext>;
 
+function omitDraftCredits(page: unknown): unknown {
+	const context = getRequestContext();
+	if (!context?.editMode && context?.preview === undefined) return page;
+	if (!isRecord(page)) return page;
+
+	// The projection owns these copies. The authorized render still needs the full graph.
+	delete page.authors;
+	if (isRecord(page.articleMeta)) delete page.articleMeta.author;
+	if (isRecord(page.graphIds)) {
+		for (const key of Object.keys(page.graphIds)) {
+			if (key.startsWith("author:")) delete page.graphIds[key];
+		}
+	}
+	return page;
+}
+
 const pagePayload = {
-	page: field(z.custom<HookPageContext>(), { fields: pageContextFields }),
+	page: field(z.custom<HookPageContext>(), {
+		fields: pageContextFields,
+		deliver: omitDraftCredits,
+	}),
 } as const;
 
 const optionalKey = z.string().optional();

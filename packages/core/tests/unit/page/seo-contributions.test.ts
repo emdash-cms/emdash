@@ -10,9 +10,11 @@
  * site SEO settings, and EmDashHead.astro loads settings and includes them.
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, onTestFinished } from "vitest";
 
 import type { ContentSeo } from "../../../src/database/repositories/types.js";
+import { createPublicPageContext } from "../../../src/page/context.js";
+import { primeEntryHeadMetadata } from "../../../src/page/entry-head-metadata.js";
 import { buildBlogPostingJsonLd } from "../../../src/page/jsonld.js";
 import {
 	applySeoPanelToPageContext,
@@ -23,6 +25,7 @@ import {
 import { peekSeoPanel, primeSeoPanel } from "../../../src/page/seo-panel.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
 import { runWithContext } from "../../../src/request-context.js";
+import { getSeoMeta } from "../../../src/seo/index.js";
 
 describe("generateSiteSeoContributions", () => {
 	it("returns empty array when no settings provided", () => {
@@ -259,7 +262,7 @@ describe("applySeoPanelToPageContext", () => {
 		expect(templateRobots.seo?.robots).toBe("noindex");
 	});
 
-	it("does not double-prefix base-qualified root-relative canonicals when canonicalSiteUrl includes a base path", () => {
+	it("does not double-prefix a panel canonical that already includes the stored site path", () => {
 		const result = applySeoPanelToPageContext(
 			createPage({
 				url: "https://example.com/blog/posts/a",
@@ -267,8 +270,7 @@ describe("applySeoPanelToPageContext", () => {
 			}),
 			{ ...emptySeo, canonical: "/blog/posts/a" },
 			{
-				siteUrl: "https://example.com",
-				canonicalSiteUrl: "https://example.com/blog",
+				siteUrl: "https://example.com/blog",
 			},
 		);
 
@@ -390,6 +392,77 @@ describe("SEO panel request cache", () => {
 	function testContext() {
 		return { editMode: false };
 	}
+
+	it.each([
+		["/posts/a", "/posts/a"],
+		["/über/posts/a", "/%C3%BCber/posts/a"],
+		["/%C3%BCber/posts/a", "/%C3%BCber/posts/a"],
+		["/posts/a?_preview=hidden#section", "/posts/a"],
+	])(
+		"preserves the stored panel path %s independently of the graph base",
+		async (canonical, expected) => {
+			vi.stubEnv("BASE_URL", "/über/");
+			onTestFinished(() => {
+				vi.unstubAllEnvs();
+			});
+			const siteUrl = "https://example.com";
+			const seo = { ...panelSeo, canonical };
+			const head = await runWithContext(testContext(), async () => {
+				primeSeoPanel("posts", "01AAA", seo);
+				return resolveSeoPanelPage(
+					{
+						kind: "content",
+						url: `${siteUrl}/%C3%BCber/posts/a`,
+						path: "/%C3%BCber/posts/a",
+						content: { collection: "posts", id: "01AAA", slug: "a" },
+					},
+					siteUrl,
+				);
+			});
+			expect(head.graphIds?.website).toBe(`${siteUrl}/%C3%BCber/#website`);
+			expect(head.canonical).toBe(`${siteUrl}${expected}`);
+			expect(getSeoMeta({ seo, data: {} }, { siteUrl }).canonical).toBe(head.canonical);
+			expect(getSeoMeta({ seo: panelSeo, data: {} }, { siteUrl, path: "/posts/a" }).canonical).toBe(
+				`${siteUrl}/%C3%BCber/posts/a`,
+			);
+		},
+	);
+
+	it.each([
+		["https://[", "/template", "/template"],
+		["https://[", null, "/posts/a/"],
+		[null, "https://[", "/posts/a/"],
+		["/posts/a", null, "/posts/a/"],
+		["/other?x=%20#fragment", null, "/other?x=%20"],
+	])(
+		"resolves panel %s and template %s against the published entry",
+		async (canonical, template, expected) => {
+			const content = { collection: "posts", id: "01AAA", slug: "a" };
+			const head = await runWithContext(testContext(), async () => {
+				primeSeoPanel("posts", content.id, { ...panelSeo, canonical });
+				primeEntryHeadMetadata("posts", content.id, {
+					...content,
+					status: "published",
+					publishedAt: null,
+					locale: "en",
+					urlPattern: "/posts/{slug}",
+					routable: true,
+				});
+				return resolveSeoPanelPage(
+					createPublicPageContext({
+						kind: "content",
+						url: "https://preview.test/alias",
+						content,
+						canonical: template,
+					}),
+					"https://example.com",
+					{ trailingSlash: "always" },
+				);
+			});
+			expect(head.canonical).toBe(`https://example.com${expected}`);
+			expect(head.graphIds?.webpage).toBe(`${head.canonical}#webpage`);
+		},
+	);
 
 	it("returns primed panel data within the same request context", async () => {
 		await runWithContext(testContext(), async () => {

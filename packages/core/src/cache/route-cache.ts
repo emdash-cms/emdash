@@ -1,10 +1,41 @@
 import type { APIContext } from "astro";
 
+import { isI18nEnabled } from "../i18n/config.js";
 import { chunks } from "../utils/chunks.js";
+import { translationGroupTag } from "./chrome-tags.js";
 
 export type RouteCache = Pick<APIContext["cache"], "enabled" | "invalidate">;
 
 export const MAX_CACHE_PURGE_TAGS_PER_REQUEST = 100;
+
+/** Sibling pages depend on the group even when a canonical or noindex override hides this entry. */
+export function contentUpdateTags(
+	collection: string,
+	id: string,
+	data: unknown,
+	changes?: {
+		slug?: string | null;
+		publishedAt?: string | null;
+		seo?: { canonical?: string | null; noIndex?: boolean };
+	},
+): string[] {
+	const tags = [collection, id];
+	if (!isI18nEnabled()) return tags;
+	if (
+		changes &&
+		changes.slug === undefined &&
+		changes.publishedAt === undefined &&
+		changes.seo?.canonical === undefined &&
+		changes.seo?.noIndex === undefined
+	)
+		return tags;
+	const item = data && typeof data === "object" && "item" in data ? data.item : undefined;
+	if (item && typeof item === "object" && "translationGroup" in item) {
+		const group = item.translationGroup;
+		tags.push(translationGroupTag(collection, typeof group === "string" && group ? group : id));
+	}
+	return tags;
+}
 
 /**
  * Purge `tags` from Astro's route cache in batches of at most 100 tags.

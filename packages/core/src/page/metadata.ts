@@ -122,6 +122,8 @@ export interface ResolvePageMetadataOptions {
 	 * the `"primary"` JSON-LD script block.
 	 */
 	coreGraph?: BuiltPageGraph;
+	/** Core IDs visible to hooks before settings or a canonical override changed the graph. */
+	hookGraphIds?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -142,6 +144,7 @@ export function resolvePageMetadata(
 	const seenMeta = new Set<string>();
 	const seenProperties = new Set<string>();
 	const seenLinks = new Set<string>();
+	let hasCanonical = false;
 	const seenJsonLd = new Set<string>();
 	const nodeContributions: JsonLdNodeContribution[] = [];
 
@@ -174,8 +177,8 @@ export function resolvePageMetadata(
 					continue;
 				}
 				if (c.rel === "canonical") {
-					if (seenLinks.has("canonical")) continue;
-					seenLinks.add("canonical");
+					if (hasCanonical) continue;
+					hasCanonical = true;
 				} else {
 					const dedupeKey = c.key ?? c.hreflang ?? c.href;
 					if (seenLinks.has(dedupeKey)) continue;
@@ -221,7 +224,11 @@ export function resolvePageMetadata(
 				? { siteUrl: "", canonical: null, nodes: new Map(), ids: new Map() }
 				: null);
 		if (baseGraph) {
-			const assembled = applyJsonLdNodeContributions(baseGraph, nodeContributions);
+			const assembled = applyJsonLdNodeContributions(
+				baseGraph,
+				nodeContributions,
+				options.hookGraphIds,
+			);
 			if (assembled) {
 				try {
 					result.jsonld.push({

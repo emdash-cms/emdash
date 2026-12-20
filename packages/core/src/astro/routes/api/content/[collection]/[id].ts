@@ -15,7 +15,7 @@ import { apiError, apiSuccess, mapErrorStatus, unwrapResult } from "#api/error.j
 import { claimEntryLockForWrite } from "#api/handlers/entry-lock.js";
 import { parseBody, isParseError } from "#api/parse.js";
 import { contentUpdateBody } from "#api/schemas.js";
-import { invalidateRouteCache } from "#cache/route-cache.js";
+import { contentUpdateTags, invalidateRouteCache } from "#cache/route-cache.js";
 
 export const prerender = false;
 
@@ -125,7 +125,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 			origin: { source: "api" },
 		});
 		if (unpublished.success || result.liveContentChanged !== false) {
-			await invalidateRouteCache(cache, [collection, resolvedId]);
+			await invalidateRouteCache(cache, contentUpdateTags(collection, resolvedId, result.data));
 		}
 		if (!unpublished.success) {
 			const { code, message, details } = unpublished.error;
@@ -141,7 +141,15 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	}
 
 	if (result.liveContentChanged !== false) {
-		await invalidateRouteCache(cache, [collection, resolvedId]);
+		await invalidateRouteCache(
+			cache,
+			contentUpdateTags(
+				collection,
+				resolvedId,
+				result.data,
+				result.liveSlugChanged ? undefined : saveBody,
+			),
+		);
 	}
 
 	return unwrapResult(result);
@@ -199,7 +207,7 @@ export const DELETE: APIRoute = async ({ params, locals, url, cache }) => {
 
 	if (!result.success) return unwrapResult(result);
 
-	await invalidateRouteCache(cache, [collection, resolvedId]);
+	await invalidateRouteCache(cache, contentUpdateTags(collection, resolvedId, existing.data));
 
 	return unwrapResult(result);
 };

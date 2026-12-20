@@ -260,6 +260,34 @@ describe("Capability Enforcement Integration (v2)", () => {
 				},
 			);
 
+			it("uses the public site root before the plugin origin and returns null without either", async () => {
+				await new SchemaRegistry(db).createCollection({
+					slug: "articles",
+					label: "Articles",
+					urlPattern: "/read?post={slug}",
+				});
+				const article = await new ContentRepository(db).create({
+					type: "articles",
+					slug: "hello",
+					status: "published",
+					data: {},
+				});
+				const resolve = (siteUrl?: string, publicSiteUrl?: string) =>
+					createContentAccess(db, {
+						site: createSiteInfo({ siteUrl, publicSiteUrl, trailingSlash: "always" }),
+					}).getPublicUrl!("articles", article.id);
+				expect(await resolve("https://setup.example", "https://public.example/site")).toBe(
+					"https://public.example/site/read/?post=hello",
+				);
+				expect(await resolve("https://setup.example")).toBe(
+					"https://setup.example/read/?post=hello",
+				);
+				expect(await resolve(undefined, "https://public.example/site")).toBe(
+					"https://public.example/site/read/?post=hello",
+				);
+				expect(await resolve()).toBeNull();
+			});
+
 			it("uses the base the host passes in for public URLs", async () => {
 				await new SchemaRegistry(db).createCollection({
 					slug: "articles",

@@ -8,7 +8,8 @@
  * entire core graph.
  */
 
-import { getBasePath, withBasePath } from "../api/public-url.js";
+import { getBasePath, stripQueryAndFragment, withBasePath } from "../api/public-url.js";
+import { isValidAuthorUrlPattern } from "../api/schemas/settings.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type {
 	BylineInfo,
@@ -17,7 +18,8 @@ import type {
 	PublicPageContext,
 } from "../plugins/types.js";
 import type { CollectionSeoSchemaType } from "../schema/types.js";
-import { resolvePageCanonicalUrl } from "../seo/canonical.js";
+import { canonicalUrlsMatch, resolvePageCanonicalUrl } from "../seo/canonical.js";
+import { resolveSeoCanonicalUrl } from "../seo/media-url.js";
 import type { SiteSettings } from "../settings/types.js";
 import { tryPath, upstreamPath } from "../utils/api-path.js";
 import { absolutizeMediaUrl, resolvePrimaryImageUrl } from "./absolute-url.js";
@@ -31,6 +33,7 @@ const GMT_PREFIX_RE = /^GMT/;
 const ZERO_MS_Z_RE = /\.000Z$/;
 const TRAILING_Z_RE = /Z$/;
 const LEADING_AT_RE = /^@/;
+const YOUTUBE_CHANNEL_ID = /^UC[\w-]{22}$/;
 
 function stripTrailingSlashes(value: string): string {
 	let end = value.length;
@@ -107,8 +110,12 @@ export function graphId(
 	const authorArchiveUrls = "authorArchiveUrls" in context ? context.authorArchiveUrls : undefined;
 
 	switch (key) {
-		case "publisher":
-			return publisherType === "Person" ? `${baseSiteUrl}/#person` : `${baseSiteUrl}/#organization`;
+		case "publisher": {
+			if (publisherType === "Person") return `${baseSiteUrl}/#person`;
+			// Existing BlogPosting nodes identify the organization by origin, even on subpath sites.
+			const origin = URL.canParse(baseSiteUrl) ? new URL(baseSiteUrl).origin : baseSiteUrl;
+			return `${origin}/#organization`;
+		}
 		case "logo":
 			return `${baseSiteUrl}/#logo`;
 		case "website":
@@ -140,9 +147,7 @@ function resolveGraphSiteUrl(page: PublicPageContext, options: PageGraphBuildOpt
 	for (const candidate of candidates) {
 		const trimmed = candidate?.trim();
 		if (trimmed && HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) {
-			const parsed = new URL(trimmed);
-			parsed.search = "";
-			parsed.hash = "";
+			const parsed = new URL(stripQueryAndFragment(trimmed));
 			return withBasePath(parsed.href, basePath);
 		}
 	}
@@ -153,23 +158,12 @@ function resolveGraphSiteUrl(page: PublicPageContext, options: PageGraphBuildOpt
 	return stripTrailingSlashes(fallback);
 }
 
-function resolveAbsoluteUrl(
-	raw: string | null | undefined,
-	siteUrl: string,
-	basePath = "",
-): string | null {
+function resolveAbsoluteUrl(raw: string | null | undefined, siteUrl: string): string | null {
 	const trimmed = raw?.trim();
 	if (!trimmed) return null;
 	if (HTTP_URL_RE.test(trimmed) && URL.canParse(trimmed)) return trimmed;
 	if (trimmed.startsWith("/") && !trimmed.startsWith("//") && URL.canParse(siteUrl)) {
-		const parsedSite = new URL(siteUrl);
-		const siteBase = stripTrailingSlashes(parsedSite.pathname);
-		const effectiveBase = siteBase || stripTrailingSlashes(basePath);
-		if (effectiveBase && trimmed !== effectiveBase && !trimmed.startsWith(`${effectiveBase}/`)) {
-			return new URL(`${effectiveBase}${trimmed === "/" ? "" : trimmed}` || "/", parsedSite.origin)
-				.href;
-		}
-		return new URL(trimmed, parsedSite.origin).href;
+		return new URL(trimmed === "/" ? siteUrl : resolveSeoCanonicalUrl(trimmed, siteUrl)).href;
 	}
 	return null;
 }
@@ -179,26 +173,23 @@ function resolveAbsoluteUrl(
  */
 export function resolveAuthorArchiveUrl(
 	author: Pick<BylineInfo, "id" | "slug">,
-	authorUrlPattern: string | null | undefined,
+	pattern: string | null | undefined,
 	siteUrl: string,
 	trailingSlash?: "always" | "never" | "ignore",
 	basePath?: string,
 ): string | null {
-	const pattern = authorUrlPattern?.trim();
-	if (!pattern || !URL.canParse(siteUrl)) return null;
+	if (!pattern || !isValidAuthorUrlPattern(pattern) || !URL.canParse(siteUrl)) return null;
 	if (pattern.includes("{slug}") && !author.slug) return null;
 	if (pattern.includes("{id}") && !author.id) return null;
-	const resolvedPath = pattern
+	let path = pattern
 		.replaceAll("{slug}", encodeURIComponent(author.slug ?? ""))
 		.replaceAll("{id}", encodeURIComponent(author.id ?? ""));
-	if (!resolvedPath || resolvedPath.includes("{") || resolvedPath.includes("}")) return null;
-	let path = resolvedPath.startsWith("/") ? resolvedPath : `/${resolvedPath}`;
 	if (path !== "/") {
 		if (trailingSlash === "always" && !path.endsWith("/")) path = `${path}/`;
 		else if (trailingSlash === "never" && path.endsWith("/")) path = path.slice(0, -1) || "/";
 	}
 	const baseSiteUrl = withBasePath(siteUrl, basePath ?? "");
-	return `${stripTrailingSlashes(baseSiteUrl)}${path}`;
+	return resolveAbsoluteUrl(path, baseSiteUrl);
 }
 
 /**
@@ -221,7 +212,7 @@ export function formatIsoDateWithTimezone(
 	const parsed = new Date(ISO_OFFSET_RE.test(trimmed) ? trimmed : `${trimmed.replace(" ", "T")}Z`);
 	if (Number.isNaN(parsed.getTime())) return trimmed;
 
-	const tz = timeZone?.trim() || "UTC";
+	const tz = typeof timeZone === "string" ? timeZone.trim() || "UTC" : "UTC";
 	try {
 		const formatter = new Intl.DateTimeFormat("en-CA", {
 			timeZone: tz,
@@ -279,12 +270,12 @@ function buildSocialProfileUrl(platform: string, handle: string): string | null 
 			origin = "https://www.linkedin.com";
 			path = tryPath(() => upstreamPath`/in/${cleaned}`);
 			break;
-		case "youtube": {
+		case "youtube":
 			origin = "https://www.youtube.com";
-			const ytHandle = handle.startsWith("@") ? handle : `@${handle}`;
-			path = tryPath(() => upstreamPath`/${ytHandle}`);
+			path = YOUTUBE_CHANNEL_ID.test(handle)
+				? tryPath(() => upstreamPath`/channel/${cleaned}`)
+				: tryPath(() => upstreamPath`/@${cleaned}`);
 			break;
-		}
 		default:
 			return null;
 	}
@@ -368,7 +359,8 @@ export function buildCorePageGraph(
 	const siteUrl = resolveGraphSiteUrl(page, { ...options, basePath });
 	const canonical =
 		resolvePageCanonicalUrl(page, {
-			siteUrl: page.siteUrl ?? options.siteSettings?.url ?? siteUrl,
+			siteUrl,
+			basePath,
 			config: options.config,
 			trailingSlash: options.trailingSlash,
 		}) ??
@@ -380,20 +372,13 @@ export function buildCorePageGraph(
 	const authorUrlPattern = options.siteSettings?.seo?.authorUrlPattern;
 	const timeZone = options.siteSettings?.timezone;
 
+	const effectiveSchemaType = options.schemaType ?? "BlogPosting";
+	const shouldEmitArticle =
+		page.pageType === "article" && Boolean(canonical) && effectiveSchemaType !== "WebPage";
+	const webpageType = webPageTypeForPage(page);
+	const isProfilePage = webpageType === "ProfilePage";
 	const authors = page.authors ?? [];
-	const authorArchiveUrls: Record<string, string> = {};
-	for (const author of authors) {
-		const archiveUrl = resolveAuthorArchiveUrl(
-			author,
-			authorUrlPattern,
-			siteUrl,
-			options.trailingSlash,
-			basePath,
-		);
-		if (archiveUrl) {
-			authorArchiveUrls[author.translationGroup] = archiveUrl;
-		}
-	}
+	const authorArchiveUrls: Record<string, string> = Object.create(null);
 
 	const idCtx: GraphIdContext = {
 		siteUrl,
@@ -478,7 +463,17 @@ export function buildCorePageGraph(
 		registerNode("breadcrumb", () => {
 			const itemListElement = page.breadcrumbs!.map((crumb, index) => {
 				const isLast = index === page.breadcrumbs!.length - 1;
-				const resolvedItem = resolveAbsoluteUrl(crumb.url, siteUrl, basePath);
+				let resolvedItem = resolveAbsoluteUrl(crumb.url, siteUrl);
+				if (
+					isLast &&
+					resolvedItem &&
+					canonical &&
+					(canonicalUrlsMatch(resolvedItem, canonical) ||
+						(page.kind === "content" &&
+							canonicalUrlsMatch(resolvedItem, resolveAbsoluteUrl(page.path, siteUrl) ?? page.url)))
+				) {
+					resolvedItem = canonical;
+				}
 				return cleanJsonLd({
 					"@type": "ListItem",
 					position: index + 1,
@@ -496,42 +491,53 @@ export function buildCorePageGraph(
 
 	const authorIds: string[] = [];
 	const seenAuthorGroups = new Set<string>();
-	for (const author of authors) {
+	const creditedAuthors = shouldEmitArticle ? authors : isProfilePage ? authors.slice(0, 1) : [];
+	for (const author of creditedAuthors) {
 		if (!author.translationGroup || seenAuthorGroups.has(author.translationGroup)) continue;
 		seenAuthorGroups.add(author.translationGroup);
 		const authorKey: CoreGraphNodeKey = `author:${author.translationGroup}`;
-		const authorId = graphId(authorKey, idCtx);
-		const archiveUrl = authorArchiveUrls[author.translationGroup];
-		const authorUrl =
-			archiveUrl ??
-			(author.websiteUrl && HTTP_URL_RE.test(author.websiteUrl) && URL.canParse(author.websiteUrl)
-				? author.websiteUrl
-				: undefined);
-		const sameAs = collectAuthorSameAs(author);
-		registerNode(authorKey, () => ({
-			"@type": "Person",
-			"@id": authorId,
-			name: author.displayName,
-			description: author.bio || undefined,
-			jobTitle: author.jobTitle || undefined,
-			url: authorUrl,
-			sameAs: sameAs.length > 0 ? sameAs : undefined,
-		}));
-		if (nodes.has(authorKey)) {
-			authorIds.push(authorId);
-		}
+		registerNode(authorKey, () => {
+			const archiveUrl = resolveAuthorArchiveUrl(
+				author,
+				authorUrlPattern,
+				siteUrl,
+				options.trailingSlash,
+				basePath,
+			);
+			if (archiveUrl) authorArchiveUrls[author.translationGroup] = archiveUrl;
+			const authorUrl =
+				archiveUrl ??
+				(author.websiteUrl && HTTP_URL_RE.test(author.websiteUrl) && URL.canParse(author.websiteUrl)
+					? author.websiteUrl
+					: undefined);
+			const sameAs = collectAuthorSameAs(author);
+			return {
+				"@type": "Person",
+				"@id": graphId(authorKey, idCtx),
+				name: author.displayName,
+				description: author.bio || undefined,
+				jobTitle: author.jobTitle || undefined,
+				url: authorUrl,
+				sameAs: sameAs.length > 0 ? sameAs : undefined,
+			};
+		});
+		const authorId = ids.get(authorKey);
+		if (authorId) authorIds.push(authorId);
 	}
 
 	const webpageId = graphId("webpage", idCtx);
-	const webpageType = webPageTypeForPage(page);
 	const pageHeadline = page.seo?.ogTitle ?? page.pageTitle ?? page.title;
 	const pageDescription = page.seo?.ogDescription || page.description;
-	const publishedIso = formatIsoDateWithTimezone(page.articleMeta?.publishedTime, timeZone);
-	const modifiedIso = formatIsoDateWithTimezone(
-		page.articleMeta?.modifiedTime || page.articleMeta?.publishedTime,
+	const publishedIso = formatIsoDateWithTimezone(
+		isProfilePage ? authors[0]?.createdAt : page.articleMeta?.publishedTime,
 		timeZone,
 	);
-	const isProfilePage = webpageType === "ProfilePage";
+	const modifiedIso = formatIsoDateWithTimezone(
+		isProfilePage
+			? authors[0]?.updatedAt
+			: page.articleMeta?.modifiedTime || page.articleMeta?.publishedTime,
+		timeZone,
+	);
 	const profileMainEntity = isProfilePage && authorIds[0] ? { "@id": authorIds[0] } : undefined;
 
 	if (canonical) {
@@ -551,10 +557,6 @@ export function buildCorePageGraph(
 			mainEntity: profileMainEntity,
 		}));
 	}
-
-	const effectiveSchemaType = options.schemaType ?? "BlogPosting";
-	const shouldEmitArticle =
-		page.pageType === "article" && Boolean(canonical) && effectiveSchemaType !== "WebPage";
 
 	if (shouldEmitArticle && canonical) {
 		const articleId = graphId("article", idCtx);
@@ -657,6 +659,32 @@ function pruneRemovedReferences(value: unknown, removedIds: ReadonlySet<string>)
 
 export type JsonLdNodeContribution = Extract<PageMetadataContribution, { kind: "jsonld-node" }>;
 
+const MAX_REPLACEMENT_ID_BYTES = 2048;
+const MAX_REWRITTEN_REFERENCE_BYTES = 256 * 1024;
+const encoder = new TextEncoder();
+const SCRIPT_ESCAPES = /[<>\u2028\u2029]/g;
+
+function replacementIdBytes(id: string): number {
+	if (id.length > MAX_REPLACEMENT_ID_BYTES) return Infinity;
+	// Script-safe JSON escapes each of these characters as six ASCII bytes.
+	return encoder.encode(JSON.stringify(id).replace(SCRIPT_ESCAPES, "\\u003c")).length - 2;
+}
+
+function countReferences(value: unknown, counts: Map<string, number>): void {
+	if (!value || typeof value !== "object") return;
+	if (Array.isArray(value)) {
+		for (const item of value) countReferences(item, counts);
+		return;
+	}
+	for (const [key, child] of Object.entries(value)) {
+		if (key === "@id" && typeof child === "string" && counts.has(child)) {
+			counts.set(child, (counts.get(child) ?? 0) + 1);
+		} else {
+			countReferences(child, counts);
+		}
+	}
+}
+
 /**
  * Apply `jsonld-node` contributions onto a built core graph and assemble the
  * final `{ "@context": "https://schema.org", "@graph": [...] }` document.
@@ -670,6 +698,7 @@ export type JsonLdNodeContribution = Extract<PageMetadataContribution, { kind: "
 export function applyJsonLdNodeContributions(
 	graph: BuiltPageGraph,
 	contributions: readonly JsonLdNodeContribution[],
+	hookGraphIds?: Readonly<Record<string, string>>,
 ): Record<string, unknown> | null {
 	const nextNodes = new Map<string, Record<string, unknown>>();
 	for (const [key, node] of graph.nodes) {
@@ -678,7 +707,7 @@ export function applyJsonLdNodeContributions(
 
 	const appliedKeys = new Set<string>();
 	const removedIds = new Set<string>();
-	const rewrittenIds = new Map<string, string>();
+	const replacements = new Map<string, { key: string; id: string; bytes: number }>();
 
 	for (const contrib of contributions) {
 		if (!contrib.id || appliedKeys.has(contrib.id)) continue;
@@ -698,19 +727,7 @@ export function applyJsonLdNodeContributions(
 				}
 				break;
 			}
-			case "replace": {
-				if (!contrib.node || typeof contrib.node !== "object" || Array.isArray(contrib.node)) {
-					continue;
-				}
-				const next = prepareContributionNode(contrib.node, contrib.id, coreId);
-				if (!next) continue;
-				if (previousId && typeof next["@id"] === "string" && next["@id"] !== previousId) {
-					rewrittenIds.set(previousId, next["@id"]);
-				}
-				appliedKeys.add(contrib.id);
-				nextNodes.set(contrib.id, next);
-				break;
-			}
+			case "replace":
 			case "merge": {
 				if (!contrib.node || typeof contrib.node !== "object" || Array.isArray(contrib.node)) {
 					continue;
@@ -718,12 +735,16 @@ export function applyJsonLdNodeContributions(
 				const candidate = prepareContributionNode(
 					contrib.node,
 					contrib.id,
-					existing ? coreId : undefined,
-					existing,
+					mode === "replace" || existing ? coreId : undefined,
+					mode === "merge" ? existing : undefined,
 				);
 				if (!candidate) continue;
-				if (previousId && typeof candidate["@id"] === "string" && candidate["@id"] !== previousId) {
-					rewrittenIds.set(previousId, candidate["@id"]);
+				const id = candidate["@id"];
+				if (id !== undefined && (typeof id !== "string" || !id.trim())) continue;
+				if (previousId && typeof id === "string" && id !== previousId) {
+					const bytes = replacementIdBytes(id);
+					if (bytes > MAX_REPLACEMENT_ID_BYTES) continue;
+					replacements.set(previousId, { key: contrib.id, id, bytes });
 				}
 				appliedKeys.add(contrib.id);
 				nextNodes.set(contrib.id, candidate);
@@ -734,6 +755,55 @@ export function applyJsonLdNodeContributions(
 				void _exhaustive;
 				break;
 			}
+		}
+	}
+
+	const aliases = new Map<string, string>();
+	if (hookGraphIds && contributions.length) {
+		for (const [key, id] of Object.entries(hookGraphIds)) {
+			if (id !== graph.ids.get(key)) aliases.set(id, key);
+		}
+	}
+	const rewrittenIds = new Map<string, string>();
+	if (replacements.size > 0 || aliases.size > 0) {
+		const counts = new Map<string, number>();
+		for (const id of replacements.keys()) counts.set(id, 0);
+		for (const id of aliases.keys()) counts.set(id, 0);
+		for (const node of nextNodes.values()) {
+			for (const value of Object.values(node)) countReferences(value, counts);
+		}
+		// Restoring a rejected node can reintroduce references to earlier replacements.
+		for (const { key } of replacements.values()) {
+			const original = graph.nodes.get(key);
+			if (original) {
+				for (const value of Object.values(original)) countReferences(value, counts);
+			}
+		}
+		let remaining = MAX_REWRITTEN_REFERENCE_BYTES;
+		for (const [previousId, { key, id, bytes }] of replacements) {
+			const cost = bytes * (counts.get(previousId) ?? 0);
+			if (cost > remaining) {
+				const original = graph.nodes.get(key);
+				if (original) nextNodes.set(key, original);
+				else nextNodes.delete(key);
+				continue;
+			}
+			remaining -= cost;
+			rewrittenIds.set(previousId, id);
+		}
+		// Resolve hook IDs only after replacements have been accepted or rolled back.
+		for (const [previousId, key] of aliases) {
+			const count = counts.get(previousId) ?? 0;
+			if (!count) continue;
+			const id = nextNodes.get(key)?.["@id"];
+			if (id === previousId) continue;
+			const bytes = typeof id === "string" ? replacementIdBytes(id) : Infinity;
+			if (typeof id !== "string" || bytes > MAX_REPLACEMENT_ID_BYTES || bytes * count > remaining) {
+				removedIds.add(previousId);
+				continue;
+			}
+			remaining -= bytes * count;
+			rewrittenIds.set(previousId, id);
 		}
 	}
 

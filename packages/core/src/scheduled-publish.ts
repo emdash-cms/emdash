@@ -13,6 +13,8 @@
 import type { Kysely } from "kysely";
 
 import { handleContentPublish } from "./api/handlers/content.js";
+import { translationGroupTag } from "./cache/chrome-tags.js";
+import { MAX_CACHE_PURGE_TAGS_PER_REQUEST } from "./cache/route-cache.js";
 import {
 	ContentRepository,
 	findNextScheduledAt,
@@ -20,12 +22,37 @@ import {
 } from "./database/repositories/content.js";
 import { OptionsRepository } from "./database/repositories/options.js";
 import type { Database } from "./database/types.js";
+import { isI18nEnabled } from "./i18n/config.js";
 import { SchemaRegistry } from "./schema/registry.js";
+import { chunks } from "./utils/chunks.js";
 
 /** A content item that was promoted to published by a sweep. */
 export interface PublishedRef {
 	collection: string;
 	id: string;
+	translationTag?: string;
+}
+
+export function scheduledCacheInvalidator(invalidate?: (tags: string[]) => Promise<void>) {
+	if (!invalidate) return undefined;
+	return async (refs: PublishedRef[]) => {
+		const tags = new Set<string>();
+		for (const { collection, id, translationTag } of refs) {
+			tags.add(collection);
+			tags.add(id);
+			if (translationTag) tags.add(translationTag);
+		}
+		const failures: unknown[] = [];
+		for (const batch of chunks([...tags], MAX_CACHE_PURGE_TAGS_PER_REQUEST)) {
+			try {
+				await invalidate(batch);
+			} catch (error) {
+				failures.push(error);
+			}
+		}
+		if (failures.length === 1) throw failures[0];
+		if (failures.length > 1) throw new AggregateError(failures, "Scheduled cache purges failed");
+	};
 }
 
 /**
@@ -212,7 +239,13 @@ export async function sweepScheduledContent(
 					currentTime,
 				});
 				if (result.success) {
-					batch.push({ collection: collection.slug, id: item.id });
+					const ref: PublishedRef = { collection: collection.slug, id: item.id };
+					if (isI18nEnabled())
+						ref.translationTag = translationGroupTag(
+							collection.slug,
+							item.translationGroup || item.id,
+						);
+					batch.push(ref);
 				} else if (
 					result.error?.code === "NOT_DUE" ||
 					result.error?.code === "PUBLISH_REJECTED" ||

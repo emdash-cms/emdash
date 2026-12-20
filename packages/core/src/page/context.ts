@@ -164,7 +164,19 @@ export function createPublicPageContext(input: CreatePublicPageContextInput): Pu
 	const canonicalQueryParams = input.canonicalQueryParams
 		? [...input.canonicalQueryParams]
 		: undefined;
-	const authors = input.authors ? input.authors.map(sanitizePublicAuthor) : undefined;
+	const authors = input.authors?.map((author, index) => {
+		const projected = sanitizePublicAuthor(author);
+		if (index !== 0 || (input.pageType !== "author" && input.pageType !== "profile"))
+			return projected;
+		const subject = isCreditInput(author) ? author.byline : author;
+		if (
+			!("createdAt" in subject) ||
+			typeof subject.createdAt !== "string" ||
+			typeof subject.updatedAt !== "string"
+		)
+			return projected;
+		return { ...projected, createdAt: subject.createdAt, updatedAt: subject.updatedAt };
+	});
 	const access = input.access
 		? {
 				free: input.access.free,

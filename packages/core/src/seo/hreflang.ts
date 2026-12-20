@@ -24,7 +24,6 @@
 
 import type { Kysely } from "kysely";
 
-import { withBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
@@ -147,7 +146,7 @@ export async function getHreflangAlternatesWithDb(
 
 	const repo = new ContentRepository(db);
 	const item = await repo.findByIdOrSlug(collection, entryId);
-	if (!item) return [];
+	if (!item?.slug?.trim()) return [];
 
 	// Legacy rows imported before i18n may have no translation_group;
 	// treat them as a single-variant group.
@@ -177,13 +176,12 @@ export async function getHreflangAlternatesWithDb(
 	const resolved: Array<{ id: string; locale: string; href: string }> = [];
 	const routable = info?.routable ?? true;
 	const basePath = import.meta.env.BASE_URL;
-	const publicSiteUrl = withBasePath(siteUrl, basePath);
 	for (const variant of published) {
 		const locale = variant.locale || "en";
 		const href = await resolveEntryPublicUrl({
 			collection,
 			id: variant.id,
-			slug: variant.slug || variant.id,
+			slug: variant.slug,
 			status: variant.status,
 			publishedAt: variant.publishedAt,
 			locale,
@@ -196,7 +194,7 @@ export async function getHreflangAlternatesWithDb(
 		if (href === null) continue;
 		const canonicalOverride = canonicals.get(variant.id);
 		if (canonicalOverride) {
-			const resolvedOverride = resolveExplicitCanonicalUrl(canonicalOverride, publicSiteUrl);
+			const resolvedOverride = resolveExplicitCanonicalUrl(canonicalOverride, siteUrl);
 			if (
 				resolvedOverride &&
 				!canonicalUrlsMatch(resolvedOverride, href, { trailingSlash: options.trailingSlash })
@@ -207,7 +205,7 @@ export async function getHreflangAlternatesWithDb(
 		}
 		resolved.push({ id: variant.id, locale, href });
 	}
-	if (resolved.length === 0) return [];
+	if (!resolved.some((variant) => variant.id === item.id)) return [];
 
 	resolved.sort((a, b) => a.locale.localeCompare(b.locale));
 	const alternates: HreflangAlternate[] = resolved.map((r) => ({

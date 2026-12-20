@@ -12,6 +12,7 @@ import consola from "consola";
 import type { Kysely } from "kysely";
 import { sql } from "kysely";
 
+import { isValidAuthorUrlPattern } from "../../api/schemas/settings.js";
 import { createDatabase } from "../../database/connection.js";
 import { getExactMigrationStatus } from "../../database/migrations/runner.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
@@ -28,6 +29,7 @@ import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled } from "../../i18n/config.js";
 import { getMediaCaption } from "../../media/caption.js";
+import { isRecord } from "../../plugin-utils.js";
 import { BlockTypeRegistry } from "../../schema/block-type-registry.js";
 import { SchemaRegistry } from "../../schema/registry.js";
 import type { FieldType } from "../../schema/types.js";
@@ -219,7 +221,7 @@ export async function exportSeed(
 	};
 
 	// 1. Export settings
-	seed.settings = await exportSettings(db);
+	seed.settings = await exportSettings(db, warn);
 
 	// 2. Export block types before collections that reference them
 	seed.blockTypes = await exportBlockTypes(db);
@@ -435,7 +437,10 @@ async function detectLocaleInfo(
 /**
  * Export site settings
  */
-async function exportSettings(db: Kysely<Database>): Promise<SeedFile["settings"]> {
+async function exportSettings(
+	db: Kysely<Database>,
+	warn: (message: string) => void,
+): Promise<SeedFile["settings"]> {
 	const options = new OptionsRepository(db);
 	const allOptions = await options.getByPrefix(SETTINGS_PREFIX);
 
@@ -443,6 +448,16 @@ async function exportSettings(db: Kysely<Database>): Promise<SeedFile["settings"
 	for (const [key, value] of allOptions) {
 		if (classifySetting(key) === "targetLocal") continue;
 		const settingKey = key.replace(SETTINGS_PREFIX, "");
+		if (
+			settingKey === "seo" &&
+			isRecord(value) &&
+			"authorUrlPattern" in value &&
+			!isValidAuthorUrlPattern(value.authorUrlPattern)
+		) {
+			warn("Skipping invalid settings.seo.authorUrlPattern. The source setting is unchanged.");
+			delete value.authorUrlPattern;
+			if (Object.keys(value).length === 0) continue;
+		}
 		settings[settingKey] = value;
 	}
 

@@ -104,6 +104,20 @@ describe("sitemap-[collection].xml route", () => {
 		expect(res.status).toBe(404);
 	});
 
+	it("keeps distinct sitemap URLs when the stored site URL has a query and fragment", async () => {
+		await setSiteSettings({ url: "https://example.com/site/?source=legacy#top" }, db);
+		for (const slug of ["hello", "world"]) {
+			await repo.create({ type: "post", slug, data: { title: slug }, status: "published" });
+		}
+		const index = await (
+			await getSitemapIndex(mockContext({ collectionSlug: undefined, db }))
+		).text();
+		const xml = await (await getSitemap(mockContext({ collectionSlug: "post", db }))).text();
+		expect(index).toContain("<loc>https://example.com/site/sitemap-post.xml</loc>");
+		expect(xml).toContain("<loc>https://example.com/site/blog/hello</loc>");
+		expect(xml).toContain("<loc>https://example.com/site/blog/world</loc>");
+	});
+
 	it.each(["/field-notes", "/field-notes/"])(
 		"prefixes index, content, and hreflang URLs with Astro base %s",
 		async (base) => {
@@ -193,16 +207,18 @@ describe("sitemap-[collection].xml route", () => {
 		expect(res.status).toBe(404);
 	});
 
-	it("does not advertise legacy published entries with a whitespace-only slug", async () => {
+	it.each(["   ", "\t", "\u00a0"])("does not advertise a whitespace-only slug %j", async (slug) => {
 		await repo.create({
 			type: "post",
-			slug: "   ",
+			slug,
 			data: { title: "Legacy" },
 			status: "published",
 		});
 
 		const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
 		expect(res.status).toBe(404);
+		const index = await getSitemapIndex(mockContext({ collectionSlug: undefined, db }));
+		expect(await index.text()).not.toContain("sitemap-post.xml");
 	});
 
 	it("renders a non-i18n sitemap with one <url> per row", async () => {
@@ -275,6 +291,10 @@ describe("sitemap-[collection].xml route", () => {
 		],
 		["/uploads/photo.webp", "https://example.com/uploads/photo.webp"],
 		["https://cdn.example.com/photo.webp", "https://cdn.example.com/photo.webp"],
+		[
+			"//cdn.example.com/été.webp?a=1&b=2",
+			"https://cdn.example.com/%C3%A9t%C3%A9.webp?a=1&amp;b=2",
+		],
 	])("keeps image %s independent of the public page base", async (image, expected) => {
 		vi.stubEnv("BASE_URL", "/field-notes/");
 		await setSiteSettings({ url: "https://example.com/field-notes/" }, db);
@@ -303,6 +323,11 @@ describe("sitemap-[collection].xml route", () => {
 	it.each([
 		["/", "https://example.com/legacy/", "https://example.com/legacy/blog/hello"],
 		[
+			"/über",
+			"https://example.com/legacy/%C3%BCber",
+			"https://example.com/legacy/%C3%BCber/blog/hello",
+		],
+		[
 			"/field-notes/",
 			"https://example.com/legacy",
 			"https://example.com/legacy/field-notes/blog/hello",
@@ -313,7 +338,7 @@ describe("sitemap-[collection].xml route", () => {
 			"https://example.com/legacy/field-notes/blog/hello",
 		],
 	])(
-		"preserves the stored media path with base %s and site URL %s",
+		"serves core media at the origin with base %s and site URL %s",
 		async (base, storedUrl, pageUrl) => {
 			vi.stubEnv("BASE_URL", base);
 			await setSiteSettings({ url: storedUrl }, db);
@@ -337,10 +362,36 @@ describe("sitemap-[collection].xml route", () => {
 			const xml = await res.text();
 			expect(xml).toContain(`<loc>${pageUrl}</loc>`);
 			expect(xml).toContain(
-				"<image:loc>https://example.com/legacy/_emdash/api/media/file/01ABCDEF.webp</image:loc>",
+				"<image:loc>https://example.com/_emdash/api/media/file/01ABCDEF.webp</image:loc>",
 			);
 		},
 	);
+
+	it("omits invalid or non-HTTP image locations without dropping the page", async () => {
+		const refs = [
+			"javascript:alert(1)",
+			"data:image/png;base64,YQ==",
+			"https://",
+			"bad path",
+			"https://cdn.example/before.png\u0000after",
+			"https://user:pass@cdn.example/a",
+		];
+		for (const [i, image] of refs.entries()) {
+			const post = await repo.create({
+				type: "post",
+				slug: `img-${i}`,
+				data: {},
+				status: "published",
+			});
+			await db
+				.insertInto("_emdash_seo")
+				.values({ collection: "post", content_id: post.id, seo_image: image, seo_no_index: 0 })
+				.execute();
+		}
+		const xml = await (await getSitemap(mockContext({ collectionSlug: "post", db }))).text();
+		expect(xml.match(/<url>/g)).toHaveLength(refs.length);
+		expect(xml).not.toContain("<image:image>");
+	});
 
 	it("omits <image:image> for rows without an SEO image", async () => {
 		setI18nConfig(null);
@@ -630,6 +681,35 @@ describe("sitemap-[collection].xml route", () => {
 			expect(index).not.toContain("sitemap-post-3.xml");
 		});
 
+		it("skips a foreign-only shard without renumbering its self-canonical translation", async () => {
+			setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"], prefixDefaultLocale: false });
+			await insertFiller(SITEMAP_PAGE_SIZE);
+			await sql`
+				INSERT INTO _emdash_seo (collection, content_id, seo_canonical, seo_no_index)
+				SELECT 'post', id, 'https://other.example/article', 0 FROM ec_post
+			`.execute(db);
+			await sql`
+				INSERT INTO ec_post (id, slug, status, locale, translation_group)
+				VALUES ('next', 'bonjour', 'published', 'fr', '000000000000')
+			`.execute(db);
+			await new SeoRepository(db).upsert("post", "next", { canonical: "/fr/blog/bonjour/" });
+
+			const index = await (
+				await getSitemapIndex(mockContext({ collectionSlug: undefined, db }))
+			).text();
+			expect(index).not.toContain("sitemap-post.xml");
+			expect(index).toContain("<loc>http://localhost:4321/sitemap-post-2.xml</loc>");
+			expect((await getSitemap(mockContext({ collectionSlug: "post", db }))).status).toBe(404);
+			const second = await getSitemap(mockContext({ collectionSlug: "post-2", db }));
+			expect(second.status).toBe(200);
+			const xml = await second.text();
+			expect(xml).toContain("<loc>http://localhost:4321/fr/blog/bonjour</loc>");
+			expect(xml).toContain('hreflang="fr" href="http://localhost:4321/fr/blog/bonjour"');
+			expect(xml).toContain('hreflang="x-default" href="http://localhost:4321/fr/blog/bonjour"');
+			expect(xml).not.toContain('hreflang="en"');
+			expect(xml).not.toContain("filler-");
+		});
+
 		it("excludes entries whose SEO canonical points at another URL, while keeping self-canonical entries", async () => {
 			await setSiteSettings({ url: "https://example.com" }, db);
 			const seoRepo = new SeoRepository(db);
@@ -660,6 +740,14 @@ describe("sitemap-[collection].xml route", () => {
 			await seoRepo.upsert("post", syndicated.id, {
 				canonical: "https://origin.example/articles/syndicated",
 			});
+			await sql`UPDATE _emdash_seo SET updated_at = '2099-01-01' WHERE content_id = ${syndicated.id}`.execute(
+				db,
+			);
+			const index = await (
+				await getSitemapIndex(mockContext({ collectionSlug: undefined, db }))
+			).text();
+			expect(index).toContain("<loc>https://example.com/sitemap-post.xml</loc>");
+			expect(index).not.toContain("2099-01-01");
 
 			const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
 			expect(res.status).toBe(200);
@@ -669,35 +757,58 @@ describe("sitemap-[collection].xml route", () => {
 			expect(xml).not.toContain("<loc>https://example.com/blog/syndicated</loc>");
 		});
 
-		it("keeps self-canonical entries when a stored root-relative override already includes Astro's base path", async () => {
-			vi.stubEnv("BASE_URL", "/field-notes");
+		it("omits a legacy canonical outside Astro's base from both sitemaps", async () => {
+			vi.stubEnv("BASE_URL", "/field-notes/");
 			await setSiteSettings({ url: "https://example.com" }, db);
-			const seoRepo = new SeoRepository(db);
-			const kept = await repo.create({
+			const entry = await repo.create({
 				type: "post",
-				slug: "base-qualified",
-				data: { title: "Base Qualified" },
+				slug: "hello",
+				data: { title: "Hello" },
 				status: "published",
 			});
-			const external = await repo.create({
-				type: "post",
-				slug: "other-target",
-				data: { title: "Other Target" },
-				status: "published",
-			});
-			await seoRepo.upsert("post", kept.id, {
-				canonical: "/field-notes/blog/base-qualified",
-			});
-			await seoRepo.upsert("post", external.id, {
-				canonical: "/field-notes/blog/different-post",
-			});
-
-			const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
-			expect(res.status).toBe(200);
-			const xml = await res.text();
-			expect(xml).toContain("<loc>https://example.com/field-notes/blog/base-qualified</loc>");
-			expect(xml).not.toContain("/field-notes/field-notes/");
-			expect(xml).not.toContain("<loc>https://example.com/field-notes/blog/other-target</loc>");
+			await new SeoRepository(db).upsert("post", entry.id, { canonical: "/blog/hello" });
+			const index = await getSitemapIndex(mockContext({ collectionSlug: undefined, db }));
+			expect(await index.text()).not.toContain("sitemap-post.xml");
+			expect((await getSitemap(mockContext({ collectionSlug: "post", db }))).status).toBe(404);
 		});
+
+		it.each(["/field-notes", "/über", "/my blog"])(
+			"keeps self-canonical entries under %s",
+			async (base) => {
+				vi.stubEnv("BASE_URL", base);
+				await setSiteSettings({ url: "https://example.com" }, db);
+				const seoRepo = new SeoRepository(db);
+				const kept = await repo.create({
+					type: "post",
+					slug: "base-qualified",
+					data: { title: "Base Qualified" },
+					status: "published",
+				});
+				const external = await repo.create({
+					type: "post",
+					slug: "other-target",
+					data: { title: "Other Target" },
+					status: "published",
+				});
+				await seoRepo.upsert("post", kept.id, {
+					canonical: `${base}/blog/base-qualified`,
+				});
+				await seoRepo.upsert("post", external.id, {
+					canonical: `${base}/blog/different-post`,
+				});
+
+				const res = await getSitemap(mockContext({ collectionSlug: "post", db }));
+				expect(res.status).toBe(200);
+				const xml = await res.text();
+				const encodedBase = encodeURI(base);
+				expect(xml).toContain(`<loc>https://example.com${encodedBase}/blog/base-qualified</loc>`);
+				const index = await (
+					await getSitemapIndex(mockContext({ collectionSlug: undefined, db }))
+				).text();
+				expect(index).toContain(`<loc>https://example.com${encodedBase}/sitemap-post.xml</loc>`);
+				expect(xml).not.toContain(`${encodedBase}${encodedBase}/`);
+				expect(xml).not.toContain("/blog/other-target");
+			},
+		);
 	});
 });

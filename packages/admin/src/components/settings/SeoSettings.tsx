@@ -28,6 +28,7 @@ import {
 	type MediaItem,
 	type SiteSettingsUpdate,
 } from "../../lib/api";
+import { ApiResponseError } from "../../lib/api/client.js";
 import { MediaPickerModal } from "../MediaPickerModal";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
@@ -89,7 +90,14 @@ export function SeoSettings() {
 		onError: (error) => {
 			toastManager.add({
 				title: t`Failed to save settings`,
-				description: error instanceof Error ? error.message : t`An error occurred`,
+				description:
+					error instanceof ApiResponseError &&
+					error.code === "VALIDATION_ERROR" &&
+					error.details?.field === "seo.authorUrlPattern"
+						? t`Use a path like ${"/authors/{slug}/"} or ${"/authors/{id}/"}, or leave the field empty.`
+						: error instanceof Error
+							? error.message
+							: t`An error occurred`,
 				variant: "error",
 				timeout: 3000,
 			});
@@ -196,7 +204,7 @@ export function SeoSettings() {
 							value={formData.seo?.authorUrlPattern ?? ""}
 							placeholder="/authors/{slug}/"
 							onChange={(e) => handleSeoChange("authorUrlPattern", e.target.value)}
-							description={t`Public path pattern for author archive pages used in structured data (supports {slug} and {id}). Leave empty to use each byline's website URL.`}
+							description={t`Public path pattern for author archive pages used in structured data (supports ${"{slug}"} and ${"{id}"}). Leave empty to use each byline's website URL.`}
 						/>
 					</SettingRow>
 					<SettingRow>

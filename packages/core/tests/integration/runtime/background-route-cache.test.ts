@@ -8,6 +8,7 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
+import { getI18nConfig, setI18nConfig } from "../../../src/i18n/config.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import type { CronScheduler, SystemCleanupFn } from "../../../src/plugins/scheduler/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
@@ -157,6 +158,52 @@ describe("background publication route-cache invalidation", () => {
 			expect(home.headers.get("X-Astro-Cache")).toBe("MISS");
 			expect(article.headers.get("X-Astro-Cache")).toBe("MISS");
 			expect(unrelated.headers.get("X-Astro-Cache")).toBe("HIT");
+		},
+	);
+
+	it.each(["default", "per-run", "first batch fails"])(
+		"purges scheduled translations in bounded batches with the %s invalidator",
+		async (driver) => {
+			runtime = await createRuntime(new CapturingScheduler());
+			const previous = getI18nConfig();
+			setI18nConfig({ defaultLocale: "en", locales: ["en", "de"] });
+			try {
+				const expected = new Set(["post"]);
+				for (let i = 0; i < 51; i++) {
+					const item = await createDraft(runtime);
+					const group = i < 2 ? "shared" : `group-${i}`;
+					await runtime.db
+						.updateTable("ec_post")
+						.set({
+							locale: i === 0 ? "de" : "en",
+							translation_group: group,
+							scheduled_at: new Date(NOW.getTime() - 1).toISOString(),
+						})
+						.where("id", "=", item.id)
+						.execute();
+					expected.add(item.id);
+					expected.add(`emdash:translations:post:${group}`);
+				}
+				const batches: string[][] = [];
+				const invalidateContentCache = async (tags: string[]) => {
+					batches.push(tags);
+					if (driver === "first batch fails" && batches.length === 1)
+						throw new Error("Provider unavailable");
+				};
+				if (driver === "default") runtime.setPluginContentCacheInvalidator(invalidateContentCache);
+				const published =
+					driver === "default"
+						? await runtime.publishScheduled()
+						: (await runtime.runScheduledTasks({ invalidateContentCache })).published;
+				expect(published).toHaveLength(51);
+				expect(
+					published.filter((ref) => ref.translationTag === "emdash:translations:post:shared"),
+				).toHaveLength(2);
+				expect(batches.map((tags) => tags.length)).toEqual([100, 2]);
+				expect(new Set(batches.flat())).toEqual(expected);
+			} finally {
+				setI18nConfig(previous);
+			}
 		},
 	);
 

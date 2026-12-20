@@ -18,8 +18,9 @@ interface Props {
 	image?: string | null;
 	canonical?: string | null;
 	robots?: string | null;
-	type?: "website" | "article";
+	type?: "website" | "article" | "archive";
 	authors?: PublicPageAuthorInput[];
+	articleMeta?: { publishedTime: string | null; modifiedTime: string };
 	canonicalQueryParams?: string[];
 	content?: { collection: string; id: string; slug?: string | null };
 }
@@ -75,6 +76,7 @@ const pageCtx = createPublicPageContext({
 	content,
 	seo: { ogImage: image, robots },
 	authors,
+	articleMeta: Astro.props.articleMeta,
 	siteName: siteTitle,
 });
 

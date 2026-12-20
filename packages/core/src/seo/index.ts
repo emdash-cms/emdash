@@ -29,7 +29,9 @@
  * ```
  */
 
+import { getBasePath, withBasePath } from "../api/public-url.js";
 import type { ContentSeo } from "../database/repositories/types.js";
+import { resolveExplicitCanonicalUrl } from "./canonical.js";
 import { resolveSeoCanonicalUrl, resolveValidSeoImageUrl } from "./media-url.js";
 import { getEntryTitleField } from "./title-field.js";
 
@@ -47,7 +49,7 @@ export {
 } from "./canonical.js";
 export type { NormalizeCanonicalUrlOptions } from "./canonical.js";
 
-const TRAILING_SLASH_RE = /\/$/;
+const LEADING_SLASHES_RE = /^\/+/;
 
 /**
  * Content input for SEO functions.
@@ -154,15 +156,18 @@ export function getSeoMeta<T>(content: SeoContentInput<T>, options: SeoMetaOptio
 	// OG image: SEO image > default
 	const ogImage = resolveValidSeoImageUrl(seo.image, siteUrl) ?? defaultOgImage ?? null;
 
-	// Canonical: explicit > path-based > null. The explicit value goes
-	// through the same resolver as the <EmDashHead> overlay, so a panel
-	// canonical renders identically on both paths.
 	let canonical: string | null = null;
 	if (seo.canonical) {
-		canonical = resolveSeoCanonicalUrl(seo.canonical, siteUrl);
-	} else if (siteUrl && path) {
-		const safePath = path.startsWith("/") ? path : `/${path}`;
-		canonical = `${siteUrl.replace(TRAILING_SLASH_RE, "")}${safePath}`;
+		canonical =
+			resolveExplicitCanonicalUrl(seo.canonical, siteUrl) ??
+			(resolveSeoCanonicalUrl(seo.canonical, siteUrl) || null);
+	}
+	if (!canonical && siteUrl && path) {
+		const safePath = `/${path.replace(LEADING_SLASHES_RE, "")}`;
+		canonical = resolveExplicitCanonicalUrl(
+			safePath,
+			URL.canParse(siteUrl) ? withBasePath(siteUrl, getBasePath()) : siteUrl,
+		);
 	}
 
 	// Robots

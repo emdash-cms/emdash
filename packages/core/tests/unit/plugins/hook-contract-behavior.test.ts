@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HOOK_DECLARATIONS } from "../../../src/plugins/hook-declarations.js";
+import { runWithContext } from "../../../src/request-context.js";
 import {
 	HOST_PARAMETER_VALUE,
 	DELIVERY_KINDS,
@@ -174,6 +175,47 @@ describe("hook payloads", () => {
 					],
 				},
 			]);
+		},
+	);
+
+	it.each(
+		DELIVERY_KINDS.flatMap((kind) => [
+			{ kind, editMode: false, preview: { collection: "posts", id: "entry-1" } },
+			{ kind, editMode: true, preview: undefined },
+		]),
+	)(
+		"$kind page:metadata with editMode=$editMode and preview=$preview omits draft credits",
+		async ({ kind, ...context }) => {
+			const page = {
+				...hostPage(),
+				authors: [
+					{
+						id: "byline-1",
+						slug: "ada",
+						displayName: "Ada",
+						locale: "en",
+						translationGroup: "tg-ada",
+					},
+				],
+				graphIds: {
+					webpage: "https://example.com/posts/hello#webpage",
+					"author:tg-ada": "https://example.com/authors/ada#person",
+				},
+			};
+			const original = structuredClone(page);
+			const dispatch = () => runHookCase(kind, hookCase("page:metadata"), { event: { page } });
+			const draft = await runWithContext(context, dispatch);
+			expect(draft.error).toBeUndefined();
+			expect(draft.delivered).not.toHaveProperty("page.authors");
+			expect(draft.delivered).not.toHaveProperty("page.articleMeta.author");
+			expect(draft.delivered).toHaveProperty("page.graphIds", { webpage: page.graphIds.webpage });
+			expect(draft.delivered).toHaveProperty("page.preview", Boolean(context.preview));
+			expect(page).toEqual(original);
+
+			const live = await runWithContext({ editMode: false }, dispatch);
+			expect(live.delivered).toMatchObject({
+				page: { authors: page.authors, graphIds: page.graphIds, articleMeta: page.articleMeta },
+			});
 		},
 	);
 

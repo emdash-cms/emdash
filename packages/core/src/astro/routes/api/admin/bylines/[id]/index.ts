@@ -5,7 +5,8 @@ import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
 import { handleBylineUpdate } from "#api/handlers/bylines.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { bylineUpdateBody } from "#api/schemas.js";
-import { invalidateBylineCache } from "#bylines/index.js";
+import { bylineSaveTags, bylineTag } from "#cache/chrome-tags.js";
+import { invalidateRouteCache } from "#cache/route-cache.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 
 import { after } from "../../../../../../after.js";
@@ -31,7 +32,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	}
 };
 
-export const PUT: APIRoute = async ({ params, request, locals }) => {
+export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	const { emdash, user } = locals;
 	const denied = requirePerm(user, "bylines:manage");
 	if (denied) return denied;
@@ -62,14 +63,14 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	});
 
 	if (result.success) {
-		invalidateBylineCache();
 		const byline = result.data;
+		await invalidateRouteCache(cache, bylineSaveTags(byline));
 		after(() => emdash.hooks.runBylineAfterSave(byline, false));
 	}
 	return unwrapResult(result);
 };
 
-export const DELETE: APIRoute = async ({ params, locals }) => {
+export const DELETE: APIRoute = async ({ params, locals, cache }) => {
 	const { emdash, user } = locals;
 	const denied = requirePerm(user, "bylines:manage");
 	if (denied) return denied;
@@ -80,13 +81,15 @@ export const DELETE: APIRoute = async ({ params, locals }) => {
 
 	try {
 		const repo = new BylineRepository(emdash.db);
-		const existing = emdash.hooks.hasHooks("byline:afterDelete")
-			? await repo.findById(params.id!)
-			: null;
+		const notify = emdash.hooks.hasHooks("byline:afterDelete");
+		const existing = notify || cache?.enabled ? await repo.findById(params.id!) : null;
 		const deleted = await repo.delete(params.id!);
 		if (!deleted) return apiError("NOT_FOUND", "Byline not found", 404);
-		invalidateBylineCache();
-		if (existing) after(() => emdash.hooks.runBylineAfterDelete(existing));
+		await invalidateRouteCache(
+			cache,
+			existing ? bylineSaveTags(existing) : [bylineTag(params.id!)],
+		);
+		if (notify && existing) after(() => emdash.hooks.runBylineAfterDelete(existing));
 		return apiSuccess({ deleted: true });
 	} catch (error) {
 		return handleError(error, "Failed to delete byline", "BYLINE_DELETE_ERROR");

@@ -1088,7 +1088,11 @@ export class SchemaRegistry {
 	/**
 	 * Update a collection
 	 */
-	async updateCollection(slug: string, input: UpdateCollectionInput): Promise<Collection> {
+	async updateCollection(
+		slug: string,
+		input: UpdateCollectionInput,
+		onHeadMetadataChanged?: () => void,
+	): Promise<Collection> {
 		let headMetadataChanged = false;
 		const updated = await withTransaction(this.db, async (trx) => {
 			const existingRow = await trx
@@ -1160,11 +1164,12 @@ export class SchemaRegistry {
 			if (!row) {
 				throw new SchemaError("Failed to update collection", "UPDATE_FAILED");
 			}
+			const collection = this.mapCollectionRow(row);
 			headMetadataChanged =
 				row.title_field !== existingRow.title_field ||
 				row.url_pattern !== existingRow.url_pattern ||
 				row.routable !== existingRow.routable ||
-				row.admin_config !== existingRow.admin_config;
+				collection.admin?.seo?.schemaType !== existing.admin?.seo?.schemaType;
 
 			// Sync FTS state when the supports array changes (e.g. search toggled on/off)
 			if (input.supports !== undefined) {
@@ -1175,10 +1180,12 @@ export class SchemaRegistry {
 				}
 			}
 
-			return this.mapCollectionRow(row);
+			return collection;
 		});
-		// Cached entries carry titleField, urlPattern, routable, and seo.schemaType.
-		if (headMetadataChanged) invalidateCollectionCache(slug);
+		if (headMetadataChanged) {
+			invalidateCollectionCache(slug);
+			onHeadMetadataChanged?.();
+		}
 		this.notifyTypegen();
 		return updated;
 	}

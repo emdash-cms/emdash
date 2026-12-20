@@ -930,7 +930,7 @@ interface PageMetadataEvent { page: PublicPageContext & { preview: boolean } }
 interface PageFragmentEvent { page: PublicPageContext & { preview: boolean } }
 ```
 
-`preview` is `true` when the page renders a draft through a preview link. Use it to skip work that only applies to the published page, such as analytics. `url` keeps its query string; any query parameter EmDash defines for its own credentials keeps its name and loses its value in `url`, so `searchParams.has()` reports whether it is present without exposing the credential. `canonical` strips host credential query parameters and fragments completely. `authors` is always projected to public `BylineInfo` fields. `graphIds` maps core JSON-LD node keys (such as `"publisher"`, `"website"`, `"webpage"`, `"article"`, `"author:<translationGroup>"`) to their resolved `@id` strings on this page.
+`preview` is `true` when the page renders a draft through a preview link. Use it to skip work that only applies to the published page, such as analytics. `url` keeps its query string; any query parameter EmDash defines for its own credentials keeps its name and loses its value in `url`, so `searchParams.has()` reports whether it is present without exposing the credential. `<EmDashHead>` removes credential parameters and fragments when it resolves `canonical`. If a custom integration supplies an unresolved canonical to a hook, the hook removes credential values but keeps parameter names and fragments. On live pages, `authors` contains only public `BylineInfo` fields. In draft previews and edit mode, EmDash omits `authors`, `articleMeta.author`, and author entries in `graphIds` from both native and sandboxed page hooks. `graphIds` maps core JSON-LD node keys (such as `"publisher"`, `"website"`, `"webpage"`, `"article"`, `"author:<translationGroup>"`) to their resolved `@id` strings on this page.
 
 ### `page:metadata`
 
@@ -944,7 +944,7 @@ import { graphId } from "emdash/page";
 
 export default definePlugin({
 	id: "my-seo-plugin",
-	name: "My SEO Plugin",
+	displayName: "My SEO Plugin",
 	version: "1.0.0",
 	hooks: {
 		"page:metadata": async (event, _ctx) => {
@@ -1011,6 +1011,8 @@ For `jsonld-node` contributions, the first contribution for a given `id` wins:
 - `"merge"` shallow-merges `node` into the existing core node (preserving its `@id` unless `node` sets one), or adds a new node when `id` is not in the core graph.
 - `"replace"` replaces the core node (preserving its core `@id` unless `node` sets one), or adds a new node for a custom `id`.
 - `"remove"` deletes the node and prunes `{ "@id": ... }` references to it from remaining nodes.
+
+Keep replacement `@id` values within 2 KiB of escaped JSON text. EmDash skips an ID change if rewriting its references would exceed the graph's shared 256 KiB budget. The original node stays in the graph.
 
 Use `graphId(key, event.page)` from `emdash/page` to reference core node `@id` values without hardcoding the URL pattern; it reads `event.page.graphIds` when present so base paths and author archive patterns match automatically. Returning `{ kind: "jsonld", id: "primary", graph: ... }` replaces the entire core `@graph`.
 

@@ -1,12 +1,14 @@
+import { samePathSegment, stripQueryAndFragment } from "../api/public-url.js";
+
 /**
  * Resolve a stored SEO image reference to a URL.
  *
  * Stored `seo_image` values resolve as follows:
  * - an absolute URL (`https://...`) — returned as-is;
  * - a root-relative path that already includes the media API prefix
- *   (`/_emdash/api/media/file/01KS....webp`) — prefixed with `siteUrl`;
+ *   (`/_emdash/api/media/file/01KS....webp`) — prefixed with the origin of `siteUrl`;
  * - a bare storage key (`01KS....webp`) — expanded to the media API path,
- *   then prefixed with `siteUrl` for legacy values.
+ *   then prefixed with the origin of `siteUrl` for legacy values.
  *
  * Bare media IDs need storage-key resolution on write; this helper does
  * not look up media records.
@@ -56,15 +58,12 @@ export function buildSeoImageUrl(imageRef: string, siteUrl?: string): string {
 		return imageRef;
 	}
 
-	// Root-relative path (already includes the media API prefix). Without
-	// this branch we'd re-prefix and produce a doubled path that 404s.
-	if (imageRef.startsWith("/")) {
-		return siteUrl ? `${siteUrl.replace(TRAILING_SLASH_RE, "")}${imageRef}` : imageRef;
+	const mediaPath = imageRef.startsWith("/") ? imageRef : `/_emdash/api/media/file/${imageRef}`;
+	if (!siteUrl) return mediaPath;
+	if (ABSOLUTE_URL_RE.test(siteUrl) && URL.canParse(siteUrl)) {
+		return `${new URL(siteUrl).origin}${mediaPath}`;
 	}
-
-	// Legacy bare storage key — build the full media API path.
-	const mediaPath = `/_emdash/api/media/file/${imageRef}`;
-	return siteUrl ? `${siteUrl.replace(TRAILING_SLASH_RE, "")}${mediaPath}` : mediaPath;
+	return `${siteUrl.replace(TRAILING_SLASH_RE, "")}${mediaPath}`;
 }
 
 /**
@@ -80,30 +79,30 @@ export function buildSeoImageUrl(imageRef: string, siteUrl?: string): string {
  */
 export function resolveSeoCanonicalUrl(canonical: string, siteUrl?: string): string {
 	const trimmed = canonical.trim();
+	if (trimmed.startsWith("#")) return "";
+	if (OTHER_SCHEME_RE.test(trimmed) && (!ABSOLUTE_URL_RE.test(trimmed) || !URL.canParse(trimmed)))
+		return "";
+	if (trimmed.startsWith("//") && (trimmed[2] === "/" || !URL.canParse(`https:${trimmed}`)))
+		return "";
 	// `//host/path` is protocol-relative — already qualified, not a path.
 	if (!trimmed || !siteUrl || ABSOLUTE_URL_RE.test(trimmed) || trimmed.startsWith("//")) {
 		return trimmed;
 	}
 	const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-	const trimmedSite = stripTrailingSlashes(siteUrl);
+	const trimmedSite = stripTrailingSlashes(stripQueryAndFragment(siteUrl));
 	if (ABSOLUTE_URL_RE.test(trimmedSite) && URL.canParse(trimmedSite)) {
 		const parsedSite = new URL(trimmedSite);
 		const siteBase = stripTrailingSlashes(parsedSite.pathname);
-		const pathname = extractPathOnly(path);
-		if (siteBase && (pathname === siteBase || pathname.startsWith(`${siteBase}/`))) {
+		const pathname = stripQueryAndFragment(path);
+		const segments = pathname.split("/");
+		if (
+			siteBase &&
+			siteBase.split("/").every((segment, i) => samePathSegment(segment, segments[i]))
+		) {
 			return `${parsedSite.origin}${path}`;
 		}
 	}
 	return `${trimmedSite}${path}`;
-}
-
-function extractPathOnly(pathWithSuffix: string): string {
-	let end = pathWithSuffix.length;
-	const q = pathWithSuffix.indexOf("?");
-	if (q !== -1 && q < end) end = q;
-	const h = pathWithSuffix.indexOf("#");
-	if (h !== -1 && h < end) end = h;
-	return pathWithSuffix.slice(0, end);
 }
 
 function stripTrailingSlashes(value: string): string {

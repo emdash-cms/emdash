@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import type { MediaItem, SiteDomain, SiteSettings, SiteSettingsUpdate } from "../../../src/lib/api";
+import { ApiResponseError } from "../../../src/lib/api/client.js";
 import { render } from "../../utils/render";
 
 const mockFetchSettings = vi.fn<() => Promise<Partial<SiteSettings>>>();
@@ -235,6 +236,25 @@ describe("SeoSettings", () => {
 		expect(screen.getByRole("alert").query()).toBeNull();
 	});
 
+	it("shows the author pattern correction instead of the server message", async () => {
+		mockUpdateSettings.mockRejectedValue(
+			new ApiResponseError(400, "VALIDATION_ERROR", "Raw server error", {
+				field: "seo.authorUrlPattern",
+			}),
+		);
+		const screen = await renderSeoSettings();
+		await screen.getByLabelText("Author Archive URL Pattern").fill("/authors");
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).all()[0]);
+		await expect
+			.element(
+				screen.getByText(
+					"Use a path like /authors/{slug}/ or /authors/{id}/, or leave the field empty.",
+				),
+			)
+			.toBeVisible();
+		await expect.element(screen.getByText("Raw server error")).not.toBeInTheDocument();
+	});
+
 	it("keeps the form dirty when the header save action fails", async () => {
 		mockUpdateSettings.mockRejectedValue(new Error("Could not persist settings"));
 		const screen = await renderSeoSettings();
@@ -352,6 +372,7 @@ describe("SeoSettings", () => {
 			url: "https://example.com",
 		});
 		const screen = await renderSeoSettings();
+		await expect.element(screen.getByText("supports {slug} and {id}")).toBeVisible();
 		const input = screen.getByLabelText("Author Archive URL Pattern");
 		await input.fill("/authors/{slug}/");
 

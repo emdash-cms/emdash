@@ -1471,7 +1471,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const response = withResponseBaseline(
 			context,
 			await runWithContext(
-				{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
+				{
+					editMode: false,
+					queryRecorder,
+					metrics,
+					hostWaitUntil: () => localsWaitUntil(locals),
+					invalidateContentCache:
+						!context.isPrerendered && context.cache?.enabled
+							? (tags) => context.cache.invalidate({ tags })
+							: undefined,
+				},
 				run,
 			),
 		);

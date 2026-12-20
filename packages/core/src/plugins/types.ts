@@ -976,6 +976,8 @@ export interface SiteInfo {
 	name: string;
 	/** Site URL (from settings or request) */
 	url: string;
+	/** Fallback root for public entries when the Site URL setting is empty. */
+	publicSiteUrl?: string;
 	/** Site locale (from settings, defaults to "en") */
 	locale: string;
 	/**
@@ -1620,10 +1622,10 @@ export interface PublicPageContext {
 	canonicalQueryParams?: string[];
 	/**
 	 * Public author profiles credited on this page (or the subject of a
-	 * `ProfilePage`). Always stripped to `BylineInfo` so sandboxed hooks
-	 * never receive `userId`, `isGuest`, or custom byline fields.
+	 * `ProfilePage`). The profile subject's dates are used for structured
+	 * data. Page hooks receive only the public `BylineInfo` fields.
 	 */
-	authors?: BylineInfo[];
+	authors?: Array<BylineInfo & { createdAt?: string; updatedAt?: string }>;
 	/**
 	 * Paywalled or subscription-gated content metadata for Schema.org
 	 * `isAccessibleForFree` / `hasPart` markup.

@@ -10,12 +10,14 @@
  *   `/about` and `/about/` resolve to the same canonical.
  */
 
+import { getBasePath, stripUrlFragment, withBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import { HOST_CREDENTIAL_QUERY_PARAMS } from "../plugins/hook-declarations.js";
 import type { PublicPageContext } from "../plugins/types.js";
 import { resolveSeoCanonicalUrl } from "./media-url.js";
 
 const TRAILING_SLASH_RE = /\/$/;
+const PERCENT_ESCAPE_RE = /%[a-f\d]{2}/gi;
 const ABSOLUTE_HTTP_URL_RE = /^https?:\/\//i;
 
 export interface NormalizeCanonicalUrlOptions {
@@ -44,6 +46,21 @@ export function normalizeCanonicalPath(
 	return path;
 }
 
+function canonicalParams(
+	source: URLSearchParams,
+	names: readonly string[] = [],
+	existing?: URLSearchParams,
+) {
+	const params = new URLSearchParams();
+	for (const name of new Set(names)) {
+		if (!name || HOST_CREDENTIAL_QUERY_PARAMS.has(name) || existing?.has(name)) continue;
+		for (const value of source.getAll(name)) {
+			if (value) params.append(name, value);
+		}
+	}
+	return params;
+}
+
 /**
  * Normalize a URL string into a canonical URL:
  * - drops fragments (`#...`)
@@ -57,7 +74,7 @@ export function normalizeCanonicalUrl(
 	rawUrl: string,
 	options: NormalizeCanonicalUrlOptions = {},
 ): string | null {
-	const trimmed = rawUrl.trim();
+	const trimmed = stripUrlFragment(rawUrl);
 	if (!trimmed || !ABSOLUTE_HTTP_URL_RE.test(trimmed) || !URL.canParse(trimmed)) {
 		return null;
 	}
@@ -66,26 +83,13 @@ export function normalizeCanonicalUrl(
 		return null;
 	}
 
-	parsed.hash = "";
-
 	if (options.trailingSlash) {
 		parsed.pathname = normalizeCanonicalPath(parsed.pathname, options.trailingSlash);
 	}
 
-	const originalParams = new URLSearchParams(parsed.search);
-	const nextParams = new URLSearchParams();
-	if (options.canonicalQueryParams && options.canonicalQueryParams.length > 0) {
-		const seen = new Set<string>();
-		for (const name of options.canonicalQueryParams) {
-			if (!name || seen.has(name) || HOST_CREDENTIAL_QUERY_PARAMS.has(name)) continue;
-			seen.add(name);
-			const value = originalParams.get(name);
-			if (value !== null && value !== "") {
-				nextParams.set(name, value);
-			}
-		}
-	}
-	parsed.search = nextParams.toString();
+	parsed.search = options.canonicalQueryParams?.length
+		? canonicalParams(parsed.searchParams, options.canonicalQueryParams).toString()
+		: "";
 
 	return parsed.toString();
 }
@@ -105,7 +109,7 @@ export function buildRequestCanonicalUrl(
 	} = {},
 ): string | null {
 	if (!requestUrl || !URL.canParse(requestUrl)) return null;
-	const parsedRequest = new URL(requestUrl);
+	const parsedRequest = new URL(stripUrlFragment(requestUrl));
 	if (parsedRequest.protocol !== "http:" && parsedRequest.protocol !== "https:") {
 		return null;
 	}
@@ -139,7 +143,7 @@ export function resolveExplicitCanonicalUrl(
 	canonical: string,
 	siteUrl?: string | null,
 ): string | null {
-	const trimmed = canonical.trim();
+	const trimmed = stripUrlFragment(canonical);
 	if (!trimmed) return null;
 	const resolved = resolveSeoCanonicalUrl(trimmed, siteUrl || undefined);
 	if (!ABSOLUTE_HTTP_URL_RE.test(resolved) || !URL.canParse(resolved)) {
@@ -189,10 +193,8 @@ export function canonicalUrlsMatch(
 	options?: { trailingSlash?: "always" | "never" | "ignore" },
 ): boolean {
 	if (!URL.canParse(a) || !URL.canParse(b)) return a.trim() === b.trim();
-	const ua = new URL(a);
-	const ub = new URL(b);
-	ua.hash = "";
-	ub.hash = "";
+	const ua = new URL(stripUrlFragment(a));
+	const ub = new URL(stripUrlFragment(b));
 	if (options?.trailingSlash === "always" || options?.trailingSlash === "never") {
 		ua.pathname = normalizeCanonicalPath(ua.pathname, options.trailingSlash);
 		ub.pathname = normalizeCanonicalPath(ub.pathname, options.trailingSlash);
@@ -200,7 +202,9 @@ export function canonicalUrlsMatch(
 		ua.pathname = normalizeCanonicalPath(ua.pathname, "never");
 		ub.pathname = normalizeCanonicalPath(ub.pathname, "never");
 	}
-	return ua.toString() === ub.toString();
+	const normalizeEscapes = (url: URL) =>
+		url.href.replace(PERCENT_ESCAPE_RE, (escape) => escape.toUpperCase());
+	return normalizeEscapes(ua) === normalizeEscapes(ub);
 }
 
 /**
@@ -220,32 +224,41 @@ export function resolvePageCanonicalUrl(
 		config?: SiteUrlConfig;
 		trailingSlash?: "always" | "never" | "ignore";
 		entryPublicUrl?: string | null;
+		basePath?: string;
 	} = {},
 ): string | null {
 	if (page.canonical) {
-		const explicit = resolveExplicitCanonicalUrl(page.canonical, options.siteUrl ?? page.siteUrl);
-		if (explicit) return explicit;
+		const siteUrl =
+			options.siteUrl ||
+			page.siteUrl ||
+			(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), options.config) : undefined);
+		const explicit = resolveExplicitCanonicalUrl(
+			page.canonical,
+			siteUrl && URL.canParse(siteUrl)
+				? withBasePath(siteUrl, options.basePath ?? getBasePath())
+				: siteUrl,
+		);
+		if (explicit) {
+			// A self-override must use the same slash form as the sitemap and hreflang.
+			return options.entryPublicUrl && canonicalUrlsMatch(explicit, options.entryPublicUrl, options)
+				? (resolveExplicitCanonicalUrl(options.entryPublicUrl) ?? explicit)
+				: explicit;
+		}
 	}
 	if (options.entryPublicUrl) {
-		let entryTarget = options.entryPublicUrl;
-		if (
-			page.canonicalQueryParams &&
-			page.canonicalQueryParams.length > 0 &&
-			page.url &&
-			URL.canParse(page.url) &&
-			URL.canParse(entryTarget)
-		) {
-			const requestSearch = new URL(page.url).search;
-			if (requestSearch) {
-				const withRequestQuery = new URL(entryTarget);
-				withRequestQuery.search = requestSearch;
-				entryTarget = withRequestQuery.toString();
-			}
+		const fromEntry = resolveExplicitCanonicalUrl(options.entryPublicUrl);
+		if (fromEntry) {
+			if (!page.canonicalQueryParams?.length || !URL.canParse(page.url)) return fromEntry;
+			const target = new URL(fromEntry);
+			const request = new URL(stripUrlFragment(page.url));
+			const extra = canonicalParams(
+				request.searchParams,
+				page.canonicalQueryParams,
+				target.searchParams,
+			);
+			if (extra.size) target.search += `${target.search ? "&" : ""}${extra}`;
+			return target.href;
 		}
-		const fromEntry = normalizeCanonicalUrl(entryTarget, {
-			canonicalQueryParams: page.canonicalQueryParams,
-		});
-		if (fromEntry) return fromEntry;
 	}
 	return buildRequestCanonicalUrl(page.url, {
 		siteUrl: options.siteUrl ?? page.siteUrl,

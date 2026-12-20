@@ -6,7 +6,7 @@
  * produces the same URL for the same entry.
  */
 
-import { withBasePath } from "../api/public-url.js";
+import { stripUrlFragment, withBasePath } from "../api/public-url.js";
 import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
 
 const ABSOLUTE_HTTP_URL_RE = /^https?:\/\//i;
@@ -62,5 +62,6 @@ export async function resolveEntryPublicUrl(
 	});
 	if (path === null) return null;
 
-	return `${withBasePath(siteUrl, input.basePath ?? "")}${path}`;
+	const url = new URL(`${withBasePath(siteUrl, input.basePath ?? "")}${stripUrlFragment(path)}`);
+	return url.href;
 }

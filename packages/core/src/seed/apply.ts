@@ -121,6 +121,13 @@ async function applySiteSettings(
 	onConflict: Exclude<SeedApplyOptions["onConflict"], undefined>,
 	result: SeedApplyResult,
 ): Promise<void> {
+	const warning = authorPatternWarning(settings.seo?.authorUrlPattern);
+	if (warning) {
+		console.warn(warning);
+		const seo = { ...settings.seo };
+		delete seo.authorUrlPattern;
+		settings = { ...settings, seo: Object.keys(seo).length ? seo : undefined };
+	}
 	const entries = Object.entries(settings).filter(([, value]) => value !== undefined);
 	if (entries.length === 0) return;
 
@@ -166,7 +173,12 @@ async function applyDisplayDateFields(
 const FILE_EXTENSION_PATTERN = /\.([a-z0-9]+)(?:\?|$)/i;
 const SEED_RELATION_NAME_MAX_ATTEMPTS = 5;
 const SEED_RELATION_INSERT_BATCH_SIZE = 10;
-import { findTaxonomyStructureSource, validateSeed } from "./validate.js";
+import {
+	authorPatternWarning,
+	collectionSeoWarning,
+	findTaxonomyStructureSource,
+	validateSeed,
+} from "./validate.js";
 
 /** Pattern to remove file extensions */
 const EXTENSION_PATTERN = /\.[^.]+$/;
@@ -555,9 +567,17 @@ async function applySeedWrites(
 			max_children_per_parent: number | null;
 		}> = [];
 
-		for (const collection of seed.collections) {
-			// Check if collection exists
+		for (const [index, collection] of seed.collections.entries()) {
 			const existing = await registry.getCollection(collection.slug);
+			let admin = collection.admin;
+			const warning = collectionSeoWarning(admin?.seo, `collections[${index}]`);
+			if (warning) {
+				console.warn(warning);
+				admin = { ...admin };
+				delete admin.seo;
+				if (Object.keys(admin).length === 0) admin = undefined;
+				else if (existing?.admin?.seo) admin.seo = existing.admin.seo;
+			}
 
 			if (existing) {
 				if (onConflict === "error") {
@@ -570,7 +590,7 @@ async function applySeedWrites(
 						labelSingular: collection.labelSingular,
 						description: collection.description,
 						icon: collection.icon,
-						admin: collection.admin,
+						admin,
 						supports: collection.supports || [],
 						urlPattern: collection.urlPattern,
 						routable: collection.routable,
@@ -675,7 +695,7 @@ async function applySeedWrites(
 					labelSingular: collection.labelSingular,
 					description: collection.description,
 					icon: collection.icon,
-					admin: collection.admin,
+					admin,
 					supports: collection.supports || [],
 					urlPattern: collection.urlPattern,
 					routable: collection.routable,

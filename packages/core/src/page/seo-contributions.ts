@@ -13,14 +13,15 @@
 
 import { getBasePath, withBasePath } from "../api/public-url.js";
 import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
+import { getRuntimeHolder } from "../astro/runtime-holder.js";
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
 import { getRequestContext } from "../request-context.js";
 import type { CollectionSeoSchemaType } from "../schema/types.js";
-import { resolvePageCanonicalUrl } from "../seo/canonical.js";
-import { resolveSeoCanonicalUrl, resolveValidSeoImageUrl } from "../seo/media-url.js";
+import { resolveExplicitCanonicalUrl, resolvePageCanonicalUrl } from "../seo/canonical.js";
+import { resolveValidSeoImageUrl } from "../seo/media-url.js";
 import { resolveEntryPublicUrl } from "../seo/public-url.js";
-import { peekLoadedSiteSettings } from "../settings/index.js";
+import { getSiteSettings, peekLoadedSiteSettings } from "../settings/index.js";
 import type { SeoSettings, SiteSettings } from "../settings/types.js";
 import { absolutizeMediaUrl, resolvePrimaryImageUrl } from "./absolute-url.js";
 import { type EntryHeadMetadata, peekEntryHeadMetadata } from "./entry-head-metadata.js";
@@ -180,17 +181,27 @@ export function generateBaseSeoContributions(
 	return contributions;
 }
 
+type SeoConfig = SiteUrlConfig & {
+	trailingSlash?: "always" | "never" | "ignore";
+	siteSettings?: Partial<SiteSettings> | null;
+};
+
+interface ResolvedSeoHead {
+	hookPage: PublicPageContext;
+	page: PublicPageContext;
+	coreGraph: ReturnType<typeof buildCorePageGraph>;
+	defaultOgImage: string | null;
+	schemaType?: CollectionSeoSchemaType;
+}
+
 type SeoPanelOverlay = {
 	seo: ContentSeo | null;
 	headMetadata: EntryHeadMetadata | null;
 	siteUrl: string;
-	trailingSlash: "always" | "never" | "ignore" | undefined;
-	authorUrlPattern: string | undefined;
-	siteSettingsUrl: string | undefined;
-	siteSettingsTitle: string | undefined;
-	logoUrl: string | undefined;
-	defaultOgImageUrl: string | undefined;
-	promise: Promise<PublicPageContext>;
+	awaitingSettings: boolean;
+	trailingSlash: SeoConfig["trailingSlash"];
+	siteSettings: SeoConfig["siteSettings"];
+	promise: Promise<ResolvedSeoHead>;
 };
 
 const OVERLAYS_KEY = Symbol.for("emdash:seo-panel-overlays");
@@ -235,18 +246,35 @@ function getOverlayStore(
  * request cache) or normalized request URL fallback, and attaches the resolved
  * graph site URL and core node `@id` map (`graphIds`).
  *
- * Used by `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>` so
- * head tags, JSON-LD, and every plugin hook -- head and body fragments alike
- * -- see the identical resolved context.
+ * The first component to render determines the context shared by both hooks.
+ * The head can use settings loaded after a body fragment ran.
  */
 export async function resolveSeoPanelPage(
 	page: PublicPageContext,
 	siteUrl?: string,
-	config?: SiteUrlConfig & {
-		trailingSlash?: "always" | "never" | "ignore";
-		siteSettings?: Partial<SiteSettings> | null;
-	},
+	config?: SeoConfig,
 ): Promise<PublicPageContext> {
+	return (await resolveSeoHead(page, siteUrl, config)).hookPage;
+}
+
+export async function resolveBodyHookPage(
+	page: PublicPageContext,
+	config?: SeoConfig,
+): Promise<PublicPageContext> {
+	// The first fragment runs both hooks, so its graph needs the same settings as the head.
+	const hooks = getRuntimeHolder().instance?.hooks;
+	if (hooks && !hooks.hasHooks("page:fragments") && !hooks.hasHooks("page:metadata")) {
+		return resolveSeoPanelPage(page, undefined, config);
+	}
+	const siteSettings = await getSiteSettings();
+	return resolveSeoPanelPage(page, undefined, { ...config, siteSettings });
+}
+
+export async function resolveSeoHead(
+	page: PublicPageContext,
+	siteUrl?: string,
+	config?: SeoConfig,
+): Promise<ResolvedSeoHead> {
 	const requestContext = getRequestContext();
 	const overlayStore = getOverlayStore(requestContext);
 	const seo = page.content ? await peekSeoPanel(page.content.collection, page.content.id) : null;
@@ -256,29 +284,8 @@ export async function resolveSeoPanelPage(
 	const trailingSlash = config?.trailingSlash;
 	const loadedSiteSettings = config?.siteSettings ?? (await peekLoadedSiteSettings());
 
-	// Reuse a cached overlay for the same page within the same request when
-	// the caller did not supply explicit site settings and none were loaded yet
-	// on this request (e.g. <EmDashBodyStart>/<EmDashBodyEnd> racing or
-	// following <EmDashHead> without issuing an extra site-settings DB query).
 	const cached = overlayStore.get(page);
-	if (
-		cached &&
-		requestContext !== undefined &&
-		!siteUrl &&
-		!loadedSiteSettings &&
-		cached.seo === seo &&
-		cached.headMetadata === headMetadata &&
-		cached.trailingSlash === trailingSlash
-	) {
-		return cached.promise;
-	}
-
 	const siteSettings = loadedSiteSettings ?? {};
-	const authorUrlPattern = siteSettings.seo?.authorUrlPattern;
-	const siteSettingsUrl = siteSettings.url;
-	const siteSettingsTitle = siteSettings.title;
-	const logoUrl = siteSettings.logo?.url;
-	const defaultOgImageUrl = siteSettings.seo?.defaultOgImage?.url;
 
 	const resolvedSiteUrl =
 		siteUrl ||
@@ -286,22 +293,24 @@ export async function resolveSeoPanelPage(
 		siteSettings.url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), config) : "");
 
-	// Contribution collection is keyed by page identity. Share the in-flight
-	// promise so concurrent head and body callers within the same request
-	// receive the exact same resolved object identity and never run hooks twice.
+	let priorHooks: Promise<ResolvedSeoHead> | undefined;
 	if (
 		cached &&
 		cached.seo === seo &&
 		cached.headMetadata === headMetadata &&
-		cached.siteUrl === resolvedSiteUrl &&
-		cached.trailingSlash === trailingSlash &&
-		cached.authorUrlPattern === authorUrlPattern &&
-		cached.siteSettingsUrl === siteSettingsUrl &&
-		cached.siteSettingsTitle === siteSettingsTitle &&
-		cached.logoUrl === logoUrl &&
-		cached.defaultOgImageUrl === defaultOgImageUrl
+		cached.trailingSlash === trailingSlash
 	) {
-		return cached.promise;
+		if (requestContext && !siteUrl && !loadedSiteSettings) return cached.promise;
+		const sameSite = cached.siteUrl === resolvedSiteUrl;
+		if (sameSite && cached.siteSettings === loadedSiteSettings) return cached.promise;
+		// A body fragment can run both hooks before the head loads settings. Keep
+		// their cache identity, but render the head with the full settings snapshot.
+		if (
+			requestContext &&
+			(sameSite || (cached.awaitingSettings && resolvedSiteUrl === siteSettings.url))
+		) {
+			priorHooks = cached.promise;
+		}
 	}
 
 	const promise = (async () => {
@@ -311,32 +320,17 @@ export async function resolveSeoPanelPage(
 				? withBasePath(resolvedSiteUrl, basePath)
 				: resolvedSiteUrl;
 
-		let nextPage = seo
-			? applySeoPanelToPageContext(page, seo, {
-					siteUrl: resolvedSiteUrl,
-					canonicalSiteUrl: publicSiteUrl,
-				})
-			: page;
+		let nextPage = seo ? applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl }) : page;
 
-		// If no explicit canonical was supplied by the SEO panel or template, derive
-		// it from the primed entry routing metadata (for published routable content)
-		// or fall back to the normalized request URL.
-		let entryPublicUrl: string | null = null;
-		if (!nextPage.canonical && headMetadata && resolvedSiteUrl) {
-			entryPublicUrl = await resolveEntryPublicUrl({
-				collection: headMetadata.collection,
-				id: headMetadata.id,
-				slug: headMetadata.slug,
-				status: headMetadata.status,
-				publishedAt: headMetadata.publishedAt,
-				locale: headMetadata.locale,
-				urlPattern: headMetadata.urlPattern,
-				routable: headMetadata.routable,
-				siteUrl: resolvedSiteUrl,
-				basePath,
-				trailingSlash,
-			});
-		}
+		const entryPublicUrl =
+			headMetadata && resolvedSiteUrl
+				? await resolveEntryPublicUrl({
+						...headMetadata,
+						siteUrl: resolvedSiteUrl,
+						basePath,
+						trailingSlash,
+					})
+				: null;
 
 		const resolvedCanonical = resolvePageCanonicalUrl(nextPage, {
 			siteUrl: publicSiteUrl || undefined,
@@ -366,11 +360,17 @@ export async function resolveSeoPanelPage(
 				basePath,
 			},
 		);
-		const graphIds = Object.fromEntries(coreGraph.ids);
-		return {
+		const resolved = {
 			...nextPage,
 			siteUrl: coreGraph.siteUrl || nextPage.siteUrl,
-			graphIds,
+			graphIds: Object.fromEntries(coreGraph.ids),
+		};
+		return {
+			page: resolved,
+			hookPage: priorHooks ? (await priorHooks).hookPage : resolved,
+			coreGraph,
+			defaultOgImage,
+			schemaType: headMetadata?.schemaType,
 		};
 	})();
 
@@ -378,12 +378,9 @@ export async function resolveSeoPanelPage(
 		seo,
 		headMetadata,
 		siteUrl: resolvedSiteUrl,
+		awaitingSettings: !siteUrl && !page.siteUrl && !loadedSiteSettings,
 		trailingSlash,
-		authorUrlPattern,
-		siteSettingsUrl,
-		siteSettingsTitle,
-		logoUrl,
-		defaultOgImageUrl,
+		siteSettings: loadedSiteSettings,
 		promise,
 	};
 	overlayStore.set(page, entry);
@@ -417,12 +414,11 @@ export async function resolveSeoPanelPage(
 export function applySeoPanelToPageContext(
 	page: PublicPageContext,
 	seo: ContentSeo,
-	options: { siteUrl?: string | null; canonicalSiteUrl?: string | null } = {},
+	options: { siteUrl?: string | null } = {},
 ): PublicPageContext {
 	const siteUrl = options.siteUrl ?? undefined;
-	const canonicalSiteUrl = options.canonicalSiteUrl ?? siteUrl;
 	const image = resolveValidSeoImageUrl(seo.image, siteUrl);
-	const canonical = seo.canonical ? resolveSeoCanonicalUrl(seo.canonical, canonicalSiteUrl) : null;
+	const canonical = seo.canonical ? resolveExplicitCanonicalUrl(seo.canonical, siteUrl) : null;
 
 	return {
 		...page,

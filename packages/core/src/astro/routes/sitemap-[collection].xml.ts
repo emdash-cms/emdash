@@ -25,14 +25,10 @@ import { getPublicSiteUrl } from "#api/public-url.js";
 import { getSiteSettingsWithDb } from "#settings/index.js";
 
 import { getI18nConfig, isI18nEnabled } from "../../i18n/config.js";
-import { canonicalUrlsMatch, resolveExplicitCanonicalUrl } from "../../seo/canonical.js";
-import { buildSeoImageUrl } from "../../seo/media-url.js";
-import { resolveEntryPublicUrl } from "../../seo/public-url.js";
 import { parseCollectionSitemapName } from "../../seo/sitemap-name.js";
 
 export const prerender = false;
 
-const TRAILING_SLASH_RE = /\/$/;
 const AMP_RE = /&/g;
 const LT_RE = /</g;
 const GT_RE = />/g;
@@ -62,11 +58,15 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 
 	try {
 		const settings = await getSiteSettingsWithDb(emdash.db);
-		const siteUrl = getPublicSiteUrl(url, emdash.config, settings.url, import.meta.env.BASE_URL);
-		const basePath = import.meta.env.BASE_URL.replace(TRAILING_SLASH_RE, "");
-		const mediaRoot = basePath ? siteUrl.slice(0, -basePath.length) : siteUrl;
-
-		const result = await handleSitemapData(emdash.db, collectionSlug, { page });
+		const siteUrl = getPublicSiteUrl(url, emdash.config, settings.url, "");
+		const result = await handleSitemapData(emdash.db, collectionSlug, {
+			page,
+			urls: {
+				siteUrl,
+				basePath: import.meta.env.BASE_URL,
+				trailingSlash: virtualConfig?.trailingSlash,
+			},
+		});
 
 		if (!result.success || !result.data) {
 			return new Response("<!-- Failed to generate sitemap -->", {
@@ -113,46 +113,6 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 			else alternatesByGroup.set(entry.translationGroup, [entry]);
 		}
 
-		// Resolve every URL up-front so we can reference sibling URLs
-		// while emitting hreflang alternates without re-resolving.
-		// `localizePath` returns `null` when the row's locale isn't in
-		// the configured `i18n.locales` list -- the site can't serve a
-		// route for it, so the entry is dropped from the sitemap and
-		// omitted from sibling alternates.
-		const urlByEntry = new Map<string, string | null>();
-		const resolveEntryUrl = async (entry: Entry): Promise<string | null> => {
-			if (urlByEntry.has(entry.id)) return urlByEntry.get(entry.id) ?? null;
-			const absolute = await resolveEntryPublicUrl({
-				collection: col.collection,
-				id: entry.id,
-				slug: entry.slug || entry.id,
-				status: "published",
-				publishedAt: entry.publishedAt,
-				locale: entry.locale,
-				urlPattern: col.urlPattern,
-				routable: true,
-				siteUrl,
-				basePath,
-				trailingSlash: virtualConfig?.trailingSlash,
-			});
-			// Exclude entries whose SEO canonical override points at a different URL,
-			// so the sitemap never lists a non-canonical page.
-			if (absolute !== null && entry.canonical) {
-				const override = resolveExplicitCanonicalUrl(entry.canonical, siteUrl);
-				if (
-					override &&
-					!canonicalUrlsMatch(override, absolute, {
-						trailingSlash: virtualConfig?.trailingSlash,
-					})
-				) {
-					urlByEntry.set(entry.id, null);
-					return null;
-				}
-			}
-			urlByEntry.set(entry.id, absolute);
-			return absolute;
-		};
-
 		const useXhtml = i18nEnabled;
 		const lines: string[] = ['<?xml version="1.0" encoding="UTF-8"?>'];
 		lines.push(
@@ -161,12 +121,9 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 				: '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
 		);
 
-		const writeUrl = async (entry: Entry, siblings: Entry[] | null) => {
-			const loc = await resolveEntryUrl(entry);
-			// Skip rows whose locale isn't in the configured `i18n.locales`
-			// list. Linking to a route the site can't serve is worse than
-			// no link at all (search engines hit a 404 and downrank).
-			if (loc === null) return;
+		const writeUrl = (entry: Entry, siblings: Entry[] | null) => {
+			const loc = entry.url;
+			if (!loc) return;
 
 			lines.push("  <url>");
 			lines.push(`    <loc>${escapeXml(loc)}</loc>`);
@@ -176,9 +133,8 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 			// image (the same "preferred image" used for og:image) so it
 			// can be discovered and indexed for Google Images.
 			if (entry.image) {
-				const imageLoc = buildSeoImageUrl(entry.image, mediaRoot);
 				lines.push("    <image:image>");
-				lines.push(`      <image:loc>${escapeXml(imageLoc)}</image:loc>`);
+				lines.push(`      <image:loc>${escapeXml(entry.image)}</image:loc>`);
 				lines.push("    </image:image>");
 			}
 
@@ -188,8 +144,8 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 				// recommends including the page's own hreflang annotation).
 				// Siblings with unroutable locales are skipped here too.
 				for (const sib of alternateEntries) {
-					const sibLoc = await resolveEntryUrl(sib);
-					if (sibLoc === null) continue;
+					const sibLoc = sib.url;
+					if (!sibLoc) continue;
 					lines.push(
 						`    <xhtml:link rel="alternate" hreflang="${escapeXml(sib.locale)}" href="${escapeXml(sibLoc)}" />`,
 					);
@@ -199,23 +155,10 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 				// the first routable sibling sorted by locale (same fallback as HTML hreflang).
 				const defaultSibling =
 					i18nConfig && alternateEntries.find((s) => s.locale === i18nConfig.defaultLocale);
-				let xDefaultLoc: string | null = null;
-				if (defaultSibling) {
-					xDefaultLoc = await resolveEntryUrl(defaultSibling);
-				}
-				if (xDefaultLoc === null) {
-					const sortedByLocale = alternateEntries.toSorted((a, b) =>
-						a.locale.localeCompare(b.locale),
-					);
-					for (const sib of sortedByLocale) {
-						const sibLoc = await resolveEntryUrl(sib);
-						if (sibLoc !== null) {
-							xDefaultLoc = sibLoc;
-							break;
-						}
-					}
-				}
-				if (xDefaultLoc !== null) {
+				const xDefaultLoc =
+					defaultSibling?.url ??
+					alternateEntries.toSorted((a, b) => a.locale.localeCompare(b.locale))[0]?.url;
+				if (xDefaultLoc) {
 					lines.push(
 						`    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(xDefaultLoc)}" />`,
 					);
@@ -228,11 +171,11 @@ export const GET: APIRoute = async ({ params, locals, url }) => {
 		for (const [group, siblings] of groups) {
 			const alternates = alternatesByGroup.get(group) ?? siblings;
 			for (const entry of siblings) {
-				await writeUrl(entry, alternates);
+				writeUrl(entry, alternates);
 			}
 		}
 		for (const entry of ungrouped) {
-			await writeUrl(entry, null);
+			writeUrl(entry, null);
 		}
 
 		lines.push("</urlset>");
