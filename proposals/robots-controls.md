@@ -23,13 +23,25 @@ This plan builds on the SEO foundation RFC (design [#4765](https://github.com/em
 - The SEO settings gain a **Robots defaults** section with `maxImagePreview` (`none`, `standard` or `large`), `maxSnippet` and `maxVideoPreview`.
 - Core assembles one robots meta tag per page from the entry's switches and the site defaults.
 
-An entry with **Hide from search results** on and **Don't follow links** off, on a site with `maxImagePreview: "large"`, renders:
+When a new site goes live, a page with both switches off renders:
 
 ```html
-<meta name="robots" content="noindex, max-image-preview:large" />
+<meta
+	name="robots"
+	content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+/>
 ```
 
-An entry with neither switch on renders `max-image-preview:large` only. Without switches and defaults, core emits no robots meta tag, as today.
+`index` and `follow` make the default crawler behavior explicit. The preview directives allow large image previews and set no site-imposed limit on snippet length or video preview duration. Search engines decide whether to index the page and which previews to show.
+
+Each switch replaces only its corresponding directive. For example, turning on **Hide from search results** leaves links followable:
+
+```html
+<meta
+	name="robots"
+	content="noindex, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+/>
+```
 
 ## Goals
 
@@ -64,9 +76,11 @@ A migration adds `seo_no_follow` (integer, default `0`) to `_emdash_seo` and set
 
 A client that sends `noIndex` without `noFollow` leaves the stored `noFollow` unchanged. A new entry created with `noIndex: true` and no `noFollow` gets `noFollow: true`, which matches today's output for older clients.
 
-New sites get `maxImagePreview: "large"`. Existing sites get no new default until an administrator sets one, so their output doesn't change on upgrade.
+During initial setup, new sites store `defaultRobots` with `maxImagePreview: "large"`, `maxSnippet: -1` and `maxVideoPreview: -1`. Upgrades leave the setting unset. Reading settings or taking an existing site live does not populate missing defaults.
 
-A template that passes `seo.robots` to `createPublicPageContext` keeps full control: its value replaces the assembled tag, as it replaces the default today. Staging sites keep emitting `noindex` on every page.
+When at least one preview setting is configured, core emits `index` or `noindex`, then `follow` or `nofollow`, followed by only the configured preview directives. A value of `0` counts as configured. Clearing all preview settings restores the original behavior: core emits only the restrictions selected on the entry and omits the tag when both switches are off.
+
+On a live site, a template's explicit `seo.robots` value replaces the assembled directives. Staging takes precedence over all defaults and overrides. It emits a single `noindex, nofollow` tag on every page that renders `<EmDashHead>`.
 
 The entry's robots values arrive with the SEO row that the content query already joins, and the defaults with the cached site settings, so logged-out renders run no additional query.
 
@@ -78,7 +92,9 @@ The entry's robots values arrive with the SEO row that the content query already
 
 ## Verification
 
-- Unit tests for assembling the tag from every switch combination, with and without defaults, and with a template `seo.robots` override.
+- Render a newly set up site in staging and after **Go live**. Check that staging emits only `noindex, nofollow` even with a template override and that the live page emits exactly the five directives shown above.
+- Test all four switch combinations with full, partial and cleared defaults, including zero-length previews. Check that the tag never contains conflicting directives and that an explicit live template override replaces it.
+- Upgrade a live site without defaults. Verify that an unrestricted entry still has no robots tag and an existing **No index** entry still emits `noindex, nofollow`.
 - Dialect tests with `describeEachDialect` for the migration: an upgrade from a database with existing `noIndex` entries, and a restart after the first completed statement. A real D1 test in `tests/workerd`.
 - An API test that a client sending only `noIndex` keeps the stored `noFollow`.
 - `pnpm query-counts` shows no increase on logged-out routes.
