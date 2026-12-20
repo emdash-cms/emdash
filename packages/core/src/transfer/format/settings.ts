@@ -30,6 +30,9 @@ const PORTABLE_SETTINGS: ReadonlySet<string> = new Set(PORTABLE_SETTING_NAMES);
 const TARGET_LOCAL_SETTING_NAMES: ReadonlySet<string> = new Set([
 	"site:url",
 	"site:staging",
+	"site:indexnow",
+	"emdash:indexnow_status",
+	"emdash:indexnow_lock",
 	"emdash:site_url",
 	"emdash:site_id",
 ]);

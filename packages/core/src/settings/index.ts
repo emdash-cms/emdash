@@ -466,6 +466,7 @@ async function loadSiteSettingsSnapshot(
 	const settings: Record<string, unknown> = {};
 
 	for (const [key, value] of allOptions) {
+		if (key === "site:indexnow") continue;
 		const settingKey = key.replace(SETTINGS_PREFIX, "");
 		settings[settingKey] = value.value;
 	}

@@ -24,6 +24,11 @@ vi.mock("@tanstack/react-router", async () => {
 	};
 });
 
+vi.mock("../../../src/lib/api/indexnow.js", () => ({
+	fetchIndexNow: async () => ({ enabled: false, reason: "disabled" }),
+	updateIndexNow: vi.fn(),
+}));
+
 vi.mock("../../../src/lib/api", async () => {
 	const actual = await vi.importActual("../../../src/lib/api");
 	return {

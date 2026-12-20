@@ -29,6 +29,7 @@ import {
 	type SiteSettingsUpdate,
 } from "../../lib/api";
 import { ApiResponseError } from "../../lib/api/client.js";
+import { IndexNowSettings } from "../IndexNow.js";
 import { MediaPickerModal } from "../MediaPickerModal";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
@@ -288,6 +289,7 @@ export function SeoSettings() {
 					</SettingRow>
 				</SettingsSection>
 
+				<IndexNowSettings />
 				<SettingsSection title={t`robots.txt`}>
 					<SettingRow>
 						<InputArea

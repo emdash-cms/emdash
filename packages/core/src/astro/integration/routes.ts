@@ -550,6 +550,10 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/schema/orphans/[slug].ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/api/indexnow",
+		entrypoint: resolveRoute("api/indexnow.ts"),
+	});
 	// Site settings route
 	injectRoute({
 		pattern: "/_emdash/api/settings",

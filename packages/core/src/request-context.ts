@@ -64,6 +64,7 @@ export function createRequestMetrics(start: number): RequestMetrics {
 }
 
 export interface EmDashRequestContext {
+	indexNowBatch?: import("./seo/indexnow-runtime.js").Notification[];
 	/** Whether the current request is in visual editing mode */
 	editMode: boolean;
 	/**
