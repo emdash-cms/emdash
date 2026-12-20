@@ -194,7 +194,7 @@ The following example treats every Microsoft address as verified:
 emdash({ authProviders: [microsoft({ emailVerified: true })] });
 ```
 
-Set `emailVerified: true` only when you trust every directory whose accounts can sign in. Microsoft does not verify the email address it reports, and an administrator of an account's directory can change it. Set `emailVerified: false` to treat every address as unverified, so that only accounts already linked to an EmDash user can sign in.
+Set `emailVerified: true` only when you trust every directory whose accounts can sign in. Microsoft does not verify the email address it reports, and an administrator of an account's directory can change it. Signing in with an account whose address matches an EmDash user also marks that user's address verified, so EmDash sends notification emails to it. Set `emailVerified: false` to treat every address as unverified, so that only accounts already linked to an EmDash user can sign in.
 
 #### Manage Microsoft access
 
@@ -346,7 +346,11 @@ To let a group sign in without inviting each user, configure a [login provider](
 
 ## Sessions
 
-Passkey, magic-link, invite, and login-provider callbacks store the EmDash user ID in Astro's session store. The browser receives Astro's opaque `astro-session` identifier; user and credential records remain in the EmDash database.
+Passkey, magic-link, invite, and login-provider callbacks store the EmDash user ID in Astro's session store. The browser receives Astro's opaque session identifier; user and credential records remain in the EmDash database.
+
+In a production build, EmDash names the session cookie `__Host-astro-session`. Browsers accept a `__Host-` cookie only over HTTPS, with `Secure`, `Path=/` and no `Domain`, so another subdomain cannot set or replace it. Under `astro dev` the cookie keeps Astro's default name, `astro-session`. If your Astro config sets `session.cookie` to a name, a `domain`, a `path` other than `/`, or `secure: false`, EmDash leaves the cookie as configured.
+
+The other cookies EmDash uses for sign-in and setup flows, preview links, and the playground follow the same rule: on HTTPS they are named with the `__Host-` prefix, and over HTTP they keep their unprefixed names.
 
 Cloudflare Access also writes the resolved EmDash user to the Astro session. That lets public pages identify a signed-in user when they read `Astro.locals.user`. The session does not replace Access authentication on protected `/_emdash` routes: EmDash validates the Access JSON Web Token (JWT) again on those requests.
 

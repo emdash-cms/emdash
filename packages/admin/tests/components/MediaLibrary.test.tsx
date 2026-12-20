@@ -82,6 +82,7 @@ const setupMocks = vi.hoisted(() => ({
 	fetchStatus: vi.fn(),
 	fetchProgress: vi.fn(),
 	role: 40,
+	userPending: false,
 }));
 
 vi.mock("../../src/lib/api/media-usage-activation.js", async () => {
@@ -96,7 +97,10 @@ vi.mock("../../src/lib/api/media-usage-activation.js", async () => {
 });
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "user-1", role: setupMocks.role } }),
+	useCurrentUser: () => ({
+		data: setupMocks.userPending ? undefined : { id: "user-1", role: setupMocks.role },
+		isPending: setupMocks.userPending,
+	}),
 }));
 
 function setInputFiles(input: HTMLInputElement, files: File[]) {
@@ -219,6 +223,7 @@ describe("MediaLibrary", () => {
 		vi.clearAllMocks();
 		dndState.props = null;
 		setupMocks.role = 40;
+		setupMocks.userPending = false;
 		setupMocks.fetchStatus.mockResolvedValue({ state: "active" });
 		setupMocks.fetchProgress.mockResolvedValue({
 			status: "ready",
@@ -228,6 +233,221 @@ describe("MediaLibrary", () => {
 	});
 
 	describe("Media Usage setup discovery", () => {
+		it("keeps one loader until setup discovery and the initial folder lookup both settle", async () => {
+			setupMocks.role = 50;
+			let finishStatus!: (value: { state: "expanded" }) => void;
+			setupMocks.fetchStatus.mockImplementationOnce(
+				() =>
+					new Promise((resolve) => {
+						finishStatus = resolve;
+					}),
+			);
+			const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+			const props = {
+				items: [makeMediaItem()],
+				foldersLoading: true,
+				foldersInitialLoading: true,
+			};
+			const screen = await renderLibrary(props, queryClient);
+			await vi.waitFor(() => expect(setupMocks.fetchStatus).toHaveBeenCalledOnce());
+			await expect.element(screen.getByRole("status", { name: "Loading media" })).toBeVisible();
+			expect(screen.getByRole("status", { name: "Loading media" }).all()).toHaveLength(1);
+			expect(screen.getByRole("region", { name: "Folders" }).query()).toBeNull();
+			expect(screen.getByAltText("photo.jpg").query()).toBeNull();
+
+			finishStatus({ state: "expanded" });
+			await expect.element(screen.getByRole("link", { name: "Open setup" })).toBeVisible();
+			await expect.element(screen.getByRole("status", { name: "Loading media" })).toBeVisible();
+			expect(screen.getByRole("region", { name: "Folders" }).query()).toBeNull();
+			expect(screen.getByAltText("photo.jpg").query()).toBeNull();
+
+			await screen.rerender(
+				<QueryClientProvider client={queryClient}>
+					<MediaLibrary
+						{...props}
+						foldersLoading={false}
+						foldersInitialLoading={false}
+						folders={[makeFolder()]}
+					/>
+				</QueryClientProvider>,
+			);
+			await expect.element(screen.getByRole("region", { name: "Folders" })).toBeVisible();
+			await expect.element(screen.getByAltText("photo.jpg")).toBeInTheDocument();
+			expect(screen.getByRole("status", { name: "Loading media" }).query()).toBeNull();
+		});
+
+		it("waits for the current user's role before deciding whether setup discovery is needed", async () => {
+			setupMocks.userPending = true;
+			const screen = await renderLibrary({ items: [makeMediaItem()] });
+			await expect.element(screen.getByRole("status", { name: "Loading media" })).toBeVisible();
+			expect(screen.getByRole("searchbox", { name: "Search media" }).query()).toBeNull();
+			expect(setupMocks.fetchStatus).not.toHaveBeenCalled();
+
+			setupMocks.userPending = false;
+			await screen.rerender(
+				<QueryWrapper>
+					<MediaLibrary items={[makeMediaItem()]} />
+				</QueryWrapper>,
+			);
+			await expect.element(screen.getByRole("searchbox", { name: "Search media" })).toBeVisible();
+			expect(setupMocks.fetchStatus).not.toHaveBeenCalled();
+		});
+
+		it.each(["expanded", "active"])(
+			"waits for mount-time discovery with cached %s status",
+			async (state) => {
+				setupMocks.role = 50;
+				const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+				queryClient.setQueryData(MEDIA_USAGE_ACTIVATION_QUERY_KEY, { state });
+				if (state === "active") {
+					queryClient.setQueryData(MEDIA_USAGE_PROGRESS_QUERY_KEY, {
+						status: "ready",
+						readyCollections: 2,
+						totalCollections: 2,
+					});
+				}
+				let finishStatus!: (value: { state: "active" }) => void;
+				let finishProgress!: (value: {
+					status: "indexing";
+					readyCollections: number;
+					totalCollections: number;
+				}) => void;
+				setupMocks.fetchStatus.mockImplementationOnce(
+					() =>
+						new Promise((resolve) => {
+							finishStatus = resolve;
+						}),
+				);
+				setupMocks.fetchProgress.mockImplementationOnce(
+					() =>
+						new Promise((resolve) => {
+							finishProgress = resolve;
+						}),
+				);
+				const screen = await renderLibrary({ items: [makeMediaItem()] }, queryClient);
+				await vi.waitFor(() => expect(setupMocks.fetchStatus).toHaveBeenCalledOnce());
+				expect(screen.getByRole("searchbox", { name: "Search media" }).query()).toBeNull();
+				finishStatus({ state: "active" });
+				await vi.waitFor(() => expect(setupMocks.fetchProgress).toHaveBeenCalledOnce());
+				expect(screen.getByRole("searchbox", { name: "Search media" }).query()).toBeNull();
+				finishProgress({ status: "indexing", readyCollections: 1, totalCollections: 2 });
+				await expect.element(screen.getByRole("link", { name: "View setup" })).toBeVisible();
+				await expect.element(screen.getByRole("searchbox", { name: "Search media" })).toBeVisible();
+			},
+		);
+
+		it("does not hide the library when a role change starts setup discovery after first display", async () => {
+			const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+			const screen = await renderLibrary({ items: [makeMediaItem()] }, queryClient);
+			const search = screen.getByRole("searchbox", { name: "Search media" });
+			await expect.element(search).toBeVisible();
+			search.element().focus();
+			setupMocks.role = 50;
+			setupMocks.fetchStatus.mockImplementationOnce(() => new Promise(() => {}));
+			await screen.rerender(
+				<QueryClientProvider client={queryClient}>
+					<MediaLibrary items={[makeMediaItem()]} />
+				</QueryClientProvider>,
+			);
+			await vi.waitFor(() => expect(setupMocks.fetchStatus).toHaveBeenCalledOnce());
+			await expect.element(search).toHaveFocus();
+			await expect.element(screen.getByAltText("photo.jpg")).toBeInTheDocument();
+		});
+
+		it("does not hide the library when later activation changes start progress discovery", async () => {
+			setupMocks.role = 50;
+			setupMocks.fetchStatus.mockResolvedValueOnce({ state: "expanded" });
+			const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+			const screen = await renderLibrary({ items: [makeMediaItem()] }, queryClient);
+			const search = screen.getByRole("searchbox", { name: "Search media" });
+			await expect.element(search).toBeVisible();
+			search.element().focus();
+			setupMocks.fetchProgress.mockImplementationOnce(() => new Promise(() => {}));
+			queryClient.setQueryData(MEDIA_USAGE_ACTIVATION_QUERY_KEY, { state: "active" });
+			await vi.waitFor(() => expect(setupMocks.fetchProgress).toHaveBeenCalledOnce());
+			await expect.element(search).toHaveFocus();
+			await expect.element(screen.getByAltText("photo.jpg")).toBeInTheDocument();
+		});
+
+		it.each(["expanded", "activating", "failure"])(
+			"waits for initial activation discovery before showing the library (%s)",
+			async (state) => {
+				setupMocks.role = 50;
+				let finishStatus!: () => void;
+				setupMocks.fetchStatus.mockImplementationOnce(
+					() =>
+						new Promise((resolve, reject) => {
+							finishStatus = () => {
+								if (state === "failure") {
+									reject(new Error("status unavailable"));
+								} else {
+									resolve({ state });
+								}
+							};
+						}),
+				);
+				const screen = await renderLibrary({
+					items: [makeMediaItem()],
+					folders: [makeFolder()],
+					pagination: makePagination(),
+				});
+
+				await vi.waitFor(() => expect(setupMocks.fetchStatus).toHaveBeenCalledOnce());
+				expect(screen.getByRole("searchbox", { name: "Search media" }).query()).toBeNull();
+				expect(screen.getByAltText("photo.jpg").query()).toBeNull();
+				expect(screen.getByRole("link", { name: "Open folder Product photos" }).query()).toBeNull();
+				expect(screen.getByRole("navigation", { name: "Media pagination" }).query()).toBeNull();
+				await expect.element(screen.getByRole("heading", { name: "Media Library" })).toBeVisible();
+
+				finishStatus();
+				await expect.element(screen.getByRole("searchbox", { name: "Search media" })).toBeVisible();
+				await expect.element(screen.getByAltText("photo.jpg")).toBeInTheDocument();
+				await expect
+					.element(screen.getByRole("navigation", { name: "Media pagination" }))
+					.toBeInTheDocument();
+				if (state !== "failure") {
+					await expect
+						.element(
+							screen.getByRole("link", {
+								name: state === "expanded" ? "Open setup" : "View setup",
+							}),
+						)
+						.toBeVisible();
+				}
+			},
+		);
+
+		it.each(["ready", "indexing", "needs_attention", "failure"])(
+			"waits for initial progress discovery before showing the library (%s)",
+			async (status) => {
+				setupMocks.role = 50;
+				let finishProgress!: () => void;
+				setupMocks.fetchProgress.mockImplementationOnce(
+					() =>
+						new Promise((resolve, reject) => {
+							finishProgress = () => {
+								if (status === "failure") {
+									reject(new Error("progress unavailable"));
+								} else {
+									resolve({ status, readyCollections: 1, totalCollections: 2 });
+								}
+							};
+						}),
+				);
+				const screen = await renderLibrary({ items: [makeMediaItem()] });
+				await vi.waitFor(() => expect(setupMocks.fetchProgress).toHaveBeenCalledOnce());
+				expect(screen.getByRole("searchbox", { name: "Search media" }).query()).toBeNull();
+				expect(screen.getByAltText("photo.jpg").query()).toBeNull();
+
+				finishProgress();
+				await expect.element(screen.getByRole("searchbox", { name: "Search media" })).toBeVisible();
+				await expect.element(screen.getByAltText("photo.jpg")).toBeInTheDocument();
+				if (status !== "ready") {
+					await expect.element(screen.getByRole("link", { name: "View setup" })).toBeVisible();
+				}
+			},
+		);
+
 		it("shows an administrator one setup action while activation is off", async () => {
 			setupMocks.role = 50;
 			setupMocks.fetchStatus.mockResolvedValue({ state: "expanded" });
@@ -665,7 +885,106 @@ describe("MediaLibrary", () => {
 			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
 		});
 
-		it("renders the initial folder loader and error inside the list table", async () => {
+		it("keeps media on screen while a failed folder lookup retries", async () => {
+			const props = {
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			};
+			const screen = await renderLibrary({ ...props, foldersError: new Error("offline") });
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+
+			await screen.rerender(
+				<QueryWrapper>
+					<MediaLibrary {...props} foldersLoading foldersInitialLoading={false} />
+				</QueryWrapper>,
+			);
+
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+			expect(screen.getByText("photo.jpg").query()).not.toBeNull();
+		});
+
+		it("keeps the toolbar hidden while an empty library refetches", async () => {
+			const screen = await renderLibrary({
+				isLoading: true,
+				initialLoading: false,
+				pagination: makePagination({ totalCount: 0, isPending: true }),
+			});
+
+			await expect
+				.element(screen.getByRole("heading", { name: "Media Library" }))
+				.toBeInTheDocument();
+			expect(screen.getByPlaceholder("Search by filename...").query()).toBeNull();
+		});
+
+		it("marks the previous search's folders busy while the new search loads", async () => {
+			const screen = await renderLibrary({
+				folders: [makeFolder()],
+				foldersStale: true,
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			});
+
+			await expect
+				.element(screen.getByRole("region", { name: "Folders" }))
+				.toHaveAttribute("aria-busy", "true");
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+
+			await screen.getByRole("tab", { name: "List view" }).click();
+			const row = (text: string) => screen.getByText(text).element().closest("tr");
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			expect(row("Product photos")).toHaveAttribute("inert");
+			expect(row("photo.jpg")).not.toHaveAttribute("inert");
+			expect(row("photo.jpg")!.closest("table")).not.toHaveAttribute("inert");
+		});
+
+		it("never shows the top-level folders while a search inside a folder starts", async () => {
+			// Inside a folder the parent's folder query is off until a search arrives, so `folders`
+			// still holds the cached top-level list.
+			function Harness() {
+				const [search, setSearch] = React.useState("");
+				return (
+					<MediaLibrary
+						items={[makeMediaItem({ filename: "photo.jpg" })]}
+						isLoading={false}
+						pagination={makePagination()}
+						folderId="folder-1"
+						currentFolder={makeFolder()}
+						folders={[
+							makeFolder({
+								id: search ? "reports" : "archive",
+								name: search ? "Reports" : "Archive",
+							}),
+						]}
+						onLocalSearchChange={setSearch}
+					/>
+				);
+			}
+			const screen = await render(
+				<QueryWrapper>
+					<Harness />
+				</QueryWrapper>,
+			);
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			const topLevel = screen.getByRole("link", { name: "Open folder Archive" });
+			expect(topLevel.query()).toBeNull();
+
+			let sawTopLevel = false;
+			const observer = new MutationObserver(() => {
+				sawTopLevel ||= topLevel.query() !== null;
+			});
+			observer.observe(document.body, { childList: true, subtree: true });
+			try {
+				await screen.getByRole("searchbox", { name: "Search media" }).fill("report");
+				await expect
+					.element(screen.getByRole("link", { name: "Open folder Reports" }))
+					.toBeInTheDocument();
+			} finally {
+				observer.disconnect();
+			}
+			expect(sawTopLevel).toBe(false);
+		});
+
+		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {
 			const onRetryFolders = vi.fn();
 			const screen = await renderLibrary({
 				foldersLoading: true,
@@ -675,10 +994,9 @@ describe("MediaLibrary", () => {
 			});
 
 			await screen.getByRole("tab", { name: "List view" }).click();
-			let rows = screen.getByRole("row").all();
-			expect(rows[1]?.element()).toHaveTextContent("Loading folders");
-			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
-			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
+			expect(screen.getByRole("table").query()).toBeNull();
+			expect(screen.getByText("photo.jpg").query()).toBeNull();
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
 
 			await screen.rerender(
 				<QueryWrapper>
@@ -690,7 +1008,7 @@ describe("MediaLibrary", () => {
 					/>
 				</QueryWrapper>,
 			);
-			rows = screen.getByRole("row").all();
+			const rows = screen.getByRole("row").all();
 			expect(rows[1]?.element()).toHaveTextContent("Folders could not be loaded.");
 			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
 			await screen.getByRole("button", { name: "Retry" }).click();

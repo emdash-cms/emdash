@@ -39,6 +39,8 @@ interface ModelSpec {
 	readonly gateway: boolean;
 	// Runs the production reviewer panel: `model` is the REVIEW_MODELS list.
 	readonly panel?: boolean;
+	// Runs only the security reviewer and records every finding it reports, withheld ones included.
+	readonly security?: boolean;
 	// USD per million tokens: input, output, cache read, cache write.
 	readonly price: { input: number; output: number; cacheRead: number; cacheWrite: number };
 }
@@ -69,6 +71,13 @@ const MODELS: readonly ModelSpec[] = [
 		panel: true,
 		price: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 	},
+	{
+		key: "security",
+		model: "openai/gpt-6.1-sol",
+		gateway: true,
+		security: true,
+		price: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+	},
 ];
 
 const SHA = /^[0-9a-f]{40}$/;
@@ -77,14 +86,19 @@ const WORKER_NAME = /"name":\s*"emdash-flue-review"/;
 const REQUIRED_SECRETS = /"required":\s*\[[^\]]*\]/;
 
 const GATEWAY_KEYS = ["AI_GATEWAY_ACCOUNT_ID", "AI_GATEWAY_NAME", "AI_GATEWAY_TOKEN"] as const;
+const CYBER_KEYS = ["CYBER_URL", "CYBER_API_KEY"] as const;
 const EVAL_SECRET_KEYS = [
 	"REVIEW_EVAL",
 	"REVIEW_MODEL",
 	"REVIEW_MODELS",
 	"REVIEW_MERGE_MODEL",
 	"REVIEW_FOLLOWUP_MODELS",
+	"REVIEW_SECURITY_MODEL",
+	"REVIEW_SECURITY_ONLY",
+	"REVIEW_EVAL_GITHUB_TOKEN",
 	"REVIEW_FOLLOWUP_MAX_LINES",
 	...GATEWAY_KEYS,
+	...CYBER_KEYS,
 ];
 
 const casesFileSchema = v.object({
@@ -185,7 +199,12 @@ interface RunOutcome {
 
 const { values: args } = parseArgs({
 	options: {
-		models: { type: "string", default: MODELS.map((m) => m.key).join(",") },
+		models: {
+			type: "string",
+			default: MODELS.filter((m) => !m.security)
+				.map((m) => m.key)
+				.join(","),
+		},
 		cases: { type: "string" },
 		"gateway-env": { type: "string" },
 		"base-port": { type: "string", default: "3591" },
@@ -195,6 +214,7 @@ const { values: args } = parseArgs({
 		label: { type: "string" },
 		reviewers: { type: "string" },
 		"merge-model": { type: "string" },
+		"security-model": { type: "string" },
 		head: { type: "string" },
 		"prior-head": { type: "string" },
 		"prior-result": { type: "string" },
@@ -235,6 +255,10 @@ function gatewayEnv(): Record<string, string> {
 		const value = source[key];
 		if (!value) throw new Error(`${key} is not set (pass --gateway-env or export it)`);
 		out[key] = value;
+	}
+	for (const key of CYBER_KEYS) {
+		const value = source[key];
+		if (value) out[key] = value;
 	}
 	return out;
 }
@@ -381,14 +405,42 @@ function basePayloadFor(file: CasesFile, evalCase: EvalCase): ReviewPayload {
 // The package's wrangler.jsonc lists only the production secrets, and local
 // dev loads only listed secrets from .dev.vars. The scratch copy lists the
 // evaluation settings instead, so GitHub App secrets cannot load at all.
-function evalWranglerConfig(key: string): string {
+const AI_BINDING = '\t"ai": {\n\t\t"binding": "AI",\n\t},\n';
+const SERVICES = /\t\/\/ emdash-red files[^\n]*\n\t"services": \[[\s\S]*?\n\t\],\n/;
+
+function evalWranglerConfig(spec: ModelSpec): string {
+	const key = runKey(spec);
 	const source = readFileSync(join(PACKAGE_DIR, "wrangler.jsonc"), "utf8");
 	const secrets = `"required": ${JSON.stringify(EVAL_SECRET_KEYS)}`;
+	// The eval reports nothing to emdash-red, and a gateway run doesn't use Workers AI; those bindings would only make the dev server open remote connections.
 	const out = source
 		.replace(WORKER_NAME, `"name": "emdash-flue-review-eval-${key}"`)
-		.replace(REQUIRED_SECRETS, secrets);
-	if (!out.includes(`emdash-flue-review-eval-${key}`) || !out.includes(secrets)) {
-		throw new Error("wrangler.jsonc no longer has the expected name and secrets shape");
+		.replace(REQUIRED_SECRETS, secrets)
+		.replace(AI_BINDING, spec.gateway ? "" : AI_BINDING)
+		.replace(SERVICES, "");
+	if (
+		!out.includes(`emdash-flue-review-eval-${key}`) ||
+		!out.includes(secrets) ||
+		out.includes('"binding": "AI"') === spec.gateway ||
+		out.includes('"services"')
+	) {
+		throw new Error(
+			"wrangler.jsonc no longer has the expected name, secrets, AI binding and services shape",
+		);
+	}
+	return out;
+}
+
+// The Vite environment is named after the worker, so the package's
+// flue.config.ts doesn't reach the renamed eval worker.
+const VITE_ENVIRONMENT = /\bemdash_flue_review:/;
+
+function evalFlueConfig(key: string): string {
+	const source = readFileSync(join(PACKAGE_DIR, "flue.config.ts"), "utf8");
+	const environment = `emdash_flue_review_eval_${key.replaceAll("-", "_")}`;
+	const out = source.replace(VITE_ENVIRONMENT, `${environment}:`);
+	if (!out.includes(environment)) {
+		throw new Error("flue.config.ts no longer has the expected Vite environment name");
 	}
 	return out;
 }
@@ -402,7 +454,8 @@ function prepareWorkDir(spec: ModelSpec, gateway: Record<string, string> | undef
 	for (const file of ["package.json", "tsconfig.json"]) {
 		copyFileSync(join(PACKAGE_DIR, file), join(dir, file));
 	}
-	writeFileSync(join(dir, "wrangler.jsonc"), evalWranglerConfig(runKey(spec)));
+	writeFileSync(join(dir, "wrangler.jsonc"), evalWranglerConfig(spec));
+	writeFileSync(join(dir, "flue.config.ts"), evalFlueConfig(runKey(spec)));
 	const vars: Record<string, string> = {
 		REVIEW_EVAL: "1",
 		...(spec.panel
@@ -411,7 +464,19 @@ function prepareWorkDir(spec: ModelSpec, gateway: Record<string, string> | undef
 					...(args["merge-model"] ? { REVIEW_MERGE_MODEL: args["merge-model"] } : {}),
 				}
 			: { REVIEW_MODEL: spec.model }),
+		...(spec.security
+			? {
+					REVIEW_SECURITY_ONLY: "1",
+					REVIEW_SECURITY_MODEL: args["security-model"] ?? spec.model,
+				}
+			: // A single-model run measures that model alone; a panel run is production, security reviewer included.
+				args["security-model"]
+				? { REVIEW_SECURITY_MODEL: args["security-model"] }
+				: spec.panel
+					? {}
+					: { REVIEW_SECURITY_MODEL: "off" }),
 		...(spec.gateway ? gateway : {}),
+		...(GITHUB_TOKEN ? { REVIEW_EVAL_GITHUB_TOKEN: GITHUB_TOKEN } : {}),
 	};
 	const devVars = Object.entries(vars)
 		.map(([name, value]) => `${name}=${JSON.stringify(value)}`)
@@ -465,12 +530,27 @@ function stopServer(child: ChildProcess): void {
 	}
 }
 
+// The worker reads the tarball and diffs with the gh CLI token when there is
+// one, which raises the allowance from 60 to 5,000 calls an hour.
+const GITHUB_TOKEN = ghAuthToken();
+
+function ghAuthToken(): string | undefined {
+	try {
+		return execFileSync("gh", ["auth", "token"], { encoding: "utf8" }).trim() || undefined;
+	} catch {
+		return undefined;
+	}
+}
+
 // Unauthenticated GitHub API calls share a 60/hour allowance per IP; each run
 // spends two (tarball and compare). Reading the limit itself is free.
 async function waitForGitHubAllowance(calls: number): Promise<void> {
 	for (;;) {
 		const res = await fetch("https://api.github.com/rate_limit", {
-			headers: { "user-agent": "emdash-flue-review-eval" },
+			headers: {
+				"user-agent": "emdash-flue-review-eval",
+				...(GITHUB_TOKEN ? { authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
+			},
 		}).catch(() => undefined);
 		if (!res?.ok) {
 			await sleep(10_000);
@@ -484,7 +564,7 @@ async function waitForGitHubAllowance(calls: number): Promise<void> {
 		);
 		if (resources.core.remaining >= calls + 2) return;
 		const waitMs = Math.max(5_000, resources.core.reset * 1_000 - Date.now() + 5_000);
-		log(`GitHub unauthenticated limit low; waiting ${Math.round(waitMs / 1_000)}s`);
+		log(`GitHub API limit low; waiting ${Math.round(waitMs / 1_000)}s`);
 		await sleep(waitMs);
 	}
 }
@@ -579,7 +659,7 @@ async function runOnce(
 	const outcome: RunOutcome = {
 		case: payload.prNumber,
 		headSha: payload.headSha,
-		model: spec.model,
+		model: spec.security ? (args["security-model"] ?? spec.model) : spec.model,
 		modelKey: spec.key,
 		runId: admission.runId,
 		status: "admission_failed",

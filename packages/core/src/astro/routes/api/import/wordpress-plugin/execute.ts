@@ -7,14 +7,6 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-	ContentRepository,
-	SchemaRegistry,
-	type WxrCategory,
-	type WxrPost,
-	type WxrTag,
-	type WxrTerm,
-} from "emdash";
 import type { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
@@ -23,6 +15,7 @@ import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -44,10 +37,12 @@ import {
 	preImportWxrTaxonomies,
 	type TaxonomyImportPlan,
 } from "#import/wxr-taxonomies.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { FieldType } from "#schema/types.js";
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
+import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../../../cli/wxr/parser.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;

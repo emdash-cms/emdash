@@ -14,6 +14,7 @@
 
 import mime from "mime/lite";
 
+import { isRefusedStorageKey } from "../storage/key-guard.js";
 import { INTERNAL_MEDIA_PREFIX } from "./normalize.js";
 
 /** Output formats the wrapped endpoint can produce on Cloudflare. */
@@ -50,6 +51,27 @@ function stripWeakEtagPrefix(value: string): string {
 /** A format string accepted by {@link ImageTransformOptions.format}. */
 export type ImageTransformFormat = (typeof ALLOWED_TRANSFORM_FORMATS)[number];
 
+/**
+ * Fit values Astro's image service may emit. Unknown values are dropped so
+ * backends keep their default behaviour.
+ */
+export const ALLOWED_TRANSFORM_FITS = [
+	"fill",
+	"contain",
+	"cover",
+	"scale-down",
+	"inside",
+	"outside",
+] as const;
+
+/** A fit string accepted by {@link ImageTransformOptions.fit}. */
+export type ImageTransformFit = (typeof ALLOWED_TRANSFORM_FITS)[number];
+
+/** Type guard for {@link ImageTransformFit}. */
+export function isTransformFit(value: string): value is ImageTransformFit {
+	return (ALLOWED_TRANSFORM_FITS as readonly string[]).includes(value);
+}
+
 /** Validated options for a single transform. */
 export interface ImageTransformOptions {
 	width?: number;
@@ -61,6 +83,19 @@ export interface ImageTransformOptions {
 	 * {@link DEFAULT_TRANSFORM_QUALITY}); lossless PNG deliberately gets none.
 	 */
 	quality?: number;
+	/**
+	 * How the rendition fills the requested box, from Astro's `fit`. Left
+	 * `undefined` when the request carried none or carried a value outside
+	 * {@link ALLOWED_TRANSFORM_FITS}, so callers keep their backend's default.
+	 */
+	fit?: ImageTransformFit;
+	/**
+	 * Which part of the image survives a crop, from Astro's `position`. Only
+	 * meaningful for fits that crop. Kept as the raw string: the vocabulary is
+	 * the backend's (a keyword like `center`, or coordinates), so mapping it is
+	 * the adapter's job.
+	 */
+	position?: string;
 }
 
 /** Long-lived cache for content-addressed image URLs. */
@@ -97,6 +132,7 @@ export function isCacheableMediaSource(href: string | null, requestUrl: URL): bo
 	const key = matchInternalMediaKey(href);
 	if (!key) return false;
 	const pathname = `${INTERNAL_MEDIA_PREFIX}${key}`;
+	// oxlint-disable-next-line emdash/no-request-origin -- request-local: matches an href that names this request's own host
 	return href === pathname || href === `${requestUrl.origin}${pathname}`;
 }
 
@@ -172,19 +208,21 @@ export function makeWeakEtag(size: number, lastModified?: Date, suffix?: string)
 
 /**
  * Build a canonical fingerprint of the transform query params that affect the
- * derived /_image bytes. Used as the suffix of a transform's weak ETag.
+ * derived /_image bytes. Used as the suffix of a transform's weak ETag, so
+ * values are percent-encoded to stay valid in a header.
  */
 export function getTransformFingerprint(params: URLSearchParams): string {
 	const parts: string[] = [];
 	const append = (name: string) => {
 		const value = params.get(name);
-		if (value !== null) parts.push(`${name}=${value}`);
+		if (value !== null) parts.push(`${name}=${encodeURIComponent(value)}`);
 	};
 	append("w");
 	append("h");
 	append("f");
 	append("q");
 	append("fit");
+	append("position");
 	return parts.join("&");
 }
 
@@ -283,17 +321,23 @@ export function originalMediaHeaders(
 	};
 }
 
-/** Storage keys safe to serve: the flat `{ulid}{ext}` shape, no slashes/traversal. */
-const SAFE_STORAGE_KEY = /^[A-Za-z0-9._-]+$/;
+/** Safe single path segment inside a storage key. */
+const SAFE_STORAGE_KEY_SEGMENT = /^[A-Za-z0-9._-]+$/;
 
 /** Plain decimal digits only -- rejects "1e3", "0x10", "+5", whitespace. */
 const DECIMAL_DIGITS = /^\d+$/;
 const NUMERIC_QUALITY = /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i;
 const QUALITY_PRESETS: Record<string, number> = { low: 25, mid: 50, high: 80, max: 100 };
 
-/** Whether a storage key is safe to resolve against the storage backend. */
+/**
+ * Whether a storage key is safe to resolve against the storage backend and
+ * serve from the image endpoint. Allows flat keys (`01J5ABC.webp`) and nested
+ * keys (`site/01J5ABC.webp`) while refusing private prefixes (`backups/`,
+ * `transfers/`), traversal, empty segments, and unsafe characters.
+ */
 export function isSafeTransformKey(key: string): boolean {
-	return SAFE_STORAGE_KEY.test(key);
+	if (isRefusedStorageKey(key)) return false;
+	return key.split("/").every((segment) => SAFE_STORAGE_KEY_SEGMENT.test(segment));
 }
 
 /**
@@ -389,14 +433,18 @@ export function resolveTransformQuality(
 }
 
 /**
- * Parse and validate `?w=&h=&f=&q=` query params. Width is required (it sizes
- * the rendition); dimensions are bounded so a request can't ask for an
- * unbounded or nonsensical transform. Format falls back to
+ * Parse and validate `?w=&h=&f=&q=&fit=&position=` query params. Width is
+ * required (it sizes the rendition); dimensions are bounded so a request can't
+ * ask for an unbounded or nonsensical transform. Format falls back to
  * {@link DEFAULT_TRANSFORM_FORMAT} when not requested. `q` accepts Astro presets
  * or finite numbers rounded and clamped to 1-100. It is otherwise left
- * `undefined` so the caller can apply a per-format
- * default (lossy formats get one, lossless PNG does not — see
+ * `undefined` so the caller can apply a per-format default (lossy formats get
+ * one, lossless PNG does not; see
  * {@link DEFAULT_TRANSFORM_QUALITY}).
+ *
+ * `fit` and `position` describe how the rendition fills its box. Each is left
+ * `undefined` when missing or unrecognised, and the platform endpoint maps it
+ * onto its backend's vocabulary.
  */
 export function parseTransformParams(params: URLSearchParams): ParsedTransformParams {
 	const width = parseDimension(params.get("w"));
@@ -430,7 +478,13 @@ export function parseTransformParams(params: URLSearchParams): ParsedTransformPa
 		}
 	}
 
-	return { ok: true, options: { width, height, format, quality } };
+	const fitRaw = params.get("fit");
+	const fit = fitRaw !== null && isTransformFit(fitRaw) ? fitRaw : undefined;
+
+	const positionRaw = params.get("position")?.trim();
+	const position = positionRaw ? positionRaw : undefined;
+
+	return { ok: true, options: { width, height, format, quality, fit, position } };
 }
 
 /**

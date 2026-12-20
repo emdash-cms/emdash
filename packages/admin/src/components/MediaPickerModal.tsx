@@ -53,7 +53,11 @@ import {
 } from "../lib/api.js";
 import { useCurrentUser } from "../lib/api/current-user.js";
 import { useDebouncedValue } from "../lib/hooks.js";
-import { canonicalMediaProviderId, providerItemToMediaItem } from "../lib/media-utils.js";
+import {
+	canonicalMediaProviderId,
+	localMediaFileUrl,
+	providerItemToMediaItem,
+} from "../lib/media-utils.js";
 import { matchesMimeAllowlist, mimeFromUrl } from "../lib/mime-utils.js";
 import {
 	MediaBrowserFolder,
@@ -171,7 +175,7 @@ function appendUniqueSelections(
 
 function withLocalMediaUrl(item: MediaItem): MediaItem {
 	if (item.url || !item.storageKey) return item;
-	return { ...item, url: `/_emdash/api/media/file/${item.storageKey}` };
+	return { ...item, url: localMediaFileUrl(item.storageKey) };
 }
 
 function probeImageDimensions(
@@ -482,11 +486,21 @@ export function MediaPickerModal({
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastFolderPage) => lastFolderPage.nextCursor,
 		enabled: open && showFolderResults,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folderId && !(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => foldersQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
 		[foldersQuery.data?.pages],
 	);
+	const foldersPending =
+		showFolderResults &&
+		foldersQuery.isPending &&
+		foldersQuery.errorUpdateCount === 0 &&
+		folders.length === 0;
 	const currentFolderQuery = useQuery({
 		queryKey: ["media-folder", folderId],
 		queryFn: () => fetchMediaFolder(folderId!),
@@ -1362,77 +1376,70 @@ export function MediaPickerModal({
 											</div>
 										)}
 
-										{showFolderResults &&
-											(foldersQuery.isPending || folders.length > 0 || foldersQuery.error) && (
-												<section aria-labelledby="media-picker-folders" className="grid gap-2">
-													<div className="flex items-center justify-between gap-2">
-														<h2 id="media-picker-folders" className="text-sm font-semibold">
-															{t`Folders`}
-														</h2>
-														{foldersQuery.error && (
-															<div className="flex items-center gap-2">
-																<span className="text-sm text-kumo-danger">
-																	{t`Folders could not be loaded.`}
-																</span>
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={() => void foldersQuery.refetch()}
-																>
-																	{t`Retry`}
-																</Button>
-															</div>
-														)}
-													</div>
-													{foldersQuery.isPending && folders.length === 0 ? (
-														<div
-															role="status"
-															className="flex items-center gap-2 text-sm text-kumo-subtle"
-														>
-															<Loader size="sm" />
-															{t`Loading folders`}
-														</div>
-													) : (
-														<div
-															className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2"
-															inert={uploadQueue.hasUnfinished || undefined}
-														>
-															{folders.map((folder) => (
-																<MediaBrowserFolder
-																	key={folder.id}
-																	folder={folder}
-																	onOpen={() => {
-																		if (uploadQueue.hasUnfinished) return;
-																		setSearchQuery("");
-																		setFolderId(folder.id);
-																		resetPage();
-																	}}
-																/>
-															))}
+										{showFolderResults && (folders.length > 0 || foldersQuery.error) && (
+											<section
+												aria-labelledby="media-picker-folders"
+												aria-busy={foldersQuery.isPlaceholderData || undefined}
+												className="grid gap-2"
+											>
+												<div className="flex items-center justify-between gap-2">
+													<h2 id="media-picker-folders" className="text-sm font-semibold">
+														{t`Folders`}
+													</h2>
+													{foldersQuery.error && (
+														<div className="flex items-center gap-2">
+															<span className="text-sm text-kumo-danger">
+																{t`Folders could not be loaded.`}
+															</span>
+															<Button
+																variant="outline"
+																size="sm"
+																onClick={() => void foldersQuery.refetch()}
+															>
+																{t`Retry`}
+															</Button>
 														</div>
 													)}
-													{foldersQuery.hasNextPage && (
-														<Button
-															variant="outline"
-															size="sm"
-															onClick={() => void foldersQuery.fetchNextPage()}
-															disabled={
-																foldersQuery.isFetchingNextPage || uploadQueue.hasUnfinished
-															}
-															loading={foldersQuery.isFetchingNextPage}
-														>
-															{t`Load more folders`}
-														</Button>
-													)}
-												</section>
-											)}
+												</div>
+												<div
+													className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2"
+													inert={
+														uploadQueue.hasUnfinished || foldersQuery.isPlaceholderData || undefined
+													}
+												>
+													{folders.map((folder) => (
+														<MediaBrowserFolder
+															key={folder.id}
+															folder={folder}
+															onOpen={() => {
+																if (uploadQueue.hasUnfinished) return;
+																setSearchQuery("");
+																setFolderId(folder.id);
+																resetPage();
+															}}
+														/>
+													))}
+												</div>
+												{foldersQuery.hasNextPage && (
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={() => void foldersQuery.fetchNextPage()}
+														disabled={foldersQuery.isFetchingNextPage || uploadQueue.hasUnfinished}
+														loading={foldersQuery.isFetchingNextPage}
+													>
+														{t`Load more folders`}
+													</Button>
+												)}
+											</section>
+										)}
 
 										<div
 											role="region"
 											aria-label={t`Media results`}
-											aria-busy={currentFetching || undefined}
+											aria-busy={currentFetching || foldersPending || undefined}
 										>
-											{currentLoading && !hasVisibleItems ? (
+											{(currentLoading && !hasVisibleItems) || foldersPending ? (
 												<div
 													role="status"
 													className="flex min-h-48 items-center justify-center gap-2 text-sm text-kumo-subtle"

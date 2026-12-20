@@ -27,9 +27,9 @@ pnpm build
 ```
 
 For remote docs preview/deploy checks that require production bindings, run the
-main config as usual:
+main config:
 
 ```bash
-pnpm exec wrangler dev
-pnpm exec wrangler deploy
+pnpm build
+pnpm exec cf deploy --prebuilt
 ```

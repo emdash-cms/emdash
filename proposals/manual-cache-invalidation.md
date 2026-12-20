@@ -1,7 +1,7 @@
 ---
 title: Invalidate cached pages from the admin, the CLI and the REST API
 type: feature-plan
-status: proposed
+status: implemented
 authors:
   - Kevin Kyburz (@swissky)
 discussion: https://github.com/emdash-cms/emdash/discussions/2021
@@ -81,7 +81,7 @@ or `{ "all": true }` on its own. A successful response lists what was invalidate
 }
 ```
 
-`routeCache` and `objectCache` are each `invalidated` or `not_configured`.
+`routeCache` is `invalidated` or `not_configured`; `objectCache` is `invalidated`, `not_configured`, or `not_requested` (when a request targets only paths or tags and does not touch the object cache). Path targets match exact paths without query parameters; providers that key cached responses by query string (such as Astro's `memoryCache()`) leave query-string variants cached, so use a tag target to purge across query variants.
 
 ### Admin
 
@@ -111,7 +111,7 @@ The page offers no per-entry action. Saving an entry already refreshes it, and a
 
 All changes are additive.
 
-- **Route:** `POST /_emdash/api/settings/cache/invalidate` in core. It requires the existing `settings:manage` permission, which only Admins hold. Token requests need the `settings:manage` scope, which the existing write rule for `/_emdash/api/settings` already enforces, so the auth package doesn't change. Anyone who can change site settings already triggers a site-wide purge of the settings tag. Session requests need the `X-EmDash-Request` header like every other write. No logged-out route changes.
+- **Route:** `POST /_emdash/api/settings/cache/invalidate` in core. It requires the existing `settings:manage` permission, which only Admins hold. Token requests need the `settings:manage` scope, which the existing write rule for `/_emdash/api/settings` already enforces, plus `content:read` when the request includes at least one entry target (enforced in the route before resolving targets), so the auth package doesn't change. Anyone who can change site settings already triggers a site-wide purge of the settings tag. Session requests need the `X-EmDash-Request` header like every other write. No logged-out route changes.
 - **Audit log:** a new `cache_invalidate` audit action.
 - **Client and CLI:** `EmDashClient.invalidateCache()` and the `emdash cache invalidate` command.
 - **Admin:** a Cache settings page. All strings go through Lingui, and the layout uses logical Tailwind classes.
@@ -143,8 +143,8 @@ All changes are additive.
   - entry and "all" targets bump the expected object-cache namespaces;
   - an "all" request leaves the published redirect rules in place, and a site import still detaches them.
 - Route tests:
-  - Admin sessions and tokens with `settings:manage` succeed;
-  - Editors, tokens with only `settings:read` or `content:write`, and session writes without `X-EmDash-Request` get `403`;
+  - Admin sessions, tokens with `settings:manage` (for paths, tags, and `all`), and tokens with `settings:manage` plus `content:read` (for entry targets) succeed;
+  - Editors, tokens with only `settings:read` or `content:write`, tokens with only `settings:manage` targeting entries, and session writes without `X-EmDash-Request` get `403`;
   - a throwing provider returns `500 CACHE_INVALIDATE_FAILED`, and a disabled cache returns `not_configured`;
   - a successful request writes one `cache_invalidate` audit entry.
 - CLI tests: argument parsing for `--entry`, `--locale`, `--path`, `--tag` and `--all`, the exit status on failure, and `--json` output.

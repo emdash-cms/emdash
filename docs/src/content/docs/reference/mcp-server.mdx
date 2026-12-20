@@ -217,6 +217,8 @@ ordering. Field `sortOrder` must be a non-negative integer.
 | `revision_list` | List Revisions | `content:read` |
 | `revision_restore` | Restore Revision | `content:write` |
 
+`revision_list` accepts a content ID or slug. Pass `locale` to select a specific locale when a slug is shared across translations. Without `locale`, slug lookup prefers the site's default locale, then the lowest locale code. Missing content returns `NOT_FOUND`; an existing entry with no revisions returns an empty list.
+
 ### Editorial comment tools
 
 | Tool | Registered title | Required scope |
@@ -315,7 +317,7 @@ Content, byline, taxonomy term, and menu translation tools return every locale v
 
 Schema tools change the database structure. Use `schema_get_collection` before creating content or changing fields; it returns the available field names, types, constraints, and validation rules. Collection and field deletion remove stored content or field values and cannot be undone.
 
-Use `media_upload` to send base64-encoded bytes. Uploads are subject to the configured size and MIME-type limits, and identical bytes may return an existing media item with `deduplicated: true`.
+Use `media_upload` to send base64-encoded bytes. Uploads are subject to the configured size and MIME-type limits, and identical bytes may return an existing media item with `deduplicated: true`. A request to the MCP endpoint can carry one base64-encoded file of [`maxUploadSize`](/reference/configuration/#maxuploadsize) plus 10 MiB; a larger request gets status `413` and a JSON-RPC error. Send several large files as separate requests rather than one batch.
 
 `media_create` confirms a pending upload created through `POST /_emdash/api/media/upload-url`. Upload the file with the returned signed URL, then call `media_create` from the same user account with the returned `storageKey`. The tool checks that the stored file exists and matches the size supplied when the upload URL was requested before making it available in the media library. The confirmed file is stored under a new key, so use the `storageKey` and `url` of the media item that `media_create` returns, not the key from the upload URL response.
 

@@ -20,7 +20,6 @@ export interface ContentAttributionAccess {
 	update(id: string, data: Record<string, unknown>): Promise<PluginContentItem>;
 	get(id: string): Promise<PluginContentItem | null>;
 	list(): Promise<{ items: PluginContentItem[] }>;
-	createMany?(items: Array<Record<string, unknown>>): Promise<PluginContentItem[]>;
 }
 
 export async function seedContentAttribution(db: Kysely<Database>) {
@@ -93,7 +92,6 @@ async function storedContent(db: Kysely<Database>, id: string): Promise<StoredCo
 
 export function registerContentAttributionTests(
 	getContext: () => { fixture: ContentAttributionFixture; access: ContentAttributionAccess },
-	includeBatchCreate = false,
 ): void {
 	it.each(["author_id", "primary_byline_id"] as const)(
 		"ignores an existing %s supplied in plugin creation data",
@@ -164,33 +162,4 @@ export function registerContentAttributionTests(
 			.execute();
 		expect(credits).toEqual([{ byline_id: fixture.originalBylineId }]);
 	});
-
-	if (includeBatchCreate) {
-		it("ignores attribution references in every item of a plugin batch create", async () => {
-			const { fixture, access } = getContext();
-			if (!access.createMany) throw new Error("Batch creation is unavailable");
-			const created = await access.createMany([
-				{
-					title: "First post",
-					author_id: fixture.originalAuthorId,
-					primary_byline_id: fixture.originalBylineId,
-				},
-				{
-					title: "Second post",
-					author_id: fixture.otherAuthorId,
-					primary_byline_id: fixture.otherBylineId,
-				},
-			]);
-
-			expect(created).toHaveLength(2);
-			for (const item of created) {
-				expect(await storedContent(fixture.db, item.id)).toMatchObject({
-					author_id: null,
-					primary_byline_id: null,
-					title: item.data.title,
-				});
-				expect((await access.get(item.id))?.data).toEqual({ title: item.data.title });
-			}
-		});
-	}
 }

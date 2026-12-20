@@ -101,6 +101,7 @@ function GalleryNodeView({
 }: NodeViewProps) {
 	const { t } = useLingui();
 	const sidebarOpenRef = React.useRef(false);
+	const sidebarOpenCountRef = React.useRef(0);
 
 	const images = (node.attrs.images ?? []) as GalleryImage[];
 	const columns = typeof node.attrs.columns === "number" ? node.attrs.columns : 3;
@@ -115,6 +116,7 @@ function GalleryNodeView({
 		const onOpen = storage?.onOpenBlockSidebar as ((panel: GallerySidebarPanel) => void) | null;
 		if (onOpen) {
 			sidebarOpenRef.current = true;
+			const opened = ++sidebarOpenCountRef.current;
 			onOpen({
 				type: "gallery",
 				// `nodeKey` is transient UI state identifying which gallery node this
@@ -130,7 +132,9 @@ function GalleryNodeView({
 				onReplace: (attrs) => updateAttributes(attrs),
 				onDelete: () => deleteNode(),
 				onClose: () => {
-					sidebarOpenRef.current = false;
+					// Opening the panel on another image replaces this one, and the host closes the
+					// replaced panel after the new one is already open.
+					if (opened === sidebarOpenCountRef.current) sidebarOpenRef.current = false;
 				},
 			});
 		}

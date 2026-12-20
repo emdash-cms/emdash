@@ -31,6 +31,7 @@ import {
 	resolveTransformQuality,
 	validatorHeaders,
 	isNotModified,
+	type ImageTransformFit,
 	type ImageTransformFormat,
 } from "emdash/media/image-endpoint";
 // @ts-ignore - virtual module resolved by the consumer's Astro build
@@ -40,12 +41,55 @@ export const prerender = false;
 
 const ORIGINAL_FALLBACK = "original";
 
+const CLOUDFLARE_STOCK_IMAGE_SERVICES = new Set([
+	"@astrojs/cloudflare/image-service-workerd",
+	"@astrojs/cloudflare/image-service-binding",
+]);
+
 const FORMAT_MIME: Record<ImageTransformFormat, ImageOutputOptions["format"]> = {
 	webp: "image/webp",
 	avif: "image/avif",
 	jpeg: "image/jpeg",
 	png: "image/png",
 };
+
+/**
+ * Astro's cover, contain, and inside fits map to non-enlarging binding fits.
+ * fill may enlarge small sources. Unmapped fits use the binding's default.
+ */
+const FIT_TO_BINDING: Record<ImageTransformFit, ImageTransform["fit"] | undefined> = {
+	fill: "squeeze",
+	contain: "scale-down",
+	cover: "crop",
+	"scale-down": "scale-down",
+	inside: "scale-down",
+	outside: undefined,
+};
+
+/**
+ * Maps Astro `position` values to the Cloudflare Images binding's gravity
+ * vocabulary. Compound or unknown positions are dropped.
+ */
+const GRAVITY_BY_POSITION = new Map<string, ImageTransform["gravity"]>([
+	["face", "face"],
+	["left", "left"],
+	["right", "right"],
+	["top", "top"],
+	["bottom", "bottom"],
+	["center", "center"],
+	["centre", "center"],
+	["auto", "auto"],
+	["entropy", "entropy"],
+	["attention", "auto"],
+	["north", "top"],
+	["south", "bottom"],
+	["east", "right"],
+	["west", "left"],
+]);
+
+function toBindingGravity(position: string): ImageTransform["gravity"] | undefined {
+	return GRAVITY_BY_POSITION.get(position.trim().toLowerCase());
+}
 
 /** Resolve the Images binding by the name the Cloudflare adapter configured. */
 function resolveImagesBinding(): ImagesBinding | undefined {
@@ -74,6 +118,15 @@ function notModifiedResponse(
 	});
 }
 
+function imageErrorSummary(key: string, error: unknown) {
+	const details = typeof error === "object" && error !== null ? error : {};
+	return {
+		key,
+		code: "code" in details ? details.code : undefined,
+		message: ("message" in details ? details.message : undefined) ?? String(error),
+	};
+}
+
 function isNotFound(error: unknown): boolean {
 	return (
 		error instanceof Error &&
@@ -91,6 +144,7 @@ export const GET: APIRoute = async (ctx) => {
 	const storage = (ctx.locals as { emdash?: { storage?: Storage | null } }).emdash?.storage;
 
 	if (!key || !storage) {
+		// oxlint-disable-next-line emdash/no-request-origin -- request-local: an href on this request's own host is not delegated
 		if (!canDelegateImageHref(href, url.origin)) {
 			return new Response("Not Found", { status: 404 });
 		}
@@ -100,7 +154,11 @@ export const GET: APIRoute = async (ctx) => {
 
 	// Astro adds the adapter's assetQueryParams; the public `astro:assets` type omits it.
 	const config: typeof imageConfig & { assetQueryParams?: URLSearchParams } = imageConfig;
-	const stockService = config.service.entrypoint === "@astrojs/cloudflare/image-service-workerd";
+	const runtimeService =
+		config.service && "runtime" in config.service ? config.service.runtime : config.service;
+	const stockService =
+		typeof runtimeService?.entrypoint === "string" &&
+		CLOUDFLARE_STOCK_IMAGE_SERVICES.has(runtimeService.entrypoint);
 	if (stockService) {
 		const canonical = canonicalTransformSearch(url, config.assetQueryParams);
 		if (canonical !== null) return canonicalTransformRedirect(url, canonical);
@@ -152,16 +210,24 @@ export const GET: APIRoute = async (ctx) => {
 		// No binding or unparseable params: serve the original so the URL resolves.
 		if (!images || !parsed.ok) return serveOriginal(source);
 
-		const fingerprint = getTransformFingerprint(url.searchParams);
+		const fingerprint = `cf-images-v2:${getTransformFingerprint(url.searchParams)}`;
 		if (isNotModified(ctx.request, source.size, source.lastModified, fingerprint)) {
 			return notModifiedResponse(source.contentType, source.size, source.lastModified, fingerprint);
 		}
 
-		const { width, height, format, quality } = parsed.options;
+		const { width, height, format, quality, fit, position } = parsed.options;
 		const outputMime = FORMAT_MIME[format] ?? "image/webp";
 		const transform: ImageTransform = {};
 		if (width) transform.width = width;
 		if (height) transform.height = height;
+		if (fit) {
+			const bindingFit = FIT_TO_BINDING[fit];
+			if (bindingFit) transform.fit = bindingFit;
+		}
+		if (position) {
+			const gravity = toBindingGravity(position);
+			if (gravity) transform.gravity = gravity;
+		}
 		// Lossy formats get an explicit quality: the Images binding has no
 		// default of its own and encodes near-losslessly without one, producing
 		// renditions several times the size of the original. PNG is exempt —
@@ -180,7 +246,11 @@ export const GET: APIRoute = async (ctx) => {
 		} catch (error) {
 			// The Images binding fails once a plan's monthly transformations run
 			// out; the full-size original keeps the image visible.
-			console.error("[emdash] image transform failed, serving the original:", error);
+			console.error(
+				"[emdash] image transform failed, serving the original:",
+				imageErrorSummary(key, error),
+				error,
+			);
 			if (unusedBody && !unusedBody.locked) await unusedBody.cancel().catch(() => undefined);
 			if (ctx.cache?.enabled) ctx.cache.set(false);
 			const original = await storage.download(key);
@@ -206,7 +276,7 @@ export const GET: APIRoute = async (ctx) => {
 		});
 	} catch (error) {
 		if (isNotFound(error)) return new Response("Not Found", { status: 404 });
-		console.error("[emdash] image transform failed:", error);
+		console.error("[emdash] image transform failed:", imageErrorSummary(key, error), error);
 		return new Response("Internal Server Error", { status: 500 });
 	} finally {
 		if (unusedBody && !unusedBody.locked) await unusedBody.cancel().catch(() => undefined);

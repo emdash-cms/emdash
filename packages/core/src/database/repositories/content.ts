@@ -3,6 +3,7 @@ import { ulid } from "ulidx";
 
 import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
 import { getLocaleCandidates } from "../../i18n/config.js";
 import {
@@ -227,9 +228,7 @@ function decodeNullableOrderCursor(
 
 /**
  * Keyset condition for the rows after (`value`, `cursorId`) in a sort by the
- * nullable `column`, then `id`. The ORDER BY keeps each dialect's own NULL
- * position, lowest on SQLite and highest on Postgres, so the condition follows
- * it.
+ * nullable `column`, then `id`, with the same NULL position as the ORDER BY.
  */
 function nullableOrderCondition(
 	db: Kysely<Database>,
@@ -237,11 +236,11 @@ function nullableOrderCondition(
 	direction: "ASC" | "DESC",
 	value: NullableOrderValue,
 	cursorId: string,
+	nullsFirst = (direction === "ASC") !== isPostgres(db),
 ): RawBuilder<boolean> {
 	const sort = sql.ref(column);
 	const id = sql.ref("id");
 	const cmp = direction === "ASC" ? sql.raw(">") : sql.raw("<");
-	const nullsFirst = (direction === "ASC") !== isPostgres(db);
 	if (value === null) {
 		return nullsFirst
 			? sql<boolean>`(${sort} IS NOT NULL OR ${id} ${cmp} ${cursorId})`
@@ -1080,7 +1079,14 @@ export class ContentRepository {
 					acceptPlain: true,
 				});
 				query = query.where(
-					nullableOrderCondition(this.db, dbField, safeOrderDirection, value, cursorId),
+					nullableOrderCondition(
+						this.db,
+						dbField,
+						safeOrderDirection,
+						value,
+						cursorId,
+						dbField === "published_at" ? safeOrderDirection === "DESC" : undefined,
+					),
 				);
 			} else {
 				const { orderValue, id: cursorId } = decodeCursor(options.cursor);
@@ -1113,7 +1119,12 @@ export class ContentRepository {
 				safeOrderDirection === "ASC" ? "asc" : "desc",
 			);
 		}
-		if (indexedOrderFilter?.kind !== "null") {
+		if (dbField === "published_at") {
+			// Unpublished drafts first in newest-first lists on every dialect.
+			query = query.orderBy(dbField as any, (ob) =>
+				safeOrderDirection === "ASC" ? ob.asc().nullsLast() : ob.desc().nullsFirst(),
+			);
+		} else if (indexedOrderFilter?.kind !== "null") {
 			query = query.orderBy(dbField as any, safeOrderDirection === "ASC" ? "asc" : "desc");
 		}
 		query = query.orderBy("id", safeOrderDirection === "ASC" ? "asc" : "desc");
@@ -2846,13 +2857,17 @@ export class ContentRepository {
 			const writableFieldSlugs = await this.datetimes.writableFieldSlugs(type);
 			const revisionData = keepKnownFields(revision.data, writableFieldSlugs);
 
-			const stagedSlug = typeof revision.data._slug === "string" ? revision.data._slug : null;
-			const intendedSlug = stagedSlug ?? existing.slug;
+			const stagedSlug = readStagedSlug(revision.data);
+			const intendedSlug = stagedSlug !== undefined ? stagedSlug : existing.slug;
 			if (requireSlug && !intendedSlug?.trim()) {
 				throw new EmDashValidationError("Cannot publish routable content without a slug");
 			}
 			const intendedPublishedAt = requestedPublishedAt ?? currentPublishedAt ?? now;
-			if (stagedSlug !== null && stagedSlug !== existing.slug && existing.locale !== null) {
+			if (
+				typeof stagedSlug === "string" &&
+				stagedSlug !== existing.slug &&
+				existing.locale !== null
+			) {
 				const conflict = await this.findBySlugIncludingTrashed(type, stagedSlug, existing.locale);
 				if (conflict && conflict.id !== id) {
 					throw new EmDashValidationError(
@@ -2864,7 +2879,7 @@ export class ContentRepository {
 			}
 
 			const assignments: ReturnType<typeof sql>[] = [];
-			if (stagedSlug !== null) assignments.push(sql`slug = ${stagedSlug}`);
+			if (stagedSlug !== undefined) assignments.push(sql`slug = ${stagedSlug}`);
 			for (const [key, value] of Object.entries(revisionData)) {
 				if (SYSTEM_COLUMNS.has(key) || key.startsWith("_")) continue;
 				validateIdentifier(key, "content field name");

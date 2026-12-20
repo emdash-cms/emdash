@@ -6,17 +6,37 @@ import type { Element } from "@emdash-cms/blocks";
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, isApiPath, type ApiPath } from "../../api-path.js";
 import type { EditorDraftAccessDeclaration } from "../sandboxed-editor-extensions.js";
 
 export const API_BASE = "/_emdash/api";
 
+/** `API_BASE` as an `ApiPath`, for building paths with `apiPath`. */
+export const API_BASE_PATH: ApiPath = apiPath`/_emdash/api`;
+
 const forbiddenResponseListeners = new Set<() => void>();
 
 /**
- * Fetch wrapper that adds the X-EmDash-Request CSRF protection header
- * to all requests. All API calls should use this instead of raw fetch().
+ * Fetch wrapper for the admin's own requests. Adds the X-EmDash-Request CSRF protection
+ * header. The path must be built with `apiPath`, so each identifier in it is one segment.
+ * API routes answer directly, so a redirect is treated as a network error.
  */
-export async function apiFetch(
+export function apiFetch(path: ApiPath, init?: RequestInit): Promise<Response> {
+	return sendApiRequest(String(path), { ...init, redirect: "error" });
+}
+
+/**
+ * Fetch wrapper that adds the X-EmDash-Request CSRF protection header to all requests.
+ * Exported from the package as `apiFetch` for plugin and site code.
+ */
+export function publicApiFetch(
+	input: string | URL | Request | ApiPath,
+	init?: RequestInit,
+): Promise<Response> {
+	return sendApiRequest(isApiPath(input) ? String(input) : input, init);
+}
+
+async function sendApiRequest(
 	input: string | URL | Request,
 	init?: RequestInit,
 ): Promise<Response> {
@@ -168,6 +188,7 @@ export interface AdminManifest {
 		{
 			label: string;
 			labelSingular: string;
+			description?: string;
 			supports: string[];
 			hasSeo: boolean;
 			urlPattern?: string;
@@ -297,6 +318,8 @@ export interface AdminManifest {
 	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration. Present when multiple locales are configured.
 	 */
@@ -389,7 +412,7 @@ export async function parseApiResponse<T>(
  * Fetch admin manifest
  */
 export async function fetchManifest(): Promise<AdminManifest> {
-	const response = await apiFetch(`${API_BASE}/manifest`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/manifest`);
 	return parseApiResponse<AdminManifest>(response, i18n._(msg`Failed to fetch manifest`));
 }
 
@@ -402,7 +425,7 @@ export async function fetchAuthMode(): Promise<{
 	signupEnabled?: boolean;
 	providers?: Array<{ id: string; label: string }>;
 }> {
-	const response = await apiFetch(`${API_BASE}/auth/mode`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/mode`);
 	return parseApiResponse<{
 		authMode: string;
 		signupEnabled?: boolean;

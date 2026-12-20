@@ -132,6 +132,21 @@ describe("GET /_emdash/api/media/file/:key — conditional caching", () => {
 		});
 	});
 
+	it("stores a nested storage key in the route cache under its full key", async () => {
+		await upload("site/image.png", new Uint8Array([1, 2, 3]), "image/png");
+		const cache = routeCache();
+
+		const response = await GET(
+			buildContext("site/image.png", new Request("http://localhost/x"), cache),
+		);
+
+		expect(response.status).toBe(200);
+		expect(cache.set).toHaveBeenCalledWith({
+			maxAge: 31_536_000,
+			tags: ["emdash:media:site/image.png"],
+		});
+	});
+
 	it("serves but does not cache an image requested with a query", async () => {
 		await upload("image.png", new Uint8Array([1, 2, 3]), "image/png");
 

@@ -1,5 +1,27 @@
 # @emdash-cms/auth
 
+## 1.8.0
+
+### Patch Changes
+
+- [#5390](https://github.com/emdash-cms/emdash/pull/5390) [`c1ddce4`](https://github.com/emdash-cms/emdash/commit/c1ddce466e18b586322ca79c3c65267463e7b9e4) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds the exported `Actor` and `PermissionResource` types, and an optional `resource` argument (`{ collection?: string }`) to `hasPermission()` and `canActOnOwn()`. Existing calls compile and return the same results; the resource does not change any decision yet.
+
+- [#5148](https://github.com/emdash-cms/emdash/pull/5148) [`42e2ba6`](https://github.com/emdash-cms/emdash/commit/42e2ba657be1c5b726de0c27c02cca38b43495d5) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes users staying unverified after they prove they own their email address. Signing in with an emailed magic link or recovery link now marks the address verified. So does signing in through, or linking, a GitHub, Google, or Microsoft account whose provider has verified the same address. Links from `createMagicLinkUrl()`, such as sign-in handover links, are not emailed, so using one does not verify the address.
+  
+  The owner created through passkey setup now starts with a verified address, so comment notifications reach them.
+  
+  Includes database migration `101_verify_setup_owner_email`, which runs with your site's other migrations. It changes no schema. It marks the owner of an existing site verified: the first user created on the site, if they are still an admin, have a passkey, and have no linked provider account. It changes at most one row and is safe to rerun. Rolling it back does not unverify the owner.
+  
+  Other existing users, including owners who don't match those conditions, stay unverified after upgrading until they next sign in with a magic link, a recovery link, or a provider account. Signing in with a passkey does not verify an address.
+  
+  Custom `AuthAdapter` implementations can add the optional `markEmailVerified(id, email)` method, which marks the address verified only if it still matches. Without it, EmDash falls back to `updateUser()`.
+
+## 1.7.1
+
+### Patch Changes
+
+- [#5298](https://github.com/emdash-cms/emdash/pull/5298) [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes self-signup completion to use the email domain's current settings. If an administrator disables or removes the domain after a verification email is sent, completing signup now fails with `DOMAIN_NOT_ALLOWED`. If the domain's default role is lowered, the new account gets the lower role.
+
 ## 1.7.0
 
 ### Minor Changes

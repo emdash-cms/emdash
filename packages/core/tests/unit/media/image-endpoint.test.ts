@@ -52,27 +52,54 @@ describe("matchInternalMediaKey", () => {
 		expect(matchInternalMediaKey("/_emdash/api/media/file/")).toBeNull();
 	});
 
-	it("rejects traversal and unsafe key characters", () => {
+	it("extracts nested storage keys from relative and absolute internal media URLs", () => {
+		expect(matchInternalMediaKey("/_emdash/api/media/file/site/01J5ABC.webp")).toBe(
+			"site/01J5ABC.webp",
+		);
+		expect(matchInternalMediaKey("https://example.com/_emdash/api/media/file/a/b/01J5.png")).toBe(
+			"a/b/01J5.png",
+		);
+	});
+
+	it("rejects traversal, private prefixes, and unsafe key characters", () => {
 		// ".." collapses the path back out of the media prefix
 		expect(matchInternalMediaKey("/_emdash/api/media/file/../secret")).toBeNull();
-		// a slash in the key (sub-path) is not the flat storage-key shape
-		expect(matchInternalMediaKey("/_emdash/api/media/file/a/b.jpg")).toBeNull();
-		// percent-encoding is rejected by the safe-key charset
+		// private storage prefixes must never be served through the image endpoint
+		expect(matchInternalMediaKey("/_emdash/api/media/file/backups/archive.png")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/transfers/imports/x/img.png")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/BACKUPS/archive.png")).toBeNull();
+		// empty segments and percent-encoding are rejected
+		expect(matchInternalMediaKey("/_emdash/api/media/file/a//b.jpg")).toBeNull();
+		expect(matchInternalMediaKey("/_emdash/api/media/file/a/b.jpg/")).toBeNull();
 		expect(matchInternalMediaKey("/_emdash/api/media/file/x%2e%2e")).toBeNull();
 	});
 });
 
 describe("isSafeTransformKey", () => {
-	it("accepts flat ulid+ext keys", () => {
+	it("accepts flat and nested storage keys", () => {
 		expect(isSafeTransformKey("01J5ABC.webp")).toBe(true);
 		expect(isSafeTransformKey("a-b_c.1.png")).toBe(true);
+		expect(isSafeTransformKey("site/01J5ABC.webp")).toBe(true);
+		expect(isSafeTransformKey("a/b/c-1_2.png")).toBe(true);
+		expect(isSafeTransformKey("media/backups/photo.png")).toBe(true);
 	});
 
-	it("rejects slashes, query chars, and whitespace", () => {
-		expect(isSafeTransformKey("a/b")).toBe(false);
+	it("rejects private prefixes, traversal, empty segments, query chars, and whitespace", () => {
+		expect(isSafeTransformKey("")).toBe(false);
+		expect(isSafeTransformKey("/a.png")).toBe(false);
+		expect(isSafeTransformKey("a/")).toBe(false);
+		expect(isSafeTransformKey("a//b.png")).toBe(false);
+		expect(isSafeTransformKey("./a.png")).toBe(false);
 		expect(isSafeTransformKey("../secret")).toBe(false);
+		expect(isSafeTransformKey("a/../b.png")).toBe(false);
+		expect(isSafeTransformKey("a\\b.png")).toBe(false);
+		expect(isSafeTransformKey("backups/archive.json")).toBe(false);
+		expect(isSafeTransformKey("BACKUPS/archive.png")).toBe(false);
+		expect(isSafeTransformKey("transfers/imports/x/img.png")).toBe(false);
+		expect(isSafeTransformKey("Transfers/exports/x/img.png")).toBe(false);
 		expect(isSafeTransformKey("x?y")).toBe(false);
 		expect(isSafeTransformKey("x y")).toBe(false);
+		expect(isSafeTransformKey("a/b,c.png")).toBe(false);
 	});
 });
 
@@ -173,6 +200,38 @@ describe("parseTransformParams", () => {
 		expect(result.ok).toBe(false);
 	});
 
+	it("parses fit and position from Astro's image service", () => {
+		const r = parse("w=32&h=32&f=webp&fit=cover&position=center");
+		expect(r.ok).toBe(true);
+		if (r.ok) {
+			expect(r.options.fit).toBe("cover");
+			expect(r.options.position).toBe("center");
+		}
+	});
+
+	it("drops an unrecognised fit instead of failing the request", () => {
+		const r = parse("w=32&fit=lopsided");
+		expect(r.ok).toBe(true);
+		if (r.ok) expect(r.options.fit).toBeUndefined();
+	});
+
+	it("accepts the fits Astro's sharp service adds beyond ImageFit", () => {
+		for (const fit of ["inside", "outside"]) {
+			const r = parse(`w=32&fit=${fit}`);
+			expect(r.ok).toBe(true);
+			if (r.ok) expect(r.options.fit).toBe(fit);
+		}
+	});
+
+	it("leaves fit and position undefined when not requested", () => {
+		const r = parse("w=800");
+		expect(r.ok).toBe(true);
+		if (r.ok) {
+			expect(r.options.fit).toBeUndefined();
+			expect(r.options.position).toBeUndefined();
+		}
+	});
+
 	it("rejects unsupported format", () => {
 		expect(parse("w=640&f=gif").ok).toBe(false);
 	});
@@ -262,6 +321,12 @@ describe("makeWeakEtag", () => {
 });
 
 describe("getTransformFingerprint", () => {
+	it("distinguishes crops with different positions", () => {
+		const top = new URLSearchParams("w=32&h=32&fit=cover&position=top");
+		const bottom = new URLSearchParams("w=32&h=32&fit=cover&position=bottom");
+		expect(getTransformFingerprint(top)).not.toBe(getTransformFingerprint(bottom));
+	});
+
 	it("serializes the relevant query params in a stable order", () => {
 		const params = new URLSearchParams("h=150&f=webp&q=85&w=100&fit=cover&extra=ignored");
 		expect(getTransformFingerprint(params)).toBe("w=100&h=150&f=webp&q=85&fit=cover");
@@ -269,6 +334,12 @@ describe("getTransformFingerprint", () => {
 
 	it("returns an empty string when no transform params are present", () => {
 		expect(getTransformFingerprint(new URLSearchParams())).toBe("");
+	});
+
+	it("stays valid as an ETag for control and non-Latin-1 characters", () => {
+		const params = new URLSearchParams("w=32&fit=%0A&position=%E2%86%91");
+		const fingerprint = getTransformFingerprint(params);
+		expect(() => new Headers(validatorHeaders(3, undefined, fingerprint))).not.toThrow();
 	});
 });
 

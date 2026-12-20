@@ -23,6 +23,7 @@ import { ulid } from "ulidx";
 import { setReferenceSelection } from "../api/handlers/relations.js";
 import { bindReferenceField, createFieldRelation } from "../api/handlers/schema.js";
 import { sanitizeGalleryImages } from "../content/converters/gallery.js";
+import { sanitizeImageDarkVariant } from "../content/converters/image-dark-variant.js";
 import type { DatetimeContextCache } from "../database/content-datetime.js";
 import { executeAtomicBatchIfSupported, isPostgres } from "../database/dialect-helpers.js";
 import { BylineRepository } from "../database/repositories/byline.js";
@@ -49,16 +50,21 @@ import {
 	invalidateMenuObjectCache,
 	invalidateWidgetObjectCache,
 } from "../object-cache/index.js";
+import { isRecord } from "../plugin-utils.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
+import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
-import type { CollectionWithFields, Field } from "../schema/types.js";
+import { FIELD_TYPE_TO_COLUMN, type CollectionWithFields, type Field } from "../schema/types.js";
 import { FTSManager } from "../search/fts-manager.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "../settings/index.js";
 import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { computeContentHash } from "../utils/hash.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
+import { SeedValidationError } from "./errors.js";
+import { claimExplicitSeedOwnership } from "./ownership.js";
 import type {
 	SeedFile,
 	SeedField,
@@ -225,6 +231,18 @@ export async function applySeed(
 	return result;
 }
 
+/** CLI application claims ownership after preflight, before any seed writes. */
+export async function applyExplicitSeed(
+	db: Kysely<Database>,
+	seed: SeedFile,
+	options: SeedApplyOptions,
+): Promise<SeedApplyResult> {
+	const { result } = await coalesceObjectCacheWrites(() =>
+		applySeedWrites(db, seed, options, null, () => claimExplicitSeedOwnership(db, seed)),
+	);
+	return result;
+}
+
 /** Per-call limits for `applySeedWithinBudget`. A limit that is left out is not checked. */
 export interface SeedApplyBudget {
 	queries?: number;
@@ -303,11 +321,12 @@ async function applySeedWrites(
 	seed: SeedFile,
 	options: SeedApplyOptions,
 	budget: SeedBudget | null,
+	beforeWrites?: () => Promise<void>,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
-	const validation = validateSeed(seed);
+	const validation = validateSeed(seed, { validateContent: false });
 	if (!validation.valid) {
-		throw new Error(`Invalid seed file:\n${validation.errors.join("\n")}`);
+		throw new SeedValidationError(validation.errors);
 	}
 
 	const {
@@ -320,6 +339,97 @@ async function applySeedWrites(
 	if (budget && onConflict !== "skip") {
 		throw new Error('A seed budget requires onConflict: "skip"');
 	}
+
+	const contentFields = new Map<string, readonly ContentFieldDefinition[]>();
+	const validationRegistry = new SchemaRegistry(db);
+	const partialEntries = new Set<SeedContentEntry>();
+	for (const slug of includeContent ? Object.keys(seed.content ?? {}) : []) {
+		const existing = await validationRegistry.getCollectionWithFields(slug);
+		const declared = seed.collections?.find((collection) => collection.slug === slug);
+		if (!existing && !declared) {
+			throw new SeedValidationError([`collection "${slug}" not found`]);
+		}
+		let fields: readonly ContentFieldDefinition[] = existing?.fields ?? [];
+		if (declared && (!existing || onConflict === "update")) {
+			for (const field of declared.fields) {
+				const previous = existing?.fields.find((candidate) => candidate.slug === field.slug);
+				if (previous && FIELD_TYPE_TO_COLUMN[field.type] !== previous.columnType) {
+					throw new Error(
+						`Cannot change field "${field.slug}": the underlying column type would change`,
+					);
+				}
+			}
+			const merged = new Map(fields.map((field) => [field.slug, field]));
+			for (const field of seedContentFields(declared.fields)) {
+				const previous = merged.get(field.slug);
+				if (field.validation === undefined) field.validation = previous?.validation;
+				if (field.defaultValue === undefined) field.defaultValue = previous?.defaultValue;
+				if (
+					field.type === "reference" &&
+					previous?.validation?.relation &&
+					!field.validation?.relation
+				) {
+					field.validation = {
+						...field.validation,
+						relation: previous.validation.relation,
+						relationSide: previous.validation.relationSide,
+						targetCollection: previous.validation.targetCollection,
+					};
+				}
+				merged.set(field.slug, field);
+			}
+			fields = [...merged.values()];
+		}
+		if (existing && onConflict === "update") {
+			const entries = seed.content?.[slug] ?? [];
+			const defaultLocale = getI18nConfig()?.defaultLocale ?? seed.defaultLocale ?? "en";
+			const matches = await findExistingSeedEntries(
+				new ContentRepository(db),
+				slug,
+				entries,
+				defaultLocale,
+			);
+			for (const entry of entries) {
+				const { slug: entrySlug, locale } = seedEntryIdentity(entry, defaultLocale);
+				if (matches.has(seedEntryKey(entry, entrySlug, locale))) partialEntries.add(entry);
+			}
+		}
+		contentFields.set(slug, fields);
+	}
+	let timezone = seed.settings?.timezone ?? "UTC";
+	if (
+		[...contentFields.values()].some((fields) =>
+			fields.some(
+				(field) =>
+					field.type === "datetime" ||
+					field.validation?.subFields?.some((subField) => subField.type === "datetime"),
+			),
+		)
+	) {
+		const storedTimezone = await new OptionsRepository(db).get<string>("site:timezone");
+		if (storedTimezone && (onConflict !== "update" || !seed.settings?.timezone))
+			timezone = storedTimezone;
+	}
+	const contentErrors: string[] = [];
+	for (const [slug, fields] of contentFields) {
+		for (const [index, entry] of (seed.content?.[slug] ?? []).entries()) {
+			contentErrors.push(
+				...validateSeedContentData(
+					slug,
+					fields,
+					entry.data,
+					`content.${slug}[${index}].data`,
+					timezone,
+					partialEntries.has(entry),
+				),
+			);
+		}
+	}
+	if (contentErrors.length > 0) {
+		throw new SeedValidationError(contentErrors);
+	}
+
+	await beforeWrites?.();
 
 	// Result counters
 	const result: SeedApplyResult = {
@@ -2339,7 +2449,14 @@ async function resolveValue(
 
 	// Handle $media syntax
 	if (isSeedMediaReference(value)) {
-		return resolveMedia(value, mediaContext, result);
+		const media = await resolveMedia(value, mediaContext, result);
+		if (!media || value.darkVariant == null) return media;
+		const darkVariant = await resolveValue(value.darkVariant, seedIdMap, mediaContext, result);
+		if (isRecord(darkVariant) && typeof darkVariant.id === "string") {
+			return { ...media, darkVariant };
+		}
+		console.warn("  ⚠️ Skipping darkVariant that did not resolve to a media value");
+		return media;
 	}
 
 	// Handle arrays
@@ -2364,6 +2481,18 @@ async function resolveValue(
 			// Merged over the block because the gallery image shape drops image-block fields such as `alignment`.
 			const [image] = sanitizeGalleryImages([resolved], ulid);
 			if (image) Object.assign(resolved, image);
+		}
+		if (
+			resolved._type === "image" &&
+			"darkVariant" in value &&
+			typeof value.darkVariant === "object" &&
+			value.darkVariant !== null &&
+			"asset" in value.darkVariant &&
+			isSeedMediaReference(value.darkVariant.asset)
+		) {
+			const darkVariant = sanitizeImageDarkVariant(resolved.darkVariant);
+			if (darkVariant) resolved.darkVariant = darkVariant;
+			else delete resolved.darkVariant;
 		}
 		return resolved;
 	}

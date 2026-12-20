@@ -17,10 +17,16 @@ import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-run
 import type { ContentActionCallbacks } from "../../../src/plugins/context.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import type { SandboxedPluginInstance } from "../../../src/plugins/sandbox/types.js";
-import type { ContentAfterPublishHandler } from "../../../src/plugins/types.js";
+import type {
+	ContentAfterPublishHandler,
+	ContentAfterRestoreHandler,
+	ContentAfterUnscheduleHandler,
+} from "../../../src/plugins/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 
 const afterPublish = vi.fn<ContentAfterPublishHandler>(async () => undefined);
+const afterRestore = vi.fn<ContentAfterRestoreHandler>(async () => undefined);
+const afterUnschedule = vi.fn<ContentAfterUnscheduleHandler>(async () => undefined);
 let contentActions: ContentActionCallbacks;
 let cronTargetId = "";
 let loadedSandboxCapabilities: string[] = [];
@@ -72,7 +78,11 @@ function createDeps(pluginId: string): RuntimeDependencies {
 				id: "publication-watcher",
 				version: "1.0.0",
 				capabilities: ["content:publish"],
-				hooks: { "content:afterPublish": { handler: afterPublish } },
+				hooks: {
+					"content:afterPublish": { handler: afterPublish },
+					"content:afterRestore": { handler: afterRestore },
+					"content:afterUnschedule": { handler: afterUnschedule },
+				},
 			}),
 			definePlugin({
 				id: "route-publisher",
@@ -150,6 +160,8 @@ describe("sandboxed plugin action settlement", () => {
 		deferred.length = 0;
 		afterPublish.mockClear();
 		afterPublish.mockImplementation(async () => undefined);
+		afterRestore.mockClear();
+		afterUnschedule.mockClear();
 		routeGates.clear();
 		runtime.setPluginContentCacheInvalidator(undefined);
 	});
@@ -363,6 +375,39 @@ describe("sandboxed plugin action settlement", () => {
 			expect((await repo.findByIdOrSlug("post", item.id))?.status).toBe("draft");
 			await flushDeferred();
 		});
+	});
+
+	it("does not accept an actor in plugin restore and unschedule options", async () => {
+		const repo = new ContentRepository(runtime.db);
+		const spoofedActor = { id: "spoofed", role: 30, source: "api" as const };
+		const item = await draft();
+		const current = await contentActions.getVersioned(pluginId, "post", item.id);
+		if (!current) throw new Error("Content not found");
+		const scheduled = await contentActions.schedule(pluginId, "post", item.id, {
+			_rev: current._rev,
+			scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
+		});
+		const unscheduleOptions = { _rev: scheduled._rev, actor: spoofedActor };
+		await contentActions.unschedule(pluginId, "post", item.id, unscheduleOptions);
+		await flushDeferred();
+
+		await repo.delete("post", item.id);
+		const trashed = await contentActions.getTrashedVersioned(pluginId, "post", item.id);
+		if (!trashed) throw new Error("Trashed content not found");
+		const restoreOptions = { _rev: trashed._rev, actor: spoofedActor };
+		await contentActions.restore(pluginId, "post", item.id, restoreOptions);
+		await flushDeferred();
+
+		expect(afterUnschedule).toHaveBeenCalledWith(
+			expect.objectContaining({ content: expect.objectContaining({ id: item.id }) }),
+			expect.anything(),
+		);
+		expect(afterUnschedule.mock.calls[0]?.[0].actor).toBeUndefined();
+		expect(afterRestore).toHaveBeenCalledWith(
+			expect.objectContaining({ content: expect.objectContaining({ id: item.id }) }),
+			expect.anything(),
+		);
+		expect(afterRestore.mock.calls[0]?.[0].actor).toBeUndefined();
 	});
 
 	it("keeps concurrent route invalidators scoped to their own request", async () => {
