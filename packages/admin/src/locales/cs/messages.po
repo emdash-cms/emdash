@@ -12289,6 +12289,11 @@ msgstr "Publikovat nyní?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publikovat obsah, rušit jeho publikaci a nastavovat nebo rušit plánování"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Publikováno"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "Publikovat obsah, rušit jeho publikaci a nastavovat nebo rušit plánov
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Publikováno"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Publikováno"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12685,14 +12685,14 @@ msgstr "Toto vydání zatím nelze nainstalovat, protože je příliš nové"
 msgid "Release notes"
 msgstr "Poznámky k vydání"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr "Načíst znovu"
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr "Načíst znovu"
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr "Načíst znovu"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
