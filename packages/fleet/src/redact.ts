@@ -15,8 +15,13 @@ export interface Redactor {
 export function createRedactor(secrets: Iterable<string | undefined> = []): Redactor {
 	const known = new Set<string>();
 	const add = (secret: string | undefined) => {
-		// A short value would blank out ordinary words wherever they appear.
-		if (secret && secret.length >= MIN_SECRET_LENGTH) known.add(secret);
+		if (!secret) return;
+		// A program that trims the value, as `fetch` does in its error for a header it
+		// refuses, prints it without the whitespace at its ends.
+		for (const form of [secret, secret.trim()]) {
+			// A short value would blank out ordinary words wherever they appear.
+			if (form.length >= MIN_SECRET_LENGTH) known.add(form);
+		}
 	};
 	for (const secret of secrets) add(secret);
 
