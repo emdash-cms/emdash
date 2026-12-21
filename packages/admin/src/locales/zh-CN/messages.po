@@ -162,6 +162,10 @@ msgstr "“{0}”将从此菜单中移除。此操作无法撤销。"
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "“{0}”将从此小部件区域中移除。此操作无法撤销。"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr "（已编辑）"
@@ -655,7 +659,7 @@ msgstr "{base}：{0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, other {# 个字符}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} 分页"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, other {还有 # 个文件需要上传。请再次
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, other {#{1} 个项目}}"
 
@@ -856,7 +860,7 @@ msgstr "延迟 {lateness}"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, other {# 个项目匹配“{searchQuery}”}}"
 
@@ -978,6 +982,10 @@ msgstr "{name} 未被移动"
 msgid "{name}: this site already has some"
 msgstr "{name}：此站点已有内容"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, other {将创建 # 个新合集}}"
@@ -1078,31 +1086,31 @@ msgstr "已粘贴 {rows} × {columns} 表格"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, other {已选 # 项}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, other {将 # 项移至回收站？之后可以恢复。}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, other {发布 # 个项目？}}"
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, other {将 # 个项目设为草稿？}}"
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, other {将取消其定时发布并立即发布。}}"
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, other {将取消其定时发布，再次发布前对访客不可见。}}"
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, other {将立即对访客可见。}}"
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, other {再次发布前将对访客不可见。}}"
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, =1 {# 项待修复。前往该问题} other {# 项待修
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, other {# 项待修复}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, other {# 个项目}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• 你内容中的 URL 将自动更新"
 msgid "← Back"
 msgstr "← 返回"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1563,8 +1576,8 @@ msgstr "ACF 字段"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "{0} 的操作"
 msgid "Actions for {label}"
 msgstr "{label} 的操作"
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "{title} 的操作"
 
@@ -1630,7 +1643,7 @@ msgstr "添加"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "添加链接"
 msgid "Add MIME type or extension"
 msgstr "添加 MIME 类型或扩展名"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "添加新内容"
 
@@ -1888,7 +1901,7 @@ msgstr "添加子字段"
 msgid "Add tag"
 msgstr "添加标签"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "添加分类项"
 
@@ -2088,7 +2101,7 @@ msgstr "右对齐"
 msgid "Alignment"
 msgstr "对齐方式"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "全部"
 
@@ -2103,8 +2116,8 @@ msgstr "所有 {0}"
 msgid "All {label}"
 msgstr "所有 {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "所有作者"
 
@@ -2142,7 +2155,7 @@ msgstr "所有角色"
 msgid "All sources"
 msgstr "所有来源"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "所有状态"
@@ -2489,7 +2502,7 @@ msgstr "正在批准……"
 msgid "Arbitrary JSON data"
 msgstr "任意 JSON 数据"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "已归档"
@@ -2522,7 +2535,7 @@ msgstr "你确定要删除此菜单吗？这也将删除所有菜单项。此操
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "作为管理员，你可以从“用户”部分邀请其他用户。"
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "升序"
 
@@ -3001,6 +3014,7 @@ msgstr "署名已更新"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3480,8 +3494,8 @@ msgstr "在此设备、其他设备上选择凭据管理器，或使用安全密
 msgid "Choose a date"
 msgstr "选择日期"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "选择日期范围"
 
@@ -3608,7 +3622,7 @@ msgstr "选择……"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "选择署名将替换此自动署名。"
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "清除"
@@ -3620,7 +3634,7 @@ msgstr "清除已完成"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -4682,7 +4696,7 @@ msgstr "创建你的账户"
 msgid "Create your first content type"
 msgstr "创建第一个内容类型"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "创建第一个内容"
 
@@ -4707,7 +4721,7 @@ msgstr "创建、更新、删除分类项"
 msgid "Create, update, delete content"
 msgstr "创建、更新、删除内容"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "存储在数据库中、可供区块字段使用的定义。"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "日期"
 
@@ -4890,7 +4904,7 @@ msgstr "日期和时间选择器"
 msgid "Date column source"
 msgstr "日期列来源"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "用于筛选的日期字段"
 
@@ -4898,7 +4912,7 @@ msgstr "用于筛选的日期字段"
 msgid "Date Format"
 msgstr "日期格式"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "日期范围"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "删除菜单项？"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "永久删除"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "永久删除"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "永久删除？"
 
@@ -5191,7 +5205,7 @@ msgstr "删除小部件区域？"
 msgid "Delete widget?"
 msgstr "删除小部件？"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "已删除"
 
@@ -5223,7 +5237,7 @@ msgstr "删除“{0}”将同时移除所有署名中的 {1, plural, other {# �
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "正在降级……"
 msgid "Deny"
 msgstr "拒绝"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "降序"
 
@@ -5565,7 +5579,7 @@ msgstr "不映射"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "草稿"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "草稿"
@@ -5751,7 +5765,7 @@ msgstr "已将 {label} 放在 {parent} 下，第 {position}/{count} 位。"
 msgid "Dropped {label}."
 msgstr "已放下 {label}。"
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5802,7 +5816,7 @@ msgstr "每个路径段最多可包含一个占位符，例如 {0}"
 msgid "Earliest saved version"
 msgstr "最早保存的版本"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6813,7 +6827,7 @@ msgstr "创建备份失败"
 msgid "Failed to create block type"
 msgstr "创建区块类型失败"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "创建署名失败"
 
@@ -6821,7 +6835,7 @@ msgstr "创建署名失败"
 msgid "Failed to create byline field"
 msgstr "创建署名字段失败"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "创建署名翻译失败"
 
@@ -6907,7 +6921,7 @@ msgstr "删除允许的域名失败"
 msgid "Failed to delete backup"
 msgstr "删除备份失败"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "删除署名失败"
 
@@ -7086,15 +7100,15 @@ msgstr "获取区块类型失败"
 msgid "Failed to fetch block types"
 msgstr "获取区块类型失败"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "获取署名失败"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "获取署名翻译失败"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "获取署名失败"
 
@@ -7731,7 +7745,7 @@ msgstr "更新备份设置失败"
 msgid "Failed to update block type"
 msgstr "更新区块类型失败"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "更新署名失败"
 
@@ -7970,7 +7984,7 @@ msgstr "根据显示名称自动填入。请使用小写字母、数字和连字
 msgid "Filter"
 msgstr "筛选"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "按作者筛选"
 
@@ -7986,7 +8000,7 @@ msgstr "按权限筛选"
 msgid "Filter by collection"
 msgstr "按合集筛选"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "按日期范围筛选：{rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "按角色筛选"
 msgid "Filter by source"
 msgstr "按来源筛选"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "按状态筛选"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "自由格式"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "来自 {0}"
 
@@ -9566,8 +9580,8 @@ msgstr "查看线上版本"
 msgid "Load more"
 msgstr "加载更多"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "正在加载引用位置"
 msgid "Loading widgets..."
 msgstr "正在加载小部件……"
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "本地时间"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "语言区域"
@@ -10295,7 +10309,7 @@ msgstr "多篇文章与此链接匹配"
 msgid "Most Popular"
 msgstr "最受欢迎"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "将“{title}”移至回收站？你可以稍后恢复它。"
 
@@ -10355,21 +10369,21 @@ msgstr "移到底部"
 msgid "Move to top"
 msgstr "移到顶部"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "移至回收站"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "移至回收站"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "移至回收站？"
@@ -10484,7 +10498,7 @@ msgstr "移动 {label} 已取消。"
 msgid "Moving from another EmDash site?"
 msgstr "要从另一个 EmDash 站点迁移过来吗？"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "正在移至回收站……"
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "下月"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10710,7 +10724,7 @@ msgstr "接下来将打开 {0}"
 msgid "Next, the browser's passkey window will open"
 msgstr "接下来将打开浏览器的通行密钥窗口"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "否（跨翻译共享）"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "暂无 {0}。"
 
@@ -11088,8 +11102,8 @@ msgstr "暂无关联关系。"
 msgid "No results"
 msgstr "无结果"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "没有“{activeSearch}”的搜索结果"
 
@@ -11200,7 +11214,7 @@ msgstr "未保存"
 msgid "Not saved yet"
 msgstr "尚未保存"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11496,7 +11510,7 @@ msgstr "或上传导出文件"
 msgid "or upload directly"
 msgstr "或直接上传"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "排序"
 
@@ -11817,7 +11831,7 @@ msgstr "每页"
 msgid "Period"
 msgstr "上午/下午"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "永久删除“{title}”？此操作无法撤销。"
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "上月"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "发布日期"
 msgid "visualEditing.publish"
 msgstr "发布"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "已发布"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -13265,7 +13279,7 @@ msgstr "正在解析发布者用户名……"
 msgid "Restart numbering"
 msgstr "重新编号"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13752,7 +13766,7 @@ msgstr "已移除定时发布"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "搜索"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "搜索 {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "搜索 {0}……"
 
@@ -14176,7 +14190,7 @@ msgstr "选择 {darkLabel}"
 msgid "Select {label}"
 msgstr "选择 {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "选择 {title}"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "验证前请先选择一个发行版"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "选择本页全部"
 
@@ -14311,7 +14325,7 @@ msgstr "请在同一段落内选择文本来添加批注"
 msgid "Select text within one paragraph to comment on it"
 msgstr "请在同一段落内选择要批注的文本"
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "每次最多选择 50 篇文章。"
 
@@ -14483,9 +14497,9 @@ msgstr "设置角色"
 msgid "Set to 0 to never close comments automatically."
 msgstr "设置为 0 以永不自动关闭评论。"
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "设为草稿"
 
@@ -15009,19 +15023,19 @@ msgstr "某人"
 msgid "Something went wrong"
 msgstr "出现问题"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "排序"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "排序方式"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "按 {label} 升序排序"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "按 {label} 降序排序"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS（端口 587）"
 msgid "State"
 msgstr "状态"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -16514,9 +16528,9 @@ msgstr "时间为 {zoneName} 时间。你的浏览器使用 {viewerZoneName}。"
 msgid "Timezone"
 msgstr "时区"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "回收站"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "回收站"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "回收站为空"
 
@@ -16685,7 +16699,7 @@ msgstr "回收站为空"
 msgid "Trash is empty."
 msgstr "回收站为空。"
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "回收站分页"
 
@@ -16952,8 +16966,8 @@ msgstr "未命名通行密钥"
 msgid "visualEditing.unnamedUser"
 msgstr "未命名用户"
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "不支持的小部件元素类型：{0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "直到 {0}"
 
@@ -17101,7 +17115,7 @@ msgstr "更新此重定向规则。"
 msgid "Update to v{0}"
 msgstr "更新至 v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17370,7 +17384,7 @@ msgstr "请使用以可识别图片扩展名结尾的 URL，例如 .jpg 或 .png
 msgid "Use another device"
 msgstr "使用其他设备"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "用作结束日期"
 
@@ -17611,7 +17625,7 @@ msgstr "查看线上版本"
 msgid "View mode"
 msgstr "查看模式"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "查看已发布版本"
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "每年"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419

@@ -162,6 +162,10 @@ msgstr "Z této nabídky se odebere položka „{0}“. Tuto akci nelze vrátit 
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "Z této oblasti se odebere widget „{0}“. Tuto akci nelze vrátit zpět."
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr "(upraveno)"
@@ -655,7 +659,7 @@ msgstr "{base} na adresy: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# znak} few {# znaky} many {# znaku} other {# znaků}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Stránkování: {collectionLabel}"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Ještě je potřeba nahrát # soubor.} few {
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} položka} few {#{1} položky} many {#{1} položky} other {#{1} položek}}"
 
@@ -856,7 +860,7 @@ msgstr "Zpoždění: {lateness}"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# položka odpovídá „{searchQuery}“} few {# položky odpovídají „{searchQuery}“} many {# položky odpovídá „{searchQuery}“} other {# položek odpovídá „{searchQuery}“}}"
 
@@ -978,6 +982,10 @@ msgstr "„{name}“ zůstává na původním místě"
 msgid "{name}: this site already has some"
 msgstr "{name}: tento web již nějaké obsahuje"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Bude vytvořena # nová kolekce} few {Budou vytvořeny # nové kolekce} many {Bude vytvořeno # nové kolekce} other {Bude vytvořeno # nových kolekcí}}"
@@ -1078,31 +1086,31 @@ msgstr "Vložena tabulka {rows} × {columns}"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# vybráno} few {# vybráno} many {# vybráno} other {# vybráno}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Přesunout # položku do koše? Později ji lze obnovit.} few {Přesunout # položky do koše? Později je lze obnovit.} many {Přesunout # položky do koše? Později je lze obnovit.} other {Přesunout # položek do koše? Později je lze obnovit.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {Publikovat # položku?} few {Publikovat # položky?} many {Publikovat # položky?} other {Publikovat # položek?}}"
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {Převést # položku na koncept?} few {Převést # položky na koncepty?} many {Převést # položky na koncepty?} other {Převést # položek na koncepty?}}"
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {Plánované publikování se zruší a položka se ihned publikuje.} few {Plánované publikování se zruší a položky se ihned publikují.} many {Plánované publikování se zruší a položky se ihned publikují.} other {Plánované publikování se zruší a položky se ihned publikují.}}"
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Plánované publikování se zruší. Návštěvníci položku uvidí, až ji znovu publikujete.} few {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.} many {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.} other {Plánované publikování se zruší. Návštěvníci tyto položky uvidí, až je znovu publikujete.}}"
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {Návštěvníci ji uvidí okamžitě.} few {Návštěvníci je uvidí okamžitě.} many {Návštěvníci je uvidí okamžitě.} other {Návštěvníci je uvidí okamžitě.}}"
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Návštěvníci položku uvidí, až ji znovu publikujete.} few {Návštěvníci tyto položky uvidí, až je znovu publikujete.} many {Návštěvníci tyto položky uvidí, až je znovu publikujete.} other {Návštěvníci tyto položky uvidí, až je znovu publikujete.}}"
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# problém k opravě. Přejít na problém} few {# 
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# problém k opravě} few {# problémy k opravě} many {# problému k opravě} other {# problémů k opravě}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# položka} few {# položky} many {# položky} other {# položek}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• URL ve vašem obsahu se aktualizují automaticky"
 msgid "← Back"
 msgstr "← Zpět"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1563,8 +1576,8 @@ msgstr "Pole ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "Akce pro „{0}“"
 msgid "Actions for {label}"
 msgstr "Akce pro položku „{label}“"
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "Akce pro „{title}“"
 
@@ -1630,7 +1643,7 @@ msgstr "Přidat"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "Přidat odkaz"
 msgid "Add MIME type or extension"
 msgstr "Přidat MIME typ nebo příponu"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Přidat položku"
 
@@ -1888,7 +1901,7 @@ msgstr "Přidat podřízené pole"
 msgid "Add tag"
 msgstr "Přidat štítek"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Přidat termín"
 
@@ -2088,7 +2101,7 @@ msgstr "Zarovnat vpravo"
 msgid "Alignment"
 msgstr "Zarovnání"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Vše"
 
@@ -2103,8 +2116,8 @@ msgstr "{0} – vše"
 msgid "All {label}"
 msgstr "{label} – vše"
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Všichni autoři"
 
@@ -2142,7 +2155,7 @@ msgstr "Všechny role"
 msgid "All sources"
 msgstr "Všechny zdroje"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Všechny stavy"
@@ -2489,7 +2502,7 @@ msgstr "Schvaluje se…"
 msgid "Arbitrary JSON data"
 msgstr "Libovolná data ve formátu JSON"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Archivováno"
@@ -2522,7 +2535,7 @@ msgstr "Opravdu chcete smazat tuto nabídku? Smažou se tím i všechny její po
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Jako administrátor můžete pozvat další uživatele v sekci Uživatelé."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "Vzestupně"
 
@@ -3001,6 +3014,7 @@ msgstr "Autorský podpis aktualizován"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3480,8 +3494,8 @@ msgstr "Vyberte správce přihlašovacích údajů v tomto zařízení, jiné za
 msgid "Choose a date"
 msgstr "Vyberte datum"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Vyberte rozsah dat"
 
@@ -3608,7 +3622,7 @@ msgstr "Vybrat…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Výběr autorského podpisu nahradí tyto automatické údaje o autorství."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Vymazat"
@@ -3620,7 +3634,7 @@ msgstr "Vymazat dokončené"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -4682,7 +4696,7 @@ msgstr "Vytvořte si účet"
 msgid "Create your first content type"
 msgstr "Vytvořte svůj první typ obsahu"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Vytvořte první položku"
 
@@ -4707,7 +4721,7 @@ msgstr "Vytvářet, upravovat a mazat položky taxonomie"
 msgid "Create, update, delete content"
 msgstr "Vytvářet, upravovat, mazat obsah"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Definice uložené v databázi, které jsou dostupné pro pole bloků."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Datum"
 
@@ -4890,7 +4904,7 @@ msgstr "Výběr data a času"
 msgid "Date column source"
 msgstr "Zdroj pro sloupec Datum"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Pole s datem pro filtrování"
 
@@ -4898,7 +4912,7 @@ msgstr "Pole s datem pro filtrování"
 msgid "Date Format"
 msgstr "Formát data"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Rozsah dat"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "Smazat položku nabídky?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Smazat trvale"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Smazat trvale"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Smazat trvale?"
 
@@ -5191,7 +5205,7 @@ msgstr "Smazat oblast widgetů?"
 msgid "Delete widget?"
 msgstr "Smazat widget?"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Smazáno"
 
@@ -5223,7 +5237,7 @@ msgstr "Smazáním „{0}“ se odstraní také {1, plural, one {# uložená hod
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "Snižování oprávnění..."
 msgid "Deny"
 msgstr "Odmítnout"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "Sestupně"
 
@@ -5565,7 +5579,7 @@ msgstr "Nepřiřazovat"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Koncept"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Koncept"
@@ -5751,7 +5765,7 @@ msgstr "Položka „{label}“ byla přesunuta pod položku „{parent}“ na po
 msgid "Dropped {label}."
 msgstr "Přesouvání položky „{label}“ ukončeno."
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5802,7 +5816,7 @@ msgstr "Každý segment cesty může obsahovat nejvýše jeden zástupný symbol
 msgid "Earliest saved version"
 msgstr "Nejstarší uložená verze"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6813,7 +6827,7 @@ msgstr "Nepodařilo se vytvořit zálohu"
 msgid "Failed to create block type"
 msgstr "Nepodařilo se vytvořit typ bloku"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Nepodařilo se vytvořit autorský podpis"
 
@@ -6821,7 +6835,7 @@ msgstr "Nepodařilo se vytvořit autorský podpis"
 msgid "Failed to create byline field"
 msgstr "Nepodařilo se vytvořit pole autorského podpisu"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Nepodařilo se vytvořit překlad autorského podpisu"
 
@@ -6907,7 +6921,7 @@ msgstr "Nepodařilo se smazat povolenou doménu"
 msgid "Failed to delete backup"
 msgstr "Nepodařilo se smazat zálohu"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Nepodařilo se smazat autorský podpis"
 
@@ -7086,15 +7100,15 @@ msgstr "Nepodařilo se načíst typ bloku"
 msgid "Failed to fetch block types"
 msgstr "Nepodařilo se načíst typy bloků"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Nepodařilo se načíst autorský podpis"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Nepodařilo se načíst překlady autorského podpisu"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Nepodařilo se načíst autorské podpisy"
 
@@ -7731,7 +7745,7 @@ msgstr "Nepodařilo se aktualizovat nastavení záloh"
 msgid "Failed to update block type"
 msgstr "Nepodařilo se aktualizovat typ bloku"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Nepodařilo se aktualizovat autorský podpis"
 
@@ -7970,7 +7984,7 @@ msgstr "Slug se vyplní podle zobrazovaného jména. Používejte malá písmena
 msgid "Filter"
 msgstr "Filtr"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Filtrovat podle autora"
 
@@ -7986,7 +8000,7 @@ msgstr "Filtrovat podle oprávnění"
 msgid "Filter by collection"
 msgstr "Filtrovat podle kolekce"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtrovat podle rozsahu dat: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "Filtrovat podle role"
 msgid "Filter by source"
 msgstr "Filtrovat podle zdroje"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtrovat podle stavu"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "Volný"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Od {0}"
 
@@ -9566,8 +9580,8 @@ msgstr "Živý náhled"
 msgid "Load more"
 msgstr "Načíst další"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "Načítání využití"
 msgid "Loading widgets..."
 msgstr "Načítání widgetů..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "Místní čas"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Jazyk"
@@ -10295,7 +10309,7 @@ msgstr "Tomuto odkazu odpovídá více než jeden příspěvek"
 msgid "Most Popular"
 msgstr "Nejoblíbenější"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Přesunout „{title}“ do koše? Položku bude možné později obnovit."
 
@@ -10355,21 +10369,21 @@ msgstr "Přesunout na konec"
 msgid "Move to top"
 msgstr "Přesunout na začátek"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Přesunout do koše"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Přesunout do koše"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Přesunout do koše?"
@@ -10484,7 +10498,7 @@ msgstr "Přesouvání {label} bylo zrušeno."
 msgid "Moving from another EmDash site?"
 msgstr "Přecházíte z jiného webu EmDash?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Přesouvání do koše…"
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "Příští měsíc"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10710,7 +10724,7 @@ msgstr "Dále se otevře {0}"
 msgid "Next, the browser's passkey window will open"
 msgstr "Dále se otevře okno přístupových klíčů v prohlížeči"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "Ne (sdíleno napříč překlady)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Zatím nejsou žádné položky ({0})."
 
@@ -11088,8 +11102,8 @@ msgstr "Zatím žádné vztahy."
 msgid "No results"
 msgstr "Žádné výsledky"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Žádné výsledky pro „{activeSearch}“"
 
@@ -11200,7 +11214,7 @@ msgstr "Neuloženo"
 msgid "Not saved yet"
 msgstr "Zatím neuloženo"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11496,7 +11510,7 @@ msgstr "Nebo nahrajte exportní soubor"
 msgid "or upload directly"
 msgstr "nebo nahrát přímo"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "Pořadí"
 
@@ -11817,7 +11831,7 @@ msgstr "Na stránku"
 msgid "Period"
 msgstr "Část dne (AM/PM)"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Trvale smazat „{title}“? Tuto akci nelze vrátit zpět."
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "Předchozí měsíc"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "Datum publikace"
 msgid "visualEditing.publish"
 msgstr "Publikovat"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "Publikováno"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -13265,7 +13279,7 @@ msgstr "Zjišťuje se identifikátor vydavatele..."
 msgid "Restart numbering"
 msgstr "Začít číslování znovu"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13752,7 +13766,7 @@ msgstr "Naplánování zrušeno"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "Hledání"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Hledat: {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Hledat: {0}…"
 
@@ -14176,7 +14190,7 @@ msgstr "Vybrat obrázek „{darkLabel}“"
 msgid "Select {label}"
 msgstr "Vybrat: {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Vybrat {title}"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Před ověřením vyberte vydání"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Vybrat vše na této stránce"
 
@@ -14311,7 +14325,7 @@ msgstr "Pokud chcete přidat komentář, označte text v rámci jednoho odstavce
 msgid "Select text within one paragraph to comment on it"
 msgstr "Pokud chcete přidat komentář, označte text v rámci jednoho odstavce"
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Najednou vyberte nejvýše 50 příspěvků."
 
@@ -14483,9 +14497,9 @@ msgstr "Nastavit roli"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Nastavte 0, pokud se komentáře nemají nikdy automaticky zavírat."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Nastavit jako koncept"
 
@@ -15009,19 +15023,19 @@ msgstr "Někdo"
 msgid "Something went wrong"
 msgstr "Něco se pokazilo"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "Seřadit"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "Řadit podle"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "Řadit vzestupně podle pole „{label}“"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "Řadit sestupně podle pole „{label}“"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS (port 587)"
 msgid "State"
 msgstr "Stav"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -16514,9 +16528,9 @@ msgstr "Časy jsou v pásmu {zoneName}. Váš prohlížeč používá {viewerZon
 msgid "Timezone"
 msgstr "Časové pásmo"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "koš"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Koš"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Koš je prázdný"
 
@@ -16685,7 +16699,7 @@ msgstr "Koš je prázdný"
 msgid "Trash is empty."
 msgstr "Koš je prázdný."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Stránkování koše"
 
@@ -16952,8 +16966,8 @@ msgstr "Nepojmenovaný přístupový klíč"
 msgid "visualEditing.unnamedUser"
 msgstr "Uživatel bez jména"
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Nepodporovaný typ prvku widgetu: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Do {0}"
 
@@ -17101,7 +17115,7 @@ msgstr "Aktualizovat toto pravidlo přesměrování."
 msgid "Update to v{0}"
 msgstr "Aktualizovat na verzi {0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17370,7 +17384,7 @@ msgstr "Použijte adresu URL končící rozpoznatelnou příponou obrázku, nap�
 msgid "Use another device"
 msgstr "Použít jiné zařízení"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Použít jako koncové datum"
 
@@ -17611,7 +17625,7 @@ msgstr "Zobrazit na webu"
 msgid "View mode"
 msgstr "Režim zobrazení"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "Zobrazit publikovanou verzi"
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Ročně"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419

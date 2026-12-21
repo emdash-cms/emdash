@@ -162,6 +162,10 @@ msgstr "Το «{0}» θα αφαιρεθεί από το μενού. Η ενέρ
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "Το «{0}» θα αφαιρεθεί από αυτή την περιοχή μικροεφαρμογών. Η ενέργεια δεν αναιρείται."
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
@@ -655,7 +659,7 @@ msgstr "{base} προς: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# χαρακτήρας} other {# χαρακτήρες}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Περιήγηση στις σελίδες της συλλογής «{collectionLabel}»"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Απομένει # αρχείο για με�
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} στοιχείο} other {#{1} στοιχεία}}"
 
@@ -856,7 +860,7 @@ msgstr "Καθυστέρηση {lateness}"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# στοιχείο που αντιστοιχεί στο «{searchQuery}»} other {# στοιχεία που αντιστοιχούν στο «{searchQuery}»}}"
 
@@ -978,6 +982,10 @@ msgstr "Το {name} δεν μετακινήθηκε."
 msgid "{name}: this site already has some"
 msgstr "{name}: ο ιστότοπος διαθέτει ήδη ορισμένα από αυτά"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Θα δημιουργηθεί # νέα συλλογή} other {Θα δημιουργηθούν # νέες συλλογές}}"
@@ -1078,31 +1086,31 @@ msgstr "Πίνακας {rows} γραμμών × {columns} στηλών που ε
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# επιλεγμένο} other {# επιλεγμένα}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Να μεταφερθεί # στοιχείο στον κάδο; Μπορείτε να το επαναφέρετε αργότερα.} other {Να μεταφερθούν # στοιχεία στον κάδο; Μπορείτε να τα επαναφέρετε αργότερα.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {Να δημοσιευτεί # στοιχείο;} other {Να δημοσιευτούν # στοιχεία;}}"
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {Να μετατραπεί # στοιχείο σε πρόχειρο;} other {Να μετατραπούν # στοιχεία σε πρόχειρα;}}"
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {Ο προγραμματισμός του στοιχείου θα ακυρωθεί και το στοιχείο θα δημοσιευτεί αμέσως.} other {Ο προγραμματισμός των στοιχείων θα ακυρωθεί και τα στοιχεία θα δημοσιευτούν αμέσως.}}"
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Ο προγραμματισμός του στοιχείου θα ακυρωθεί. Οι επισκέπτες θα το δουν όταν το δημοσιεύσετε ξανά.} other {Ο προγραμματισμός των στοιχείων θα ακυρωθεί. Οι επισκέπτες θα τα δουν όταν τα δημοσιεύσετε ξανά.}}"
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {Οι επισκέπτες θα το δουν αμέσως.} other {Οι επισκέπτες θα τα δουν αμέσως.}}"
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Οι επισκέπτες θα το δουν όταν το δημοσιεύσετε ξανά.} other {Οι επισκέπτες θα τα δουν όταν τα δημοσιεύσετε ξανά.}}"
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# πρόβλημα για διόρθωση. Μετ�
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# πρόβλημα για διόρθωση} other {# προβλήματα για διόρθωση}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# στοιχείο} other {# στοιχεία}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• Οι διευθύνσεις URL στο περιεχόμενό σας
 msgid "← Back"
 msgstr "← Πίσω"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1563,8 +1576,8 @@ msgstr "Πεδία ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "Ενέργειες για {0}"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "Ενέργειες για {title}"
 
@@ -1630,7 +1643,7 @@ msgstr "Προσθήκη"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "Προσθήκη συνδέσμου"
 msgid "Add MIME type or extension"
 msgstr "Προσθέστε τύπο MIME ή επέκταση"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Προσθήκη νέου"
 
@@ -1888,7 +1901,7 @@ msgstr "Προσθήκη υποπεδίου"
 msgid "Add tag"
 msgstr "Προσθήκη ετικέτας"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Προσθήκη όρου"
 
@@ -2088,7 +2101,7 @@ msgstr "Ευθυγράμμιση δεξιά"
 msgid "Alignment"
 msgstr "Στοίχιση"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Όλα"
 
@@ -2103,8 +2116,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Όλοι οι συγγραφείς"
 
@@ -2142,7 +2155,7 @@ msgstr "Όλοι οι ρόλοι"
 msgid "All sources"
 msgstr "Όλες οι πηγές"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Όλες οι καταστάσεις"
@@ -2489,7 +2502,7 @@ msgstr "Έγκριση…"
 msgid "Arbitrary JSON data"
 msgstr "Δεδομένα JSON ελεύθερης μορφής"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Αρχειοθετημένο"
@@ -2522,7 +2535,7 @@ msgstr "Να διαγραφεί το μενού μαζί με όλα τα στο
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Ως διαχειριστής, μπορείτε να προσκαλέσετε άλλους χρήστες από την ενότητα «Χρήστες»."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "Αύξουσα σειρά"
 
@@ -3001,6 +3014,7 @@ msgstr "Η υπογραφή συντάκτη ενημερώθηκε"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3480,8 +3494,8 @@ msgstr "Επιλέξτε διαχειριστή διαπιστευτηρίων �
 msgid "Choose a date"
 msgstr "Επιλέξτε μια ημερομηνία"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Επιλέξτε ένα εύρος ημερομηνιών"
 
@@ -3608,7 +3622,7 @@ msgstr "Επιλέξτε…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Αν επιλέξετε υπογραφή συντάκτη, θα αντικαταστήσει την αυτόματη αναφορά."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Εκκαθάριση"
@@ -3620,7 +3634,7 @@ msgstr "Εκκαθάριση ολοκληρωμένων στοιχείων"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -4682,7 +4696,7 @@ msgstr "Δημιουργήστε τον λογαριασμό σας"
 msgid "Create your first content type"
 msgstr "Δημιουργήστε τον πρώτο τύπο περιεχομένου σας"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Δημιουργήστε την πρώτη καταχώριση"
 
@@ -4707,7 +4721,7 @@ msgstr "Δημιουργήστε, ενημερώστε και διαγράψτε
 msgid "Create, update, delete content"
 msgstr "Δημιουργήστε, ενημερώστε, διαγράψτε περιεχόμενο"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Ορισμοί που ανήκουν στη βάση δεδομένων είναι διαθέσιμοι στα πεδία των μπλοκ."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Ημερομηνία"
 
@@ -4890,7 +4904,7 @@ msgstr "Επιλογή ημερομηνίας και ώρας"
 msgid "Date column source"
 msgstr "Πηγή στήλης ημερομηνίας"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Πεδίο ημερομηνίας για φιλτράρισμα"
 
@@ -4898,7 +4912,7 @@ msgstr "Πεδίο ημερομηνίας για φιλτράρισμα"
 msgid "Date Format"
 msgstr "Μορφή ημερομηνίας"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Εύρος ημερομηνιών"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "Διαγραφή στοιχείου μενού;"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Οριστική διαγραφή"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Οριστική διαγραφή"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Να γίνει οριστική διαγραφή;"
 
@@ -5191,7 +5205,7 @@ msgstr "Να διαγραφεί η περιοχή μικροεφαρμογών;"
 msgid "Delete widget?"
 msgstr "Να διαγραφεί η μικροεφαρμογή;"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Διαγράφηκε"
 
@@ -5223,7 +5237,7 @@ msgstr "Αν διαγράψετε το «{0}», θα διαγραφούν επί
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "Υποβιβασμός…"
 msgid "Deny"
 msgstr "Απόρριψη"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "Φθίνουσα σειρά"
 
@@ -5565,7 +5579,7 @@ msgstr "Μην κάνετε αντιστοίχιση"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Πρόχειρο"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Πρόχειρο"
@@ -5751,7 +5765,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "Το στοιχείο «{label}» τοποθετήθηκε."
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5802,7 +5816,7 @@ msgstr "Κάθε τμήμα της διαδρομής μπορεί να περι
 msgid "Earliest saved version"
 msgstr "Πρώτη αποθηκευμένη έκδοση"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6813,7 +6827,7 @@ msgstr "Δεν ήταν δυνατή η δημιουργία του αντιγρ
 msgid "Failed to create block type"
 msgstr "Δεν ήταν δυνατή η δημιουργία του τύπου μπλοκ."
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Δεν ήταν δυνατή η δημιουργία της υπογραφής συντάκτη."
 
@@ -6821,7 +6835,7 @@ msgstr "Δεν ήταν δυνατή η δημιουργία της υπογρα
 msgid "Failed to create byline field"
 msgstr "Δεν ήταν δυνατή η δημιουργία του πεδίου υπογραφής συντάκτη."
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Δεν ήταν δυνατή η δημιουργία της μετάφρασης της υπογραφής συντάκτη."
 
@@ -6907,7 +6921,7 @@ msgstr "Δεν ήταν δυνατή η διαγραφή του επιτρεπό
 msgid "Failed to delete backup"
 msgstr "Δεν ήταν δυνατή η διαγραφή του αντιγράφου ασφαλείας."
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Δεν ήταν δυνατή η διαγραφή της υπογραφής συντάκτη."
 
@@ -7086,15 +7100,15 @@ msgstr "Δεν ήταν δυνατή η ανάκτηση του τύπου μπ�
 msgid "Failed to fetch block types"
 msgstr "Δεν ήταν δυνατή η ανάκτηση των τύπων μπλοκ."
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Δεν ήταν δυνατή η ανάκτηση της υπογραφής συντάκτη."
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Δεν ήταν δυνατή η ανάκτηση των μεταφράσεων της υπογραφής συντάκτη."
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Δεν ήταν δυνατή η ανάκτηση των υπογραφών συντακτών."
 
@@ -7731,7 +7745,7 @@ msgstr "Δεν ήταν δυνατή η ενημέρωση των ρυθμίσε
 msgid "Failed to update block type"
 msgstr "Δεν ήταν δυνατή η ενημέρωση του τύπου μπλοκ."
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Δεν ήταν δυνατή η ενημέρωση της υπογραφής συντάκτη."
 
@@ -7970,7 +7984,7 @@ msgstr "Συμπληρώνεται αυτόματα από το εμφανιζό
 msgid "Filter"
 msgstr "Φίλτρο"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Φιλτράρετε ανά συγγραφέα"
 
@@ -7986,7 +8000,7 @@ msgstr "Φιλτράρετε με βάση την ικανότητα"
 msgid "Filter by collection"
 msgstr "Φιλτράρισμα κατά συλλογή"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Φιλτράρετε με βάση το χρονικό διάστημα: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "Φιλτράρετε ανά ρόλο"
 msgid "Filter by source"
 msgstr "Φιλτράρετε ανά πηγή"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Φιλτράρετε με βάση την κατάσταση"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "Ελεύθερη μορφή"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Από {0}"
 
@@ -9566,8 +9580,8 @@ msgstr "Ζωντανή προβολή"
 msgid "Load more"
 msgstr "Φόρτωση περισσότερων"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "Φόρτωση χρήσης"
 msgid "Loading widgets..."
 msgstr "Φόρτωση μικροεφαρμογών…"
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "Τοπική ώρα"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Γλώσσα και περιοχή"
@@ -10295,7 +10309,7 @@ msgstr "Περισσότερα από ένα άρθρα αντιστοιχούν
 msgid "Most Popular"
 msgstr "Πιο δημοφιλείς"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Να μεταφερθεί το «{title}» στον κάδο; Μπορείτε να το επαναφέρετε αργότερα."
 
@@ -10355,21 +10369,21 @@ msgstr "Μετακίνηση στο κάτω μέρος"
 msgid "Move to top"
 msgstr "Μετακίνηση στην κορυφή"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Μεταφορά στον κάδο"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Μεταφορά στον κάδο"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Να μεταφερθεί στον κάδο;"
@@ -10484,7 +10498,7 @@ msgstr "Η {label} δεν μετακινήθηκε."
 msgid "Moving from another EmDash site?"
 msgstr "Μεταφέρετε περιεχόμενο από άλλον ιστότοπο EmDash;"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Μεταφορά στον κάδο…"
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "Επόμενος μήνας"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10710,7 +10724,7 @@ msgstr "Στη συνέχεια, το {0} θα ανοίξει."
 msgid "Next, the browser's passkey window will open"
 msgstr "Στη συνέχεια, το πρόγραμμα περιήγησης θα ανοίξει το παράθυρο για το κλειδί πρόσβασης."
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "Όχι (ισχύει για όλες τις γλώσσες)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Δεν υπάρχουν ακόμα {0}."
 
@@ -11088,8 +11102,8 @@ msgstr "Δεν υπάρχουν ακόμη σχέσεις."
 msgid "No results"
 msgstr "Δεν βρέθηκαν αποτελέσματα"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Δεν βρέθηκαν αποτελέσματα για την αναζήτηση \"{activeSearch}\""
 
@@ -11200,7 +11214,7 @@ msgstr "Δεν έχει αποθηκευτεί"
 msgid "Not saved yet"
 msgstr "Δεν έχει αποθηκευτεί ακόμα"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11496,7 +11510,7 @@ msgstr "Ή ανεβάστε ένα αρχείο εξαγωγής."
 msgid "or upload directly"
 msgstr "ή ανεβάστε απευθείας"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "Σειρά"
 
@@ -11817,7 +11831,7 @@ msgstr "Ανά σελίδα"
 msgid "Period"
 msgstr "Περίοδος"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Να διαγραφεί οριστικά το «{title}»; Η ενέργεια δεν αναιρείται."
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "Προηγούμενος μήνας"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "Ημερομηνία δημοσίευσης"
 msgid "visualEditing.publish"
 msgstr "Δημοσίευση"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "Δημοσιευμένο"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -13265,7 +13279,7 @@ msgstr "Αναζήτηση του ονόματος χρήστη του εκδό�
 msgid "Restart numbering"
 msgstr "Επανεκκινήστε την αρίθμηση"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13752,7 +13766,7 @@ msgstr "Η προγραμματισμένη ημερομηνία έχει δια
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "Αναζήτηση"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Αναζήτηση {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Αναζήτηση {0}..."
 
@@ -14176,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "Επιλογή: {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Επιλογή: {title}"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Επιλέξτε μια έκδοση πριν την επαληθεύσετε."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Επιλέξτε όλα τα στοιχεία σε αυτή τη σελίδα"
 
@@ -14311,7 +14325,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Επιλέξτε έως και 50 άρθρα ταυτόχρονα."
 
@@ -14483,9 +14497,9 @@ msgstr "Ορισμός ρόλου"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Ορίστε την τιμή 0 για να μην κλείνουν αυτόματα τα σχόλια."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Μετατροπή σε πρόχειρο"
 
@@ -15009,19 +15023,19 @@ msgstr "Κάποιος"
 msgid "Something went wrong"
 msgstr "Κάτι πήγε στραβά"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "Ταξινόμηση"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "Ταξινόμηση κατά"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "Ταξινόμηση κατά {label}, σε αύξουσα σειρά"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "Ταξινόμηση κατά {label}, αντίστροφα"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS (θύρα 587)"
 msgid "State"
 msgstr "Κατάσταση"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -16514,9 +16528,9 @@ msgstr "Οι ώρες εμφανίζονται στη ζώνη {zoneName}. Το 
 msgid "Timezone"
 msgstr "Ζώνη ώρας"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "κάδος"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Κάδος"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Ο κάδος είναι άδειος"
 
@@ -16685,7 +16699,7 @@ msgstr "Ο κάδος είναι άδειος"
 msgid "Trash is empty."
 msgstr "Ο κάδος είναι άδειος."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Σελιδοποίηση κάδου"
 
@@ -16952,8 +16966,8 @@ msgstr "Κλειδί πρόσβασης χωρίς όνομα"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Μη υποστηριζόμενος τύπος στοιχείου μικροεφαρμογής: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Μέχρι {0}"
 
@@ -17101,7 +17115,7 @@ msgstr "Ενημερώστε αυτόν τον κανόνα ανακατεύθυ
 msgid "Update to v{0}"
 msgstr "Ενημέρωση στην έκδοση {0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17370,7 +17384,7 @@ msgstr "Χρησιμοποιήστε μια διεύθυνση URL που τελ
 msgid "Use another device"
 msgstr "Χρησιμοποιήστε μια άλλη συσκευή"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Χρησιμοποιήστε ως ημερομηνία λήξης"
 
@@ -17611,7 +17625,7 @@ msgstr "Προβολή στον ιστότοπο"
 msgid "View mode"
 msgstr "Λειτουργία προβολής"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "Προβολή δημοσιευμένων"
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Κάθε έτος"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
