@@ -561,7 +561,7 @@ export class RedirectRepository {
 	async recordHit(id: string): Promise<void> {
 		await sql`
 			UPDATE _emdash_redirects
-			SET hits = hits + 1, last_hit_at = ${currentTimestampValue(this.db)}, updated_at = ${currentTimestampValue(this.db)}
+			SET hits = hits + 1, last_hit_at = ${currentTimestampValue(this.db)}
 			WHERE id = ${id}
 		`.execute(this.db);
 	}
