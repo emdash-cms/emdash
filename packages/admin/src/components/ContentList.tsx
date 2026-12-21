@@ -34,7 +34,6 @@ import * as React from "react";
 
 import type {
 	AdminManifest,
-	ContentAuthor,
 	ContentDateField,
 	ContentItem,
 	TrashedContentItem,
@@ -190,10 +189,6 @@ export interface ContentListProps {
 	statusFilter?: ContentStatusFilter;
 	onStatusFilterChange?: (status: ContentStatusFilter) => void;
 	/** Authors who have content in this collection; the filter is disabled until non-empty. */
-	authors?: ContentAuthor[];
-	/** Selected author id; empty string means "all authors". */
-	authorFilter?: string;
-	onAuthorFilterChange?: (authorId: string) => void;
 	/** Controlled date-range filter state. */
 	dateFilter?: ContentDateFilter;
 	onDateFilterChange?: (filter: ContentDateFilter) => void;
@@ -303,9 +298,6 @@ export function ContentList({
 	onSearchChange,
 	statusFilter = "all",
 	onStatusFilterChange,
-	authors,
-	authorFilter = "",
-	onAuthorFilterChange,
 	dateFilter = EMPTY_DATE_FILTER,
 	onDateFilterChange,
 	bylineFilter = EMPTY_BYLINE_FILTER,
@@ -424,7 +416,6 @@ export function ContentList({
 		activeLocale ?? null,
 		activeSearch,
 		statusFilter,
-		authorFilter,
 		dateFilter.from || dateFilter.to ? dateFilter : null,
 		isBylineFilterActive(bylineFilter) ? bylineFilter : null,
 	]);
@@ -589,9 +580,6 @@ export function ContentList({
 								<FilterBar
 									statusFilter={statusFilter}
 									onStatusFilterChange={onStatusFilterChange}
-									authors={authors}
-									authorFilter={authorFilter}
-									onAuthorFilterChange={onAuthorFilterChange}
 									dateFilter={dateFilter}
 									onDateFilterChange={onDateFilterChange}
 									bylineFilter={bylineFilter}
@@ -1042,9 +1030,6 @@ export function ContentList({
 interface FilterBarProps {
 	statusFilter: ContentStatusFilter;
 	onStatusFilterChange: (status: ContentStatusFilter) => void;
-	authors?: ContentAuthor[];
-	authorFilter: string;
-	onAuthorFilterChange?: (authorId: string) => void;
 	dateFilter: ContentDateFilter;
 	onDateFilterChange?: (filter: ContentDateFilter) => void;
 	bylineFilter: BylineFilterState;
@@ -1054,7 +1039,7 @@ interface FilterBarProps {
 }
 
 /**
- * Filter controls for the content list: status, author, byline, and a date
+ * Filter controls for the content list: status, byline, and a date
  * range over a chosen timestamp column. All controls report changes to
  * the parent, which owns the state and refetches. Filtering happens
  * server-side, so it works across the whole collection rather than the loaded
@@ -1063,9 +1048,6 @@ interface FilterBarProps {
 function FilterBar({
 	statusFilter,
 	onStatusFilterChange,
-	authors,
-	authorFilter,
-	onAuthorFilterChange,
 	dateFilter,
 	onDateFilterChange,
 	bylineFilter,
@@ -1074,7 +1056,6 @@ function FilterBar({
 }: FilterBarProps) {
 	const { t } = useLingui();
 
-	const showAuthorFilter = !!onAuthorFilterChange;
 	const showDateFilter = !!onDateFilterChange;
 
 	const statusItems: Record<ContentStatusFilter, string> = {
@@ -1095,14 +1076,12 @@ function FilterBar({
 
 	const hasActiveFilter =
 		statusFilter !== "all" ||
-		authorFilter !== "" ||
 		!!dateFilter.from ||
 		!!dateFilter.to ||
 		isBylineFilterActive(bylineFilter);
 
 	const handleClear = () => {
 		onStatusFilterChange("all");
-		onAuthorFilterChange?.("");
 		onDateFilterChange?.(EMPTY_DATE_FILTER);
 		// Clearing drops the selection but keeps the inferred-byline
 		// preference, which is a display choice rather than an active filter.
@@ -1131,30 +1110,6 @@ function FilterBar({
 					</Select.Option>
 				))}
 			</Select>
-
-			{showAuthorFilter && (
-				<Select
-					size="base"
-					aria-label={t`Filter by author`}
-					className="ps-3.5"
-					disabled={!authors?.length}
-					value={authorFilter}
-					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
-					items={{
-						"": t`All authors`,
-						...Object.fromEntries(
-							(authors ?? []).map((a) => [a.id, a.name || a.email || t`Unnamed user`]),
-						),
-					}}
-				>
-					<Select.Option value="">{t`All authors`}</Select.Option>
-					{authors?.map((a) => (
-						<Select.Option key={a.id} value={a.id}>
-							{a.name || a.email || t`Unnamed user`}
-						</Select.Option>
-					))}
-				</Select>
-			)}
 
 			{onBylineFilterChange && (
 				<BylineFilter value={bylineFilter} onChange={onBylineFilterChange} locale={locale} />
