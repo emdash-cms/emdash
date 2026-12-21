@@ -12,9 +12,9 @@ const cache = vi.hoisted(() => ({
 const astro = vi.hoisted(() => ({
 	fetch: vi.fn(async (_request: Request, _env: unknown, _ctx: unknown) => new Response("Astro")),
 	upgrade: vi.fn((_request: Request, _env: unknown): Promise<Response> | null => null),
-	cacheProvider: vi.fn(
-		async (): Promise<{ default: (() => typeof cache) | null }> => ({ default: () => cache }),
-	),
+	cacheProvider: vi.fn(async (): Promise<{ default: (() => typeof cache) | null }> => ({
+		default: () => cache,
+	})),
 }));
 
 vi.mock("cloudflare:workers", () => ({

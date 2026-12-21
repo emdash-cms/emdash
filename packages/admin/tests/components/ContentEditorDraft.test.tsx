@@ -93,20 +93,18 @@ vi.mock("../../src/lib/api", async () => ({
 	...(await vi.importActual<typeof import("../../src/lib/api")>("../../src/lib/api")),
 	fetchBylines: vi.fn(async () => ({ items: [], nextCursor: null })),
 	fetchReferenceChildren: vi.fn(async () => ({ children: [] })),
-	fetchRevisions: vi.fn(
-		async (): Promise<RevisionListResponse> => ({
-			items: ["rev-draft", "rev-old"].map((id) => ({
-				id,
-				collection: "posts",
-				entryId: "item-1",
-				data: { title: id },
-				authorId: null,
-				author: null,
-				createdAt: "2026-01-01 00:00:00",
-			})),
-			total: 2,
-		}),
-	),
+	fetchRevisions: vi.fn(async (): Promise<RevisionListResponse> => ({
+		items: ["rev-draft", "rev-old"].map((id) => ({
+			id,
+			collection: "posts",
+			entryId: "item-1",
+			data: { title: id },
+			authorId: null,
+			author: null,
+			createdAt: "2026-01-01 00:00:00",
+		})),
+		total: 2,
+	})),
 }));
 
 function textBlocks(text: string) {

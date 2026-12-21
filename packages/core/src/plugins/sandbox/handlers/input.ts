@@ -229,14 +229,12 @@ export function emailMessage() {
 			error:
 				"email/send requires message with to, subject, and text; cc must be an array of strings and replyTo a string",
 		})
-		.transform(
-			({ to, subject, text, ...rest }): EmailMessage => ({
-				to,
-				subject,
-				text,
-				...pick(rest, OPTIONAL_EMAIL_MESSAGE_KEYS),
-			}),
-		);
+		.transform(({ to, subject, text, ...rest }): EmailMessage => ({
+			to,
+			subject,
+			text,
+			...pick(rest, OPTIONAL_EMAIL_MESSAGE_KEYS),
+		}));
 }
 
 function hasOptional(value: Record<string, unknown>, key: string, type: "string" | "boolean") {
