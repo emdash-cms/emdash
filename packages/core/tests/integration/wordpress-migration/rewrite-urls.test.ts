@@ -184,7 +184,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		const technical = {
 			provider: "local",
 			id: item.id,
-			filename: "hero.jpg",
 			mimeType: "image/jpeg",
 			width: 1200,
 			height: 800,

@@ -34,8 +34,6 @@ import {
 } from "./rewrite-url-helpers.js";
 import type { ImportedMediaLookup, PortableTextBlock } from "./rewrite-url-helpers.js";
 
-const QUERY_OR_FRAGMENT = /[?#]/;
-
 export interface RewriteUrlsResult {
 	/** Total items updated */
 	updated: number;
@@ -209,7 +207,7 @@ export async function rewriteUrls(
 							// Normalize into a proper MediaValue instead of storing a bare URL
 							try {
 								const normalized = localMedia
-									? withEntryMetadata(localMedia, value, source)
+									? withEntryMetadata(localMedia, value)
 									: await normalizeMediaValue(newUrl, getProvider);
 								updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
 							} catch {
@@ -283,17 +281,15 @@ function hasThirdPartyProvider(value: unknown): boolean {
 	);
 }
 
-function withEntryMetadata(media: MediaValue, value: unknown, source: string): MediaValue {
-	const filename = source.split(QUERY_OR_FRAGMENT, 1)[0]?.split("/").at(-1) || "imported-media";
-	const result = { ...media, filename };
+function withEntryMetadata(media: MediaValue, value: unknown): MediaValue {
 	if (typeof value === "string") {
 		try {
 			value = JSON.parse(value);
 		} catch {
-			return result;
+			return media;
 		}
 	}
-	if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+	if (!value || typeof value !== "object" || Array.isArray(value)) return media;
 	const alt = "alt" in value && typeof value.alt === "string" ? value.alt : undefined;
 	const caption = getMediaCaption({
 		caption: "caption" in value ? value.caption : undefined,
@@ -301,11 +297,9 @@ function withEntryMetadata(media: MediaValue, value: unknown, source: string): M
 	});
 	const updated: MediaValue = {
 		...value,
-		...result,
-		...("filename" in value && typeof value.filename === "string" && value.filename
-			? { filename: value.filename }
-			: {}),
+		...media,
 	};
+	if (typeof updated.filename !== "string" || !updated.filename) delete updated.filename;
 	delete updated.src;
 	delete updated.previewUrl;
 	if (alt === undefined) delete updated.alt;

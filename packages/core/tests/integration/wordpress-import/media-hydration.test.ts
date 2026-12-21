@@ -26,7 +26,8 @@ import {
 } from "../../utils/test-db.js";
 
 const firstUrl = "https://wordpress.example/uploads/logo.gif";
-const secondUrl = "https://cdn.wordpress.example/uploads/logo.gif";
+const secondUrl =
+	"https://cdn.wordpress.example/preview/private-grant?token=query-secret#fragment-secret";
 
 function fakeStorage(): Storage {
 	return {
@@ -124,11 +125,11 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(beforeSave).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
-				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },
 			});
+			expect(beforeSave).not.toHaveProperty("filename");
 			expect(beforeSave).not.toHaveProperty("alt", "Library alt");
 			expect(beforeSave).not.toHaveProperty("caption", "Library caption");
 			expect(beforeSave).not.toHaveProperty("meta.caption", "Library caption");
@@ -142,11 +143,11 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(saved).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
-				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },
 			});
+			expect(saved).not.toHaveProperty("filename");
 			expect(saved).not.toHaveProperty("alt", "Library alt");
 			expect(saved).not.toHaveProperty("caption", "Library caption");
 			expect(saved).not.toHaveProperty("meta.caption", "Library caption");
@@ -163,14 +164,17 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			);
 			expect(liveRevision).toBeDefined();
 			const revisionImage = liveRevision?.data.featured_image;
+			expect(JSON.stringify(revisionImage)).not.toMatch(
+				/private-grant|query-secret|fragment-secret/,
+			);
 			expect(revisionImage).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
-				filename: "logo.gif",
 				width: 1,
 				height: 1,
 				meta: { storageKey: media!.storageKey },
 			});
+			expect(revisionImage).not.toHaveProperty("filename");
 			expect(revisionImage).not.toHaveProperty("alt", "Library alt");
 			expect(revisionImage).not.toHaveProperty("caption", "Library caption");
 			expect(revisionImage).not.toHaveProperty("meta.caption", "Library caption");
