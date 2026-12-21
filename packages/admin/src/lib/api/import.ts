@@ -164,6 +164,7 @@ export interface ImportConfig {
 }
 
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	skipped: number;
@@ -266,6 +267,7 @@ async function executeWpPluginImportChunk(
 
 /** Merge a chunk's partial result into the running aggregate. */
 function mergeImportResults(into: ImportResult, chunk: ImportResult): void {
+	if (chunk.rewriteTokens) (into.rewriteTokens ??= []).push(...chunk.rewriteTokens);
 	into.imported += chunk.imported;
 	into.skipped += chunk.skipped;
 	into.errors.push(...chunk.errors);
@@ -729,11 +731,12 @@ export async function probeImportUrl(url: string): Promise<ProbeResult> {
 export async function rewriteContentUrls(
 	urlMap: Record<string, string>,
 	collections?: string[],
+	rewriteTokens?: string[],
 ): Promise<RewriteUrlsResult> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ urlMap, collections }),
+		body: JSON.stringify({ urlMap, collections, rewriteTokens }),
 	});
 	return parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`));
 }

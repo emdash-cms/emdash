@@ -25,6 +25,7 @@ import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.
 import type { Database } from "../../../src/database/types.js";
 import { importCommentsFromPlugin, type PluginComment } from "../../../src/import/comments.js";
 import type { NormalizedItem } from "../../../src/import/types.js";
+import { verifyCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
 import { loadTaxonomyPlanFromDb } from "../../../src/import/wxr-taxonomies.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -117,6 +118,9 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		expect(first.result.imported).toBe(1);
 		const originalId = first.contentIdMap.get(7);
 		expect(originalId).toBeDefined();
+		const tokens = first.result.rewriteTokens ?? [];
+		expect(await verifyCreatedEntries(db, tokens)).toEqual(new Set([`post:${originalId}`]));
+		expect(await verifyCreatedEntries(db, [`x${tokens[0]}`])).toBeNull();
 
 		// Re-run (e.g. after the tab was closed): skipExisting skips the
 		// insert but must still yield the mapping comments/menus need.
@@ -124,6 +128,7 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		expect(second.result.imported).toBe(0);
 		expect(second.result.skipped).toBe(1);
 		expect(second.contentIdMap.get(7)).toBe(originalId);
+		expect(second.result.rewriteTokens).toEqual([]);
 		expect(second.collectionByWpId.get(7)).toBe("post");
 	});
 

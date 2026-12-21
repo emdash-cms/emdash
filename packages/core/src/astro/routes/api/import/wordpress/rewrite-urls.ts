@@ -18,6 +18,7 @@ import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpRewriteUrlsBody } from "#api/schemas.js";
 import { validateIdentifier } from "#db/validate.js";
+import { verifyCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import { getMediaCaption } from "#media/caption.js";
 import { INTERNAL_MEDIA_PREFIX, normalizeMediaValue } from "#media/normalize.js";
 import type { MediaProvider, MediaValue } from "#media/types.js";
@@ -62,7 +63,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (isParseError(body)) return body;
 
 		const urlEntries = Object.entries(body.urlMap);
-		if (urlEntries.length === 0) {
+		if (urlEntries.length === 0 || body.rewriteTokens?.length === 0) {
 			return apiSuccess({
 				updated: 0,
 				byCollection: {},
@@ -72,7 +73,16 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		}
 
 		const getProvider = (id: string) => emdash.getMediaProvider(id);
-		const result = await rewriteUrls(emdash.db, body.urlMap, getProvider, body.collections);
+		const importedEntries =
+			body.rewriteTokens === undefined
+				? undefined
+				: await verifyCreatedEntries(emdash.db, body.rewriteTokens);
+		if (importedEntries === null)
+			return apiError("VALIDATION_ERROR", "Invalid or expired WordPress import token", 400);
+		const result = await rewriteUrls(emdash.db, body.urlMap, getProvider, {
+			collections: body.collections,
+			importedEntries,
+		});
 
 		return apiSuccess(result);
 	} catch (error) {
@@ -84,7 +94,10 @@ export async function rewriteUrls(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
 	getProvider: (id: string) => MediaProvider | undefined,
-	collections?: string[],
+	{
+		collections,
+		importedEntries,
+	}: { collections?: string[]; importedEntries?: ReadonlySet<string> } = {},
 	markUsageCollectionStale: typeof markContentMediaUsageCollectionStaleSafely = markContentMediaUsageCollectionStaleSafely,
 ): Promise<RewriteUrlsResult> {
 	const { SchemaRegistry } = await import("#schema/registry.js");
@@ -111,8 +124,10 @@ export async function rewriteUrls(
 
 	// Build base URL map for flexible matching
 	const baseMap = buildBaseUrlMap(urlMap);
-	// A deduplicated destination can belong to unrelated entries. Only look up metadata after matching a source URL.
-	const importedMedia = await loadImportedMedia(db, urlMap);
+	// Older clients send no import tokens. Keep their URL-only rewrite without inferring ownership from a matching source.
+	const importedMedia = importedEntries?.size
+		? await loadImportedMedia(db, urlMap)
+		: new Map<string, MediaValue>();
 
 	// Get all collections or filter to specified ones
 	const allCollections = await registry.listCollections();
@@ -144,6 +159,7 @@ export async function rewriteUrls(
 			`.execute(db);
 
 				for (const row of rows.rows) {
+					if (importedEntries && !importedEntries.has(`${collection.slug}:${row.id}`)) continue;
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};
 					let rowUrlsRewritten = 0;

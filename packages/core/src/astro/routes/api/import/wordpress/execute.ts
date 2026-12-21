@@ -19,6 +19,7 @@ import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#im
 import { importReusableBlocksAsSections } from "#import/sections.js";
 import { parseWxrDate } from "#import/sources/wxr.js";
 import { relativizeContentLinks, resolveImportByline } from "#import/utils.js";
+import { signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import {
 	attachPostTaxonomies,
 	isWxrTaxonomyConflictError,
@@ -84,6 +85,7 @@ export interface ImportConfig {
 }
 
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	/** Entries not imported because the slug already exists in the collection and locale. */
@@ -464,6 +466,7 @@ export async function importContent(
 	siteUrl = "",
 	bylineCache = new Map<string, string>(),
 ): Promise<ImportResult> {
+	const createdEntries: string[] = [];
 	const result: ImportResult = {
 		success: true,
 		imported: 0,
@@ -652,6 +655,7 @@ export async function importContent(
 				// Since assignments belong to the content translation_group,
 				// that replacement is reflected in every sibling locale.
 				if (createdItem) {
+					createdEntries.push(`${collection}:${createdItem.id}`);
 					try {
 						const written = translationOf
 							? await setPostTermAssignmentsReplacing(
@@ -714,6 +718,7 @@ export async function importContent(
 		}
 	}
 
+	result.rewriteTokens = await signCreatedEntries(emdash.db, createdEntries);
 	result.success = result.errors.length === 0;
 	return result;
 }

@@ -84,6 +84,7 @@ import { parseWxrString } from "../../../src/cli/wxr/parser.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../../src/database/types.js";
 import { importReusableBlocksAsSections } from "../../../src/import/sections.js";
+import { verifyCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
 import { preImportWxrTaxonomies } from "../../../src/import/wxr-taxonomies.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import type { Storage } from "../../../src/storage/types.js";
@@ -232,7 +233,10 @@ describe("WordPress migration acceptance (#1691)", () => {
 			() => {},
 		);
 
-		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, () => undefined);
+		const importedEntries = await verifyCreatedEntries(db, importResult.rewriteTokens ?? []);
+		if (!importedEntries) throw new Error("Invalid WXR rewrite scope");
+		expect(importedEntries.size).toBe(9);
+		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, () => undefined, { importedEntries });
 	});
 
 	afterAll(async () => {

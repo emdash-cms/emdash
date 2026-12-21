@@ -350,6 +350,7 @@ export interface FetchOptions {
 
 /** Import result */
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	/** Entries not imported because the slug already exists in the collection and locale. */

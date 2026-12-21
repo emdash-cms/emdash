@@ -31,6 +31,7 @@ import {
 import { resolveAndValidateExternalUrl, SsrfError } from "#import/ssrf.js";
 import type { ImportConfig, ImportResult, NormalizedItem } from "#import/types.js";
 import { resolveImportByline, sanitizeCollectionSlug, sanitizeFieldSlug } from "#import/utils.js";
+import { signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import {
 	attachPostTaxonomies,
 	loadTaxonomyPlanFromDb,
@@ -254,7 +255,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			result.taxonomiesCreated = taxonomyDefsCreated;
 		}
 
-		console.log("[WP Plugin Import] Import result:", JSON.stringify(result, null, 2));
+		console.log("[WP Plugin Import] Imported entries:", result.imported);
 
 		return apiSuccess({
 			success: true,
@@ -826,6 +827,7 @@ export async function importContent(
 	contentIdMap: Map<number, string>;
 	collectionByWpId: Map<number, string>;
 }> {
+	const createdEntries: string[] = [];
 	const result: ImportResult = {
 		success: true,
 		imported: 0,
@@ -1084,6 +1086,7 @@ export async function importContent(
 				const createdId = createdData?.item?.id;
 
 				if (createdId) {
+					createdEntries.push(`${collection}:${createdId}`);
 					const wpId = Number(item.sourceId);
 					if (Number.isFinite(wpId)) {
 						contentIdMap.set(wpId, createdId);
@@ -1142,6 +1145,7 @@ export async function importContent(
 		result.missingTaxonomies = taxonomyPlan.missingTaxonomies;
 	}
 
+	result.rewriteTokens = await signCreatedEntries(emdash.db, createdEntries);
 	result.success = result.errors.length === 0;
 	return { result, contentIdMap, collectionByWpId };
 }

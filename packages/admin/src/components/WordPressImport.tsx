@@ -388,7 +388,8 @@ export function WordPressImport() {
 
 	// URL rewrite mutation
 	const rewriteMutation = useMutation({
-		mutationFn: (urlMap: Record<string, string>) => rewriteContentUrls(urlMap),
+		mutationFn: (urlMap: Record<string, string>) =>
+			rewriteContentUrls(urlMap, undefined, result?.rewriteTokens ?? []),
 		onSuccess: (data) => {
 			setRewriteResult(data);
 			setStep("complete");

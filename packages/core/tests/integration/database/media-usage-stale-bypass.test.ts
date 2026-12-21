@@ -315,7 +315,7 @@ describeEachDialect("media usage stale marking for bypass writes", (dialect) => 
 			ctx.db,
 			{ [oldUrl]: "/_emdash/media/file/imported/hero.jpg" },
 			() => undefined,
-			["posts"],
+			{ collections: ["posts"] },
 			async (db, collectionSlug, lastErrorCode) => {
 				attempts++;
 				if (attempts === 1) return false;
@@ -394,7 +394,7 @@ describeEachDialect("media usage stale marking for bypass writes", (dialect) => 
 				ctx.db,
 				{ [oldUrl]: "/_emdash/media/file/imported/hero.jpg" },
 				() => undefined,
-				["posts", "zz_broken"],
+				{ collections: ["posts", "zz_broken"] },
 				async (db, collectionSlug, lastErrorCode) => {
 					if (collectionSlug !== "posts") {
 						return markContentMediaUsageCollectionStaleSafely(db, collectionSlug, lastErrorCode);

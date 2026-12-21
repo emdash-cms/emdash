@@ -54,6 +54,7 @@ describe("executeWxrImport", () => {
 					chunk: { translationGroups: { group: "entry-1" } },
 					result: result({
 						imported: 30,
+						rewriteTokens: ["first"],
 						byCollection: { posts: 30 },
 						passwordProtected: [{ id: "entry-2", collection: "posts", title: "Members only" }],
 						taxonomies: {
@@ -73,6 +74,7 @@ describe("executeWxrImport", () => {
 					chunk: { translationGroups: { group: "entry-1" } },
 					result: result({
 						imported: 5,
+						rewriteTokens: ["second"],
 						byCollection: { posts: 5 },
 						passwordProtected: [{ id: "entry-31", collection: "posts", title: "Coming soon" }],
 					}),
@@ -99,6 +101,7 @@ describe("executeWxrImport", () => {
 		expect(imported).toMatchObject({
 			success: true,
 			imported: 35,
+			rewriteTokens: ["first", "second"],
 			byCollection: { posts: 35 },
 			passwordProtected: [
 				{ id: "entry-2", collection: "posts", title: "Members only" },
