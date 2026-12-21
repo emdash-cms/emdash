@@ -26,6 +26,7 @@ import { FIXTURE_VERSION, writeProjectFixture } from "@emdash-cms/fleet/conforma
 import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CloudflareApi, DEFAULT_REQUEST_BUDGET } from "../../src/fleet/api.js";
 import {
 	createCloudflareProvider,
 	defaultDependencies,
@@ -669,6 +670,29 @@ describe("the Cloudflare fleet provider", () => {
 			expect((refusal as Error).message).not.toContain("abc123SECRET");
 			expect((refusal as Error).message).not.toContain("line2part");
 			expect(account.calls).toEqual([]);
+		});
+
+		it("hides the token where fetch quotes it without the whitespace at its ends", () => {
+			let quoted = "";
+			try {
+				new Headers().append("authorization", `Bearer ${TWO_LINE_TOKEN}`);
+			} catch (error) {
+				quoted = (error as Error).message;
+			}
+			expect(quoted).toContain("abc123SECRET\nline2part");
+			const api = new CloudflareApi(TWO_LINE_TOKEN, DEFAULT_REQUEST_BUDGET, defaultDependencies);
+
+			const redacted = api.redact(quoted);
+
+			expect(redacted).toContain("[redacted]");
+			expect(redacted).not.toContain("abc123SECRET");
+			expect(redacted).not.toContain("line2part");
+		});
+
+		it("leaves the text as it is for a token that is only whitespace", () => {
+			const api = new CloudflareApi(" \t", DEFAULT_REQUEST_BUDGET, defaultDependencies);
+
+			expect(api.redact("Authentication error")).toBe("Authentication error");
 		});
 	});
 
