@@ -630,6 +630,21 @@ export function WordPressImport() {
 
 	const executeImport = () => {
 		if (!analysis || !importSource) return;
+		if (
+			importSource.type === "wxr" &&
+			!Object.values(selections).some((selection) => selection.enabled)
+		) {
+			setResult({
+				success: true,
+				imported: 0,
+				skipped: 0,
+				errors: [],
+				byCollection: {},
+				rewriteTokens: mediaGrantStore.current.get(rewriteBatchId),
+			});
+			setStep("media");
+			return;
+		}
 		setStep("importing");
 
 		// Build author mappings record (wpLogin -> emdashUserId)
@@ -638,21 +653,16 @@ export function WordPressImport() {
 			authorMappingsRecord[mapping.wpLogin] = mapping.emdashUserId;
 		}
 
-		const mediaOnly =
-			importSource.type === "wxr" &&
-			!Object.values(selections).some((selection) => selection.enabled);
-
 		// Build extended config with new options
 		const config: ImportConfig = {
 			postTypeMappings: selections,
 			rewriteBatchId,
 			skipExisting: true,
 			authorMappings: authorMappingsRecord,
-			importMenus: mediaOnly ? false : importMenus,
-			importSiteTitle: mediaOnly ? false : importSiteTitle,
-			importLogo: mediaOnly ? false : importLogo,
-			importSeo: mediaOnly ? false : importSeo,
-			...(mediaOnly ? { importSections: false } : {}),
+			importMenus,
+			importSiteTitle,
+			importLogo,
+			importSeo,
 		};
 
 		if (importSource.type === "wxr") {
@@ -1805,6 +1815,7 @@ function ReviewStep({
 	const { t } = useLingui();
 	const navMenus = getNavMenus(analysis);
 	const hasMenus = navMenus && navMenus.length > 0;
+	const mediaOnly = !isPluginSource && selectedCount === 0 && analysis.attachments.count > 0;
 
 	return (
 		<div className="space-y-6">
@@ -1873,7 +1884,7 @@ function ReviewStep({
 			</div>
 
 			{/* Structure section - Menus and Taxonomies */}
-			{hasMenus && (
+			{hasMenus && !mediaOnly && (
 				<div className="rounded-lg border bg-kumo-base">
 					<div className="border-b p-4">
 						<h3 className="font-medium">{t`Structure`}</h3>
@@ -1988,6 +1999,12 @@ function ReviewStep({
 						</div>
 					</div>
 				</div>
+			)}
+
+			{mediaOnly && (
+				<p className="rounded-lg border-s-4 border-s-kumo-brand border border-kumo-line bg-kumo-base p-4 text-sm text-kumo-subtle">
+					{t`Only media will be imported. Content, menus, categories, and tags in this file will not be imported.`}
+				</p>
 			)}
 
 			{selectedCount > 0 && (

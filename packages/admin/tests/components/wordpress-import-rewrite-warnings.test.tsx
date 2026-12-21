@@ -206,6 +206,9 @@ describe("WordPressImport rewrite warnings", () => {
 		const mediaOnlyAnalysis = {
 			...ANALYSIS,
 			postTypes: [],
+			tags: 1,
+			categories: 1,
+			navMenus: [{ id: 7, name: "Supplier navigation", slug: "supplier-menu", items: [] }],
 			attachments: {
 				count: 1,
 				items: [
@@ -323,9 +326,23 @@ describe("WordPressImport rewrite warnings", () => {
 			.click();
 		await userEvent.upload(
 			screen.getByLabelText("Browse Files"),
-			new File(["<rss />"], "part-two.xml", { type: "text/xml" }),
+			new File(
+				[
+					`<rss version="2.0" xmlns:wp="https://wordpress.org/export/1.2/"><channel><link>https://wp.example.com</link><wp:tag><wp:term_id>99</wp:term_id><wp:tag_slug>supplier-tag</wp:tag_slug><wp:tag_name>Supplier navigation label</wp:tag_name></wp:tag><item><wp:post_id>2</wp:post_id><wp:post_type>attachment</wp:post_type><wp:attachment_url>https://wp.example.com/part-two.jpg</wp:attachment_url></item></channel></rss>`,
+				],
+				"part-two.xml",
+				{ type: "text/xml" },
+			),
 		);
 		await expect.element(screen.getByRole("button", { name: "Start Import" })).toBeEnabled();
+		await expect
+			.element(
+				screen.getByText(
+					"Only media will be imported. Content, menus, categories, and tags in this file will not be imported.",
+				),
+			)
+			.toBeVisible();
+		await expect.element(screen.getByText("Structure", { exact: true })).not.toBeInTheDocument();
 		await screen.getByRole("button", { name: "Start Import" }).click();
 		await expect.element(screen.getByRole("button", { name: "Import Media" })).toBeVisible();
 		await screen.getByRole("button", { name: "Import Media" }).click();
@@ -384,29 +401,23 @@ describe("WordPressImport rewrite warnings", () => {
 				if (!(init?.body instanceof FormData)) throw new Error("Expected multipart form data");
 				return init.body;
 			});
-		expect(executeRequests).toHaveLength(6);
-		const executeBatchIds = executeRequests.map(
-			(form) => JSON.parse(form.get("config") as string).rewriteBatchId,
-		);
-		expect(executeBatchIds.slice(0, 3).every(Boolean)).toBe(true);
-		expect(executeBatchIds.slice(3).every(Boolean)).toBe(true);
-		if (continueBatch)
-			expect(new Set(executeBatchIds.slice(0, 3))).toEqual(new Set(executeBatchIds.slice(3)));
-		else
-			expect(new Set(executeBatchIds.slice(0, 3))).not.toEqual(new Set(executeBatchIds.slice(3)));
+		expect(executeRequests).toHaveLength(3);
+		expect(
+			fetchSpy.mock.calls.filter(
+				([input]) =>
+					typeof input === "string" && input.endsWith("/_emdash/api/import/wordpress/prepare"),
+			),
+		).toHaveLength(0);
+		const firstBatchId = firstBatchExecute[0].rewriteBatchId;
+		expect(
+			rewriteRequests.slice(0, 2).every((request) => request.rewriteBatchId === firstBatchId),
+		).toBe(true);
+		if (continueBatch) expect(rewriteRequests[2].rewriteBatchId).toBe(firstBatchId);
+		else expect(rewriteRequests[2].rewriteBatchId).not.toBe(firstBatchId);
 		const mediaOnlyRequests = executeRequests.filter((form) => {
 			const file = form.get("file");
 			return file instanceof File && file.name === "part-two.xml";
 		});
-		expect(mediaOnlyRequests.length).toBeGreaterThan(0);
-		for (const form of mediaOnlyRequests) {
-			expect(JSON.parse(form.get("config") as string)).toMatchObject({
-				importMenus: false,
-				importSiteTitle: false,
-				importLogo: false,
-				importSeo: false,
-				importSections: false,
-			});
-		}
+		expect(mediaOnlyRequests).toHaveLength(0);
 	});
 });
