@@ -164,6 +164,67 @@ describe("executeWxrImport", () => {
 		expect(bodies[1]).toEqual({ urlMap: {}, rewriteBatchId });
 	});
 
+	it("returns zero work without a request for an empty batch-only rewrite", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch");
+		await expect(
+			rewriteContentUrls({}, undefined, [], undefined, undefined, { batchOnly: true }),
+		).resolves.toEqual({
+			updated: 0,
+			byCollection: {},
+			urlsRewritten: 0,
+			errors: [],
+			rewriteTokens: [],
+		});
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("runs scoped metadata batches and returns refreshed tokens without a legacy pass", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+			response({
+				updated: 2,
+				byCollection: { posts: 2 },
+				urlsRewritten: 3,
+				errors: [],
+				rewriteTokens: ["fresh-a", "fresh-b"],
+			}),
+		);
+		const rewritten = await rewriteContentUrls(
+			{},
+			["posts"],
+			["a", "b"],
+			undefined,
+			"11111111-1111-4111-8111-111111111111",
+			{ batchOnly: true },
+		);
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(requestBody(fetch.mock.calls[0]?.[1])).toMatchObject({
+			collections: ["posts"],
+			rewriteTokens: ["a", "b"],
+			metadataOnly: true,
+			rewriteBatchId: "11111111-1111-4111-8111-111111111111",
+		});
+		expect(rewritten).toMatchObject({
+			updated: 2,
+			urlsRewritten: 3,
+			byCollection: { posts: 2 },
+			rewriteTokens: ["fresh-a", "fresh-b"],
+		});
+	});
+
+	it("retains batch-only metadata failures without an unscoped fallback", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockRejectedValueOnce(new Error("metadata unavailable"));
+		const rewritten = await rewriteContentUrls({}, undefined, ["a"], undefined, undefined, {
+			batchOnly: true,
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(rewritten).toMatchObject({
+			errors: [{ collection: "*", id: "*", error: "metadata unavailable" }],
+			rewriteTokens: ["a"],
+		});
+	});
+
 	it("replaces the entire consumed batch when the server revokes its scopes", async () => {
 		vi.spyOn(globalThis, "fetch")
 			.mockResolvedValueOnce(

@@ -345,17 +345,22 @@ describe("WordPressImport rewrite warnings", () => {
 		await expect.element(screen.getByText("Structure", { exact: true })).not.toBeInTheDocument();
 		await screen.getByRole("button", { name: "Start Import" }).click();
 		await expect.element(screen.getByRole("button", { name: "Import Media" })).toBeVisible();
-		await screen.getByRole("button", { name: "Import Media" }).click();
 		await expect
 			.element(
 				screen.getByText(
 					continueBatch
-						? "2 image URLs updated in 2 content items"
-						: "1 image URL updated in 1 content item",
-					{ exact: true },
+						? "• Only unchanged entries created in this split import will be updated"
+						: "• Existing content will not be changed",
 				),
 			)
 			.toBeVisible();
+		await screen.getByRole("button", { name: "Import Media" }).click();
+		await expect.element(screen.getByRole("button", { name: "Import Another File" })).toBeVisible();
+		if (continueBatch)
+			await expect
+				.element(screen.getByText("1 image URL updated in 1 content item", { exact: true }))
+				.toBeVisible();
+		else await expect.element(screen.getByText(/image URLs? updated/)).not.toBeInTheDocument();
 
 		const rewriteRequests = fetchSpy.mock.calls
 			.filter(
@@ -366,7 +371,7 @@ describe("WordPressImport rewrite warnings", () => {
 				if (typeof init?.body !== "string") throw new Error("Expected JSON body");
 				return JSON.parse(init.body);
 			});
-		expect(rewriteRequests).toHaveLength(continueBatch ? 4 : 3);
+		expect(rewriteRequests).toHaveLength(continueBatch ? 3 : 2);
 		expect(rewriteRequests[0]).toMatchObject({
 			metadataOnly: true,
 			rewriteTokens: ["part-one-proof"],
@@ -380,16 +385,6 @@ describe("WordPressImport rewrite warnings", () => {
 				metadataOnly: true,
 				rewriteTokens: ["part-one-proof-v2"],
 			});
-			expect(rewriteRequests[3]).toMatchObject({
-				urlMap: { "https://wp.example.com/part-two.jpg": "/media/part-two.jpg" },
-			});
-			expect(rewriteRequests[3]).not.toHaveProperty("rewriteTokens");
-		} else {
-			expect(rewriteRequests[2]).toMatchObject({
-				urlMap: { "https://wp.example.com/part-two.jpg": "/media/part-two.jpg" },
-			});
-			expect(rewriteRequests[2]).not.toHaveProperty("rewriteTokens");
-			expect(rewriteRequests[2]).not.toHaveProperty("metadataOnly");
 		}
 
 		const executeRequests = fetchSpy.mock.calls
@@ -413,7 +408,6 @@ describe("WordPressImport rewrite warnings", () => {
 			rewriteRequests.slice(0, 2).every((request) => request.rewriteBatchId === firstBatchId),
 		).toBe(true);
 		if (continueBatch) expect(rewriteRequests[2].rewriteBatchId).toBe(firstBatchId);
-		else expect(rewriteRequests[2].rewriteBatchId).not.toBe(firstBatchId);
 		const mediaOnlyRequests = executeRequests.filter((form) => {
 			const file = form.get("file");
 			return file instanceof File && file.name === "part-two.xml";

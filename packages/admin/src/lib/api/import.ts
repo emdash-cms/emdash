@@ -738,6 +738,7 @@ export async function rewriteContentUrls(
 	rewriteTokens?: string[],
 	onTokenProgress?: (consumed: readonly string[], replacement: readonly string[]) => void,
 	rewriteBatchId?: string,
+	options?: { batchOnly?: boolean },
 ): Promise<RewriteUrlsResult> {
 	const combined: RewriteUrlsResult = {
 		updated: 0,
@@ -788,6 +789,11 @@ export async function rewriteContentUrls(
 		const replacements = result.rewriteTokens ?? batch;
 		refreshedTokens.push(...replacements);
 		onTokenProgress?.(batch, replacements);
+	}
+
+	if (options?.batchOnly) {
+		combined.rewriteTokens = refreshedTokens;
+		return combined;
 	}
 
 	try {

@@ -190,6 +190,14 @@ export function WordPressImport() {
 	const [wpImportProgress, setWpImportProgress] = React.useState<WpImportProgress | null>(null);
 	const mediaGrantStore = React.useRef(new MediaImportGrantStore());
 	const [rewriteBatchId, setRewriteBatchId] = React.useState(createRewriteBatchId);
+	const mediaOnlySelection =
+		importSource?.type === "wxr" &&
+		!Object.values(selections).some((selection) => selection.enabled);
+	const mediaRewriteScope = mediaOnlySelection
+		? mediaGrantStore.current.get(rewriteBatchId).length > 0
+			? "batch"
+			: "none"
+		: "site";
 
 	// New state for import options
 	const [importMenus, setImportMenus] = React.useState(true);
@@ -376,7 +384,9 @@ export function WordPressImport() {
 			setMediaError(null);
 			setMediaProgress(null);
 			setMediaResult(data);
-			if (Object.keys(data.urlMap).length > 0) {
+			const canRewrite =
+				!mediaOnlySelection || mediaGrantStore.current.get(rewriteBatchId).length > 0;
+			if (Object.keys(data.urlMap).length > 0 && canRewrite) {
 				setStep("rewriting");
 				rewriteMutation.mutate(data.urlMap);
 			} else {
@@ -407,6 +417,7 @@ export function WordPressImport() {
 					setResult((current) => (current ? { ...current, rewriteTokens: cachedTokens } : current));
 				},
 				rewriteBatchId,
+				{ batchOnly: mediaOnlySelection },
 			);
 		},
 		onSuccess: (data) => {
@@ -630,10 +641,7 @@ export function WordPressImport() {
 
 	const executeImport = () => {
 		if (!analysis || !importSource) return;
-		if (
-			importSource.type === "wxr" &&
-			!Object.values(selections).some((selection) => selection.enabled)
-		) {
+		if (mediaOnlySelection) {
 			setResult({
 				success: true,
 				imported: 0,
@@ -1058,6 +1066,7 @@ export function WordPressImport() {
 			{step === "media" && analysis && (
 				<MediaStep
 					attachments={analysis.attachments}
+					rewriteScope={mediaRewriteScope}
 					error={mediaError}
 					onImport={handleStartMediaImport}
 					onSkip={handleSkipMedia}
@@ -2174,11 +2183,13 @@ function PostTypeRow({
 
 function MediaStep({
 	attachments,
+	rewriteScope,
 	error,
 	onImport,
 	onSkip,
 }: {
 	attachments: { count: number; items: AttachmentInfo[] };
+	rewriteScope: "site" | "batch" | "none";
 	error: string | null;
 	onImport: () => void;
 	onSkip: () => void;
@@ -2236,7 +2247,13 @@ function MediaStep({
 							<ul className="mt-1 space-y-1 text-kumo-subtle">
 								<li>{t`• Files are downloaded from your WordPress site`}</li>
 								<li>{t`• Uploaded to your EmDash media storage`}</li>
-								<li>{t`• URLs in your content are updated automatically`}</li>
+								<li>
+									{rewriteScope === "none"
+										? t`• Existing content will not be changed`
+										: rewriteScope === "batch"
+											? t`• Only unchanged entries created in this split import will be updated`
+											: t`• URLs in your content are updated automatically`}
+								</li>
 							</ul>
 						</div>
 					</div>
