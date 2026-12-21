@@ -21,8 +21,11 @@ export interface NestedField {
 	readonly requires?: PluginCapability;
 	/** Declared properties of an object value. Properties not listed are not delivered. */
 	readonly fields?: NestedFields;
-	/** Replaces the host's value before delivery, to withhold host-owned parts of it. */
-	readonly deliver?: (value: unknown) => unknown;
+	/**
+	 * Replaces the host's value before delivery, to withhold host-owned parts
+	 * of it. Receives the capabilities of the plugin it is delivered to.
+	 */
+	readonly deliver?: (value: unknown, capabilities: ReadonlySet<string>) => unknown;
 	/** Computes the value at delivery. The host event does not carry it. */
 	readonly compute?: () => unknown;
 }
@@ -155,19 +158,17 @@ type Simplify<T> = { [K in keyof T]: T[K] } & {};
  */
 export type PayloadOf<D extends HookDeclaration> = Simplify<
 	{
-		-readonly [K in keyof D["payload"] as IsRequiredField<
-			D["payload"][K],
-			D["register"]
-		> extends true
-			? K
-			: never]: FieldValue<D["payload"][K]>;
+		-readonly [
+			K in keyof D["payload"] as IsRequiredField<D["payload"][K], D["register"]> extends true
+				? K
+				: never
+		]: FieldValue<D["payload"][K]>;
 	} & {
-		-readonly [K in keyof D["payload"] as IsRequiredField<
-			D["payload"][K],
-			D["register"]
-		> extends true
-			? never
-			: K]?: Exclude<FieldValue<D["payload"][K]>, undefined>;
+		-readonly [
+			K in keyof D["payload"] as IsRequiredField<D["payload"][K], D["register"]> extends true
+				? never
+				: K
+		]?: Exclude<FieldValue<D["payload"][K]>, undefined>;
 	}
 >;
 
@@ -201,9 +202,11 @@ function compileFields(fields: NestedFields, capabilities: ReadonlySet<string>):
 function compileValue(nested: NestedField, capabilities: ReadonlySet<string>): Projector {
 	const projectFields = nested.fields ? compileFields(nested.fields, capabilities) : undefined;
 	const deliver = nested.deliver;
-	if (!projectFields) return deliver ?? ((value) => value);
+	if (!projectFields) {
+		return deliver ? (value) => deliver(value, capabilities) : (value) => value;
+	}
 	if (!deliver) return projectFields;
-	return (value) => deliver(projectFields(value));
+	return (value) => deliver(projectFields(value), capabilities);
 }
 
 /**

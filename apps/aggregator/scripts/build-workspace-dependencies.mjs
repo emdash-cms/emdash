@@ -6,6 +6,7 @@ const workspaceEntries = [
 	"@emdash-cms/registry-lexicons",
 	"@emdash-cms/registry-moderation",
 	"@emdash-cms/registry-verification/records",
+	"emdash/internal/egress",
 ];
 
 const dependenciesBuilt = workspaceEntries.every((entry) => {

@@ -10,6 +10,7 @@
  * to avoid bundling Node.js-only code into the production build.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -42,6 +43,8 @@ import {
 	resolveRegistryConfigForSandbox,
 } from "../../registry/config.js";
 import { VERSION } from "../../version.js";
+import { TOOLBAR_BOOTSTRAP_SCRIPT } from "../../visual-editing/toolbar-bootstrap.js";
+import { TOOLBAR_SCRIPT, TOOLBAR_STYLE } from "../../visual-editing/toolbar.js";
 import { local } from "../storage/adapters.js";
 import { readAdminLocaleManifest, resolveAdminLocales } from "./admin-locales.js";
 import { resolveHiddenNavItems } from "./admin-nav.js";
@@ -61,6 +64,10 @@ export type {
 	ResolvedPlugin,
 } from "./runtime.js";
 export { getStoredConfig } from "./runtime.js";
+
+function cspHash(source: string): string {
+	return `sha256-${createHash("sha256").update(source).digest("base64")}`;
+}
 
 /**
  * Resolve the version of Astro the host project is building with, by reading
@@ -210,6 +217,7 @@ export function buildSerializableConfig(resolvedConfig: EmDashConfig): Record<st
 		imagePlaceholders: resolvedConfig.imagePlaceholders,
 		admin: resolvedConfig.admin,
 		toolbar: resolvedConfig.toolbar,
+		generator: resolvedConfig.generator,
 		notFoundLog: resolvedConfig.notFoundLog,
 		updateCheck: resolvedConfig.updateCheck,
 		objectCacheEnabled: resolvedConfig.objectCache !== undefined,
@@ -414,6 +422,26 @@ export function buildMiddlewareEntries(
 	);
 
 	return entries;
+}
+
+/** Astro 7.5 adds `serverIslands.routePrefix`, which is not on older `AstroConfig` types. */
+function serverIslandRoutePattern(
+	config: AstroConfig,
+	command: "dev" | "build" | "preview" | "sync" | undefined,
+): string | undefined {
+	if (command !== "dev" && !config.adapter) return undefined;
+	const serverIslands: unknown = Reflect.get(config, "serverIslands");
+	const prefix: unknown =
+		typeof serverIslands === "object" && serverIslands !== null
+			? Reflect.get(serverIslands, "routePrefix")
+			: undefined;
+	if (typeof prefix === "string" && prefix.length > 0) {
+		const trimmed = prefix.replace(EDGE_SLASHES, "");
+		if (trimmed.length > 0) {
+			return `/${trimmed}/[name]`;
+		}
+	}
+	return "/_server-islands/[name]";
 }
 
 /** Astro 6 configures route caching under `experimental.cache`, Astro 7 under `cache`. */
@@ -683,6 +711,20 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 						: {}),
 				};
 
+				// Middleware injects these assets after Astro has finalized the page's CSP.
+				if (astroConfig.security.csp && resolvedConfig.toolbar !== false) {
+					securityConfig.csp = {
+						...(astroConfig.security.csp === true ? { algorithm: "SHA-256" } : {}),
+						scriptDirective: {
+							hashes: [
+								cspHash(TOOLBAR_SCRIPT),
+								...(resolvedConfig.toolbar === "client" ? [cspHash(TOOLBAR_BOOTSTRAP_SCRIPT)] : []),
+							],
+						},
+						styleDirective: { hashes: [cspHash(TOOLBAR_STYLE)] },
+					};
+				}
+
 				// Inject default Noto Sans font for the admin UI.
 				// Uses the Astro Font API so fonts are downloaded at build time
 				// and self-hosted (no runtime CDN requests).
@@ -801,6 +843,12 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
 				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
+				const serverIslandRoute = serverIslandRoutePattern(finalConfig, astroCommand);
+				if (serverIslandRoute) {
+					serializableConfig.serverIslandRoute = serverIslandRoute;
+				} else {
+					delete serializableConfig.serverIslandRoute;
+				}
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);
 				const adapterWarning = adapterVersionMismatchWarning(finalConfig.root);

@@ -884,12 +884,15 @@ describeEachDialect("content media usage repair", (dialect) => {
 
 		const result = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
 
+		// Both posts are read in one batch, so the delete lands after `post_deleted` was
+		// read: repair writes its source, then the orphan pass removes it again.
 		expect(result).toEqual(
 			expect.objectContaining({
 				status: "partial",
-				indexedSourceCount: 1,
+				indexedSourceCount: 2,
 				failedSourceCount: 0,
 				skippedSourceCount: 1,
+				deletedSourceCount: 1,
 				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
 			}),
 		);
@@ -906,11 +909,145 @@ describeEachDialect("content media usage repair", (dialect) => {
 		).toEqual(
 			expect.objectContaining({
 				status: "partial",
-				indexedSourceCount: 1,
+				indexedSourceCount: 2,
 				failedSourceCount: 0,
 				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
 			}),
 		);
+	});
+
+	it("treats content deleted before its batch is read as a skipped conflict", async () => {
+		await insertPost(ctx, {
+			id: "post_a",
+			slug: "first-post",
+			status: "published",
+			data: {
+				title: "First Post",
+				hero: { id: "media-first", provider: "local", mimeType: "image/webp" },
+			},
+		});
+		// 50 more posts fill the first batch, so `post_deleted` is read in the second.
+		for (let index = 0; index < 50; index++) {
+			await insertPost(ctx, {
+				id: `post_b${String(index).padStart(2, "0")}`,
+				slug: `filler-post-${index}`,
+				status: "published",
+				data: { title: `Filler ${index}` },
+			});
+		}
+		await insertPost(ctx, {
+			id: "post_deleted",
+			slug: "deleted-during-repair",
+			status: "published",
+			data: {
+				title: "Deleted During Repair",
+				hero: { id: "media-deleted", provider: "local", mimeType: "image/webp" },
+			},
+		});
+		await installConcurrentPostDeleteTrigger(ctx);
+
+		const result = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+
+		expect(result).toEqual(
+			expect.objectContaining({
+				status: "partial",
+				indexedSourceCount: 51,
+				failedSourceCount: 0,
+				skippedSourceCount: 1,
+				deletedSourceCount: 0,
+				lastErrorCode: "CONTENT_USAGE_REPAIR_CONFLICT",
+			}),
+		);
+		expect(await usageRepo.findSource(sourceKey("post_deleted", "columns"))).toBeNull();
+		expect(await usageRepo.findCurrentUsageByMediaId("media-deleted")).toEqual([]);
+	});
+
+	it("repairs a collection larger than one read batch and leaves unchanged sources untouched", async () => {
+		const total = 120;
+		for (let index = 0; index < total; index++) {
+			await insertPost(ctx, {
+				id: `post_${String(index).padStart(3, "0")}`,
+				slug: `batched-post-${index}`,
+				status: "published",
+				data: {
+					title: `Post ${index}`,
+					hero: { id: `media-batched-${index}`, provider: "local", mimeType: "image/webp" },
+				},
+			});
+		}
+
+		const first = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterFirst = await currentGenerations(ctx);
+		const second = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+
+		expect(first).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(second).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(generationsAfterFirst.size).toBe(total);
+		expect(await currentGenerations(ctx)).toEqual(generationsAfterFirst);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-batched-119")).toHaveLength(1);
+	});
+
+	it("confirms unchanged canonical sources as a batch and still replaces changed ones", async () => {
+		const total = 120;
+		for (let index = 0; index < total; index++) {
+			await insertPost(ctx, {
+				id: `post_${String(index).padStart(3, "0")}`,
+				slug: `canonical-batched-${index}`,
+				status: "published",
+				data: {
+					title: `Post ${index}`,
+					hero: { id: `media-canonical-${index}`, provider: "local", mimeType: "image/webp" },
+				},
+			});
+		}
+		const collectionId = await activateIncrementalRepair(ctx, "posts");
+		const first = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterFirst = await currentGenerations(ctx);
+		for (const index of [7, 100]) {
+			await sql`
+				UPDATE ec_posts
+				SET hero = ${serializeFieldValue({ id: `media-replaced-${index}`, provider: "local" })}
+				WHERE id = ${`post_${String(index).padStart(3, "0")}`}
+			`.execute(ctx.db);
+		}
+
+		const second = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		const generationsAfterSecond = await currentGenerations(ctx);
+
+		expect(first).toEqual(
+			expect.objectContaining({ status: "complete", indexedSourceCount: total }),
+		);
+		expect(second).toEqual(
+			expect.objectContaining({
+				status: "complete",
+				indexedSourceCount: total,
+				skippedSourceCount: 0,
+			}),
+		);
+		expect(generationsAfterFirst.size).toBe(total);
+		const changed = [...generationsAfterSecond]
+			.filter(([key, generation]) => generationsAfterFirst.get(key) !== generation)
+			.map(([key]) => key)
+			.toSorted();
+		expect(changed).toEqual(
+			["post_007", "post_100"]
+				.map((id) => canonicalContentSourceKey(collectionId, id, "columns"))
+				.toSorted(),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-canonical-100")).toEqual([]);
+		expect(await usageRepo.findCurrentUsageByMediaId("media-replaced-100")).toHaveLength(1);
 	});
 
 	it("reports skipped-only repair source conflicts as partial", async () => {
@@ -1655,6 +1792,15 @@ async function setMismatchedDraftRevision(
 		SET draft_revision_id = ${revisionId}
 		WHERE id = ${contentId}
 	`.execute(ctx.db);
+}
+
+async function currentGenerations(ctx: DialectTestContext): Promise<Map<string, string>> {
+	const rows = await ctx.db
+		.selectFrom("_emdash_media_usage_sources")
+		.select(["source_key", "current_generation"])
+		.where("source_type", "=", "content")
+		.execute();
+	return new Map(rows.map((row) => [row.source_key, row.current_generation]));
 }
 
 async function insertPost(ctx: DialectTestContext, input: TestPostInput): Promise<TestPost> {

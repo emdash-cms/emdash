@@ -116,8 +116,8 @@
 			"label": "Primary Navigation",
 			"items": [
 				{ "type": "custom", "label": "Home", "url": "/" },
-				{ "type": "custom", "label": "About", "url": "/pages/about" },
-				{ "type": "custom", "label": "Posts", "url": "/posts" }
+				{ "type": "page", "label": "About", "ref": "about", "collection": "pages" },
+				{ "type": "collection", "label": "Posts", "collection": "posts" }
 			]
 		}
 	],

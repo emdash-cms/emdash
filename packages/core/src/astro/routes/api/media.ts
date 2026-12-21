@@ -278,24 +278,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		});
 
 		// Create media record
-		const result = await emdash.handleMediaCreate({
-			filename,
-			mimeType,
-			size: file.size,
-			alt: metadataResult.data.alt,
-			caption: metadataResult.data.caption,
-			// Client dimensions win over server header dimensions: the browser's
-			// naturalWidth/Height apply EXIF orientation, while image-size reports
-			// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
-			width: width ?? enriched.width,
-			height: height ?? enriched.height,
-			storageKey,
-			contentHash,
-			blurhash: enriched.blurhash,
-			dominantColor: enriched.dominantColor,
-			authorId: user?.id,
-			folderId,
-		});
+		const result = await emdash.handleMediaCreate(
+			{
+				filename,
+				mimeType,
+				size: file.size,
+				alt: metadataResult.data.alt,
+				caption: metadataResult.data.caption,
+				// Client dimensions win over server header dimensions: the browser's
+				// naturalWidth/Height apply EXIF orientation, while image-size reports
+				// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
+				width: width ?? enriched.width,
+				height: height ?? enriched.height,
+				storageKey,
+				contentHash,
+				blurhash: enriched.blurhash,
+				dominantColor: enriched.dominantColor,
+				authorId: user?.id,
+				folderId,
+			},
+			user ? { id: user.id, role: user.role, source: "api" } : undefined,
+		);
 
 		if (!result.success) {
 			// Clean up the uploaded file on failure

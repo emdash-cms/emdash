@@ -118,12 +118,17 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 			await invalidateRouteCache(cache, [mediaCacheTag(media.storageKey)]);
 		}
 
-		const result = await emdash.handleMediaReplaceMetadata(id, media.storageKey, {
-			size: file.size,
-			width,
-			height,
-			contentHash,
-		});
+		const result = await emdash.handleMediaReplaceMetadata(
+			id,
+			media.storageKey,
+			{
+				size: file.size,
+				width,
+				height,
+				contentHash,
+			},
+			user ? { id: user.id, role: user.role, source: "api" } : undefined,
+		);
 		if (!result.success) {
 			// If the item was deleted while its bytes were being written, its
 			// stored file is already gone; remove the one written here too.

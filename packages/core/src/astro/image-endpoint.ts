@@ -119,6 +119,94 @@ function exceedsMaxDimension(value: unknown): boolean {
 	return typeof value === "number" && value > MAX_TRANSFORM_DIMENSION;
 }
 
+/** The `position` names sharp accepts; it throws on any other string. */
+const SHARP_POSITIONS = new Set([
+	"top",
+	"right",
+	"bottom",
+	"left",
+	"right top",
+	"right bottom",
+	"left bottom",
+	"left top",
+	"center",
+	"centre",
+	"north",
+	"east",
+	"south",
+	"west",
+	"northeast",
+	"southeast",
+	"southwest",
+	"northwest",
+	"entropy",
+	"attention",
+]);
+
+type RawImageConfig = typeof imageConfig & { assetQueryParams?: URLSearchParams };
+type FlatImageService = { entrypoint: string; config: Record<string, unknown> };
+type FlatImageConfig = Omit<typeof imageConfig, "service"> & {
+	service: FlatImageService;
+	assetQueryParams?: URLSearchParams;
+};
+type SplitImageService = {
+	build: { entrypoint: string; config: Record<string, unknown> };
+	runtime: { entrypoint: string; config: Record<string, unknown> };
+};
+
+function isSplitImageService(service: RawImageConfig["service"]): service is SplitImageService {
+	return Boolean(service && "runtime" in service);
+}
+
+function isFlatImageConfig(config: RawImageConfig): config is FlatImageConfig {
+	return !isSplitImageService(config.service);
+}
+
+function withFlatService(raw: RawImageConfig, service: FlatImageService): FlatImageConfig {
+	const { service: _service, ...rest } = raw;
+	const { service: _descriptor, ...otherDescriptors } = Object.getOwnPropertyDescriptors(raw);
+	return Object.defineProperties({ ...rest, service }, otherDescriptors);
+}
+
+/**
+ * Astro's `astro:assets` virtual module flattens split `{ build, runtime }`
+ * services before exporting `imageConfig`, though its public type still uses
+ * the union from `AstroConfig["image"]`.
+ */
+function resolveRuntimeImageConfig(): FlatImageConfig {
+	const raw: RawImageConfig = imageConfig;
+	if (isFlatImageConfig(raw)) {
+		if (raw.service && raw.service.config === undefined) {
+			return withFlatService(raw, { entrypoint: raw.service.entrypoint, config: {} });
+		}
+		return raw;
+	}
+	const runtime = isSplitImageService(raw.service) ? raw.service.runtime : undefined;
+	return withFlatService(raw, {
+		entrypoint: runtime?.entrypoint ?? "",
+		config: runtime?.config ?? {},
+	});
+}
+
+/**
+ * sharp rejects an unknown position outright, so drop it and let the crop use
+ * sharp's default instead of failing the request. Other image services get the
+ * value unchanged because their vocabulary may differ.
+ */
+function withoutUnknownSharpPosition<T extends Record<string, unknown>>(
+	transform: T,
+	config: FlatImageConfig,
+): T {
+	if (
+		config.service?.entrypoint !== "astro/assets/services/sharp" ||
+		typeof transform.position !== "string" ||
+		SHARP_POSITIONS.has(transform.position)
+	) {
+		return transform;
+	}
+	return { ...transform, position: undefined };
+}
+
 /**
  * The URL with `w` and `h` replaced by the sizes the image service parsed from
  * it, scaled down together so neither exceeds the transform limit, or `null`
@@ -238,8 +326,10 @@ async function networkGET(
 ): Promise<Response> {
 	const service = await getConfiguredImageService();
 	if (!("transform" in service)) return new Response("Internal Server Error", { status: 500 });
-	const transform = await service.parseURL(url, imageConfig, ctx.logger);
-	if (!transform?.src) return new Response("Invalid request", { status: 400 });
+	const resolvedImageConfig = resolveRuntimeImageConfig();
+	const parsed = await service.parseURL(url, resolvedImageConfig, ctx.logger);
+	if (!parsed?.src) return new Response("Invalid request", { status: 400 });
+	const transform = withoutUnknownSharpPosition(parsed, resolvedImageConfig);
 
 	const release = await acquireNetworkImageSlot();
 	if (!release) return busyResponse();
@@ -251,7 +341,12 @@ async function networkGET(
 			virtualConfig.maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE,
 		);
 		if (!input) return notFoundResponse();
-		const { data, format } = await service.transform(input, transform, imageConfig, ctx.logger);
+		const { data, format } = await service.transform(
+			input,
+			transform,
+			resolvedImageConfig,
+			ctx.logger,
+		);
 		const raster = rasterMime(format, transform.format);
 		const contentType = raster ?? (format === "svg" ? "image/svg+xml" : "application/octet-stream");
 		return new Response(new Uint8Array(data), {
@@ -284,7 +379,11 @@ async function networkGET(
 async function delegatedGET(ctx: APIContext, url: URL, href: string | null): Promise<Response> {
 	const service = await getConfiguredImageService();
 	if (!("transform" in service)) return stockGET(ctx);
-	const target = fitRequestedSize(url, await service.parseURL(url, imageConfig, ctx.logger));
+	const resolvedImageConfig = resolveRuntimeImageConfig();
+	const target = fitRequestedSize(
+		url,
+		await service.parseURL(url, resolvedImageConfig, ctx.logger),
+	);
 	if (!target) return new Response("Invalid request", { status: 400 });
 
 	if (href && isLocalPath(href)) {
@@ -363,9 +462,8 @@ export const GET: APIRoute = async (ctx) => {
 	const service = await getConfiguredImageService();
 	if (!("transform" in service)) return stockGET(ctx);
 
-	// Astro adds the adapter's assetQueryParams; the public astro:assets type omits it.
-	const config: typeof imageConfig & { assetQueryParams?: URLSearchParams } = imageConfig;
-	const isStockService = imageConfig.service?.entrypoint === "astro/assets/services/sharp";
+	const config = resolveRuntimeImageConfig();
+	const isStockService = config.service?.entrypoint === "astro/assets/services/sharp";
 	if (isStockService) {
 		const canonical = canonicalTransformSearch(url, config.assetQueryParams);
 		if (canonical !== null) return canonicalTransformRedirect(url, canonical);
@@ -375,11 +473,12 @@ export const GET: APIRoute = async (ctx) => {
 	let unusedBody: ReadableStream<Uint8Array> | undefined;
 	let release: (() => void) | null = null;
 	try {
-		const parsed = await service.parseURL(url, imageConfig, ctx.logger);
-		const transform =
+		const parsed = await service.parseURL(url, config, ctx.logger);
+		const inRange =
 			parsed && !exceedsMaxDimension(parsed.width) && !exceedsMaxDimension(parsed.height)
 				? parsed
 				: undefined;
+		const transform = inRange && withoutUnknownSharpPosition(inRange, config);
 
 		// An SVG gets its own validator: a cache holding one from before it was
 		// served as an attachment must not have that copy confirmed by a 304.
@@ -485,7 +584,7 @@ export const GET: APIRoute = async (ctx) => {
 		const inputBuffer = new Uint8Array(await new Response(source.body).arrayBuffer());
 		let output: { data: Uint8Array; format: string };
 		try {
-			output = await service.transform(inputBuffer, transform, imageConfig, ctx.logger);
+			output = await service.transform(inputBuffer, transform, config, ctx.logger);
 		} catch (error) {
 			if (!(error instanceof Error && error.name === "MissingSharp")) throw error;
 			(globalThis as Record<symbol, unknown>)[MISSING_SHARP_KEY] = true;

@@ -262,7 +262,7 @@ Threads are created from:
 
 - the Portable Text selection menu, for a selection within one text block (the action is disabled with an explanatory tooltip when a selection spans blocks);
 - the block menu, for non-text blocks;
-- a comment control beside each field label; and
+- a comment control beside each field label, or at the field's top end corner when the [editor layout](editor-layout.md) shows the field without a visible label; and
 - a **Comment on entry** action in the panel.
 
 The editor renders text and block anchors as ProseMirror decorations styled with Kumo semantic tokens. Decorations map through each transaction, so anchors follow edits while the editor is open. On load and after each fetch, the editor resolves every anchor with `resolveAnchor`. After a successful save, or when resolution changes an anchor or its state, the editor sends one `PATCH …/threads/anchors` request with the anchors whose stored value differs.

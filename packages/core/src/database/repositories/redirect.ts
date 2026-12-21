@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { ulid } from "ulidx";
 
+import { getBasePath } from "../../api/public-url.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import { isSiteRelativeDestination } from "../../redirects/destination.js";
 import {
@@ -560,7 +561,7 @@ export class RedirectRepository {
 	async recordHit(id: string): Promise<void> {
 		await sql`
 			UPDATE _emdash_redirects
-			SET hits = hits + 1, last_hit_at = ${currentTimestampValue(this.db)}, updated_at = ${currentTimestampValue(this.db)}
+			SET hits = hits + 1, last_hit_at = ${currentTimestampValue(this.db)}
 			WHERE id = ${id}
 		`.execute(this.db);
 	}
@@ -569,7 +570,7 @@ export class RedirectRepository {
 
 	/**
 	 * Create an auto-redirect when a content slug changes.
-	 * Uses the collection's URL pattern to compute old/new URLs.
+	 * Uses the collection's URL pattern and Astro base to compute old/new URLs.
 	 * Collapses existing redirect chains pointing to the old URL and
 	 * removes redirects that would shadow the now-live new URL, so a
 	 * rename that is later reverted cannot form a loop (#1986).
@@ -587,10 +588,11 @@ export class RedirectRepository {
 		oldPublishedAt?: string | null,
 		newPublishedAt?: string | null,
 	): Promise<Redirect | null> {
+		const base = getBasePath();
 		const withPatternSlash = (path: string) =>
 			urlPattern?.endsWith("/") && !path.endsWith("/") ? `${path}/` : path;
 		return this.withWriteLock(async (fence, repository) => {
-			const oldUrl = withPatternSlash(
+			const oldUrl = `${base}${withPatternSlash(
 				interpolateUrlPattern({
 					pattern: urlPattern,
 					collection,
@@ -598,8 +600,8 @@ export class RedirectRepository {
 					id: contentId,
 					date: oldPublishedAt,
 				}),
-			);
-			const newUrl = withPatternSlash(
+			)}`;
+			const newUrl = `${base}${withPatternSlash(
 				interpolateUrlPattern({
 					pattern: urlPattern,
 					collection,
@@ -607,7 +609,7 @@ export class RedirectRepository {
 					id: contentId,
 					date: newPublishedAt,
 				}),
-			);
+			)}`;
 
 			// A redirect from a URL to itself would make the page unreachable
 			if (oldUrl === newUrl) return null;

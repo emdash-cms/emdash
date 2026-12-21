@@ -28,12 +28,10 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 export { PluginRouteError };
 
 /**
- * Body-reading methods on `Request`. EmDash parses the request body once before
- * the handler runs and exposes the result as `ctx.input`, leaving the underlying
- * stream consumed. Calling any of these on `ctx.request` would re-read a spent
- * stream and throw an opaque platform error ("Body is unusable: Body has already
- * been read") with no hint about `ctx.input` — so the guard replaces them with an
- * actionable message instead.
+ * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs and
+ * exposes the result as `ctx.input`. For webhooks, declare `request.body` (`text`, `bytes`, …) and
+ * verify HMAC on `ctx.input` — undeclared JSON routes consume the stream and cannot re-read raw bytes
+ * via `ctx.request`. The guard blocks spent-stream reads with a message pointing at `ctx.input`.
  */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 

@@ -24,7 +24,7 @@ Each user arranges both sidebars on one page, **Settings → Personal → Sideba
 
 - The page has two tabs, **Navigation** and **Editor sidebar**, each with one list. A switch at the end of each row shows or hides it. Users reorder rows by dragging them or with the keyboard, and Alt+Up and Alt+Down move the focused row one place. Reset restores the current tab's default and offers Undo.
 - Navigation entries move within their group: the unlabeled group with Dashboard and Calendar, Content, Manage, Admin, or Plugins. An entry inside a folder moves within that folder. A folder row moves as one entry and has no switch; hiding all of its entries hides the folder. Dashboard always stays first and visible.
-- The editor sidebar order applies to every collection and to new entries. Sections that a collection doesn't use, such as Translations on a site without translations, are skipped. Publish can move but can't be hidden.
+- The editor sidebar order applies to every collection and to new entries. Sections that a collection doesn't use, such as Translations on a site without translations, are skipped. Publish can move but can't be hidden. The sections that a collection's [editor layout](editor-layout.md) adds, Details and its groups, show in a collection where they hold a required field, even when the user has hidden them. Any section the user has hidden shows while the editor reveals a field or section in it, from a link or a blocked save, until the entry is closed.
 - Changes apply as soon as the user makes them, and the navigation updates live.
 - The layout belongs to the signed-in user and is saved to their account, so it applies in every browser. Nobody else's sidebars change.
 - Every role can open the page. A new **Personal** group at the end of the Settings page holds it, together with the existing Language setting, which stays a per-browser setting. Users below Admin reach Settings from the user menu, because the navigation shows its Settings entry only to admins.
@@ -61,25 +61,25 @@ Linear ([Personalized sidebar](https://linear.app/changelog/2024-12-18-personali
   }
   ```
 
-  A navigation ID is the entry's admin path without its query string, such as `/content/posts`, `/taxonomies/category`, or `/plugins/forms/submissions`, or `folder:<label>` for a folder. An editor sidebar ID is the section's existing ID: `publish`, `url-language`, `ownership`, `bylines`, `translations`, `taxonomies`, `seo`, `outline`, `revisions`, `plugin:<pluginId>:<panelId>`, or `sandbox-plugin:<pluginId>:<panelId>`.
+  A navigation ID is the entry's admin path without its query string, such as `/content/posts`, `/taxonomies/category`, or `/plugins/forms/submissions`, or `folder:<label>` for a folder. An editor sidebar ID is the section's existing ID: `publish`, `details`, `group:<groupId>`, `url-language`, `ownership`, `bylines`, `translations`, `taxonomies`, `seo`, `outline`, `revisions`, `plugin:<pluginId>:<panelId>`, or `sandbox-plugin:<pluginId>:<panelId>`.
 
 - **API.** `GET /_emdash/api/auth/me` also returns `adminLayout`: the stored layout if it passes validation, otherwise `null`. The admin already loads this response, and the route reads the session's user, so returning the layout adds no request and no query. `POST /_emdash/api/auth/me` accepts a new action, `{ "action": "setAdminLayout", "adminLayout": AdminLayout | null }`, which replaces the stored layout, or removes it when `adminLayout` is `null`. The action's body schema gains `adminLayout` as a strict object: `version` is the literal `1`, and each list holds non-empty strings. Like the existing `dismissWelcome` action, the new action needs a signed-in user and the `X-EmDash-Request` header. Both actions write only their own key of `data`, in one statement that merges into the stored value, so a save costs one query and leaves the other keys alone. Both changes are additive.
 
 - **Resolving a layout.** The admin builds each sidebar in three steps:
   1. Start from what the user can see today. Role checks, `admin.hiddenNavItems`, hidden collections, disabled plugins, and each collection's features still decide which entries and sections exist.
-  2. Within each sibling set (a group's entries, a folder's entries, or the editor sections), put the IDs listed in `order` first, in that order. The rest follow in their default order. `/` always comes first.
-  3. Drop the IDs listed in `hidden`, except `/` (Dashboard) and `publish`.
+  2. Within each sibling set (a group's entries, a folder's entries, or the editor sections), put the IDs listed in `order` first, in that order. The rest follow in their default order, with one exception: a layout section (`details` or `group:<groupId>`) that `order` doesn't list goes directly after `publish`: Details first, then the groups in the order the collection's editor layout lists them. `/` always comes first.
+  3. Drop the IDs listed in `hidden`, except `/` (Dashboard), `publish`, a layout section in a collection where it holds a required field, and a section while the editor reveals a field or section in it.
 
 - **Writing a layout.** Only the Settings page writes. It reloads the current user when it opens and enables its controls once the reload finishes.
   - Turning a row's switch off or on adds or removes that one ID in `hidden`. IDs the page can't match stay in `hidden`, so an entry hidden before its plugin was disabled stays hidden when the plugin comes back.
   - A list's `order` changes only when the user moves an entry in that list. The page then writes the order of every entry the list shows, which drops IDs it can't match.
   - The page sends one save at a time. While a save is in flight, it queues only the latest layout. When a save fails, the page drops the queued layout, restores the last layout the server accepted, and shows the server's error.
 
-- **Settings page.** The Navigation list shows the entries the user can see. The Editor sidebar list shows the sections and plugin panels the user would see in at least one collection, including hidden collections.
+- **Settings page.** The Navigation list shows the entries the user can see. The Editor sidebar list shows the sections and plugin panels the user would see in at least one collection, including hidden collections. Layout sections from several collections that share an ID share one row, labelled with the label from the first of those collections in navigation order.
 
 - **Editor sidebar.** `SortableContentSettingsSections` drops its drag handles and its local-storage order, and new entries follow the saved order. Orders already saved in browsers (`emdash:content-settings-layout:v1:*`) don't carry over, so everyone starts from the default order. The old keys stay in browser storage unused.
 
-- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after SEO and before Outline.
+- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after SEO and before Outline. Layout sections come directly after Publish in the default order.
 
 ## Errors and edge cases
 

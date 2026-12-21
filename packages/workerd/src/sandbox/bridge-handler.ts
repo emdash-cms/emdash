@@ -43,6 +43,7 @@ import type { Kysely } from "kysely";
 
 const CONTENT_CREATE_ERROR_CODES = new Set([
 	"CONFLICT",
+	"DELETE_BLOCKED",
 	"NOT_FOUND",
 	"SAVE_REJECTED",
 	"VALIDATION_ERROR",

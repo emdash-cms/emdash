@@ -355,7 +355,7 @@ Plugins can inject content into the `<head>` and `<body>` of pages. To support t
 
 ```astro
 ---
-import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui/hooks";
 import { createPublicPageContext } from "emdash/page";
 
 const pageCtx = createPublicPageContext({

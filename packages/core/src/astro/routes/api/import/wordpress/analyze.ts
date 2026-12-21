@@ -8,7 +8,6 @@
  */
 
 import type { APIRoute } from "astro";
-import { parseWxrString, SchemaRegistry, type WxrData } from "emdash";
 import mime from "mime/lite";
 
 import { requirePerm } from "#api/authorize.js";
@@ -20,7 +19,10 @@ import {
 	mapPostTypeToCollection,
 	sanitizeCollectionSlug as sanitizeSlug,
 } from "#import/utils.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { EmDashHandlers } from "#types";
+
+import { parseWxrString, type WxrData } from "../../../../../cli/wxr/parser.js";
 
 export const prerender = false;
 

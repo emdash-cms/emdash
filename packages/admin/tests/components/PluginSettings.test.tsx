@@ -52,6 +52,7 @@ const SETTINGS: PluginSettingsResponse = {
 		mode: {
 			type: "select",
 			label: "Mode",
+			description: "Choose how checks are performed",
 			options: [
 				{ value: "fast", label: "Fast" },
 				{ value: "safe", label: "Safe" },
@@ -112,6 +113,24 @@ describe("PluginSettings", () => {
 		await expect.element(screen.getByRole("switch", { name: "Enable checks" })).toBeInTheDocument();
 		await expect.element(screen.getByText("Mode")).toBeInTheDocument();
 		await expect.element(screen.getByLabelText("Turnstile Secret Key")).toBeInTheDocument();
+	});
+
+	it("shows select help text and still saves a changed option", async () => {
+		const screen = await render(
+			<Wrapper>
+				<PluginSettings pluginId="emdash-forms" />
+			</Wrapper>,
+		);
+
+		await expect.element(screen.getByText("Choose how checks are performed")).toBeVisible();
+		await screen.getByRole("combobox", { name: "Mode" }).click();
+		await screen.getByRole("option", { name: "Fast", exact: true }).click();
+		await screen.getByRole("button", { name: "Save Settings" }).first().click();
+
+		await vi.waitFor(() => {
+			expect(mockUpdatePluginSettings).toHaveBeenCalledTimes(1);
+		});
+		expect(mockUpdatePluginSettings.mock.calls[0]![1].mode).toBe("fast");
 	});
 
 	it("masks stored secrets: empty input with a 'currently set' hint", async () => {

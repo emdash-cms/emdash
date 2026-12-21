@@ -1,6 +1,6 @@
 {
   "name": "@emdash-cms/admin",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Admin UI for EmDash CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -94,7 +94,7 @@
     "check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution",
     "test": "pnpm exec tailwindcss -i src/styles.css -o dist/styles.css --minify && vitest",
     "typecheck": "tsgo --noEmit",
-    "locale:compile": "lingui compile --namespace es",
+    "locale:compile": "lingui compile --namespace es && node ./scripts/build-server-locales.js",
     "locale:copy": "node ./scripts/copy-locales.js",
     "locale:extract": "lingui extract --clean"
   },
@@ -187,7 +187,7 @@
     "tailwindcss": "^4.1.10",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vite": "^7.0.0",
+    "vite": "^7.3.8",
     "vitest": "catalog:",
     "vitest-browser-react": "^2.2.0"
   },
