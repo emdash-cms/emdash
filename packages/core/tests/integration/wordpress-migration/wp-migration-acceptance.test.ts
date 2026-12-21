@@ -213,6 +213,10 @@ describe("WordPress migration acceptance (#1691)", () => {
 			"en",
 			authorDisplayNames,
 			plan,
+			undefined,
+			undefined,
+			undefined,
+			"test-admin",
 		);
 
 		const sectionsResult = await importReusableBlocksAsSections(wxr.posts, db);
@@ -233,10 +237,14 @@ describe("WordPress migration acceptance (#1691)", () => {
 			() => {},
 		);
 
-		const importedEntries = await verifyCreatedEntries(db, importResult.rewriteTokens ?? []);
+		const importedEntries = await verifyCreatedEntries(
+			db,
+			"test-admin",
+			importResult.rewriteTokens ?? [],
+		);
 		if (!importedEntries) throw new Error("Invalid WXR rewrite scope");
 		expect(importedEntries.size).toBe(9);
-		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, () => undefined, { importedEntries });
+		rewriteResult = await rewriteUrls(db, mediaResult.urlMap, { importedEntries });
 	});
 
 	afterAll(async () => {

@@ -314,7 +314,6 @@ describeEachDialect("media usage stale marking for bypass writes", (dialect) => 
 		const result = await rewriteUrls(
 			ctx.db,
 			{ [oldUrl]: "/_emdash/media/file/imported/hero.jpg" },
-			() => undefined,
 			{ collections: ["posts"] },
 			async (db, collectionSlug, lastErrorCode) => {
 				attempts++;
@@ -344,11 +343,7 @@ describeEachDialect("media usage stale marking for bypass writes", (dialect) => 
 		await markComplete("posts");
 		await markComplete("pages");
 
-		const result = await rewriteUrls(
-			ctx.db,
-			{ [oldUrl]: "/_emdash/media/file/imported/hero.jpg" },
-			() => undefined,
-		);
+		const result = await rewriteUrls(ctx.db, { [oldUrl]: "/_emdash/media/file/imported/hero.jpg" });
 
 		expect(result.byCollection).toEqual({ posts: 1 });
 		await expectCollectionStatus("posts", "stale");
@@ -393,7 +388,6 @@ describeEachDialect("media usage stale marking for bypass writes", (dialect) => 
 			rewriteUrls(
 				ctx.db,
 				{ [oldUrl]: "/_emdash/media/file/imported/hero.jpg" },
-				() => undefined,
 				{ collections: ["posts", "zz_broken"] },
 				async (db, collectionSlug, lastErrorCode) => {
 					if (collectionSlug !== "posts") {

@@ -19,7 +19,7 @@ import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#im
 import { importReusableBlocksAsSections } from "#import/sections.js";
 import { parseWxrDate } from "#import/sources/wxr.js";
 import { relativizeContentLinks, resolveImportByline } from "#import/utils.js";
-import { signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
+import { recordCreatedEntry, signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import {
 	attachPostTaxonomies,
 	isWxrTaxonomyConflictError,
@@ -237,6 +237,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				cursor,
 				incomingChunk,
 				source,
+				user!.id,
 			);
 			if (chunkResponse instanceof Response) return chunkResponse;
 			return apiSuccess(chunkResponse);
@@ -306,6 +307,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			taxonomyPlan,
 			new Map(),
 			wxr.site.link,
+			undefined,
+			user!.id,
 		);
 
 		// Import reusable blocks as sections (if enabled)
@@ -369,6 +372,7 @@ async function runContentChunk(
 	cursor: WxrChunkCursor | undefined,
 	incomingChunk: WxrChunkState | undefined,
 	source: string,
+	actorId: string,
 ): Promise<WxrChunkResponse | Response> {
 	const offset = cursor?.offset ?? 0;
 	if (offset > wxr.posts.length || (offset > 0 && offset % WXR_CONTENT_CHUNK_SIZE !== 0)) {
@@ -398,6 +402,7 @@ async function runContentChunk(
 		translationGroupMap,
 		wxr.site.link,
 		bylineCache,
+		actorId,
 	);
 
 	const nextOffset = offset + posts.length;
@@ -465,8 +470,9 @@ export async function importContent(
 	translationGroupMap = new Map<string, string>(),
 	siteUrl = "",
 	bylineCache = new Map<string, string>(),
+	actorId?: string,
 ): Promise<ImportResult> {
-	const createdEntries: string[] = [];
+	const createdEntries = new Map<string, number>();
 	const result: ImportResult = {
 		success: true,
 		imported: 0,
@@ -619,27 +625,17 @@ export async function importContent(
 				result.imported++;
 				result.byCollection[collection] = (result.byCollection[collection] || 0) + 1;
 
-				// `handleContentCreate` returns `data: { item, _rev? }` on
-				// success (see `ApiResult<ContentResponse>` in
-				// `api/handlers/content.ts`). `HandlerResponse.data` is
-				// typed as `unknown` to avoid coupling the route surface to
-				// internal handler types, so we narrow here.
-				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- handler contract documented at handleContentCreate
-				const createdItem = (createResult.data as { item: { id: string } } | undefined)?.item;
+				const createdId = recordCreatedEntry(createdEntries, collection, createResult.data);
 
 				// Track translation group: the first imported post in a group
 				// becomes the anchor that later translations link to.
-				if (
-					createdItem &&
-					post.translationGroup &&
-					!translationGroupMap.has(post.translationGroup)
-				) {
-					translationGroupMap.set(post.translationGroup, createdItem.id);
+				if (createdId && post.translationGroup && !translationGroupMap.has(post.translationGroup)) {
+					translationGroupMap.set(post.translationGroup, createdId);
 				}
 
-				if (createdItem && passwordProtected) {
+				if (createdId && passwordProtected) {
 					(result.passwordProtected ??= []).push({
-						id: createdItem.id,
+						id: createdId,
 						collection,
 						title: post.title || "Untitled",
 					});
@@ -654,24 +650,17 @@ export async function importContent(
 				// Translations replace only taxonomies they explicitly carry.
 				// Since assignments belong to the content translation_group,
 				// that replacement is reflected in every sibling locale.
-				if (createdItem) {
-					createdEntries.push(`${collection}:${createdItem.id}`);
+				if (createdId) {
 					try {
 						const written = translationOf
 							? await setPostTermAssignmentsReplacing(
 									emdash.db,
 									collection,
-									createdItem.id,
+									createdId,
 									post,
 									taxonomyPlan,
 								)
-							: await attachPostTaxonomies(
-									emdash.db,
-									collection,
-									createdItem.id,
-									post,
-									taxonomyPlan,
-								);
+							: await attachPostTaxonomies(emdash.db, collection, createdId, post, taxonomyPlan);
 						if (result.taxonomies) {
 							result.taxonomies.assignments += written;
 						}
@@ -690,12 +679,8 @@ export async function importContent(
 					}
 				}
 
-				if (createdItem && scheduledAt) {
-					const scheduled = await emdash.handleContentSchedule(
-						collection,
-						createdItem.id,
-						scheduledAt,
-					);
+				if (createdId && scheduledAt) {
+					const scheduled = await emdash.handleContentSchedule(collection, createdId, scheduledAt);
 					if (!scheduled.success) {
 						result.errors.push({
 							title: post.title || "Untitled",
@@ -718,7 +703,7 @@ export async function importContent(
 		}
 	}
 
-	result.rewriteTokens = await signCreatedEntries(emdash.db, createdEntries);
+	if (actorId) result.rewriteTokens = await signCreatedEntries(emdash.db, actorId, createdEntries);
 	result.success = result.errors.length === 0;
 	return result;
 }

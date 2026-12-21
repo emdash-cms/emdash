@@ -114,17 +114,35 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		const emdash = makeEmdash(db);
 		const item = makeItem({ sourceId: 7, slug: "resumed" });
 
-		const first = await importContent([item], makeConfig(), emdash, manifest, undefined);
+		const first = await importContent(
+			[item],
+			makeConfig(),
+			emdash,
+			manifest,
+			undefined,
+			undefined,
+			"test-admin",
+		);
 		expect(first.result.imported).toBe(1);
 		const originalId = first.contentIdMap.get(7);
 		expect(originalId).toBeDefined();
 		const tokens = first.result.rewriteTokens ?? [];
-		expect(await verifyCreatedEntries(db, tokens)).toEqual(new Set([`post:${originalId}`]));
-		expect(await verifyCreatedEntries(db, [`x${tokens[0]}`])).toBeNull();
+		expect(await verifyCreatedEntries(db, "test-admin", tokens)).toEqual(
+			new Map([[`post:${originalId}`, 1]]),
+		);
+		expect(await verifyCreatedEntries(db, "test-admin", [`x${tokens[0]}`])).toBeNull();
 
 		// Re-run (e.g. after the tab was closed): skipExisting skips the
 		// insert but must still yield the mapping comments/menus need.
-		const second = await importContent([item], makeConfig(), emdash, manifest, undefined);
+		const second = await importContent(
+			[item],
+			makeConfig(),
+			emdash,
+			manifest,
+			undefined,
+			undefined,
+			"test-admin",
+		);
 		expect(second.result.imported).toBe(0);
 		expect(second.result.skipped).toBe(1);
 		expect(second.contentIdMap.get(7)).toBe(originalId);

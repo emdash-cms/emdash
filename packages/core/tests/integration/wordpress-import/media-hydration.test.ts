@@ -117,8 +117,8 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			expect(created.success).toBe(true);
 			if (!created.success) return;
 
-			const rewritten = await rewriteUrls(db, second.urlMap, (id) => runtime.getMediaProvider(id), {
-				importedEntries: new Set([`posts:${created.data.item.id}`]),
+			const rewritten = await rewriteUrls(db, second.urlMap, {
+				importedEntries: new Map([[`posts:${created.data.item.id}`, created.data.item.version]]),
 			});
 			expect(rewritten.errors).toEqual([]);
 			const read = await runtime.handleContentGet("posts", created.data.item.id);

@@ -1,10 +1,12 @@
 import { sql } from "kysely";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { POST, rewriteUrls } from "../../../src/astro/routes/api/import/wordpress/rewrite-urls.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
-import { signCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
-import { createMediaProvider } from "../../../src/media/local-runtime.js";
+import {
+	signCreatedEntries,
+	verifyCreatedEntries,
+} from "../../../src/import/wordpress-rewrite-scope.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	describeEachDialect,
@@ -39,7 +41,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 	});
 
 	function scopeForPost(id: string) {
-		return { importedEntries: new Set([`posts:${id}`]) };
+		return { importedEntries: new Map([[`posts:${id}`, 1]]) };
 	}
 
 	function decode(value: unknown): unknown {
@@ -53,7 +55,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 	}
 
 	async function expectRewritten() {
-		const result = await rewriteUrls(ctx.db, urlMap, () => undefined);
+		const result = await rewriteUrls(ctx.db, urlMap);
 		expect(result).toEqual({
 			updated: 1,
 			byCollection: { posts: 1 },
@@ -70,7 +72,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect(decode(rows[0].hero)).toEqual({ ...media, src: newUrl });
 		expect(decode(rows[0].attachment)).toEqual({ ...media, src: newUrl });
 		expect(rows[0].excerpt).toBe(`Image: ${newUrl}`);
-		expect(await rewriteUrls(ctx.db, urlMap, () => undefined)).toEqual({
+		expect(await rewriteUrls(ctx.db, urlMap)).toEqual({
 			updated: 0,
 			byCollection: {},
 			urlsRewritten: 0,
@@ -126,7 +128,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			const result = await rewriteUrls(
 				ctx.db,
 				{ "https://wordpress.example/copy.png": url },
-				() => undefined,
 				scopeForPost("notice"),
 			);
 			expect(result.errors).toEqual([]);
@@ -140,7 +141,104 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		},
 	);
 
-	it("only rewrites newly created entries when a published post uses the same source", async () => {
+	it("skips a post edited after its import, even if the source still matches", async () => {
+		await insertEntry();
+		const body = [{ _type: "image", asset: { url: oldUrl }, width: 256, height: 256 }];
+		await sql`UPDATE ec_posts SET body = ${JSON.stringify(body)}, version = version + 1 WHERE id = 'entry'`.execute(
+			ctx.db,
+		);
+		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("entry"));
+		expect(result.errors).toEqual([]);
+		expect(result.updated).toBe(0);
+		const { rows } = await sql<{
+			body: unknown;
+		}>`SELECT body FROM ec_posts WHERE id = 'entry'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+	});
+
+	it("lets an editor save between reading the batch and updating the next entry", async () => {
+		await insertEntry("a");
+		await insertEntry("b");
+		const result = await rewriteUrls(ctx.db, urlMap, {}, async () => {
+			await sql`UPDATE ec_posts SET excerpt = 'editor text', version = version + 1
+				WHERE excerpt = ${`Image: ${oldUrl}`}`.execute(ctx.db);
+			return true;
+		});
+		expect(result.errors).toEqual([]);
+		expect(result.updated).toBe(1);
+		expect(result.urlsRewritten).toBe(5);
+		const { rows } = await sql<{
+			excerpt: string;
+		}>`SELECT excerpt FROM ec_posts WHERE excerpt = 'editor text'`.execute(ctx.db);
+		expect(rows).toHaveLength(1);
+	});
+
+	it("localizes split-export URLs without replacing earlier display metadata", async () => {
+		await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 32,
+			height: 32,
+		});
+		const display = { width: 256, height: 256, blurhash: "custom", dominantColor: "#123456" };
+		const body = [{ _type: "image", asset: { url: oldUrl }, ...display }];
+		const hero = { ...media, ...display, alt: "editor alt" };
+		await sql`INSERT INTO ec_posts (id, slug, body, hero) VALUES ('split', 'split', ${JSON.stringify(body)}, ${JSON.stringify(hero)})`.execute(
+			ctx.db,
+		);
+		const result = await rewriteUrls(ctx.db, urlMap, { importedEntries: new Map() });
+		expect(result.errors).toEqual([]);
+		expect(result.updated).toBe(1);
+		const { rows } = await sql<{
+			body: unknown;
+			hero: unknown;
+		}>`SELECT body, hero FROM ec_posts WHERE id = 'split'`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual([
+			{ _type: "image", asset: { url: newUrl, _ref: newUrl }, ...display },
+		]);
+		expect(decode(rows[0].hero)).toEqual({ ...hero, src: newUrl });
+	});
+
+	it("falls back to URL-only rewrites for expired chunks while keeping fresh grants", async () => {
+		await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 32,
+			height: 32,
+		});
+		await insertEntry("expired");
+		await insertEntry("fresh");
+		vi.useFakeTimers({ toFake: ["Date"] });
+		try {
+			const expired = await signCreatedEntries(ctx.db, "admin", new Map([["posts:expired", 1]]));
+			vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
+			const fresh = await signCreatedEntries(ctx.db, "admin", new Map([["posts:fresh", 1]]));
+			const importedEntries = await verifyCreatedEntries(ctx.db, "admin", [...expired, ...fresh]);
+			if (!importedEntries) throw new Error("Unexpected rejection of signed import chunks");
+			const result = await rewriteUrls(ctx.db, urlMap, { importedEntries });
+			expect(result.updated).toBe(2);
+			const { rows } = await sql<{ hero: unknown }>`SELECT hero FROM ec_posts ORDER BY id`.execute(
+				ctx.db,
+			);
+			expect(decode(rows[0].hero)).toEqual({ ...media, src: newUrl });
+			expect(decode(rows[1].hero)).toMatchObject({ provider: "local", width: 32 });
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("continues URL-only rewrites across page boundaries when every entry was skipped", async () => {
+		for (let i = 0; i < 53; i++) await insertEntry(`part-${i}`);
+		const result = await rewriteUrls(ctx.db, urlMap, { importedEntries: new Map() });
+		expect(result.errors).toEqual([]);
+		expect(result.updated).toBe(53);
+		const { rows } = await sql<{ excerpt: string }>`SELECT excerpt FROM ec_posts`.execute(ctx.db);
+		expect(rows.every((row) => row.excerpt === `Image: ${newUrl}`)).toBe(true);
+	});
+
+	it("only hydrates newly created entries when a published post uses the same source", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "hero.jpg",
 			mimeType: "image/jpeg",
@@ -168,16 +266,22 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- only the request and locals are used by the route
 			return POST(context as unknown as Parameters<typeof POST>[0]);
 		};
-		const tokens = await signCreatedEntries(ctx.db, ["posts:fresh"]);
+		const tokens = await signCreatedEntries(ctx.db, "test-admin", new Map([["posts:fresh", 1]]));
 		expect((await rewrite([...tokens, "invalid"])).status).toBe(400);
-		expect((await rewrite([])).status).toBe(200);
+		expect(
+			(
+				await rewrite(
+					await signCreatedEntries(ctx.db, "another-admin", new Map([["posts:fresh", 1]])),
+				)
+			).status,
+		).toBe(400);
 		expect((await rewrite(tokens)).status).toBe(200);
 		const { rows } = await sql<{ id: string; body: unknown; hero: unknown; attachment: string }>`
 			SELECT id, body, hero, attachment FROM ec_posts ORDER BY id
 		`.execute(ctx.db);
-		expect(decode(rows[1].body)).toEqual(body);
-		expect(decode(rows[1].hero)).toEqual(media);
-		expect(rows[1].attachment).toBe(oldUrl);
+		expect(decode(rows[1].body)).toEqual([{ ...body[0], asset: { url: newUrl, _ref: newUrl } }]);
+		expect(decode(rows[1].hero)).toEqual({ ...media, src: newUrl });
+		expect(decode(rows[1].attachment)).toEqual({ ...media, src: newUrl });
 		expect(decode(rows[0].hero)).toMatchObject({ id: item.id, width: 32, height: 32 });
 		expect(decode(rows[0].body)).toMatchObject([{ width: 32, height: 32 }, { _type: "gallery" }]);
 	});
@@ -208,9 +312,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			VALUES ('local', 'local', ${JSON.stringify(body)}, ${JSON.stringify(media)}, ${oldUrl})`.execute(
 			ctx.db,
 		);
-		const provider = createMediaProvider({ db: ctx.db });
-		const getProvider = (id: string) => (id === "local" ? provider : undefined);
-		const result = await rewriteUrls(ctx.db, urlMap, getProvider, scopeForPost("local"));
+		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("local"));
 		expect(result.errors).toEqual([]);
 		expect(result.updated).toBe(1);
 		const { rows } = await sql<
@@ -253,7 +355,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				],
 			},
 		]);
-		expect((await rewriteUrls(ctx.db, urlMap, getProvider, scopeForPost("local"))).updated).toBe(0);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("local"))).updated).toBe(0);
 	});
 
 	it.each([
@@ -282,7 +384,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			VALUES ('descriptions', 'descriptions', 'published', ${JSON.stringify({ ...media, ...input })}, ${oldUrl})`.execute(
 			ctx.db,
 		);
-		const result = await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("descriptions"));
+		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("descriptions"));
 		expect(result.errors).toEqual([]);
 		const { rows } = await sql<{
 			hero: unknown;
@@ -334,9 +436,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, hero) VALUES ('per-use', 'per-use', ${JSON.stringify(entry)})`.execute(
 			ctx.db,
 		);
-		expect(
-			(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("per-use"))).errors,
-		).toEqual([]);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("per-use"))).errors).toEqual([]);
 		const { rows } = await sql<{
 			hero: unknown;
 		}>`SELECT hero FROM ec_posts WHERE id = 'per-use'`.execute(ctx.db);
@@ -354,9 +454,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			height: 800,
 			meta: { storageKey: item.storageKey, preserveDescriptions: true },
 		});
-		expect(
-			(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("per-use"))).updated,
-		).toBe(0);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("per-use"))).updated).toBe(0);
 	});
 
 	it.each(["object", "bare"])(
@@ -376,10 +474,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			await sql`INSERT INTO ec_posts (id, slug, status, hero, attachment) VALUES ('relative-field', 'relative-field', 'published', ${value}, ${value})`.execute(
 				ctx.db,
 			);
-			expect(
-				(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("relative-field")))
-					.updated,
-			).toBe(0);
+			expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("relative-field"))).updated).toBe(0);
 			const { rows } = await sql<{
 				hero: string;
 				attachment: string;
@@ -416,10 +511,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			await sql`INSERT INTO ec_posts (id, slug, status, hero, attachment) VALUES ('provider-fields', 'provider-fields', 'published', ${value}, ${value})`.execute(
 				ctx.db,
 			);
-			expect(
-				(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("provider-fields")))
-					.updated,
-			).toBe(0);
+			expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("provider-fields"))).updated).toBe(0);
 			const { rows } = await sql<{
 				hero: unknown;
 				attachment: unknown;
@@ -441,9 +533,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, hero) VALUES ('legacy-provider', 'legacy-provider', ${value})`.execute(
 			ctx.db,
 		);
-		expect(
-			(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("legacy-provider"))).updated,
-		).toBe(1);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("legacy-provider"))).updated).toBe(1);
 		const { rows } = await sql<{
 			hero: unknown;
 		}>`SELECT hero FROM ec_posts WHERE id = 'legacy-provider'`.execute(ctx.db);
@@ -469,12 +559,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				filename: "entry-name.jpg",
 			})})`.execute(ctx.db);
 
-		const result = await rewriteUrls(
-			ctx.db,
-			urlMap,
-			() => undefined,
-			scopeForPost("explicit-filename"),
-		);
+		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("explicit-filename"));
 		expect(result.errors).toEqual([]);
 		const { rows } = await sql<{
 			hero: unknown;
@@ -510,7 +595,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				thirdParty,
 			],
 		)})`.execute(ctx.db);
-		await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("providers"));
+		await rewriteUrls(ctx.db, urlMap, scopeForPost("providers"));
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'providers'`.execute(ctx.db);
@@ -530,7 +615,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('external-fallback', 'external-fallback', ${JSON.stringify(
 			[{ _type: "image", asset: { provider: "external", url: oldUrl, _ref: oldUrl } }],
 		)})`.execute(ctx.db);
-		await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("external-fallback"));
+		await rewriteUrls(ctx.db, urlMap, scopeForPost("external-fallback"));
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'external-fallback'`.execute(ctx.db);
@@ -563,7 +648,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		const result = await rewriteUrls(
 			ctx.db,
 			Object.fromEntries(entries.map(({ old, target }) => [old, target])),
-			() => undefined,
 			scopeForPost("batch"),
 		);
 		expect(result.errors).toEqual([]);
@@ -606,7 +690,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				[noMetadataOld]: noMetadataTarget,
 				[missingTargetOld]: "/_emdash/api/media/file/imported/missing-target.jpg",
 			},
-			() => undefined,
 			scopeForPost("edge"),
 		);
 		const { rows } = await sql<{
@@ -642,7 +725,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('rendition', 'rendition', 'published', ${JSON.stringify(body)})`.execute(
 			ctx.db,
 		);
-		expect(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("rendition"))).toEqual({
+		expect(await rewriteUrls(ctx.db, urlMap, scopeForPost("rendition"))).toEqual({
 			updated: 0,
 			byCollection: {},
 			urlsRewritten: 0,
@@ -682,10 +765,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('renderer-rendition', 'renderer-rendition', 'published', ${JSON.stringify(body)})`.execute(
 			ctx.db,
 		);
-		expect(
-			(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("renderer-rendition")))
-				.updated,
-		).toBe(0);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("renderer-rendition"))).updated).toBe(0);
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'renderer-rendition'`.execute(ctx.db);
@@ -708,10 +788,9 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('matching-source', 'matching-source', ${JSON.stringify(body)})`.execute(
 				ctx.db,
 			);
-			expect(
-				(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("matching-source")))
-					.errors,
-			).toEqual([]);
+			expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("matching-source"))).errors).toEqual(
+				[],
+			);
 			const { rows } = await sql<{
 				body: unknown;
 			}>`SELECT body FROM ec_posts WHERE id = 'matching-source'`.execute(ctx.db);
@@ -741,7 +820,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				await rewriteUrls(
 					ctx.db,
 					{ "https://cdn.example.org/notice.png": newUrl },
-					() => undefined,
 					scopeForPost("separate-source"),
 				)
 			).updated,
@@ -773,10 +851,9 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('existing-external', 'existing-external', 'published', ${JSON.stringify(body)})`.execute(
 				ctx.db,
 			);
-			expect(
-				(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("existing-external")))
-					.updated,
-			).toBe(0);
+			expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("existing-external"))).updated).toBe(
+				0,
+			);
 			const { rows } = await sql<{
 				body: unknown;
 			}>`SELECT body FROM ec_posts WHERE id = 'existing-external'`.execute(ctx.db);
@@ -796,9 +873,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await sql`INSERT INTO ec_posts (id, slug, status, body) VALUES ('relative-source', 'relative-source', 'published', ${JSON.stringify(body)})`.execute(
 			ctx.db,
 		);
-		expect(
-			(await rewriteUrls(ctx.db, urlMap, () => undefined, scopeForPost("relative-source"))).updated,
-		).toBe(0);
+		expect((await rewriteUrls(ctx.db, urlMap, scopeForPost("relative-source"))).updated).toBe(0);
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'relative-source'`.execute(ctx.db);
@@ -822,7 +897,6 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await rewriteUrls(
 			ctx.db,
 			{ ["https://wordpress.example/id-only.jpg"]: "/_emdash/api/media/file/imported/id-only.jpg" },
-			() => undefined,
 			scopeForPost("id-only"),
 		);
 		const { rows } = await sql<{
@@ -853,7 +927,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			ctx.db,
 		);
 		const before = await sql`SELECT * FROM ec_posts ORDER BY id`.execute(ctx.db);
-		expect(await rewriteUrls(ctx.db, urlMap, () => undefined)).toEqual({
+		expect(await rewriteUrls(ctx.db, urlMap)).toEqual({
 			updated: 0,
 			byCollection: {},
 			urlsRewritten: 0,
@@ -868,7 +942,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		it("keeps the string fallback for malformed Portable Text and legacy bare media URLs", async () => {
 			await sql`INSERT INTO ec_posts (id, slug, body, hero)
 				VALUES ('legacy', 'legacy', ${`<img src="${oldUrl}">`}, ${oldUrl})`.execute(ctx.db);
-			const result = await rewriteUrls(ctx.db, urlMap, () => undefined);
+			const result = await rewriteUrls(ctx.db, urlMap);
 			expect(result.updated).toBe(1);
 			expect(result.urlsRewritten).toBe(2);
 			expect(result.errors).toEqual([]);

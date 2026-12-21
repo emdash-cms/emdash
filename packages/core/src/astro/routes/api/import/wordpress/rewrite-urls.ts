@@ -20,8 +20,8 @@ import { wpRewriteUrlsBody } from "#api/schemas.js";
 import { validateIdentifier } from "#db/validate.js";
 import { verifyCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import { getMediaCaption } from "#media/caption.js";
-import { INTERNAL_MEDIA_PREFIX, normalizeMediaValue } from "#media/normalize.js";
-import type { MediaProvider, MediaValue } from "#media/types.js";
+import { INTERNAL_MEDIA_PREFIX } from "#media/normalize.js";
+import type { MediaValue } from "#media/types.js";
 import { markContentMediaUsageCollectionStaleSafely } from "#media/usage/content-refresh.js";
 import type { EmDashHandlers } from "#types";
 import { chunks, SQL_BATCH_SIZE } from "#utils/chunks.js";
@@ -63,7 +63,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (isParseError(body)) return body;
 
 		const urlEntries = Object.entries(body.urlMap);
-		if (urlEntries.length === 0 || body.rewriteTokens?.length === 0) {
+		if (urlEntries.length === 0) {
 			return apiSuccess({
 				updated: 0,
 				byCollection: {},
@@ -72,14 +72,13 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			});
 		}
 
-		const getProvider = (id: string) => emdash.getMediaProvider(id);
 		const importedEntries =
 			body.rewriteTokens === undefined
 				? undefined
-				: await verifyCreatedEntries(emdash.db, body.rewriteTokens);
+				: await verifyCreatedEntries(emdash.db, user!.id, body.rewriteTokens);
 		if (importedEntries === null)
-			return apiError("VALIDATION_ERROR", "Invalid or expired WordPress import token", 400);
-		const result = await rewriteUrls(emdash.db, body.urlMap, getProvider, {
+			return apiError("VALIDATION_ERROR", "Invalid WordPress import token", 400);
+		const result = await rewriteUrls(emdash.db, body.urlMap, {
 			collections: body.collections,
 			importedEntries,
 		});
@@ -93,11 +92,10 @@ export const POST: APIRoute = async ({ request, locals }) => {
 export async function rewriteUrls(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
-	getProvider: (id: string) => MediaProvider | undefined,
 	{
 		collections,
 		importedEntries,
-	}: { collections?: string[]; importedEntries?: ReadonlySet<string> } = {},
+	}: { collections?: string[]; importedEntries?: ReadonlyMap<string, number> } = {},
 	markUsageCollectionStale: typeof markContentMediaUsageCollectionStaleSafely = markContentMediaUsageCollectionStaleSafely,
 ): Promise<RewriteUrlsResult> {
 	const { SchemaRegistry } = await import("#schema/registry.js");
@@ -152,14 +150,13 @@ export async function rewriteUrls(
 			const tableName = `ec_${collection.slug}`;
 
 			try {
-				// Query all rows
-				const rows = await sql<{ id: string; [key: string]: unknown }>`
-				SELECT * FROM ${sql.ref(tableName)}
-				WHERE deleted_at IS NULL
-			`.execute(db);
-
-				for (const row of rows.rows) {
-					if (importedEntries && !importedEntries.has(`${collection.slug}:${row.id}`)) continue;
+				const columns = [...portableTextFields, ...stringFields, ...mediaFields].map(
+					(field) => field.slug,
+				);
+				for await (const row of rewriteCandidates(db, tableName, columns)) {
+					const createdVersion = importedEntries?.get(`${collection.slug}:${row.id}`);
+					if (createdVersion !== undefined && createdVersion !== row.version) continue;
+					const media = createdVersion === undefined ? undefined : importedMedia;
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};
 					let rowUrlsRewritten = 0;
@@ -176,7 +173,7 @@ export async function rewriteUrls(
 							) as PortableTextBlock[];
 							if (!Array.isArray(blocks)) continue;
 
-							const rewriteResult = rewritePortableTextUrls(blocks, urlMap, baseMap, importedMedia);
+							const rewriteResult = rewritePortableTextUrls(blocks, urlMap, baseMap, media);
 
 							if (rewriteResult.changed) {
 								updates[field.slug] = JSON.stringify(blocks);
@@ -220,15 +217,14 @@ export async function rewriteUrls(
 						const source = extractMediaUrl(raw);
 						const newUrl = findMatchingUrl(source, urlMap, baseMap);
 						if (!newUrl) continue;
-						const localMedia = importedMedia.get(newUrl);
-						// Normalize into a proper MediaValue instead of storing a bare URL
-						try {
-							const normalized = localMedia
-								? withEntryMetadata(localMedia, value)
-								: await normalizeMediaValue(newUrl, getProvider);
-							updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
-						} catch {
-							updates[field.slug] = newUrl;
+						const localMedia = media?.get(newUrl);
+						if (localMedia) {
+							updates[field.slug] = JSON.stringify(withEntryMetadata(localMedia, value));
+						} else if (source !== raw) {
+							const entry = typeof value === "string" ? JSON.parse(value) : value;
+							updates[field.slug] = JSON.stringify({ ...entry, src: newUrl });
+						} else {
+							updates[field.slug] = JSON.stringify({ provider: "external", id: "", src: newUrl });
 						}
 						rowUpdated = true;
 						rowUrlsRewritten++;
@@ -236,16 +232,15 @@ export async function rewriteUrls(
 
 					if (rowUpdated) {
 						try {
-							// Build update query dynamically
-							// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Kysely dynamic table requires type assertion
-							let query = db.updateTable(tableName as any).where("id", "=", row.id);
-
-							for (const [key, value] of Object.entries(updates)) {
-								// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Kysely dynamic column update requires type assertion
-								query = query.set({ [key]: value } as any);
-							}
-
-							await query.execute();
+							const assignments = Object.entries(updates).map(
+								([key, value]) => sql`${sql.ref(key)} = ${value}`,
+							);
+							const written = await sql`
+								UPDATE ${sql.ref(tableName)}
+								SET ${sql.join(assignments)}, version = version + 1
+								WHERE id = ${row.id} AND version = ${row.version} AND deleted_at IS NULL
+							`.execute(db);
+							if (written.numAffectedRows === 0n) continue;
 
 							result.updated++;
 							result.urlsRewritten += rowUrlsRewritten;
@@ -278,6 +273,23 @@ export async function rewriteUrls(
 	}
 
 	return result;
+}
+
+// Split exports can reference a later attachment from any earlier entry.
+// Page through just the fields that may contain URLs, including ungranted rows.
+async function* rewriteCandidates(db: EmDashHandlers["db"], table: string, columns: string[]) {
+	const projection = sql.join(columns.map((column) => sql.ref(column)));
+	let cursor: string | undefined;
+	while (true) {
+		const page = await sql<{ id: string; version: number; [key: string]: unknown }>`
+			SELECT id, version, ${projection} FROM ${sql.ref(table)}
+			WHERE deleted_at IS NULL ${cursor === undefined ? sql`` : sql`AND id > ${cursor}`}
+			ORDER BY id LIMIT ${SQL_BATCH_SIZE}
+		`.execute(db);
+		yield* page.rows;
+		if (page.rows.length < SQL_BATCH_SIZE) return;
+		cursor = page.rows.at(-1)!.id;
+	}
 }
 
 function hasThirdPartyProvider(value: unknown): boolean {
