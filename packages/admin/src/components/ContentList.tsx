@@ -320,8 +320,11 @@ export function ContentList({
 	const { t, i18n: lingui } = useLingui();
 	const pluginAdmins = usePluginAdmins();
 	const [localView, setLocalView] = React.useState<ContentListView>("all");
-	const activeTab = (onViewChange && view) || localView;
-	const setActiveTab = onViewChange ?? setLocalView;
+	const activeTab = view ?? localView;
+	const setActiveTab = (next: ContentListView) => {
+		if (view === undefined) setLocalView(next);
+		onViewChange?.(next);
+	};
 	const [searchQuery, setSearchQuery] = React.useState("");
 	const [page, setPage] = React.useState(0);
 	const [selectedIds, setSelectedIds] = React.useState<Set<string>>(() => new Set());

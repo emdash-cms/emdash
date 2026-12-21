@@ -569,8 +569,11 @@ export function Redirects({ view, onViewChange }: RedirectsProps = {}) {
 	const queryClient = useQueryClient();
 	const toastManager = useKumoToastManager();
 	const [localView, setLocalView] = useState<RedirectsView>("redirects");
-	const tab = (onViewChange && view) || localView;
-	const setTab = onViewChange ?? setLocalView;
+	const tab = view ?? localView;
+	const setTab = (next: RedirectsView) => {
+		if (view === undefined) setLocalView(next);
+		onViewChange?.(next);
+	};
 	const [search, setSearch] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 	const [filterEnabled, setFilterEnabled] = useState<string>("all");
