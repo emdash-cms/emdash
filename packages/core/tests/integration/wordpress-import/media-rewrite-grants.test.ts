@@ -23,6 +23,8 @@ import {
 const actor = { id: "importer", email: "importer@example.com", name: "Importer", role: 50 };
 const source = "https://wordpress.example/uploads/photo.jpg";
 const storageKey = "01MEDIA-photo.jpg";
+const REWRITE_BATCH_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_REWRITE_BATCH_ID = "22222222-2222-4222-8222-222222222222";
 
 function requestContext(db: Kysely<Database>, body: unknown): APIContext {
 	const request = new Request("http://localhost/_emdash/api/import/wordpress/rewrite-urls", {
@@ -90,15 +92,19 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 
 	it("issues one-day actor-bound grants and rejects tampering, other actors, ordinary preview tokens, and expiry", async () => {
 		const { db } = ctx;
-		const grant = (await signCreatedEntries(db, actor.id, new Map([["posts:post-1", 3]])))[0]!;
-		const verified = await readCreatedEntries(db, actor.id, [grant]);
+		const grant = (
+			await signCreatedEntries(db, actor.id, new Map([["posts:post-1", 3]]), REWRITE_BATCH_ID)
+		)[0]!;
+		const verified = await readCreatedEntries(db, actor.id, [grant], REWRITE_BATCH_ID);
 		expect(verified.rejected).toBe(0);
 		expect(verified.entries).toEqual(new Map([["posts:post-1", 3]]));
 		const [grantPayload, grantSignature] = grant.split(".");
 		const tampered = `${grantPayload}.${grantSignature![0] === "A" ? "B" : "A"}${grantSignature!.slice(1)}`;
-		const tamperedResult = await readCreatedEntries(db, actor.id, [tampered]);
+		const tamperedResult = await readCreatedEntries(db, actor.id, [tampered], REWRITE_BATCH_ID);
 		expect(tamperedResult.rejected).toBe(1);
-		expect((await readCreatedEntries(db, "another-actor", [grant])).rejected).toBe(1);
+		expect(
+			(await readCreatedEntries(db, "another-actor", [grant], REWRITE_BATCH_ID)).rejected,
+		).toBe(1);
 
 		const { previewSecret } = await resolveSecretsCached(db);
 		const ordinary = await generatePreviewToken({
@@ -106,14 +112,14 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			expiresIn: "1d",
 			secret: previewSecret,
 		});
-		expect((await readCreatedEntries(db, actor.id, [ordinary])).rejected).toBe(1);
+		expect((await readCreatedEntries(db, actor.id, [ordinary], REWRITE_BATCH_ID)).rejected).toBe(1);
 		const expired = await generatePreviewToken({
 			contentId: JSON.stringify({ actorId: actor.id, entries: [["posts:post-1", 3]] }),
 			expiresIn: -1,
 			secret: `emdash:wordpress-rewrite:v1:${previewSecret}`,
 		});
-		expect((await readCreatedEntries(db, actor.id, [expired])).rejected).toBe(1);
-		const emptyScope = await readCreatedEntries(db, actor.id, []);
+		expect((await readCreatedEntries(db, actor.id, [expired], REWRITE_BATCH_ID)).rejected).toBe(1);
+		const emptyScope = await readCreatedEntries(db, actor.id, [], REWRITE_BATCH_ID);
 		expect(emptyScope.rejected).toBe(0);
 		expect(emptyScope.entries).toEqual(new Map());
 	});
@@ -153,12 +159,18 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			},
 		);
 		const grant = (
-			await signCreatedEntries(db, actor.id, new Map([["posts:" + fresh.id, fresh.version]]))
+			await signCreatedEntries(
+				db,
+				actor.id,
+				new Map([["posts:" + fresh.id, fresh.version]]),
+				REWRITE_BATCH_ID,
+			)
 		)[0]!;
 		const response = await POST(
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [grant],
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(response.status).toBe(200);
@@ -258,14 +270,15 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: refreshedTokens,
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(staleGrantResponse.status).toBe(200);
 		const staleResult = (await staleGrantResponse.json()).data;
 		expect(
-			(await readCreatedEntries(db, actor.id, staleResult.rewriteTokens)).entries.has(
-				`posts:${fresh.id}`,
-			),
+			(
+				await readCreatedEntries(db, actor.id, staleResult.rewriteTokens, REWRITE_BATCH_ID)
+			).entries.has(`posts:${fresh.id}`),
 		).toBe(false);
 		const edited = await db
 			.selectFrom("ec_posts")
@@ -283,7 +296,12 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			"concurrent",
 		);
 		const grant = (
-			await signCreatedEntries(originalDb, actor.id, new Map([["posts:" + post.id, 1]]))
+			await signCreatedEntries(
+				originalDb,
+				actor.id,
+				new Map([["posts:" + post.id, 1]]),
+				REWRITE_BATCH_ID,
+			)
 		)[0]!;
 		const editorBody = JSON.stringify([{ _type: "block", children: [{ text: "Editor choice" }] }]);
 		let selectedPost = false;
@@ -315,6 +333,7 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			requestContext(originalDb.withPlugin(interleave), {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [grant],
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(response.status).toBe(200);
@@ -400,16 +419,27 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			.where("id", "=", old.id)
 			.executeTakeFirstOrThrow();
 		const grantA = (
-			await signCreatedEntries(db, actor.id, new Map([["posts:" + a.id, a.version]]))
+			await signCreatedEntries(
+				db,
+				actor.id,
+				new Map([["posts:" + a.id, a.version]]),
+				REWRITE_BATCH_ID,
+			)
 		)[0]!;
 		const grantB = (
-			await signCreatedEntries(db, actor.id, new Map([["posts:" + b.id, b.version]]))
+			await signCreatedEntries(
+				db,
+				actor.id,
+				new Map([["posts:" + b.id, b.version]]),
+				OTHER_REWRITE_BATCH_ID,
+			)
 		)[0]!;
 
 		const firstResponse = await POST(
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [grantA],
+				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
 			}),
 		);
@@ -445,20 +475,24 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [...firstResult.rewriteTokens, grantB],
+				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
 			}),
 		);
 		expect(secondResponse.status).toBe(200);
+		expect((await secondResponse.clone().json()).data.errors).toHaveLength(1);
 		const afterB = await db
 			.selectFrom("ec_posts")
 			.select("body")
 			.where("id", "=", b.id)
 			.executeTakeFirstOrThrow();
 		expect(firstImage(afterB.body)).toMatchObject({
-			width: media.width,
-			height: media.height,
-			asset: { provider: "local", _ref: media.id },
+			asset: {
+				provider: "external",
+				_ref: "oldWPsource",
+			},
 		});
+		expect(firstImage(afterB.body)).not.toHaveProperty("width");
 
 		const legacyResponse = await POST(
 			requestContext(db, { urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` } }),
@@ -509,6 +543,7 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 				db,
 				actor.id,
 				new Map([[`posts:${validPost.id}`, validPost.version]]),
+				REWRITE_BATCH_ID,
 			)
 		)[0]!;
 		const { previewSecret } = await resolveSecretsCached(db);
@@ -521,6 +556,7 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [validGrant, expiredGrant],
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(response.status).toBe(200);
@@ -559,12 +595,18 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			"wrong-collection",
 		);
 		const grant = (
-			await signCreatedEntries(db, actor.id, new Map([["other:" + post.id, post.version]]))
+			await signCreatedEntries(
+				db,
+				actor.id,
+				new Map([["other:" + post.id, post.version]]),
+				REWRITE_BATCH_ID,
+			)
 		)[0]!;
 		const response = await POST(
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: [grant],
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(response.status).toBe(200);
@@ -600,6 +642,7 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			requestContext(db, {
 				urlMap: { [source]: `/_emdash/api/media/file/${storageKey}` },
 				rewriteTokens: ["not-a-grant"],
+				rewriteBatchId: REWRITE_BATCH_ID,
 			}),
 		);
 		expect(response.status).toBe(200);

@@ -7,6 +7,7 @@ import { SQL_BATCH_SIZE } from "#utils/chunks.js";
 
 const scope = z.object({
 	actorId: z.string(),
+	rewriteBatchId: z.string().uuid(),
 	entries: z.array(z.tuple([z.string(), z.number().int().positive()])),
 });
 
@@ -37,6 +38,7 @@ export async function signCreatedEntries(
 	db: EmDashHandlers["db"],
 	actorId: string,
 	entries: ReadonlyMap<string, number>,
+	rewriteBatchId: string,
 ) {
 	if (!entries.size) return [];
 	const secret = await rewriteSecret(db);
@@ -46,7 +48,7 @@ export async function signCreatedEntries(
 		const chunk = values.slice(offset, offset + SQL_BATCH_SIZE);
 		tokens.push(
 			await generatePreviewToken({
-				contentId: JSON.stringify({ actorId, entries: chunk }),
+				contentId: JSON.stringify({ actorId, rewriteBatchId, entries: chunk }),
 				expiresIn: "1d",
 				secret,
 			}),
@@ -59,6 +61,7 @@ export async function readCreatedEntries(
 	db: EmDashHandlers["db"],
 	actorId: string,
 	tokens: string[],
+	expectedBatchId: string | undefined,
 ) {
 	const entries = new Map<string, number>();
 	let rejected = 0;
@@ -72,7 +75,12 @@ export async function readCreatedEntries(
 		}
 		try {
 			const grant = scope.safeParse(JSON.parse(result.payload.cid));
-			if (!grant.success || grant.data.actorId !== actorId) {
+			if (
+				!grant.success ||
+				grant.data.actorId !== actorId ||
+				expectedBatchId === undefined ||
+				grant.data.rewriteBatchId !== expectedBatchId
+			) {
 				rejected++;
 				continue;
 			}

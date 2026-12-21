@@ -76,7 +76,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		const read =
 			body.rewriteTokens === undefined
 				? undefined
-				: await readCreatedEntries(emdash.db, user!.id, body.rewriteTokens);
+				: await readCreatedEntries(emdash.db, user!.id, body.rewriteTokens, body.rewriteBatchId);
 		const importedEntries = read?.entries;
 		const result = await rewriteUrls(emdash.db, body.urlMap, {
 			collections: body.collections,
@@ -88,15 +88,18 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				collection: "*",
 				id: "*",
 				error:
-					"Some import metadata grants were invalid or expired and were ignored. URL-only rewriting remains available.",
+					"Some import metadata grants were invalid or expired, including grants from a different or unspecified import batch. They were ignored; URL-only rewriting remains available.",
 			});
 		}
 		if (body.rewriteTokens !== undefined) {
-			result.rewriteTokens = await signCreatedEntries(
-				emdash.db,
-				user!.id,
-				importedEntries ?? new Map(),
-			);
+			result.rewriteTokens = body.rewriteBatchId
+				? await signCreatedEntries(
+						emdash.db,
+						user!.id,
+						importedEntries ?? new Map(),
+						body.rewriteBatchId,
+					)
+				: [];
 		}
 
 		return apiSuccess(result);

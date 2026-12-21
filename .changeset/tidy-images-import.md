@@ -3,6 +3,6 @@
 "@emdash-cms/admin": patch
 ---
 
-Fixes WordPress imports so newly created entries receive local image references, dimensions, and low-quality placeholders, allowing responsive rendering to generate `srcset`. Metadata updates are limited to verified import-created entries that editors have not changed; matching URLs in other entries can still be localized without replacing their existing dimensions or placeholders. Entry filenames and descriptions are retained, and missing filenames stay unset.
+Fixes new WordPress imports so unchanged entries created by the import receive local media IDs, dimensions, and low-quality placeholders, allowing responsive images to generate `srcset`. For split WXR exports, use **Continue This Split Import** on the same page. **Import Another File** starts an independent import.
 
-For split WXR exports, use **Import Another File** on the same page for the same site. The page retains and refreshes one-day rewrite authorizations so inline references can receive metadata when their attachments arrive in later parts. Signing and metadata requests are batched for large imports. Acknowledged progress is saved after each response, and failed metadata requests show errors while the final URL-only rewrite is still attempted. Invalid or expired authorizations also show warnings. Attachment-only imports leave menus and site settings unchanged. Upgrading does not repair old imports, and missing cross-part featured-image associations are not reconstructed.
+Imports with URL rewrite failures report errors on completion and retain acknowledged counts and warnings. Upgrading does not repair previous imports or reconstruct missing cross-part featured-image associations.

@@ -147,7 +147,8 @@ describe("executeWxrImport", () => {
 			});
 		});
 		const tokens = ["a", "b", "c"];
-		const rewritten = await rewriteContentUrls({}, undefined, tokens);
+		const rewriteBatchId = "11111111-1111-4111-8111-111111111111";
+		const rewritten = await rewriteContentUrls({}, undefined, tokens, undefined, rewriteBatchId);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(rewritten).toMatchObject({
 			updated: 5,
@@ -155,8 +156,12 @@ describe("executeWxrImport", () => {
 			rewriteTokens: ["fresh-a", "fresh-b", "fresh-c"],
 		});
 		const bodies = fetch.mock.calls.map(([, init]) => requestBody(init));
-		expect(bodies[0]).toMatchObject({ metadataOnly: true, rewriteTokens: tokens });
-		expect(bodies[1]).toEqual({ urlMap: {} });
+		expect(bodies[0]).toMatchObject({
+			metadataOnly: true,
+			rewriteTokens: tokens,
+			rewriteBatchId,
+		});
+		expect(bodies[1]).toEqual({ urlMap: {}, rewriteBatchId });
 	});
 
 	it("replaces the entire consumed batch when the server revokes its scopes", async () => {
@@ -248,11 +253,15 @@ describe("executeWxrImport", () => {
 			)
 			.mockRejectedValueOnce(new Error("final rewrite unavailable"));
 		const progress: string[][][] = [];
-		await expect(
-			rewriteContentUrls({}, undefined, ["old"], (consumed, replacements) =>
-				progress.push([[...consumed], [...replacements]]),
-			),
-		).rejects.toThrow("final rewrite unavailable");
+		const rewritten = await rewriteContentUrls({}, undefined, ["old"], (consumed, replacements) =>
+			progress.push([[...consumed], [...replacements]]),
+		);
+		expect(rewritten).toMatchObject({
+			updated: 1,
+			urlsRewritten: 1,
+			rewriteTokens: ["fresh"],
+			errors: [{ collection: "*", id: "*", error: "final rewrite unavailable" }],
+		});
 		expect(progress).toEqual([[["old"], ["fresh"]]]);
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
@@ -263,8 +272,22 @@ describe("executeWxrImport", () => {
 			.mockResolvedValueOnce(
 				response({ updated: 1, byCollection: {}, urlsRewritten: 1, errors: [] }),
 			);
-		await rewriteContentUrls({}, undefined, []);
+		const rewritten = await rewriteContentUrls({}, undefined, []);
 		expect(fetch).toHaveBeenCalledTimes(1);
+		expect(rewritten).toMatchObject({
+			updated: 1,
+			urlsRewritten: 1,
+			errors: [],
+			rewriteTokens: [],
+		});
+	});
+
+	it("returns a structured error when the legacy request fails without tokens", async () => {
+		vi.spyOn(globalThis, "fetch").mockRejectedValueOnce(new Error("legacy rewrite unavailable"));
+		await expect(rewriteContentUrls({}, undefined, [])).resolves.toMatchObject({
+			errors: [{ collection: "*", id: "*", error: "legacy rewrite unavailable" }],
+			rewriteTokens: [],
+		});
 	});
 
 	describe("executeWpPluginImport", () => {

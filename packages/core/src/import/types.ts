@@ -334,6 +334,7 @@ export interface PostTypeMapping {
 
 /** Import configuration */
 export interface ImportConfig {
+	rewriteBatchId?: string;
 	postTypeMappings: Record<string, PostTypeMapping>;
 	skipExisting?: boolean;
 }

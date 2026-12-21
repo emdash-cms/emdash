@@ -26,9 +26,11 @@ import {
 } from "../../utils/test-db.js";
 
 const ACTOR_ID = "importer";
+const REWRITE_BATCH_ID = "11111111-1111-4111-8111-111111111111";
 const CONFIG = {
 	postTypeMappings: { post: { collection: "post", enabled: true } },
 	skipExisting: true,
+	rewriteBatchId: REWRITE_BATCH_ID,
 };
 const EMPTY_TAXONOMY_PLAN: TaxonomyImportPlan = {
 	termsCreated: {},
@@ -194,6 +196,7 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 			rewriteRequest(ctx.db, emdash, {
 				urlMap: { [splitImage]: `/_emdash/api/media/file/${media.storageKey}` },
 				rewriteTokens: firstResult.rewriteTokens,
+				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
 			}),
 		);
@@ -213,6 +216,7 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 			rewriteRequest(ctx.db, emdash, {
 				urlMap: { [splitImageB]: `/_emdash/api/media/file/${mediaB.storageKey}` },
 				rewriteTokens: refreshedRewriteTokens,
+				rewriteBatchId: REWRITE_BATCH_ID,
 				metadataOnly: true,
 			}),
 		);
@@ -259,9 +263,9 @@ describeEachDialect("WordPress import media rewrite grant issuance", (dialect) =
 
 	it("signs and reads more than ten thousand entries in bounded tokens", async () => {
 		const entries = new Map(Array.from({ length: 10001 }, (_, i) => [`post:${i}`, i + 1]));
-		const tokens = await signCreatedEntries(ctx.db, ACTOR_ID, entries);
+		const tokens = await signCreatedEntries(ctx.db, ACTOR_ID, entries, REWRITE_BATCH_ID);
 		expect(tokens.length).toBeGreaterThan(1);
-		const read = await readCreatedEntries(ctx.db, ACTOR_ID, tokens);
+		const read = await readCreatedEntries(ctx.db, ACTOR_ID, tokens, REWRITE_BATCH_ID);
 		expect(read.rejected).toBe(0);
 		expect(read.entries).toEqual(entries);
 	});
@@ -276,7 +280,7 @@ async function expectOnlyNewRowGrant(
 	const created = await repo.findBySlug("post", "new", "en");
 	expect(existing).toBeDefined();
 	expect(created).toBeDefined();
-	const verified = await readCreatedEntries(db, ACTOR_ID, grants ?? []);
+	const verified = await readCreatedEntries(db, ACTOR_ID, grants ?? [], REWRITE_BATCH_ID);
 	expect(verified.rejected).toBe(0);
 	expect(verified.entries).toEqual(new Map([[`post:${created!.id}`, created!.version]]));
 	expect(verified.entries.has(`post:${existing!.id}`)).toBe(false);

@@ -143,6 +143,7 @@ export interface AuthorMapping {
 }
 
 export interface ImportConfig {
+	rewriteBatchId?: string;
 	postTypeMappings: Record<
 		string,
 		{
@@ -736,6 +737,7 @@ export async function rewriteContentUrls(
 	collections?: string[],
 	rewriteTokens?: string[],
 	onTokenProgress?: (consumed: readonly string[], replacement: readonly string[]) => void,
+	rewriteBatchId?: string,
 ): Promise<RewriteUrlsResult> {
 	const combined: RewriteUrlsResult = {
 		updated: 0,
@@ -753,16 +755,6 @@ export async function rewriteContentUrls(
 	};
 
 	const tokens = [...new Set(rewriteTokens ?? [])];
-	if (tokens.length === 0) {
-		const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ urlMap, collections }),
-		});
-		merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
-		return combined;
-	}
-
 	const refreshedTokens: string[] = [];
 	for (let offset = 0; offset < tokens.length; offset += 4) {
 		const batch = tokens.slice(offset, offset + 4);
@@ -775,6 +767,7 @@ export async function rewriteContentUrls(
 					urlMap,
 					collections,
 					rewriteTokens: batch,
+					rewriteBatchId,
 					metadataOnly: true,
 				}),
 			});
@@ -797,12 +790,18 @@ export async function rewriteContentUrls(
 		onTokenProgress?.(batch, replacements);
 	}
 
-	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ urlMap, collections }),
-	});
-	merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
+	try {
+		const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ urlMap, collections, rewriteBatchId }),
+		});
+		merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
+	} catch (error) {
+		const message =
+			error instanceof Error && error.message ? error.message : i18n._(msg`Failed to rewrite URLs`);
+		combined.errors.push({ collection: "*", id: "*", error: message });
+	}
 	combined.rewriteTokens = refreshedTokens;
 	return combined;
 }

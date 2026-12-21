@@ -1147,7 +1147,13 @@ export async function importContent(
 		result.missingTaxonomies = taxonomyPlan.missingTaxonomies;
 	}
 
-	if (actorId) result.rewriteTokens = await signCreatedEntries(emdash.db, actorId, createdEntries);
+	if (actorId && config.rewriteBatchId)
+		result.rewriteTokens = await signCreatedEntries(
+			emdash.db,
+			actorId,
+			createdEntries,
+			config.rewriteBatchId,
+		);
 	result.success = result.errors.length === 0;
 	return { result, contentIdMap, collectionByWpId };
 }

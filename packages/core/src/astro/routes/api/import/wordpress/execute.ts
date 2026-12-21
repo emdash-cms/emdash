@@ -82,6 +82,7 @@ export interface ImportConfig {
 	locale?: string;
 	/** Whether to import the export's menus. Defaults to true. */
 	importMenus?: boolean;
+	rewriteBatchId?: string;
 }
 
 export interface ImportResult {
@@ -703,7 +704,13 @@ export async function importContent(
 		}
 	}
 
-	if (actorId) result.rewriteTokens = await signCreatedEntries(emdash.db, actorId, createdEntries);
+	if (actorId && config.rewriteBatchId)
+		result.rewriteTokens = await signCreatedEntries(
+			emdash.db,
+			actorId,
+			createdEntries,
+			config.rewriteBatchId,
+		);
 	result.success = result.errors.length === 0;
 	return result;
 }

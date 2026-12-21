@@ -15,6 +15,9 @@ import {
 	type DialectTestContext,
 } from "../../utils/test-db.js";
 
+const REWRITE_BATCH_ID = "11111111-1111-4111-8111-111111111111";
+const OTHER_REWRITE_BATCH_ID = "22222222-2222-4222-8222-222222222222";
+
 describeEachDialect("WordPress URL rewriting", (dialect) => {
 	let ctx: DialectTestContext;
 	const oldUrl = "https://wordpress.example/wp-content/uploads/hero.jpg";
@@ -235,13 +238,25 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await insertEntry("fresh");
 		vi.useFakeTimers({ toFake: ["Date"] });
 		try {
-			const expired = await signCreatedEntries(ctx.db, "admin", new Map([["posts:expired", 1]]));
+			const expired = await signCreatedEntries(
+				ctx.db,
+				"admin",
+				new Map([["posts:expired", 1]]),
+				REWRITE_BATCH_ID,
+			);
 			vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
-			const fresh = await signCreatedEntries(ctx.db, "admin", new Map([["posts:fresh", 1]]));
-			const { entries: importedEntries, rejected } = await readCreatedEntries(ctx.db, "admin", [
-				...expired,
-				...fresh,
-			]);
+			const fresh = await signCreatedEntries(
+				ctx.db,
+				"admin",
+				new Map([["posts:fresh", 1]]),
+				REWRITE_BATCH_ID,
+			);
+			const { entries: importedEntries, rejected } = await readCreatedEntries(
+				ctx.db,
+				"admin",
+				[...expired, ...fresh],
+				REWRITE_BATCH_ID,
+			);
 			expect(rejected).toBe(1);
 			const result = await rewriteUrls(ctx.db, urlMap, { importedEntries });
 			expect(result.updated).toBe(2);
@@ -280,30 +295,51 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			('fresh', 'fresh', 'published', ${JSON.stringify(blocks)}, ${JSON.stringify(media)}, ${oldUrl})`.execute(
 			ctx.db,
 		);
-		const rewrite = (rewriteTokens?: string[], metadataOnly = false) => {
+		const rewrite = (rewriteTokens?: string[], metadataOnly = false, rewriteBatchId?: string) => {
 			const context = {
 				request: new Request("http://localhost/_emdash/api/import/wordpress/rewrite-urls", {
 					method: "POST",
 					headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
-					body: JSON.stringify({ urlMap, rewriteTokens, metadataOnly }),
+					body: JSON.stringify({ urlMap, rewriteTokens, metadataOnly, rewriteBatchId }),
 				}),
 				locals: { emdash: { db: ctx.db }, user: { id: "test-admin", role: 50 } },
 			};
 			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- only the request and locals are used by the route
 			return POST(context as unknown as Parameters<typeof POST>[0]);
 		};
-		const tokens = await signCreatedEntries(ctx.db, "test-admin", new Map([["posts:fresh", 1]]));
+		const tokens = await signCreatedEntries(
+			ctx.db,
+			"test-admin",
+			new Map([["posts:fresh", 1]]),
+			REWRITE_BATCH_ID,
+		);
 		const wrongActor = await rewrite(
-			await signCreatedEntries(ctx.db, "another-admin", new Map([["posts:fresh", 1]])),
+			await signCreatedEntries(
+				ctx.db,
+				"another-admin",
+				new Map([["posts:fresh", 1]]),
+				REWRITE_BATCH_ID,
+			),
 			true,
 		);
 		expect(wrongActor.status).toBe(200);
 		expect((await wrongActor.json()).data.errors).toHaveLength(1);
-		const authorized = await rewrite([...tokens, "invalid"], true);
+		const wrongBatch = await rewrite(tokens, true, OTHER_REWRITE_BATCH_ID);
+		expect(wrongBatch.status).toBe(200);
+		expect((await wrongBatch.json()).data.errors).toHaveLength(1);
+		const missingBatch = await rewrite(tokens, true, undefined);
+		expect(missingBatch.status).toBe(200);
+		expect((await missingBatch.json()).data.errors).toHaveLength(1);
+		const authorized = await rewrite([...tokens, "invalid"], true, REWRITE_BATCH_ID);
 		expect(authorized.status).toBe(200);
 		const scoped = (await authorized.json()).data;
 		expect(scoped.errors).toHaveLength(1);
-		const scopedEntries = await readCreatedEntries(ctx.db, "test-admin", scoped.rewriteTokens);
+		const scopedEntries = await readCreatedEntries(
+			ctx.db,
+			"test-admin",
+			scoped.rewriteTokens,
+			REWRITE_BATCH_ID,
+		);
 		expect(scopedEntries.rejected).toBe(0);
 		expect(scopedEntries.entries).toEqual(new Map([["posts:fresh", 2]]));
 		expect((await rewrite()).status).toBe(200);

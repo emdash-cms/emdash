@@ -1,64 +1,55 @@
-const TRAILING_SLASHES = /\/+$/;
+export function createRewriteBatchId(): string | undefined {
+	const crypto = globalThis.crypto;
+	if (crypto?.randomUUID) return crypto.randomUUID();
+	if (!crypto?.getRandomValues) return undefined;
 
-/**
- * Normalize a WordPress site URL for the lifetime of one import page.
- * Query strings and fragments are request-specific; the origin and path
- * identify the site whose grants may be used together.
- */
-export function normalizeImportSiteUrl(siteUrl: string): string | undefined {
-	try {
-		const url = new URL(siteUrl);
-		if (url.protocol !== "https:" && url.protocol !== "http:") return undefined;
-		return `${url.origin}${url.pathname.replace(TRAILING_SLASHES, "")}`;
-	} catch {
-		return undefined;
-	}
+	const bytes = crypto.getRandomValues(new Uint8Array(16));
+	bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+	bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+	const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
+	return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10).join("")}`;
 }
 
 /**
- * Keeps media rewrite grants available while importing split WXR files.
- * This is intentionally an in-memory store: grants must not survive closing
- * the page, and grants from different WordPress sites must not mix.
+ * Keeps media rewrite grants for operator-selected split-import batches.
+ * Grants live only in memory for the page's lifetime and are keyed by batch ID.
  */
 export class MediaImportGrantStore {
-	private readonly grantsBySite = new Map<string, Set<string>>();
+	private readonly grantsByBatch = new Map<string, Set<string>>();
 
-	add(siteUrl: string, grants: readonly string[] | undefined): string[] {
-		const site = normalizeImportSiteUrl(siteUrl);
-		if (!site) return [...new Set(grants ?? [])];
-		let siteGrants = this.grantsBySite.get(site);
-		if (!siteGrants) {
-			siteGrants = new Set<string>();
-			this.grantsBySite.set(site, siteGrants);
+	add(batchId: string | undefined, grants: readonly string[] | undefined): string[] {
+		if (!batchId) return [];
+		let batchGrants = this.grantsByBatch.get(batchId);
+		if (!batchGrants) {
+			batchGrants = new Set<string>();
+			this.grantsByBatch.set(batchId, batchGrants);
 		}
-		for (const grant of grants ?? []) siteGrants.add(grant);
-		return [...siteGrants];
+		for (const grant of grants ?? []) batchGrants.add(grant);
+		return [...batchGrants];
 	}
 
-	replace(siteUrl: string, grants: readonly string[] | undefined): string[] {
-		const site = normalizeImportSiteUrl(siteUrl);
-		if (!site) return [...new Set(grants ?? [])];
-		const siteGrants = new Set(grants ?? []);
-		this.grantsBySite.set(site, siteGrants);
-		return [...siteGrants];
+	replace(batchId: string | undefined, grants: readonly string[] | undefined): string[] {
+		if (!batchId) return [];
+		const batchGrants = new Set(grants ?? []);
+		this.grantsByBatch.set(batchId, batchGrants);
+		return [...batchGrants];
 	}
 
 	replaceConsumed(
-		siteUrl: string,
+		batchId: string | undefined,
 		consumed: readonly string[],
 		replacements: readonly string[],
-	): string[] | undefined {
-		const site = normalizeImportSiteUrl(siteUrl);
-		if (!site) return undefined;
-		const siteGrants = this.grantsBySite.get(site) ?? new Set<string>();
-		for (const token of consumed) siteGrants.delete(token);
-		for (const token of replacements) siteGrants.add(token);
-		this.grantsBySite.set(site, siteGrants);
-		return [...siteGrants];
+	): string[] {
+		if (!batchId) return [];
+		const batchGrants = this.grantsByBatch.get(batchId) ?? new Set<string>();
+		for (const token of consumed) batchGrants.delete(token);
+		for (const token of replacements) batchGrants.add(token);
+		this.grantsByBatch.set(batchId, batchGrants);
+		return [...batchGrants];
 	}
 
-	get(siteUrl: string): string[] {
-		const site = normalizeImportSiteUrl(siteUrl);
-		return site ? [...(this.grantsBySite.get(site) ?? [])] : [];
+	get(batchId: string | undefined): string[] {
+		if (!batchId) return [];
+		return [...(this.grantsByBatch.get(batchId) ?? [])];
 	}
 }

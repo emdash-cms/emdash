@@ -42,10 +42,13 @@ function makeItem(overrides: Partial<NormalizedItem>): NormalizedItem {
 	};
 }
 
+const REWRITE_BATCH_ID = "11111111-1111-4111-8111-111111111111";
+
 function makeConfig(): WpPluginImportConfig {
 	return {
 		postTypeMappings: { post: { collection: "post", enabled: true } },
 		skipExisting: true,
+		rewriteBatchId: REWRITE_BATCH_ID,
 	};
 }
 
@@ -127,10 +130,15 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		const originalId = first.contentIdMap.get(7);
 		expect(originalId).toBeDefined();
 		const tokens = first.result.rewriteTokens ?? [];
-		const verified = await readCreatedEntries(db, "test-admin", tokens);
+		const verified = await readCreatedEntries(db, "test-admin", tokens, REWRITE_BATCH_ID);
 		expect(verified.rejected).toBe(0);
 		expect(verified.entries).toEqual(new Map([[`post:${originalId}`, 1]]));
-		const badSignature = await readCreatedEntries(db, "test-admin", [`x${tokens[0]}`]);
+		const badSignature = await readCreatedEntries(
+			db,
+			"test-admin",
+			[`x${tokens[0]}`],
+			REWRITE_BATCH_ID,
+		);
 		expect(badSignature.rejected).toBe(1);
 		expect(badSignature.entries.size).toBe(0);
 

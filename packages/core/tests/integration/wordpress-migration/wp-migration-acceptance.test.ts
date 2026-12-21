@@ -188,6 +188,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 		}
 
 		config = {
+			rewriteBatchId: "11111111-1111-4111-8111-111111111111",
 			postTypeMappings: {
 				post: { collection: "post", enabled: true },
 				page: { collection: "page", enabled: true },
@@ -241,6 +242,7 @@ describe("WordPress migration acceptance (#1691)", () => {
 			db,
 			"test-admin",
 			importResult.rewriteTokens ?? [],
+			"11111111-1111-4111-8111-111111111111",
 		);
 		expect(rejected).toBe(0);
 		expect(importedEntries.size).toBe(9);

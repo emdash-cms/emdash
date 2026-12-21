@@ -63,7 +63,7 @@ import {
 	apiPath,
 	withQuery,
 } from "../lib/api";
-import { MediaImportGrantStore } from "../lib/import-media-grants.js";
+import { createRewriteBatchId, MediaImportGrantStore } from "../lib/import-media-grants.js";
 import { cn } from "../lib/utils";
 import { CaretNext } from "./ArrowIcons.js";
 import { MediaImportSummary } from "./MediaImportSummary.js";
@@ -189,6 +189,7 @@ export function WordPressImport() {
 	const [mediaProgress, setMediaProgress] = React.useState<MediaImportProgress | null>(null);
 	const [wpImportProgress, setWpImportProgress] = React.useState<WpImportProgress | null>(null);
 	const mediaGrantStore = React.useRef(new MediaImportGrantStore());
+	const [rewriteBatchId, setRewriteBatchId] = React.useState(createRewriteBatchId);
 
 	// New state for import options
 	const [importMenus, setImportMenus] = React.useState(true);
@@ -349,10 +350,7 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			const rewriteTokens = mediaGrantStore.current.add(
-				analysis?.site.url ?? "",
-				data.rewriteTokens,
-			);
+			const rewriteTokens = mediaGrantStore.current.add(rewriteBatchId, data.rewriteTokens);
 			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
@@ -395,37 +393,25 @@ export function WordPressImport() {
 	// URL rewrite mutation
 	const rewriteMutation = useMutation({
 		mutationFn: (urlMap: Record<string, string>) => {
-			const siteUrl = analysis?.site.url ?? "";
-			const cached = mediaGrantStore.current.get(siteUrl);
+			const cached = mediaGrantStore.current.get(rewriteBatchId);
 			return rewriteContentUrls(
 				urlMap,
 				undefined,
 				cached.length ? cached : (result?.rewriteTokens ?? []),
 				(consumed, replacements) => {
 					const cachedTokens = mediaGrantStore.current.replaceConsumed(
-						siteUrl,
+						rewriteBatchId,
 						consumed,
 						replacements,
 					);
-					setResult((current) => {
-						if (!current) return current;
-						const tokens = cachedTokens
-							? cachedTokens
-							: [
-									...(current.rewriteTokens ?? []).filter((token) => !consumed.includes(token)),
-									...replacements,
-								];
-						return { ...current, rewriteTokens: [...new Set(tokens)] };
-					});
+					setResult((current) => (current ? { ...current, rewriteTokens: cachedTokens } : current));
 				},
+				rewriteBatchId,
 			);
 		},
 		onSuccess: (data) => {
 			setRewriteResult(data);
-			const rewriteTokens = mediaGrantStore.current.replace(
-				analysis?.site.url ?? "",
-				data.rewriteTokens,
-			);
+			const rewriteTokens = mediaGrantStore.current.replace(rewriteBatchId, data.rewriteTokens);
 			setResult((current) =>
 				current
 					? {
@@ -501,10 +487,7 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			const rewriteTokens = mediaGrantStore.current.add(
-				analysis?.site.url ?? "",
-				data.rewriteTokens,
-			);
+			const rewriteTokens = mediaGrantStore.current.add(rewriteBatchId, data.rewriteTokens);
 			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
@@ -662,6 +645,7 @@ export function WordPressImport() {
 		// Build extended config with new options
 		const config: ImportConfig = {
 			postTypeMappings: selections,
+			rewriteBatchId,
 			skipExisting: true,
 			authorMappings: authorMappingsRecord,
 			importMenus: mediaOnly ? false : importMenus,
@@ -728,7 +712,11 @@ export function WordPressImport() {
 		}
 	};
 
-	const handleReset = () => {
+	const resetImport = (continueBatch: boolean) => {
+		if (!continueBatch) {
+			setRewriteBatchId(createRewriteBatchId());
+			mediaGrantStore.current = new MediaImportGrantStore();
+		}
 		setStep("choose");
 		setUrlInput("");
 		setProbeResult(null);
@@ -757,6 +745,9 @@ export function WordPressImport() {
 		setAuthorMappings([]);
 		setEmDashUsers([]);
 	};
+
+	const handleReset = () => resetImport(false);
+	const handleContinueBatch = () => resetImport(true);
 
 	const handleStartMediaImport = () => {
 		if (!analysis) return;
@@ -1085,6 +1076,9 @@ export function WordPressImport() {
 					rewriteResult={rewriteResult}
 					skippedMedia={skipMedia}
 					onReset={handleReset}
+					onContinueBatch={
+						importSource?.type === "wxr" && rewriteBatchId ? handleContinueBatch : undefined
+					}
 				/>
 			)}
 		</div>
@@ -2324,6 +2318,7 @@ function CompleteStep({
 	rewriteResult,
 	skippedMedia,
 	onReset,
+	onContinueBatch,
 }: {
 	result: ImportResult;
 	prepareResult: PrepareResult | null;
@@ -2331,6 +2326,7 @@ function CompleteStep({
 	rewriteResult: RewriteUrlsResult | null;
 	skippedMedia: boolean;
 	onReset: () => void;
+	onContinueBatch?: () => void;
 }) {
 	const hasMediaErrors = mediaResult && mediaResult.failed.length > 0;
 	const hasContentErrors = result.errors.length > 0;
@@ -2586,10 +2582,20 @@ function CompleteStep({
 				</div>
 			)}
 
-			<div className="flex gap-3">
+			{onContinueBatch && (
+				<p className="text-sm text-kumo-subtle">
+					{t`Start an independent import, or continue this batch only with another part of the same trusted export.`}
+				</p>
+			)}
+			<div className="flex flex-wrap gap-3">
 				<Button variant="outline" onClick={onReset}>
 					{t`Import Another File`}
 				</Button>
+				{onContinueBatch && (
+					<Button variant="outline" onClick={onContinueBatch}>
+						{t`Continue This Split Import`}
+					</Button>
+				)}
 				<LinkButton href="/_emdash/admin">{t`Go to Dashboard`}</LinkButton>
 			</div>
 		</div>

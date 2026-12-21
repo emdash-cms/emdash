@@ -1,64 +1,82 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-	MediaImportGrantStore,
-	normalizeImportSiteUrl,
-} from "../../src/lib/import-media-grants.js";
+import { createRewriteBatchId, MediaImportGrantStore } from "../../src/lib/import-media-grants.js";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("createRewriteBatchId", () => {
+	it("creates distinct RFC 4122 version 4 UUIDs without randomUUID", () => {
+		const crypto = globalThis.crypto;
+		vi.stubGlobal("crypto", {
+			getRandomValues: crypto.getRandomValues.bind(crypto),
+			randomUUID: undefined,
+		});
+		const first = createRewriteBatchId();
+		const second = createRewriteBatchId();
+
+		expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(second).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+		expect(first).not.toBe(second);
+	});
+
+	it("returns undefined without Web Crypto", () => {
+		vi.stubGlobal("crypto", undefined);
+		expect(createRewriteBatchId()).toBeUndefined();
+	});
+});
 
 describe("media import grant store", () => {
-	it("normalizes a site URL without losing its base path", () => {
-		expect(normalizeImportSiteUrl("https://example.com/blog/?part=2#media")).toBe(
-			"https://example.com/blog",
-		);
-		expect(normalizeImportSiteUrl("https://example.com/?part=2")).toBe("https://example.com");
+	it("adds and deduplicates grants within an isolated batch", () => {
+		const store = new MediaImportGrantStore();
+		const firstBatch = "batch-one";
+
+		expect(store.add(firstBatch, ["first", "first"])).toEqual(["first"]);
+		expect(store.add(firstBatch, ["second", "first"])).toEqual(["first", "second"]);
+		expect(store.get(firstBatch)).toEqual(["first", "second"]);
 	});
 
-	it("keeps grants across a reset-equivalent next file and deduplicates them", () => {
+	it("does not share grants between batches", () => {
 		const store = new MediaImportGrantStore();
-		const site = "https://example.com/blog/";
+		store.add("batch-one", ["one"]);
+		store.add("batch-two", ["two"]);
 
-		expect(store.add(site, ["first"])).toEqual(["first"]);
-		expect(store.add("https://example.com/blog/?part=2", ["second", "first"])).toEqual([
-			"first",
-			"second",
+		expect(store.get("batch-one")).toEqual(["one"]);
+		expect(store.get("batch-two")).toEqual(["two"]);
+		expect(store.get("batch-new")).toEqual([]);
+	});
+
+	it("replaces all grants for a batch", () => {
+		const store = new MediaImportGrantStore();
+		store.add("batch-one", ["old", "keep"]);
+
+		expect(store.replace("batch-one", ["refreshed", "refreshed"])).toEqual(["refreshed"]);
+		expect(store.get("batch-one")).toEqual(["refreshed"]);
+	});
+
+	it("replaces only consumed grants", () => {
+		const store = new MediaImportGrantStore();
+		store.add("batch-one", ["old-a", "old-b", "keep"]);
+
+		expect(store.replaceConsumed("batch-one", ["old-a", "old-b"], ["new-a", "new-b"])).toEqual([
+			"keep",
+			"new-a",
+			"new-b",
 		]);
-		expect(store.add(site, undefined)).toEqual(["first", "second"]);
+		expect(store.get("batch-two")).toEqual([]);
 	});
 
-	it.each(["", "not a site URL", "mailto:owner@example.com"])(
-		"does not cache grants for an unavailable site URL %s",
-		(site) => {
-			const store = new MediaImportGrantStore();
-			expect(store.add(site, ["current", "current"])).toEqual(["current"]);
-			expect(store.add(site, ["next"])).toEqual(["next"]);
-			expect(store.get(site)).toEqual([]);
-		},
-	);
-
-	it("replaces consumed grants with refreshed proofs", () => {
+	it("does not cache grants without a batch id", () => {
 		const store = new MediaImportGrantStore();
-		store.add("https://example.com", ["old"]);
-		expect(store.replace("https://example.com", ["refreshed"])).toEqual(["refreshed"]);
-		expect(store.get("https://example.com")).toEqual(["refreshed"]);
+		expect(store.add(undefined, ["grant"])).toEqual([]);
+		expect(store.replace(undefined, ["grant"])).toEqual([]);
+		expect(store.replaceConsumed(undefined, [], ["grant"])).toEqual([]);
+		expect(store.get(undefined)).toEqual([]);
 	});
 
-	it("replaces only the consumed grants during a partial refresh", () => {
+	it("does not resurrect grants in a new store instance", () => {
 		const store = new MediaImportGrantStore();
-		store.add("https://example.com", ["old-a", "old-b", "keep"]);
-		expect(
-			store.replaceConsumed("https://example.com", ["old-a", "old-b"], ["new-a", "new-b"]),
-		).toEqual(["keep", "new-a", "new-b"]);
-		expect(store.replaceConsumed("not a site URL", ["keep"], ["new"])).toBeUndefined();
-	});
+		store.add("batch-one", ["old"]);
 
-	it("does not share grants between different sites or base paths", () => {
-		const store = new MediaImportGrantStore();
-		store.add("https://example.com/blog", ["blog-grant"]);
-		store.add("https://other.example.com/blog", ["other-grant"]);
-		store.add("https://example.com/shop", ["shop-grant"]);
-
-		expect(store.get("https://example.com/blog/?part=2")).toEqual(["blog-grant"]);
-		expect(store.get("https://other.example.com/blog")).toEqual(["other-grant"]);
-		expect(store.get("https://example.com/shop")).toEqual(["shop-grant"]);
+		expect(new MediaImportGrantStore().get("batch-one")).toEqual([]);
 	});
 });
