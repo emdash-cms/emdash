@@ -28,6 +28,7 @@ import {
 const firstUrl = "https://wordpress.example/uploads/logo.gif";
 const secondUrl =
 	"https://cdn.wordpress.example/preview/private-grant?token=query-secret#fragment-secret";
+const sourceSecrets = /private-grant|query-secret|fragment-secret/;
 
 function fakeStorage(): Storage {
 	return {
@@ -130,6 +131,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 				meta: { storageKey: media!.storageKey },
 			});
 			expect(beforeSave).not.toHaveProperty("filename");
+			expect(JSON.stringify(beforeSave)).not.toMatch(sourceSecrets);
 			expect(beforeSave).not.toHaveProperty("alt", "Library alt");
 			expect(beforeSave).not.toHaveProperty("caption", "Library caption");
 			expect(beforeSave).not.toHaveProperty("meta.caption", "Library caption");
@@ -148,6 +150,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 				meta: { storageKey: media!.storageKey },
 			});
 			expect(saved).not.toHaveProperty("filename");
+			expect(JSON.stringify(saved)).not.toMatch(sourceSecrets);
 			expect(saved).not.toHaveProperty("alt", "Library alt");
 			expect(saved).not.toHaveProperty("caption", "Library caption");
 			expect(saved).not.toHaveProperty("meta.caption", "Library caption");
@@ -164,9 +167,7 @@ describeEachDialect("WordPress import media hydration", (dialect) => {
 			);
 			expect(liveRevision).toBeDefined();
 			const revisionImage = liveRevision?.data.featured_image;
-			expect(JSON.stringify(revisionImage)).not.toMatch(
-				/private-grant|query-secret|fragment-secret/,
-			);
+			expect(JSON.stringify(revisionImage)).not.toMatch(sourceSecrets);
 			expect(revisionImage).toMatchObject({
 				provider: "local",
 				id: first.imported[0]!.mediaId,
