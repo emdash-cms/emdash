@@ -116,6 +116,7 @@ describe("normalizeMediaValue", () => {
 			expect(result?.meta).not.toHaveProperty("caption", "Provider meta caption");
 
 			const repeated = await normalizeMediaValue(result, getProvider({ local }));
+			expect(local.get).toHaveBeenCalledTimes(1);
 			expect(repeated).toMatchObject({ meta: { preserveDescriptions: true } });
 			if (expectedAlt === undefined) expect(repeated).not.toHaveProperty("alt");
 			else expect(repeated?.alt).toBe(expectedAlt);

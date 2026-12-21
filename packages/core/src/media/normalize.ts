@@ -74,7 +74,8 @@ export async function normalizeMediaValue(
 	// Determine if we need to call the provider
 	const needsDimensions = result.width == null || result.height == null;
 	const needsStorageKey = provider === "local" && !result.meta?.storageKey;
-	const needsFileInfo = !result.mimeType || !result.filename;
+	const needsFileInfo =
+		!result.mimeType || (!result.filename && result.meta?.preserveDescriptions !== true);
 	// LQIP placeholders are immutable facts of the bytes: if an image record is
 	// missing them, the provider may have gained them since (e.g. content saved
 	// before LQIP backfill ran, or the row's blurhash was populated later). Pull

@@ -60,9 +60,13 @@ export async function verifyCreatedEntries(
 			if (result.error === "expired") continue;
 			return null;
 		}
-		// Older signed chunks have only IDs. They can still localize URLs.
-		if (!result.payload.cid.startsWith("{")) continue;
-		const grant = scope.safeParse(JSON.parse(result.payload.cid));
+		let payload: unknown;
+		try {
+			payload = JSON.parse(result.payload.cid);
+		} catch {
+			return null;
+		}
+		const grant = scope.safeParse(payload);
 		if (!grant.success || grant.data.actorId !== actorId) return null;
 		for (const [key, version] of grant.data.entries) entries.set(key, version);
 	}

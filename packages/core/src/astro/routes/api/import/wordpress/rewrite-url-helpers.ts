@@ -165,15 +165,12 @@ export function rewritePortableTextUrls(
 		switch (block._type) {
 			case "image": {
 				const asset = block.asset;
+				const external = asset?.provider === "external" || asset?.provider === "external-url";
 				const newUrl =
 					typeof asset?.url === "string" && asset.url
 						? findMatchingUrl(asset.url, exactMap, baseMap)
 						: null;
-				if (
-					asset &&
-					newUrl &&
-					(!asset.provider || asset.provider === "local" || asset.provider === "external")
-				) {
+				if (asset && newUrl && (!asset.provider || asset.provider === "local" || external)) {
 					const media = importedMedia.get(newUrl);
 					let imageChanged = false;
 					if (media) {
@@ -189,7 +186,7 @@ export function rewritePortableTextUrls(
 								imageChanged = true;
 							}
 						}
-						if (asset.provider === "external") {
+						if (external) {
 							asset.provider = "local";
 							imageChanged = true;
 						}

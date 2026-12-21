@@ -155,8 +155,10 @@ export async function rewriteUrls(
 				);
 				for await (const row of rewriteCandidates(db, tableName, columns)) {
 					const createdVersion = importedEntries?.get(`${collection.slug}:${row.id}`);
-					if (createdVersion !== undefined && createdVersion !== row.version) continue;
-					const media = createdVersion === undefined ? undefined : importedMedia;
+					const media =
+						createdVersion !== undefined && createdVersion === row.version
+							? importedMedia
+							: undefined;
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};
 					let rowUrlsRewritten = 0;
@@ -222,6 +224,7 @@ export async function rewriteUrls(
 							updates[field.slug] = JSON.stringify(withEntryMetadata(localMedia, value));
 						} else if (source !== raw) {
 							const entry = typeof value === "string" ? JSON.parse(value) : value;
+							delete entry.previewUrl;
 							updates[field.slug] = JSON.stringify({ ...entry, src: newUrl });
 						} else {
 							updates[field.slug] = JSON.stringify({ provider: "external", id: "", src: newUrl });
@@ -240,7 +243,7 @@ export async function rewriteUrls(
 								SET ${sql.join(assignments)}, version = version + 1
 								WHERE id = ${row.id} AND version = ${row.version} AND deleted_at IS NULL
 							`.execute(db);
-							if (written.numAffectedRows === 0n) continue;
+							if ((written.numAffectedRows ?? 0n) === 0n) continue;
 
 							result.updated++;
 							result.urlsRewritten += rowUrlsRewritten;

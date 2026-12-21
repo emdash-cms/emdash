@@ -141,7 +141,14 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		},
 	);
 
-	it("skips a post edited after its import, even if the source still matches", async () => {
+	it("localizes URLs without overwriting an editor’s dimensions after import", async () => {
+		await new MediaRepository(ctx.db).create({
+			filename: "hero.jpg",
+			mimeType: "image/jpeg",
+			storageKey: "imported/hero.jpg",
+			width: 32,
+			height: 32,
+		});
 		await insertEntry();
 		const body = [{ _type: "image", asset: { url: oldUrl }, width: 256, height: 256 }];
 		await sql`UPDATE ec_posts SET body = ${JSON.stringify(body)}, version = version + 1 WHERE id = 'entry'`.execute(
@@ -149,11 +156,23 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		);
 		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("entry"));
 		expect(result.errors).toEqual([]);
-		expect(result.updated).toBe(0);
+		expect(result.updated).toBe(1);
 		const { rows } = await sql<{
 			body: unknown;
 		}>`SELECT body FROM ec_posts WHERE id = 'entry'`.execute(ctx.db);
-		expect(decode(rows[0].body)).toEqual(body);
+		expect(decode(rows[0].body)).toEqual([{ ...body[0], asset: { url: newUrl, _ref: newUrl } }]);
+	});
+
+	it("removes the external preview when only the source URL is localized", async () => {
+		const hero = { ...media, previewUrl: oldUrl, alt: "Editor text" };
+		await sql`INSERT INTO ec_posts (id,slug,hero) VALUES ('preview','preview',${JSON.stringify(hero)})`.execute(
+			ctx.db,
+		);
+		await rewriteUrls(ctx.db, urlMap);
+		const { rows } = await sql<{
+			hero: unknown;
+		}>`SELECT hero FROM ec_posts WHERE id='preview'`.execute(ctx.db);
+		expect(decode(rows[0].hero)).toEqual({ ...media, src: newUrl, alt: "Editor text" });
 	});
 
 	it("lets an editor save between reading the batch and updating the next entry", async () => {
@@ -573,56 +592,62 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		});
 	});
 
-	it("hydrates external URL blocks but leaves third-party image references untouched", async () => {
-		const item = await new MediaRepository(ctx.db).create({
-			filename: "hero.jpg",
-			mimeType: "image/jpeg",
-			storageKey: "imported/hero.jpg",
-			width: 1200,
-			height: 800,
-		});
-		const thirdParty = {
-			_type: "image",
-			asset: { provider: "cloudflare-images", _ref: item.id, url: oldUrl },
-		};
-		await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('providers', 'providers', ${JSON.stringify(
-			[
-				{
-					_type: "image",
-					asset: { provider: "external", _ref: oldUrl, url: oldUrl },
-					alt: "Imported alt",
-				},
-				thirdParty,
-			],
-		)})`.execute(ctx.db);
-		await rewriteUrls(ctx.db, urlMap, scopeForPost("providers"));
-		const { rows } = await sql<{
-			body: unknown;
-		}>`SELECT body FROM ec_posts WHERE id = 'providers'`.execute(ctx.db);
-		expect(decode(rows[0].body)).toEqual([
-			{
-				_type: "image",
-				asset: { provider: "local", _ref: item.id, url: newUrl },
-				alt: "Imported alt",
+	it.each(["external", "external-url"])(
+		"hydrates %s blocks but leaves third-party image references untouched",
+		async (provider) => {
+			const item = await new MediaRepository(ctx.db).create({
+				filename: "hero.jpg",
+				mimeType: "image/jpeg",
+				storageKey: "imported/hero.jpg",
 				width: 1200,
 				height: 800,
-			},
-			thirdParty,
-		]);
-	});
+			});
+			const thirdParty = {
+				_type: "image",
+				asset: { provider: "cloudflare-images", _ref: item.id, url: oldUrl },
+			};
+			await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('providers', 'providers', ${JSON.stringify(
+				[
+					{
+						_type: "image",
+						asset: { provider, _ref: oldUrl, url: oldUrl },
+						alt: "Imported alt",
+					},
+					thirdParty,
+				],
+			)})`.execute(ctx.db);
+			await rewriteUrls(ctx.db, urlMap, scopeForPost("providers"));
+			const { rows } = await sql<{
+				body: unknown;
+			}>`SELECT body FROM ec_posts WHERE id = 'providers'`.execute(ctx.db);
+			expect(decode(rows[0].body)).toEqual([
+				{
+					_type: "image",
+					asset: { provider: "local", _ref: item.id, url: newUrl },
+					alt: "Imported alt",
+					width: 1200,
+					height: 800,
+				},
+				thirdParty,
+			]);
+		},
+	);
 
-	it("still rewrites external image URLs when no local media row is available", async () => {
-		await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('external-fallback', 'external-fallback', ${JSON.stringify(
-			[{ _type: "image", asset: { provider: "external", url: oldUrl, _ref: oldUrl } }],
-		)})`.execute(ctx.db);
-		await rewriteUrls(ctx.db, urlMap, scopeForPost("external-fallback"));
-		const { rows } = await sql<{
-			body: unknown;
-		}>`SELECT body FROM ec_posts WHERE id = 'external-fallback'`.execute(ctx.db);
-		expect(decode(rows[0].body)).toEqual([
-			{ _type: "image", asset: { provider: "external", url: newUrl, _ref: newUrl } },
-		]);
-	});
+	it.each(["external", "external-url"])(
+		"still rewrites %s image URLs when no local media row is available",
+		async (provider) => {
+			await sql`INSERT INTO ec_posts (id, slug, body) VALUES ('external-fallback', 'external-fallback', ${JSON.stringify(
+				[{ _type: "image", asset: { provider, url: oldUrl, _ref: oldUrl } }],
+			)})`.execute(ctx.db);
+			await rewriteUrls(ctx.db, urlMap, scopeForPost("external-fallback"));
+			const { rows } = await sql<{
+				body: unknown;
+			}>`SELECT body FROM ec_posts WHERE id = 'external-fallback'`.execute(ctx.db);
+			expect(decode(rows[0].body)).toEqual([
+				{ _type: "image", asset: { provider, url: newUrl, _ref: newUrl } },
+			]);
+		},
+	);
 
 	it("hydrates more than one SQL batch of imported media references", async () => {
 		const entries = Array.from({ length: 51 }, (_, index) => {
