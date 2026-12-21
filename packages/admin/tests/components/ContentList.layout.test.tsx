@@ -1,7 +1,7 @@
 import { Sidebar } from "@cloudflare/kumo";
 import * as React from "react";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { ContentList } from "../../src/components/ContentList.js";
@@ -585,6 +585,8 @@ describe("Content list filters", () => {
 					onBylineFilterChange={vi.fn()}
 				/>,
 			);
+			// An earlier test can leave the pointer over a filter, which would draw its hover fill.
+			await userEvent.hover(screen.getByRole("heading", { level: 1 }));
 			const filters = [
 				screen.getByRole("combobox", { name: "Filter by status" }),
 				screen.getByRole("combobox", { name: "Filter by author" }),
