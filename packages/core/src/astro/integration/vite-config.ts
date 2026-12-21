@@ -1046,7 +1046,15 @@ export function createViteConfig(
 						"emdash > highlight.js",
 						"emdash > highlight.js/lib/core",
 					],
-			exclude: cloudflare ? ["virtual:emdash"] : [...NODE_NATIVE_EXTERNALS, "virtual:emdash"],
+			// The inline island imports TipTap directly as well as through these
+			// entries. Optimizing only the entries embeds a second ProseMirror
+			// instance, whose plugin keys collide with the unbundled instance.
+			exclude: [
+				...(cloudflare ? [] : NODE_NATIVE_EXTERNALS),
+				"virtual:emdash",
+				"@emdash-cms/admin/internal/editorial-editor",
+				"@emdash-cms/admin/internal/portable-text",
+			],
 		},
 	};
 }
