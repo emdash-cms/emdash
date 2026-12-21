@@ -356,7 +356,9 @@ describeEachDialect("WordPress media rewrite grants", (dialect) => {
 			.where("id", "=", post.id)
 			.executeTakeFirstOrThrow();
 		expect(row.version).toBe(2);
-		expect(row.body).toBe(editorBody);
+		expect(typeof row.body === "string" ? JSON.parse(row.body) : row.body).toEqual(
+			JSON.parse(editorBody),
+		);
 	});
 
 	it("rewrites URLs without metadata when no grants are supplied", async () => {
