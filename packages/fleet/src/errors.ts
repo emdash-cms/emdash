@@ -8,7 +8,8 @@ export type FleetUsageErrorCode =
 	| "ENV_FILE_TRACKED"
 	| "ENV_FILE_UNCHECKED"
 	| "PROVIDER_REQUIRED"
-	| "CREDENTIAL_MISSING";
+	| "CREDENTIAL_MISSING"
+	| "CREDENTIAL_UNSENDABLE";
 
 /**
  * A command stopped before it changed anything: a wrong selection, an env

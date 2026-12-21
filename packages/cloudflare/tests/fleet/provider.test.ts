@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import {
 	FleetProviderError,
+	FleetUsageError,
 	resolveFleetConfig,
 	siteSpec,
 	type FleetProvider,
@@ -34,6 +35,8 @@ import { writeBuildOutput } from "./build-output-fixture.js";
 import { FakeCloudflare, type RecordedCall } from "./fake-cloudflare.js";
 
 const SESSION_NAMESPACE = "0f2ac74b498b48028cb68387c421e279";
+/** A made-up token as a two-line CI secret or a misquoted env file would give it. */
+const TWO_LINE_TOKEN = "abc123SECRET\nline2part  ";
 
 async function failureOf(work: Promise<unknown>): Promise<Error & { code?: string }> {
 	try {
@@ -645,6 +648,26 @@ describe("the Cloudflare fleet provider", () => {
 			await expect(cloudflare.ensureDatabase(spec())).rejects.toMatchObject({
 				code: "CREDENTIAL_MISSING",
 			});
+			expect(account.calls).toEqual([]);
+		});
+	});
+
+	describe("the token", () => {
+		it("refuses a token that no header can carry before it sends a request, and doesn't print it", () => {
+			let refusal: unknown;
+			try {
+				provider({}, { env: { CLOUDFLARE_API_TOKEN: TWO_LINE_TOKEN } });
+			} catch (error) {
+				refusal = error;
+			}
+
+			expect(refusal).toBeInstanceOf(FleetUsageError);
+			expect(refusal).toMatchObject({
+				code: "CREDENTIAL_UNSENDABLE",
+				message: expect.stringContaining("CLOUDFLARE_API_TOKEN holds a line break"),
+			});
+			expect((refusal as Error).message).not.toContain("abc123SECRET");
+			expect((refusal as Error).message).not.toContain("line2part");
 			expect(account.calls).toEqual([]);
 		});
 	});
