@@ -144,7 +144,7 @@ export interface ContentListProps {
 	hasMore?: boolean;
 	hasMoreTrashed?: boolean;
 	trashedCount?: number;
-	/** Controlled view. When `onViewChange` is also provided, the parent owns it (such as in the URL). */
+	/** Controlled view, such as one kept in the URL. Leave unset to let the list manage it. */
 	view?: ContentListView;
 	onViewChange?: (view: ContentListView) => void;
 	/** i18n config — present when multiple locales are configured */
