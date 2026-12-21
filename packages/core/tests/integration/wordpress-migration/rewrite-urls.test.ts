@@ -78,7 +78,40 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await expectRewritten();
 	});
 
-	it("stores local media values and hydrates URL and ID image references recursively", async () => {
+	it("leaves published images and files alone when an import reuses their storage key", async () => {
+		const item = await new MediaRepository(ctx.db).create({
+			filename: "notice.png",
+			mimeType: "image/png",
+			storageKey: "existing/notice.png",
+			width: 32,
+			height: 32,
+		});
+		const url = "/_emdash/api/media/file/existing/notice.png";
+		const body = [
+			{ _type: "image", asset: { url, _ref: item.id }, width: 256, height: 256 },
+			{ _type: "gallery", images: [{ _type: "image", asset: { _ref: item.id } }] },
+		];
+		const hero = { provider: "external", id: "", src: url, width: 256, height: 256 };
+		await sql`INSERT INTO ec_posts (id, slug, status, body, hero, attachment)
+			VALUES ('notice', 'notice', 'published', ${JSON.stringify(body)}, ${JSON.stringify(hero)}, ${url})`.execute(
+			ctx.db,
+		);
+		const result = await rewriteUrls(
+			ctx.db,
+			{ "https://wordpress.example/copy.png": url },
+			() => undefined,
+		);
+		expect(result.errors).toEqual([]);
+		const { rows } = await sql<{ body: unknown; hero: unknown; attachment: string }>`
+			SELECT body, hero, attachment FROM ec_posts WHERE id = 'notice'
+		`.execute(ctx.db);
+		expect(decode(rows[0].body)).toEqual(body);
+		expect(decode(rows[0].hero)).toEqual(hero);
+		expect(rows[0].attachment).toBe(url);
+		expect(result.updated).toBe(0);
+	});
+
+	it("hydrates only WordPress source URLs in a mixed gallery", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "hero.jpg",
 			mimeType: "image/jpeg",
@@ -132,14 +165,17 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 						content: [
 							{
 								_type: "gallery",
-								images: images.map((image) => ({
-									...image,
-									asset: { ...image.asset, url: newUrl, _ref: item.id },
-									width: 1600,
-									height: 900,
-									blurhash: item.blurhash,
-									dominantColor: "#aabbcc",
-								})),
+								images: [
+									{
+										...images[0],
+										asset: { url: newUrl, _ref: item.id },
+										width: 1600,
+										height: 900,
+										blurhash: item.blurhash,
+										dominantColor: "#aabbcc",
+									},
+									...images.slice(1),
+								],
 							},
 						],
 					},
@@ -196,7 +232,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		);
 	});
 
-	it.each([oldUrl, newUrl])("preserves per-use image options when rehydrating %s", async (src) => {
+	it.each([oldUrl, newUrl])("preserves per-use image options for %s", async (src) => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "library-name.jpg",
 			mimeType: "image/jpeg",
@@ -231,6 +267,10 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		const { rows } = await sql<{
 			hero: unknown;
 		}>`SELECT hero FROM ec_posts WHERE id = 'per-use'`.execute(ctx.db);
+		if (src === newUrl) {
+			expect(decode(rows[0].hero)).toEqual(entry);
+			return;
+		}
 		const { src: _src, previewUrl: _previewUrl, ...perUse } = entry;
 		expect(decode(rows[0].hero)).toEqual({
 			...perUse,
@@ -560,9 +600,9 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 	});
 
 	it.each([{ src: newUrl }, { meta: { storageKey: "imported/hero.jpg" } }])(
-		"hydrates a renderer-supported source matching the imported file $src $meta",
+		"keeps existing local renditions unchanged for $src $meta",
 		async (rendition) => {
-			const item = await new MediaRepository(ctx.db).create({
+			await new MediaRepository(ctx.db).create({
 				filename: "hero.jpg",
 				mimeType: "image/jpeg",
 				storageKey: "imported/hero.jpg",
@@ -579,14 +619,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			const { rows } = await sql<{
 				body: unknown;
 			}>`SELECT body FROM ec_posts WHERE id = 'matching-source'`.execute(ctx.db);
-			expect(decode(rows[0].body)).toEqual([
-				{
-					_type: "image",
-					asset: { ...body[0].asset, _ref: item.id, url: newUrl },
-					width: 1200,
-					height: 800,
-				},
-			]);
+			expect(decode(rows[0].body)).toEqual(body);
 		},
 	);
 
@@ -665,7 +698,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		expect(decode(rows[0].body)).toEqual(body);
 	});
 
-	it("hydrates an ID-only inline reference from the imported media map", async () => {
+	it("leaves ID-only inline references unchanged when the file is reused", async () => {
 		const item = await new MediaRepository(ctx.db).create({
 			filename: "id-only.jpg",
 			mimeType: "image/jpeg",
@@ -687,16 +720,7 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		const { rows } = await sql<{
 			body: string;
 		}>`SELECT body FROM ec_posts WHERE id = 'id-only'`.execute(ctx.db);
-		expect(decode(rows[0].body)).toEqual([
-			{
-				_type: "image",
-				asset: { _ref: item.id, url: "/_emdash/api/media/file/imported/id-only.jpg" },
-				width: 640,
-				height: 480,
-				blurhash: "blur",
-				dominantColor: "#123456",
-			},
-		]);
+		expect(decode(rows[0].body)).toEqual([{ _type: "image", asset: { _ref: item.id } }]);
 	});
 
 	if (dialect === "postgres") {

@@ -1,7 +1,4 @@
-import { INTERNAL_MEDIA_PREFIX } from "#media/normalize.js";
 import type { MediaValue } from "#media/types.js";
-
-import { resolveImageMedia } from "../../../../../content/converters/gallery.js";
 
 const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/g;
 const WORDPRESS_IMAGE_SIZE_SUFFIX = /-\d+x\d+(?=\.[^./?#]+$)/;
@@ -122,11 +119,6 @@ export interface PortableTextBlock {
 	[key: string]: unknown;
 }
 
-export interface ImportedMediaLookup {
-	byUrl: ReadonlyMap<string, MediaValue>;
-	byId: ReadonlyMap<string, MediaValue>;
-}
-
 /**
  * Rewrite URLs in a Portable Text array, returning whether any changes were made
  */
@@ -134,7 +126,7 @@ export function rewritePortableTextUrls(
 	blocks: PortableTextBlock[],
 	exactMap: Record<string, string>,
 	baseMap: Map<string, string>,
-	importedMedia: ImportedMediaLookup = { byUrl: new Map(), byId: new Map() },
+	importedMedia: ReadonlyMap<string, MediaValue> = new Map(),
 ): { changed: boolean; urlsRewritten: number } {
 	let changed = false;
 	let urlsRewritten = 0;
@@ -173,21 +165,16 @@ export function rewritePortableTextUrls(
 		switch (block._type) {
 			case "image": {
 				const asset = block.asset;
+				const newUrl =
+					typeof asset?.url === "string" && asset.url
+						? findMatchingUrl(asset.url, exactMap, baseMap)
+						: null;
 				if (
 					asset &&
+					newUrl &&
 					(!asset.provider || asset.provider === "local" || asset.provider === "external")
 				) {
-					const renderedAsset = resolveImageMedia(block).asset;
-					const source = renderedAsset.url || renderedAsset._ref;
-					const newUrl =
-						typeof asset.url === "string" && asset.url
-							? findMatchingUrl(source, exactMap, baseMap)
-							: null;
-					const media = newUrl
-						? importedMedia.byUrl.get(newUrl)
-						: renderedAsset.url
-							? importedMedia.byUrl.get(source)
-							: (importedMedia.byId.get(source) ?? importedMedia.byUrl.get(source));
+					const media = importedMedia.get(newUrl);
 					let imageChanged = false;
 					if (media) {
 						const values = {
@@ -206,17 +193,11 @@ export function rewritePortableTextUrls(
 							asset.provider = "local";
 							imageChanged = true;
 						}
-						const storageKey =
-							typeof media.meta?.storageKey === "string" ? media.meta.storageKey : media.id;
-						const url = `${INTERNAL_MEDIA_PREFIX}${storageKey}`;
-						if (asset._ref !== media.id || asset.url !== url) {
-							asset._ref = media.id;
-							asset.url = url;
-							imageChanged = true;
-						}
-					} else if (newUrl && (asset.url !== newUrl || asset._ref !== newUrl)) {
+					}
+					const ref = media?.id ?? newUrl;
+					if (asset.url !== newUrl || asset._ref !== ref) {
 						asset.url = newUrl;
-						asset._ref = newUrl;
+						asset._ref = ref;
 						imageChanged = true;
 					}
 					if (imageChanged) {

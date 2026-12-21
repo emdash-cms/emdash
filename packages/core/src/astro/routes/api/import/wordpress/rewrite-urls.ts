@@ -32,7 +32,7 @@ import {
 	rewritePortableTextUrls,
 	rewriteStringUrls,
 } from "./rewrite-url-helpers.js";
-import type { ImportedMediaLookup, PortableTextBlock } from "./rewrite-url-helpers.js";
+import type { PortableTextBlock } from "./rewrite-url-helpers.js";
 
 export interface RewriteUrlsResult {
 	/** Total items updated */
@@ -111,6 +111,7 @@ export async function rewriteUrls(
 
 	// Build base URL map for flexible matching
 	const baseMap = buildBaseUrlMap(urlMap);
+	// A deduplicated destination can belong to unrelated entries. Only look up metadata after matching a source URL.
 	const importedMedia = await loadImportedMedia(db, urlMap);
 
 	// Get all collections or filter to specified ones
@@ -202,20 +203,19 @@ export async function rewriteUrls(
 						// inner `src`, falling back to the raw value for legacy bare-URL rows.
 						const source = extractMediaUrl(raw);
 						const newUrl = findMatchingUrl(source, urlMap, baseMap);
-						const localMedia = importedMedia.byUrl.get(newUrl ?? source);
-						if (newUrl || localMedia) {
-							// Normalize into a proper MediaValue instead of storing a bare URL
-							try {
-								const normalized = localMedia
-									? withEntryMetadata(localMedia, value)
-									: await normalizeMediaValue(newUrl, getProvider);
-								updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
-							} catch {
-								updates[field.slug] = newUrl;
-							}
-							rowUpdated = true;
-							rowUrlsRewritten++;
+						if (!newUrl) continue;
+						const localMedia = importedMedia.get(newUrl);
+						// Normalize into a proper MediaValue instead of storing a bare URL
+						try {
+							const normalized = localMedia
+								? withEntryMetadata(localMedia, value)
+								: await normalizeMediaValue(newUrl, getProvider);
+							updates[field.slug] = normalized ? JSON.stringify(normalized) : newUrl;
+						} catch {
+							updates[field.slug] = newUrl;
 						}
+						rowUpdated = true;
+						rowUrlsRewritten++;
 					}
 
 					if (rowUpdated) {
@@ -312,7 +312,7 @@ function withEntryMetadata(media: MediaValue, value: unknown): MediaValue {
 async function loadImportedMedia(
 	db: NonNullable<EmDashHandlers["db"]>,
 	urlMap: Record<string, string>,
-): Promise<ImportedMediaLookup> {
+): Promise<ReadonlyMap<string, MediaValue>> {
 	const storageKeys = [
 		...new Set(
 			Object.values(urlMap)
@@ -321,7 +321,6 @@ async function loadImportedMedia(
 		),
 	];
 	const byUrl = new Map<string, MediaValue>();
-	const byId = new Map<string, MediaValue>();
 	for (const batch of chunks(storageKeys, SQL_BATCH_SIZE)) {
 		const rows = await db
 			.selectFrom("media")
@@ -341,8 +340,7 @@ async function loadImportedMedia(
 				meta: { storageKey: row.storage_key, preserveDescriptions: true },
 			};
 			byUrl.set(`${INTERNAL_MEDIA_PREFIX}${row.storage_key}`, value);
-			byId.set(row.id, value);
 		}
 	}
-	return { byUrl, byId };
+	return byUrl;
 }
