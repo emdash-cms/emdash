@@ -1,13 +1,15 @@
 import { Badge, Button, Checkbox, Input, Popover, Switch } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretUpDown } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
 import { fetchBylines, type BylineSummary } from "../lib/api";
 import { useDebouncedValue } from "../lib/hooks.js";
+import { cn } from "../lib/utils.js";
 import { FieldHelpLabel } from "./FieldHelpLabel.js";
+import { tableToolbarFilterButtonClass } from "./TableToolbar.js";
 
 /**
  * Byline filter state for the content list.
@@ -114,10 +116,13 @@ export function BylineFilter({ value, onChange, locale }: BylineFilterProps) {
 					variant="secondary"
 					size="base"
 					aria-label={t`Filter by byline`}
-					className="emdash-byline-filter-trigger justify-between gap-1.5 px-3.5 font-normal"
+					className={cn(
+						tableToolbarFilterButtonClass,
+						"emdash-byline-filter-trigger justify-between gap-1.5 ps-3.5 pe-3",
+					)}
 				>
 					<span className="max-w-[140px] truncate">{label}</span>
-					<CaretDown className="size-4 shrink-0 text-kumo-subtle" aria-hidden="true" />
+					<CaretUpDown className="size-4 shrink-0 text-kumo-subtle" aria-hidden="true" />
 				</Button>
 			</Popover.Trigger>
 

@@ -33,6 +33,13 @@ export function TableToolbar({ children, trailing, className }: TableToolbarProp
 	);
 }
 
+/**
+ * For a filter in the tray that opens a popover rather than a `Select`: gives its secondary
+ * `Button` the fill of the `Select` triggers beside it.
+ */
+export const tableToolbarFilterButtonClass =
+	"bg-kumo-control font-normal disabled:bg-kumo-control/50 data-[state=open]:bg-kumo-control";
+
 interface TableToolbarSearchProps {
 	value: string;
 	onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;

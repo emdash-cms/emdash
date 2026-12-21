@@ -83,7 +83,7 @@ import { ListPaginationFooter, type ListPagination } from "./ListPaginationFoote
 import { LocaleSwitcher } from "./LocaleSwitcher";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 import { declaredLabelTranslator } from "./Sidebar.js";
-import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
+import { TableToolbar, TableToolbarSearch, tableToolbarFilterButtonClass } from "./TableToolbar.js";
 
 /**
  * Sortable content list columns. The named values map to the server's system
@@ -1136,6 +1136,7 @@ function FilterBar({
 				<Select
 					size="base"
 					aria-label={t`Filter by author`}
+					className="ps-3.5"
 					disabled={!authors?.length}
 					value={authorFilter}
 					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
@@ -1263,7 +1264,7 @@ function DateRangeFilter({
 							</span>
 						}
 						aria-label={t`Filter by date range: ${rangeLabel}`}
-						className="emdash-date-range-trigger px-3.5 font-normal"
+						className={cn(tableToolbarFilterButtonClass, "emdash-date-range-trigger px-3.5")}
 					/>
 				}
 			>

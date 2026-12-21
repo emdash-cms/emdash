@@ -1,6 +1,6 @@
 import { Sidebar } from "@cloudflare/kumo";
 import * as React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
@@ -560,10 +560,48 @@ describe("Content list filters", () => {
 		).toEqual(selectCaret);
 	});
 
+	it.each(["light", "dark"] as const)(
+		"fills every filter alike and starts each label at the same inset in %s mode",
+		async (mode) => {
+			document.documentElement.setAttribute("data-theme", "classic");
+			document.documentElement.setAttribute("data-mode", mode);
+			onTestFinished(() => {
+				document.documentElement.removeAttribute("data-theme");
+				document.documentElement.removeAttribute("data-mode");
+			});
+			const screen = await render(
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="all"
+					onStatusFilterChange={vi.fn()}
+					authors={[{ id: "author-1", name: "Ada Lovelace", avatarUrl: null }]}
+					authorFilter=""
+					onAuthorFilterChange={vi.fn()}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>,
+			);
+			const filters = [
+				screen.getByRole("combobox", { name: "Filter by status" }),
+				screen.getByRole("combobox", { name: "Filter by author" }),
+				screen.getByRole("button", { name: "Filter by byline" }),
+				screen.getByRole("combobox", { name: "Date field to filter on" }),
+				screen.getByRole("button", { name: /Filter by date range:/ }),
+			].map((filter) => getComputedStyle(filter.element()));
+
+			expect(new Set(filters.map((style) => style.backgroundColor)).size).toBe(1);
+			expect(new Set(filters.map((style) => style.paddingInlineStart)).size).toBe(1);
+		},
+	);
+
 	it.each(["ltr", "rtl"] as const)(
 		"puts a stretched byline caret at the far edge like a Select at phone width in %s",
 		async (direction) => {
-			await page.viewport(390, 844);
+			await page.viewport(320, 844);
 			const screen = await render(filteredList(direction));
 			const trigger = screen.getByRole("button", { name: "Filter by byline" }).element();
 			const box = trigger.getBoundingClientRect();
