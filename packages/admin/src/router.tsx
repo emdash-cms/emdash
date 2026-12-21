@@ -42,6 +42,7 @@ import {
 	EMPTY_DATE_FILTER,
 	type ContentDateFilter,
 	type ContentListSort,
+	type ContentListView,
 	type ContentStatusFilter,
 } from "./components/ContentList";
 import { ContentTypeEditor } from "./components/ContentTypeEditor";
@@ -57,7 +58,7 @@ import { MenuEditor } from "./components/MenuEditor";
 import { MenuList } from "./components/MenuList";
 import { PluginManager } from "./components/PluginManager";
 import { PluginSettings } from "./components/PluginSettings";
-import { Redirects } from "./components/Redirects";
+import { Redirects, type RedirectsView } from "./components/Redirects";
 import { RegistryBrowse } from "./components/RegistryBrowse";
 import { RegistryPluginDetail } from "./components/RegistryPluginDetail";
 import { RelationList } from "./components/RelationList";
@@ -617,8 +618,9 @@ const contentListRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content/$collection",
 	component: ContentListPage,
-	validateSearch: (search: Record<string, unknown>) => ({
+	validateSearch: (search: Record<string, unknown>): { locale?: string; tab?: "trash" } => ({
 		locale: typeof search.locale === "string" ? search.locale : undefined,
+		tab: search.tab === "trash" ? "trash" : undefined,
 	}),
 	staticData: { pageTitle: msg`Content` },
 });
@@ -626,7 +628,7 @@ const contentListRoute = createRoute({
 function ContentListPage() {
 	const { t } = useLingui();
 	const { collection } = useParams({ from: "/_admin/content/$collection" });
-	const { locale: localeParam } = useSearch({ from: "/_admin/content/$collection" });
+	const { locale: localeParam, tab: tabParam } = useSearch({ from: "/_admin/content/$collection" });
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const toastManager = useKumoToastManager();
@@ -877,7 +879,16 @@ function ContentListPage() {
 		void navigate({
 			to: "/content/$collection",
 			params: { collection },
-			search: { locale: locale || undefined },
+			search: { locale: locale || undefined, tab: tabParam },
+		});
+	};
+
+	const handleViewChange = (view: ContentListView) => {
+		void navigate({
+			to: "/content/$collection",
+			params: { collection },
+			search: { locale: localeParam, tab: view === "trash" ? "trash" : undefined },
+			replace: true,
 		});
 	};
 
@@ -893,6 +904,8 @@ function ContentListPage() {
 			isLoading={contentList.query.isLoading}
 			isTrashedLoading={trash.query.isLoading}
 			trashedCount={trash.pagination.totalCount}
+			view={tabParam ?? "all"}
+			onViewChange={handleViewChange}
 			onDelete={(id) => deleteMutation.mutateAsync(id)}
 			onRestore={(id) => restoreMutation.mutate(id)}
 			onPermanentDelete={(id) => permanentDeleteMutation.mutateAsync(id)}
@@ -3044,6 +3057,12 @@ const commentsRoute = createRoute({
 	path: "/comments",
 	component: CommentsPage,
 	staticData: { pageTitle: msg`Comments` },
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { status?: Exclude<CommentStatus, "pending"> } =>
+		search.status === "approved" || search.status === "spam" || search.status === "trash"
+			? { status: search.status }
+			: {},
 });
 
 // Admin role level from @emdash-cms/auth
@@ -3070,7 +3089,15 @@ function CommentsPage() {
 	});
 
 	// Filter state
-	const [activeStatus, setActiveStatus] = React.useState<CommentStatus>("pending");
+	const { status: statusParam } = commentsRoute.useSearch();
+	const navigate = useNavigate();
+	const activeStatus: CommentStatus = statusParam ?? "pending";
+	const setActiveStatus = (status: CommentStatus) =>
+		void navigate({
+			to: "/comments",
+			search: status === "pending" ? {} : { status },
+			replace: true,
+		});
 	const [collectionFilter, setCollectionFilter] = React.useState("");
 	const [searchQuery, setSearchQuery] = React.useState("");
 	const [debouncedSearch, setDebouncedSearch] = React.useState("");
@@ -3577,9 +3604,28 @@ const widgetsRoute = createRoute({
 const redirectsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/redirects",
-	component: Redirects,
+	component: RedirectsPage,
 	staticData: { pageTitle: msg`Redirects` },
+	validateSearch: (search: Record<string, unknown>): { tab?: "404s" } =>
+		search.tab === "404s" ? { tab: "404s" } : {},
 });
+
+function RedirectsPage() {
+	const { tab } = redirectsRoute.useSearch();
+	const navigate = useNavigate();
+	return (
+		<Redirects
+			view={tab ?? "redirects"}
+			onViewChange={(view: RedirectsView) =>
+				void navigate({
+					to: "/redirects",
+					search: view === "404s" ? { tab: "404s" } : {},
+					replace: true,
+				})
+			}
+		/>
+	);
+}
 
 const sectionsListRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,

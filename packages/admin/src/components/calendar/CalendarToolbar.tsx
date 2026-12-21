@@ -1,10 +1,11 @@
-import { Button, Loader, Tabs } from "@cloudflare/kumo";
+import { Button, Loader } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import { Globe, GridFour, ListBullets } from "@phosphor-icons/react";
 import type * as React from "react";
 
 import type { CalendarDisplay, CalendarView } from "../../lib/calendar.js";
 import { CaretNext, CaretPrev } from "../ArrowIcons.js";
+import { PageTabs } from "../PageTabs.js";
 
 interface CalendarToolbarProps {
 	title: string;
@@ -55,43 +56,14 @@ export function CalendarToolbar({
 	return (
 		<div className="grid gap-3">
 			<div className="flex items-center justify-between gap-2 border-b border-kumo-line pb-3">
-				<Tabs
+				<PageTabs
 					value={view}
-					onValueChange={(value) => {
-						if (value === "month" || value === "agenda") onViewChange(value);
-					}}
+					onValueChange={onViewChange}
 					tabs={[
-						{
-							value: "month",
-							className: "flex-1 justify-center text-sm sm:flex-none",
-							label: (
-								<span className="flex items-center gap-1.5">
-									<GridFour
-										className="size-4 shrink-0"
-										weight={view === "month" ? "fill" : "regular"}
-										aria-hidden="true"
-									/>
-									{t`Month`}
-								</span>
-							),
-						},
-						{
-							value: "agenda",
-							className: "flex-1 justify-center text-sm sm:flex-none",
-							label: (
-								<span className="flex items-center gap-1.5">
-									<ListBullets
-										className="size-4 shrink-0"
-										weight={view === "agenda" ? "fill" : "regular"}
-										aria-hidden="true"
-									/>
-									{t`Agenda`}
-								</span>
-							),
-						},
+						{ value: "month", label: t`Month`, icon: GridFour },
+						{ value: "agenda", label: t`Agenda`, icon: ListBullets },
 					]}
 					className="min-w-0 flex-1 sm:flex-none"
-					listClassName="w-full"
 				/>
 				<div className="flex shrink-0 items-center gap-2">{tools}</div>
 			</div>

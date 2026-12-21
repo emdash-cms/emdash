@@ -15,7 +15,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Plus,
 	ArrowsLeftRight,
-	FileX,
 	FolderSimple,
 	Trash,
 	Pencil,
@@ -60,6 +59,7 @@ import {
 } from "./DataTable.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 import { PageHeader } from "./PageHeader.js";
+import { PageTabs } from "./PageTabs.js";
 import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 
 const REDIRECT_LIST_KEY = ["redirects", "list"] as const;
@@ -549,7 +549,7 @@ function RedirectRow({
 // Main Redirects page
 // ---------------------------------------------------------------------------
 
-type TabKey = "redirects" | "404s";
+export type RedirectsView = "redirects" | "404s";
 
 interface RedirectFormTarget {
 	/** Counts openings, so each one starts a new form. */
@@ -559,11 +559,18 @@ interface RedirectFormTarget {
 	defaultSource?: string;
 }
 
-export function Redirects() {
+export interface RedirectsProps {
+	view?: RedirectsView;
+	onViewChange?: (view: RedirectsView) => void;
+}
+
+export function Redirects({ view, onViewChange }: RedirectsProps = {}) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
 	const toastManager = useKumoToastManager();
-	const [tab, setTab] = useState<TabKey>("redirects");
+	const [localView, setLocalView] = useState<RedirectsView>("redirects");
+	const tab = (onViewChange && view) || localView;
+	const setTab = onViewChange ?? setLocalView;
 	const [search, setSearch] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 	const [filterEnabled, setFilterEnabled] = useState<string>("all");
@@ -690,61 +697,32 @@ export function Redirects() {
 	const searchPlaceholder = t`Search source or destination...`;
 
 	return (
-		<div className="space-y-6">
+		<div className="space-y-4">
 			<PageHeader
 				title={t`Redirects`}
 				description={t`Manage URL redirects and view 404 errors.`}
-				value={tab}
-				onValueChange={(value) => {
-					if (value === "redirects" || value === "404s") setTab(value);
-				}}
 				actions={
 					<Button variant="primary" icon={<Plus />} onClick={() => openForm()}>
 						{t`New Redirect`}
 					</Button>
 				}
-				tabs={[
-					{
-						value: "redirects",
-						className: "flex-1 justify-center text-sm sm:flex-none",
-						label: (
-							<span className="flex items-center gap-1.5">
-								<ArrowsLeftRight
-									className="size-4 shrink-0"
-									weight={tab === "redirects" ? "fill" : "regular"}
-									aria-hidden="true"
-								/>
-								{t`Redirects`}
-								{redirectsQuery.data ? (
-									<Badge variant="secondary">
-										{redirects.length}
-										{redirectsQuery.hasNextPage ? "+" : ""}
-									</Badge>
-								) : (
-									redirectsQuery.isPending && (
-										<Badge variant="secondary">
-											<span className="invisible">0</span>
-										</Badge>
-									)
-								)}
-							</span>
-						),
-					},
-					{
-						value: "404s",
-						className: "flex-1 justify-center text-sm sm:flex-none",
-						label: (
-							<span className="flex items-center gap-1.5">
-								<FileX
-									className="size-4 shrink-0"
-									weight={tab === "404s" ? "fill" : "regular"}
-									aria-hidden="true"
-								/>
-								{t`404 Errors`}
-							</span>
-						),
-					},
-				]}
+				tabs={
+					<PageTabs
+						value={tab}
+						onValueChange={setTab}
+						tabs={[
+							{
+								value: "redirects",
+								label: t`Redirects`,
+								count: redirectsQuery.data
+									? `${redirects.length}${redirectsQuery.hasNextPage ? "+" : ""}`
+									: undefined,
+								countPending: redirectsQuery.isPending,
+							},
+							{ value: "404s", label: t`404 Errors` },
+						]}
+					/>
+				}
 			/>
 
 			{/* Tab content */}

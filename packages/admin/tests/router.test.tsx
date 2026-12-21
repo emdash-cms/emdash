@@ -1295,6 +1295,29 @@ describe("ContentListPage – numbered pages", () => {
 		]);
 	});
 
+	it("opens the trash from ?tab=trash and keeps the tab in the URL", async () => {
+		const { router, TestApp } = buildRouter();
+		await router.navigate({
+			to: "/content/$collection",
+			params: { collection: "posts" },
+			search: { tab: "trash" },
+		});
+		const screen = await render(<TestApp />);
+
+		await expect
+			.element(screen.getByRole("tab", { name: /Trash/ }))
+			.toHaveAttribute("aria-selected", "true");
+		await expect.element(screen.getByText("Showing 1-20 of 25")).toBeInTheDocument();
+
+		await screen.getByRole("tab", { name: /^All posts/ }).click();
+		await expect.element(screen.getByText("Showing 1-20 of 45")).toBeInTheDocument();
+		expect(router.state.location.search).toEqual({});
+
+		await screen.getByRole("tab", { name: /Trash/ }).click();
+		await expect.element(screen.getByText("Showing 1-20 of 25")).toBeInTheDocument();
+		expect(router.state.location.search).toEqual({ tab: "trash" });
+	});
+
 	it("waits for the manifest before loading the trash", async () => {
 		let releaseManifest = () => {};
 		holdManifest = new Promise<void>((resolve) => {
@@ -1312,6 +1335,71 @@ describe("ContentListPage – numbered pages", () => {
 		expect(requests.filter((url) => url.includes("/trash?"))).toEqual([
 			"/_emdash/api/content/posts/trash?page=1&limit=20&locale=fr",
 		]);
+	});
+});
+
+// ---------------------------------------------------------------------------
+// Tests: Comments and Redirects – the selected tab lives in the URL
+// ---------------------------------------------------------------------------
+
+describe("Comments and Redirects – tabs in the URL", () => {
+	let mockFetch: ReturnType<typeof createMockFetch>;
+
+	beforeEach(() => {
+		mockFetch = createMockFetch();
+		mockFetch
+			.on("GET", "/_emdash/api/manifest", { data: MANIFEST })
+			.on("GET", "/_emdash/api/auth/me", { data: { id: "user_01", role: 60 } })
+			.on("GET", "/_emdash/api/admin/comments/counts", {
+				data: { pending: 0, approved: 0, spam: 0, trash: 0 },
+			})
+			.on("GET", "/_emdash/api/admin/comments", { data: { items: [] } })
+			.on("GET", "/_emdash/api/redirects/404s/summary", { data: { items: [] } })
+			.on("GET", "/_emdash/api/redirects", { data: { items: [], loopRedirectIds: [] } });
+	});
+
+	afterEach(() => {
+		mockFetch.restore();
+	});
+
+	it("opens a comment status from ?status= and keeps it in the URL", async () => {
+		const { router, TestApp } = buildRouter();
+		await router.navigate({ to: "/comments", search: { status: "spam" } });
+		const screen = await render(<TestApp />);
+
+		await expect
+			.element(screen.getByRole("tab", { name: "Spam" }))
+			.toHaveAttribute("aria-selected", "true");
+		await expect.element(screen.getByText("No spam comments.")).toBeInTheDocument();
+
+		await screen.getByRole("tab", { name: "Approved" }).click();
+		await expect
+			.element(screen.getByRole("tab", { name: "Approved" }))
+			.toHaveAttribute("aria-selected", "true");
+		expect(router.state.location.search).toEqual({ status: "approved" });
+
+		await screen.getByRole("tab", { name: /^Pending/ }).click();
+		await expect
+			.element(screen.getByRole("tab", { name: /^Pending/ }))
+			.toHaveAttribute("aria-selected", "true");
+		expect(router.state.location.search).toEqual({});
+	});
+
+	it("opens 404 errors from ?tab=404s and keeps the tab in the URL", async () => {
+		const { router, TestApp } = buildRouter();
+		await router.navigate({ to: "/redirects", search: { tab: "404s" } });
+		const screen = await render(<TestApp />);
+
+		await expect
+			.element(screen.getByRole("tab", { name: "404 Errors" }))
+			.toHaveAttribute("aria-selected", "true");
+		await expect.element(screen.getByText("No 404 errors recorded yet.")).toBeInTheDocument();
+
+		await screen.getByRole("tab", { name: /^Redirects/ }).click();
+		await expect
+			.element(screen.getByRole("tab", { name: /^Redirects/ }))
+			.toHaveAttribute("aria-selected", "true");
+		expect(router.state.location.search).toEqual({});
 	});
 });
 
