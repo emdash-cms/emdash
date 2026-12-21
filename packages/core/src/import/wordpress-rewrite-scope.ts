@@ -3,6 +3,7 @@ import { z } from "zod";
 import { resolveSecretsCached } from "#config/secrets.js";
 import { generatePreviewToken, verifyPreviewToken } from "#preview/tokens.js";
 import type { EmDashHandlers } from "#types";
+import { SQL_BATCH_SIZE } from "#utils/chunks.js";
 
 const scope = z.object({
 	actorId: z.string(),
@@ -38,37 +39,47 @@ export async function signCreatedEntries(
 	entries: ReadonlyMap<string, number>,
 ) {
 	if (!entries.size) return [];
-	const token = await generatePreviewToken({
-		contentId: JSON.stringify({ actorId, entries: [...entries] }),
-		expiresIn: "1d",
-		secret: await rewriteSecret(db),
-	});
-	return [token];
+	const secret = await rewriteSecret(db);
+	const tokens: string[] = [];
+	const values = [...entries];
+	for (let offset = 0; offset < values.length; offset += SQL_BATCH_SIZE) {
+		const chunk = values.slice(offset, offset + SQL_BATCH_SIZE);
+		tokens.push(
+			await generatePreviewToken({
+				contentId: JSON.stringify({ actorId, entries: chunk }),
+				expiresIn: "1d",
+				secret,
+			}),
+		);
+	}
+	return tokens;
 }
 
-export async function verifyCreatedEntries(
+export async function readCreatedEntries(
 	db: EmDashHandlers["db"],
 	actorId: string,
 	tokens: string[],
 ) {
 	const entries = new Map<string, number>();
-	if (!tokens.length) return entries;
+	let rejected = 0;
+	if (!tokens.length) return { entries, rejected };
 	const secret = await rewriteSecret(db);
 	for (const token of tokens) {
 		const result = await verifyPreviewToken({ token, secret });
 		if (!result.valid) {
-			if (result.error === "expired") continue;
-			return null;
+			rejected++;
+			continue;
 		}
-		let payload: unknown;
 		try {
-			payload = JSON.parse(result.payload.cid);
+			const grant = scope.safeParse(JSON.parse(result.payload.cid));
+			if (!grant.success || grant.data.actorId !== actorId) {
+				rejected++;
+				continue;
+			}
+			for (const [key, version] of grant.data.entries) entries.set(key, version);
 		} catch {
-			return null;
+			rejected++;
 		}
-		const grant = scope.safeParse(payload);
-		if (!grant.success || grant.data.actorId !== actorId) return null;
-		for (const [key, version] of grant.data.entries) entries.set(key, version);
 	}
-	return entries;
+	return { entries, rejected };
 }

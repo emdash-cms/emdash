@@ -18,7 +18,7 @@ import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpRewriteUrlsBody } from "#api/schemas.js";
 import { validateIdentifier } from "#db/validate.js";
-import { verifyCreatedEntries } from "#import/wordpress-rewrite-scope.js";
+import { readCreatedEntries, signCreatedEntries } from "#import/wordpress-rewrite-scope.js";
 import { getMediaCaption } from "#media/caption.js";
 import { INTERNAL_MEDIA_PREFIX } from "#media/normalize.js";
 import type { MediaValue } from "#media/types.js";
@@ -44,6 +44,7 @@ export interface RewriteUrlsResult {
 	urlsRewritten: number;
 	/** Any errors encountered */
 	errors: Array<{ collection: string; id: string; error: string }>;
+	rewriteTokens?: string[];
 }
 
 export const prerender = false;
@@ -63,7 +64,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		if (isParseError(body)) return body;
 
 		const urlEntries = Object.entries(body.urlMap);
-		if (urlEntries.length === 0) {
+		if (urlEntries.length === 0 && !body.metadataOnly && body.rewriteTokens === undefined) {
 			return apiSuccess({
 				updated: 0,
 				byCollection: {},
@@ -72,16 +73,31 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			});
 		}
 
-		const importedEntries =
+		const read =
 			body.rewriteTokens === undefined
 				? undefined
-				: await verifyCreatedEntries(emdash.db, user!.id, body.rewriteTokens);
-		if (importedEntries === null)
-			return apiError("VALIDATION_ERROR", "Invalid WordPress import token", 400);
+				: await readCreatedEntries(emdash.db, user!.id, body.rewriteTokens);
+		const importedEntries = read?.entries;
 		const result = await rewriteUrls(emdash.db, body.urlMap, {
 			collections: body.collections,
 			importedEntries,
+			metadataOnly: body.metadataOnly,
 		});
+		if (read?.rejected) {
+			result.errors.push({
+				collection: "*",
+				id: "*",
+				error:
+					"Some import metadata grants were invalid or expired and were ignored. URL-only rewriting remains available.",
+			});
+		}
+		if (body.rewriteTokens !== undefined) {
+			result.rewriteTokens = await signCreatedEntries(
+				emdash.db,
+				user!.id,
+				importedEntries ?? new Map(),
+			);
+		}
 
 		return apiSuccess(result);
 	} catch (error) {
@@ -95,7 +111,12 @@ export async function rewriteUrls(
 	{
 		collections,
 		importedEntries,
-	}: { collections?: string[]; importedEntries?: ReadonlyMap<string, number> } = {},
+		metadataOnly = false,
+	}: {
+		collections?: string[];
+		importedEntries?: Map<string, number>;
+		metadataOnly?: boolean;
+	} = {},
 	markUsageCollectionStale: typeof markContentMediaUsageCollectionStaleSafely = markContentMediaUsageCollectionStaleSafely,
 ): Promise<RewriteUrlsResult> {
 	const { SchemaRegistry } = await import("#schema/registry.js");
@@ -129,9 +150,14 @@ export async function rewriteUrls(
 
 	// Get all collections or filter to specified ones
 	const allCollections = await registry.listCollections();
-	const targetCollections = collections?.length
-		? allCollections.filter((c) => collections.includes(c.slug))
-		: allCollections;
+	const grantedCollections = new Set(
+		Array.from(importedEntries?.keys() ?? [], (key) => key.split(":")[0]),
+	);
+	const targetCollections = allCollections.filter(
+		(collection) =>
+			(!collections?.length || collections.includes(collection.slug)) &&
+			(!metadataOnly || grantedCollections.has(collection.slug)),
+	);
 
 	try {
 		for (const collection of targetCollections) {
@@ -153,12 +179,25 @@ export async function rewriteUrls(
 				const columns = [...portableTextFields, ...stringFields, ...mediaFields].map(
 					(field) => field.slug,
 				);
-				for await (const row of rewriteCandidates(db, tableName, columns)) {
-					const createdVersion = importedEntries?.get(`${collection.slug}:${row.id}`);
-					const media =
-						createdVersion !== undefined && createdVersion === row.version
-							? importedMedia
-							: undefined;
+				const grantedIds = metadataOnly
+					? [...(importedEntries?.keys() ?? [])]
+							.filter((key) => key.startsWith(`${collection.slug}:`))
+							.map((key) => key.slice(collection.slug.length + 1))
+					: undefined;
+				for await (const row of rewriteCandidates(db, tableName, columns, grantedIds)) {
+					const scopeKey = `${collection.slug}:${row.id}`;
+					const createdVersion = importedEntries?.get(scopeKey);
+					const mayHydrate = createdVersion !== undefined && createdVersion === row.version;
+					if (createdVersion !== undefined && !mayHydrate) {
+						result.errors.push({
+							collection: collection.slug,
+							id: row.id,
+							error: "Entry changed after import; media metadata was not applied.",
+						});
+						importedEntries?.delete(scopeKey);
+						if (metadataOnly) continue;
+					}
+					const media = mayHydrate ? importedMedia : undefined;
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};
 					let rowUrlsRewritten = 0;
@@ -243,7 +282,17 @@ export async function rewriteUrls(
 								SET ${sql.join(assignments)}, version = version + 1
 								WHERE id = ${row.id} AND version = ${row.version} AND deleted_at IS NULL
 							`.execute(db);
-							if ((written.numAffectedRows ?? 0n) === 0n) continue;
+							if ((written.numAffectedRows ?? 0n) === 0n) {
+								result.errors.push({
+									collection: collection.slug,
+									id: row.id,
+									error:
+										"Entry changed while rewriting or was deleted; retry after editing has finished.",
+								});
+								importedEntries?.delete(scopeKey);
+								continue;
+							}
+							if (mayHydrate) importedEntries?.set(scopeKey, row.version + 1);
 
 							result.updated++;
 							result.urlsRewritten += rowUrlsRewritten;
@@ -280,18 +329,29 @@ export async function rewriteUrls(
 
 // Split exports can reference a later attachment from any earlier entry.
 // Page through just the fields that may contain URLs, including ungranted rows.
-async function* rewriteCandidates(db: EmDashHandlers["db"], table: string, columns: string[]) {
+async function* rewriteCandidates(
+	db: EmDashHandlers["db"],
+	table: string,
+	columns: string[],
+	ids?: string[],
+) {
 	const projection = sql.join(columns.map((column) => sql.ref(column)));
-	let cursor: string | undefined;
-	while (true) {
-		const page = await sql<{ id: string; version: number; [key: string]: unknown }>`
-			SELECT id, version, ${projection} FROM ${sql.ref(table)}
-			WHERE deleted_at IS NULL ${cursor === undefined ? sql`` : sql`AND id > ${cursor}`}
-			ORDER BY id LIMIT ${SQL_BATCH_SIZE}
-		`.execute(db);
-		yield* page.rows;
-		if (page.rows.length < SQL_BATCH_SIZE) return;
-		cursor = page.rows.at(-1)!.id;
+	const batches = ids ? chunks(ids, SQL_BATCH_SIZE) : [undefined];
+	for (const batch of batches) {
+		if (batch && batch.length === 0) continue;
+		let cursor: string | undefined;
+		while (true) {
+			const page = await sql<{ id: string; version: number; [key: string]: unknown }>`
+				SELECT id, version, ${projection} FROM ${sql.ref(table)}
+				WHERE deleted_at IS NULL
+				${batch ? sql`AND id IN (${sql.join(batch)})` : sql``}
+				${cursor === undefined ? sql`` : sql`AND id > ${cursor}`}
+				ORDER BY id LIMIT ${SQL_BATCH_SIZE}
+			`.execute(db);
+			yield* page.rows;
+			if (page.rows.length < SQL_BATCH_SIZE) break;
+			cursor = page.rows.at(-1)!.id;
+		}
 	}
 }
 

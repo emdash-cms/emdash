@@ -63,6 +63,7 @@ import {
 	apiPath,
 	withQuery,
 } from "../lib/api";
+import { MediaImportGrantStore } from "../lib/import-media-grants.js";
 import { cn } from "../lib/utils";
 import { CaretNext } from "./ArrowIcons.js";
 import { MediaImportSummary } from "./MediaImportSummary.js";
@@ -187,6 +188,7 @@ export function WordPressImport() {
 	const [skipMedia, setSkipMedia] = React.useState(false);
 	const [mediaProgress, setMediaProgress] = React.useState<MediaImportProgress | null>(null);
 	const [wpImportProgress, setWpImportProgress] = React.useState<WpImportProgress | null>(null);
+	const mediaGrantStore = React.useRef(new MediaImportGrantStore());
 
 	// New state for import options
 	const [importMenus, setImportMenus] = React.useState(true);
@@ -347,7 +349,11 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			setResult(data);
+			const rewriteTokens = mediaGrantStore.current.add(
+				analysis?.site.url ?? "",
+				data.rewriteTokens,
+			);
+			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
 			} else {
@@ -388,10 +394,55 @@ export function WordPressImport() {
 
 	// URL rewrite mutation
 	const rewriteMutation = useMutation({
-		mutationFn: (urlMap: Record<string, string>) =>
-			rewriteContentUrls(urlMap, undefined, result?.rewriteTokens ?? []),
+		mutationFn: (urlMap: Record<string, string>) => {
+			const siteUrl = analysis?.site.url ?? "";
+			const cached = mediaGrantStore.current.get(siteUrl);
+			return rewriteContentUrls(
+				urlMap,
+				undefined,
+				cached.length ? cached : (result?.rewriteTokens ?? []),
+				(consumed, replacements) => {
+					const cachedTokens = mediaGrantStore.current.replaceConsumed(
+						siteUrl,
+						consumed,
+						replacements,
+					);
+					setResult((current) => {
+						if (!current) return current;
+						const tokens = cachedTokens
+							? cachedTokens
+							: [
+									...(current.rewriteTokens ?? []).filter((token) => !consumed.includes(token)),
+									...replacements,
+								];
+						return { ...current, rewriteTokens: [...new Set(tokens)] };
+					});
+				},
+			);
+		},
 		onSuccess: (data) => {
 			setRewriteResult(data);
+			const rewriteTokens = mediaGrantStore.current.replace(
+				analysis?.site.url ?? "",
+				data.rewriteTokens,
+			);
+			setResult((current) =>
+				current
+					? {
+							...current,
+							rewriteTokens,
+							success: current.success && data.errors.length === 0,
+							errors: [
+								...current.errors,
+								...data.errors.map((error) => ({
+									title:
+										error.collection === "*" ? t`Media Import` : `${error.collection}/${error.id}`,
+									error: error.error,
+								})),
+							],
+						}
+					: current,
+			);
 			setStep("complete");
 		},
 		onError: (error) => {
@@ -450,7 +501,11 @@ export function WordPressImport() {
 		onSuccess: (data) => {
 			setImportError(null);
 			setWpImportProgress(null);
-			setResult(data);
+			const rewriteTokens = mediaGrantStore.current.add(
+				analysis?.site.url ?? "",
+				data.rewriteTokens,
+			);
+			setResult({ ...data, rewriteTokens });
 			if (analysis && analysis.attachments.count > 0) {
 				setStep("media");
 			} else {
@@ -600,15 +655,20 @@ export function WordPressImport() {
 			authorMappingsRecord[mapping.wpLogin] = mapping.emdashUserId;
 		}
 
+		const mediaOnly =
+			importSource.type === "wxr" &&
+			!Object.values(selections).some((selection) => selection.enabled);
+
 		// Build extended config with new options
 		const config: ImportConfig = {
 			postTypeMappings: selections,
 			skipExisting: true,
 			authorMappings: authorMappingsRecord,
-			importMenus,
-			importSiteTitle,
-			importLogo,
-			importSeo,
+			importMenus: mediaOnly ? false : importMenus,
+			importSiteTitle: mediaOnly ? false : importSiteTitle,
+			importLogo: mediaOnly ? false : importLogo,
+			importSeo: mediaOnly ? false : importSeo,
+			...(mediaOnly ? { importSections: false } : {}),
 		};
 
 		if (importSource.type === "wxr") {
@@ -633,7 +693,7 @@ export function WordPressImport() {
 		setPrepareResult(null);
 
 		// If there are authors to map, show the author mapping step
-		if (analysis.authors.length > 0) {
+		if (analysis.authors.length > 0 && selectedCount > 0) {
 			setStep("authors");
 			return;
 		}
@@ -1986,7 +2046,10 @@ function ReviewStep({
 				<Button variant="outline" onClick={onReset}>
 					{t`Cancel`}
 				</Button>
-				<Button onClick={onStartImport} disabled={selectedCount === 0}>
+				<Button
+					onClick={onStartImport}
+					disabled={selectedCount === 0 && (isPluginSource || analysis.attachments.count === 0)}
+				>
 					{needsNewCollections > 0 || needsNewFields > 0
 						? t`Create Schema & Import`
 						: t`Start Import`}

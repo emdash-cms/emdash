@@ -4,8 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { POST, rewriteUrls } from "../../../src/astro/routes/api/import/wordpress/rewrite-urls.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import {
+	readCreatedEntries,
 	signCreatedEntries,
-	verifyCreatedEntries,
 } from "../../../src/import/wordpress-rewrite-scope.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -155,7 +155,9 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			ctx.db,
 		);
 		const result = await rewriteUrls(ctx.db, urlMap, scopeForPost("entry"));
-		expect(result.errors).toEqual([]);
+		expect(result.errors).toEqual([
+			expect.objectContaining({ id: "entry", error: expect.stringContaining("changed") }),
+		]);
 		expect(result.updated).toBe(1);
 		const { rows } = await sql<{
 			body: unknown;
@@ -183,7 +185,9 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 				WHERE excerpt = ${`Image: ${oldUrl}`}`.execute(ctx.db);
 			return true;
 		});
-		expect(result.errors).toEqual([]);
+		expect(result.errors).toEqual([
+			expect.objectContaining({ id: "b", error: expect.stringContaining("changed") }),
+		]);
 		expect(result.updated).toBe(1);
 		expect(result.urlsRewritten).toBe(5);
 		const { rows } = await sql<{
@@ -234,8 +238,11 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			const expired = await signCreatedEntries(ctx.db, "admin", new Map([["posts:expired", 1]]));
 			vi.setSystemTime(Date.now() + 25 * 60 * 60 * 1000);
 			const fresh = await signCreatedEntries(ctx.db, "admin", new Map([["posts:fresh", 1]]));
-			const importedEntries = await verifyCreatedEntries(ctx.db, "admin", [...expired, ...fresh]);
-			if (!importedEntries) throw new Error("Unexpected rejection of signed import chunks");
+			const { entries: importedEntries, rejected } = await readCreatedEntries(ctx.db, "admin", [
+				...expired,
+				...fresh,
+			]);
+			expect(rejected).toBe(1);
 			const result = await rewriteUrls(ctx.db, urlMap, { importedEntries });
 			expect(result.updated).toBe(2);
 			const { rows } = await sql<{ hero: unknown }>`SELECT hero FROM ec_posts ORDER BY id`.execute(
@@ -273,12 +280,12 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			('fresh', 'fresh', 'published', ${JSON.stringify(blocks)}, ${JSON.stringify(media)}, ${oldUrl})`.execute(
 			ctx.db,
 		);
-		const rewrite = (rewriteTokens: string[]) => {
+		const rewrite = (rewriteTokens?: string[], metadataOnly = false) => {
 			const context = {
 				request: new Request("http://localhost/_emdash/api/import/wordpress/rewrite-urls", {
 					method: "POST",
 					headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
-					body: JSON.stringify({ urlMap, rewriteTokens }),
+					body: JSON.stringify({ urlMap, rewriteTokens, metadataOnly }),
 				}),
 				locals: { emdash: { db: ctx.db }, user: { id: "test-admin", role: 50 } },
 			};
@@ -286,15 +293,20 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 			return POST(context as unknown as Parameters<typeof POST>[0]);
 		};
 		const tokens = await signCreatedEntries(ctx.db, "test-admin", new Map([["posts:fresh", 1]]));
-		expect((await rewrite([...tokens, "invalid"])).status).toBe(400);
-		expect(
-			(
-				await rewrite(
-					await signCreatedEntries(ctx.db, "another-admin", new Map([["posts:fresh", 1]])),
-				)
-			).status,
-		).toBe(400);
-		expect((await rewrite(tokens)).status).toBe(200);
+		const wrongActor = await rewrite(
+			await signCreatedEntries(ctx.db, "another-admin", new Map([["posts:fresh", 1]])),
+			true,
+		);
+		expect(wrongActor.status).toBe(200);
+		expect((await wrongActor.json()).data.errors).toHaveLength(1);
+		const authorized = await rewrite([...tokens, "invalid"], true);
+		expect(authorized.status).toBe(200);
+		const scoped = (await authorized.json()).data;
+		expect(scoped.errors).toHaveLength(1);
+		const scopedEntries = await readCreatedEntries(ctx.db, "test-admin", scoped.rewriteTokens);
+		expect(scopedEntries.rejected).toBe(0);
+		expect(scopedEntries.entries).toEqual(new Map([["posts:fresh", 2]]));
+		expect((await rewrite()).status).toBe(200);
 		const { rows } = await sql<{ id: string; body: unknown; hero: unknown; attachment: string }>`
 			SELECT id, body, hero, attachment FROM ec_posts ORDER BY id
 		`.execute(ctx.db);

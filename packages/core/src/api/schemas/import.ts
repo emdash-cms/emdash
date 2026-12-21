@@ -109,6 +109,7 @@ export const wpMediaImportBody = z.object({
 
 export const wpRewriteUrlsBody = z.object({
 	rewriteTokens: z.array(z.string()).optional(),
+	metadataOnly: z.boolean().optional(),
 	urlMap: z.record(z.string(), z.string()),
 	collections: z.array(z.string()).optional(),
 });

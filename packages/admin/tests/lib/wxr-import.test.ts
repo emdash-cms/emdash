@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { executeWxrImport, type ImportResult } from "../../src/lib/api/import.js";
+import {
+	executeWxrImport,
+	rewriteContentUrls,
+	executeWpPluginImport,
+	type ImportResult,
+} from "../../src/lib/api/import.js";
 
 function result(overrides: Partial<ImportResult> = {}): ImportResult {
 	return {
@@ -15,6 +20,11 @@ function result(overrides: Partial<ImportResult> = {}): ImportResult {
 
 function response(data: unknown): Response {
 	return Response.json({ success: true, data });
+}
+
+function requestBody(init?: RequestInit) {
+	if (typeof init?.body !== "string") throw new Error("Expected JSON body");
+	return JSON.parse(init.body);
 }
 
 describe("executeWxrImport", () => {
@@ -121,5 +131,159 @@ describe("executeWxrImport", () => {
 			return (body as FormData).get("phase");
 		});
 		expect(requestPhases).toEqual(["taxonomy", "content", "content", "finalize"]);
+	});
+
+	it("batches metadata requests, refreshes proofs, and runs one final pass", async () => {
+		const fetch = vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
+			const body = requestBody(init) as { metadataOnly?: boolean; rewriteTokens?: string[] };
+			return response({
+				updated: body.metadataOnly ? 1 : 4,
+				byCollection: { posts: 1 },
+				urlsRewritten: body.metadataOnly ? 2 : 3,
+				errors: [],
+				...(body.metadataOnly
+					? { rewriteTokens: body.rewriteTokens?.map((token) => `fresh-${token}`) }
+					: {}),
+			});
+		});
+		const tokens = ["a", "b", "c"];
+		const rewritten = await rewriteContentUrls({}, undefined, tokens);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(rewritten).toMatchObject({
+			updated: 5,
+			urlsRewritten: 5,
+			rewriteTokens: ["fresh-a", "fresh-b", "fresh-c"],
+		});
+		const bodies = fetch.mock.calls.map(([, init]) => requestBody(init));
+		expect(bodies[0]).toMatchObject({ metadataOnly: true, rewriteTokens: tokens });
+		expect(bodies[1]).toEqual({ urlMap: {} });
+	});
+
+	it("replaces the entire consumed batch when the server revokes its scopes", async () => {
+		vi.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(
+				response({
+					updated: 0,
+					byCollection: {},
+					urlsRewritten: 0,
+					errors: [{ collection: "*", id: "*", error: "Expired scope" }],
+					rewriteTokens: [],
+				}),
+			)
+			.mockResolvedValueOnce(
+				response({ updated: 0, byCollection: {}, urlsRewritten: 0, errors: [] }),
+			);
+		const progress = vi.fn();
+		const rewritten = await rewriteContentUrls({}, undefined, ["a", "b", "c", "d"], progress);
+		expect(progress).toHaveBeenCalledExactlyOnceWith(["a", "b", "c", "d"], []);
+		expect(rewritten.rewriteTokens).toEqual([]);
+		expect(rewritten.errors).toHaveLength(1);
+	});
+
+	it("retains failed metadata batches and reports only acknowledged progress", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(
+				response({
+					updated: 1,
+					byCollection: {},
+					urlsRewritten: 1,
+					errors: [],
+					rewriteTokens: ["fresh-a", "fresh-b", "fresh-c", "fresh-d"],
+				}),
+			)
+			.mockRejectedValueOnce(new Error("metadata unavailable"))
+			.mockResolvedValueOnce(
+				response({
+					updated: 1,
+					byCollection: {},
+					urlsRewritten: 1,
+					errors: [],
+					rewriteTokens: ["fresh-i"],
+				}),
+			)
+			.mockResolvedValueOnce(
+				response({ updated: 1, byCollection: {}, urlsRewritten: 1, errors: [] }),
+			);
+		const progress: string[][][] = [];
+		const rewritten = await rewriteContentUrls(
+			{},
+			undefined,
+			["a", "b", "c", "d", "e", "f", "g", "h", "i"],
+			(consumed, replacements) => progress.push([[...consumed], [...replacements]]),
+		);
+		expect(fetch).toHaveBeenCalledTimes(4);
+		expect(progress).toEqual([
+			[
+				["a", "b", "c", "d"],
+				["fresh-a", "fresh-b", "fresh-c", "fresh-d"],
+			],
+			[["i"], ["fresh-i"]],
+		]);
+		expect(rewritten.rewriteTokens).toEqual([
+			"fresh-a",
+			"fresh-b",
+			"fresh-c",
+			"fresh-d",
+			"e",
+			"f",
+			"g",
+			"h",
+			"fresh-i",
+		]);
+		expect(rewritten.errors).toEqual([{ collection: "*", id: "*", error: "metadata unavailable" }]);
+	});
+
+	it("keeps acknowledged progress when the final legacy request fails", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(
+				response({
+					updated: 1,
+					byCollection: {},
+					urlsRewritten: 1,
+					errors: [],
+					rewriteTokens: ["fresh"],
+				}),
+			)
+			.mockRejectedValueOnce(new Error("final rewrite unavailable"));
+		const progress: string[][][] = [];
+		await expect(
+			rewriteContentUrls({}, undefined, ["old"], (consumed, replacements) =>
+				progress.push([[...consumed], [...replacements]]),
+			),
+		).rejects.toThrow("final rewrite unavailable");
+		expect(progress).toEqual([[["old"], ["fresh"]]]);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it("uses only the legacy request when tokens are absent", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValueOnce(
+				response({ updated: 1, byCollection: {}, urlsRewritten: 1, errors: [] }),
+			);
+		await rewriteContentUrls({}, undefined, []);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	describe("executeWpPluginImport", () => {
+		it("retains rewrite tokens from every import phase", async () => {
+			vi.spyOn(globalThis, "fetch")
+				.mockResolvedValueOnce(
+					response({ done: true, result: result({ rewriteTokens: ["content"] }) }),
+				)
+				.mockResolvedValueOnce(
+					response({ done: true, result: result({ rewriteTokens: ["comments"] }) }),
+				)
+				.mockResolvedValueOnce(
+					response({ done: true, result: result({ rewriteTokens: ["finalize"] }) }),
+				);
+			const imported = await executeWpPluginImport("https://example.com", "token", {
+				postTypeMappings: {},
+				skipExisting: true,
+			});
+			expect(imported.rewriteTokens).toEqual(["content", "comments", "finalize"]);
+		});
 	});
 });

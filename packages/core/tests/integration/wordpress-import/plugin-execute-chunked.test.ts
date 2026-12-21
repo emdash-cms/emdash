@@ -25,7 +25,7 @@ import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.
 import type { Database } from "../../../src/database/types.js";
 import { importCommentsFromPlugin, type PluginComment } from "../../../src/import/comments.js";
 import type { NormalizedItem } from "../../../src/import/types.js";
-import { verifyCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
+import { readCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
 import { loadTaxonomyPlanFromDb } from "../../../src/import/wxr-taxonomies.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -127,10 +127,12 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		const originalId = first.contentIdMap.get(7);
 		expect(originalId).toBeDefined();
 		const tokens = first.result.rewriteTokens ?? [];
-		expect(await verifyCreatedEntries(db, "test-admin", tokens)).toEqual(
-			new Map([[`post:${originalId}`, 1]]),
-		);
-		expect(await verifyCreatedEntries(db, "test-admin", [`x${tokens[0]}`])).toBeNull();
+		const verified = await readCreatedEntries(db, "test-admin", tokens);
+		expect(verified.rejected).toBe(0);
+		expect(verified.entries).toEqual(new Map([[`post:${originalId}`, 1]]));
+		const badSignature = await readCreatedEntries(db, "test-admin", [`x${tokens[0]}`]);
+		expect(badSignature.rejected).toBe(1);
+		expect(badSignature.entries.size).toBe(0);
 
 		// Re-run (e.g. after the tab was closed): skipExisting skips the
 		// insert but must still yield the mapping comments/menus need.

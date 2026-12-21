@@ -14,32 +14,49 @@ declare module "cloudflare:test" {
 	}
 }
 
-it("counts only committed WordPress rewrites when an editor saves during a D1 batch", async () => {
-	const db = new Kysely<Database>({ dialect: new RawBindingD1Dialect({ database: env.DB }) });
-	try {
-		await runMigrations(db);
-		const registry = new SchemaRegistry(db);
-		await registry.createCollection({ slug: "posts", label: "Posts" });
-		await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "text" });
-		const source = "https://wordpress.example/photo.jpg";
-		await sql`INSERT INTO ec_posts (id,slug,excerpt) VALUES ('a','a',${source}), ('b','b',${source})`.execute(
-			db,
-		);
-		const result = await rewriteUrls(db, { [source]: "/photo.jpg" }, {}, async () => {
-			await sql`UPDATE ec_posts SET excerpt='editor text',version=version+1 WHERE id='b'`.execute(
+it.each([false, true])(
+	"counts committed D1 rewrites and reports concurrent saves (scoped=%s)",
+	async (scoped) => {
+		const db = new Kysely<Database>({ dialect: new RawBindingD1Dialect({ database: env.DB }) });
+		try {
+			await runMigrations(db);
+			const collection = scoped ? "scoped_posts" : "posts";
+			const table = `ec_${collection}`;
+			const registry = new SchemaRegistry(db);
+			await registry.createCollection({ slug: collection, label: "Posts" });
+			await registry.createField(collection, { slug: "excerpt", label: "Excerpt", type: "text" });
+			const source = "https://wordpress.example/photo.jpg";
+			await sql`INSERT INTO ${sql.ref(table)} (id,slug,excerpt) VALUES ('a','a',${source}), ('b','b',${source})`.execute(
 				db,
 			);
-			return true;
-		});
-		expect(result).toEqual({
-			updated: 1,
-			urlsRewritten: 1,
-			byCollection: { posts: 1 },
-			errors: [],
-		});
-		const { rows } = await sql`SELECT excerpt FROM ec_posts ORDER BY id`.execute(db);
-		expect(rows).toEqual([{ excerpt: "/photo.jpg" }, { excerpt: "editor text" }]);
-	} finally {
-		await db.destroy();
-	}
-});
+			const importedEntries = scoped
+				? new Map([
+						[`${collection}:a`, 1],
+						[`${collection}:b`, 1],
+					])
+				: undefined;
+			const result = await rewriteUrls(
+				db,
+				{ [source]: "/photo.jpg" },
+				{ collections: [collection], importedEntries },
+				async () => {
+					await sql`UPDATE ${sql.ref(table)} SET excerpt='editor text',version=version+1 WHERE id='b'`.execute(
+						db,
+					);
+					return true;
+				},
+			);
+			expect(result).toEqual({
+				updated: 1,
+				urlsRewritten: 1,
+				byCollection: { [collection]: 1 },
+				errors: [expect.objectContaining({ id: "b", error: expect.stringContaining("changed") })],
+			});
+			if (importedEntries) expect(importedEntries).toEqual(new Map([[`${collection}:a`, 2]]));
+			const { rows } = await sql`SELECT excerpt FROM ${sql.ref(table)} ORDER BY id`.execute(db);
+			expect(rows).toEqual([{ excerpt: "/photo.jpg" }, { excerpt: "editor text" }]);
+		} finally {
+			await db.destroy();
+		}
+	},
+);

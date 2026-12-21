@@ -155,6 +155,8 @@ export interface ImportConfig {
 	authorMappings?: Record<string, string | null>;
 	/** Import navigation menus (default true) */
 	importMenus?: boolean;
+	/** Import reusable blocks as sections (WXR; default true) */
+	importSections?: boolean;
 	/** Take over site title & tagline (plugin import; default true) */
 	importSiteTitle?: boolean;
 	/** Take over logo & favicon (plugin import; default true) */
@@ -523,6 +525,7 @@ export interface RewriteUrlsResult {
 	byCollection: Record<string, number>;
 	urlsRewritten: number;
 	errors: Array<{ collection: string; id: string; error: string }>;
+	rewriteTokens?: string[];
 }
 
 /**
@@ -732,13 +735,76 @@ export async function rewriteContentUrls(
 	urlMap: Record<string, string>,
 	collections?: string[],
 	rewriteTokens?: string[],
+	onTokenProgress?: (consumed: readonly string[], replacement: readonly string[]) => void,
 ): Promise<RewriteUrlsResult> {
+	const combined: RewriteUrlsResult = {
+		updated: 0,
+		byCollection: {},
+		urlsRewritten: 0,
+		errors: [],
+	};
+	const merge = (result: RewriteUrlsResult) => {
+		combined.updated += result.updated;
+		combined.urlsRewritten += result.urlsRewritten;
+		combined.errors.push(...result.errors);
+		for (const [collection, count] of Object.entries(result.byCollection)) {
+			combined.byCollection[collection] = (combined.byCollection[collection] ?? 0) + count;
+		}
+	};
+
+	const tokens = [...new Set(rewriteTokens ?? [])];
+	if (tokens.length === 0) {
+		const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ urlMap, collections }),
+		});
+		merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
+		return combined;
+	}
+
+	const refreshedTokens: string[] = [];
+	for (let offset = 0; offset < tokens.length; offset += 4) {
+		const batch = tokens.slice(offset, offset + 4);
+		let result: RewriteUrlsResult;
+		try {
+			const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					urlMap,
+					collections,
+					rewriteTokens: batch,
+					metadataOnly: true,
+				}),
+			});
+			result = await parseApiResponse<RewriteUrlsResult>(
+				response,
+				i18n._(msg`Failed to update imported media metadata`),
+			);
+		} catch (error) {
+			const message =
+				error instanceof Error && error.message
+					? error.message
+					: i18n._(msg`Failed to update imported media metadata`);
+			combined.errors.push({ collection: "*", id: "*", error: message });
+			refreshedTokens.push(...batch);
+			continue;
+		}
+		merge(result);
+		const replacements = result.rewriteTokens ?? batch;
+		refreshedTokens.push(...replacements);
+		onTokenProgress?.(batch, replacements);
+	}
+
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ urlMap, collections, rewriteTokens }),
+		body: JSON.stringify({ urlMap, collections }),
 	});
-	return parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`));
+	merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
+	combined.rewriteTokens = refreshedTokens;
+	return combined;
 }
 
 // =============================================================================
