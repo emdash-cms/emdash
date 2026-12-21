@@ -162,6 +162,10 @@ msgstr "”{0}” tas bort från menyn. Åtgärden kan inte ångras."
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "”{0}” tas bort från widgetområdet. Åtgärden kan inte ångras."
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr "(redigerad)"
@@ -218,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# kommentar importerad} other {# kommentarer importerade}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3164
+#: packages/admin/src/router.tsx:3166
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# kommentar uppdaterad} other {# kommentarer uppdaterade}}"
 
@@ -422,7 +426,7 @@ msgstr "{0, plural, one {Lägg till # video} other {Lägg till # videor}}"
 #. placeholder {0}: createdIds.length
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
 msgid "{0, plural, one {Added # item} other {Added # items}}"
-msgstr ""
+msgstr "{0, plural, one {Lade till # objekt} other {Lade till # objekt}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5140
@@ -579,17 +583,17 @@ msgid "{0} of {1} steps · {2} of {3}"
 msgstr "{0} av {1} steg · {2} av {3}"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:848
+#: packages/admin/src/router.tsx:849
 msgid "{0} of {total} could not be deleted"
 msgstr "{0} av {total} kunde inte tas bort"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:805
 msgid "{0} of {total} could not be published"
 msgstr "{0} av {total} kunde inte publiceras"
 
 #. placeholder {0}: failedIds.length
-#: packages/admin/src/router.tsx:827
+#: packages/admin/src/router.tsx:828
 msgid "{0} of {total} could not be updated"
 msgstr "{0} av {total} kunde inte uppdateras"
 
@@ -655,7 +659,7 @@ msgstr "{base} till: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# tecken} other {# tecken}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Sidnavigering för {collectionLabel}"
 
@@ -675,7 +679,7 @@ msgstr "{completedCount} av {0} uppladdningar klara"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "{completedPurges, plural, one {Det gick inte att rensa cachen efter att # rensning redan hade genomförts. Det som redan rensats förblir rensat. Upprepa inte breda uppdateringar i onödan.} other {Det gick inte att rensa cachen efter att # rensningar redan hade genomförts. Det som redan rensats förblir rensat. Upprepa inte breda uppdateringar i onödan.}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -701,11 +705,11 @@ msgstr "{count, plural, one {# objekt} other {# objekt}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
 msgid "{count, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{count, plural, one {# vald} other {# valda}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
 msgid "{count, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, one {Lägg till # objekt} other {Lägg till # objekt}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:201
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {# fil återstår att ladda upp. Välj samma 
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} objekt} other {#{1} objekt}}"
 
@@ -792,7 +796,7 @@ msgstr "{label} · version {versionNumber}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
 msgid "{label} (dark mode)"
-msgstr ""
+msgstr "{label} (mörkt läge)"
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -814,11 +818,11 @@ msgstr "{label} visas alltid"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:226
 msgid "{label} is at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} ligger på toppnivå, position {position} av {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:222
 msgid "{label} is inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} ligger i {parent}, position {position} av {count}."
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -856,7 +860,7 @@ msgstr "{lateness} försenad"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# objekt matchar ”{searchQuery}”} other {# objekt matchar ”{searchQuery}”}}"
 
@@ -926,7 +930,7 @@ msgstr "{name} · Redigerar {field}"
 msgid "{name} · Viewing"
 msgstr "{name} · Tittar"
 
-#: packages/admin/src/router.tsx:1284
+#: packages/admin/src/router.tsx:1286
 msgid "{name} changed this entry"
 msgstr "{name} ändrade den här posten"
 
@@ -977,6 +981,10 @@ msgstr "{name} flyttades inte"
 #: packages/admin/src/components/settings/transfer/labels.ts:101
 msgid "{name}: this site already has some"
 msgstr "{name}: finns redan på den här webbplatsen"
+
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
@@ -1078,31 +1086,31 @@ msgstr "Tabell på {rows} × {columns} inklistrad"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# vald} other {# valda}}"
 
-#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Flytta # objekt till papperskorgen? Du kan återställa det senare.} other {Flytta # objekt till papperskorgen? Du kan återställa dem senare.}}"
 
-#: packages/admin/src/components/ContentList.tsx:627
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {Publicera # objekt?} other {Publicera # objekt?}}"
 
-#: packages/admin/src/components/ContentList.tsx:668
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {Ändra # objekt till utkast?} other {Ändra # objekt till utkast?}}"
 
-#: packages/admin/src/components/ContentList.tsx:633
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {Schemaläggningen tas bort och objektet publiceras direkt.} other {Schemaläggningarna tas bort och objekten publiceras direkt.}}"
 
-#: packages/admin/src/components/ContentList.tsx:674
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Schemaläggningen tas bort. Besökare ser inte objektet förrän du publicerar det igen.} other {Schemaläggningarna tas bort. Besökare ser inte objekten förrän du publicerar dem igen.}}"
 
-#: packages/admin/src/components/ContentList.tsx:637
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {Besökare ser objektet direkt.} other {Besökare ser objekten direkt.}}"
 
-#: packages/admin/src/components/ContentList.tsx:679
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {Besökare ser inte objektet förrän du publicerar det igen.} other {Besökare ser inte objekten förrän du publicerar dem igen.}}"
 
@@ -1113,7 +1121,7 @@ msgstr "{sent, plural, one {E-post skickad till # användare} other {E-post skic
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "Administration för {siteName}"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1145,7 +1153,7 @@ msgstr "{subLabel} ({label}, objekt {position})"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:305
 msgid "{taxonomyLabel} · {termLabel}"
-msgstr ""
+msgstr "{taxonomyLabel} · {termLabel}"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# att åtgärda. Gå till problemet} other {# att �
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# att åtgärda} other {# att åtgärda}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# objekt} other {# objekt}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• URL:er i ditt innehåll uppdateras automatiskt"
 msgid "← Back"
 msgstr "← Tillbaka"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1348,7 +1361,7 @@ msgstr "404-fel"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "404-loggningen är avstängd"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -1410,6 +1423,10 @@ msgstr "En mediefil saknas i paketet"
 #: packages/admin/src/components/TaxonomyManager.tsx:918
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Det går inte att skapa ett namn från den här etiketten. Skriv ett manuellt med gemener, siffror och understreck."
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:134
+msgid "A new version of EmDash is ready"
+msgstr "En ny version av EmDash är tillgänglig"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -1528,7 +1545,7 @@ msgstr "Acceptera inbjudan"
 msgid "Access denied"
 msgstr "Åtkomst nekad"
 
-#: packages/admin/src/router.tsx:3186
+#: packages/admin/src/router.tsx:3188
 msgid "Access Denied"
 msgstr "Åtkomst nekad"
 
@@ -1559,8 +1576,8 @@ msgstr "ACF-fält"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:840
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1585,10 +1602,10 @@ msgstr "Åtgärder för {0}"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:482
 msgid "Actions for {label}"
-msgstr ""
+msgstr "Åtgärder för {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1646
-#: packages/admin/src/components/ContentList.tsx:1841
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "Åtgärder för {title}"
 
@@ -1626,7 +1643,7 @@ msgstr "Lägg till"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1668,7 +1685,7 @@ msgstr "Lägg till en person eller ett team som ska krediteras för ditt innehå
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr ""
+msgstr "Lägg till en URL eller välj en sida för att göra rubriken till en länk."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -1676,11 +1693,11 @@ msgstr "Lägg till ytterligare en skribent"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another heading"
-msgstr ""
+msgstr "Lägg till ytterligare en rubrik"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another link"
-msgstr ""
+msgstr "Lägg till ytterligare en länk"
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1797,7 +1814,7 @@ msgstr "Lägg till objekt nedanför"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:494
 msgid "Add item inside"
-msgstr ""
+msgstr "Lägg till underordnat objekt"
 
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
@@ -1807,7 +1824,7 @@ msgstr "Lägg till objekt i {label}"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
 msgid "Add items"
-msgstr ""
+msgstr "Lägg till objekt"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4070
 #: packages/admin/src/components/PortableTextEditor.tsx:4902
@@ -1819,7 +1836,7 @@ msgstr "Lägg till länk"
 msgid "Add MIME type or extension"
 msgstr "Lägg till MIME-typ eller filändelse"
 
-#: packages/admin/src/components/ContentList.tsx:547
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Lägg till ny"
 
@@ -1839,7 +1856,7 @@ msgstr "Lägg till en eller flera länkknappar"
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Add pages, posts, categories, or links to build this menu."
-msgstr ""
+msgstr "Lägg till sidor, inlägg, kategorier eller länkar för att bygga menyn."
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1884,14 +1901,14 @@ msgstr "Lägg till underfält"
 msgid "Add tag"
 msgstr "Lägg till tagg"
 
-#: packages/admin/src/components/ContentList.tsx:719
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Lägg till term"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr ""
+msgstr "Lägg till i"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -2084,23 +2101,23 @@ msgstr "Högerjustera"
 msgid "Alignment"
 msgstr "Justering"
 
-#: packages/admin/src/components/ContentList.tsx:559
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Alla"
 
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
 msgid "All {0}"
-msgstr ""
+msgstr "Alla {0}"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:297
 #: packages/admin/src/components/menus/use-link-suggestions.ts:168
 #: packages/admin/src/components/menus/use-link-suggestions.ts:310
 msgid "All {label}"
-msgstr ""
+msgstr "Alla {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Alla författare"
 
@@ -2138,7 +2155,7 @@ msgstr "Alla roller"
 msgid "All sources"
 msgstr "Alla källor"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Alla statusar"
@@ -2176,7 +2193,7 @@ msgid "Allowed block types"
 msgstr "Tillåtna blocktyper"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "Allowed Domains"
 msgstr "Tillåtna domäner"
 
@@ -2206,7 +2223,7 @@ msgstr "Matcha även skribenten som är kopplad till postens författare när po
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "Uppdatera även sidor taggade med <0>all</0>"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -2294,21 +2311,21 @@ msgstr "En krypterad digital nyckel som du låser upp med fingeravtryck, ansikts
 #: packages/admin/src/components/TaxonomySidebar.tsx:721
 #: packages/admin/src/components/TaxonomySidebar.tsx:884
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:115
-#: packages/admin/src/router.tsx:758
-#: packages/admin/src/router.tsx:779
-#: packages/admin/src/router.tsx:1005
-#: packages/admin/src/router.tsx:1229
-#: packages/admin/src/router.tsx:1395
-#: packages/admin/src/router.tsx:1463
-#: packages/admin/src/router.tsx:1822
-#: packages/admin/src/router.tsx:2000
-#: packages/admin/src/router.tsx:2025
-#: packages/admin/src/router.tsx:2112
-#: packages/admin/src/router.tsx:2144
-#: packages/admin/src/router.tsx:3136
-#: packages/admin/src/router.tsx:3172
-#: packages/admin/src/router.tsx:3726
-#: packages/admin/src/router.tsx:3921
+#: packages/admin/src/router.tsx:759
+#: packages/admin/src/router.tsx:780
+#: packages/admin/src/router.tsx:1007
+#: packages/admin/src/router.tsx:1231
+#: packages/admin/src/router.tsx:1397
+#: packages/admin/src/router.tsx:1465
+#: packages/admin/src/router.tsx:1824
+#: packages/admin/src/router.tsx:2002
+#: packages/admin/src/router.tsx:2027
+#: packages/admin/src/router.tsx:2114
+#: packages/admin/src/router.tsx:2146
+#: packages/admin/src/router.tsx:3138
+#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3728
+#: packages/admin/src/router.tsx:3923
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Ett fel uppstod"
@@ -2411,7 +2428,7 @@ msgstr "Det som skrivs i de ändrade fälten medan versionen återställs går f
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "API Tokens"
 msgstr "API-tokens"
 
@@ -2465,7 +2482,7 @@ msgstr "Godkänn exporten?"
 msgid "Approve this import?"
 msgstr "Godkänn importen?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Godkänn med enhetens ansiktsigenkänning, fingeravtryck, PIN-kod eller lösenkod."
 
@@ -2485,7 +2502,7 @@ msgstr "Godkänner …"
 msgid "Arbitrary JSON data"
 msgstr "Godtycklig JSON-data"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Arkiverad"
@@ -2518,7 +2535,7 @@ msgstr "Är du säker på att du vill ta bort den här menyn? Då tas även alla
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Som administratör kan du bjuda in andra användare från avsnittet Användare."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "Stigande"
 
@@ -2570,8 +2587,8 @@ msgid "Audio"
 msgstr "Ljud"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Autentiseringsfel: {0}"
 
@@ -2579,7 +2596,7 @@ msgstr "Autentiseringsfel: {0}"
 msgid "Authentication error: {error}"
 msgstr "Autentiseringsfel: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Autentisering misslyckades"
 
@@ -2588,7 +2605,7 @@ msgstr "Autentisering misslyckades"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Autentisering hanteras av en extern leverantör ({0}). Passkey-inställningar är inte tillgängliga vid extern autentisering."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Autentiseringen avbröts eller tog för lång tid. Försök igen."
 
@@ -2680,7 +2697,7 @@ msgstr "Automatiska säkerhetskopior"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Automatiska säkerhetskopior kräver en lagringsbackend (R2, S3 eller lokal lagring). Konfigurera lagring i din EmDash-konfiguration för att aktivera dem."
 
-#: packages/admin/src/router.tsx:1967
+#: packages/admin/src/router.tsx:1969
 msgid "Autosave failed"
 msgstr "Automatisk sparning misslyckades"
 
@@ -2715,10 +2732,10 @@ msgstr "Avatar"
 msgid "visualEditing.back"
 msgstr "Tillbaka"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -2785,7 +2802,7 @@ msgstr "Säkerhetskopieringsinställningar sparade"
 
 #: packages/admin/src/components/Settings.tsx:133
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3315
+#: packages/admin/src/router.tsx:3317
 msgid "Backups"
 msgstr "Säkerhetskopior"
 
@@ -2987,7 +3004,7 @@ msgid "Byline schema"
 msgstr "Skribentschema"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3658
+#: packages/admin/src/router.tsx:3660
 msgid "Byline Schema"
 msgstr "Skribentschema"
 
@@ -2997,12 +3014,13 @@ msgstr "Skribenten har uppdaterats"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3647
+#: packages/admin/src/router.tsx:3649
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Skribenter"
@@ -3021,17 +3039,17 @@ msgstr "C++"
 
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3403
 msgid "Cache"
-msgstr ""
+msgstr "Cache"
 
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
-msgstr ""
+msgstr "Cacheinställningar"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "Cachning är inte konfigurerad på den här webbplatsen"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -3140,7 +3158,7 @@ msgstr "Avbrutet. {label} är tillbaka på position {position} av {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:262
 msgid "Cancelled. {label} is back where it was."
-msgstr ""
+msgstr "Avbrutet. {label} är tillbaka på sin plats."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3236,7 +3254,7 @@ msgstr "Ändra hur skribenter fyller i den här uppgiften."
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
-msgstr ""
+msgstr "Ändra hur objektet visas i menyn."
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
@@ -3244,7 +3262,7 @@ msgstr "Ändra bild"
 
 #: packages/admin/src/components/menus/LinkField.tsx:87
 msgid "Change link"
-msgstr ""
+msgstr "Byt länk"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -3334,7 +3352,7 @@ msgstr "Ändrade titeln"
 msgid "Changed:"
 msgstr "Ändrat:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Ändringslogg"
 
@@ -3342,7 +3360,7 @@ msgstr "Ändringslogg"
 msgid "Changes apply everywhere this byline appears."
 msgstr "Ändringarna gäller överallt där skribenten visas."
 
-#: packages/admin/src/router.tsx:2043
+#: packages/admin/src/router.tsx:2045
 msgid "Changes discarded"
 msgstr "Ändringarna kasserades"
 
@@ -3441,7 +3459,7 @@ msgstr "Kontrollerar referenser"
 msgid "Checking the package"
 msgstr "Kontrollerar paketet"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Kontrollerar om enheten har stöd för passkeys …"
 
@@ -3468,7 +3486,7 @@ msgstr "Välj en samling."
 msgid "Choose a content type."
 msgstr "Välj en innehållstyp."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Välj en lösenordshanterare på den här enheten, en annan enhet eller en säkerhetsnyckel."
 
@@ -3476,8 +3494,8 @@ msgstr "Välj en lösenordshanterare på den här enheten, en annan enhet eller 
 msgid "Choose a date"
 msgstr "Välj ett datum"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Välj ett datumintervall"
 
@@ -3518,7 +3536,7 @@ msgstr "Välj en video från biblioteket eller ladda upp en ny."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Välj en bild från biblioteket eller ladda upp en ny."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Välj ett annat alternativ"
 
@@ -3604,7 +3622,7 @@ msgstr "Välj …"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Om du väljer en skribent ersätts den här automatiska krediteringen."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Rensa"
@@ -3616,7 +3634,7 @@ msgstr "Rensa slutförda"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3742,7 +3760,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Kodblock"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Åtgärder för kodblock"
 
@@ -3774,9 +3792,9 @@ msgstr "Samlingen ”{0}” har poster"
 msgid "Collection “{0}” was created on this site"
 msgstr "Samlingen ”{0}” skapades på den här webbplatsen"
 
-#: packages/admin/src/router.tsx:868
-#: packages/admin/src/router.tsx:1072
-#: packages/admin/src/router.tsx:2566
+#: packages/admin/src/router.tsx:869
+#: packages/admin/src/router.tsx:1074
+#: packages/admin/src/router.tsx:2568
 msgid "Collection \"{collection}\" not found"
 msgstr "Samlingen ”{collection}” hittades inte"
 
@@ -3928,7 +3946,7 @@ msgstr "Kommentarstråd"
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3061
+#: packages/admin/src/router.tsx:3063
 msgid "Comments"
 msgstr "Kommentarer"
 
@@ -4086,7 +4104,7 @@ msgstr "Innehållsfel ({0})"
 msgid "Content found:"
 msgstr "Innehåll hittat:"
 
-#: packages/admin/src/router.tsx:2093
+#: packages/admin/src/router.tsx:2095
 msgid "Content has been scheduled for publishing"
 msgstr "Innehållet har schemalagts för publicering"
 
@@ -4094,7 +4112,7 @@ msgstr "Innehållet har schemalagts för publicering"
 msgid "Content ID:"
 msgstr "Innehålls-ID:"
 
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Content is now live"
 msgstr "Innehållet är nu publicerat"
 
@@ -4119,11 +4137,11 @@ msgstr "Innehåll refererar till media på ett ogiltigt sätt"
 msgid "Content refers to media that is not in the package"
 msgstr "Innehåll refererar till media som inte finns i paketet"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Content removed from public view"
 msgstr "Innehållet har tagits bort från offentlig visning"
 
-#: packages/admin/src/router.tsx:2105
+#: packages/admin/src/router.tsx:2107
 msgid "Content reverted to draft"
 msgstr "Innehållet återställdes till utkast"
 
@@ -4150,7 +4168,7 @@ msgstr "Innehållstyper"
 #: packages/admin/src/components/AdminCommandPalette.tsx:198
 #: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3666
+#: packages/admin/src/router.tsx:3668
 msgid "Content Types"
 msgstr "Innehållstyper"
 
@@ -4207,11 +4225,11 @@ msgstr "Fortsätt till importen"
 msgid "Continue with {0}."
 msgstr "Fortsätt med {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Fortsätt med en annan enhet"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Fortsätt med säkerhetsnyckel"
 
@@ -4221,8 +4239,9 @@ msgid "Contributor"
 msgstr "Bidragsgivare"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4241,12 +4260,12 @@ msgstr "Kopiera"
 msgid "Copy {label}"
 msgstr "Kopiera {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kopiera kod"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopieringen misslyckades"
 
@@ -4274,6 +4293,11 @@ msgstr "Kopiera token nu. Den visas inte igen."
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:314
 msgid "Copy token"
 msgstr "Kopiera token"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:153
+#: packages/admin/src/components/CoreUpdateBanner.tsx:154
+msgid "Copy update command"
+msgstr "Kopiera uppdateringskommandot"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -4316,7 +4340,7 @@ msgstr "Kunde inte läsa in {pluralLower}."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:17
 msgid "adminShell.loadFailed"
-msgstr ""
+msgstr "Det gick inte att läsa in {siteName}. Ladda om sidan och försök igen."
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4425,7 +4449,7 @@ msgstr "Kunde inte läsa in importplanen"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
 msgid "Couldn't load this list."
-msgstr ""
+msgstr "Det gick inte att läsa in listan."
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4457,7 +4481,7 @@ msgstr "Kunde inte läsa in importplanen igen"
 
 #: packages/admin/src/components/MenuEditor.tsx:197
 msgid "Couldn’t save the new order"
-msgstr ""
+msgstr "Det gick inte att spara den nya ordningen"
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4600,7 +4624,7 @@ msgstr "Skapa ett i WordPress: Användare → Profil → Applikationslösenord"
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Skapa en så att poster här kan länka till poster i en annan innehållstyp."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Skapa passkey"
 
@@ -4672,7 +4696,7 @@ msgstr "Skapa ditt konto"
 msgid "Create your first content type"
 msgstr "Skapa din första innehållstyp"
 
-#: packages/admin/src/components/ContentList.tsx:876
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Skapa din första"
 
@@ -4697,7 +4721,7 @@ msgstr "Skapa, uppdatera och ta bort taxonomitermer"
 msgid "Create, update, delete content"
 msgstr "Skapa, uppdatera, ta bort innehåll"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4716,7 +4740,7 @@ msgid "Created {0}"
 msgstr "Skapad {0}"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "Created {0} translation"
 msgstr "Skapade {0}-översättning"
 
@@ -4814,7 +4838,7 @@ msgstr "Anpassade fält"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
 msgid "Custom link"
-msgstr ""
+msgstr "Egen länk"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -4862,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Definitioner som lagras i databasen och kan användas i blockfält."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:514
-#: packages/admin/src/components/ContentList.tsx:828
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Datum"
 
@@ -4880,7 +4904,7 @@ msgstr "Väljare för datum och tid"
 msgid "Date column source"
 msgstr "Källa för datumkolumnen"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Datumfält att filtrera på"
 
@@ -4888,7 +4912,7 @@ msgstr "Datumfält att filtrera på"
 msgid "Date Format"
 msgstr "Datumformat"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Datumintervall"
 
@@ -5112,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "Ta bort menyobjekt?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Ta bort permanent"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1861
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Ta bort permanent"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Ta bort permanent?"
 
@@ -5181,7 +5205,7 @@ msgstr "Ta bort widgetområde?"
 msgid "Delete widget?"
 msgstr "Ta bort widget?"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Borttagen"
 
@@ -5213,7 +5237,7 @@ msgstr "Om du tar bort ”{0}” försvinner även {1, plural, one {# sparat vä
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1862
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5271,7 +5295,7 @@ msgstr "Nedgraderar …"
 msgid "Deny"
 msgstr "Neka"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "Fallande"
 
@@ -5303,7 +5327,7 @@ msgid "Describe what this section is for..."
 msgstr "Beskriv vad sektionen är till för …"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5440,7 +5464,7 @@ msgstr "Kassera ändringar i utkastet?"
 msgid "Discarding..."
 msgstr "Kasserar …"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:76
+#: packages/admin/src/components/CoreUpdateBanner.tsx:166
 #: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
@@ -5555,7 +5579,7 @@ msgstr "Koppla inte"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5634,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Utkast"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Utkast"
@@ -5730,18 +5754,18 @@ msgstr "{label} släpptes på position {position} av {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:225
 msgid "Dropped {label} at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} släpptes på toppnivå, position {position} av {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:221
 msgid "Dropped {label} inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} släpptes i {parent}, position {position} av {count}."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
 msgid "Dropped {label}."
 msgstr "{label} släpptes."
 
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5771,7 +5795,7 @@ msgstr "t.ex. import, blogg"
 msgid "e.g., CI/CD Pipeline"
 msgstr "t.ex. CI/CD-pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "t.ex. MacBook Pro, iPhone"
 
@@ -5792,7 +5816,7 @@ msgstr "Varje del av sökvägen får innehålla högst en platshållare, t.ex. {
 msgid "Earliest saved version"
 msgstr "Äldsta sparade versionen"
 
-#: packages/admin/src/components/ContentList.tsx:1658
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5876,12 +5900,12 @@ msgstr "Redigera bildtext"
 msgid "Edit comment"
 msgstr "Redigera kommentaren"
 
-#: packages/admin/src/router.tsx:1116
+#: packages/admin/src/router.tsx:1118
 msgid "Edit content"
 msgstr "Redigera innehåll"
 
-#: packages/admin/src/router.tsx:3867
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3869
+#: packages/admin/src/router.tsx:3888
 msgid "Edit content type"
 msgstr "Redigera innehållstyp"
 
@@ -5933,13 +5957,13 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Redigera alt-text, bildtexter och fokuspunkter för media"
 
 #: packages/admin/src/components/MenuEditor.tsx:80
-#: packages/admin/src/router.tsx:3561
+#: packages/admin/src/router.tsx:3563
 msgid "Edit menu"
 msgstr "Redigera meny"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
 msgid "Edit menu item"
-msgstr ""
+msgstr "Redigera menyobjekt"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
@@ -5960,7 +5984,7 @@ msgid "Edit role"
 msgstr "Redigera roll"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3611
+#: packages/admin/src/router.tsx:3613
 msgid "Edit section"
 msgstr "Redigera sektion"
 
@@ -6067,7 +6091,7 @@ msgstr "Sektioner i redigerarens sidofält"
 
 #: packages/admin/src/components/FieldEditor.tsx:1819
 msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
-msgstr ""
+msgstr "Redaktörer kan välja en andra bild till varje bild i texten. Webbplatsen visar den i mörkt läge."
 
 #: packages/admin/src/components/FieldEditor.tsx:1749
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -6082,7 +6106,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:127
 #: packages/admin/src/components/SignupPage.tsx:224
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3302
+#: packages/admin/src/router.tsx:3304
 msgid "Email"
 msgstr "E-post"
 
@@ -6123,7 +6147,7 @@ msgstr "E-postleverantör aktiv"
 
 #: packages/admin/src/components/Settings.tsx:123
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Email Settings"
 msgstr "E-postinställningar"
 
@@ -6174,18 +6198,13 @@ msgstr "Inbäddningar"
 msgid "EmDash {0}"
 msgstr "EmDash {0}"
 
-#. placeholder {0}: status.current
-#: packages/admin/src/components/CoreUpdateBanner.tsx:67
-msgid "EmDash {latest} is available (you're running {0})"
-msgstr "EmDash {latest} finns tillgänglig (du kör {0})"
-
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "Cacheminnena i EmDash har uppdaterats"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Cacheminnena i EmDash för innehåll och gemensamma sidelement uppdaterades, men det gick inte att uppdatera sidor taggade med ”all”. Försök igen. Då körs bara taggen ”all” om."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6215,11 +6234,11 @@ msgstr "Tillägget EmDash Exporter upptäcktes! Du kan importera direkt."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash söker igenom befintligt innehåll."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash tar aldrig emot din pinkod, ditt lösenord eller dina biometriska uppgifter."
 
-#: packages/admin/src/router.tsx:2608
+#: packages/admin/src/router.tsx:2610
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "EmDash eller postens fält har ändrats sedan du öppnade den."
 
@@ -6276,7 +6295,7 @@ msgstr "Aktivera omdirigeringen {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "Aktivera det här om reglerna för ruttcachen lägger till taggen ”all” på varje sida."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6384,7 +6403,7 @@ msgstr "Ange ett tal."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "Ange en sökväg som börjar med /."
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -6538,7 +6557,7 @@ msgstr "post på den länkande sidan"
 #: packages/admin/src/components/MenuEditor.tsx:120
 #: packages/admin/src/components/SetupWizard.tsx:606
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4208
+#: packages/admin/src/router.tsx:4210
 msgid "Error"
 msgstr "Fel"
 
@@ -6808,7 +6827,7 @@ msgstr "Det gick inte att skapa säkerhetskopia"
 msgid "Failed to create block type"
 msgstr "Det gick inte att skapa blocktypen"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Det gick inte att skapa skribenten"
 
@@ -6816,7 +6835,7 @@ msgstr "Det gick inte att skapa skribenten"
 msgid "Failed to create byline field"
 msgstr "Det gick inte att skapa skribentfältet"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Det gick inte att skapa översättningen av skribenten"
 
@@ -6878,7 +6897,7 @@ msgid "Failed to create term translation"
 msgstr "Det gick inte att skapa översättningen av termen"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:883
-#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:2143
 msgid "Failed to create translation"
 msgstr "Det gick inte att skapa översättning"
 
@@ -6890,7 +6909,7 @@ msgstr "Det gick inte att skapa widgeten"
 msgid "Failed to create widget area"
 msgstr "Det gick inte att skapa widgetområdet"
 
-#: packages/admin/src/router.tsx:847
+#: packages/admin/src/router.tsx:848
 msgid "Failed to delete"
 msgstr "Det gick inte att ta bort"
 
@@ -6902,7 +6921,7 @@ msgstr "Det gick inte att ta bort den tillåtna domänen"
 msgid "Failed to delete backup"
 msgstr "Det gick inte att ta bort säkerhetskopian"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Det gick inte att ta bort skribenten"
 
@@ -7020,7 +7039,7 @@ msgstr "Det gick inte att stänga välkomstmeddelandet"
 msgid "Failed to download a package file"
 msgstr "Det gick inte att ladda ner en paketfil"
 
-#: packages/admin/src/router.tsx:778
+#: packages/admin/src/router.tsx:779
 msgid "Failed to duplicate"
 msgstr "Det gick inte att duplicera"
 
@@ -7081,15 +7100,15 @@ msgstr "Det gick inte att hämta blocktypen"
 msgid "Failed to fetch block types"
 msgstr "Det gick inte att hämta blocktyper"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Det gick inte att hämta skribenten"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Det gick inte att hämta skribentens översättningar"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Det gick inte att hämta skribenter"
 
@@ -7290,7 +7309,7 @@ msgstr "Det gick inte att hämta uppdateringsstatus"
 #: packages/admin/src/lib/api/current-user.ts:31
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3082
+#: packages/admin/src/router.tsx:3084
 msgid "Failed to fetch user"
 msgstr "Det gick inte att hämta användaren"
 
@@ -7357,7 +7376,7 @@ msgstr "Det gick inte att installera tillägget"
 
 #: packages/admin/src/lib/api/settings.ts:186
 msgid "Failed to invalidate cache"
-msgstr ""
+msgstr "Det gick inte att rensa cachen"
 
 #: packages/admin/src/lib/api/users.ts:168
 msgid "Failed to invite user"
@@ -7491,7 +7510,7 @@ msgid "Failed to lock the entry"
 msgstr "Det gick inte att låsa posten"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3171
+#: packages/admin/src/router.tsx:3173
 msgid "Failed to perform bulk action"
 msgstr "Det gick inte att utföra massåtgärden"
 
@@ -7508,9 +7527,9 @@ msgstr "Det gick inte att förbereda importen"
 msgid "Failed to probe URL"
 msgstr "Det gick inte att kontrollera URL:en"
 
-#: packages/admin/src/router.tsx:803
-#: packages/admin/src/router.tsx:1999
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:804
+#: packages/admin/src/router.tsx:2001
+#: packages/admin/src/router.tsx:2353
 msgid "Failed to publish"
 msgstr "Det gick inte att publicera"
 
@@ -7524,9 +7543,9 @@ msgstr "Det gick inte att läsa hur skribentfältet används"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "Det gick inte att uppdatera sökvägen"
 
-#: packages/admin/src/router.tsx:3725
+#: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
 msgstr "Det gick inte att registrera {slug}"
 
@@ -7585,7 +7604,7 @@ msgstr "Det gick inte att ersätta bilden"
 msgid "Failed to reply"
 msgstr "Det gick inte att svara"
 
-#: packages/admin/src/router.tsx:757
+#: packages/admin/src/router.tsx:758
 msgid "Failed to restore"
 msgstr "Det gick inte att återställa"
 
@@ -7609,9 +7628,9 @@ msgstr "Det gick inte att skriva om URL:erna"
 
 #: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/ContentEditor.tsx:3802
-#: packages/admin/src/router.tsx:1000
-#: packages/admin/src/router.tsx:1817
-#: packages/admin/src/router.tsx:3920
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:3922
 msgid "Failed to save"
 msgstr "Det gick inte att spara"
 
@@ -7687,8 +7706,8 @@ msgstr "Det gick inte att starta importen"
 msgid "Failed to uninstall plugin"
 msgstr "Det gick inte att avinstallera tillägget"
 
-#: packages/admin/src/router.tsx:2024
-#: packages/admin/src/router.tsx:2399
+#: packages/admin/src/router.tsx:2026
+#: packages/admin/src/router.tsx:2401
 msgid "Failed to unpublish"
 msgstr "Det gick inte att avpublicera"
 
@@ -7696,8 +7715,8 @@ msgstr "Det gick inte att avpublicera"
 msgid "Failed to unpublish content"
 msgstr "Det gick inte att avpublicera innehållet"
 
-#: packages/admin/src/router.tsx:2111
-#: packages/admin/src/router.tsx:2493
+#: packages/admin/src/router.tsx:2113
+#: packages/admin/src/router.tsx:2495
 msgid "Failed to unschedule"
 msgstr "Det gick inte att avboka schemaläggningen"
 
@@ -7705,7 +7724,7 @@ msgstr "Det gick inte att avboka schemaläggningen"
 msgid "Failed to unschedule content"
 msgstr "Det gick inte att ta bort schemaläggningen"
 
-#: packages/admin/src/router.tsx:826
+#: packages/admin/src/router.tsx:827
 msgid "Failed to update"
 msgstr "Det gick inte att uppdatera"
 
@@ -7726,7 +7745,7 @@ msgstr "Det gick inte att uppdatera säkerhetskopieringsinställningar"
 msgid "Failed to update block type"
 msgstr "Det gick inte att uppdatera blocktypen"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Det gick inte att uppdatera skribenten"
 
@@ -7800,7 +7819,7 @@ msgstr "Det gick inte att uppdatera sektionen"
 msgid "Failed to update settings"
 msgstr "Det gick inte att uppdatera inställningar"
 
-#: packages/admin/src/router.tsx:3135
+#: packages/admin/src/router.tsx:3137
 msgid "Failed to update status"
 msgstr "Det gick inte att uppdatera statusen"
 
@@ -7836,7 +7855,7 @@ msgstr "Det gick inte att ladda upp media"
 msgid "Failed to upload to provider"
 msgstr "Det gick inte att ladda upp till leverantören"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Det gick inte att verifiera autentiseringen"
 
@@ -7844,11 +7863,11 @@ msgstr "Det gick inte att verifiera autentiseringen"
 msgid "Failed to verify plugin"
 msgstr "Det gick inte att verifiera tillägget"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Det gick inte att verifiera registreringen"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Vanliga frågor"
 
@@ -7965,7 +7984,7 @@ msgstr "Fylls i från visningsnamnet. Använd små bokstäver, siffror och binde
 msgid "Filter"
 msgstr "Filter"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Filtrera efter författare"
 
@@ -7981,7 +8000,7 @@ msgstr "Filtrera efter behörighet"
 msgid "Filter by collection"
 msgstr "Filtrera efter samling"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtrera efter datumintervall: {rangeLabel}"
 
@@ -7997,7 +8016,7 @@ msgstr "Filtrera efter roll"
 msgid "Filter by source"
 msgstr "Filtrera efter källa"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtrera efter status"
@@ -8016,7 +8035,7 @@ msgstr "Filtrera skribenttyp"
 msgid "Filter: {activeCount} selected"
 msgstr "Filter: {activeCount} valda"
 
-#: packages/admin/src/router.tsx:1240
+#: packages/admin/src/router.tsx:1242
 msgid "Find it in this entry’s revisions."
 msgstr "Du hittar den bland postens revisioner."
 
@@ -8071,7 +8090,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Fokuspunkt. Flytta den med piltangenterna."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1265
-#: packages/admin/src/router.tsx:2989
+#: packages/admin/src/router.tsx:2991
 msgid "Folder"
 msgstr "Mapp"
 
@@ -8079,7 +8098,7 @@ msgstr "Mapp"
 msgid "Folder deleted"
 msgstr "Mappen har tagits bort"
 
-#: packages/admin/src/router.tsx:2776
+#: packages/admin/src/router.tsx:2778
 msgid "Folder no longer exists"
 msgstr "Mappen finns inte längre"
 
@@ -8136,7 +8155,7 @@ msgid "Freeform"
 msgstr "Fritt"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Från {0}"
 
@@ -8182,12 +8201,12 @@ msgid "Gallery settings"
 msgstr "Galleriinställningar"
 
 #: packages/admin/src/components/Settings.tsx:57
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "General"
 msgstr "Allmänt"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3356
+#: packages/admin/src/router.tsx:3358
 msgid "General Settings"
 msgstr "Allmänna inställningar"
 
@@ -8211,7 +8230,7 @@ msgstr "Ge menyn en ny etikett."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Ge navigeringen en etikett och en identifierare för webbplatsen."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Ge passkeyn ett namn så att du känner igen den senare."
 
@@ -8236,7 +8255,7 @@ msgid "Go to block"
 msgstr "Gå till blocket"
 
 #: packages/admin/src/components/WordPressImport.tsx:2529
-#: packages/admin/src/router.tsx:4228
+#: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Gå till översikten"
 
@@ -8338,7 +8357,7 @@ msgstr "Rubriker"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
 #: packages/admin/src/components/menus/menu-item-target.ts:293
 msgid "Heading"
-msgstr ""
+msgstr "Rubrik"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
@@ -8555,7 +8574,7 @@ msgstr "https://dinwebbplats.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Jag har gjort de här stegen och förstår att spårningen inte kan stängas av."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Klart, kontrollera igen"
 
@@ -8744,7 +8763,7 @@ msgid "Import failed"
 msgstr "Importen misslyckades"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Importera från WordPress"
 
@@ -8833,14 +8852,14 @@ msgstr "Importerar termer och skribenter"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
 msgid "In menu"
-msgstr ""
+msgstr "Finns i menyn"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "In trash"
 msgstr "I papperskorgen"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Öppna Konton och sedan Inloggningsalternativ i Windows-inställningarna och konfigurera en PIN-kod. Fingeravtryck och ansiktsigenkänning är valfria."
 
@@ -8867,7 +8886,7 @@ msgstr "Öka kolumnbredd"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr ""
+msgstr "Flytta in en nivå"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -8958,7 +8977,7 @@ msgstr "Infoga HTML"
 msgid "Insert image"
 msgstr "Infoga bild"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Sätt i eller tryck på säkerhetsnyckeln när webbläsaren ber om det."
 
@@ -9004,7 +9023,7 @@ msgstr "Installation blockerad"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Installera tillägget EmDash Exporter på din WordPress-webbplats och generera en nyckel under Tools → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Installation"
 
@@ -9060,11 +9079,11 @@ msgstr "Ogiltig port"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "Rensa cachen för alla samlingar, webbplatsinställningar, menyer, taxonomier och widgetområden."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "Rensa en exakt URL-sökväg (både med och utan avslutande snedstreck)."
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9119,7 +9138,7 @@ msgstr "Det går när någon som får redigera posten har sparat den."
 msgid "It has formatting this editor can’t keep."
 msgstr "Ändringen har formatering som redigeraren inte kan behålla."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Den lagras av den autentiserare eller lösenordshanterare som du valde i systemets säkra dialogruta."
 
@@ -9127,7 +9146,7 @@ msgstr "Den lagras av den autentiserare eller lösenordshanterare som du valde i
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Den startades någon annanstans, så planen kan inte längre ändras. Förloppet visas här."
 
-#: packages/admin/src/router.tsx:2629
+#: packages/admin/src/router.tsx:2631
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Den visas skrivskyddad. En post i papperskorgen kan återställas därifrån."
 
@@ -9222,7 +9241,7 @@ msgstr "Behåll bildförhållandet"
 
 #: packages/admin/src/components/menus/LinkField.tsx:289
 msgid "Keep current link"
-msgstr ""
+msgstr "Behåll nuvarande länk"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9309,7 +9328,7 @@ msgstr "Etikett (singular)"
 msgid "Landscape"
 msgstr "Liggande"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9531,7 +9550,7 @@ msgstr "Listvy"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr ""
+msgstr "Listsidor"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9561,8 +9580,8 @@ msgstr "Live-vy"
 msgid "Load more"
 msgstr "Läs in mer"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9581,7 +9600,7 @@ msgstr "Läs in förhandsgranskning"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3241
-#: packages/admin/src/router.tsx:4183
+#: packages/admin/src/router.tsx:4185
 msgid "Loading"
 msgstr "Läser in"
 
@@ -9592,7 +9611,7 @@ msgstr "Läser in {pluralLower} …"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
-msgstr ""
+msgstr "Läser in {siteName} …"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9616,8 +9635,8 @@ msgstr "Läser in samlingar …"
 msgid "Loading comments..."
 msgstr "Läser in kommentarer …"
 
-#: packages/admin/src/router.tsx:4185
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4187
+#: packages/admin/src/router.tsx:4199
 msgid "Loading configuration..."
 msgstr "Läser in konfiguration …"
 
@@ -9715,10 +9734,10 @@ msgstr "Läser in användning"
 msgid "Loading widgets..."
 msgstr "Läser in widgetar …"
 
-#: packages/admin/src/components/ContentList.tsx:860
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9762,9 +9781,9 @@ msgstr "Lokal tid"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:820
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Språk"
@@ -9896,7 +9915,7 @@ msgstr "Manuell"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "Uppdatera cachade sidor manuellt efter ändringar som gjorts utanför EmDash."
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Map Authors"
@@ -9929,11 +9948,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Marknadsplats"
 
-#: packages/admin/src/router.tsx:3534
+#: packages/admin/src/router.tsx:3536
 msgid "Marketplace browsing is no longer available."
 msgstr "Det går inte längre att bläddra på marknadsplatsen."
 
-#: packages/admin/src/router.tsx:3507
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Det går inte längre att bläddra på marknadsplatsen. Hantera installerade tillägg under Tillägg."
 
@@ -9985,7 +10004,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:809
 #: packages/admin/src/components/WordPressImport.tsx:1216
 #: packages/admin/src/components/WordPressImport.tsx:1409
-#: packages/admin/src/router.tsx:2735
+#: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Media"
 
@@ -10047,13 +10066,13 @@ msgstr "Läsa media"
 msgid "Media results"
 msgstr "Medieresultat"
 
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3241
 msgid "Media Usage"
 msgstr "Medieanvändning"
 
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3242
 msgid "Media usage tracking"
 msgstr "Spårning av mediaanvändning"
 
@@ -10136,7 +10155,7 @@ msgstr "Menyn har fått nytt namn"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1220
-#: packages/admin/src/router.tsx:3554
+#: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Menyer"
 
@@ -10147,7 +10166,7 @@ msgstr "Menyer ({0})"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr ""
+msgstr "Menyer innehåller länkarna i webbplatsens sidhuvud, sidfot och sidofält. Skapa en meny och lägg sedan till sidor, inlägg och länkar i den."
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10290,7 +10309,7 @@ msgstr "Fler än ett inlägg matchar länken"
 msgid "Most Popular"
 msgstr "Mest populära"
 
-#: packages/admin/src/components/ContentList.tsx:1698
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Flytta ”{title}” till papperskorgen? Du kan återställa det senare."
 
@@ -10320,7 +10339,7 @@ msgstr "Flytta upp {0}"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:472
 msgid "Move {label}"
-msgstr ""
+msgstr "Flytta {label}"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
 #: packages/admin/src/components/menus/MenuTree.tsx:509
@@ -10350,21 +10369,21 @@ msgstr "Flytta längst ner"
 msgid "Move to top"
 msgstr "Flytta högst upp"
 
-#: packages/admin/src/components/ContentList.tsx:739
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Flytta till papperskorgen"
 
-#: packages/admin/src/components/ContentList.tsx:748
 #: packages/admin/src/components/ContentList.tsx:749
-#: packages/admin/src/components/ContentList.tsx:1699
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Flytta till papperskorgen"
 
-#: packages/admin/src/components/ContentList.tsx:743
-#: packages/admin/src/components/ContentList.tsx:1697
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Flytta till papperskorgen?"
@@ -10395,11 +10414,11 @@ msgstr "{moved} flyttades till position {position} av {total}"
 msgid "Moved {name} to position {position} of {total}"
 msgstr "{name} flyttades till position {position} av {total}"
 
-#: packages/admin/src/router.tsx:823
+#: packages/admin/src/router.tsx:824
 msgid "Moved {total} items to draft"
 msgstr "Flyttade {total} objekt till utkast"
 
-#: packages/admin/src/router.tsx:844
+#: packages/admin/src/router.tsx:845
 msgid "Moved {total} items to trash"
 msgstr "Flyttade {total} objekt till papperskorgen"
 
@@ -10479,7 +10498,7 @@ msgstr "Flytten av {label} avbröts."
 msgid "Moving from another EmDash site?"
 msgstr "Flyttar du från en annan EmDash-webbplats?"
 
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Flyttar till papperskorgen …"
@@ -10555,7 +10574,7 @@ msgstr "Behöver åtgärdas"
 msgid "Never"
 msgstr "Aldrig"
 
-#: packages/admin/src/router.tsx:2136
+#: packages/admin/src/router.tsx:2138
 msgid "new"
 msgstr "ny"
 
@@ -10574,7 +10593,7 @@ msgstr "Namn på {singularLower}"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "Nya 404-fel registreras inte eftersom webbplatsens konfiguration anger <0>notFoundLog: false</0>."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
@@ -10590,11 +10609,11 @@ msgstr "Nytt skribentfält"
 msgid "New collection"
 msgstr "Ny samling"
 
-#: packages/admin/src/router.tsx:952
+#: packages/admin/src/router.tsx:954
 msgid "New content"
 msgstr "Nytt innehåll"
 
-#: packages/admin/src/router.tsx:3769
+#: packages/admin/src/router.tsx:3771
 msgid "New content type"
 msgstr "Ny innehållstyp"
 
@@ -10658,6 +10677,10 @@ msgstr "Ny taxonomi"
 msgid "New Taxonomy"
 msgstr "Ny taxonomi"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:125
+msgid "New version"
+msgstr "Ny version"
+
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
 msgstr "Nyare version"
@@ -10681,7 +10704,7 @@ msgid "Next month"
 msgstr "Nästa månad"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10692,16 +10715,16 @@ msgid "Next screenshot"
 msgstr "Nästa skärmbild"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Nu öppnas {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Nu öppnas webbläsarens fönster för passkeys"
 
-#: packages/admin/src/components/ContentList.tsx:1717
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10712,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "Nej (delat mellan översättningar)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:869
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Inga {0} ännu."
 
@@ -10749,7 +10772,7 @@ msgstr "Inga blocktyper har definierats"
 msgid "No blocks yet"
 msgstr "Inga block ännu"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Ingen inbyggd autentiserare för passkeys hittades"
 
@@ -10783,7 +10806,7 @@ msgstr "Inga skribenter ännu"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "Det fanns ingen konfigurerad cache att rensa och det gick inte att uppdatera sidor taggade med ”all”. Försök igen. Då körs bara taggen ”all” om."
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -10941,11 +10964,11 @@ msgstr "Ingen länkad användare"
 msgid "No loaded entries match these filters"
 msgstr "Inga inlästa poster matchar de här filtren"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Inga matchningar"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Inga träffar. Tryck på Retur för att använda ”{freeFormLanguage}”."
 
@@ -10970,7 +10993,7 @@ msgstr "Inget matchande innehåll hittades."
 msgid "No matching media"
 msgstr "Inga matchande mediefiler"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Ingen matchande passkey hittades för det här kontot."
 
@@ -11079,8 +11102,8 @@ msgstr "Inga relationer ännu."
 msgid "No results"
 msgstr "Inga resultat"
 
-#: packages/admin/src/components/ContentList.tsx:866
-#: packages/admin/src/components/ContentList.tsx:883
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Inga resultat för ”{activeSearch}”"
 
@@ -11139,7 +11162,7 @@ msgstr "Inga versioner ännu"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Inga widgetområden ännu. Skapa ett för att komma igång."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Ingen Windows Hello-autentiserare hittades"
 
@@ -11167,7 +11190,7 @@ msgstr "Inte kompatibel med den här miljön"
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "Not found"
-msgstr ""
+msgstr "Saknas"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
@@ -11191,7 +11214,7 @@ msgstr "Inte sparad"
 msgid "Not saved yet"
 msgstr "Inte sparad ännu"
 
-#: packages/admin/src/components/ContentList.tsx:1716
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11203,11 +11226,11 @@ msgstr "Inget mer är schemalagt den här månaden."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
 msgid "Nothing here yet."
-msgstr ""
+msgstr "Här finns inget ännu."
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr ""
+msgstr "Inget matchar ”{debouncedSearch}”."
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11260,7 +11283,7 @@ msgstr "OAuth-auktorisering kräver HTTPS. Använd manuella inloggningsuppgifter
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "Objektcachen har uppdaterats"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11357,7 +11380,7 @@ msgstr "Öppna {0} i en ny flik"
 
 #: packages/admin/src/components/menus/LinkField.tsx:26
 msgid "Open {name}"
-msgstr ""
+msgstr "Öppna {name}"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11406,7 +11429,7 @@ msgstr "Öppna översikten"
 msgid "Open the sign-in page at the new address:"
 msgstr "Öppna inloggningssidan på den nya adressen:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Öppna Windows-inställningarna"
 
@@ -11414,9 +11437,10 @@ msgstr "Öppna Windows-inställningarna"
 msgid "Open WordPress Profile"
 msgstr "Öppna WordPress-profil"
 
+#: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "Öppnas i en ny flik"
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11486,7 +11510,7 @@ msgstr "Eller ladda upp en exportfil"
 msgid "or upload directly"
 msgstr "eller ladda upp direkt"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "Ordning"
 
@@ -11522,7 +11546,7 @@ msgstr "Andras ändringar visas här igen när du är online igen."
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr ""
+msgstr "Flytta ut en nivå"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11573,11 +11597,11 @@ msgstr "Paketets kontrollsumma"
 msgid "Package downloaded"
 msgstr "Paketet har laddats ner"
 
-#: packages/admin/src/router.tsx:4094
+#: packages/admin/src/router.tsx:4096
 msgid "Page not found"
 msgstr "Sidan hittades inte"
 
-#: packages/admin/src/router.tsx:4223
+#: packages/admin/src/router.tsx:4225
 msgid "Page Not Found"
 msgstr "Sidan hittades inte"
 
@@ -11588,7 +11612,7 @@ msgstr "Sidnummer"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "Sidans sökväg"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11634,7 +11658,7 @@ msgstr "Godkänd"
 msgid "Passkey added successfully"
 msgstr "Passkey har lagts till"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Passkey skapad"
 
@@ -11643,11 +11667,11 @@ msgstr "Passkey skapad"
 msgid "Passkey name"
 msgstr "Passkey-namn"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Passkey-namn (valfritt)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Passkey har registrerats!"
 
@@ -11677,8 +11701,8 @@ msgstr "Passkeys är ett säkert, lösenordsfritt sätt att logga in på ditt ko
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Passkeys från den gamla adressen fungerar inte där. Logga in med en e-postlänk och lägg sedan till en passkey i säkerhetsinställningarna."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Passkeys är inte tillgängliga här"
 
@@ -11733,11 +11757,11 @@ msgstr "Sökväg"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "Sökvägen får inte innehålla en frågesträng eller ett fragment."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "Sökvägen måste börja med ett enda / (till exempel /blog)."
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -11807,7 +11831,7 @@ msgstr "Per sida"
 msgid "Period"
 msgstr "fm/em"
 
-#: packages/admin/src/components/ContentList.tsx:1860
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Ta bort ”{title}” permanent? Det går inte att ångra."
 
@@ -11829,7 +11853,7 @@ msgstr "PHP"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
 msgid "Pick from any source, then add them all at once."
-msgstr ""
+msgstr "Välj från valfri källa och lägg sedan till allt på en gång."
 
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
@@ -11885,7 +11909,7 @@ msgid "Please enter a valid URL"
 msgstr "Ange en giltig URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1253
-#: packages/admin/src/router.tsx:4070
+#: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Tillägg"
 
@@ -11923,8 +11947,8 @@ msgid "Plugin details"
 msgstr "Tilläggsdetaljer"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:467
-#: packages/admin/src/router.tsx:3476
-#: packages/admin/src/router.tsx:3484
+#: packages/admin/src/router.tsx:3478
+#: packages/admin/src/router.tsx:3486
 msgid "Plugin Details"
 msgstr "Tilläggsdetaljer"
 
@@ -11949,7 +11973,7 @@ msgstr "Tilläggsfel ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Installation av tillägg kräver uttryckligt samtycke"
 
-#: packages/admin/src/router.tsx:3468
+#: packages/admin/src/router.tsx:3470
 msgid "Plugin Marketplace"
 msgstr "Marknadsplats för tillägg"
 
@@ -11989,7 +12013,7 @@ msgid "Plugin Permissions"
 msgstr "Tilläggsbehörigheter"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Plugin Registry"
 msgstr "Tilläggsregister"
 
@@ -11998,8 +12022,8 @@ msgstr "Tilläggsregister"
 msgid "Plugin registry configuration error"
 msgstr "Fel i konfigurationen av tilläggsregistret"
 
-#: packages/admin/src/router.tsx:3461
-#: packages/admin/src/router.tsx:3498
+#: packages/admin/src/router.tsx:3463
+#: packages/admin/src/router.tsx:3500
 msgid "Plugin registry is not configured."
 msgstr "Tilläggsregistret är inte konfigurerat."
 
@@ -12009,7 +12033,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Tillägget svarade med {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4055
+#: packages/admin/src/router.tsx:4057
 msgid "Plugin Settings"
 msgstr "Tilläggsinställningar"
 
@@ -12040,7 +12064,7 @@ msgstr "Fel i tilläggswidget"
 #: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3410
+#: packages/admin/src/router.tsx:3412
 msgid "Plugins"
 msgstr "Tillägg"
 
@@ -12156,7 +12180,7 @@ msgstr "Förhandsgranska utkast"
 msgid "Preview of {0}"
 msgstr "Förhandsgranskning av {0}"
 
-#: packages/admin/src/router.tsx:1472
+#: packages/admin/src/router.tsx:1474
 msgid "Preview opens once your edits are saved"
 msgstr "Förhandsgranskningen öppnas när dina ändringar har sparats"
 
@@ -12173,7 +12197,7 @@ msgid "Previous month"
 msgstr "Föregående månad"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12244,9 +12268,9 @@ msgstr "Publiceringsdatum"
 msgid "visualEditing.publish"
 msgstr "Publicera"
 
-#: packages/admin/src/components/ContentList.tsx:622
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
 #: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12279,22 +12303,22 @@ msgstr "Publicera nu?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publicera, avpublicera, schemalägga och avboka schemaläggning av innehåll"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Publicerad"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1994
+#: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Publicerad"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Publicerad"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12306,7 +12330,7 @@ msgstr "Publicerad {0}"
 msgid "Published {liveSince}"
 msgstr "Publicerad {liveSince}"
 
-#: packages/admin/src/router.tsx:800
+#: packages/admin/src/router.tsx:801
 msgid "Published {total} items"
 msgstr "Publicerade {total} objekt"
 
@@ -12446,7 +12470,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Läsa dina taxonomier och termer"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2593
 msgid "Read-only"
 msgstr "Skrivskyddad"
 
@@ -12537,7 +12561,7 @@ msgstr "Omdirigerar till inloggning …"
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3596
+#: packages/admin/src/router.tsx:3598
 msgid "Redirects"
 msgstr "Omdirigeringar"
 
@@ -12569,21 +12593,21 @@ msgstr "Den refererade favicon-filen är inte tillgänglig."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "Uppdatera en sökväg"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "Uppdatera alla cachade sidor?"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "Uppdatera alla sidor"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "Uppdatera cachade sidor och poster i objektcachen"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12592,7 +12616,7 @@ msgstr "Uppdatera sidan"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "Uppdatera sökvägen"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12608,16 +12632,16 @@ msgstr "Uppdatera sidan eller försök igen."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "{isolatedPath} har uppdaterats"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "Sidor taggade med ”all” har uppdaterats"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "Uppdaterar …"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -12632,18 +12656,18 @@ msgstr "Registrera passkey"
 msgid "Registered user"
 msgstr "Registrerad användare"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Registreringen misslyckades"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Registreringen avbröts eller tog för lång tid. Försök igen."
 
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3425
+#: packages/admin/src/router.tsx:3427
 msgid "Registry"
 msgstr "Register"
 
@@ -12652,7 +12676,7 @@ msgstr "Register"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3805
+#: packages/admin/src/router.tsx:3807
 msgid "Relations"
 msgstr "Relationer"
 
@@ -12671,19 +12695,19 @@ msgstr "Versions-CID"
 msgid "Release is too new to install"
 msgstr "Versionen är för ny för att installeras"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:75
+#: packages/admin/src/components/CoreUpdateBanner.tsx:110
 msgid "Release notes"
 msgstr "Versionsinformation"
-
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2616
-msgid "Reload"
-msgstr "Ladda om"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
-msgstr ""
+msgstr "Ladda om"
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
+msgstr "Ladda om"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
 msgid "Reload after updating EmDash before trying again."
@@ -12693,7 +12717,7 @@ msgstr "Ladda om sidan när du har uppdaterat EmDash och försök sedan igen."
 msgid "Reload page"
 msgstr "Ladda om sidan"
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2609
 msgid "Reloading the admin"
 msgstr "Laddar om administrationen"
 
@@ -13004,7 +13028,7 @@ msgstr "Ersätt"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
 msgid "Replace {darkLabel}"
-msgstr ""
+msgstr "Ersätt {darkLabel}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
@@ -13023,7 +13047,7 @@ msgstr "Byt bild för mörkt läge"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr ""
+msgstr "Byt variant för mörkt läge"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
@@ -13255,7 +13279,7 @@ msgstr "Slår upp utgivarens användarnamn …"
 msgid "Restart numbering"
 msgstr "Börja om numreringen"
 
-#: packages/admin/src/components/ContentList.tsx:1846
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13312,7 +13336,7 @@ msgstr "Utfasad"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4211
+#: packages/admin/src/router.tsx:4213
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13320,7 +13344,7 @@ msgstr "Försök igen"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "Försök igen med taggen ”all”"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13333,8 +13357,8 @@ msgstr "Försök igen med {0}"
 msgid "Retry cache refresh"
 msgstr "Försök uppdatera cachen igen"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Försök kopiera igen"
 
@@ -13367,7 +13391,7 @@ msgstr "Försöker igen …"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Återanvändbara innehållsblock som du kan infoga i vilket innehåll som helst"
 
-#: packages/admin/src/router.tsx:2044
+#: packages/admin/src/router.tsx:2046
 msgid "Reverted to published version"
 msgstr "Återställd till publicerad version"
 
@@ -13510,7 +13534,7 @@ msgstr "Egen URL"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "Cachning av rutter är inte konfigurerad på den här webbplatsen"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13669,7 +13693,7 @@ msgstr "Om du sparar en samling här blir fältet en postväljare. De lagrade po
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "När du sparar innehåll i EmDash uppdateras berörda sidor redan automatiskt. Använd det här efter databasändringar utanför EmDash, migreringar eller misslyckade rensningar."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -13714,7 +13738,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Skanna den med en telefon eller surfplatta i närheten."
 
@@ -13742,9 +13766,9 @@ msgstr "Schemaläggningen har tagits bort"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2092
+#: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
 msgstr "Schemalagd"
 
@@ -13842,12 +13866,12 @@ msgid "Search"
 msgstr "Sök"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:581
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Sök i {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Sök i {0} …"
 
@@ -13933,7 +13957,7 @@ msgstr "Sökningen misslyckades. Kontrollera anslutningen och försök igen."
 msgid "Search folders"
 msgstr "Sök mappar"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Sök efter ett språk …"
 
@@ -14024,7 +14048,7 @@ msgstr "Sökning stängs av för vissa samlingar"
 
 #: packages/admin/src/components/menus/LinkField.tsx:272
 msgid "Search your site, or enter a URL"
-msgstr ""
+msgstr "Sök på webbplatsen eller ange en URL"
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14074,7 +14098,7 @@ msgstr "Sektionstitel"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3603
+#: packages/admin/src/router.tsx:3605
 msgid "Sections"
 msgstr "Sektioner"
 
@@ -14086,11 +14110,11 @@ msgstr "Sektionerna kunde inte läsas in."
 msgid "Secure your account"
 msgstr "Säkra ditt konto"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3251
+#: packages/admin/src/router.tsx:3253
 msgid "Security"
 msgstr "Säkerhet"
 
@@ -14122,8 +14146,8 @@ msgstr "Säkerhetsgranskningen godkändes"
 msgid "Security contacts"
 msgstr "Säkerhetskontakter"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Säkerhetsfel. Kontrollera att du använder en säker anslutning."
 
@@ -14132,7 +14156,7 @@ msgstr "Säkerhetsfel. Kontrollera att du använder en säker anslutning."
 #: packages/admin/src/components/Settings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:97
 #: packages/admin/src/components/settings/SecuritySettings.tsx:119
-#: packages/admin/src/router.tsx:3250
+#: packages/admin/src/router.tsx:3252
 msgid "Security Settings"
 msgstr "Säkerhetsinställningar"
 
@@ -14154,7 +14178,7 @@ msgstr "Val"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
 msgid "Select {darkLabel}"
-msgstr ""
+msgstr "Välj {darkLabel}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5451
@@ -14166,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "Välj {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1590
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Välj {title}"
 
@@ -14200,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Välj en version innan du verifierar den"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:791
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Markera alla på den här sidan"
 
@@ -14227,7 +14251,7 @@ msgstr "Välj innehåll"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr ""
+msgstr "Välj variant för mörkt läge"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
@@ -14301,7 +14325,7 @@ msgstr "Markera text inom ett stycke för att kommentera den"
 msgid "Select text within one paragraph to comment on it"
 msgstr "Markera text inom ett stycke för att kommentera den"
 
-#: packages/admin/src/components/ContentList.tsx:724
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Välj högst 50 inlägg åt gången."
 
@@ -14354,7 +14378,7 @@ msgstr "Åtgärder för markeringen"
 #: packages/admin/src/components/Settings.tsx:104
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3275
+#: packages/admin/src/router.tsx:3277
 msgid "Self-Signup Domains"
 msgstr "Domäner för självregistrering"
 
@@ -14420,7 +14444,7 @@ msgstr "Skickar …"
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:69
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3387
+#: packages/admin/src/router.tsx:3389
 msgid "SEO"
 msgstr "SEO"
 
@@ -14431,7 +14455,7 @@ msgid "SEO settings"
 msgstr "SEO-inställningar"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3388
 msgid "SEO Settings"
 msgstr "SEO-inställningar"
 
@@ -14457,11 +14481,11 @@ msgstr "Ange en egen visningsstorlek för bilden här."
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Ange en egen bredd och höjd för bilden i dokumentet. Återställ använder mediefilens ursprungliga mått. Själva mediefilen ändras inte."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Ange språk"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Ange språk (aktuellt: {label})"
 
@@ -14473,9 +14497,9 @@ msgstr "Ange roll"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Sätt till 0 för att aldrig stänga kommentarer automatiskt."
 
-#: packages/admin/src/components/ContentList.tsx:664
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
 #: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Ändra till utkast"
 
@@ -14487,8 +14511,8 @@ msgstr "Lägg till en e-postleverantör under E-postinställningar för att kunn
 msgid "Set up media usage tracking"
 msgstr "Konfigurera spårning av medieanvändning"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Konfigurera Windows Hello"
 
@@ -14513,7 +14537,7 @@ msgstr "Konfigurerar …"
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1880
-#: packages/admin/src/router.tsx:3231
+#: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Inställningar"
 
@@ -14600,7 +14624,7 @@ msgstr "Visa äldre versioner"
 
 #: packages/admin/src/components/menus/LinkField.tsx:274
 msgid "Show pages"
-msgstr ""
+msgstr "Visa sidor"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -14649,7 +14673,7 @@ msgstr "Visar en knapp för att skapa en ny post"
 
 #: packages/admin/src/components/Settings.tsx:149
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3336
+#: packages/admin/src/router.tsx:3338
 msgid "Sidebars"
 msgstr "Sidofält"
 
@@ -14928,7 +14952,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:63
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "Social Links"
 msgstr "Sociala länkar"
 
@@ -14945,7 +14969,7 @@ msgstr "Länkar till profiler på sociala medier"
 msgid "Social Profiles"
 msgstr "Sociala profiler"
 
-#: packages/admin/src/router.tsx:3371
+#: packages/admin/src/router.tsx:3373
 msgid "Social Settings"
 msgstr "Sociala länkar"
 
@@ -14990,7 +15014,7 @@ msgstr "Vissa medielänkar kunde inte matchas mot filer"
 msgid "Some references point to content that is not in the package"
 msgstr "Vissa referenser pekar på innehåll som inte finns i paketet"
 
-#: packages/admin/src/router.tsx:1282
+#: packages/admin/src/router.tsx:1284
 msgid "Someone"
 msgstr "Någon"
 
@@ -14999,19 +15023,19 @@ msgstr "Någon"
 msgid "Something went wrong"
 msgstr "Något gick fel"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "Sortera"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "Sortera efter"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "Sortera efter {label}, stigande"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "Sortera efter {label}, fallande"
 
@@ -15148,8 +15172,8 @@ msgstr "STARTTLS (port 587)"
 msgid "State"
 msgstr "Status"
 
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:812
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15341,7 +15365,7 @@ msgstr "Målspråk"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:998
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3574
+#: packages/admin/src/router.tsx:3576
 msgid "Taxonomies"
 msgstr "Taxonomier"
 
@@ -15487,7 +15511,7 @@ msgstr "fältet {0} i {1}, som listar poster som länkar hit"
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "fältet {0} i {1}, där man väljer poster att länka till"
 
-#: packages/admin/src/router.tsx:1215
+#: packages/admin/src/router.tsx:1217
 msgid "The admin was updated"
 msgstr "Administrationen har uppdaterats"
 
@@ -15507,11 +15531,11 @@ msgstr "Assistenten kan starta en export av den här webbplatsen inom 15 minuter
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Assistenten kan starta exakt den här importen en gång inom 15 minuter. Importen ersätter webbplatsens startinnehåll med paketet som assistenten analyserade."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Webbläsaren bestämmer exakt hur dialogen ser ut och kan erbjuda en annan kompatibel metod."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Webbläsaren visar oftast en QR-kod."
 
@@ -15523,11 +15547,11 @@ msgstr "Byggets ursprung stämmer med den här versionen och dess paket."
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "Begäran om att rensa cachen misslyckades."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "Begäran om att rensa cachen avvisades. Kontrollera målet och gränserna för rensning."
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -15549,7 +15573,7 @@ msgstr "Innehållstyperna och slugen kan inte ändras efter att en relation har 
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Innehållstyperna och slugen är låsta. Vad sidorna kallas och hur många poster de rymmer kan du ändra."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Lösenordshanteraren på den telefon eller surfplatta du väljer sparar den. EmDash tar inte emot passkeyn."
 
@@ -15768,11 +15792,11 @@ msgstr "Paketets innehåll skrivs till den här webbplatsen. Importen kan inte �
 msgid "The package’s file index is not valid."
 msgstr "Paketets filindex är ogiltigt."
 
-#: packages/admin/src/router.tsx:4225
+#: packages/admin/src/router.tsx:4227
 msgid "The page you're looking for doesn't exist."
 msgstr "Sidan du letar efter finns inte."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Passkeyn sparas på din fysiska säkerhetsnyckel och kan användas på kompatibla enheter."
 
@@ -15923,7 +15947,7 @@ msgstr "Tema"
 msgid "Theme \"{id}\" not found"
 msgstr "Temat ”{id}” hittades inte"
 
-#: packages/admin/src/router.tsx:3525
+#: packages/admin/src/router.tsx:3527
 msgid "Theme Details"
 msgstr "Temadetaljer"
 
@@ -15932,7 +15956,7 @@ msgstr "Temadetaljer"
 msgid "Theme ID: {0}"
 msgstr "Tema-ID: {0}"
 
-#: packages/admin/src/router.tsx:3517
+#: packages/admin/src/router.tsx:3519
 msgid "Theme Marketplace"
 msgstr "Marknadsplats för teman"
 
@@ -15959,7 +15983,7 @@ msgstr "Teman"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr ""
+msgstr "Teman läser in menyn med getMenu(\"{0}\")"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
@@ -15977,7 +16001,7 @@ msgstr "Det här kanske inte är de senaste kommentarerna."
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "Verktygen förblir inaktiverade efter installationen tills du uttryckligen ger agenter åtkomst."
 
-#: packages/admin/src/router.tsx:1285
+#: packages/admin/src/router.tsx:1287
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr "Publiceringen, schemaläggningen eller utkastet har ändrats."
 
@@ -16043,7 +16067,7 @@ msgstr "Det går inte att ångra"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "Det här rensar cacheminnena i EmDash för innehåll och gemensamma sidelement på hela webbplatsen och räknas mot cacheleverantörens gräns för antal rensningar."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -16090,15 +16114,15 @@ msgid "This entry changed somewhere else after you opened it."
 msgstr "Posten har ändrats någon annanstans sedan du öppnade den."
 
 #: packages/admin/src/components/ContentEditor.tsx:2533
-#: packages/admin/src/router.tsx:1588
+#: packages/admin/src/router.tsx:1590
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Posten har ändrats någon annanstans. Spara ändå eller läs in sidan igen för att hämta den nyare versionen."
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2580
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Posten finns inte eller är inte publicerad. Med din roll kan du bara se publicerat innehåll."
 
-#: packages/admin/src/router.tsx:2579
+#: packages/admin/src/router.tsx:2581
 msgid "This entry doesn't exist or was deleted."
 msgstr "Posten finns inte eller har tagits bort."
 
@@ -16122,7 +16146,7 @@ msgstr "Posten läses fortfarande in."
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Posten skulle ha publicerats {lateness} men är fortfarande inte publicerad. Schemalagd publicering kanske inte är igång."
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2630
 msgid "This entry was moved to Trash or deleted"
 msgstr "Posten har flyttats till papperskorgen eller tagits bort"
 
@@ -16218,7 +16242,7 @@ msgstr "Det här är en anpassad sektion."
 
 #: packages/admin/src/components/menus/LinkField.tsx:320
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
-msgstr ""
+msgstr "Det här är en inskriven URL till sidan {matchName}. Den slutar fungera om sidans URL ändras."
 
 #: packages/admin/src/components/WordPressImport.tsx:1383
 msgid "This is a WordPress site."
@@ -16277,7 +16301,7 @@ msgstr "Det här paketet kräver funktioner som den här versionen av EmDash int
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Det här paketet skapades med en nyare eller annan version av EmDash."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Passkeyn är redan registrerad på den här enheten."
 
@@ -16504,9 +16528,9 @@ msgstr "Tiderna anges i {zoneName}. Din webbläsare använder {viewerZoneName}."
 msgid "Timezone"
 msgstr "Tidszon"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:801
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16535,7 +16559,7 @@ msgstr "Tryck på blanksteg eller Enter för att plocka upp ett objekt. Flytta d
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "Tryck på blanksteg för att plocka upp ett objekt. Flytta det med uppåt- och nedåtpilen och ändra hur djupt det ligger med vänster- och högerpilen. Tryck på blanksteg igen för att släppa det eller på Escape för att avbryta."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16596,7 +16620,7 @@ msgstr "Överst"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
 msgid "Top level"
-msgstr ""
+msgstr "Toppnivå"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -16613,7 +16637,7 @@ msgstr "Spåra var media används i ditt innehåll."
 #: packages/admin/src/components/Settings.tsx:139
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Transfer"
 msgstr "Flytt"
 
@@ -16642,7 +16666,7 @@ msgstr "Översätter …"
 #: packages/admin/src/components/MenuEditor.tsx:108
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:879
-#: packages/admin/src/router.tsx:2135
+#: packages/admin/src/router.tsx:2137
 msgid "Translation created"
 msgstr "Översättning skapad"
 
@@ -16663,11 +16687,11 @@ msgstr "papperskorg"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:565
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Papperskorg"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Papperskorgen är tom"
 
@@ -16675,7 +16699,7 @@ msgstr "Papperskorgen är tom"
 msgid "Trash is empty."
 msgstr "Papperskorgen är tom."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Sidnavigering för papperskorgen"
 
@@ -16723,7 +16747,7 @@ msgstr "Försök igen"
 msgid "Try Again"
 msgstr "Försök igen"
 
-#: packages/admin/src/router.tsx:1473
+#: packages/admin/src/router.tsx:1475
 msgid "Try again in a moment."
 msgstr "Försök igen om en stund."
 
@@ -16942,8 +16966,8 @@ msgstr "Namnlös passkey"
 msgid "visualEditing.unnamedUser"
 msgstr "Namnlös användare"
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -16967,7 +16991,7 @@ msgstr "Avpublicera {itemLabel}"
 msgid "Unpublish {itemLabel}?"
 msgstr "Avpublicera {itemLabel}?"
 
-#: packages/admin/src/router.tsx:2019
+#: packages/admin/src/router.tsx:2021
 msgid "Unpublished"
 msgstr "Avpublicerad"
 
@@ -16998,7 +17022,7 @@ msgstr "Osparade ändringar"
 msgid "Unsaved content may leave your site"
 msgstr "Osparat innehåll kan lämna din webbplats"
 
-#: packages/admin/src/router.tsx:2104
+#: packages/admin/src/router.tsx:2106
 msgid "Unscheduled"
 msgstr "Ej schemalagd"
 
@@ -17013,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Widgetelementtyp som inte stöds: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Till {0}"
 
@@ -17077,10 +17101,6 @@ msgstr "Uppdatera webbplatsinställningar"
 msgid "Update the {0} details"
 msgstr "Uppdatera detaljerna för {0}"
 
-#: packages/admin/src/components/CoreUpdateBanner.tsx:68
-msgid "Update the emdash package in your project and redeploy to get the latest fixes."
-msgstr "Uppdatera paketet emdash i ditt projekt och driftsätt igen för att få de senaste rättningarna."
-
 #. placeholder {0}: source.displayName
 #: packages/admin/src/components/BylineFormDialog.tsx:371
 msgid "Update the profile for {0}."
@@ -17095,7 +17115,7 @@ msgstr "Uppdatera omdirigeringsregeln."
 msgid "Update to v{0}"
 msgstr "Uppdatera till v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17109,6 +17129,10 @@ msgstr "Uppdaterad"
 #: packages/admin/src/components/WordPressImport.tsx:1014
 msgid "Updating content URLs..."
 msgstr "Uppdaterar innehålls-URL:er …"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:112
+msgid "Updating guide"
+msgstr "Uppdateringsguide"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -17348,7 +17372,7 @@ msgstr "Använd 587 (STARTTLS) eller 465 (implicit TLS)."
 msgid "Use 63 characters or fewer."
 msgstr "Använd högst 63 tecken."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Använd en säkerhetsnyckel"
 
@@ -17356,11 +17380,11 @@ msgstr "Använd en säkerhetsnyckel"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Använd en URL som slutar med ett känt filtillägg för bilder, till exempel .jpg eller .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Använd en annan enhet"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Använd som slutdatum"
 
@@ -17384,13 +17408,13 @@ msgstr "Använd små bokstäver, siffror och understreck. Börja med en bokstav.
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr ""
+msgstr "Länka till sidan"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
 msgstr "Använd URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Använd enhetens biometriska autentisering, säkerhetsnyckel eller PIN-kod för att logga in."
 
@@ -17468,7 +17492,7 @@ msgstr "Användarnamn"
 #: packages/admin/src/components/AdminCommandPalette.tsx:224
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3625
+#: packages/admin/src/router.tsx:3627
 msgid "Users"
 msgstr "Användare"
 
@@ -17527,8 +17551,8 @@ msgstr "Verifierar din inbjudan …"
 msgid "Verifying your link..."
 msgstr "Verifierar din länk …"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Verifierar …"
@@ -17601,7 +17625,7 @@ msgstr "Visa publicerad"
 msgid "View mode"
 msgstr "Visningsläge"
 
-#: packages/admin/src/components/ContentList.tsx:1674
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "Visa publicerad"
 
@@ -17618,7 +17642,7 @@ msgstr "Visa webbplats"
 msgid "View source"
 msgstr "Visa källa"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Visa licensen {license} på spdx.org"
 
@@ -17693,7 +17717,7 @@ msgstr "Varningar"
 msgid "Was due"
 msgstr "Skulle ha publicerats"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Vi kontrollerade det här innan webbläsarens dialog för passkeys öppnades, så att du kan välja vad som ska hända härnäst."
 
@@ -17753,7 +17777,7 @@ msgstr "Välkommen till EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Vad varje sida kallas. Namnen används för fälten som är kopplade till relationen."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Vad händer nu?"
 
@@ -17906,7 +17930,7 @@ msgstr "Widget uppdaterad"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
 #: packages/admin/src/components/WordPressImport.tsx:1228
-#: packages/admin/src/router.tsx:3588
+#: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widgetar"
 
@@ -17927,7 +17951,7 @@ msgstr "Rensas när du sparar"
 msgid "Will create"
 msgstr "Kommer att skapa"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello är fortfarande inte tillgängligt i den här webbläsaren. Du kan prova en annan enhet eller en säkerhetsnyckel i stället."
 
@@ -18015,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Årligen"
 
-#: packages/admin/src/components/ContentList.tsx:1719
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18058,7 +18082,7 @@ msgstr "Du kan fortfarande redigera de fasta fälten ovan. Att spara påverkar i
 msgid "You can view and contribute to the site."
 msgstr "Du kan visa och bidra till webbplatsen."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Du kan visa, byta namn på eller lägga till fler passkeys senare i säkerhetsinställningarna."
 
@@ -18073,7 +18097,7 @@ msgstr "Du har inte behörighet att redigera den här mediefilen."
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "Du har inte behörighet att rensa cachen."
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
@@ -18103,7 +18127,7 @@ msgstr "Du behöver administratörsbehörighet för att flytta webbplatsen."
 msgid "You need admin permissions to view this page."
 msgstr "Du behöver administratörsbehörighet för att visa den här sidan."
 
-#: packages/admin/src/router.tsx:3187
+#: packages/admin/src/router.tsx:3189
 msgid "You need Editor permissions to moderate comments."
 msgstr "Du behöver redaktörsbehörighet för att moderera kommentarer."
 
@@ -18129,7 +18153,7 @@ msgstr "Du kan inte längre logga in med den här passkeyn. Åtgärden kan inte 
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Du kommer att gå med som <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Du kommer att uppmanas att använda enhetens biometriska autentisering, säkerhetsnyckel eller PIN-kod."
 
@@ -18144,6 +18168,10 @@ msgstr "Du registrerar dig som <0>{roleName}</0>"
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:156
 msgid "You’re offline"
 msgstr "Du är offline"
+
+#: packages/admin/src/components/CoreUpdateBanner.tsx:138
+msgid "You're on <0>{current}</0>"
+msgstr "Du kör version <0>{current}</0>"
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
@@ -18179,8 +18207,8 @@ msgstr "du@exempel.se"
 msgid "Your account has been created successfully."
 msgstr "Ditt konto har skapats."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Din webbläsare stöder inte passkeys. Använd en modern webbläsare som Chrome, Safari, Firefox eller Edge."
 
@@ -18205,8 +18233,8 @@ msgstr "Din lösenordshanterare, till exempel Googles lösenordshanterare, spara
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Din lösenordshanterare, till exempel iCloud-nyckelring, sparar den och kan synkronisera den till dina andra enheter."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Din enhet stöder inte de nödvändiga säkerhetsfunktionerna."
 
@@ -18231,11 +18259,11 @@ msgstr "Ditt utkast ersätts med versionen från {when}. Ditt nuvarande utkast f
 msgid "Your earlier edits weren’t kept"
 msgstr "Dina tidigare ändringar behölls inte"
 
-#: packages/admin/src/router.tsx:1216
+#: packages/admin/src/router.tsx:1218
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr "Dina ändringar finns kvar på sidan. Ladda om den för att redigera tillsammans med andra."
 
-#: packages/admin/src/router.tsx:1437
+#: packages/admin/src/router.tsx:1439
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr "Dina ändringar kunde inte sparas, så det här kördes inte. Försök igen."
 
@@ -18259,7 +18287,7 @@ msgstr "Ditt Instagram-användarnamn"
 msgid "Your last edits weren’t saved"
 msgstr "Dina senaste ändringar sparades inte"
 
-#: packages/admin/src/router.tsx:1249
+#: packages/admin/src/router.tsx:1251
 msgid "Your latest edits couldn’t be saved"
 msgstr "Dina senaste ändringar kunde inte sparas"
 
@@ -18285,11 +18313,11 @@ msgstr "Ditt namn (valfritt)"
 msgid "Your Role"
 msgstr "Din roll"
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2596
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "Med din roll kan du bara redigera dina egna poster medan de är utkast."
 
-#: packages/admin/src/router.tsx:2595
+#: packages/admin/src/router.tsx:2597
 msgid "Your role can't edit this entry."
 msgstr "Med din roll kan du inte redigera den här posten."
 
@@ -18324,15 +18352,15 @@ msgstr "Ditt Twitter/X-användarnamn (t.ex. @användarnamn)"
 msgid "Your unsaved changes will be lost."
 msgstr "Dina osparade ändringar går förlorade."
 
-#: packages/admin/src/router.tsx:1239
+#: packages/admin/src/router.tsx:1241
 msgid "Your unsaved edits are in a recovery revision"
 msgstr "Dina osparade ändringar finns i en återställningsrevision"
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1226
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr "Dina osparade ändringar finns i en återställningsrevision. Ladda om sidan för att redigera tillsammans med andra."
 
-#: packages/admin/src/router.tsx:1228
+#: packages/admin/src/router.tsx:1230
 msgid "Your unsaved edits couldn’t be kept"
 msgstr "Dina osparade ändringar kunde inte behållas"
 
