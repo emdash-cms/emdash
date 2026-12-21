@@ -78,38 +78,61 @@ describeEachDialect("WordPress URL rewriting", (dialect) => {
 		await expectRewritten();
 	});
 
-	it("leaves published images and files alone when an import reuses their storage key", async () => {
-		const item = await new MediaRepository(ctx.db).create({
-			filename: "notice.png",
-			mimeType: "image/png",
-			storageKey: "existing/notice.png",
-			width: 32,
-			height: 32,
-		});
-		const url = "/_emdash/api/media/file/existing/notice.png";
-		const body = [
-			{ _type: "image", asset: { url, _ref: item.id }, width: 256, height: 256 },
-			{ _type: "gallery", images: [{ _type: "image", asset: { _ref: item.id } }] },
-		];
-		const hero = { provider: "external", id: "", src: url, width: 256, height: 256 };
-		await sql`INSERT INTO ec_posts (id, slug, status, body, hero, attachment)
+	it.each([
+		{ name: "both dimensions", dimensions: { width: 256, height: 256 } },
+		{ name: "width only", dimensions: { width: 256 } },
+		{ name: "height only", dimensions: { height: 256 } },
+		{ name: "no dimensions", dimensions: {} },
+	])(
+		"leaves published images and files alone when an import reuses their storage key ($name)",
+		async ({ dimensions }) => {
+			const item = await new MediaRepository(ctx.db).create({
+				filename: "notice.png",
+				mimeType: "image/png",
+				storageKey: "existing/notice.png",
+				width: 32,
+				height: 32,
+			});
+			const url = "/_emdash/api/media/file/existing/notice.png";
+			const body = [
+				{
+					_type: "image",
+					asset: { url, _ref: item.id },
+					...dimensions,
+					blurhash: "entry-hash",
+					dominantColor: "#abcdef",
+				},
+				{ _type: "gallery", images: [{ _type: "image", asset: { _ref: item.id }, ...dimensions }] },
+				{
+					_type: "image",
+					asset: {
+						url,
+						_ref: item.id,
+						...dimensions,
+						meta: { blurhash: "entry-hash", dominantColor: "#abcdef" },
+					},
+				},
+			];
+			const hero = { provider: "external", id: "", src: url, ...dimensions };
+			await sql`INSERT INTO ec_posts (id, slug, status, body, hero, attachment)
 			VALUES ('notice', 'notice', 'published', ${JSON.stringify(body)}, ${JSON.stringify(hero)}, ${url})`.execute(
-			ctx.db,
-		);
-		const result = await rewriteUrls(
-			ctx.db,
-			{ "https://wordpress.example/copy.png": url },
-			() => undefined,
-		);
-		expect(result.errors).toEqual([]);
-		const { rows } = await sql<{ body: unknown; hero: unknown; attachment: string }>`
+				ctx.db,
+			);
+			const result = await rewriteUrls(
+				ctx.db,
+				{ "https://wordpress.example/copy.png": url },
+				() => undefined,
+			);
+			expect(result.errors).toEqual([]);
+			const { rows } = await sql<{ body: unknown; hero: unknown; attachment: string }>`
 			SELECT body, hero, attachment FROM ec_posts WHERE id = 'notice'
 		`.execute(ctx.db);
-		expect(decode(rows[0].body)).toEqual(body);
-		expect(decode(rows[0].hero)).toEqual(hero);
-		expect(rows[0].attachment).toBe(url);
-		expect(result.updated).toBe(0);
-	});
+			expect(decode(rows[0].body)).toEqual(body);
+			expect(decode(rows[0].hero)).toEqual(hero);
+			expect(rows[0].attachment).toBe(url);
+			expect(result.updated).toBe(0);
+		},
+	);
 
 	it("hydrates only WordPress source URLs in a mixed gallery", async () => {
 		const item = await new MediaRepository(ctx.db).create({
