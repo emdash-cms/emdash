@@ -3746,7 +3746,7 @@ msgstr "โค้ด"
 msgid "Code Block"
 msgstr "บล็อกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "การดำเนินการกับบล็อกโค้ด"
 
@@ -4226,8 +4226,8 @@ msgstr "ผู้ร่วมเขียน"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "คัดลอก {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "คัดลอกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "คัดลอกไม่สำเร็จ"
 
@@ -9314,7 +9314,7 @@ msgstr "ป้ายกำกับ (เอกพจน์)"
 msgid "Landscape"
 msgstr "แนวนอน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10950,11 +10950,11 @@ msgstr "ไม่มีผู้ใช้ที่เชื่อมโยง"
 msgid "No loaded entries match these filters"
 msgstr "ไม่มีรายการที่โหลดแล้วที่ตรงกับตัวกรองเหล่านี้"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "ไม่พบรายการที่ตรงกัน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "ไม่พบรายการที่ตรงกัน กด Enter เพื่อใช้ “{freeFormLanguage}”"
 
@@ -12289,6 +12289,11 @@ msgstr "เผยแพร่ทันทีหรือไม่?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "เผยแพร่ ยกเลิกการเผยแพร่ กำหนดเวลา และยกเลิกการกำหนดเวลาเนื้อหา"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12301,11 +12306,6 @@ msgstr "เผยแพร่ ยกเลิกการเผยแพร่ �
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "เผยแพร่แล้ว"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12685,14 +12685,14 @@ msgstr "รุ่นนี้ใหม่เกินกว่าจะติด
 msgid "Release notes"
 msgstr "บันทึกประจำรุ่น"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "ลองใหม่ {0}"
 msgid "Retry cache refresh"
 msgstr "ลองรีเฟรชแคชใหม่"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "ลองคัดลอกใหม่"
 
@@ -13943,7 +13943,7 @@ msgstr "ค้นหาไม่สำเร็จ ตรวจสอบกา�
 msgid "Search folders"
 msgstr "ค้นหาโฟลเดอร์"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "ค้นหาภาษา…"
 
@@ -14467,11 +14467,11 @@ msgstr "กำหนดขนาดการแสดงผลที่กำห
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "กำหนดความกว้างและความสูงของรูปภาพนี้ในเอกสาร การรีเซ็ตจะใช้ขนาดของสื่อต้นฉบับ ไฟล์สื่อต้นฉบับไม่เปลี่ยนแปลง"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "ตั้งค่าภาษา"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "ตั้งค่าภาษา (ปัจจุบัน: {label})"
 

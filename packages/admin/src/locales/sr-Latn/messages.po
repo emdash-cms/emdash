@@ -3746,7 +3746,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Blok koda"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Radnje bloka koda"
 
@@ -4226,8 +4226,8 @@ msgstr "Saradnik"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Kopiraj {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kopiraj kod"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopiranje nije uspelo"
 
@@ -9314,7 +9314,7 @@ msgstr "Oznaka (jednina)"
 msgid "Landscape"
 msgstr "Položeno"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10950,11 +10950,11 @@ msgstr "Nema povezanog korisnika"
 msgid "No loaded entries match these filters"
 msgstr "Nijedan učitani unos ne odgovara ovim filterima"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Nema podudaranja"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Nema poklapanja. Pritisni Enter da koristiš „{freeFormLanguage}“."
 
@@ -12289,6 +12289,11 @@ msgstr "Objaviti odmah?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "visualEditing.published"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12301,11 +12306,6 @@ msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "Objavljeno"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr "visualEditing.published"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12685,14 +12685,14 @@ msgstr "Verzija je previše nova za instalaciju"
 msgid "Release notes"
 msgstr "Napomene o izdanju"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "Pokušaj ponovo {0}"
 msgid "Retry cache refresh"
 msgstr "Pokušaj ponovo osvežavanje keša"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Pokušaj ponovo kopiranje"
 
@@ -13943,7 +13943,7 @@ msgstr "Pretraga nije uspela. Proveri vezu i pokušaj ponovo."
 msgid "Search folders"
 msgstr "Pretraži fascikle"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Pretraži jezik…"
 
@@ -14467,11 +14467,11 @@ msgstr "Postavi prilagođenu veličinu prikaza za ovu instancu slike."
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Postavi prilagođenu širinu i visinu za ovu sliku u dokumentu. Resetovanjem se koriste originalne dimenzije medija. Originalni medijski fajl se ne menja."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Postavi jezik"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Postavi jezik (trenutno: {label})"
 
