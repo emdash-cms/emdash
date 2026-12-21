@@ -80,6 +80,8 @@ export const SITEMAP_PAGE_SIZE = 2000;
 
 /** Matches a trailing timezone designator (`Z` or `±HH`, `±HHMM`, `±HH:MM`). */
 const TZ_SUFFIX_RE = /([zZ]|[+-]\d{2}(:?\d{2})?)$/;
+/** Matches a time followed by an hour-only offset (`±HH`), which `Date.parse` rejects. */
+const HOUR_ONLY_OFFSET_RE = /(T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?[+-]\d{2})$/;
 
 /**
  * Normalize a stored timestamp to W3C Datetime (ISO 8601) for sitemaps.
@@ -101,6 +103,8 @@ function toW3CDate(value: string): string {
 	}
 	if (!TZ_SUFFIX_RE.test(normalized)) {
 		normalized += "Z";
+	} else {
+		normalized = normalized.replace(HOUR_ONLY_OFFSET_RE, "$1:00");
 	}
 	const parsed = Date.parse(normalized);
 	return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();
