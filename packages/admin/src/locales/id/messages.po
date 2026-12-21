@@ -1413,7 +1413,7 @@ msgstr "Nama tidak dapat dihasilkan dari label ini. Ketik secara manual mengguna
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:134
 msgid "A new version of EmDash is ready"
-msgstr ""
+msgstr "Versi baru EmDash sudah siap"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -4283,7 +4283,7 @@ msgstr "Salin token"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:153
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
 msgid "Copy update command"
-msgstr ""
+msgstr "Salin perintah pembaruan"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -10665,7 +10665,7 @@ msgstr "Taksonomi Baru"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:125
 msgid "New version"
-msgstr ""
+msgstr "Versi baru"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -12289,6 +12289,11 @@ msgstr "Publikasikan sekarang?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publikasikan, batalkan publikasi, jadwalkan, dan hapus jadwal konten"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Dipublikasikan"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "Publikasikan, batalkan publikasi, jadwalkan, dan hapus jadwal konten"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Dipublikasikan"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Dipublikasikan"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12685,14 +12685,14 @@ msgstr "Rilis terlalu baru untuk dipasang"
 msgid "Release notes"
 msgstr "Catatan rilis"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr "Muat ulang"
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr "Muat ulang"
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr "Muat ulang"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -17118,7 +17118,7 @@ msgstr "Memperbarui URL konten..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:112
 msgid "Updating guide"
-msgstr ""
+msgstr "Panduan pembaruan"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -18157,7 +18157,7 @@ msgstr "Anda luring"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:138
 msgid "You're on <0>{current}</0>"
-msgstr ""
+msgstr "Anda di <0>{current}</0>"
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
