@@ -46,7 +46,6 @@ function stringifyId(value: unknown): string {
 	return "";
 }
 
-/** The acting user's id and the channel they acted through, for an entry. Empty for internal writes. */
 function actorFields(actor: { id: string; source?: AuditEntry["source"] } | undefined) {
 	if (!actor) return {};
 	return { userId: actor.id, ...(actor.source ? { source: actor.source } : {}) };

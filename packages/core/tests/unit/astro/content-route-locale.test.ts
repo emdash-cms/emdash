@@ -269,7 +269,10 @@ describe("POST /content/:collection/:id/publish forwards locale to handleContent
 		expect(emdash.handleContentPublish).toHaveBeenCalledWith(
 			"post",
 			"resolved-id",
-			expect.objectContaining({ origin: { source: "visual-editor" } }),
+			expect.objectContaining({
+				actor: { id: editor.id, role: editor.role, source: "visual-editor" },
+				origin: { source: "visual-editor" },
+			}),
 		);
 	});
 
