@@ -2469,7 +2469,7 @@ msgstr "Να εγκριθεί αυτή η εξαγωγή;"
 msgid "Approve this import?"
 msgstr "Να εγκριθεί αυτή η εισαγωγή;"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Εγκρίνετε το αίτημα με αναγνώριση προσώπου, δακτυλικό αποτύπωμα, PIN ή τον κωδικό της συγκεκριμένης συσκευής."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Ήχος"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Σφάλμα ταυτοποίησης: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Σφάλμα ταυτοποίησης: {0}"
 msgid "Authentication error: {error}"
 msgstr "Σφάλμα ταυτοποίησης: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Η ταυτοποίηση απέτυχε"
 
@@ -2592,7 +2592,7 @@ msgstr "Η ταυτοποίηση απέτυχε"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Η ταυτοποίηση γίνεται μέσω εξωτερικού παρόχου ({0}). Όταν χρησιμοποιείται εξωτερική ταυτοποίηση, οι ρυθμίσεις κλειδιών πρόσβασης δεν είναι διαθέσιμες."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Η διαδικασία ταυτοποίησης ακυρώθηκε ή έληξε. Δοκιμάστε ξανά."
 
@@ -2719,10 +2719,10 @@ msgstr "Εικόνα προφίλ"
 msgid "visualEditing.back"
 msgstr "Πίσω"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "Αλλαγή του τίτλου"
 msgid "Changed:"
 msgstr "Άλλαξαν:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Ιστορικό αλλαγών"
 
@@ -3445,7 +3445,7 @@ msgstr "Έλεγχος αναφορών"
 msgid "Checking the package"
 msgstr "Έλεγχος πακέτου"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Έλεγχος αν η συσκευή υποστηρίζει κλειδιά πρόσβασης…"
 
@@ -3472,7 +3472,7 @@ msgstr "Επιλέξτε μια συλλογή."
 msgid "Choose a content type."
 msgstr "Επιλέξτε έναν τύπο περιεχομένου."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Επιλέξτε διαχειριστή διαπιστευτηρίων σε αυτή ή σε άλλη συσκευή, ή χρησιμοποιήστε κλειδί ασφαλείας."
 
@@ -3522,7 +3522,7 @@ msgstr "Επιλέξτε ένα βίντεο από τη βιβλιοθήκη ή
 msgid "Choose an image from the library or upload a new one."
 msgstr "Επιλέξτε μια εικόνα από τη βιβλιοθήκη ή ανεβάστε μια νέα."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Επιλέξτε μια άλλη επιλογή"
 
@@ -3746,7 +3746,7 @@ msgstr "Κώδικας"
 msgid "Code Block"
 msgstr "Μπλοκ κώδικα"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Ενέργειες σε μπλοκ κώδικα"
 
@@ -4211,11 +4211,11 @@ msgstr "Συνεχίστε την εισαγωγή"
 msgid "Continue with {0}."
 msgstr "Συνεχίστε μέσω {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Συνεχίστε με μια άλλη συσκευή"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Συνεχίστε με το κλειδί ασφαλείας"
 
@@ -4226,8 +4226,8 @@ msgstr "Συνεργάτης"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr "Αντιγραφή"
 msgid "Copy {label}"
 msgstr "Αντιγραφή: {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Αντιγράψτε τον κώδικα"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Αποτυχία αντιγραφής"
 
@@ -4610,7 +4610,7 @@ msgstr "Δημιουργήστε έναν κωδικό στο WordPress, από 
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Δημιουργήστε ένα, ώστε οι καταχωρίσεις εδώ να μπορούν να συνδέονται με άλλες καταχωρίσεις σε διαφορετικό τύπο περιεχομένου."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Δημιουργία κλειδιού πρόσβασης"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Περιγράψτε για ποιο σκοπό χρησιμοποιείται αυτή η ενότητα..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "π.χ. εισαγωγή, ιστολόγιο"
 msgid "e.g., CI/CD Pipeline"
 msgstr "π.χ. Διαδικασία CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "π.χ. MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "Βρέθηκε το πρόσθετο EmDash Exporter. Μπορείτε �
 msgid "EmDash is scanning existing content."
 msgstr "Το EmDash σαρώνει το υπάρχον περιεχόμενο."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "Το EmDash δεν λαμβάνει ποτέ τον κωδικό πρόσβασής σας, τον κωδικό PIN ή πληροφορίες βιομετρικής αναγνώρισης."
 
@@ -7841,7 +7841,7 @@ msgstr "Δεν ήταν δυνατή η μεταφόρτωση των πολυμ
 msgid "Failed to upload to provider"
 msgstr "Δεν ήταν δυνατή η μεταφόρτωση στον πάροχο."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Δεν ήταν δυνατή η επαλήθευση της ταυτότητάς σας."
 
@@ -7849,11 +7849,11 @@ msgstr "Δεν ήταν δυνατή η επαλήθευση της ταυτότ
 msgid "Failed to verify plugin"
 msgstr "Δεν ήταν δυνατή η επαλήθευση του προσθέτου."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Δεν ήταν δυνατή η επαλήθευση της εγγραφής."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Συχνές ερωτήσεις"
 
@@ -8216,7 +8216,7 @@ msgstr "Δώστε σε αυτό το μενού μια νέα ετικέτα."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Δώστε σε αυτό το μενού πλοήγησης μια ετικέτα και ένα αναγνωριστικό για χρήση στον ιστότοπο."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Δώστε στο κλειδί πρόσβασης ένα όνομα ώστε να το αναγνωρίζετε εύκολα αργότερα."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Έχω ολοκληρώσει αυτά τα βήματα και κατανοώ ότι η παρακολούθηση δεν μπορεί να απενεργοποιηθεί."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Ολοκλήρωσα τη ρύθμιση. Νέος έλεγχος"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Στον κάδο"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Στις Ρυθμίσεις των Windows, ανοίξτε \"Λογαριασμοί\", στη συνέχεια \"Επιλογές σύνδεσης\", και ρυθμίστε έναν κωδικό PIN. Η αναγνώριση δακτυλικού αποτυπώματος και προσώπου είναι προαιρετικές."
 
@@ -8963,7 +8963,7 @@ msgstr "Εισαγάγετε HTML"
 msgid "Insert image"
 msgstr "Εισαγάγετε εικόνα"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Τοποθετήστε ή αγγίξτε το κλειδί ασφαλείας σας όταν σας το ζητήσει το πρόγραμμα περιήγησης."
 
@@ -9009,7 +9009,7 @@ msgstr "Η εγκατάσταση αποκλείστηκε"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Εγκαταστήστε το πρόσθετο EmDash Exporter στον ιστότοπό σας WordPress και δημιουργήστε ένα κλειδί στην ενότητα \"Εργαλεία → Μεταφορά EmDash\"."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Εγκατάσταση"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr "Δεν μπορεί να διατηρήσει αυτή τη μορφοποίηση ο επεξεργαστής."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Αποθηκεύεται από τον επαληθευτή ή τον διαχειριστή κωδικών που επιλέξατε στο ασφαλές σύστημα."
 
@@ -9314,7 +9314,7 @@ msgstr "Ετικέτα στον ενικό"
 msgid "Landscape"
 msgstr "Οριζόντιος προσανατολισμός"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Επόμενο στιγμιότυπο οθόνης"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Στη συνέχεια, το {0} θα ανοίξει."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Στη συνέχεια, το πρόγραμμα περιήγησης θα ανοίξει το παράθυρο για το κλειδί πρόσβασης."
 
@@ -10758,7 +10758,7 @@ msgstr "Δεν έχουν οριστεί τύποι μπλοκ."
 msgid "No blocks yet"
 msgstr "Δεν υπάρχουν ακόμη μπλοκ."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Δεν βρέθηκε ενσωματωμένος μηχανισμός ταυτοποίησης με κλειδί πρόσβασης"
 
@@ -10950,11 +10950,11 @@ msgstr "Δεν υπάρχει συνδεδεμένος χρήστης."
 msgid "No loaded entries match these filters"
 msgstr "Καμία καταχώριση που έχει φορτωθεί δεν ταιριάζει με αυτά τα φίλτρα."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Δεν βρέθηκαν αποτελέσματα"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Δεν βρέθηκαν αποτελέσματα. Πατήστε Enter για να χρησιμοποιήσετε το \"{freeFormLanguage}\"."
 
@@ -10979,7 +10979,7 @@ msgstr "Δεν βρέθηκε περιεχόμενο που να ταιριάζ�
 msgid "No matching media"
 msgstr "Δεν βρέθηκαν αντίστοιχα πολυμέσα"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Δεν βρέθηκε κλειδί πρόσβασης για αυτόν τον λογαριασμό."
 
@@ -11148,7 +11148,7 @@ msgstr "Δεν υπάρχουν ακόμη εκδόσεις."
 msgid "No widget areas yet. Create one to get started."
 msgstr "Δημιουργήστε την πρώτη περιοχή για τις μικροεφαρμογές σας."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Δεν βρέθηκε εφαρμογή Windows Hello για επαλήθευση."
 
@@ -11415,7 +11415,7 @@ msgstr "Ανοίξτε τον πίνακα ελέγχου"
 msgid "Open the sign-in page at the new address:"
 msgstr "Ανοίξτε τη σελίδα σύνδεσης στη νέα διεύθυνση:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Άνοιγμα ρυθμίσεων των Windows"
 
@@ -11644,7 +11644,7 @@ msgstr "Επιτυχία"
 msgid "Passkey added successfully"
 msgstr "Το κλειδί πρόσβασης προστέθηκε"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Το κλειδί πρόσβασης δημιουργήθηκε"
 
@@ -11653,11 +11653,11 @@ msgstr "Το κλειδί πρόσβασης δημιουργήθηκε"
 msgid "Passkey name"
 msgstr "Όνομα κλειδιού πρόσβασης"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Όνομα κλειδιού πρόσβασης (προαιρετικό)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Το κλειδί πρόσβασης καταχωρίστηκε!"
 
@@ -11687,8 +11687,8 @@ msgstr "Τα κλειδιά πρόσβασης σάς επιτρέπουν να 
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Τα κλειδιά πρόσβασης της παλιάς διεύθυνσης δεν λειτουργούν εκεί. Συνδεθείτε μέσω email και, στη συνέχεια, προσθέστε ένα κλειδί πρόσβασης στις ρυθμίσεις ασφαλείας."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Τα κλειδιά πρόσβασης δεν είναι διαθέσιμα εδώ"
 
@@ -12289,6 +12289,11 @@ msgstr "Δημοσιεύστε τώρα;"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Δημοσίευση και απόσυρση περιεχομένου, προγραμματισμός και ακύρωση προγραμματισμένης δημοσίευσης"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Δημοσιευμένο"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "Δημοσίευση και απόσυρση περιεχομένου, �
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Δημοσιευμένο"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Δημοσιευμένο"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12642,11 +12642,11 @@ msgstr "Καταχώριση κλειδιού πρόσβασης"
 msgid "Registered user"
 msgstr "Εγγεγραμμένος χρήστης"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Η εγγραφή απέτυχε."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Η εγγραφή ακυρώθηκε ή έληξε το χρονικό περιθώριο. Δοκιμάστε ξανά."
 
@@ -12685,15 +12685,15 @@ msgstr "Η έκδοση είναι πολύ πρόσφατη για να εγκ�
 msgid "Release notes"
 msgstr "Σημειώσεις έκδοσης"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr "Επαναφόρτωση"
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
 msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
+msgstr "Επαναφόρτωση"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
 msgid "Reload after updating EmDash before trying again."
@@ -13343,8 +13343,8 @@ msgstr "Δοκιμάστε ξανά {0}"
 msgid "Retry cache refresh"
 msgstr "Επαναλάβετε την ανανέωση της μνήμης προσωρινής αποθήκευσης"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Δοκιμάστε ξανά"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "Λίστα Εξαρτήσεων (SBOM) · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Σκανάρετε το με ένα κοντινό τηλέφωνο ή tablet."
 
@@ -13943,7 +13943,7 @@ msgstr "Η αναζήτηση απέτυχε. Ελέγξτε τη σύνδεσή
 msgid "Search folders"
 msgstr "Αναζήτηση φακέλων"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Αναζητήστε μια γλώσσα…"
 
@@ -14096,7 +14096,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των τμημάτων."
 msgid "Secure your account"
 msgstr "Ασφαλίστε τον λογαριασμό σας"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Ο έλεγχος ασφαλείας ολοκληρώθηκε επιτυ
 msgid "Security contacts"
 msgstr "Επικοινωνία για θέματα ασφαλείας"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Σφάλμα ασφαλείας. Βεβαιωθείτε ότι χρησιμοποιείτε ασφαλή σύνδεση."
 
@@ -14467,11 +14467,11 @@ msgstr "Ορίστε το προσαρμοσμένο μέγεθος εμφάνι
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Ορίστε το πλάτος και το ύψος της εικόνας στο έγγραφο. Με την «Επαναφορά» εφαρμόζονται οι αρχικές διαστάσεις. Το πρωτότυπο αρχείο δεν αλλάζει."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Ορίστε τη γλώσσα"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Ορίστε τη γλώσσα (τρέχουσα: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "Ρυθμίστε έναν πάροχο email στις ρυθμίσεις
 msgid "Set up media usage tracking"
 msgstr "Ρύθμιση παρακολούθησης χρήσης πολυμέσων"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Ρυθμίστε το Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "Ο βοηθός μπορεί να ξεκινήσει μία εξαγωγ
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Ο βοηθός μπορεί να ξεκινήσει τη συγκεκριμένη εισαγωγή μία μόνο φορά μέσα σε 15 λεπτά. Το αρχικό περιεχόμενο του ιστοτόπου θα αντικατασταθεί από το περιεχόμενο του πακέτου που ανέλυσε."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Το πρόγραμμα περιήγησης καθορίζει ποια προτροπή θα εμφανιστεί και ενδέχεται να προτείνει άλλη συμβατή μέθοδο."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Το πρόγραμμα περιήγησης συνήθως θα εμφανίσει έναν κώδικα QR."
 
@@ -15559,7 +15559,7 @@ msgstr "Οι τύποι περιεχομένου και το τμήμα URL δε
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Οι τύποι περιεχομένου και το τμήμα URL παραμένουν σταθερά. Μπορείτε να αλλάξετε το όνομα κάθε πλευράς και πόσες καταχωρίσεις δέχεται."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Το κλειδί πρόσβασης αποθηκεύεται στη διαχείριση διαπιστευτηρίων του τηλεφώνου ή του tablet που θα επιλέξετε. Το EmDash δεν λαμβάνει το κλειδί."
 
@@ -15782,7 +15782,7 @@ msgstr "Η λίστα αρχείων του πακέτου δεν είναι έ�
 msgid "The page you're looking for doesn't exist."
 msgstr "Η σελίδα που αναζητάτε δεν υπάρχει."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Το κλειδί πρόσβασης αποθηκεύεται στο φυσικό κλειδί ασφαλείας σας και μπορείτε να το χρησιμοποιήσετε σε συμβατές συσκευές."
 
@@ -16287,7 +16287,7 @@ msgstr "Αυτό το πακέτο απαιτεί λειτουργίες που 
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Αυτό το πακέτο δημιουργήθηκε από μια νεότερη ή διαφορετική έκδοση του EmDash."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Το κλειδί πρόσβασης έχει ήδη καταχωριστεί σε αυτή τη συσκευή."
 
@@ -17358,7 +17358,7 @@ msgstr "Χρησιμοποιήστε τη θύρα 587 (STARTTLS) ή τη θύρ
 msgid "Use 63 characters or fewer."
 msgstr "Χρησιμοποιήστε 63 χαρακτήρες ή λιγότερους."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Χρησιμοποιήστε ένα κλειδί ασφαλείας"
 
@@ -17366,7 +17366,7 @@ msgstr "Χρησιμοποιήστε ένα κλειδί ασφαλείας"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Χρησιμοποιήστε μια διεύθυνση URL που τελειώνει σε μια αναγνωρισμένη επέκταση εικόνας, όπως .jpg ή .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Χρησιμοποιήστε μια άλλη συσκευή"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Χρήση URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Για να συνδεθείτε, χρησιμοποιήστε τη βιομετρική ταυτοποίηση της συσκευής σας, κλειδί ασφαλείας ή PIN."
 
@@ -17537,8 +17537,8 @@ msgstr "Επαλήθευση της πρόσκλησης σας..."
 msgid "Verifying your link..."
 msgstr "Επαλήθευση συνδέσμου..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Επαλήθευση…"
@@ -17628,7 +17628,7 @@ msgstr "Προβολή ιστοτόπου"
 msgid "View source"
 msgstr "Προβολή πηγής"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Δείτε την άδεια χρήσης {license} στην ιστοσελίδα spdx.org."
 
@@ -17703,7 +17703,7 @@ msgstr "Προειδοποιήσεις"
 msgid "Was due"
 msgstr "Είχε προγραμματιστεί για"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Πριν ανοίξει το παράθυρο του προγράμματος περιήγησης για το κλειδί πρόσβασης, έγινε έλεγχος ώστε να μπορείτε να επιλέξετε πώς θα συνεχίσετε."
 
@@ -17763,7 +17763,7 @@ msgstr "Καλώς ήρθατε στο EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Ο όρος που χρησιμοποιείται για κάθε πλευρά. Αυτοί οι όροι ονομάζουν τα πεδία που σχετίζονται με αυτή τη σχέση."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Τι θα συμβεί στη συνέχεια;"
 
@@ -17937,7 +17937,7 @@ msgstr "Θα διαγραφούν κατά την αποθήκευση."
 msgid "Will create"
 msgstr "Θα δημιουργήσει"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Το Windows Hello δεν είναι ακόμη διαθέσιμο σε αυτό το πρόγραμμα περιήγησης. Δοκιμάστε άλλη συσκευή ή χρησιμοποιήστε κλειδί ασφαλείας."
 
@@ -18068,7 +18068,7 @@ msgstr "Μπορείτε ακόμα να επεξεργαστείτε τα στ�
 msgid "You can view and contribute to the site."
 msgstr "Μπορείτε να δείτε και να συνεισφέρετε στον ιστότοπο."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Μπορείτε αργότερα να δείτε και να μετονομάσετε τα κλειδιά πρόσβασης ή να προσθέσετε νέα στις ρυθμίσεις ασφαλείας."
 
@@ -18139,7 +18139,7 @@ msgstr "Δεν θα μπορείτε πλέον να συνδέεστε με α�
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Θα ενταχθείτε ως <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Θα σας ζητηθεί να χρησιμοποιήσετε την βιομετρική αυθεντικοποίηση της συσκευής σας, το κλειδί ασφαλείας ή τον κωδικό PIN."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Ο λογαριασμός σας δημιουργήθηκε."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Το πρόγραμμα περιήγησής σας δεν υποστηρίζει κλειδιά πρόσβασης. Χρησιμοποιήστε ένα σύγχρονο πρόγραμμα περιήγησης, όπως Chrome, Safari, Firefox ή Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "Ο διαχειριστής κωδικών πρόσβασης σας, ό
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Ο διαχειριστής κωδικών πρόσβασης σας, όπως το iCloud Keychain, το αποθηκεύει και μπορεί να το συγχρονίσει με τις άλλες συσκευές σας."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Η συσκευή σας δεν υποστηρίζει τις απαιτούμενες λειτουργίες ασφαλείας."
 

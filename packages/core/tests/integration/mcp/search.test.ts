@@ -136,6 +136,38 @@ describe("search", () => {
 		expect(data.items.find((i) => i.id === id)).toBeTruthy();
 	});
 
+	it("repairs a missing FTS index before searching", async () => {
+		await setupSearchablePostCollection(db);
+		harness = await connectMcpHarness({ db, userId: ADMIN_ID, userRole: Role.ADMIN });
+
+		const created = await harness.client.callTool({
+			name: "content_create",
+			arguments: {
+				collection: "post",
+				data: { title: "Restored content", body: "Searchable after import" },
+			},
+		});
+		const id = extractJson<{ item: { id: string } }>(created).item.id;
+		const published = await harness.client.callTool({
+			name: "content_publish",
+			arguments: { collection: "post", id, _rev: await currentRev(harness.client, "post", id) },
+		});
+		expect(published.isError, extractText(published)).toBeFalsy();
+
+		const ftsManager = new FTSManager(db);
+		await ftsManager.dropFtsTable("post");
+		expect(await ftsManager.ftsTableExists("post")).toBe(false);
+
+		const result = await harness.client.callTool({
+			name: "search",
+			arguments: { query: "Restored" },
+		});
+		expect(result.isError, extractText(result)).toBeFalsy();
+		const data = extractJson<{ items: Array<{ id: string; collection: string }> }>(result);
+		expect(data.items).toEqual([expect.objectContaining({ id, collection: "post" })]);
+		expect(await ftsManager.ftsTableExists("post")).toBe(true);
+	});
+
 	it("scopes search by collections argument", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({

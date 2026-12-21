@@ -2469,7 +2469,7 @@ msgstr "อนุมัติการส่งออกนี้หรือไ
 msgid "Approve this import?"
 msgstr "อนุมัติการนำเข้านี้หรือไม่?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "อนุมัติด้วยใบหน้า ลายนิ้วมือ PIN หรือรหัสผ่านของอุปกรณ์นั้น"
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "เสียง"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "ข้อผิดพลาดในการยืนยันตัวตน: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "ข้อผิดพลาดในการยืนยันตัว
 msgid "Authentication error: {error}"
 msgstr "ข้อผิดพลาดในการยืนยันตัวตน: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "การยืนยันตัวตนล้มเหลว"
 
@@ -2592,7 +2592,7 @@ msgstr "การยืนยันตัวตนล้มเหลว"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "การยืนยันตัวตนถูกจัดการโดยผู้ให้บริการภายนอก ({0}) การตั้งค่า Passkey ไม่พร้อมใช้งานเมื่อใช้การยืนยันตัวตนจากภายนอก"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "การยืนยันตัวตนถูกยกเลิกหรือหมดเวลา โปรดลองอีกครั้ง"
 
@@ -2719,10 +2719,10 @@ msgstr "รูปประจำตัว"
 msgid "visualEditing.back"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "บันทึกการเปลี่ยนแปลง"
 
@@ -3445,7 +3445,7 @@ msgstr "กำลังตรวจสอบการอ้างอิง"
 msgid "Checking the package"
 msgstr "กำลังตรวจสอบแพ็กเกจ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "กำลังตรวจสอบว่าอุปกรณ์นี้รองรับ Passkey หรือไม่..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "เลือกตัวจัดการข้อมูลรับรองบนอุปกรณ์นี้ อุปกรณ์อื่น หรือคีย์ความปลอดภัย"
 
@@ -3522,7 +3522,7 @@ msgstr ""
 msgid "Choose an image from the library or upload a new one."
 msgstr "เลือกรูปภาพจากไลบรารีหรืออัปโหลดรูปภาพใหม่"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "เลือกตัวเลือกอื่น"
 
@@ -3746,7 +3746,7 @@ msgstr "โค้ด"
 msgid "Code Block"
 msgstr "บล็อกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "การดำเนินการกับบล็อกโค้ด"
 
@@ -4211,11 +4211,11 @@ msgstr "ดำเนินการต่อเพื่อนำเข้า"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "ดำเนินการต่อด้วยอุปกรณ์อื่น"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "ดำเนินการต่อด้วยคีย์ความปลอดภัย"
 
@@ -4226,8 +4226,8 @@ msgstr "ผู้ร่วมเขียน"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "คัดลอก {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "คัดลอกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "คัดลอกไม่สำเร็จ"
 
@@ -4610,7 +4610,7 @@ msgstr "สร้างใน WordPress: Users → Profile → Application Passw
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "สร้างความสัมพันธ์เพื่อให้รายการในที่นี้ลิงก์ไปยังรายการในประเภทเนื้อหาอื่นได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "สร้าง Passkey"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "อธิบายว่าส่วนนี้มีไว้เพื่ออะไร..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "เช่น import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "เช่น CI/CD Pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "เช่น MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "ตรวจพบปลั๊กอิน EmDash Exporter! คุณส
 msgid "EmDash is scanning existing content."
 msgstr "EmDash กำลังสแกนเนื้อหาที่มีอยู่"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash ไม่เคยได้รับ PIN รหัสผ่าน หรือข้อมูลชีวมิติของคุณ"
 
@@ -7841,7 +7841,7 @@ msgstr "อัปโหลดมีเดียไม่สำเร็จ"
 msgid "Failed to upload to provider"
 msgstr "อัปโหลดไปยังผู้ให้บริการไม่สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "ยืนยันการตรวจสอบสิทธิ์ไม่สำเร็จ"
 
@@ -7849,11 +7849,11 @@ msgstr "ยืนยันการตรวจสอบสิทธิ์ไม
 msgid "Failed to verify plugin"
 msgstr "ตรวจสอบปลั๊กอินไม่สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "ยืนยันการลงทะเบียนไม่สำเร็จ"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "คำถามที่พบบ่อย"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "ตั้งป้ายกำกับและตัวระบุไซต์ให้เมนูนำทางนี้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "ตั้งชื่อให้ Passkey นี้เพื่อช่วยให้คุณระบุได้ในภายหลัง"
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "ฉันทำขั้นตอนเหล่านี้เสร็จแล้ว และเข้าใจว่าปิดการติดตามไม่ได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "ตั้งค่าแล้ว — ตรวจสอบอีกครั้ง"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "อยู่ในถังขยะ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "ในการตั้งค่า Windows ให้เปิด Accounts แล้วเลือก Sign-in options และตั้งค่า PIN การใช้ลายนิ้วมือและการจดจำใบหน้าเป็นตัวเลือกเสริม"
 
@@ -8963,7 +8963,7 @@ msgstr "แทรก HTML"
 msgid "Insert image"
 msgstr "แทรกรูปภาพ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "เสียบหรือแตะคีย์ความปลอดภัยเมื่อเบราว์เซอร์ขอ"
 
@@ -9009,7 +9009,7 @@ msgstr "การติดตั้งถูกบล็อก"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "ติดตั้งปลั๊กอิน EmDash Exporter บนเว็บไซต์ WordPress ของคุณ แล้วสร้างคีย์ที่ Tools → EmDash Migration"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "การติดตั้ง"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Passkey จะถูกเก็บโดยตัวยืนยันตัวตนหรือโปรแกรมจัดการข้อมูลรับรองที่คุณเลือกในหน้าต่างระบบที่ปลอดภัย"
 
@@ -9314,7 +9314,7 @@ msgstr "ป้ายกำกับ (เอกพจน์)"
 msgid "Landscape"
 msgstr "แนวนอน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "ภาพหน้าจอถัดไป"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "ถัดไป {0} จะเปิดขึ้น"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "ถัดไป หน้าต่าง Passkey ของเบราว์เซอร์จะเปิดขึ้น"
 
@@ -10758,7 +10758,7 @@ msgstr "ยังไม่มีการกำหนดประเภทบล
 msgid "No blocks yet"
 msgstr "ยังไม่มีบล็อก"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "ไม่พบตัวยืนยันตัวตน Passkey ในตัวเครื่อง"
 
@@ -10950,11 +10950,11 @@ msgstr "ไม่มีผู้ใช้ที่เชื่อมโยง"
 msgid "No loaded entries match these filters"
 msgstr "ไม่มีรายการที่โหลดแล้วที่ตรงกับตัวกรองเหล่านี้"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "ไม่พบรายการที่ตรงกัน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "ไม่พบรายการที่ตรงกัน กด Enter เพื่อใช้ “{freeFormLanguage}”"
 
@@ -10979,7 +10979,7 @@ msgstr "ไม่พบเนื้อหาที่ตรงกัน"
 msgid "No matching media"
 msgstr "ไม่พบมีเดียที่ตรงกัน"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "ไม่พบ passkey ที่ตรงกับบัญชีนี้"
 
@@ -11148,7 +11148,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "ยังไม่มีพื้นที่วิดเจ็ต สร้างขึ้นมาเพื่อเริ่มต้นใช้งาน"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "ไม่พบตัวยืนยันตัวตน Windows Hello"
 
@@ -11415,7 +11415,7 @@ msgstr "เปิดแดชบอร์ด"
 msgid "Open the sign-in page at the new address:"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "เปิดการตั้งค่า Windows"
 
@@ -11644,7 +11644,7 @@ msgstr "ผ่าน"
 msgid "Passkey added successfully"
 msgstr "เพิ่ม Passkey สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "สร้าง Passkey แล้ว"
 
@@ -11653,11 +11653,11 @@ msgstr "สร้าง Passkey แล้ว"
 msgid "Passkey name"
 msgstr "ชื่อ Passkey"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "ชื่อ Passkey (ไม่บังคับ)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "ลงทะเบียน Passkey สำเร็จ!"
 
@@ -11687,8 +11687,8 @@ msgstr "Passkey เป็นวิธีเข้าสู่ระบบบั�
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "ไม่สามารถใช้ Passkey ที่นี่ได้"
 
@@ -12289,6 +12289,11 @@ msgstr "เผยแพร่ทันทีหรือไม่?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "เผยแพร่ ยกเลิกการเผยแพร่ กำหนดเวลา และยกเลิกการกำหนดเวลาเนื้อหา"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12301,11 +12306,6 @@ msgstr "เผยแพร่ ยกเลิกการเผยแพร่ �
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "เผยแพร่แล้ว"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12642,11 +12642,11 @@ msgstr "ลงทะเบียน Passkey"
 msgid "Registered user"
 msgstr "ผู้ใช้ที่ลงทะเบียนแล้ว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "การลงทะเบียนล้มเหลว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "การลงทะเบียนถูกยกเลิกหรือหมดเวลา โปรดลองอีกครั้ง"
 
@@ -12685,14 +12685,14 @@ msgstr "รุ่นนี้ใหม่เกินกว่าจะติด
 msgid "Release notes"
 msgstr "บันทึกประจำรุ่น"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "ลองใหม่ {0}"
 msgid "Retry cache refresh"
 msgstr "ลองรีเฟรชแคชใหม่"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "ลองคัดลอกใหม่"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "สแกนด้วยโทรศัพท์หรือแท็บเล็ตที่อยู่ใกล้"
 
@@ -13943,7 +13943,7 @@ msgstr "ค้นหาไม่สำเร็จ ตรวจสอบกา�
 msgid "Search folders"
 msgstr "ค้นหาโฟลเดอร์"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "ค้นหาภาษา…"
 
@@ -14096,7 +14096,7 @@ msgstr "ไม่สามารถโหลดส่วนต่าง ๆ ไ�
 msgid "Secure your account"
 msgstr "รักษาความปลอดภัยบัญชีของคุณ"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "ผ่านการตรวจสอบความปลอดภั
 msgid "Security contacts"
 msgstr "ผู้ติดต่อด้านความปลอดภัย"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "เกิดข้อผิดพลาดด้านความปลอดภัย ตรวจสอบให้แน่ใจว่าคุณกำลังใช้การเชื่อมต่อที่ปลอดภัย"
 
@@ -14467,11 +14467,11 @@ msgstr "กำหนดขนาดการแสดงผลที่กำห
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "กำหนดความกว้างและความสูงของรูปภาพนี้ในเอกสาร การรีเซ็ตจะใช้ขนาดของสื่อต้นฉบับ ไฟล์สื่อต้นฉบับไม่เปลี่ยนแปลง"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "ตั้งค่าภาษา"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "ตั้งค่าภาษา (ปัจจุบัน: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr ""
 msgid "Set up media usage tracking"
 msgstr "ตั้งค่าการติดตามการใช้งานมีเดีย"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "ตั้งค่า Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "ผู้ช่วยสามารถเริ่มการส่ง
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "ผู้ช่วยสามารถเริ่มการนำเข้านี้ได้หนึ่งครั้งภายใน 15 นาที การนำเข้าจะแทนที่เนื้อหาเริ่มต้นของเว็บไซต์นี้ด้วยแพ็กเกจที่วิเคราะห์แล้ว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "เบราว์เซอร์จะควบคุมหน้าต่างที่แสดงจริง และอาจเสนอวิธีอื่นที่ใช้ร่วมกันได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "โดยปกติเบราว์เซอร์จะแสดง QR code"
 
@@ -15559,7 +15559,7 @@ msgstr "เปลี่ยนประเภทเนื้อหาและ sl
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "ประเภทเนื้อหาและ slug เปลี่ยนไม่ได้ แต่ชื่อของแต่ละฝั่งและจำนวนรายการที่แต่ละฝั่งเก็บได้เปลี่ยนได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "ตัวจัดการข้อมูลรับรองบนโทรศัพท์หรือแท็บเล็ตที่คุณเลือกจะบันทึก Passkey ไว้ EmDash ไม่ได้รับ Passkey"
 
@@ -15782,7 +15782,7 @@ msgstr "ดัชนีไฟล์ของแพ็กเกจไม่ถู
 msgid "The page you're looking for doesn't exist."
 msgstr "ไม่พบหน้าที่คุณกำลังค้นหา"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Passkey จะถูกบันทึกไว้ในคีย์ความปลอดภัยแบบกายภาพของคุณ และใช้กับอุปกรณ์ที่รองรับได้"
 
@@ -16287,7 +16287,7 @@ msgstr "แพ็กเกจนี้ต้องใช้ฟีเจอร์
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "แพ็กเกจนี้สร้างโดย EmDash เวอร์ชันที่ใหม่กว่าหรือต่างออกไป"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Passkey นี้ลงทะเบียนบนอุปกรณ์นี้แล้ว"
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "ใช้คีย์ความปลอดภัย"
 
@@ -17366,7 +17366,7 @@ msgstr "ใช้คีย์ความปลอดภัย"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "ใช้ URL ที่ลงท้ายด้วยนามสกุลรูปภาพที่รู้จัก เช่น .jpg หรือ .png"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "ใช้อุปกรณ์อื่น"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "ใช้ URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "ใช้การยืนยันตัวตนด้วยข้อมูลชีวมาตรของอุปกรณ์ คีย์รักษาความปลอดภัย หรือ PIN เพื่อเข้าสู่ระบบ"
 
@@ -17537,8 +17537,8 @@ msgstr "กำลังยืนยันคำเชิญของคุณ...
 msgid "Verifying your link..."
 msgstr "กำลังยืนยันลิงก์ของคุณ..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "กำลังยืนยัน..."
@@ -17628,7 +17628,7 @@ msgstr "ดูเว็บไซต์"
 msgid "View source"
 msgstr "ดูซอร์ส"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "ดูสัญญาอนุญาต {license} บน spdx.org"
 
@@ -17703,7 +17703,7 @@ msgstr "คำเตือน"
 msgid "Was due"
 msgstr "ถึงกำหนดเมื่อ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "เราตรวจสอบก่อนเปิดหน้าต่าง Passkey ของเบราว์เซอร์ เพื่อให้คุณเลือกได้ว่าจะทำอะไรต่อ"
 
@@ -17763,7 +17763,7 @@ msgstr "ยินดีต้อนรับสู่ EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "ชื่อของแต่ละฝั่ง ชื่อเหล่านี้ใช้ตั้งชื่อฟิลด์ที่ผูกกับความสัมพันธ์นี้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "จะเกิดอะไรขึ้นต่อไป?"
 
@@ -17937,7 +17937,7 @@ msgstr "จะถูกล้างเมื่อบันทึก"
 msgid "Will create"
 msgstr "จะสร้าง"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "เบราว์เซอร์นี้ยังใช้ Windows Hello ไม่ได้ คุณลองใช้อุปกรณ์อื่นหรือคีย์ความปลอดภัยแทนได้"
 
@@ -18068,7 +18068,7 @@ msgstr "คุณยังแก้ไขฟิลด์ตายตัวด้
 msgid "You can view and contribute to the site."
 msgstr "คุณสามารถดูและมีส่วนร่วมกับเว็บไซต์ได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "คุณดู เปลี่ยนชื่อ หรือเพิ่ม Passkey ได้ภายหลังในการตั้งค่าความปลอดภัย"
 
@@ -18139,7 +18139,7 @@ msgstr "คุณจะไม่สามารถใช้ passkey นี้เ
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "คุณจะเข้าร่วมในฐานะ <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "คุณจะได้รับการแจ้งให้ใช้การยืนยันตัวตนด้วยข้อมูลชีวมาตรของอุปกรณ์ คีย์รักษาความปลอดภัย หรือ PIN"
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "สร้างบัญชีของคุณสำเร็จแล้ว"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "เบราว์เซอร์ของคุณไม่รองรับ passkey โปรดใช้เบราว์เซอร์รุ่นใหม่ เช่น Chrome, Safari, Firefox หรือ Edge"
 
@@ -18219,8 +18219,8 @@ msgstr "ตัวจัดการข้อมูลรับรอง เช�
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "ตัวจัดการข้อมูลรับรอง เช่น iCloud Keychain จะบันทึก Passkey และอาจซิงค์ไปยังอุปกรณ์อื่นของคุณ"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "อุปกรณ์ของคุณไม่รองรับคุณสมบัติความปลอดภัยที่จำเป็น"
 

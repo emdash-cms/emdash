@@ -2469,7 +2469,7 @@ msgstr "Одобрить этот экспорт?"
 msgid "Approve this import?"
 msgstr "Одобрить этот импорт?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Подтвердите лицом, отпечатком, PIN-кодом или паролем этого устройства."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Аудио"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Ошибка аутентификации: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Ошибка аутентификации: {0}"
 msgid "Authentication error: {error}"
 msgstr "Ошибка аутентификации: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Не удалось выполнить вход"
 
@@ -2592,7 +2592,7 @@ msgstr "Не удалось выполнить вход"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Вход выполняет внешний поставщик ({0}). Настройки ключей доступа недоступны при внешней аутентификации."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Вход отменён или истекло время ожидания. Попробуйте ещё раз."
 
@@ -2719,10 +2719,10 @@ msgstr "Аватар"
 msgid "visualEditing.back"
 msgstr "Назад"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "История изменений"
 
@@ -3445,7 +3445,7 @@ msgstr "Проверка ссылок"
 msgid "Checking the package"
 msgstr "Проверка пакета"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Проверяем, поддерживает ли это устройство ключи доступа..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Выберите менеджер учётных данных на этом устройстве, на другом устройстве или ключ безопасности."
 
@@ -3522,7 +3522,7 @@ msgstr "Выберите видео из медиатеки или загруз�
 msgid "Choose an image from the library or upload a new one."
 msgstr "Выберите изображение из библиотеки или загрузите новое."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Выберите другой вариант"
 
@@ -3746,7 +3746,7 @@ msgstr "Код"
 msgid "Code Block"
 msgstr "Блок кода"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Действия с блоком кода"
 
@@ -4211,11 +4211,11 @@ msgstr "Перейти к импорту"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Продолжить на другом устройстве"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Продолжить с ключом безопасности"
 
@@ -4226,8 +4226,8 @@ msgstr "Участник"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Копировать: {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Копировать код"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Не удалось скопировать"
 
@@ -4610,7 +4610,7 @@ msgstr "Создайте его в WordPress: Пользователи → Пр�
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Создайте связь, чтобы записи здесь могли ссылаться на записи другого типа материалов."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Создать ключ доступа"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Опишите, для чего этот раздел..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "например, import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "например, конвейер CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "например, MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "Обнаружен плагин EmDash Exporter. Можно импорт
 msgid "EmDash is scanning existing content."
 msgstr "EmDash просматривает существующие материалы."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash никогда не получает ваш PIN-код, пароль или биометрию."
 
@@ -7841,7 +7841,7 @@ msgstr "Не удалось загрузить медиа"
 msgid "Failed to upload to provider"
 msgstr "Не удалось загрузить поставщику"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Не удалось проверить вход"
 
@@ -7849,11 +7849,11 @@ msgstr "Не удалось проверить вход"
 msgid "Failed to verify plugin"
 msgstr "Не удалось проверить плагин"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Не удалось проверить регистрацию"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Вопросы и ответы"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Задайте для этой навигации название и идентификатор на сайте."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Дайте ключу доступа имя, чтобы потом его узнать."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Я выполнил эти шаги и понимаю, что учёт нельзя отключить."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Я настроил — проверить снова"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "В корзине"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "В параметрах Windows откройте «Учётные записи», затем «Параметры входа» и задайте PIN-код. Отпечаток и распознавание лица необязательны."
 
@@ -8963,7 +8963,7 @@ msgstr "Вставить HTML"
 msgid "Insert image"
 msgstr "Вставить изображение"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Вставьте или коснитесь ключа безопасности, когда браузер попросит."
 
@@ -9009,7 +9009,7 @@ msgstr "Установка заблокирована"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Установите на сайт WordPress плагин EmDash Exporter и создайте ключ в разделе Инструменты → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Установка"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Его хранит аутентификатор или менеджер учётных данных, который вы выбрали в защищённом системном окне."
 
@@ -9314,7 +9314,7 @@ msgstr "Подпись (единственное)"
 msgid "Landscape"
 msgstr "Альбомная"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Следующий снимок"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Далее откроется {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Далее откроется окно ключа доступа в браузере"
 
@@ -10758,7 +10758,7 @@ msgstr "Типы блоков не заданы"
 msgid "No blocks yet"
 msgstr "Блоков пока нет"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Встроенный аутентификатор ключей доступа не найден"
 
@@ -10950,11 +10950,11 @@ msgstr "Нет связанного пользователя"
 msgid "No loaded entries match these filters"
 msgstr "Среди загруженных записей нет подходящих под эти фильтры"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Нет совпадений"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Нет совпадений. Нажмите Enter, чтобы использовать «{freeFormLanguage}»."
 
@@ -10979,7 +10979,7 @@ msgstr "Подходящих материалов нет."
 msgid "No matching media"
 msgstr "Подходящих медиа нет"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Для этой учётной записи не найден подходящий ключ доступа."
 
@@ -11148,7 +11148,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "Областей виджетов пока нет. Создайте, чтобы начать."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Аутентификатор Windows Hello не найден"
 
@@ -11415,7 +11415,7 @@ msgstr "Открыть обзор"
 msgid "Open the sign-in page at the new address:"
 msgstr "Откройте страницу входа по новому адресу:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Открыть параметры Windows"
 
@@ -11644,7 +11644,7 @@ msgstr "Пройдено"
 msgid "Passkey added successfully"
 msgstr "Ключ доступа добавлен"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Ключ доступа создан"
 
@@ -11653,11 +11653,11 @@ msgstr "Ключ доступа создан"
 msgid "Passkey name"
 msgstr "Имя ключа доступа"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Имя ключа доступа (необязательно)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Ключ доступа зарегистрирован!"
 
@@ -11687,8 +11687,8 @@ msgstr "Ключи доступа — безопасный вход без па�
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Ключи доступа со старого адреса там не работают. Войдите по ссылке из письма, затем добавьте ключ доступа в настройках безопасности."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Ключи доступа здесь недоступны"
 
@@ -12289,6 +12289,11 @@ msgstr "Опубликовать сейчас?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Публиковать, снимать с публикации, планировать и отменять расписание материалов"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Опубликовано"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "Публиковать, снимать с публикации, план
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Опубликовано"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Опубликовано"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12642,11 +12642,11 @@ msgstr "Зарегистрировать ключ доступа"
 msgid "Registered user"
 msgstr "Зарегистрированный пользователь"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Регистрация не удалась"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Регистрация отменена или истекло время ожидания. Попробуйте снова."
 
@@ -12685,14 +12685,14 @@ msgstr "Выпуск слишком новый для установки"
 msgid "Release notes"
 msgstr "Примечания к выпуску"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "Повторить {0}"
 msgid "Retry cache refresh"
 msgstr "Повторить обновление кеша"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Повторить копирование"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Отсканируйте ближайшим телефоном или планшетом."
 
@@ -13943,7 +13943,7 @@ msgstr "Поиск не удался. Проверьте соединение и
 msgid "Search folders"
 msgstr "Поиск папок"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Найти язык…"
 
@@ -14096,7 +14096,7 @@ msgstr "Не удалось загрузить разделы."
 msgid "Secure your account"
 msgstr "Защитите учётную запись"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Проверка безопасности пройдена"
 msgid "Security contacts"
 msgstr "Контакты по безопасности"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Ошибка безопасности. Убедитесь, что соединение защищено."
 
@@ -14467,11 +14467,11 @@ msgstr "Задайте свой размер показа для этого эк
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Задайте свою ширину и высоту изображения в документе. Сброс вернёт исходные размеры медиа. Сам файл не изменится."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Задать язык"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Задать язык (сейчас: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "Чтобы писать пользователям, настройте �
 msgid "Set up media usage tracking"
 msgstr "Настроить учёт использования медиа"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Настроить Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "Ассистент может один раз запустить экс�
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Ассистент может один раз запустить именно этот импорт в течение 15 минут. Он заменит стартовые материалы сайта проанализированным пакетом."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Браузер сам выбирает окно и может предложить другой совместимый способ."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Браузер обычно показывает QR-код."
 
@@ -15559,7 +15559,7 @@ msgstr "Типы материалов и ярлык нельзя изменит�
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Типы материалов и ярлык неизменны. Название каждой стороны и число записей в ней — можно менять."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Его сохраняет менеджер учётных данных выбранного телефона или планшета. EmDash ключ доступа не получает."
 
@@ -15782,7 +15782,7 @@ msgstr "Файловый индекс пакета недействителен.
 msgid "The page you're looking for doesn't exist."
 msgstr "Страница, которую вы ищете, не существует."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Ключ доступа хранится на физическом ключе безопасности и работает на совместимых устройствах."
 
@@ -16287,7 +16287,7 @@ msgstr "Этому пакету нужны возможности, которы�
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Этот пакет создан более новой или другой версией EmDash."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Этот ключ доступа уже зарегистрирован на устройстве."
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Использовать ключ безопасности"
 
@@ -17366,7 +17366,7 @@ msgstr "Использовать ключ безопасности"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Используйте URL с известным расширением изображения, например .jpg или .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Использовать другое устройство"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Использовать URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Для входа используйте биометрию устройства, ключ безопасности или PIN-код."
 
@@ -17537,8 +17537,8 @@ msgstr "Проверка приглашения..."
 msgid "Verifying your link..."
 msgstr "Проверка ссылки..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Проверка..."
@@ -17628,7 +17628,7 @@ msgstr "Открыть сайт"
 msgid "View source"
 msgstr "Показать исходный код"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Открыть лицензию {license} на spdx.org"
 
@@ -17703,7 +17703,7 @@ msgstr "Предупреждения"
 msgid "Was due"
 msgstr "Срок был"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Мы проверили всё до окна ключа доступа, чтобы вы выбрали, что делать дальше."
 
@@ -17763,7 +17763,7 @@ msgstr "Добро пожаловать в EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Как называется каждая сторона. Эти названия получат поля, привязанные к этой связи."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Что дальше?"
 
@@ -17937,7 +17937,7 @@ msgstr "Будет очищено при сохранении"
 msgid "Will create"
 msgstr "Будет создано"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello по-прежнему недоступен этому браузеру. Можно использовать другое устройство или ключ безопасности."
 
@@ -18068,7 +18068,7 @@ msgstr "Фиксированные поля выше по-прежнему мо�
 msgid "You can view and contribute to the site."
 msgstr "Вы можете просматривать сайт и участвовать в нём."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Позже ключи доступа можно посмотреть, переименовать или добавить в настройках безопасности."
 
@@ -18139,7 +18139,7 @@ msgstr "Этим ключом доступа больше нельзя буде�
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Вы присоединитесь как <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Система попросит биометрию устройства, ключ безопасности или PIN-код."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Учётная запись создана."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Ваш браузер не поддерживает ключи доступа. Используйте современный браузер: Chrome, Safari, Firefox или Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "Менеджер учётных данных, например Google Pa
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Менеджер учётных данных, например Связка ключей iCloud, сохранит его и может синхронизировать с другими устройствами."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Устройство не поддерживает нужные функции безопасности."
 

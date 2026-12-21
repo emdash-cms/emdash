@@ -2469,7 +2469,7 @@ msgstr ""
 msgid "Approve this import?"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "დაადასტურეთ იმ მოწყობილობის სახით, თითის ანაბეჭდით, PIN-ით ან კოდით."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "აუდიო"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "ავთენტიფიკაციის შეცდომა: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "ავთენტიფიკაციის შეცდომა: {0}
 msgid "Authentication error: {error}"
 msgstr "ავთენტიფიკაციის შეცდომა: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "ავთენტიფიკაცია ვერ მოხერხდა"
 
@@ -2592,7 +2592,7 @@ msgstr "ავთენტიფიკაცია ვერ მოხერხ�
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "ავთენტიფიკაციას მართავს გარე პროვაიდერი ({0}). გარე ავთენტიფიკაციის გამოყენებისას პასკის პარამეტრები ხელმისაწვდომი არ არის."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "ავთენტიფიკაცია გაუქმდა ან დრო ამოიწურა. სცადეთ ხელახლა."
 
@@ -2719,10 +2719,10 @@ msgstr "ავატარი"
 msgid "visualEditing.back"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "ცვლილებების ისტორია"
 
@@ -3445,7 +3445,7 @@ msgstr ""
 msgid "Checking the package"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "მოწმდება ამ მოწყობილობის პასკის მხარდაჭერა..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "აირჩიეთ ამ მოწყობილობაზე არსებული შესვლის მონაცემების მენეჯერი, სხვა მოწყობილობა ან უსაფრთხოების გასაღები."
 
@@ -3522,7 +3522,7 @@ msgstr ""
 msgid "Choose an image from the library or upload a new one."
 msgstr "აირჩიეთ სურათი ბიბლიოთეკიდან ან ატვირთეთ ახალი."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "აირჩიეთ სხვა ვარიანტი"
 
@@ -3746,7 +3746,7 @@ msgstr "კოდი"
 msgid "Code Block"
 msgstr "კოდის ბლოკი"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "კოდის ბლოკის ქმედებები"
 
@@ -4211,11 +4211,11 @@ msgstr ""
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "გაგრძელება სხვა მოწყობილობით"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "გაგრძელება უსაფრთხოების გასაღებით"
 
@@ -4226,8 +4226,8 @@ msgstr "კონტრიბუტორი"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr ""
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "კოდის კოპირება"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "კოპირება ვერ მოხერხდა"
 
@@ -4610,7 +4610,7 @@ msgstr "შექმენით ის WordPress-ში: მომხმარ�
 msgid "Create one to let entries here link to entries in another content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "პასკის შექმნა"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "აღწერეთ, რისთვისაა ეს სექცია..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "მაგ.: import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "მაგ.: CI/CD Pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "მაგ.: MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "აღმოჩენილია EmDash Exporter-ის პლაგი
 msgid "EmDash is scanning existing content."
 msgstr "EmDash არსებულ შიგთავსს ასკანირებს."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash არასოდეს იღებს PIN-ს, პაროლს ან ბიომეტრიულ მონაცემებს."
 
@@ -7841,7 +7841,7 @@ msgstr "მედიის ატვირთვა ვერ მოხერხ
 msgid "Failed to upload to provider"
 msgstr "პროვაიდერზე ატვირთვა ვერ მოხერხდა"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "ავტორიზაციის დადასტურება ვერ მოხერხდა"
 
@@ -7849,11 +7849,11 @@ msgstr "ავტორიზაციის დადასტურება �
 msgid "Failed to verify plugin"
 msgstr "პლაგინის დადასტურება ვერ მოხერხდა"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "რეგისტრაციის დადასტურება ვერ მოხერხდა"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "ხშირად დასმული კითხვები"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "მიანიჭეთ ამ პასკის სახელი, რომ მოგვიანებით ადვილად ამოიცნოთ."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "ეს ნაბიჯები შესრულებულია და მესმის, რომ თვალყურის დევნება ვერ გამოირთვება."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "დავაყენე — ხელახლა შემოწმება"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "ნაგავში"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows-ის პარამეტრებში გახსენით ანგარიშები, შემდეგ შესვლის პარამეტრები და დააყენეთ PIN. თითის ანაბეჭდი და სახის ამოცნობა არასავალდებულოა."
 
@@ -8963,7 +8963,7 @@ msgstr "HTML-ის ჩასმა"
 msgid "Insert image"
 msgstr "სურათის ჩასმა"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "როცა ბრაუზერი მოგთხოვთ, ჩასვით ან შეეხეთ უსაფრთხოების გასაღებს."
 
@@ -9009,7 +9009,7 @@ msgstr "დაყენება დაბლოკილია"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "დააყენეთ EmDash Exporter პლაგინი WordPress-ის საიტზე და შექმენით გასაღები მენიუში ინსტრუმენტები → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "ინსტალაცია"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "მას ინახავს ავთენტიფიკატორი ან შესვლის მონაცემების მენეჯერი, რომელიც უსაფრთხო სისტემურ დიალოგში აირჩიეთ."
 
@@ -9314,7 +9314,7 @@ msgstr "იარლიყი (მხოლობითი)"
 msgid "Landscape"
 msgstr "ლანდშაფტური"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "შემდეგი სქრინშოტი"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "შემდეგ გაიხსნება {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "შემდეგ გაიხსნება ბრაუზერის პასკის ფანჯარა"
 
@@ -10758,7 +10758,7 @@ msgstr ""
 msgid "No blocks yet"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "ჩაშენებული პასკის ავთენტიფიკატორი ვერ მოიძებნა"
 
@@ -10950,11 +10950,11 @@ msgstr "დაკავშირებული მომხმარებე�
 msgid "No loaded entries match these filters"
 msgstr ""
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "დამთხვევები ვერ მოიძებნა"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr ""
 
@@ -10979,7 +10979,7 @@ msgstr "შესაბამისი შიგთავსი ვერ მო
 msgid "No matching media"
 msgstr "შესაბამისი მედია ვერ მოიძებნა"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "ამ ანგარიშისთვის შესაბამისი პასკი ვერ მოიძებნა."
 
@@ -11148,7 +11148,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "ვიჯეტის არეალები ჯერ არ არის. დასაწყებად შექმენით ერთი."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Windows Hello-ს ავთენტიფიკატორი ვერ მოიძებნა"
 
@@ -11415,7 +11415,7 @@ msgstr "დაფის გახსნა"
 msgid "Open the sign-in page at the new address:"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows-ის პარამეტრების გახსნა"
 
@@ -11644,7 +11644,7 @@ msgstr "გავლილი"
 msgid "Passkey added successfully"
 msgstr "პასკი წარმატებით დაემატა"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "პასკი შეიქმნა"
 
@@ -11653,11 +11653,11 @@ msgstr "პასკი შეიქმნა"
 msgid "Passkey name"
 msgstr "პასკის სახელი"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "პასკის სახელი (სურვილისამებრ)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "პასკი წარმატებით დარეგისტრირდა!"
 
@@ -11687,8 +11687,8 @@ msgstr "პასკები ანგარიშში შესვლის 
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "პასკები აქ მიუწვდომელია"
 
@@ -12289,6 +12289,11 @@ msgstr "გამოვაქვეყნოთ ახლავე?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "შიგთავსის გამოქვეყნება, გამოქვეყნების გაუქმება, დაგეგმვა და დაგეგმვის გაუქმება"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12301,11 +12306,6 @@ msgstr "შიგთავსის გამოქვეყნება, გა
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "გამოქვეყნებული"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12642,11 +12642,11 @@ msgstr "პასკის რეგისტრაცია"
 msgid "Registered user"
 msgstr "რეგისტრირებული მომხმარებელი"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "რეგისტრაცია ვერ მოხერხდა"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "რეგისტრაცია გაუქმდა ან დრო ამოიწურა. სცადეთ ხელახლა."
 
@@ -12685,14 +12685,14 @@ msgstr "გამოშვება ძალიან ახალია და
 msgid "Release notes"
 msgstr ""
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "{0}-ის ხელახლა ცდა"
 msgid "Retry cache refresh"
 msgstr ""
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "კოპირების ხელახლა ცდა"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "დაასკანერეთ ახლომდებარე ტელეფონით ან პლანშეტით."
 
@@ -13943,7 +13943,7 @@ msgstr "ძებნა ვერ მოხერხდა. შეამოწ�
 msgid "Search folders"
 msgstr "საქაღალდეების ძებნა"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr ""
 
@@ -14096,7 +14096,7 @@ msgstr ""
 msgid "Secure your account"
 msgstr "ანგარიშის დაცვა"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "უსაფრთხოების აუდიტი წარმა�
 msgid "Security contacts"
 msgstr "უსაფრთხოების კონტაქტები"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "უსაფრთხოების შეცდომა. დარწმუნდით, რომ დაცულ კავშირზე ხართ."
 
@@ -14467,11 +14467,11 @@ msgstr "დააყენეთ ამ სურათის ინდივი
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "დააყენეთ ამ სურათის ინდივიდუალური სიგანე და სიმაღლე დოკუმენტში. ჩამოყრისას გამოყენდება მედიის თავდაპირველი ზომები. თავდაპირველი მედია ფაილი უცვლელი რჩება."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "ენის დაყენება"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "ენის დაყენება (მიმდინარე: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr ""
 msgid "Set up media usage tracking"
 msgstr "მედიის გამოყენების თვალყურის დევნების გამართვა"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello-ის გამართვა"
 
@@ -15517,11 +15517,11 @@ msgstr ""
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "ზუსტ მოთხოვნას ბრაუზერი აკონტროლებს და შესაძლოა სხვა თავსებადი მეთოდიც შემოგთავაზოს."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "ბრაუზერი, როგორც წესი, QR კოდს აჩვენებს."
 
@@ -15559,7 +15559,7 @@ msgstr ""
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "მას ინახავს არჩეულ ტელეფონსა თუ ტაბლეტზე არსებული პასკების მენეჯერი. EmDash პასკის არ იღებს."
 
@@ -15782,7 +15782,7 @@ msgstr ""
 msgid "The page you're looking for doesn't exist."
 msgstr "გვერდი, რომელსაც ეძებთ, არ არსებობს."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "პასკი შენახულია ფიზიკურ უსაფრთხოების გასაღებზე და შეიძლება თავსებად მოწყობილობებზე გამოყენება."
 
@@ -16287,7 +16287,7 @@ msgstr ""
 msgid "This package was made by a newer or different version of EmDash."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "ეს პასკი ამ მოწყობილობაზე უკვე რეგისტრირებულია."
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "უსაფრთხოების გასაღების გამოყენება"
 
@@ -17366,7 +17366,7 @@ msgstr "უსაფრთხოების გასაღების გა�
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "გამოიყენეთ URL, რომელიც მთავრდება ამოცნობილი სურათის გაფართოებით, მაგალითად .jpg ან .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "გამოიყენეთ სხვა მოწყობილობა"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL-ის გამოყენება"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "შესასვლელად გამოიყენეთ მოწყობილობის ბიომეტრიული ავთენტიფიკაცია, უსაფრთხოების გასაღები ან PIN."
 
@@ -17537,8 +17537,8 @@ msgstr "მიმდინარეობს მოწვევის შემ�
 msgid "Verifying your link..."
 msgstr "მიმდინარეობს ბმულის შემოწმება..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "მოწმდება..."
@@ -17628,7 +17628,7 @@ msgstr "საიტის ნახვა"
 msgid "View source"
 msgstr "წყაროს ნახვა"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "{license} ლიცენზიის ნახვა spdx.org-ზე"
 
@@ -17703,7 +17703,7 @@ msgstr ""
 msgid "Was due"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "ბრაუზერის პასკის მოთხოვნის გახსნამდე შევამოწმეთ, რომ თავად გადაწყვიტოთ, რა მოხდება შემდეგ."
 
@@ -17763,7 +17763,7 @@ msgstr "კეთილი იყოს თქვენი მობრძან
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "რა მოხდება შემდეგ?"
 
@@ -17937,7 +17937,7 @@ msgstr "შენახვისას გასუფთავდება"
 msgid "Will create"
 msgstr "შეიქმნება"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello კვლავ მიუწვდომელია ამ ბრაუზერისთვის. სამაგიეროდ, შეგიძლიათ სცადოთ სხვა მოწყობილობა ან უსაფრთხოების გასაღები."
 
@@ -18068,7 +18068,7 @@ msgstr "ზემოთ არსებული ფიქსირებულ�
 msgid "You can view and contribute to the site."
 msgstr "შეგიძლიათ საიტის ნახვა და მასში წვლილის შეტანა."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "შეგიძლიათ მოგვიანებით ნახოთ, გადაარქვათ სახელი ან დაამატოთ მეტი პასკი უსაფრთხოების პარამეტრებში."
 
@@ -18139,7 +18139,7 @@ msgstr "ვეღარ შეძლებთ ამ პასკით შე�
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "შემოგვიერთდებით როგორც <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "მოგეთხოვებათ მოწყობილობის ბიომეტრიული ავთენტიფიკაციის, უსაფრთხოების გასაღების ან PIN-ის გამოყენება."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "ანგარიში წარმატებით შეიქმნა."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "ბრაუზერს პასკების მხარდაჭერა არ აქვს. გამოიყენეთ თანამედროვე ბრაუზერი, მაგალითად Chrome, Safari, Firefox ან Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "შესვლის მონაცემების მენეჯ�
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "შესვლის მონაცემების მენეჯერი, მაგალითად iCloud Keychain, ინახავს მას და შესაძლოა სხვა მოწყობილობებზეც დაასინქრონოს."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "მოწყობილობას საჭირო უსაფრთხოების ფუნქციების მხარდაჭერა არ აქვს."
 

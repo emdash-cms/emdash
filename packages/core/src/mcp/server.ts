@@ -3038,6 +3038,7 @@ export function createMcpServer(
 			const ec = getEmDash(extra);
 			try {
 				const { searchWithDb } = await import("../search/index.js");
+				await ec.ensureSearchHealthy?.();
 				const results = await searchWithDb(ec.db, args.query, {
 					collections: args.collections,
 					locale: args.locale,

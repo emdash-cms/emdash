@@ -2469,7 +2469,7 @@ msgstr "Odobriti ovaj izvoz?"
 msgid "Approve this import?"
 msgstr "Odobriti ovaj uvoz?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Odobri pomoću lica, otiska prsta, PIN-a ili šifre tog uređaja."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Audio"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Greška autentifikacije: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Greška autentifikacije: {0}"
 msgid "Authentication error: {error}"
 msgstr "Greška autentifikacije: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Autentifikacija nije uspela"
 
@@ -2592,7 +2592,7 @@ msgstr "Autentifikacija nije uspela"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Autentifikacijom upravlja eksterni provajder ({0}). Podešavanja pristupnih ključeva (passkeys) nisu dostupna pri korišćenju eksterne autentifikacije."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Autentifikacija je otkazana ili je isteklo vreme. Pokušaj ponovo."
 
@@ -2719,10 +2719,10 @@ msgstr "Avatar"
 msgid "visualEditing.back"
 msgstr "visualEditing.back"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Dnevnik promena"
 
@@ -3445,7 +3445,7 @@ msgstr "Proveravanje referenci"
 msgid "Checking the package"
 msgstr "Proveravanje paketa"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Proveravanje podrške za pristupne ključeve (passkeys) na ovom uređaju..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Izaberi menadžer akreditiva na ovom uređaju, drugom uređaju ili bezbednosni ključ."
 
@@ -3522,7 +3522,7 @@ msgstr ""
 msgid "Choose an image from the library or upload a new one."
 msgstr "Izaberi sliku iz biblioteke ili otpremi novu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Izaberi drugu opciju"
 
@@ -3746,7 +3746,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Blok koda"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Radnje bloka koda"
 
@@ -4211,11 +4211,11 @@ msgstr "Nastavi na uvoz"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Nastavi sa drugim uređajem"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Nastavi sa bezbednosnim ključem"
 
@@ -4226,8 +4226,8 @@ msgstr "Saradnik"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Kopiraj {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kopiraj kod"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopiranje nije uspelo"
 
@@ -4610,7 +4610,7 @@ msgstr "Kreiraj jednu u WordPress-u: Korisnici → Profil → Lozinke za aplikac
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Napravi jednu da unosi ovde mogu da se povezuju sa unosima u drugom tipu sadržaja."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Napravi pristupni ključ (passkey)"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Opiši čemu ova sekcija služi..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "npr. import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "npr. CI/CD Pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "npr. MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "EmDash Exporter dodatak detektovan! Možeš direktno uvesti."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash skenira postojeći sadržaj."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash nikada ne prima PIN, lozinku ni biometrijske podatke."
 
@@ -7841,7 +7841,7 @@ msgstr "Otpremanje medija nije uspelo"
 msgid "Failed to upload to provider"
 msgstr "Otpremanje provajderu nije uspelo"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Verifikacija autentifikacije nije uspela"
 
@@ -7849,11 +7849,11 @@ msgstr "Verifikacija autentifikacije nije uspela"
 msgid "Failed to verify plugin"
 msgstr "Verifikacija dodatka nije uspela"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Verifikacija registracije nije uspela"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Dodeli ovoj navigaciji oznaku i identifikator sajta."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Daj ovom pristupnom ključu (passkey) ime da ga kasnije lakše prepoznaš."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Koraci su završeni i razumem da praćenje ne može da se isključi."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Podešeno je — proveri ponovo"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "U korpi"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "U Windows podešavanjima otvori Nalozi, pa Opcije prijave i podesi PIN. Otisak prsta i prepoznavanje lica nisu obavezni."
 
@@ -8963,7 +8963,7 @@ msgstr "Umetni HTML"
 msgid "Insert image"
 msgstr "Umetni sliku"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Ubaci ili dodirni bezbednosni ključ kada pregledač to zatraži."
 
@@ -9009,7 +9009,7 @@ msgstr "Instalacija blokirana"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Instaliraj EmDash Exporter dodatak na WordPress sajtu i generiši ključ pod Alati → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Instalacija"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Čuva ga autentifikator ili menadžer akreditiva koji izabereš u bezbednosnom sistemskom dijalogu."
 
@@ -9314,7 +9314,7 @@ msgstr "Oznaka (jednina)"
 msgid "Landscape"
 msgstr "Položeno"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Sledeći snimak ekrana"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Zatim će se otvoriti {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Zatim će se otvoriti prozor za pristupni ključ (passkey) u pregledaču"
 
@@ -10758,7 +10758,7 @@ msgstr "Nema definisanih tipova blokova"
 msgid "No blocks yet"
 msgstr "Još nema blokova"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Nije pronađen ugrađeni autentifikator za pristupne ključeve (passkeys)"
 
@@ -10950,11 +10950,11 @@ msgstr "Nema povezanog korisnika"
 msgid "No loaded entries match these filters"
 msgstr "Nijedan učitani unos ne odgovara ovim filterima"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Nema podudaranja"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Nema poklapanja. Pritisni Enter da koristiš „{freeFormLanguage}“."
 
@@ -10979,7 +10979,7 @@ msgstr "Nije pronađen odgovarajući sadržaj."
 msgid "No matching media"
 msgstr "Nema odgovarajućih medija"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Nije pronađen odgovarajući pristupni ključ (passkey) za ovaj nalog."
 
@@ -11148,7 +11148,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "Još nema oblasti za vidžete. Kreiraj jednu da počneš."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Nije pronađen Windows Hello autentifikator"
 
@@ -11415,7 +11415,7 @@ msgstr "Otvori kontrolnu tablu"
 msgid "Open the sign-in page at the new address:"
 msgstr "Otvori stranicu za prijavu na novoj adresi:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Otvori Windows podešavanja"
 
@@ -11644,7 +11644,7 @@ msgstr "Prošlo"
 msgid "Passkey added successfully"
 msgstr "Pristupni ključ (passkey) uspešno dodat"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Napravljen je pristupni ključ (passkey)"
 
@@ -11653,11 +11653,11 @@ msgstr "Napravljen je pristupni ključ (passkey)"
 msgid "Passkey name"
 msgstr "Naziv pristupnog ključa (passkey)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Naziv pristupnog ključa (passkey) (opciono)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Pristupni ključ (passkey) uspešno registrovan!"
 
@@ -11687,8 +11687,8 @@ msgstr "Pristupni ključevi (passkeys) su siguran način prijave bez lozinke na 
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Pristupni ključevi (passkeys) sa stare adrese tamo ne rade. Prijavi se preko linka u e-pošti, pa dodaj pristupni ključ (passkey) u bezbednosnim podešavanjima."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Pristupni ključevi (passkeys) nisu dostupni ovde"
 
@@ -12289,6 +12289,11 @@ msgstr "Objaviti odmah?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "visualEditing.published"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12301,11 +12306,6 @@ msgstr "Objavljuj, poništavaj objavu, zakazuj i ukidaj zakazivanje sadržaja"
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
 msgstr "Objavljeno"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
-msgstr "visualEditing.published"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12642,11 +12642,11 @@ msgstr "Registruj pristupni ključ (passkey)"
 msgid "Registered user"
 msgstr "Registrovani korisnik"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Registracija nije uspela"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Registracija je otkazana ili je isteklo vreme. Pokušaj ponovo."
 
@@ -12685,14 +12685,14 @@ msgstr "Verzija je previše nova za instalaciju"
 msgid "Release notes"
 msgstr "Napomene o izdanju"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "Pokušaj ponovo {0}"
 msgid "Retry cache refresh"
 msgstr "Pokušaj ponovo osvežavanje keša"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Pokušaj ponovo kopiranje"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Skeniraj ga telefonom ili tabletom u blizini."
 
@@ -13943,7 +13943,7 @@ msgstr "Pretraga nije uspela. Proveri vezu i pokušaj ponovo."
 msgid "Search folders"
 msgstr "Pretraži fascikle"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Pretraži jezik…"
 
@@ -14096,7 +14096,7 @@ msgstr "Sekcije nisu mogle da se učitaju."
 msgid "Secure your account"
 msgstr "Obezbedi svoj nalog"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Bezbednosna provera je prošla"
 msgid "Security contacts"
 msgstr "Bezbednosni kontakti"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Bezbednosna greška. Uveri se da koristiš bezbednu vezu."
 
@@ -14467,11 +14467,11 @@ msgstr "Postavi prilagođenu veličinu prikaza za ovu instancu slike."
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Postavi prilagođenu širinu i visinu za ovu sliku u dokumentu. Resetovanjem se koriste originalne dimenzije medija. Originalni medijski fajl se ne menja."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Postavi jezik"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Postavi jezik (trenutno: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "Podesi provajdera e-pošte u podešavanjima e-pošte da šalješ e-pošt
 msgid "Set up media usage tracking"
 msgstr "Podesi praćenje korišćenja medija"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Podesi Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "Asistent može da pokrene jedan izvoz ovog sajta u roku od 15 minuta. Pa
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Asistent može da pokrene tačno ovaj uvoz jednom, u roku od 15 minuta. Njime se početni sadržaj ovog sajta zamenjuje paketom koji je analizirao."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Pregledač kontroliše tačan dijalog i može da ponudi drugu kompatibilnu metodu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Pregledač obično prikazuje QR kod."
 
@@ -15559,7 +15559,7 @@ msgstr "Tipovi sadržaja i slug ne mogu da se menjaju nakon što se relacija nap
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Tipovi sadržaja i slug su fiksni. Nazivi strana i broj unosa koje drže nisu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Čuva ga menadžer akreditiva na telefonu ili tabletu koji izabereš. EmDash ne prima pristupni ključ (passkey)."
 
@@ -15782,7 +15782,7 @@ msgstr "Indeks fajlova paketa nije važeći."
 msgid "The page you're looking for doesn't exist."
 msgstr "Stranica koju tražiš ne postoji."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Pristupni ključ (passkey) se čuva na fizičkom bezbednosnom ključu i može da se koristi na kompatibilnim uređajima."
 
@@ -16287,7 +16287,7 @@ msgstr "Ovom paketu su potrebne funkcije koje ova verzija EmDash-a ne podržava.
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Ovaj paket je napravljen novijom ili drugom verzijom EmDash-a."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Ovaj pristupni ključ (passkey) je već registrovan na ovom uređaju."
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Koristi bezbednosni ključ"
 
@@ -17366,7 +17366,7 @@ msgstr "Koristi bezbednosni ključ"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Koristi URL koji se završava prepoznatom ekstenzijom slike, poput .jpg ili .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Koristi drugi uređaj"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Koristi URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Koristi biometrijsku autentifikaciju uređaja, bezbednosni ključ ili PIN za prijavu."
 
@@ -17537,8 +17537,8 @@ msgstr "Proverava se pozivnica..."
 msgid "Verifying your link..."
 msgstr "Proverava se link..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Proverava se..."
@@ -17628,7 +17628,7 @@ msgstr "Pogledaj sajt"
 msgid "View source"
 msgstr "Pogledaj izvor"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Pogledaj {license} licencu na spdx.org"
 
@@ -17703,7 +17703,7 @@ msgstr "Upozorenja"
 msgid "Was due"
 msgstr "Trebalo je da se objavi"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Proverili smo pre otvaranja dijaloga za pristupni ključ (passkey) u pregledaču da možeš da izabereš šta se dalje dešava."
 
@@ -17763,7 +17763,7 @@ msgstr "Dobrodošao u EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Kako se zove svaka strana. Njima se imenuju polja povezana sa ovom relacijom."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Šta sledi?"
 
@@ -17937,7 +17937,7 @@ msgstr "Obrisaće se pri čuvanju"
 msgid "Will create"
 msgstr "Kreiraće"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello još nije dostupan u ovom pregledaču. Umesto toga možeš da pokušaš sa drugim uređajem ili bezbednosnim ključem."
 
@@ -18068,7 +18068,7 @@ msgstr "Još uvek možeš uređivati fiksna polja iznad. Čuvanje neće dirati s
 msgid "You can view and contribute to the site."
 msgstr "Možeš pregledati sajt i doprinositi mu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Pristupne ključeve (passkeys) možeš da pregledaš, preimenuješ ili dodaš kasnije u bezbednosnim podešavanjima."
 
@@ -18139,7 +18139,7 @@ msgstr "Više nećeš moći da koristiš ovaj pristupni ključ (passkey) za prij
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Pridružićeš se kao <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Bićeš upitan da koristiš biometrijsku autentifikaciju uređaja, bezbednosni ključ ili PIN."
 
@@ -18193,8 +18193,8 @@ msgstr "ti@primer.com"
 msgid "Your account has been created successfully."
 msgstr "Nalog je uspešno kreiran."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Pregledač ne podržava pristupni ključ (passkey). Koristi moderan pregledač kao Chrome, Safari, Firefox ili Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "Menadžer akreditiva, poput Google Password Manager-a, čuva ga i može 
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Menadžer akreditiva, poput iCloud Keychain-a, čuva ga i može da ga sinhronizuje sa drugim uređajima."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Uređaj ne podržava potrebne bezbednosne funkcije."
 

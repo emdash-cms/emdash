@@ -1,5 +1,5 @@
 import * as React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { render } from "../utils/render.tsx";
 
@@ -28,7 +28,7 @@ vi.mock("../../src/lib/api/client", async () => {
 
 const { PasskeyRegistration } = await import("../../src/components/auth/PasskeyRegistration");
 
-function registrationOptionsResponse() {
+function registrationOptionsResponse(options: Record<string, unknown> = {}) {
 	return new Response(
 		JSON.stringify({
 			data: {
@@ -37,6 +37,7 @@ function registrationOptionsResponse() {
 					rp: { id: "example.com", name: "Example" },
 					user: { id: "AQ", name: "user@example.com", displayName: "User" },
 					pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+					...options,
 				},
 			},
 		}),
@@ -44,7 +45,25 @@ function registrationOptionsResponse() {
 	);
 }
 
+function fakeRegistrationCredential() {
+	return {
+		id: "credential-id",
+		rawId: new Uint8Array([1]).buffer,
+		type: "public-key",
+		authenticatorAttachment: "cross-platform",
+		response: {
+			clientDataJSON: new Uint8Array([1]).buffer,
+			attestationObject: new Uint8Array([1]).buffer,
+			getTransports: () => ["hybrid"],
+		},
+	} as unknown as PublicKeyCredential;
+}
+
 describe("PasskeyRegistration", () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
 	beforeEach(() => {
 		vi.clearAllMocks();
 		mockGetPasskeyClientCapabilities.mockResolvedValue({
@@ -117,22 +136,14 @@ describe("PasskeyRegistration", () => {
 			hybridTransport: true,
 		});
 		mockApiFetch
-			.mockResolvedValueOnce(registrationOptionsResponse())
+			.mockResolvedValueOnce(registrationOptionsResponse({ hints: ["security-key"] }))
 			.mockResolvedValueOnce(
 				new Response(JSON.stringify({ data: { success: true } }), { status: 200 }),
 			);
 
-		const create = vi.spyOn(navigator.credentials, "create").mockResolvedValue({
-			id: "credential-id",
-			rawId: new Uint8Array([1]).buffer,
-			type: "public-key",
-			authenticatorAttachment: "cross-platform",
-			response: {
-				clientDataJSON: new Uint8Array([1]).buffer,
-				attestationObject: new Uint8Array([1]).buffer,
-				getTransports: () => ["hybrid"],
-			},
-		} as unknown as PublicKeyCredential);
+		const create = vi
+			.spyOn(navigator.credentials, "create")
+			.mockResolvedValue(fakeRegistrationCredential());
 
 		const onSuccess = vi.fn();
 		const screen = await render(
@@ -160,5 +171,37 @@ describe("PasskeyRegistration", () => {
 		expect(onSuccess).not.toHaveBeenCalled();
 		await screen.getByRole("button", { name: "Open dashboard" }).click();
 		expect(onSuccess).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		["omitted", undefined],
+		["an empty list", []],
+		["a security key preference", ["security-key"]],
+	])("passes server hints through when preference is not selected (%s)", async (_label, hints) => {
+		mockApiFetch
+			.mockResolvedValueOnce(registrationOptionsResponse(hints === undefined ? {} : { hints }))
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ data: { success: true } }), { status: 200 }),
+			);
+		const create = vi
+			.spyOn(navigator.credentials, "create")
+			.mockResolvedValue(fakeRegistrationCredential());
+		const onSuccess = vi.fn();
+		const screen = await render(
+			<PasskeyRegistration
+				optionsEndpoint="/options"
+				verifyEndpoint="/verify"
+				onSuccess={onSuccess}
+			/>,
+		);
+
+		await screen.getByRole("button", { name: "Register Passkey" }).click();
+		await vi.waitFor(() => expect(create).toHaveBeenCalledOnce());
+		const publicKey = create.mock.calls[0]![0]!.publicKey! as PublicKeyCredentialCreationOptions & {
+			hints?: string[];
+		};
+		if (hints === undefined) expect(Object.hasOwn(publicKey, "hints")).toBe(false);
+		else expect(publicKey.hints).toEqual(hints);
+		await vi.waitFor(() => expect(onSuccess).toHaveBeenCalledOnce());
 	});
 });

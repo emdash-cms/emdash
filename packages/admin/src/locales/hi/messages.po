@@ -2469,7 +2469,7 @@ msgstr "इस निर्यात को स्वीकृत करें?"
 msgid "Approve this import?"
 msgstr "इस आयात को स्वीकृत करें?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "उस डिवाइस के चेहरे, फ़िंगरप्रिंट, PIN या पासकोड से स्वीकृत करें।"
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "ऑडियो"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "ऑथेंटिकेशन एरर: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "ऑथेंटिकेशन एरर: {0}"
 msgid "Authentication error: {error}"
 msgstr "ऑथेंटिकेशन एरर: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "ऑथेंटिकेशन असफल रहा"
 
@@ -2592,7 +2592,7 @@ msgstr "ऑथेंटिकेशन असफल रहा"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "ऑथेंटिकेशन एक बाहरी प्रदाता ({0}) द्वारा प्रबंधित किया जाता है। बाहरी ऑथेंटिकेशन का उपयोग करते समय पासकी सेटिंग्स उपलब्ध नहीं होती हैं।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "ऑथेंटिकेशन रद्द कर दिया गया था या समय समाप्त हो गया था. कृपया पुन: प्रयास करें।"
 
@@ -2719,10 +2719,10 @@ msgstr "अवतार"
 msgid "visualEditing.back"
 msgstr "वापस"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "टाइटल बदला गया"
 msgid "Changed:"
 msgstr "बदला गया:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "बदलाव का"
 
@@ -3445,7 +3445,7 @@ msgstr "संदर्भ जाँचे जा रहे हैं"
 msgid "Checking the package"
 msgstr "पैकेज जाँचा जा रहा है"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "इस डिवाइस पर पासकी समर्थन जाँचा जा रहा है..."
 
@@ -3472,7 +3472,7 @@ msgstr "कोई कलेक्शन चुनें।"
 msgid "Choose a content type."
 msgstr "कोई कंटेंट टाइप चुनें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "इस डिवाइस पर, किसी अन्य डिवाइस पर कोई क्रेडेंशियल मैनेजर, या कोई सुरक्षा कुंजी चुनें।"
 
@@ -3522,7 +3522,7 @@ msgstr "लाइब्रेरी से कोई वीडियो चु�
 msgid "Choose an image from the library or upload a new one."
 msgstr "लाइब्रेरी से कोई छवि चुनें या नई अपलोड करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "कोई अन्य विकल्प चुनें"
 
@@ -3746,7 +3746,7 @@ msgstr "कोड"
 msgid "Code Block"
 msgstr "कोड ब्लॉक"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "कोड ब्लॉक क्रियाएँ"
 
@@ -4211,11 +4211,11 @@ msgstr "आयात के लिए जारी रखें"
 msgid "Continue with {0}."
 msgstr "{0} के साथ आगे बढ़ें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "किसी अन्य डिवाइस के साथ जारी रखें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "सुरक्षा कुंजी के साथ जारी रखें"
 
@@ -4226,8 +4226,8 @@ msgstr "योगदानकर्ता"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr "कॉपी करें"
 msgid "Copy {label}"
 msgstr "{label} कॉपी करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "कोड कॉपी करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "कॉपी करना असफल रहा"
 
@@ -4610,7 +4610,7 @@ msgstr "वर्डप्रेस में एक बनाएं: उपय�
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "यहाँ की एंट्रीज़ को किसी अन्य कंटेंट टाइप की एंट्रीज़ से जोड़ने के लिए एक बनाएं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "पासकी बनाएं"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "बताएं कि यह अनुभाग किस लिए है..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "जैसे आयात, ब्लॉग"
 msgid "e.g., CI/CD Pipeline"
 msgstr "उदाहरण के लिए, सीआई/सीडी पाइपलाइन"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "उदाहरण के लिए, मैकबुक प्रो, आईफोन"
 
@@ -6220,7 +6220,7 @@ msgstr "EmDash एक्सपोर्टर प्लगइन का पत�
 msgid "EmDash is scanning existing content."
 msgstr "EmDash मौजूदा कंटेंट स्कैन कर रहा है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash को आपका PIN, पासवर्ड या बायोमेट्रिक जानकारी कभी नहीं मिलती।"
 
@@ -7841,7 +7841,7 @@ msgstr "मीडिया अपलोड करने में असफल"
 msgid "Failed to upload to provider"
 msgstr "प्रदाता पर अपलोड करने में असफल"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "ऑथेंटिकेशन सत्यापित करने में असफल"
 
@@ -7849,11 +7849,11 @@ msgstr "ऑथेंटिकेशन सत्यापित करने म
 msgid "Failed to verify plugin"
 msgstr "प्लगइन सत्यापित करने में असफल"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "पंजीकरण सत्यापित करने में असफल"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "अक्सर पूछे जाने वाले प्रश्न"
 
@@ -8216,7 +8216,7 @@ msgstr "इस मेनू को नया लेबल दें।"
 msgid "Give this navigation a label and a site identifier."
 msgstr "इस नेविगेशन को एक लेबल और एक साइट पहचानकर्ता दें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "इस पासकी को बाद में पहचानने में मदद के लिए एक नाम दें।"
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "मैंने ये चरण पूरे कर लिए हैं और मुझे स्पष्ट है कि ट्रैकिंग बंद नहीं की जा सकती।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "मैंने इसे सेट अप कर लिया है - फिर से जाँचें"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "ट्रैश में"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows सेटिंग्स में Accounts खोलें, फिर Sign-in options पर जाएँ और एक PIN सेट करें। फ़िंगरप्रिंट और फेस रिकग्निशन वैकल्पिक हैं।"
 
@@ -8963,7 +8963,7 @@ msgstr "HTML डालें"
 msgid "Insert image"
 msgstr "इमेज डालें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "जब ब्राउज़र पूछे तो अपनी सुरक्षा कुंजी लगाएँ या टैप करें।"
 
@@ -9009,7 +9009,7 @@ msgstr "इंस्टॉल अवरुद्ध है"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "अपनी वर्डप्रेस साइट पर EmDash एक्सपोर्टर प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "इंस्टालेशन"
 
@@ -9124,7 +9124,7 @@ msgstr "जब कोई ऐसा व्यक्ति एंट्री क�
 msgid "It has formatting this editor can’t keep."
 msgstr "इसमें ऐसी फ़ॉर्मेटिंग है जिसे यह संपादक बरकरार नहीं रख सकता।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "यह सुरक्षित सिस्टम प्रॉम्प्ट में आपके द्वारा चुने गए ऑथेंटिकेटर या क्रेडेंशियल मैनेजर द्वारा सहेजा जाता है।"
 
@@ -9314,7 +9314,7 @@ msgstr "लेबल (एकवचन)"
 msgid "Landscape"
 msgstr "लैंडस्केप"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "अगला स्क्रीनशॉट"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "अगले चरण में, {0} खुलेगा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "अगले चरण में, ब्राउज़र की पासकी विंडो खुलेगी"
 
@@ -10758,7 +10758,7 @@ msgstr "कोई ब्लॉक प्रकार परिभाषित �
 msgid "No blocks yet"
 msgstr "अभी कोई ब्लॉक नहीं"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "कोई अंतर्निहित पासकी ऑथेंटिकेटर नहीं मिला"
 
@@ -10950,11 +10950,11 @@ msgstr "कोई लिंक किया हुआ उपयोगकर्�
 msgid "No loaded entries match these filters"
 msgstr "इन फ़िल्टर्स से कोई लोड की गई एंट्री मेल नहीं खाती"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "कोई मेल नहीं"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "कोई मिलान नहीं। “{freeFormLanguage}” का उपयोग करने के लिए Enter दबाएँ।"
 
@@ -10979,7 +10979,7 @@ msgstr "कोई मेल खाने वाला कंटेंट नह�
 msgid "No matching media"
 msgstr "कोई मेल खाता मीडिया नहीं"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "इस खाते के लिए कोई मेल खाती पासकी नहीं मिली."
 
@@ -11148,7 +11148,7 @@ msgstr "अभी कोई संस्करण नहीं"
 msgid "No widget areas yet. Create one to get started."
 msgstr "अभी तक कोई विजेट क्षेत्र नहीं. आरंभ करने के लिए एक बनाएं."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "कोई Windows Hello ऑथेंटिकेटर नहीं मिला"
 
@@ -11415,7 +11415,7 @@ msgstr "डैशबोर्ड खोलें"
 msgid "Open the sign-in page at the new address:"
 msgstr "नए पते पर साइन-इन पेज खोलें:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows सेटिंग्स खोलें"
 
@@ -11644,7 +11644,7 @@ msgstr "उत्तीर्ण"
 msgid "Passkey added successfully"
 msgstr "पासकी सफलतापूर्वक जोड़ा गया"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "पासकी बन गई"
 
@@ -11653,11 +11653,11 @@ msgstr "पासकी बन गई"
 msgid "Passkey name"
 msgstr "पासकी नाम"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "पासकी नाम (वैकल्पिक)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "पासकी सफलतापूर्वक पंजीकृत!"
 
@@ -11687,8 +11687,8 @@ msgstr "पासकीज़ आपके खाते में साइन �
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "पुराने पते की पासकी वहाँ काम नहीं करतीं। ईमेल लिंक से साइन इन करें, फिर सुरक्षा सेटिंग्स में एक पासकी जोड़ें।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "यहां पासकी उपलब्ध नहीं हैं"
 
@@ -12289,6 +12289,11 @@ msgstr "अभी प्रकाशित करें?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "कंटेंट प्रकाशित, अप्रकाशित, शेड्यूल और अनशेड्यूल करें"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "प्रकाशित"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "कंटेंट प्रकाशित, अप्रकाशित
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "प्रकाशित"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "प्रकाशित"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12642,11 +12642,11 @@ msgstr "पासकी पंजीकृत करें"
 msgid "Registered user"
 msgstr "पंजीकृत उपयोगकर्ता"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "पंजीकरण असफल रहा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "पंजीकरण रद्द कर दिया गया था या समय समाप्त हो गया था. कृपया पुन: प्रयास करें।"
 
@@ -12685,15 +12685,15 @@ msgstr "इंस्टॉल करने के लिए रिलीज़ �
 msgid "Release notes"
 msgstr "रिलीज़ नोट्स"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr "रीलोड करें"
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
 msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
+msgstr "रीलोड करें"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
 msgid "Reload after updating EmDash before trying again."
@@ -13343,8 +13343,8 @@ msgstr "{0} पुनः प्रयास करें"
 msgid "Retry cache refresh"
 msgstr "कैश रीफ़्रेश का पुनः प्रयास करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "कॉपी पुनः प्रयास करें"
 
@@ -13724,7 +13724,7 @@ msgstr "एस.बी.ओ.एम"
 msgid "SBOM · {0}"
 msgstr "एसबीओएम · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "इसे पास के फ़ोन या टैबलेट से स्कैन करें।"
 
@@ -13943,7 +13943,7 @@ msgstr "खोज असफल रही। अपना कनेक्शन �
 msgid "Search folders"
 msgstr "फ़ोल्डर खोजें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "कोई भाषा खोजें…"
 
@@ -14096,7 +14096,7 @@ msgstr "सेक्शन लोड नहीं किए जा सके।"
 msgid "Secure your account"
 msgstr "अपने खाते को सुरक्षित करें"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "सुरक्षा ऑडिट पास हो गया"
 msgid "Security contacts"
 msgstr "सुरक्षा संपर्क"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "सुरक्षा एरर। सुनिश्चित करें कि आप सुरक्षित कनेक्शन पर हैं।"
 
@@ -14467,11 +14467,11 @@ msgstr "इस छवि उदाहरण के लिए एक कस्ट
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "डॉक्यूमेंट में इस इमेज के लिए कस्टम चौड़ाई और ऊँचाई सेट करें। रीसेट करने पर मूल मीडिया आयाम उपयोग होते हैं। मूल मीडिया फ़ाइल अपरिवर्तित रहती है।"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "भाषा सेट करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "भाषा सेट करें (वर्तमान: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "उपयोगकर्ताओं को ईमेल करने �
 msgid "Set up media usage tracking"
 msgstr "मीडिया उपयोग ट्रैकिंग सेट करें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello सेट करें"
 
@@ -15517,11 +15517,11 @@ msgstr "असिस्टेंट 15 मिनट के भीतर इस �
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "असिस्टेंट 15 मिनट के भीतर यह सटीक आयात एक बार शुरू कर सकता है। यह इस साइट के शुरुआती कंटेंट को विश्लेषण किए गए पैकेज से बदल देता है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "ब्राउज़र सटीक प्रॉम्प्ट को नियंत्रित करता है और कोई अन्य संगत तरीका पेश कर सकता है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "ब्राउज़र आमतौर पर एक QR कोड दिखाएगा।"
 
@@ -15559,7 +15559,7 @@ msgstr "रिलेशन बनने के बाद कंटेंट ट�
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "कंटेंट टाइप और स्लग तय हैं। प्रत्येक पक्ष का नाम और उसमें रखी जाने वाली एंट्रीज़ की संख्या तय नहीं हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "आपके द्वारा चुने गए फ़ोन या टैबलेट का क्रेडेंशियल मैनेजर इसे सहेजता है। EmDash को पासकी नहीं मिलती।"
 
@@ -15782,7 +15782,7 @@ msgstr "पैकेज का फ़ाइल इंडेक्स मान�
 msgid "The page you're looking for doesn't exist."
 msgstr "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "पासकी आपकी भौतिक सुरक्षा कुंजी पर सहेजी जाती है और इसे संगत डिवाइस पर उपयोग किया जा सकता है।"
 
@@ -16287,7 +16287,7 @@ msgstr "इस पैकेज को ऐसी सुविधाओं की 
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "यह पैकेज EmDash के किसी नए या भिन्न संस्करण द्वारा बनाया गया था।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "यह पासकी इस डिवाइस पर पहले से ही पंजीकृत है।"
 
@@ -17358,7 +17358,7 @@ msgstr "587 (STARTTLS) या 465 (इम्प्लिसिट TLS) का �
 msgid "Use 63 characters or fewer."
 msgstr "63 या उससे कम अक्षरों का उपयोग करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "सुरक्षा कुंजी का उपयोग करें"
 
@@ -17366,7 +17366,7 @@ msgstr "सुरक्षा कुंजी का उपयोग करे�
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr ".jpg या .png जैसे मान्य इमेज एक्सटेंशन में समाप्त होने वाला URL उपयोग करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "कोई अन्य डिवाइस उपयोग करें"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL उपयोग करें"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "साइन इन करने के लिए अपने डिवाइस के बायोमेट्रिक ऑथेंटिकेशन, सुरक्षा कुंजी या पिन का उपयोग करें।"
 
@@ -17537,8 +17537,8 @@ msgstr "आपका आमंत्रण सत्यापित किया
 msgid "Verifying your link..."
 msgstr "आपका लिंक सत्यापित किया जा रहा है..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "सत्यापन किया जा रहा है..."
@@ -17628,7 +17628,7 @@ msgstr "साइट देखें"
 msgid "View source"
 msgstr "सोर्स देखें"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "spdx.org पर {license} लाइसेंस देखें"
 
@@ -17703,7 +17703,7 @@ msgstr "चेतावनियाँ"
 msgid "Was due"
 msgstr "निर्धारित समय था"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "हमने ब्राउज़र का पासकी प्रॉम्प्ट खोलने से पहले जाँच की ताकि आप चुन सकें कि आगे क्या होगा।"
 
@@ -17763,7 +17763,7 @@ msgstr "EmDash में आपका स्वागत है!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "प्रत्येक पक्ष को क्या कहा जाता है। ये इस रिलेशनशिप से जुड़े फ़ील्ड्स को नाम देते हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "आगे क्या होता है?"
 
@@ -17937,7 +17937,7 @@ msgstr "सेव करने पर साफ़ हो जाएगा"
 msgid "Will create"
 msgstr "बनाएगा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello अभी भी इस ब्राउज़र के लिए उपलब्ध नहीं है। इसके बजाय आप कोई अन्य डिवाइस या सुरक्षा कुंजी आज़मा सकते हैं।"
 
@@ -18068,7 +18068,7 @@ msgstr "आप अभी भी ऊपर दिए गए निश्चित
 msgid "You can view and contribute to the site."
 msgstr "आप साइट को देख सकते हैं और उसमें योगदान कर सकते हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "आप बाद में सुरक्षा सेटिंग्स में पासकी देख सकते हैं, उनका नाम बदल सकते हैं या और पासकी जोड़ सकते हैं।"
 
@@ -18139,7 +18139,7 @@ msgstr "अब आप साइन इन करने के लिए इस �
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "आप <0>{0}</0> के रूप में शामिल होंगे"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "आपको अपने डिवाइस के बायोमेट्रिक ऑथेंटिकेशन, सुरक्षा कुंजी या पिन का उपयोग करने के लिए प्रेरित किया जाएगा।"
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "आपका खाता सफलतापूर्वक बन गया है."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "आपका ब्राउज़र पासकीज़ का समर्थन नहीं करता. कृपया Chrome, Safari, Firefox, या Edge जैसे आधुनिक ब्राउज़र का उपयोग करें।"
 
@@ -18219,8 +18219,8 @@ msgstr "आपका क्रेडेंशियल मैनेजर, ज�
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "आपका क्रेडेंशियल मैनेजर, जैसे iCloud Keychain, इसे सहेजता है और इसे आपके अन्य डिवाइस के साथ सिंक कर सकता है।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "आपका उपकरण आवश्यक सुरक्षा सुविधाओं का समर्थन नहीं करता."
 

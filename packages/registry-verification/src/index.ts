@@ -24,7 +24,7 @@ export {
 } from "./bundle-limits.js";
 export { validatePluginBundle } from "./bundle.js";
 export { GitHubProvenanceVerifier } from "./provenance.js";
-export { canonicalizeRepositoryUrl } from "./repository.js";
+export { canonicalizeRepositoryUrl, repositoryUrlsMatch } from "./repository.js";
 export { inspectPackageReleaseRecords } from "./records.js";
 export { verifyPackageReleaseRecords } from "./records-default.js";
 export type { DecodedMultihash, MultihashAlgorithm } from "./checksum.js";

@@ -2469,7 +2469,7 @@ msgstr "Bu dışa aktarma onaylansın mı?"
 msgid "Approve this import?"
 msgstr "Bu içe aktarma onaylansın mı?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "O cihazda yüz tanıma, parmak izi, PIN veya cihaz parolasıyla onaylayın."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Ses"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Kimlik doğrulama hatası: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Kimlik doğrulama hatası: {0}"
 msgid "Authentication error: {error}"
 msgstr "Kimlik doğrulama hatası: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Kimlik doğrulama başarısız oldu"
 
@@ -2592,7 +2592,7 @@ msgstr "Kimlik doğrulama başarısız oldu"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Kimlik doğrulama, harici bir sağlayıcı ({0}) tarafından yönetilir. Harici kimlik doğrulama kullanılırken geçiş anahtarı ayarları kullanılamaz."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Kimlik doğrulama iptal edildi veya zaman aşımına uğradı. Lütfen tekrar deneyin."
 
@@ -2719,10 +2719,10 @@ msgstr "avatar"
 msgid "visualEditing.back"
 msgstr "Geri"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "Başlık değiştirildi"
 msgid "Changed:"
 msgstr "Değiştirilen:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Değişiklik günlüğü"
 
@@ -3445,7 +3445,7 @@ msgstr "Referanslar kontrol ediliyor"
 msgid "Checking the package"
 msgstr "Paket kontrol ediliyor"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Bu cihazın geçiş anahtarı desteği kontrol ediliyor..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Bu cihazdaki bir kimlik bilgisi yöneticisini, başka bir cihazı veya güvenlik anahtarını seçin."
 
@@ -3522,7 +3522,7 @@ msgstr "Kitaplıktan video seçin veya yeni bir video yükleyin."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Kitaplıktan bir görsel seçin veya yeni bir görsel yükleyin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Başka bir seçenek belirleyin"
 
@@ -3746,7 +3746,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Kod Bloğu"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Kod bloğu işlemleri"
 
@@ -4211,11 +4211,11 @@ msgstr "İçe aktarmaya devam et"
 msgid "Continue with {0}."
 msgstr "{0} ile devam edin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Başka bir cihazla devam et"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Güvenlik anahtarıyla devam et"
 
@@ -4226,8 +4226,8 @@ msgstr "Katkıda Bulunan"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "{label} değerini kopyala"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kodu kopyala"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopyalama başarısız"
 
@@ -4610,7 +4610,7 @@ msgstr "WordPress'te bir tane oluşturun: Kullanıcılar → Profil → Uygulama
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Buradaki kayıtların başka bir içerik türündeki kayıtlara bağlanması için bir ilişki oluşturun."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Geçiş anahtarı oluştur"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Bu bölümün ne işe yaradığını açıklayın..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "örneğin içe aktarma, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "ör. CI/CD Ardışık Düzeni"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "ör. MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "EmDash Exporter eklentisi algılandı! Doğrudan içe aktarabilirsiniz."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash mevcut içeriği tarıyor."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash PIN'inizi, parolanızı veya biyometrik bilgilerinizi hiçbir zaman almaz."
 
@@ -7841,7 +7841,7 @@ msgstr "Medya yüklenemedi"
 msgid "Failed to upload to provider"
 msgstr "Sağlayıcıya yüklenemedi"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Kimlik doğrulaması doğrulanamadı"
 
@@ -7849,11 +7849,11 @@ msgstr "Kimlik doğrulaması doğrulanamadı"
 msgid "Failed to verify plugin"
 msgstr "Eklenti doğrulanamadı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Kayıt doğrulanamadı"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "SSS"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Bu gezinme menüsüne bir etiket ve site tanımlayıcısı verin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Daha sonra tanıyabilmeniz için bu geçiş anahtarına bir ad verin."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Bu adımları tamamladım ve takibin kapatılamayacağını anlıyorum."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Kurulumu yaptım, yeniden kontrol et"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Çöp kutusunda"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows Ayarları'nda Hesaplar bölümünü, ardından Oturum açma seçeneklerini açıp bir PIN ayarlayın. Parmak izi ve yüz tanıma isteğe bağlıdır."
 
@@ -8963,7 +8963,7 @@ msgstr "HTML ekle"
 msgid "Insert image"
 msgstr "Görsel ekle"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Tarayıcı istediğinde güvenlik anahtarınızı takın veya ona dokunun."
 
@@ -9009,7 +9009,7 @@ msgstr "Yükleme engellendi"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "WordPress sitenize EmDash Exporter eklentisini yükleyin ve Araçlar → EmDash Migration bölümünde bir anahtar oluşturun."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Kurulum"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Seçtiğiniz kimlik doğrulayıcı veya kimlik bilgisi yöneticisi, geçiş anahtarını güvenli sistem istemi üzerinden kaydeder."
 
@@ -9314,7 +9314,7 @@ msgstr "Etiket (Tekil)"
 msgid "Landscape"
 msgstr "Yatay"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Sonraki ekran görüntüsü"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Ardından {0} açılacak"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Ardından tarayıcının geçiş anahtarı penceresi açılacak"
 
@@ -10758,7 +10758,7 @@ msgstr "Tanımlanmış blok türü yok"
 msgid "No blocks yet"
 msgstr "Henüz blok yok"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Yerleşik geçiş anahtarı doğrulayıcısı bulunamadı"
 
@@ -10950,11 +10950,11 @@ msgstr "Bağlı kullanıcı yok"
 msgid "No loaded entries match these filters"
 msgstr "Yüklenen kayıtlar arasında bu filtrelerle eşleşen yok"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Eşleşme yok"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Eşleşme yok. “{freeFormLanguage}” kullanmak için Enter'a basın."
 
@@ -10979,7 +10979,7 @@ msgstr "Eşleşen içerik bulunamadı."
 msgid "No matching media"
 msgstr "Eşleşen medya yok"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Bu hesap için eşleşen geçiş anahtarı bulunamadı."
 
@@ -11148,7 +11148,7 @@ msgstr "Henüz sürüm yok"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Henüz widget alanı yok. Başlamak için bir tane oluşturun."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Windows Hello doğrulayıcısı bulunamadı"
 
@@ -11415,7 +11415,7 @@ msgstr "Yönetim panelini aç"
 msgid "Open the sign-in page at the new address:"
 msgstr "Yeni adresteki oturum açma sayfasını açın:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows ayarlarını aç"
 
@@ -11644,7 +11644,7 @@ msgstr "Geçti"
 msgid "Passkey added successfully"
 msgstr "Geçiş anahtarı başarıyla eklendi"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Geçiş anahtarı oluşturuldu"
 
@@ -11653,11 +11653,11 @@ msgstr "Geçiş anahtarı oluşturuldu"
 msgid "Passkey name"
 msgstr "Geçiş anahtarı adı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Geçiş Anahtarı Adı (isteğe bağlı)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Geçiş anahtarı başarıyla kaydedildi!"
 
@@ -11687,8 +11687,8 @@ msgstr "Geçiş anahtarları, hesabınızda oturum açmanın güvenli ve parolas
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Eski adreste oluşturulan geçiş anahtarları burada çalışmaz. E-posta bağlantısıyla oturum açın, ardından Güvenlik ayarlarından geçiş anahtarı ekleyin."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Geçiş Anahtarları Burada Kullanılamaz"
 
@@ -12289,6 +12289,11 @@ msgstr "Şimdi yayınlansın mı?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamasını kaldırın"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Yayınlandı"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamas
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Yayınlandı"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Yayınlandı"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12642,11 +12642,11 @@ msgstr "Geçiş Anahtarı Kaydet"
 msgid "Registered user"
 msgstr "Kayıtlı kullanıcı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Kayıt başarısız oldu"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Kayıt iptal edildi veya zaman aşımına uğradı. Lütfen tekrar deneyin."
 
@@ -12685,14 +12685,14 @@ msgstr "Sürüm yüklenemeyecek kadar yeni"
 msgid "Release notes"
 msgstr "Sürüm notları"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "{0} yüklemesini yeniden dene"
 msgid "Retry cache refresh"
 msgstr "Önbelleği yenilemeyi yeniden dene"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Kopyalamayı yeniden dene"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Yakındaki bir telefon veya tabletle QR kodunu tarayın."
 
@@ -13943,7 +13943,7 @@ msgstr "Arama başarısız oldu. Bağlantınızı kontrol edip yeniden deneyin."
 msgid "Search folders"
 msgstr "Klasörleri ara"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Bir dil ara…"
 
@@ -14096,7 +14096,7 @@ msgstr "Bölümler yüklenemedi."
 msgid "Secure your account"
 msgstr "Hesabınızı güvence altına alın"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Güvenlik denetimi geçti"
 msgid "Security contacts"
 msgstr "Güvenlik kişileri"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Güvenlik hatası. Güvenli bir bağlantıda olduğunuzdan emin olun."
 
@@ -14467,11 +14467,11 @@ msgstr "Bu görüntü örneği için özel bir görüntüleme boyutu ayarlayın.
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Bu görsel için belgede özel bir genişlik ve yükseklik ayarlayın. Sıfırla, orijinal medya boyutlarını kullanır. Orijinal medya dosyası değişmez."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Dili ayarla"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Dili ayarla (geçerli: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "Kullanıcılara e-posta göndermek için E-posta ayarlarından bir e-pos
 msgid "Set up media usage tracking"
 msgstr "Medya kullanım takibini kurun"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello'yu ayarla"
 
@@ -15517,11 +15517,11 @@ msgstr "Asistan, 15 dakika içinde bu site için tek bir dışa aktarma başlata
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Asistan, tam olarak bu içe aktarmayı 15 dakika içinde bir kez başlatabilir. İçe aktarma, bu sitenin başlangıç içeriğini asistanın analiz ettiği paketle değiştirir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Tarayıcı, gösterilecek istemi belirler ve uyumlu başka bir yöntem sunabilir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Tarayıcı genellikle bir QR kodu gösterir."
 
@@ -15559,7 +15559,7 @@ msgstr "Bir ilişki oluşturulduktan sonra içerik türleri ve slug değeri değ
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "İçerik türleri ve slug sabittir. Tarafların adları ve tutabilecekleri kayıt sayısı değiştirilebilir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Seçtiğiniz telefonun veya tabletin kimlik bilgisi yöneticisi geçiş anahtarını kaydeder. EmDash geçiş anahtarını almaz."
 
@@ -15782,7 +15782,7 @@ msgstr "Paketin dosya dizini geçerli değil."
 msgid "The page you're looking for doesn't exist."
 msgstr "Aradığınız sayfa mevcut değil."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Geçiş anahtarı fiziksel güvenlik anahtarınıza kaydedilir ve uyumlu cihazlarda kullanılabilir."
 
@@ -16287,7 +16287,7 @@ msgstr "Bu paket, bu EmDash sürümünün desteklemediği özellikler gerektiriy
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Bu paket, daha yeni veya farklı bir EmDash sürümüyle oluşturulmuş."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Bu geçiş anahtarı bu cihazda zaten kayıtlı."
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Güvenlik anahtarı kullan"
 
@@ -17366,7 +17366,7 @@ msgstr "Güvenlik anahtarı kullan"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Tanınan bir görsel uzantısıyla biten bir URL kullanın (ör. .jpg veya .png)."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Başka bir cihaz kullan"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL'yi kullan"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Oturum açmak için cihazınızın biyometrik kimlik doğrulamasını, güvenlik anahtarını veya PIN'ini kullanın."
 
@@ -17537,8 +17537,8 @@ msgstr "Davetiniz doğrulanıyor..."
 msgid "Verifying your link..."
 msgstr "Bağlantınız doğrulanıyor..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Doğrulanıyor..."
@@ -17628,7 +17628,7 @@ msgstr "Siteyi Görüntüle"
 msgid "View source"
 msgstr "Kaynağı görüntüle"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "{license} lisansını spdx.org'da görüntüleyin"
 
@@ -17703,7 +17703,7 @@ msgstr "Uyarılar"
 msgid "Was due"
 msgstr "Planlanan yayın zamanı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Sonraki adımı seçebilmeniz için tarayıcının geçiş anahtarı istemini açmadan önce kontrol yaptık."
 
@@ -17763,7 +17763,7 @@ msgstr "EmDash'e hoş geldiniz!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Her iki tarafın nasıl adlandırılacağı. Bunlar bu ilişkiye bağlı alanların adlarıdır."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Sırada ne var?"
 
@@ -17937,7 +17937,7 @@ msgstr "Kaydedilince silinecek"
 msgid "Will create"
 msgstr "Oluşturacak"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello bu tarayıcıda hâlâ kullanılamıyor. Bunun yerine başka bir cihazı veya güvenlik anahtarını deneyebilirsiniz."
 
@@ -18068,7 +18068,7 @@ msgstr "Yukarıdaki sabit alanları hâlâ düzenleyebilirsiniz. Kaydetme, sakla
 msgid "You can view and contribute to the site."
 msgstr "Siteyi görüntüleyebilir ve katkıda bulunabilirsiniz."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Daha sonra Güvenlik ayarlarından geçiş anahtarlarınızı görüntüleyebilir, yeniden adlandırabilir veya yenilerini ekleyebilirsiniz."
 
@@ -18139,7 +18139,7 @@ msgstr "Bu geçiş anahtarını artık oturum açmak için kullanamayacaksınız
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "<0>{0}</0> olarak katılacaksınız"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Cihazınızın biyometrik kimlik doğrulamasını, güvenlik anahtarını veya PIN'ini kullanmanız istenecektir."
 
@@ -18193,8 +18193,8 @@ msgstr "sen@example.com"
 msgid "Your account has been created successfully."
 msgstr "Hesabınız başarıyla oluşturuldu."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Tarayıcınız geçiş anahtarlarını desteklemiyor. Lütfen Chrome, Safari, Firefox veya Edge gibi modern bir tarayıcı kullanın."
 
@@ -18219,8 +18219,8 @@ msgstr "Google Şifre Yöneticisi gibi bir kimlik bilgisi yöneticisi geçiş an
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "iCloud Anahtar Zinciri gibi bir kimlik bilgisi yöneticisi geçiş anahtarını kaydeder ve diğer cihazlarınızla eşitleyebilir."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Cihazınız gerekli güvenlik özelliklerini desteklemiyor."
 

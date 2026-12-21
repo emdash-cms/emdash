@@ -2469,7 +2469,7 @@ msgstr "Duyệt lần xuất này?"
 msgid "Approve this import?"
 msgstr "Duyệt lần nhập này?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Duyệt yêu cầu trên thiết bị đó bằng khuôn mặt, vân tay, mã PIN hoặc mật mã."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Âm thanh"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Lỗi xác thực: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Lỗi xác thực: {0}"
 msgid "Authentication error: {error}"
 msgstr "Lỗi xác thực: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Xác thực thất bại"
 
@@ -2592,7 +2592,7 @@ msgstr "Xác thực thất bại"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Xác thực do nhà cung cấp bên ngoài ({0}) quản lý. Cài đặt khoá truy cập không khả dụng khi dùng xác thực bên ngoài."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Xác thực đã bị huỷ hoặc hết thời gian chờ. Vui lòng thử lại."
 
@@ -2719,10 +2719,10 @@ msgstr "Ảnh đại diện"
 msgid "visualEditing.back"
 msgstr "Quay lại"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "Đã đổi tiêu đề"
 msgid "Changed:"
 msgstr "Đã đổi:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Nhật ký thay đổi"
 
@@ -3445,7 +3445,7 @@ msgstr "Đang kiểm tra các tham chiếu"
 msgid "Checking the package"
 msgstr "Đang kiểm tra gói"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Đang kiểm tra thiết bị này có hỗ trợ khoá truy cập không..."
 
@@ -3472,7 +3472,7 @@ msgstr "Hãy chọn một bộ sưu tập."
 msgid "Choose a content type."
 msgstr "Chọn một loại nội dung."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Chọn trình quản lý thông tin xác thực trên thiết bị này, thiết bị khác hoặc khoá bảo mật."
 
@@ -3522,7 +3522,7 @@ msgstr "Chọn một video từ thư viện hoặc tải lên video mới."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Chọn một ảnh từ thư viện hoặc tải lên ảnh mới."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Chọn tuỳ chọn khác"
 
@@ -3746,7 +3746,7 @@ msgstr "Mã"
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Thao tác khối mã"
 
@@ -4211,11 +4211,11 @@ msgstr "Tiếp tục nhập dữ liệu"
 msgid "Continue with {0}."
 msgstr "Tiếp tục với {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Tiếp tục trên thiết bị khác"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Tiếp tục với khoá bảo mật"
 
@@ -4226,8 +4226,8 @@ msgstr "Cộng tác viên"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4246,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Sao chép {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Sao chép mã"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Sao chép thất bại"
 
@@ -4610,7 +4610,7 @@ msgstr "Tạo một mật khẩu trong WordPress: Tài khoản → Hồ sơ → 
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Hãy tạo một quan hệ để các mục ở đây liên kết được với mục thuộc loại nội dung khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Tạo khoá truy cập"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Mô tả mục đích của mẫu này..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "ví dụ: import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "VD: Pipeline CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "VD: MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "Đã phát hiện plugin EmDash Exporter! Bạn có thể nhập trực 
 msgid "EmDash is scanning existing content."
 msgstr "EmDash đang quét nội dung hiện có."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash không bao giờ nhận hay lưu trữ mã PIN, mật khẩu hoặc thông tin sinh trắc học của bạn."
 
@@ -7841,7 +7841,7 @@ msgstr "Không thể tải lên tệp vào thư viện"
 msgid "Failed to upload to provider"
 msgstr "Không thể tải lên nhà cung cấp"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Xác thực không thành công"
 
@@ -7849,11 +7849,11 @@ msgstr "Xác thực không thành công"
 msgid "Failed to verify plugin"
 msgstr "Không thể xác minh plugin"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Không thể xác thực đăng ký"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Câu hỏi thường gặp"
 
@@ -8216,7 +8216,7 @@ msgstr "Đặt nhãn mới cho menu này."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Đặt nhãn và mã định danh trang web cho menu điều hướng này."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Hãy đặt tên cho khoá truy cập này để dễ nhận ra về sau."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Tôi đã hoàn tất các bước trên và hiểu rằng tính năng theo dõi sẽ không thể tắt sau khi đã bật."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Tôi đã thiết lập xong — kiểm tra lại"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Trong thùng rác"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Trong phần Cài đặt Windows (Windows Settings), hãy mở mục Tài khoản (Accounts), sau đó chọn Tuỳ chọn đăng nhập (Sign-in options) và thiết lập mã PIN. Việc sử dụng vân tay và nhận diện khuôn mặt là tuỳ chọn."
 
@@ -8963,7 +8963,7 @@ msgstr "Chèn HTML"
 msgid "Insert image"
 msgstr "Chèn ảnh"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Cắm hoặc chạm khoá bảo mật của bạn khi trình duyệt yêu cầu."
 
@@ -9009,7 +9009,7 @@ msgstr "Đã chặn cài đặt"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Cài đặt plugin EmDash Exporter trên trang web WordPress của bạn và tạo khoá tại Tools → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Cài đặt"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Khoá truy cập được lưu trữ bởi trình xác thực hoặc trình quản lý thông tin xác thực mà bạn đã chọn trong lời nhắc bảo mật của hệ thống."
 
@@ -9314,7 +9314,7 @@ msgstr "Nhãn (số ít)"
 msgid "Landscape"
 msgstr "Ngang"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Ảnh chụp màn hình tiếp theo"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Tiếp theo, {0} sẽ mở ra"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Tiếp theo, cửa sổ khoá truy cập của trình duyệt sẽ mở ra"
 
@@ -10758,7 +10758,7 @@ msgstr "Chưa có loại khối nào"
 msgid "No blocks yet"
 msgstr "Chưa có khối nào"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Không tìm thấy trình xác thực khoá truy cập tích hợp"
 
@@ -10950,11 +10950,11 @@ msgstr "Không có tài khoản liên kết"
 msgid "No loaded entries match these filters"
 msgstr "Không có mục đã tải nào khớp với các bộ lọc này"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Không có kết quả khớp"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Không có kết quả khớp. Nhấn Enter để dùng “{freeFormLanguage}”."
 
@@ -10979,7 +10979,7 @@ msgstr "Không tìm thấy nội dung phù hợp."
 msgid "No matching media"
 msgstr "Không có tệp thư viện nào khớp"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Không tìm thấy khoá truy cập phù hợp cho tài khoản này."
 
@@ -11148,7 +11148,7 @@ msgstr "Chưa có phiên bản nào"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Chưa có khu vực tiện ích nào. Hãy tạo một khu vực để bắt đầu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Không tìm thấy trình xác thực Windows Hello"
 
@@ -11415,7 +11415,7 @@ msgstr "Mở trang quản trị"
 msgid "Open the sign-in page at the new address:"
 msgstr "Mở trang đăng nhập ở địa chỉ mới:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Mở Cài đặt Windows"
 
@@ -11644,7 +11644,7 @@ msgstr "Đạt"
 msgid "Passkey added successfully"
 msgstr "Đã thêm khoá truy cập"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Đã tạo khoá truy cập"
 
@@ -11653,11 +11653,11 @@ msgstr "Đã tạo khoá truy cập"
 msgid "Passkey name"
 msgstr "Tên khoá truy cập"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Tên khoá truy cập (tuỳ chọn)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Đăng ký khoá truy cập thành công!"
 
@@ -11687,8 +11687,8 @@ msgstr "Khoá truy cập là cách đăng nhập an toàn, không cần mật kh
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Khoá truy cập tạo ở địa chỉ cũ không dùng được ở địa chỉ mới. Vui lòng đăng nhập qua liên kết gửi tới email, sau đó thêm khoá truy cập trong cài đặt bảo mật."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Khoá truy cập không dùng được ở đây"
 
@@ -12289,6 +12289,11 @@ msgstr "Xuất bản ngay?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch nội dung"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:143
+msgid "visualEditing.published"
+msgstr "Đã xuất bản"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12300,11 +12305,6 @@ msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1996
 msgid "Published"
-msgstr "Đã xuất bản"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:143
-msgid "visualEditing.published"
 msgstr "Đã xuất bản"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12642,11 +12642,11 @@ msgstr "Đăng ký khoá truy cập"
 msgid "Registered user"
 msgstr "Tài khoản đã đăng ký"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Đăng ký thất bại"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Việc đăng ký đã bị huỷ hoặc hết thời gian chờ. Vui lòng thử lại."
 
@@ -12685,14 +12685,14 @@ msgstr "Bản phát hành quá mới để cài đặt"
 msgid "Release notes"
 msgstr "Ghi chú phát hành"
 
-#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2618
-msgid "Reload"
-msgstr ""
-
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
+msgstr ""
+
+#: packages/admin/src/components/co-editing/SyncStatus.tsx:109
+#: packages/admin/src/router.tsx:2618
+msgid "Reload"
 msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
@@ -13343,8 +13343,8 @@ msgstr "Thử lại {0}"
 msgid "Retry cache refresh"
 msgstr "Thử làm mới lại bộ nhớ đệm"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Thử sao chép lại"
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Dùng điện thoại hoặc máy tính bảng gần bạn để quét mã."
 
@@ -13943,7 +13943,7 @@ msgstr "Tìm kiếm thất bại. Kiểm tra kết nối và thử lại."
 msgid "Search folders"
 msgstr "Tìm thư mục"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Tìm một ngôn ngữ…"
 
@@ -14096,7 +14096,7 @@ msgstr "Không thể tải các mẫu."
 msgid "Secure your account"
 msgstr "Bảo mật tài khoản của bạn"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Kiểm tra bảo mật đạt"
 msgid "Security contacts"
 msgstr "Liên hệ bảo mật"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Lỗi bảo mật. Hãy đảm bảo bạn đang dùng kết nối an toàn."
 
@@ -14467,11 +14467,11 @@ msgstr "Đặt kích thước hiển thị tuỳ chỉnh cho lần dùng ảnh n
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Đặt chiều rộng và chiều cao tuỳ chỉnh cho ảnh này trong tài liệu. Đặt lại sẽ dùng kích thước gốc của tệp trong thư viện. Tệp gốc trong thư viện không bị thay đổi."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Đặt ngôn ngữ"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Đặt ngôn ngữ (hiện tại: {label})"
 
@@ -14497,8 +14497,8 @@ msgstr "Hãy thiết lập nhà cung cấp email trong cài đặt Email để g
 msgid "Set up media usage tracking"
 msgstr "Thiết lập theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Thiết lập Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "Trợ lý được phép thực hiện 1 lần xuất trang web này tro
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Trợ lý được phép thực hiện đúng lượt nhập này một lần duy nhất trong vòng 15 phút. Thao tác này sẽ thay thế toàn bộ nội dung mẫu của trang web bằng dữ liệu từ gói đã được phân tích."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Trình duyệt sẽ hiển thị hộp thoại phù hợp và có thể gợi ý phương thức xác thực tương thích khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Trình duyệt thường sẽ hiện mã QR."
 
@@ -15559,7 +15559,7 @@ msgstr "Không thể đổi các loại nội dung và slug sau khi quan hệ đ
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Loại nội dung và slug là cố định. Tên của mỗi bên và số mục mỗi bên chứa thì không."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Khoá truy cập sẽ được lưu trong trình quản lý mật khẩu trên thiết bị bạn chọn. EmDash hoàn toàn không nhận hay lưu trữ khoá này."
 
@@ -15782,7 +15782,7 @@ msgstr "Chỉ mục tệp của gói không hợp lệ."
 msgid "The page you're looking for doesn't exist."
 msgstr "Trang bạn đang tìm không tồn tại."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Khoá truy cập được lưu trên khoá bảo mật vật lý của bạn và dùng được trên các thiết bị tương thích."
 
@@ -16287,7 +16287,7 @@ msgstr "Gói này cần các tính năng mà phiên bản EmDash này không h�
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Gói này được tạo từ một phiên bản EmDash mới hơn hoặc khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Khoá truy cập đã được đăng ký trên thiết bị này."
 
@@ -17358,7 +17358,7 @@ msgstr "Sử dụng cổng 587 (STARTTLS) hoặc 465 (TLS mặc định)."
 msgid "Use 63 characters or fewer."
 msgstr "Dùng tối đa 63 ký tự."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Dùng khoá bảo mật"
 
@@ -17366,7 +17366,7 @@ msgstr "Dùng khoá bảo mật"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Vui lòng sử dụng URL có phần mở rộng ảnh được hỗ trợ, ví dụ như .jpg hoặc .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Dùng thiết bị khác"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Dùng URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Dùng xác thực sinh trắc học, khoá bảo mật hoặc mã PIN của thiết bị để đăng nhập."
 
@@ -17537,8 +17537,8 @@ msgstr "Đang xác minh lời mời của bạn..."
 msgid "Verifying your link..."
 msgstr "Đang xác minh liên kết của bạn..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Đang xác minh..."
@@ -17628,7 +17628,7 @@ msgstr "Xem trang web"
 msgid "View source"
 msgstr "Xem mã nguồn"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Xem giấy phép {license} trên spdx.org"
 
@@ -17703,7 +17703,7 @@ msgstr "Cảnh báo"
 msgid "Was due"
 msgstr "Đến hạn lúc"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Hệ thống đã kiểm tra trước khi mở hộp thoại khoá truy cập để bạn có thể chọn bước tiếp theo."
 
@@ -17763,7 +17763,7 @@ msgstr "Chào mừng bạn đến với EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Tên gọi của mỗi bên. Tên này đặt cho các trường gắn với quan hệ này."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Điều gì xảy ra tiếp theo?"
 
@@ -17937,7 +17937,7 @@ msgstr "Sẽ bị xoá khi lưu"
 msgid "Will create"
 msgstr "Sẽ tạo"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello không dùng được trên trình duyệt này. Bạn có thể thử thiết bị khác hoặc khoá bảo mật vật lý."
 
@@ -18068,7 +18068,7 @@ msgstr "Bạn vẫn có thể sửa các trường cố định ở trên. Việ
 msgid "You can view and contribute to the site."
 msgstr "Bạn có thể xem và đóng góp cho trang web."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Bạn có thể xem, đổi tên hoặc thêm khoá truy cập trong Cài đặt bảo mật."
 
@@ -18139,7 +18139,7 @@ msgstr "Bạn sẽ không thể dùng khoá truy cập này để đăng nhập 
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Bạn sẽ tham gia với vai trò <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Hệ thống sẽ yêu cầu bạn dùng sinh trắc học, khoá bảo mật hoặc mã PIN của thiết bị."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Tài khoản của bạn đã được tạo thành công."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Trình duyệt của bạn không hỗ trợ khoá truy cập. Vui lòng dùng trình duyệt như: Chrome, Safari, Firefox hoặc Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "Trình quản lý xác thực của bạn chẳng hạn như Google Pass
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Trình quản lý thông tin xác thực của bạn, như iCloud Keychain, sẽ lưu khoá này và có thể đồng bộ sang các thiết bị khác của bạn."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Thiết bị của bạn không hỗ trợ các tính năng bảo mật cần thiết."
 
