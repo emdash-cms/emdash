@@ -2469,7 +2469,7 @@ msgstr "Jóváhagyod ezt az exportálást?"
 msgid "Approve this import?"
 msgstr "Jóváhagyod ezt az importálást?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Hagyd jóvá az adott eszközön arcfelismeréssel, ujjlenyomattal, PIN-kóddal vagy jelkóddal."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Hang"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Hitelesítési hiba: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Hitelesítési hiba: {0}"
 msgid "Authentication error: {error}"
 msgstr "Hitelesítési hiba: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "A hitelesítés sikertelen"
 
@@ -2592,7 +2592,7 @@ msgstr "A hitelesítés sikertelen"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "A hitelesítést külső szolgáltató kezeli ({0}). Külső hitelesítés használatakor a passkey-beállítások nem érhetők el."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "A hitelesítés megszakadt vagy időtúllépés történt. Próbáld újra."
 
@@ -2719,10 +2719,10 @@ msgstr "Avatár"
 msgid "visualEditing.back"
 msgstr "Vissza"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "Cím módosítva"
 msgid "Changed:"
 msgstr "Módosítva:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Változásnapló"
 
@@ -3445,7 +3445,7 @@ msgstr "Hivatkozások ellenőrzése"
 msgid "Checking the package"
 msgstr "Csomag ellenőrzése"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Passkey-támogatás ellenőrzése ezen az eszközön..."
 
@@ -3472,7 +3472,7 @@ msgstr "Válassz egy gyűjteményt."
 msgid "Choose a content type."
 msgstr "Válassz egy tartalomtípust."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Válassz egy hitelesítőadat-kezelőt ezen az eszközön, egy másik eszközt vagy egy biztonsági kulcsot."
 
@@ -3522,7 +3522,7 @@ msgstr "Válassz videót a médiatárból, vagy tölts fel újat."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Válassz képet a médiatárból, vagy tölts fel újat."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Válassz másik lehetőséget"
 
@@ -4211,11 +4211,11 @@ msgstr "Tovább az importáláshoz"
 msgid "Continue with {0}."
 msgstr "Folytasd ezzel: {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Folytatás másik eszközzel"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Folytatás biztonsági kulccsal"
 
@@ -4610,7 +4610,7 @@ msgstr "Hozz létre egyet WordPressben: Felhasználók → Profil → Alkalmazá
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Hozz létre egyet, hogy az itteni bejegyzések egy másik tartalomtípus bejegyzéseire hivatkozhassanak."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Passkey létrehozása"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Írd le, mire való ez a szakasz..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "pl. import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "pl. CI/CD Pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "pl. MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "EmDash Exporter plugin észlelve. Közvetlenül importálhatsz."
 msgid "EmDash is scanning existing content."
 msgstr "Az EmDash átvizsgálja a meglévő tartalmat."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "Az EmDash soha nem kapja meg a PIN-kódodat, jelszavadat vagy biometrikus adataidat."
 
@@ -7841,7 +7841,7 @@ msgstr "Média feltöltése sikertelen"
 msgid "Failed to upload to provider"
 msgstr "Nem sikerült feltölteni a szolgáltatóhoz"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Nem sikerült a hitelesítést ellenőrizni"
 
@@ -7849,11 +7849,11 @@ msgstr "Nem sikerült a hitelesítést ellenőrizni"
 msgid "Failed to verify plugin"
 msgstr "Nem sikerült ellenőrizni a plugint"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Nem sikerült a regisztrációt ellenőrizni"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "GYIK"
 
@@ -8216,7 +8216,7 @@ msgstr "Adj új címkét ennek a menünek."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Adj címkét és weboldalon belüli azonosítót ennek a navigációnak."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Adj nevet ennek a passkeynek, hogy később könnyebben azonosíthasd."
 
@@ -8560,7 +8560,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Elvégeztem ezeket a lépéseket, és tudomásul veszem, hogy a követés nem kapcsolható ki."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Beállítottam – ellenőrzés újra"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "A lomtárban"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "A Windows Gépházban nyisd meg a Fiókok, majd a Bejelentkezési lehetőségek menüpontot, és állíts be PIN-kódot. Az ujjlenyomat és az arcfelismerés opcionális."
 
@@ -8963,7 +8963,7 @@ msgstr "HTML beszúrása"
 msgid "Insert image"
 msgstr "Kép beszúrása"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Amikor a böngésző kéri, helyezd be vagy érintsd oda a biztonsági kulcsodat."
 
@@ -9009,7 +9009,7 @@ msgstr "Telepítés blokkolva"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Telepítsd az EmDash Exporter plugint a WordPress-weboldaladra, és hozz létre egy kulcsot az Eszközök → EmDash Migration menüpontban."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Telepítés"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr "A módosítás olyan formázást tartalmaz, amelyet ez a szerkesztő nem tud megőrizni."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "A biztonságos rendszerablakban kiválasztott hitelesítő vagy hitelesítőadat-kezelő tárolja."
 
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Következő képernyőkép"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Következő lépésként megnyílik: {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Következő lépésként megnyílik a böngésző passkey-ablaka"
 
@@ -10758,7 +10758,7 @@ msgstr "Nincsenek megadva blokktípusok"
 msgid "No blocks yet"
 msgstr "Még nincsenek blokkok"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Nem található beépített passkey-hitelesítő"
 
@@ -10979,7 +10979,7 @@ msgstr "Nem található megfelelő tartalom."
 msgid "No matching media"
 msgstr "Nincs megfelelő média"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Nem található megfelelő passkey ehhez a fiókhoz."
 
@@ -11148,7 +11148,7 @@ msgstr "Még nincsenek verziók"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Még nincsenek widgetterületek. Hozz létre egyet a kezdéshez."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Nem található Windows Hello-hitelesítő"
 
@@ -11415,7 +11415,7 @@ msgstr "Vezérlőpult megnyitása"
 msgid "Open the sign-in page at the new address:"
 msgstr "Nyisd meg a bejelentkezési oldalt az új címen:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows-beállítások megnyitása"
 
@@ -11644,7 +11644,7 @@ msgstr "Sikeres"
 msgid "Passkey added successfully"
 msgstr "Passkey sikeresen hozzáadva"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Passkey létrehozva"
 
@@ -11653,11 +11653,11 @@ msgstr "Passkey létrehozva"
 msgid "Passkey name"
 msgstr "Passkey neve"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Passkey neve (opcionális)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Passkey sikeresen regisztrálva!"
 
@@ -11687,8 +11687,8 @@ msgstr "A passkey biztonságos, jelszó nélküli bejelentkezési mód. Több pa
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "A régi címhez tartozó passkeyek ott nem működnek. Jelentkezz be e-mailes hivatkozással, majd adj hozzá egy passkeyt a Biztonság beállításainál."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "A passkeyek itt nem érhetők el"
 
@@ -12642,11 +12642,11 @@ msgstr "Passkey regisztrálása"
 msgid "Registered user"
 msgstr "Regisztrált felhasználó"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "A regisztráció sikertelen"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "A regisztráció megszakadt vagy időtúllépés történt. Próbáld újra."
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Olvasd be egy közeli telefonnal vagy táblagéppel."
 
@@ -14096,7 +14096,7 @@ msgstr "Nem sikerült betölteni a szakaszokat."
 msgid "Secure your account"
 msgstr "Fiók biztonságossá tétele"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "A biztonsági audit sikeres"
 msgid "Security contacts"
 msgstr "Biztonsági kapcsolattartók"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Biztonsági hiba. Ellenőrizd, hogy biztonságos kapcsolaton vagy-e."
 
@@ -14497,8 +14497,8 @@ msgstr "A felhasználók értesítéséhez állíts be e-mail-szolgáltatót az 
 msgid "Set up media usage tracking"
 msgstr "Médiahasználat követésének beállítása"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello beállítása"
 
@@ -15517,11 +15517,11 @@ msgstr "Az asszisztens 15 percen belül egyszer elindíthatja a weboldal export�
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Az asszisztens 15 percen belül egyszer elindíthatja pontosan ezt az importálást. A weboldal kezdő tartalmát az elemzett csomaggal helyettesíti."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "A megjelenő ablakot a böngésző vezérli, és más kompatibilis módszert is felajánlhat."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "A böngésző általában egy QR-kódot jelenít meg."
 
@@ -15559,7 +15559,7 @@ msgstr "A tartalomtípusok és a slug a kapcsolat létrehozása után nem módos
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "A tartalomtípusok és a slug rögzítettek. A két oldal neve és a tárolható bejegyzések száma módosítható."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "A kiválasztott telefon vagy táblagép hitelesítőadat-kezelője menti el. Az EmDash nem kapja meg a passkeyt."
 
@@ -15782,7 +15782,7 @@ msgstr "A csomag fájljegyzéke érvénytelen."
 msgid "The page you're looking for doesn't exist."
 msgstr "A keresett oldal nem létezik."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "A passkey a fizikai biztonsági kulcsodon lesz tárolva, és kompatibilis eszközökön használható."
 
@@ -16287,7 +16287,7 @@ msgstr "Ez a csomag olyan funkciókat igényel, amelyeket az EmDash ezen verzió
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Ez a csomag az EmDash egy újabb vagy eltérő verziójával készült."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Ez a passkey már regisztrálva van ezen az eszközön."
 
@@ -17358,7 +17358,7 @@ msgstr "Használd az 587-es (STARTTLS) vagy a 465-ös (implicit TLS) portot."
 msgid "Use 63 characters or fewer."
 msgstr "Legfeljebb 63 karaktert használj."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Biztonsági kulcs használata"
 
@@ -17366,7 +17366,7 @@ msgstr "Biztonsági kulcs használata"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Használj ismert képkiterjesztésre végződő URL-címet, például .jpg vagy .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Másik eszköz használata"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL használata"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "A bejelentkezéshez használd az eszköz biometrikus azonosítását, biztonsági kulcsát vagy PIN-kódját."
 
@@ -17537,8 +17537,8 @@ msgstr "Meghívó ellenőrzése..."
 msgid "Verifying your link..."
 msgstr "Link ellenőrzése..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Ellenőrzés..."
@@ -17628,7 +17628,7 @@ msgstr "Weboldal megtekintése"
 msgid "View source"
 msgstr "Forrás megtekintése"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "A(z) {license} licenc megtekintése az spdx.org oldalon"
 
@@ -17703,7 +17703,7 @@ msgstr "Figyelmeztetések"
 msgid "Was due"
 msgstr "Esedékes volt"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "A böngésző passkey-ablakának megnyitása előtt ellenőriztük a támogatást, hogy kiválaszthasd a következő lépést."
 
@@ -17763,7 +17763,7 @@ msgstr "Üdv az EmDashben!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "A két oldal elnevezése. Ezek adják a kapcsolathoz kötött mezők nevét."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Mi történik ezután?"
 
@@ -17937,7 +17937,7 @@ msgstr "Mentéskor törlődik"
 msgid "Will create"
 msgstr "Létrehozza"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "A Windows Hello továbbra sem érhető el ebből a böngészőből. Próbálkozhatsz másik eszközzel vagy biztonsági kulccsal."
 
@@ -18068,7 +18068,7 @@ msgstr "A fenti rögzített mezőket továbbra is szerkesztheted. A mentés nem 
 msgid "You can view and contribute to the site."
 msgstr "Megtekintheted a weboldalet és közreműködhetsz benne."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Később a Biztonság beállításainál megtekintheted, átnevezheted a passkeyeket, vagy továbbiakat adhatsz hozzá."
 
@@ -18139,7 +18139,7 @@ msgstr "Többé nem fogod tudni ezt a passkeyt bejelentkezéshez használni. A m
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Ezzel a szereppel fogsz csatlakozni: <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "A rendszer kérni fogja az eszköz biometrikus azonosításának, biztonsági kulcsának vagy PIN-kódjának használatát."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "A fiókod sikeresen létrejött."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "A böngésződ nem támogatja a passkeyeket. Használj modern böngészőt, például Chrome-ot, Safarit, Firefoxot vagy Edge-et."
 
@@ -18219,8 +18219,8 @@ msgstr "A hitelesítőadat-kezelőd, például a Google Jelszókezelő menti el,
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "A hitelesítőadat-kezelőd, például az iCloud-kulcskarika menti el, és szinkronizálhatja a többi eszközödre."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Az eszközöd nem támogatja a szükséges biztonsági funkciókat."
 

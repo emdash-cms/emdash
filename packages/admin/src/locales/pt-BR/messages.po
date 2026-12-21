@@ -2469,7 +2469,7 @@ msgstr "Aprovar esta exportação?"
 msgid "Approve this import?"
 msgstr "Aprovar esta importação?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Aprove com o rosto, a impressão digital, o PIN ou o código desse dispositivo."
 
@@ -2574,8 +2574,8 @@ msgid "Audio"
 msgstr "Áudio"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Erro de autenticação: {0}"
 
@@ -2583,7 +2583,7 @@ msgstr "Erro de autenticação: {0}"
 msgid "Authentication error: {error}"
 msgstr "Erro de autenticação: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Falha na autenticação"
 
@@ -2592,7 +2592,7 @@ msgstr "Falha na autenticação"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "A autenticação é gerenciada por um provedor externo ({0}). As configurações de chave de acesso não estão disponíveis ao usar autenticação externa."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "A autenticação foi cancelada ou expirou. Tente novamente."
 
@@ -2719,10 +2719,10 @@ msgstr "Avatar"
 msgid "visualEditing.back"
 msgstr "Voltar"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3338,7 +3338,7 @@ msgstr "Título da entrada alterado"
 msgid "Changed:"
 msgstr "Alterado:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Registro de alterações"
 
@@ -3445,7 +3445,7 @@ msgstr "Verificando as referências"
 msgid "Checking the package"
 msgstr "Verificando o pacote"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Verificando se este dispositivo é compatível com chaves de acesso..."
 
@@ -3472,7 +3472,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Escolha um gerenciador de credenciais neste dispositivo, outro dispositivo ou uma chave de segurança."
 
@@ -3522,7 +3522,7 @@ msgstr "Escolha um vídeo da biblioteca ou envie um novo."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Escolha uma imagem da biblioteca ou envie uma nova."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Escolher outra opção"
 
@@ -4211,11 +4211,11 @@ msgstr "Continuar para a importação"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Continuar com outro dispositivo"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Continuar com chave de segurança"
 
@@ -4610,7 +4610,7 @@ msgstr "Crie um no WordPress: Usuários → Perfil → Senhas de aplicativo"
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Crie uma para que as entradas daqui possam referenciar entradas de outro tipo de conteúdo."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Criar chave de acesso"
 
@@ -5313,7 +5313,7 @@ msgid "Describe what this section is for..."
 msgstr "Descreva para que serve esta seção..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5781,7 +5781,7 @@ msgstr "ex.: importação, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "ex.: Pipeline CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "ex.: MacBook Pro, iPhone"
 
@@ -6220,7 +6220,7 @@ msgstr "Plugin EmDash Exporter detectado! Você pode importar diretamente."
 msgid "EmDash is scanning existing content."
 msgstr "O EmDash está analisando o conteúdo existente."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "O EmDash nunca recebe seu PIN, sua senha ou seus dados biométricos."
 
@@ -7841,7 +7841,7 @@ msgstr "Falha ao enviar mídia"
 msgid "Failed to upload to provider"
 msgstr "Falha ao enviar para o provedor"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Falha ao verificar autenticação"
 
@@ -7849,11 +7849,11 @@ msgstr "Falha ao verificar autenticação"
 msgid "Failed to verify plugin"
 msgstr "Falha ao verificar plugin"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Falha ao verificar registro"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Perguntas frequentes"
 
@@ -8216,7 +8216,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Dê um rótulo e um identificador de site a esta navegação."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Dê um nome a esta chave de acesso para ajudá-lo a identificá-la depois."
 
@@ -8560,7 +8560,7 @@ msgstr "https://seusite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Concluí estas etapas e entendo que o índice não pode ser desativado."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Já configurei, verificar novamente"
 
@@ -8845,7 +8845,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Na lixeira"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Nas Configurações do Windows, abra Contas, depois Opções de entrada, e configure um PIN. Impressão digital e reconhecimento facial são opcionais."
 
@@ -8963,7 +8963,7 @@ msgstr "Inserir HTML"
 msgid "Insert image"
 msgstr "Inserir imagem"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Insira ou encoste sua chave de segurança quando o navegador pedir."
 
@@ -9009,7 +9009,7 @@ msgstr "Instalação bloqueada"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Instale o plugin EmDash Exporter no seu site WordPress e gere uma chave em Ferramentas → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Instalação"
 
@@ -9124,7 +9124,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Ela fica armazenada no autenticador ou gerenciador de credenciais que você escolheu na janela segura do sistema."
 
@@ -10701,12 +10701,12 @@ msgid "Next screenshot"
 msgstr "Próxima captura de tela"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Em seguida, {0} será aberta"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Em seguida, a janela de chave de acesso do navegador será aberta"
 
@@ -10758,7 +10758,7 @@ msgstr "Nenhum tipo de bloco definido"
 msgid "No blocks yet"
 msgstr "Nenhum bloco ainda"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Nenhum autenticador de chave de acesso integrado encontrado"
 
@@ -10979,7 +10979,7 @@ msgstr "Nenhum conteúdo correspondente encontrado."
 msgid "No matching media"
 msgstr "Nenhuma mídia correspondente"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Nenhuma chave de acesso correspondente encontrada para esta conta."
 
@@ -11148,7 +11148,7 @@ msgstr "Nenhuma versão ainda"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Nenhuma área de widgets ainda. Crie uma para começar."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Nenhum autenticador do Windows Hello encontrado"
 
@@ -11415,7 +11415,7 @@ msgstr "Abrir o painel"
 msgid "Open the sign-in page at the new address:"
 msgstr "Abra a página de acesso no novo endereço:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Abrir as configurações do Windows"
 
@@ -11644,7 +11644,7 @@ msgstr "Aprovar"
 msgid "Passkey added successfully"
 msgstr "Chave de acesso adicionada com sucesso"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Chave de acesso criada"
 
@@ -11653,11 +11653,11 @@ msgstr "Chave de acesso criada"
 msgid "Passkey name"
 msgstr "Nome da chave de acesso"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Nome da chave de acesso (opcional)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Chave de acesso registrada com sucesso!"
 
@@ -11687,8 +11687,8 @@ msgstr "Chaves de acesso são uma forma segura de entrar na sua conta sem senha.
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "As chaves de acesso do endereço antigo não funcionam lá. Entre com um link por e-mail e depois adicione uma chave de acesso nas configurações de Segurança."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Chaves de acesso não disponíveis aqui"
 
@@ -12642,11 +12642,11 @@ msgstr "Cadastrar chave de acesso"
 msgid "Registered user"
 msgstr "Usuário cadastrado"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Falha no registro"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "O registro foi cancelado ou expirou. Tente novamente."
 
@@ -13724,7 +13724,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Escaneie com um celular ou tablet por perto."
 
@@ -14096,7 +14096,7 @@ msgstr "Não foi possível carregar as seções."
 msgid "Secure your account"
 msgstr "Proteja sua conta"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14132,8 @@ msgstr "Auditoria de segurança aprovada"
 msgid "Security contacts"
 msgstr "Contatos de segurança"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Erro de segurança. Certifique-se de estar em uma conexão segura."
 
@@ -14497,8 +14497,8 @@ msgstr "Configure um provedor de e-mail nas configurações de E-mail para envia
 msgid "Set up media usage tracking"
 msgstr "Configurar índice de uso da mídia"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Configurar o Windows Hello"
 
@@ -15517,11 +15517,11 @@ msgstr "O assistente pode iniciar uma exportação deste site dentro de 15 minut
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "O assistente pode iniciar exatamente esta importação uma vez, dentro de 15 minutos. Ela substitui o conteúdo inicial deste site pelo pacote analisado."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "O navegador controla a janela exibida e pode oferecer outro método compatível."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Normalmente o navegador mostra um QR code."
 
@@ -15559,7 +15559,7 @@ msgstr "Os tipos de conteúdo e o slug não podem ser alterados depois que a rel
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Os tipos de conteúdo e o slug são fixos. O nome de cada lado e quantas entradas ele comporta podem mudar."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "O gerenciador de credenciais do celular ou tablet que você escolher salva a chave. O EmDash não recebe a chave de acesso."
 
@@ -15782,7 +15782,7 @@ msgstr "O índice de arquivos do pacote não é válido."
 msgid "The page you're looking for doesn't exist."
 msgstr "A página que você procura não existe."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "A chave de acesso fica salva na sua chave de segurança física e pode ser usada em dispositivos compatíveis."
 
@@ -16287,7 +16287,7 @@ msgstr "Este pacote precisa de recursos que esta versão do EmDash não oferece.
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Este pacote foi criado por uma versão mais nova ou diferente do EmDash."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Esta chave de acesso já está registrada neste dispositivo."
 
@@ -17358,7 +17358,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Usar uma chave de segurança"
 
@@ -17366,7 +17366,7 @@ msgstr "Usar uma chave de segurança"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Use uma URL terminada em uma extensão de imagem reconhecida, como .jpg ou .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Usar outro dispositivo"
 
@@ -17400,7 +17400,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Usar URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Use a autenticação biométrica, chave de segurança ou PIN do seu dispositivo para entrar."
 
@@ -17537,8 +17537,8 @@ msgstr "Verificando seu convite..."
 msgid "Verifying your link..."
 msgstr "Verificando seu link..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Verificando..."
@@ -17628,7 +17628,7 @@ msgstr "Ver site"
 msgid "View source"
 msgstr "Ver código-fonte"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Ver a licença {license} no spdx.org"
 
@@ -17703,7 +17703,7 @@ msgstr "Alertas"
 msgid "Was due"
 msgstr "Previsto para"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Verificamos antes de abrir a janela de chave de acesso do navegador para que você possa escolher o que acontece a seguir."
 
@@ -17763,7 +17763,7 @@ msgstr "Boas-vindas ao EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Como cada lado se chama. Esses nomes identificam os campos ligados a esta relação."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "O que acontece a seguir?"
 
@@ -17937,7 +17937,7 @@ msgstr "Será limpo ao salvar"
 msgid "Will create"
 msgstr "Criará"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "O Windows Hello ainda não está disponível para este navegador. Você pode tentar outro dispositivo ou uma chave de segurança."
 
@@ -18068,7 +18068,7 @@ msgstr "Você ainda pode editar os campos fixos acima. Salvar não altera nenhum
 msgid "You can view and contribute to the site."
 msgstr "Você pode visualizar e contribuir com o site."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Você pode ver, renomear ou adicionar mais chaves de acesso depois nas configurações de Segurança."
 
@@ -18139,7 +18139,7 @@ msgstr "Você não poderá mais usar esta chave de acesso para entrar. Esta aç�
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Você vai entrar como <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Você será solicitado a usar a autenticação biométrica, chave de segurança ou PIN do seu dispositivo."
 
@@ -18193,8 +18193,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Sua conta foi criada com sucesso."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Seu navegador não suporta chaves de acesso. Use um navegador moderno como Chrome, Safari, Firefox ou Edge."
 
@@ -18219,8 +18219,8 @@ msgstr "Seu gerenciador de credenciais, como o Google Password Manager, salva a 
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Seu gerenciador de credenciais, como o iCloud Keychain, salva a chave e pode sincronizá-la com seus outros dispositivos."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Seu dispositivo não suporta os recursos de segurança necessários."
 
