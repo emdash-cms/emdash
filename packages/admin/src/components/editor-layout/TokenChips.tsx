@@ -287,6 +287,12 @@ const restrictToRows: Modifier = ({ activeNodeRect, containerNodeRect, transform
 	};
 };
 
+/** A chip on the move. From pick-up to drop, the arrow keys move it instead of the focus. */
+export interface ChipDrag {
+	/** How much taller the row gets if the chip drops here, in px. */
+	growth: number;
+}
+
 /** Chips to drag into another order, or to pick up with Space and move with the arrow keys. */
 export function SortableChips({
 	tokens,
@@ -294,7 +300,7 @@ export function SortableChips({
 	leadOf,
 	focusedId,
 	rowRef,
-	onDraggingChange,
+	onDragChange,
 	announce,
 	onRemove,
 	onChange,
@@ -304,14 +310,24 @@ export function SortableChips({
 	leadOf: (option: TokenOption) => React.ReactNode;
 	focusedId: string | null;
 	rowRef: React.RefObject<HTMLElement | null>;
-	/** From pick-up to drop, the arrow keys move the chip instead of the focus. */
-	onDraggingChange: (dragging: boolean) => void;
+	onDragChange: (drag: ChipDrag | null) => void;
 	announce: (message: string) => void;
 	onRemove: (id: string) => void;
 	onChange: (ids: string[]) => void;
 }) {
 	const ids = tokens.map((token) => token.id);
+	const gap = CHIP_GAP[variant];
 	const [row, setRow] = React.useState({ width: 0, rtl: false });
+	/** How much taller the row is with one chip moved, counting [+] after the last. */
+	const growthOf = (from: number, to: number) => {
+		const items = [
+			...(rowRef.current?.querySelectorAll<HTMLElement>("[data-token-id], [role=combobox]") ?? []),
+		];
+		const widths = items.map((item) => item.getBoundingClientRect().width);
+		const lastRow = (order: number[]) => placeInRows(order, row.width, gap).at(-1)?.row ?? 0;
+		const added = lastRow(arrayMove(widths, from, to)) - lastRow(widths);
+		return Math.max(0, added) * ((items[0]?.offsetHeight ?? 0) + gap);
+	};
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
 		useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -337,22 +353,24 @@ export function SortableChips({
 						rtl: getComputedStyle(element).direction === "rtl",
 					});
 				}
-				onDraggingChange(true);
+				onDragChange({ growth: 0 });
 				drag.onDragStart(event);
 			}}
+			onDragOver={(event) => {
+				const to = event.over ? ids.indexOf(String(event.over.id)) : -1;
+				if (to >= 0) onDragChange({ growth: growthOf(ids.indexOf(String(event.active.id)), to) });
+				drag.onDragOver(event);
+			}}
 			onDragEnd={(event) => {
-				onDraggingChange(false);
+				onDragChange(null);
 				drag.onDragEnd(event);
 			}}
 			onDragCancel={(event) => {
-				onDraggingChange(false);
+				onDragChange(null);
 				drag.onDragCancel(event);
 			}}
 		>
-			<SortableContext
-				items={ids}
-				strategy={wrappingStrategy(row.width, CHIP_GAP[variant], row.rtl)}
-			>
+			<SortableContext items={ids} strategy={wrappingStrategy(row.width, gap, row.rtl)}>
 				{tokens.map((token) => (
 					<SortableChip
 						key={token.id}

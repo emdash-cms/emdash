@@ -10,6 +10,7 @@ import { cn } from "../../lib/utils.js";
 import {
 	CHIP_ROW,
 	CHIP_ROW_INSET,
+	type ChipDrag,
 	PlainChip,
 	RemovableChip,
 	SortableChips,
@@ -220,7 +221,7 @@ function EditableTokens({
 	const [message, setMessage] = React.useState("");
 	/** The chip that holds the control's Tab stop, or null for [+]. */
 	const [focusedId, setFocusedId] = React.useState<string | null>(null);
-	const [dragging, setDragging] = React.useState(false);
+	const [drag, setDrag] = React.useState<ChipDrag | null>(null);
 	const highlightedRef = React.useRef<string | undefined>(undefined);
 	/**
 	 * After Enter picks a match, the highlight stays on its row in the whole list. Another Enter
@@ -287,11 +288,15 @@ function EditableTokens({
 	/** The list's last height, which the loading state keeps so the menu doesn't collapse and regrow. */
 	const listRef = React.useRef<HTMLDivElement>(null);
 	const [listHeight, setListHeight] = React.useState(LOADING_HEIGHT);
-	React.useLayoutEffect(() => {
-		if (open && !waiting && listRef.current?.offsetHeight) {
-			setListHeight(listRef.current.offsetHeight);
-		}
-	}, [open, rowGroups, waiting]);
+	const popupRef = React.useRef<HTMLDivElement>(null);
+	/** The menu's tallest since it opened. A menu above [+] stays that tall, so the search at its
+	 * top doesn't move while the list gets shorter. */
+	const [tallest, setTallest] = React.useState(0);
+	/** Called just before the rows change, while the menu still shows the old ones. */
+	const measureMenu = () => {
+		if (listRef.current?.offsetHeight) setListHeight(listRef.current.offsetHeight);
+		setTallest((current) => Math.max(current, popupRef.current?.offsetHeight ?? 0));
+	};
 
 	/** Set by a change made here, so other people's changes stay quiet. */
 	const announceRef = React.useRef(false);
@@ -356,6 +361,7 @@ function EditableTokens({
 			return;
 		}
 		const submitted = query;
+		measureMenu();
 		setCreateError(null);
 		setCreating(true);
 		try {
@@ -392,6 +398,7 @@ function EditableTokens({
 			setQuery("");
 			setCreateError(null);
 			setSpent(false);
+			setTallest(0);
 			setMounted(true);
 			onOpen?.();
 		}
@@ -411,6 +418,7 @@ function EditableTokens({
 			if (document.activeElement === inputRef.current) inputRef.current?.select();
 			return;
 		}
+		measureMenu();
 		setQuery(next);
 	};
 
@@ -442,7 +450,7 @@ function EditableTokens({
 
 	const onRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		const row = rowRef.current;
-		if (!row || dragging || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (!row || drag || event.altKey || event.ctrlKey || event.metaKey) return;
 		// React also sends the keys pressed in the menu's portal here.
 		if (!(event.target instanceof HTMLElement) || !row.contains(event.target)) return;
 		if ((event.key === "Delete" || event.key === "Backspace") && focusedId !== null) {
@@ -474,6 +482,7 @@ function EditableTokens({
 			role="toolbar"
 			aria-label={label}
 			className={cn("relative flex min-w-0 flex-wrap items-center", CHIP_ROW[variant])}
+			style={{ paddingBottom: drag?.growth || undefined }}
 			onKeyDown={onRowKeyDown}
 			onFocus={(event) => {
 				if (!event.currentTarget.contains(event.target)) return;
@@ -501,7 +510,7 @@ function EditableTokens({
 					leadOf={leadOf}
 					focusedId={focusedId}
 					rowRef={rowRef}
-					onDraggingChange={setDragging}
+					onDragChange={setDrag}
 					announce={setMessage}
 					onRemove={removeToken}
 					onChange={onChange}
@@ -572,7 +581,7 @@ function EditableTokens({
 										empty && variant === "person" && "-ms-0.5",
 										empty && emptyLabel && "text-kumo-placeholder",
 										// The chips make room for the dragged one without it.
-										dragging && "invisible",
+										drag && "invisible",
 									)}
 								/>
 							}
@@ -604,9 +613,11 @@ function EditableTokens({
 						className="z-[100]"
 					>
 						<ComboboxPrimitive.Popup
+							ref={popupRef}
 							aria-label={label}
+							style={{ "--tallest": `${tallest}px` } as React.CSSProperties}
 							className={cn(
-								"flex max-h-(--available-height) w-72 max-w-(--available-width) flex-col overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-line outline-none",
+								"flex max-h-(--available-height) data-[side=top]:min-h-[min(var(--tallest),var(--available-height))] w-72 max-w-(--available-width) flex-col overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-line outline-none",
 								animated &&
 									"origin-(--transform-origin) transition-[scale,opacity] duration-150 ease-emdash data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:data-starting-style:scale-100",
 							)}
@@ -627,78 +638,80 @@ function EditableTokens({
 									</span>
 								)}
 							</div>
-							<ComboboxPrimitive.Empty className="empty:hidden">
-								{(waiting || settled) && (
-									<p
-										className="px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle"
-										style={waiting ? { minHeight: listHeight } : undefined}
-									>
-										{creating
-											? t`Creating…`
-											: waiting
-												? t`Loading…`
-												: needle
-													? t`No matches`
-													: create?.length
-														? t`Type a name to create one`
-														: t`Nothing to choose from yet`}
-									</p>
-								)}
-							</ComboboxPrimitive.Empty>
-							<Combobox.List
-								ref={listRef}
-								className="emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden"
-							>
-								{(group: RowGroup) => (
-									<ComboboxPrimitive.Group
-										key={group.id}
-										items={group.items}
-										className={cn(
-											group.id === CREATE_ROWS &&
-												"-mx-1 mt-1 border-t border-kumo-hairline px-1 pt-1 first:mt-0 first:border-t-0 first:pt-0",
-										)}
-									>
-										{group.label !== null && (
-											<Combobox.GroupLabel className="mx-0 flex h-7 items-end px-2 py-0 pb-1 text-xs leading-4 font-medium">
-												<bdi className="truncate">{group.label}</bdi>
-											</Combobox.GroupLabel>
-										)}
-										<Combobox.Collection>
-											{(id: string) => {
-												const createRow = createRows.get(id);
-												const option = createRow ?? optionById.get(id);
-												if (!option) return null;
-												return (
-													<Combobox.Item
-														key={id}
-														value={id}
-														disabled={!createRow && full && !ids.includes(id)}
-														title={[option.label, option.hint].filter(Boolean).join(" · ")}
-														className={cn(
-															"mx-0 h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-0 text-[13px] leading-5 pointer-coarse:h-10",
-															// It never has a check mark, so its text takes that column too.
-															createRow && "grid-cols-[minmax(0,1fr)]",
-															spent && "data-highlighted:bg-transparent",
-														)}
-													>
-														<OptionRow
-															option={option}
-															lead={
-																createRow ? (
-																	<Plus className="size-3.5" aria-hidden="true" />
-																) : (
-																	leadOf(option)
-																)
-															}
-															filtered={needle !== ""}
-														/>
-													</Combobox.Item>
-												);
-											}}
-										</Combobox.Collection>
-									</ComboboxPrimitive.Group>
-								)}
-							</Combobox.List>
+							<div className="flex min-h-0 grow flex-col">
+								<ComboboxPrimitive.Empty className="empty:hidden">
+									{(waiting || settled) && (
+										<p
+											className="px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle"
+											style={waiting ? { minHeight: listHeight } : undefined}
+										>
+											{creating
+												? t`Creating…`
+												: waiting
+													? t`Loading…`
+													: needle
+														? t`No matches`
+														: create?.length
+															? t`Type a name to create one`
+															: t`Nothing to choose from yet`}
+										</p>
+									)}
+								</ComboboxPrimitive.Empty>
+								<Combobox.List
+									ref={listRef}
+									className="emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden"
+								>
+									{(group: RowGroup) => (
+										<ComboboxPrimitive.Group
+											key={group.id}
+											items={group.items}
+											className={cn(
+												group.id === CREATE_ROWS &&
+													"-mx-1 mt-1 border-t border-kumo-hairline px-1 pt-1 first:mt-0 first:border-t-0 first:pt-0",
+											)}
+										>
+											{group.label !== null && (
+												<Combobox.GroupLabel className="mx-0 flex h-7 items-end px-2 py-0 pb-1 text-xs leading-4 font-medium">
+													<bdi className="truncate">{group.label}</bdi>
+												</Combobox.GroupLabel>
+											)}
+											<Combobox.Collection>
+												{(id: string) => {
+													const createRow = createRows.get(id);
+													const option = createRow ?? optionById.get(id);
+													if (!option) return null;
+													return (
+														<Combobox.Item
+															key={id}
+															value={id}
+															disabled={!createRow && full && !ids.includes(id)}
+															title={[option.label, option.hint].filter(Boolean).join(" · ")}
+															className={cn(
+																"mx-0 h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-0 text-[13px] leading-5 pointer-coarse:h-10",
+																// It never has a check mark, so its text takes that column too.
+																createRow && "grid-cols-[minmax(0,1fr)]",
+																spent && "data-highlighted:bg-transparent",
+															)}
+														>
+															<OptionRow
+																option={option}
+																lead={
+																	createRow ? (
+																		<Plus className="size-3.5" aria-hidden="true" />
+																	) : (
+																		leadOf(option)
+																	)
+																}
+																filtered={needle !== ""}
+															/>
+														</Combobox.Item>
+													);
+												}}
+											</Combobox.Collection>
+										</ComboboxPrimitive.Group>
+									)}
+								</Combobox.List>
+							</div>
 							{createError !== null && (
 								<MenuNote role="alert" tone="error">
 									{createError}
