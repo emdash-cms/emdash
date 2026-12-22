@@ -435,7 +435,7 @@ describe("Settings → Sidebars", () => {
 			"Publish",
 			"URL & language",
 			"Reading timeInsights plugin",
-			"Revisions",
+			"RevisionsOpens as a tab",
 		]);
 		await expect.element(screen.getByText("Insights plugin")).toBeVisible();
 		await expect

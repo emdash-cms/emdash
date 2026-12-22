@@ -157,7 +157,8 @@ export type EditorSectionEntry =
 			readonly label: MessageDescriptor | string;
 	  };
 
-const DETAILS_SECTION_LABEL: MessageDescriptor = msg`Details`;
+/** In a list of every collection's sections, where the editor names it after the collection. */
+const DETAILS_SECTION_LABEL: MessageDescriptor = msg`Entry details`;
 
 /**
  * Details and the group sections of every collection's settings panel. Groups that share an ID
