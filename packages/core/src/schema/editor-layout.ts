@@ -554,7 +554,11 @@ class LayoutValidator {
 		const seen = new Set<string>();
 		const checkField = (slug: string, groupId: string | null): string | undefined => {
 			const field = this.fields.bySlug.get(slug);
-			if (!field) return this.notAField(place, slug);
+			if (!field) {
+				return isHeaderPart(slug)
+					? `editorLayout.${place} cannot include "${slug}": header parts show only in the header, and the settings panel already has the entry's terms, bylines and date`
+					: this.notAField(place, slug);
+			}
 			if (slug === this.fields.title) {
 				return `editorLayout.${place} cannot include "${slug}": it is the title field and always shows in the header`;
 			}
@@ -572,8 +576,9 @@ class LayoutValidator {
 				if (message) return message;
 				continue;
 			}
-			if (!isGroupShape(item))
-				return `editorLayout.${place} item ${index} is not a field slug or a group`;
+			if (!isGroupShape(item)) {
+				return `editorLayout.${place} item ${index} is not a field slug or a group like {"id":"inventory","label":"Inventory","fields":["sku","stock"]}`;
+			}
 			const { id, label, fields } = item;
 			if (!SLUG_PATTERN.test(id)) {
 				return `editorLayout.${place} group id "${id}" must use lowercase letters, digits and underscores, starting with a letter`;

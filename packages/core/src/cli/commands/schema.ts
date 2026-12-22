@@ -133,7 +133,9 @@ const updateCommand = defineCommand({
 		"editor-layout": {
 			type: "string",
 			description:
-				'Editor layout keys as JSON, such as \'{"panel":["featured"]}\'. A key set to null returns to its default; null removes the whole setting',
+				"Where each field shows in the content editor, as JSON with any of these keys: " +
+				'{"header":["terms:tag","title","bylines","publishedAt","readingTime"],"page":["content"],"panel":["featured",{"id":"inventory","label":"Inventory","fields":["sku"]}],"body":"content"}. ' +
+				"A key set to null returns to its default; null removes the whole setting",
 		},
 		"title-field": {
 			type: "string",

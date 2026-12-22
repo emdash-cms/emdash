@@ -331,7 +331,15 @@ describeEachDialect("schema API editor layout", (dialect) => {
 				cause: "an unknown item",
 				slug: "projects",
 				editorLayout: { panel: ["featured", { field: "sku", width: "half" }] },
-				message: "editorLayout.panel item 1 is not a field slug or a group",
+				message:
+					'editorLayout.panel item 1 is not a field slug or a group like {"id":"inventory","label":"Inventory","fields":["sku","stock"]}',
+			},
+			{
+				cause: "a header part on the page",
+				slug: "posts",
+				editorLayout: { page: ["content", "terms:tag"] },
+				message:
+					'editorLayout.page cannot include "terms:tag": header parts show only in the header, and the settings panel already has the entry\'s terms, bylines and date',
 			},
 			{
 				cause: "overlapping terms",
