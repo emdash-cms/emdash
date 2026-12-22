@@ -298,6 +298,26 @@ const cases: ResolverCase[] = [
 				{
 					item: "readingTime",
 					reason:
+						"This collection has no body to measure. Add a Portable Text field and set editorLayout.body to it.",
+				},
+			],
+		},
+	},
+	{
+		name: "readingTime without a body or a field named content",
+		fields: [field("title", "string")],
+		editorLayout: { header: ["title", "readingTime"] },
+		expected: {
+			title: "title",
+			body: null,
+			header: ["title"],
+			page: [],
+			panel: [],
+			source: { ...defaults, header: "explicit" },
+			notShown: [
+				{
+					item: "readingTime",
+					reason:
 						'This collection has no body to measure. Add a Portable Text field named "content".',
 				},
 			],

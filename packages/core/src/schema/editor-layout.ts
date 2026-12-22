@@ -206,9 +206,13 @@ class LayoutFields {
 		const candidates = this.ordered
 			.map((field) => field.slug)
 			.filter((slug) => this.isBodyCandidate(slug));
-		return candidates.length > 0
-			? `This collection has no body to measure. Set editorLayout.body to its Portable Text field: ${candidates.join(" or ")}.`
-			: 'This collection has no body to measure. Add a Portable Text field named "content".';
+		const next =
+			candidates.length > 0
+				? `Set editorLayout.body to its Portable Text field: ${candidates.join(" or ")}.`
+				: this.bySlug.has("content")
+					? "Add a Portable Text field and set editorLayout.body to it."
+					: 'Add a Portable Text field named "content".';
+		return `This collection has no body to measure. ${next}`;
 	}
 
 	headerAccepts(slug: string): boolean {
