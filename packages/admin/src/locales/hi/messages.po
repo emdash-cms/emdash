@@ -162,6 +162,10 @@ msgstr "\"{0}\" को इस मेनू से हटा दिया जा�
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "\"{0}\" को इस विजेट क्षेत्र से हटा दिया जाएगा। इस एक्शन को वापस नहीं किया जा सकता।"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr "(संपादित)"
@@ -655,7 +659,7 @@ msgstr "{base} से: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# अक्षर} other {# अक्षर}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} पेजिनेशन"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {# फ़ाइल अभी अपलोड 
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} आइटम} other {#{1} आइटम}}"
 
@@ -856,7 +860,7 @@ msgstr "{lateness} देर से"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# \"{searchQuery}\" से मेल खाने वाला आइटम} other {# \"{searchQuery}\" से मेल खाने वाले आइटम}}"
 
@@ -978,6 +982,10 @@ msgstr "{name} को नहीं हटाया गया"
 msgid "{name}: this site already has some"
 msgstr "{name}: इस साइट पर कुछ पहले से मौजूद हैं"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {# नया कलेक्शन बनाया जाएगा} other {# नए कलेक्शन बनाए जाएंगे}}"
@@ -1078,31 +1086,31 @@ msgstr "{rows} × {columns} टेबल पेस्ट की गई"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# चयनित} other {# चयनित}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {# आइटम को कूड़ेदान में ले जाएं? आप इसे बाद में पुनर्स्थापित कर सकते हैं।} other {# आइटम को कूड़ेदान में ले जाएं? आप उन्हें बाद में पुनर्स्थापित कर सकते हैं।}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {# आइटम प्रकाशित करें?} other {# आइटम प्रकाशित करें?}}"
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {# आइटम को ड्राफ़्ट पर सेट करें?} other {# आइटम को ड्राफ़्ट पर सेट करें?}}"
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {इससे इसका शेड्यूल हट जाता है और यह तुरंत प्रकाशित हो जाता है।} other {इससे इनके शेड्यूल हट जाते हैं और ये तुरंत प्रकाशित हो जाते हैं।}}"
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {इससे इसका शेड्यूल हट जाता है। जब तक आप इसे फिर से प्रकाशित नहीं करते, विज़िटर्स इसे नहीं देख पाएँगे।} other {इससे इनके शेड्यूल हट जाते हैं। जब तक आप इन्हें फिर से प्रकाशित नहीं करते, विज़िटर्स इन्हें नहीं देख पाएँगे।}}"
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {विज़िटर्स इसे तुरंत देख पाएँगे।} other {विज़िटर्स इन्हें तुरंत देख पाएँगे।}}"
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {जब तक आप इसे फिर से प्रकाशित नहीं करते, विज़िटर्स इसे नहीं देख पाएँगे।} other {जब तक आप इन्हें फिर से प्रकाशित नहीं करते, विज़िटर्स इन्हें नहीं देख पाएँगे।}}"
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# ठीक करना है। समस्य�
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# ठीक करना है} other {# ठीक करने हैं}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# आइटम} other {# आइटम}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• आपके कंटेंट के URL स्वचालित 
 msgid "← Back"
 msgstr "← वापस"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1563,8 +1576,8 @@ msgstr "एसीएफ फील्ड्स"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "{0} के लिए एक्शन"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "{title} के लिए एक्शन"
 
@@ -1630,7 +1643,7 @@ msgstr "जोड़ना"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "लिंक जोड़ें"
 msgid "Add MIME type or extension"
 msgstr "MIME प्रकार या एक्सटेंशन जोड़ें"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "नया जोड़ो"
 
@@ -1888,7 +1901,7 @@ msgstr "उप-फ़ील्ड जोड़ें"
 msgid "Add tag"
 msgstr "टैग जोड़ें"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "शब्द जोड़ें"
 
@@ -2088,7 +2101,7 @@ msgstr "दाएँ संरेखित करें"
 msgid "Alignment"
 msgstr "संरेखण"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "सभी"
 
@@ -2103,8 +2116,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "सभी लेखक"
 
@@ -2142,7 +2155,7 @@ msgstr "सभी भूमिकाएँ"
 msgid "All sources"
 msgstr "सभी सोर्स"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "सभी स्थितियाँ"
@@ -2469,7 +2482,7 @@ msgstr "इस निर्यात को स्वीकृत करें?"
 msgid "Approve this import?"
 msgstr "इस आयात को स्वीकृत करें?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "उस डिवाइस के चेहरे, फ़िंगरप्रिंट, PIN या पासकोड से स्वीकृत करें।"
 
@@ -2489,7 +2502,7 @@ msgstr "स्वीकृत किया जा रहा है…"
 msgid "Arbitrary JSON data"
 msgstr "मनमाना JSON डेटा"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "संग्रहीत"
@@ -2522,7 +2535,7 @@ msgstr "क्या आप वाकई इस मेनू को हटान
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "एक व्यवस्थापक के रूप में, आप उपयोगकर्ता अनुभाग से अन्य उपयोगकर्ताओं को आमंत्रित कर सकते हैं।"
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "आरोही"
 
@@ -2574,8 +2587,8 @@ msgid "Audio"
 msgstr "ऑडियो"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "ऑथेंटिकेशन एरर: {0}"
 
@@ -2583,7 +2596,7 @@ msgstr "ऑथेंटिकेशन एरर: {0}"
 msgid "Authentication error: {error}"
 msgstr "ऑथेंटिकेशन एरर: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "ऑथेंटिकेशन असफल रहा"
 
@@ -2592,7 +2605,7 @@ msgstr "ऑथेंटिकेशन असफल रहा"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "ऑथेंटिकेशन एक बाहरी प्रदाता ({0}) द्वारा प्रबंधित किया जाता है। बाहरी ऑथेंटिकेशन का उपयोग करते समय पासकी सेटिंग्स उपलब्ध नहीं होती हैं।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "ऑथेंटिकेशन रद्द कर दिया गया था या समय समाप्त हो गया था. कृपया पुन: प्रयास करें।"
 
@@ -2719,10 +2732,10 @@ msgstr "अवतार"
 msgid "visualEditing.back"
 msgstr "वापस"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3001,6 +3014,7 @@ msgstr "बायलाइन अपडेट की गई"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3338,7 +3352,7 @@ msgstr "टाइटल बदला गया"
 msgid "Changed:"
 msgstr "बदला गया:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "बदलाव का"
 
@@ -3445,7 +3459,7 @@ msgstr "संदर्भ जाँचे जा रहे हैं"
 msgid "Checking the package"
 msgstr "पैकेज जाँचा जा रहा है"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "इस डिवाइस पर पासकी समर्थन जाँचा जा रहा है..."
 
@@ -3472,7 +3486,7 @@ msgstr "कोई कलेक्शन चुनें।"
 msgid "Choose a content type."
 msgstr "कोई कंटेंट टाइप चुनें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "इस डिवाइस पर, किसी अन्य डिवाइस पर कोई क्रेडेंशियल मैनेजर, या कोई सुरक्षा कुंजी चुनें।"
 
@@ -3480,8 +3494,8 @@ msgstr "इस डिवाइस पर, किसी अन्य डिवा
 msgid "Choose a date"
 msgstr "तारीख चुनें"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "तारीख सीमा चुनें"
 
@@ -3522,7 +3536,7 @@ msgstr "लाइब्रेरी से कोई वीडियो चु�
 msgid "Choose an image from the library or upload a new one."
 msgstr "लाइब्रेरी से कोई छवि चुनें या नई अपलोड करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "कोई अन्य विकल्प चुनें"
 
@@ -3608,7 +3622,7 @@ msgstr "चुनें…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "बायलाइन चुनने पर यह स्वचालित श्रेय बदल जाएगा।"
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "स्पष्ट"
@@ -3620,7 +3634,7 @@ msgstr "पूर्ण हुए साफ़ करें"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3746,7 +3760,7 @@ msgstr "कोड"
 msgid "Code Block"
 msgstr "कोड ब्लॉक"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "कोड ब्लॉक क्रियाएँ"
 
@@ -4211,11 +4225,11 @@ msgstr "आयात के लिए जारी रखें"
 msgid "Continue with {0}."
 msgstr "{0} के साथ आगे बढ़ें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "किसी अन्य डिवाइस के साथ जारी रखें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "सुरक्षा कुंजी के साथ जारी रखें"
 
@@ -4226,8 +4240,8 @@ msgstr "योगदानकर्ता"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4260,12 @@ msgstr "कॉपी करें"
 msgid "Copy {label}"
 msgstr "{label} कॉपी करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "कोड कॉपी करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "कॉपी करना असफल रहा"
 
@@ -4610,7 +4624,7 @@ msgstr "वर्डप्रेस में एक बनाएं: उपय�
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "यहाँ की एंट्रीज़ को किसी अन्य कंटेंट टाइप की एंट्रीज़ से जोड़ने के लिए एक बनाएं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "पासकी बनाएं"
 
@@ -4682,7 +4696,7 @@ msgstr "अपना खाता बनाएं"
 msgid "Create your first content type"
 msgstr "अपना पहला कंटेंट टाइप बनाएं"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "अपना पहला बनाएं"
 
@@ -4707,7 +4721,7 @@ msgstr "वर्गीकरण संबंधी शर्तें बना
 msgid "Create, update, delete content"
 msgstr "कंटेंट बनाएँ, अद्यतन करें, हटाएँ"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "डेटाबेस में मैनेज की जाने वाली डेफ़िनिशन, जो ब्लॉक्स फ़ील्ड में इस्तेमाल के लिए उपलब्ध हैं।"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "तारीख"
 
@@ -4890,7 +4904,7 @@ msgstr "दिनांक और समय चयनकर्ता"
 msgid "Date column source"
 msgstr "तारीख कॉलम का सोर्स"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "फ़िल्टर करने के लिए दिनांक फ़ील्ड"
 
@@ -4898,7 +4912,7 @@ msgstr "फ़िल्टर करने के लिए दिनांक �
 msgid "Date Format"
 msgstr "तारिख का प्रारूप"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "तारीख सीमा"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "मेनू आइटम हटाएँ?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "स्थायी रूप से हटाएँ"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "स्थायी रूप से हटाएँ"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "स्थायी रूप से हटाएँ?"
 
@@ -5191,7 +5205,7 @@ msgstr "विजेट क्षेत्र हटाएँ?"
 msgid "Delete widget?"
 msgstr "विजेट हटाएँ?"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "हटाए गए"
 
@@ -5223,7 +5237,7 @@ msgstr "\"{0}\" को हटाने से सभी बायलाइन �
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "पदावनत..."
 msgid "Deny"
 msgstr "अस्वीकार करना"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "अवरोही"
 
@@ -5313,7 +5327,7 @@ msgid "Describe what this section is for..."
 msgstr "बताएं कि यह अनुभाग किस लिए है..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,7 +5579,7 @@ msgstr "मैप न करें"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "ड्राफ़्ट"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "ड्राफ़्ट"
@@ -5751,7 +5765,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "{label} को छोड़ा गया।"
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5795,7 @@ msgstr "जैसे आयात, ब्लॉग"
 msgid "e.g., CI/CD Pipeline"
 msgstr "उदाहरण के लिए, सीआई/सीडी पाइपलाइन"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "उदाहरण के लिए, मैकबुक प्रो, आईफोन"
 
@@ -5802,7 +5816,7 @@ msgstr "पथ के प्रत्येक सेगमेंट में �
 msgid "Earliest saved version"
 msgstr "सबसे पहले सेव किया गया वर्शन"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6220,7 +6234,7 @@ msgstr "EmDash एक्सपोर्टर प्लगइन का पत�
 msgid "EmDash is scanning existing content."
 msgstr "EmDash मौजूदा कंटेंट स्कैन कर रहा है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash को आपका PIN, पासवर्ड या बायोमेट्रिक जानकारी कभी नहीं मिलती।"
 
@@ -6813,7 +6827,7 @@ msgstr "बैकअप बनाने में असफल"
 msgid "Failed to create block type"
 msgstr "ब्लॉक टाइप बनाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "बायलाइन बनाने में असफल"
 
@@ -6821,7 +6835,7 @@ msgstr "बायलाइन बनाने में असफल"
 msgid "Failed to create byline field"
 msgstr "बायलाइन फ़ील्ड बनाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "बायलाइन अनुवाद बनाने में असफल"
 
@@ -6907,7 +6921,7 @@ msgstr "अनुमत डोमेन को हटाने में अस�
 msgid "Failed to delete backup"
 msgstr "बैकअप हटाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "बायलाइन हटाने में असफल"
 
@@ -7086,15 +7100,15 @@ msgstr "ब्लॉक टाइप लाने में असफल"
 msgid "Failed to fetch block types"
 msgstr "ब्लॉक टाइप लाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "बायलाइन लाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "बायलाइन के अनुवाद लाने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "बायलाइन लाने में असफल"
 
@@ -7731,7 +7745,7 @@ msgstr "बैकअप सेटिंग अपडेट करने मे�
 msgid "Failed to update block type"
 msgstr "ब्लॉक टाइप अपडेट करने में असफल"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "बायलाइन अपडेट करने में असफल"
 
@@ -7841,7 +7855,7 @@ msgstr "मीडिया अपलोड करने में असफल"
 msgid "Failed to upload to provider"
 msgstr "प्रदाता पर अपलोड करने में असफल"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "ऑथेंटिकेशन सत्यापित करने में असफल"
 
@@ -7849,11 +7863,11 @@ msgstr "ऑथेंटिकेशन सत्यापित करने म
 msgid "Failed to verify plugin"
 msgstr "प्लगइन सत्यापित करने में असफल"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "पंजीकरण सत्यापित करने में असफल"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "अक्सर पूछे जाने वाले प्रश्न"
 
@@ -7970,7 +7984,7 @@ msgstr "डिस्प्ले नाम से भरा गया है। 
 msgid "Filter"
 msgstr "फ़िल्टर"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "लेखक द्वारा फ़िल्टर करें"
 
@@ -7986,7 +8000,7 @@ msgstr "क्षमता के अनुसार फ़िल्टर क�
 msgid "Filter by collection"
 msgstr "कलेक्शन के अनुसार फ़िल्टर करें"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "तारीख़ की रेंज के अनुसार फ़िल्टर करें: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "भूमिका के अनुसार फ़िल्टर क�
 msgid "Filter by source"
 msgstr "सोर्स के अनुसार फ़िल्टर करें"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "स्थिति के अनुसार फ़िल्टर करें"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "फ़्रीफ़ॉर्म"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "{0} से"
 
@@ -8216,7 +8230,7 @@ msgstr "इस मेनू को नया लेबल दें।"
 msgid "Give this navigation a label and a site identifier."
 msgstr "इस नेविगेशन को एक लेबल और एक साइट पहचानकर्ता दें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "इस पासकी को बाद में पहचानने में मदद के लिए एक नाम दें।"
 
@@ -8560,7 +8574,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "मैंने ये चरण पूरे कर लिए हैं और मुझे स्पष्ट है कि ट्रैकिंग बंद नहीं की जा सकती।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "मैंने इसे सेट अप कर लिया है - फिर से जाँचें"
 
@@ -8845,7 +8859,7 @@ msgstr ""
 msgid "In trash"
 msgstr "ट्रैश में"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows सेटिंग्स में Accounts खोलें, फिर Sign-in options पर जाएँ और एक PIN सेट करें। फ़िंगरप्रिंट और फेस रिकग्निशन वैकल्पिक हैं।"
 
@@ -8963,7 +8977,7 @@ msgstr "HTML डालें"
 msgid "Insert image"
 msgstr "इमेज डालें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "जब ब्राउज़र पूछे तो अपनी सुरक्षा कुंजी लगाएँ या टैप करें।"
 
@@ -9009,7 +9023,7 @@ msgstr "इंस्टॉल अवरुद्ध है"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "अपनी वर्डप्रेस साइट पर EmDash एक्सपोर्टर प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "इंस्टालेशन"
 
@@ -9124,7 +9138,7 @@ msgstr "जब कोई ऐसा व्यक्ति एंट्री क�
 msgid "It has formatting this editor can’t keep."
 msgstr "इसमें ऐसी फ़ॉर्मेटिंग है जिसे यह संपादक बरकरार नहीं रख सकता।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "यह सुरक्षित सिस्टम प्रॉम्प्ट में आपके द्वारा चुने गए ऑथेंटिकेटर या क्रेडेंशियल मैनेजर द्वारा सहेजा जाता है।"
 
@@ -9314,7 +9328,7 @@ msgstr "लेबल (एकवचन)"
 msgid "Landscape"
 msgstr "लैंडस्केप"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9566,8 +9580,8 @@ msgstr "लाइव देखें"
 msgid "Load more"
 msgstr "और लोड करें"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "उपयोग लोड हो रहा है"
 msgid "Loading widgets..."
 msgstr "विजेट लोड हो रहे हैं..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "स्थानीय समय"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "स्थान"
@@ -10295,7 +10309,7 @@ msgstr "इस लिंक से एक से अधिक पोस्ट �
 msgid "Most Popular"
 msgstr "सबसे लोकप्रिय"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "\"{title}\" को कूड़ेदान में ले जाएँ? आप इसे बाद में पुनर्स्थापित कर सकते हैं."
 
@@ -10355,21 +10369,21 @@ msgstr "सबसे नीचे ले जाएँ"
 msgid "Move to top"
 msgstr "सबसे ऊपर ले जाएँ"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "कूड़ेदान में ले जाएं"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "कूड़ेदान में ले जाएं"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "कूड़ेदान में ले जाएं?"
@@ -10484,7 +10498,7 @@ msgstr "{label} को ले जाना रद्द किया गया�
 msgid "Moving from another EmDash site?"
 msgstr "किसी अन्य EmDash साइट से ट्रांसफ़र कर रहे हैं?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "ट्रैश में ले जाया जा रहा है..."
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "अगला महीना"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10715,16 @@ msgid "Next screenshot"
 msgstr "अगला स्क्रीनशॉट"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "अगले चरण में, {0} खुलेगा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "अगले चरण में, ब्राउज़र की पासकी विंडो खुलेगी"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "नहीं (अनुवादों में साझा)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "अभी तक कोई {0} नहीं।"
 
@@ -10758,7 +10772,7 @@ msgstr "कोई ब्लॉक प्रकार परिभाषित �
 msgid "No blocks yet"
 msgstr "अभी कोई ब्लॉक नहीं"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "कोई अंतर्निहित पासकी ऑथेंटिकेटर नहीं मिला"
 
@@ -10950,11 +10964,11 @@ msgstr "कोई लिंक किया हुआ उपयोगकर्�
 msgid "No loaded entries match these filters"
 msgstr "इन फ़िल्टर्स से कोई लोड की गई एंट्री मेल नहीं खाती"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "कोई मेल नहीं"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "कोई मिलान नहीं। “{freeFormLanguage}” का उपयोग करने के लिए Enter दबाएँ।"
 
@@ -10979,7 +10993,7 @@ msgstr "कोई मेल खाने वाला कंटेंट नह�
 msgid "No matching media"
 msgstr "कोई मेल खाता मीडिया नहीं"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "इस खाते के लिए कोई मेल खाती पासकी नहीं मिली."
 
@@ -11088,8 +11102,8 @@ msgstr "अभी कोई रिलेशन नहीं।"
 msgid "No results"
 msgstr "कोई परिणाम नहीं"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "\"{activeSearch}\" के लिए कोई परिणाम नहीं"
 
@@ -11148,7 +11162,7 @@ msgstr "अभी कोई संस्करण नहीं"
 msgid "No widget areas yet. Create one to get started."
 msgstr "अभी तक कोई विजेट क्षेत्र नहीं. आरंभ करने के लिए एक बनाएं."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "कोई Windows Hello ऑथेंटिकेटर नहीं मिला"
 
@@ -11200,7 +11214,7 @@ msgstr "सहेजा नहीं गया"
 msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11415,7 +11429,7 @@ msgstr "डैशबोर्ड खोलें"
 msgid "Open the sign-in page at the new address:"
 msgstr "नए पते पर साइन-इन पेज खोलें:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows सेटिंग्स खोलें"
 
@@ -11496,7 +11510,7 @@ msgstr "या एक निर्यात फ़ाइल अपलोड क�
 msgid "or upload directly"
 msgstr "या सीधे अपलोड करें"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "क्रम"
 
@@ -11644,7 +11658,7 @@ msgstr "उत्तीर्ण"
 msgid "Passkey added successfully"
 msgstr "पासकी सफलतापूर्वक जोड़ा गया"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "पासकी बन गई"
 
@@ -11653,11 +11667,11 @@ msgstr "पासकी बन गई"
 msgid "Passkey name"
 msgstr "पासकी नाम"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "पासकी नाम (वैकल्पिक)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "पासकी सफलतापूर्वक पंजीकृत!"
 
@@ -11687,8 +11701,8 @@ msgstr "पासकीज़ आपके खाते में साइन �
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "पुराने पते की पासकी वहाँ काम नहीं करतीं। ईमेल लिंक से साइन इन करें, फिर सुरक्षा सेटिंग्स में एक पासकी जोड़ें।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "यहां पासकी उपलब्ध नहीं हैं"
 
@@ -11817,7 +11831,7 @@ msgstr "प्रति पेज"
 msgid "Period"
 msgstr "अवधि"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "\"{title}\" को स्थायी रूप से हटाएं? इसे असंपादित नहीं किया जा सकता है।"
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "पिछला महीना"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "प्रकाशन दिनांक"
 msgid "visualEditing.publish"
 msgstr "प्रकाशित करें"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "प्रकाशित"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12642,11 +12656,11 @@ msgstr "पासकी पंजीकृत करें"
 msgid "Registered user"
 msgstr "पंजीकृत उपयोगकर्ता"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "पंजीकरण असफल रहा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "पंजीकरण रद्द कर दिया गया था या समय समाप्त हो गया था. कृपया पुन: प्रयास करें।"
 
@@ -13265,7 +13279,7 @@ msgstr "प्रकाशक हैंडल सत्यापित किय
 msgid "Restart numbering"
 msgstr "क्रमांकन फिर से शुरू करें"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13357,8 @@ msgstr "{0} पुनः प्रयास करें"
 msgid "Retry cache refresh"
 msgstr "कैश रीफ़्रेश का पुनः प्रयास करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "कॉपी पुनः प्रयास करें"
 
@@ -13724,7 +13738,7 @@ msgstr "एस.बी.ओ.एम"
 msgid "SBOM · {0}"
 msgstr "एसबीओएम · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "इसे पास के फ़ोन या टैबलेट से स्कैन करें।"
 
@@ -13752,7 +13766,7 @@ msgstr "शेड्यूल हटाया गया"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "खोज"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "खोजें {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "खोजें {0}..."
 
@@ -13943,7 +13957,7 @@ msgstr "खोज असफल रही। अपना कनेक्शन �
 msgid "Search folders"
 msgstr "फ़ोल्डर खोजें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "कोई भाषा खोजें…"
 
@@ -14096,7 +14110,7 @@ msgstr "सेक्शन लोड नहीं किए जा सके।"
 msgid "Secure your account"
 msgstr "अपने खाते को सुरक्षित करें"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14146,8 @@ msgstr "सुरक्षा ऑडिट पास हो गया"
 msgid "Security contacts"
 msgstr "सुरक्षा संपर्क"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "सुरक्षा एरर। सुनिश्चित करें कि आप सुरक्षित कनेक्शन पर हैं।"
 
@@ -14176,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "{label} चुनें"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "{title} चुनें"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "रिलीज़ सत्यापित करने से पहले उसे चुनें"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "इस पृष्ठ पर सभी का चयन करें"
 
@@ -14311,7 +14325,7 @@ msgstr "कमेंट करने के लिए एक ही पैरा
 msgid "Select text within one paragraph to comment on it"
 msgstr "कमेंट करने के लिए एक ही पैराग्राफ़ के भीतर टेक्स्ट चुनें"
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "एक बार में अधिकतम 50 पोस्ट चुनें।"
 
@@ -14467,11 +14481,11 @@ msgstr "इस छवि उदाहरण के लिए एक कस्ट
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "डॉक्यूमेंट में इस इमेज के लिए कस्टम चौड़ाई और ऊँचाई सेट करें। रीसेट करने पर मूल मीडिया आयाम उपयोग होते हैं। मूल मीडिया फ़ाइल अपरिवर्तित रहती है।"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "भाषा सेट करें"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "भाषा सेट करें (वर्तमान: {label})"
 
@@ -14483,9 +14497,9 @@ msgstr "भूमिका सेट करें"
 msgid "Set to 0 to never close comments automatically."
 msgstr "कमेंट स्वचालित रूप से कभी बंद न करने के लिए 0 पर सेट करें।"
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "ड्राफ्ट पर सेट करें"
 
@@ -14497,8 +14511,8 @@ msgstr "उपयोगकर्ताओं को ईमेल करने �
 msgid "Set up media usage tracking"
 msgstr "मीडिया उपयोग ट्रैकिंग सेट करें"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello सेट करें"
 
@@ -15009,19 +15023,19 @@ msgstr "किसी"
 msgid "Something went wrong"
 msgstr "कुछ गलत हो गया"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "क्रमबद्ध करें"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "इसके अनुसार क्रमबद्ध करें"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "{label} के अनुसार आरोही क्रम में क्रमबद्ध करें"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "{label} के अनुसार अवरोही क्रम में क्रमबद्ध करें"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS (पोर्ट 587)"
 msgid "State"
 msgstr "स्थिति"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15517,11 +15531,11 @@ msgstr "असिस्टेंट 15 मिनट के भीतर इस �
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "असिस्टेंट 15 मिनट के भीतर यह सटीक आयात एक बार शुरू कर सकता है। यह इस साइट के शुरुआती कंटेंट को विश्लेषण किए गए पैकेज से बदल देता है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "ब्राउज़र सटीक प्रॉम्प्ट को नियंत्रित करता है और कोई अन्य संगत तरीका पेश कर सकता है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "ब्राउज़र आमतौर पर एक QR कोड दिखाएगा।"
 
@@ -15559,7 +15573,7 @@ msgstr "रिलेशन बनने के बाद कंटेंट ट�
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "कंटेंट टाइप और स्लग तय हैं। प्रत्येक पक्ष का नाम और उसमें रखी जाने वाली एंट्रीज़ की संख्या तय नहीं हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "आपके द्वारा चुने गए फ़ोन या टैबलेट का क्रेडेंशियल मैनेजर इसे सहेजता है। EmDash को पासकी नहीं मिलती।"
 
@@ -15782,7 +15796,7 @@ msgstr "पैकेज का फ़ाइल इंडेक्स मान�
 msgid "The page you're looking for doesn't exist."
 msgstr "आप जिस पृष्ठ को खोज रहे हैं वह मौजूद नहीं है।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "पासकी आपकी भौतिक सुरक्षा कुंजी पर सहेजी जाती है और इसे संगत डिवाइस पर उपयोग किया जा सकता है।"
 
@@ -16287,7 +16301,7 @@ msgstr "इस पैकेज को ऐसी सुविधाओं की 
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "यह पैकेज EmDash के किसी नए या भिन्न संस्करण द्वारा बनाया गया था।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "यह पासकी इस डिवाइस पर पहले से ही पंजीकृत है।"
 
@@ -16514,9 +16528,9 @@ msgstr "समय {zoneName} में दिखाए गए हैं। आ�
 msgid "Timezone"
 msgstr "समयक्षेत्र"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "कचरा"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "कचरा"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "कचरा खाली है"
 
@@ -16685,7 +16699,7 @@ msgstr "कचरा खाली है"
 msgid "Trash is empty."
 msgstr "कचरा खाली है."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "ट्रैश पेजिनेशन"
 
@@ -16952,8 +16966,8 @@ msgstr "अनाम पासकी"
 msgid "visualEditing.unnamedUser"
 msgstr "बिना नाम का उपयोगकर्ता"
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "असमर्थित विजेट तत्व प्रकार: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "{0} तक"
 
@@ -17101,7 +17115,7 @@ msgstr "इस रीडायरेक्ट नियम को अद्य�
 msgid "Update to v{0}"
 msgstr "v{0} पर अद्यतन करें"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17358,7 +17372,7 @@ msgstr "587 (STARTTLS) या 465 (इम्प्लिसिट TLS) का �
 msgid "Use 63 characters or fewer."
 msgstr "63 या उससे कम अक्षरों का उपयोग करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "सुरक्षा कुंजी का उपयोग करें"
 
@@ -17366,11 +17380,11 @@ msgstr "सुरक्षा कुंजी का उपयोग करे�
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr ".jpg या .png जैसे मान्य इमेज एक्सटेंशन में समाप्त होने वाला URL उपयोग करें।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "कोई अन्य डिवाइस उपयोग करें"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "अंतिम दिनांक के रूप में उपयोग करें"
 
@@ -17400,7 +17414,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL उपयोग करें"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "साइन इन करने के लिए अपने डिवाइस के बायोमेट्रिक ऑथेंटिकेशन, सुरक्षा कुंजी या पिन का उपयोग करें।"
 
@@ -17537,8 +17551,8 @@ msgstr "आपका आमंत्रण सत्यापित किया
 msgid "Verifying your link..."
 msgstr "आपका लिंक सत्यापित किया जा रहा है..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "सत्यापन किया जा रहा है..."
@@ -17611,7 +17625,7 @@ msgstr "लाइव देखें"
 msgid "View mode"
 msgstr "दृश्य मोड"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "प्रकाशित देखें"
 
@@ -17628,7 +17642,7 @@ msgstr "साइट देखें"
 msgid "View source"
 msgstr "सोर्स देखें"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "spdx.org पर {license} लाइसेंस देखें"
 
@@ -17703,7 +17717,7 @@ msgstr "चेतावनियाँ"
 msgid "Was due"
 msgstr "निर्धारित समय था"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "हमने ब्राउज़र का पासकी प्रॉम्प्ट खोलने से पहले जाँच की ताकि आप चुन सकें कि आगे क्या होगा।"
 
@@ -17763,7 +17777,7 @@ msgstr "EmDash में आपका स्वागत है!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "प्रत्येक पक्ष को क्या कहा जाता है। ये इस रिलेशनशिप से जुड़े फ़ील्ड्स को नाम देते हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "आगे क्या होता है?"
 
@@ -17937,7 +17951,7 @@ msgstr "सेव करने पर साफ़ हो जाएगा"
 msgid "Will create"
 msgstr "बनाएगा"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello अभी भी इस ब्राउज़र के लिए उपलब्ध नहीं है। इसके बजाय आप कोई अन्य डिवाइस या सुरक्षा कुंजी आज़मा सकते हैं।"
 
@@ -18025,7 +18039,7 @@ msgstr "वाईएएमएल"
 msgid "Yearly"
 msgstr "सालाना"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18068,7 +18082,7 @@ msgstr "आप अभी भी ऊपर दिए गए निश्चित
 msgid "You can view and contribute to the site."
 msgstr "आप साइट को देख सकते हैं और उसमें योगदान कर सकते हैं।"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "आप बाद में सुरक्षा सेटिंग्स में पासकी देख सकते हैं, उनका नाम बदल सकते हैं या और पासकी जोड़ सकते हैं।"
 
@@ -18139,7 +18153,7 @@ msgstr "अब आप साइन इन करने के लिए इस �
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "आप <0>{0}</0> के रूप में शामिल होंगे"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "आपको अपने डिवाइस के बायोमेट्रिक ऑथेंटिकेशन, सुरक्षा कुंजी या पिन का उपयोग करने के लिए प्रेरित किया जाएगा।"
 
@@ -18193,8 +18207,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "आपका खाता सफलतापूर्वक बन गया है."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "आपका ब्राउज़र पासकीज़ का समर्थन नहीं करता. कृपया Chrome, Safari, Firefox, या Edge जैसे आधुनिक ब्राउज़र का उपयोग करें।"
 
@@ -18219,8 +18233,8 @@ msgstr "आपका क्रेडेंशियल मैनेजर, ज�
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "आपका क्रेडेंशियल मैनेजर, जैसे iCloud Keychain, इसे सहेजता है और इसे आपके अन्य डिवाइस के साथ सिंक कर सकता है।"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "आपका उपकरण आवश्यक सुरक्षा सुविधाओं का समर्थन नहीं करता."
 

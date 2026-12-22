@@ -162,6 +162,10 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
@@ -655,7 +659,7 @@ msgstr "{base}'ten: {0}'e"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# karakter} other {# karakter}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} sayfaları"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Yüklenmesi gereken # dosya kaldı. Bitirmek
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} öğe} other {#{1} öğe}}"
 
@@ -856,7 +860,7 @@ msgstr "{lateness} gecikti"
 msgid "{list} +{more}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {\"{searchQuery}\" ile eşleşen # öğe} other {\"{searchQuery}\" ile eşleşen # öğe}}"
 
@@ -978,6 +982,10 @@ msgstr ""
 msgid "{name}: this site already has some"
 msgstr "{name}: bu sitede zaten var"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {# yeni koleksiyon oluşturulacak} other {# yeni koleksiyon oluşturulacak}}"
@@ -1078,31 +1086,31 @@ msgstr "{rows} satır × {columns} sütunlu tablo yapıştırıldı"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# seçildi} other {# seçildi}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {# öğe çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz.} other {# öğe çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1167,7 +1175,7 @@ msgstr ""
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# öğe} other {# öğe}}"
 
@@ -1230,9 +1238,14 @@ msgstr "• İçeriğinizdeki URL'ler otomatik olarak güncellenir"
 msgid "← Back"
 msgstr "← Geri"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
+msgstr ""
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
@@ -1563,8 +1576,8 @@ msgstr "ACF Alanları"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr ""
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr ""
 
@@ -1630,7 +1643,7 @@ msgstr "Ekle"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "Bağlantı ekle"
 msgid "Add MIME type or extension"
 msgstr "MIME türü veya uzantısı ekleyin"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Yeni Ekle"
 
@@ -1888,7 +1901,7 @@ msgstr "Alt Alan Ekle"
 msgid "Add tag"
 msgstr "Etiket ekle"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Terim ekle"
 
@@ -2088,7 +2101,7 @@ msgstr "Sağa hizala"
 msgid "Alignment"
 msgstr "Hizalama"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Tüm"
 
@@ -2103,8 +2116,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Tüm yazarlar"
 
@@ -2142,7 +2155,7 @@ msgstr "Tüm roller"
 msgid "All sources"
 msgstr "Tüm kaynaklar"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Tüm durumlar"
@@ -2469,7 +2482,7 @@ msgstr "Bu dışa aktarma onaylansın mı?"
 msgid "Approve this import?"
 msgstr "Bu içe aktarma onaylansın mı?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "O cihazda yüz tanıma, parmak izi, PIN veya cihaz parolasıyla onaylayın."
 
@@ -2489,7 +2502,7 @@ msgstr "Onaylanıyor…"
 msgid "Arbitrary JSON data"
 msgstr "Rastgele JSON verileri"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Arşivlendi"
@@ -2522,7 +2535,7 @@ msgstr "Bu menüyü silmek istediğinizden emin misiniz? Bu aynı zamanda tüm m
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Yönetici olarak Kullanıcılar bölümünden diğer kullanıcıları davet edebilirsiniz."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr ""
 
@@ -2574,8 +2587,8 @@ msgid "Audio"
 msgstr "Ses"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Kimlik doğrulama hatası: {0}"
 
@@ -2583,7 +2596,7 @@ msgstr "Kimlik doğrulama hatası: {0}"
 msgid "Authentication error: {error}"
 msgstr "Kimlik doğrulama hatası: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Kimlik doğrulama başarısız oldu"
 
@@ -2592,7 +2605,7 @@ msgstr "Kimlik doğrulama başarısız oldu"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Kimlik doğrulama, harici bir sağlayıcı ({0}) tarafından yönetilir. Harici kimlik doğrulama kullanılırken geçiş anahtarı ayarları kullanılamaz."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Kimlik doğrulama iptal edildi veya zaman aşımına uğradı. Lütfen tekrar deneyin."
 
@@ -2719,10 +2732,10 @@ msgstr "avatar"
 msgid "visualEditing.back"
 msgstr "Geri"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3001,6 +3014,7 @@ msgstr "Yazar bilgisi güncellendi"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3338,7 +3352,7 @@ msgstr "Başlık değiştirildi"
 msgid "Changed:"
 msgstr "Değiştirilen:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Değişiklik günlüğü"
 
@@ -3445,7 +3459,7 @@ msgstr "Referanslar kontrol ediliyor"
 msgid "Checking the package"
 msgstr "Paket kontrol ediliyor"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Bu cihazın geçiş anahtarı desteği kontrol ediliyor..."
 
@@ -3472,7 +3486,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Bu cihazdaki bir kimlik bilgisi yöneticisini, başka bir cihazı veya güvenlik anahtarını seçin."
 
@@ -3480,8 +3494,8 @@ msgstr "Bu cihazdaki bir kimlik bilgisi yöneticisini, başka bir cihazı veya g
 msgid "Choose a date"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Tarih aralığı seçin"
 
@@ -3522,7 +3536,7 @@ msgstr "Kitaplıktan video seçin veya yeni bir video yükleyin."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Kitaplıktan bir görsel seçin veya yeni bir görsel yükleyin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Başka bir seçenek belirleyin"
 
@@ -3608,7 +3622,7 @@ msgstr "Seçin…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Seçtiğiniz yazar bilgisi otomatik atfın yerini alır."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Temizle"
@@ -3620,7 +3634,7 @@ msgstr "Tamamlananları temizle"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3746,7 +3760,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Kod Bloğu"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Kod bloğu işlemleri"
 
@@ -4211,11 +4225,11 @@ msgstr "İçe aktarmaya devam et"
 msgid "Continue with {0}."
 msgstr "{0} ile devam edin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Başka bir cihazla devam et"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Güvenlik anahtarıyla devam et"
 
@@ -4226,8 +4240,8 @@ msgstr "Katkıda Bulunan"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4260,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "{label} değerini kopyala"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kodu kopyala"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopyalama başarısız"
 
@@ -4610,7 +4624,7 @@ msgstr "WordPress'te bir tane oluşturun: Kullanıcılar → Profil → Uygulama
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Buradaki kayıtların başka bir içerik türündeki kayıtlara bağlanması için bir ilişki oluşturun."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Geçiş anahtarı oluştur"
 
@@ -4682,7 +4696,7 @@ msgstr "Hesabınızı oluşturun"
 msgid "Create your first content type"
 msgstr "İlk içerik türünüzü oluşturun"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "İlkini oluştur"
 
@@ -4707,7 +4721,7 @@ msgstr "Sınıflandırma terimlerini oluşturma, güncelleme ve silme"
 msgid "Create, update, delete content"
 msgstr "İçerik oluşturma, güncelleme, silme"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Veritabanında saklanan ve blok alanlarının kullanabildiği tanımlar."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Tarih"
 
@@ -4890,7 +4904,7 @@ msgstr "Tarih ve saat seçici"
 msgid "Date column source"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Filtrelenecek tarih alanı"
 
@@ -4898,7 +4912,7 @@ msgstr "Filtrelenecek tarih alanı"
 msgid "Date Format"
 msgstr "Tarih Formatı"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Tarih aralığı"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Kalıcı olarak sil"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Kalıcı Olarak Sil"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Kalıcı Olarak Silinsin mi?"
 
@@ -5191,7 +5205,7 @@ msgstr "Widget Alanı Silinsin mi?"
 msgid "Delete widget?"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Silindi"
 
@@ -5223,7 +5237,7 @@ msgstr "\"{0}\" silindiğinde tüm yazar bilgilerinde {1, plural, one {# saklana
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "Düşüyor..."
 msgid "Deny"
 msgstr "Reddet"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr ""
 
@@ -5313,7 +5327,7 @@ msgid "Describe what this section is for..."
 msgstr "Bu bölümün ne işe yaradığını açıklayın..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,7 +5579,7 @@ msgstr "Eşleştirilmesin"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Taslak"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Taslak"
@@ -5751,7 +5765,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5795,7 @@ msgstr "örneğin içe aktarma, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "ör. CI/CD Ardışık Düzeni"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "ör. MacBook Pro, iPhone"
 
@@ -5802,7 +5816,7 @@ msgstr "Her yol bölümünde en fazla bir yer tutucu bulunabilir, ör. {0}"
 msgid "Earliest saved version"
 msgstr "Kaydedilen en eski sürüm"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6220,7 +6234,7 @@ msgstr "EmDash Exporter eklentisi algılandı! Doğrudan içe aktarabilirsiniz."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash mevcut içeriği tarıyor."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash PIN'inizi, parolanızı veya biyometrik bilgilerinizi hiçbir zaman almaz."
 
@@ -6813,7 +6827,7 @@ msgstr "Yedek oluşturulamadı"
 msgid "Failed to create block type"
 msgstr "Blok türü oluşturulamadı"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Yazar bilgisi oluşturulamadı"
 
@@ -6821,7 +6835,7 @@ msgstr "Yazar bilgisi oluşturulamadı"
 msgid "Failed to create byline field"
 msgstr "Yazar bilgisi alanı oluşturulamadı"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Yazar bilgisi çevirisi oluşturulamadı"
 
@@ -6907,7 +6921,7 @@ msgstr "İzin verilen alan silinemedi"
 msgid "Failed to delete backup"
 msgstr "Yedek silinemedi"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Yazar bilgisi silinemedi"
 
@@ -7086,15 +7100,15 @@ msgstr "Blok türü alınamadı"
 msgid "Failed to fetch block types"
 msgstr "Blok türleri alınamadı"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Yazar bilgisi alınamadı"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Yazar bilgisi çevirileri alınamadı"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Yazar bilgileri alınamadı"
 
@@ -7731,7 +7745,7 @@ msgstr "Yedekleme ayarları güncellenemedi"
 msgid "Failed to update block type"
 msgstr "Blok türü güncellenemedi"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Yazar bilgisi güncellenemedi"
 
@@ -7841,7 +7855,7 @@ msgstr "Medya yüklenemedi"
 msgid "Failed to upload to provider"
 msgstr "Sağlayıcıya yüklenemedi"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Kimlik doğrulaması doğrulanamadı"
 
@@ -7849,11 +7863,11 @@ msgstr "Kimlik doğrulaması doğrulanamadı"
 msgid "Failed to verify plugin"
 msgstr "Eklenti doğrulanamadı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Kayıt doğrulanamadı"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "SSS"
 
@@ -7970,7 +7984,7 @@ msgstr "Görünen addan doldurulur. Küçük harf, rakam ve kısa çizgi kullan�
 msgid "Filter"
 msgstr "Filtrele"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Yazara göre filtrele"
 
@@ -7986,7 +8000,7 @@ msgstr "İzne göre filtrele"
 msgid "Filter by collection"
 msgstr "Koleksiyona göre filtrele"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Tarih aralığına göre filtrele: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "Role göre filtrele"
 msgid "Filter by source"
 msgstr "Kaynağa göre filtrele"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Duruma göre filtrele"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "Serbest"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "{0} tarihinden itibaren"
 
@@ -8216,7 +8230,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Bu gezinme menüsüne bir etiket ve site tanımlayıcısı verin."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Daha sonra tanıyabilmeniz için bu geçiş anahtarına bir ad verin."
 
@@ -8560,7 +8574,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Bu adımları tamamladım ve takibin kapatılamayacağını anlıyorum."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Kurulumu yaptım, yeniden kontrol et"
 
@@ -8845,7 +8859,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Çöp kutusunda"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows Ayarları'nda Hesaplar bölümünü, ardından Oturum açma seçeneklerini açıp bir PIN ayarlayın. Parmak izi ve yüz tanıma isteğe bağlıdır."
 
@@ -8963,7 +8977,7 @@ msgstr "HTML ekle"
 msgid "Insert image"
 msgstr "Görsel ekle"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Tarayıcı istediğinde güvenlik anahtarınızı takın veya ona dokunun."
 
@@ -9009,7 +9023,7 @@ msgstr "Yükleme engellendi"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "WordPress sitenize EmDash Exporter eklentisini yükleyin ve Araçlar → EmDash Migration bölümünde bir anahtar oluşturun."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Kurulum"
 
@@ -9124,7 +9138,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Seçtiğiniz kimlik doğrulayıcı veya kimlik bilgisi yöneticisi, geçiş anahtarını güvenli sistem istemi üzerinden kaydeder."
 
@@ -9314,7 +9328,7 @@ msgstr "Etiket (Tekil)"
 msgid "Landscape"
 msgstr "Yatay"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9566,8 +9580,8 @@ msgstr "Canlı Görünüm"
 msgid "Load more"
 msgstr "Daha fazlasını yükle"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "Kullanım bilgileri yükleniyor"
 msgid "Loading widgets..."
 msgstr "Widget'lar yükleniyor..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "Yerel saat"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Yerel ayar"
@@ -10295,7 +10309,7 @@ msgstr "Bu bağlantıyla birden fazla gönderi eşleşiyor"
 msgid "Most Popular"
 msgstr "En Popüler"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "\"{title}\" çöp kutusuna taşınsın mı? Daha sonra geri yükleyebilirsiniz."
 
@@ -10355,21 +10369,21 @@ msgstr ""
 msgid "Move to top"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Çöp kutusuna taşı"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Çöp Kutusuna Taşı"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Çöp Kutusu'na taşınsın mı?"
@@ -10484,7 +10498,7 @@ msgstr "{label} için taşıma işlemi iptal edildi."
 msgid "Moving from another EmDash site?"
 msgstr "Başka bir EmDash sitesinden mi taşınıyorsunuz?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "Sonraki ay"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10715,16 @@ msgid "Next screenshot"
 msgstr "Sonraki ekran görüntüsü"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Ardından {0} açılacak"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Ardından tarayıcının geçiş anahtarı penceresi açılacak"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "Hayır (tüm çevirilerde ortak)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Henüz {0} yok."
 
@@ -10758,7 +10772,7 @@ msgstr "Tanımlanmış blok türü yok"
 msgid "No blocks yet"
 msgstr "Henüz blok yok"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Yerleşik geçiş anahtarı doğrulayıcısı bulunamadı"
 
@@ -10950,11 +10964,11 @@ msgstr "Bağlı kullanıcı yok"
 msgid "No loaded entries match these filters"
 msgstr "Yüklenen kayıtlar arasında bu filtrelerle eşleşen yok"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Eşleşme yok"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Eşleşme yok. “{freeFormLanguage}” kullanmak için Enter'a basın."
 
@@ -10979,7 +10993,7 @@ msgstr "Eşleşen içerik bulunamadı."
 msgid "No matching media"
 msgstr "Eşleşen medya yok"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Bu hesap için eşleşen geçiş anahtarı bulunamadı."
 
@@ -11088,8 +11102,8 @@ msgstr "Henüz ilişki yok."
 msgid "No results"
 msgstr "Sonuç yok"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "\"{activeSearch}\" için sonuç yok"
 
@@ -11148,7 +11162,7 @@ msgstr "Henüz sürüm yok"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Henüz widget alanı yok. Başlamak için bir tane oluşturun."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Windows Hello doğrulayıcısı bulunamadı"
 
@@ -11200,7 +11214,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11415,7 +11429,7 @@ msgstr "Yönetim panelini aç"
 msgid "Open the sign-in page at the new address:"
 msgstr "Yeni adresteki oturum açma sayfasını açın:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Windows ayarlarını aç"
 
@@ -11496,7 +11510,7 @@ msgstr "Veya bir dışa aktarma dosyası yükleyin"
 msgid "or upload directly"
 msgstr "veya doğrudan yükleyin"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr ""
 
@@ -11644,7 +11658,7 @@ msgstr "Geçti"
 msgid "Passkey added successfully"
 msgstr "Geçiş anahtarı başarıyla eklendi"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Geçiş anahtarı oluşturuldu"
 
@@ -11653,11 +11667,11 @@ msgstr "Geçiş anahtarı oluşturuldu"
 msgid "Passkey name"
 msgstr "Geçiş anahtarı adı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Geçiş Anahtarı Adı (isteğe bağlı)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Geçiş anahtarı başarıyla kaydedildi!"
 
@@ -11687,8 +11701,8 @@ msgstr "Geçiş anahtarları, hesabınızda oturum açmanın güvenli ve parolas
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Eski adreste oluşturulan geçiş anahtarları burada çalışmaz. E-posta bağlantısıyla oturum açın, ardından Güvenlik ayarlarından geçiş anahtarı ekleyin."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Geçiş Anahtarları Burada Kullanılamaz"
 
@@ -11817,7 +11831,7 @@ msgstr "Sayfa başına"
 msgid "Period"
 msgstr "Günün bölümü"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "\"{title}\" kalıcı olarak silinsin mi? Bu geri alınamaz."
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "Önceki ay"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "Yayın tarihi"
 msgid "visualEditing.publish"
 msgstr "Yayınla"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "Yayınlandı"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12642,11 +12656,11 @@ msgstr "Geçiş Anahtarı Kaydet"
 msgid "Registered user"
 msgstr "Kayıtlı kullanıcı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Kayıt başarısız oldu"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Kayıt iptal edildi veya zaman aşımına uğradı. Lütfen tekrar deneyin."
 
@@ -13265,7 +13279,7 @@ msgstr "Yayıncı tanıtıcısı çözümleniyor..."
 msgid "Restart numbering"
 msgstr "Numaralandırmayı yeniden başlat"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13357,8 @@ msgstr "{0} yüklemesini yeniden dene"
 msgid "Retry cache refresh"
 msgstr "Önbelleği yenilemeyi yeniden dene"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Kopyalamayı yeniden dene"
 
@@ -13724,7 +13738,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Yakındaki bir telefon veya tabletle QR kodunu tarayın."
 
@@ -13752,7 +13766,7 @@ msgstr "Zamanlama kaldırıldı"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "Ara"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "{0}'te arama yapın"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "{0}'i arayın..."
 
@@ -13943,7 +13957,7 @@ msgstr "Arama başarısız oldu. Bağlantınızı kontrol edip yeniden deneyin."
 msgid "Search folders"
 msgstr "Klasörleri ara"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Bir dil ara…"
 
@@ -14096,7 +14110,7 @@ msgstr "Bölümler yüklenemedi."
 msgid "Secure your account"
 msgstr "Hesabınızı güvence altına alın"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14146,8 @@ msgstr "Güvenlik denetimi geçti"
 msgid "Security contacts"
 msgstr "Güvenlik kişileri"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Güvenlik hatası. Güvenli bir bağlantıda olduğunuzdan emin olun."
 
@@ -14176,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "{label}'i seçin"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "{title} öğesini seç"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Doğrulamadan önce bir sürüm seçin"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Bu sayfadakilerin tümünü seç"
 
@@ -14311,7 +14325,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Tek seferde en fazla 50 gönderi seçin."
 
@@ -14467,11 +14481,11 @@ msgstr "Bu görüntü örneği için özel bir görüntüleme boyutu ayarlayın.
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Bu görsel için belgede özel bir genişlik ve yükseklik ayarlayın. Sıfırla, orijinal medya boyutlarını kullanır. Orijinal medya dosyası değişmez."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Dili ayarla"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Dili ayarla (geçerli: {label})"
 
@@ -14483,9 +14497,9 @@ msgstr "Rol belirle"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Yorumların hiçbir zaman otomatik olarak kapanmaması için 0 olarak ayarlayın."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Taslağa dönüştür"
 
@@ -14497,8 +14511,8 @@ msgstr "Kullanıcılara e-posta göndermek için E-posta ayarlarından bir e-pos
 msgid "Set up media usage tracking"
 msgstr "Medya kullanım takibini kurun"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Windows Hello'yu ayarla"
 
@@ -15009,19 +15023,19 @@ msgstr ""
 msgid "Something went wrong"
 msgstr "Bir şeyler ters gitti"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr ""
 
@@ -15158,8 +15172,8 @@ msgstr ""
 msgid "State"
 msgstr "Durum"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15517,11 +15531,11 @@ msgstr "Asistan, 15 dakika içinde bu site için tek bir dışa aktarma başlata
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Asistan, tam olarak bu içe aktarmayı 15 dakika içinde bir kez başlatabilir. İçe aktarma, bu sitenin başlangıç içeriğini asistanın analiz ettiği paketle değiştirir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Tarayıcı, gösterilecek istemi belirler ve uyumlu başka bir yöntem sunabilir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Tarayıcı genellikle bir QR kodu gösterir."
 
@@ -15559,7 +15573,7 @@ msgstr "Bir ilişki oluşturulduktan sonra içerik türleri ve slug değeri değ
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "İçerik türleri ve slug sabittir. Tarafların adları ve tutabilecekleri kayıt sayısı değiştirilebilir."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Seçtiğiniz telefonun veya tabletin kimlik bilgisi yöneticisi geçiş anahtarını kaydeder. EmDash geçiş anahtarını almaz."
 
@@ -15782,7 +15796,7 @@ msgstr "Paketin dosya dizini geçerli değil."
 msgid "The page you're looking for doesn't exist."
 msgstr "Aradığınız sayfa mevcut değil."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Geçiş anahtarı fiziksel güvenlik anahtarınıza kaydedilir ve uyumlu cihazlarda kullanılabilir."
 
@@ -16287,7 +16301,7 @@ msgstr "Bu paket, bu EmDash sürümünün desteklemediği özellikler gerektiriy
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Bu paket, daha yeni veya farklı bir EmDash sürümüyle oluşturulmuş."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Bu geçiş anahtarı bu cihazda zaten kayıtlı."
 
@@ -16514,9 +16528,9 @@ msgstr "Saatler {zoneName} saat dilimindedir. Tarayıcınız {viewerZoneName} sa
 msgid "Timezone"
 msgstr "Saat dilimi"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "çöp"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Çöp"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Çöp kutusu boş"
 
@@ -16685,7 +16699,7 @@ msgstr "Çöp kutusu boş"
 msgid "Trash is empty."
 msgstr "Çöp kutusu boş."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Çöp kutusu sayfaları"
 
@@ -16952,8 +16966,8 @@ msgstr "Adsız geçiş anahtarı"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Desteklenmeyen widget öğesi türü: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "{0} tarihine kadar"
 
@@ -17101,7 +17115,7 @@ msgstr "Bu yönlendirme kuralını güncelleyin."
 msgid "Update to v{0}"
 msgstr "v{0}'e güncelleme"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17358,7 +17372,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Güvenlik anahtarı kullan"
 
@@ -17366,11 +17380,11 @@ msgstr "Güvenlik anahtarı kullan"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Tanınan bir görsel uzantısıyla biten bir URL kullanın (ör. .jpg veya .png)."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Başka bir cihaz kullan"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Bitiş tarihi olarak kullan"
 
@@ -17400,7 +17414,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "URL'yi kullan"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Oturum açmak için cihazınızın biyometrik kimlik doğrulamasını, güvenlik anahtarını veya PIN'ini kullanın."
 
@@ -17537,8 +17551,8 @@ msgstr "Davetiniz doğrulanıyor..."
 msgid "Verifying your link..."
 msgstr "Bağlantınız doğrulanıyor..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Doğrulanıyor..."
@@ -17611,7 +17625,7 @@ msgstr "Yayındaki içeriği görüntüle"
 msgid "View mode"
 msgstr "Görünüm modu"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr ""
 
@@ -17628,7 +17642,7 @@ msgstr "Siteyi Görüntüle"
 msgid "View source"
 msgstr "Kaynağı görüntüle"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "{license} lisansını spdx.org'da görüntüleyin"
 
@@ -17703,7 +17717,7 @@ msgstr "Uyarılar"
 msgid "Was due"
 msgstr "Planlanan yayın zamanı"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Sonraki adımı seçebilmeniz için tarayıcının geçiş anahtarı istemini açmadan önce kontrol yaptık."
 
@@ -17763,7 +17777,7 @@ msgstr "EmDash'e hoş geldiniz!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Her iki tarafın nasıl adlandırılacağı. Bunlar bu ilişkiye bağlı alanların adlarıdır."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Sırada ne var?"
 
@@ -17937,7 +17951,7 @@ msgstr "Kaydedilince silinecek"
 msgid "Will create"
 msgstr "Oluşturacak"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello bu tarayıcıda hâlâ kullanılamıyor. Bunun yerine başka bir cihazı veya güvenlik anahtarını deneyebilirsiniz."
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Yıllık"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18068,7 +18082,7 @@ msgstr "Yukarıdaki sabit alanları hâlâ düzenleyebilirsiniz. Kaydetme, sakla
 msgid "You can view and contribute to the site."
 msgstr "Siteyi görüntüleyebilir ve katkıda bulunabilirsiniz."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Daha sonra Güvenlik ayarlarından geçiş anahtarlarınızı görüntüleyebilir, yeniden adlandırabilir veya yenilerini ekleyebilirsiniz."
 
@@ -18139,7 +18153,7 @@ msgstr "Bu geçiş anahtarını artık oturum açmak için kullanamayacaksınız
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "<0>{0}</0> olarak katılacaksınız"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Cihazınızın biyometrik kimlik doğrulamasını, güvenlik anahtarını veya PIN'ini kullanmanız istenecektir."
 
@@ -18193,8 +18207,8 @@ msgstr "sen@example.com"
 msgid "Your account has been created successfully."
 msgstr "Hesabınız başarıyla oluşturuldu."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Tarayıcınız geçiş anahtarlarını desteklemiyor. Lütfen Chrome, Safari, Firefox veya Edge gibi modern bir tarayıcı kullanın."
 
@@ -18219,8 +18233,8 @@ msgstr "Google Şifre Yöneticisi gibi bir kimlik bilgisi yöneticisi geçiş an
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "iCloud Anahtar Zinciri gibi bir kimlik bilgisi yöneticisi geçiş anahtarını kaydeder ve diğer cihazlarınızla eşitleyebilir."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Cihazınız gerekli güvenlik özelliklerini desteklemiyor."
 

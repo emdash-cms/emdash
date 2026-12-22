@@ -162,6 +162,10 @@ msgstr "\"{0}\" sẽ bị xoá khỏi menu này. Hành động này không thể
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "\"{0}\" sẽ bị gỡ khỏi khu vực tiện ích này. Không thể hoàn tác."
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
@@ -655,7 +659,7 @@ msgstr "{base} tới: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# ký tự} other {# ký tự}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Phân trang {collectionLabel}"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Còn # tệp chưa được tải lên. Hãy
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} mục} other {#{1} mục}}"
 
@@ -856,7 +860,7 @@ msgstr "Trễ {lateness}"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# mục khớp với \"{searchQuery}\"} other {# mục khớp với \"{searchQuery}\"}}"
 
@@ -978,6 +982,10 @@ msgstr "{name} chưa được di chuyển"
 msgid "{name}: this site already has some"
 msgstr "{name}: trang web đã có dữ liệu tương tự"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Sẽ tạo # bộ sưu tập mới} other {Sẽ tạo # bộ sưu tập mới}}"
@@ -1078,31 +1086,31 @@ msgstr "Đã dán bảng {rows} × {columns}"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {Đã chọn #} other {Đã chọn #}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Bỏ # mục vào thùng rác? Bạn có thể khôi phục sau.} other {Bỏ # mục vào thùng rác? Bạn có thể khôi phục chúng sau.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# vấn đề cần sửa. Đến vấn đề đó}
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# cần sửa} other {# cần sửa}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# mục} other {# mục}}"
 
@@ -1230,9 +1238,14 @@ msgstr "• URL trong nội dung của bạn được cập nhật tự động"
 msgid "← Back"
 msgstr "← Quay lại"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
+msgstr ""
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
@@ -1563,8 +1576,8 @@ msgstr "Trường ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "Thao tác cho {0}"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "Thao tác cho {title}"
 
@@ -1630,7 +1643,7 @@ msgstr "Thêm"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "Thêm liên kết"
 msgid "Add MIME type or extension"
 msgstr "Thêm loại MIME hoặc phần mở rộng"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Thêm mới"
 
@@ -1888,7 +1901,7 @@ msgstr "Thêm trường con"
 msgid "Add tag"
 msgstr "Thêm thẻ"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Thêm thuật ngữ"
 
@@ -2088,7 +2101,7 @@ msgstr "Căn phải"
 msgid "Alignment"
 msgstr "Căn chỉnh"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Tất cả"
 
@@ -2103,8 +2116,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Tất cả tác giả"
 
@@ -2142,7 +2155,7 @@ msgstr "Mọi vai trò"
 msgid "All sources"
 msgstr "Tất cả nguồn"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
@@ -2469,7 +2482,7 @@ msgstr "Duyệt lần xuất này?"
 msgid "Approve this import?"
 msgstr "Duyệt lần nhập này?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Duyệt yêu cầu trên thiết bị đó bằng khuôn mặt, vân tay, mã PIN hoặc mật mã."
 
@@ -2489,7 +2502,7 @@ msgstr "Đang duyệt…"
 msgid "Arbitrary JSON data"
 msgstr "Dữ liệu JSON tuỳ chỉnh"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Đã lưu trữ"
@@ -2522,7 +2535,7 @@ msgstr "Bạn có chắc muốn xoá menu này? Tất cả các mục trong menu
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Với vai trò quản lý, bạn có thể mời người dùng khác từ mục Tài khoản."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "Tăng dần"
 
@@ -2574,8 +2587,8 @@ msgid "Audio"
 msgstr "Âm thanh"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Lỗi xác thực: {0}"
 
@@ -2583,7 +2596,7 @@ msgstr "Lỗi xác thực: {0}"
 msgid "Authentication error: {error}"
 msgstr "Lỗi xác thực: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Xác thực thất bại"
 
@@ -2592,7 +2605,7 @@ msgstr "Xác thực thất bại"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Xác thực do nhà cung cấp bên ngoài ({0}) quản lý. Cài đặt khoá truy cập không khả dụng khi dùng xác thực bên ngoài."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Xác thực đã bị huỷ hoặc hết thời gian chờ. Vui lòng thử lại."
 
@@ -2719,10 +2732,10 @@ msgstr "Ảnh đại diện"
 msgid "visualEditing.back"
 msgstr "Quay lại"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3001,6 +3014,7 @@ msgstr "Đã cập nhật tác giả"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3338,7 +3352,7 @@ msgstr "Đã đổi tiêu đề"
 msgid "Changed:"
 msgstr "Đã đổi:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Nhật ký thay đổi"
 
@@ -3445,7 +3459,7 @@ msgstr "Đang kiểm tra các tham chiếu"
 msgid "Checking the package"
 msgstr "Đang kiểm tra gói"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Đang kiểm tra thiết bị này có hỗ trợ khoá truy cập không..."
 
@@ -3472,7 +3486,7 @@ msgstr "Hãy chọn một bộ sưu tập."
 msgid "Choose a content type."
 msgstr "Chọn một loại nội dung."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Chọn trình quản lý thông tin xác thực trên thiết bị này, thiết bị khác hoặc khoá bảo mật."
 
@@ -3480,8 +3494,8 @@ msgstr "Chọn trình quản lý thông tin xác thực trên thiết bị này,
 msgid "Choose a date"
 msgstr "Chọn ngày"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Chọn khoảng ngày"
 
@@ -3522,7 +3536,7 @@ msgstr "Chọn một video từ thư viện hoặc tải lên video mới."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Chọn một ảnh từ thư viện hoặc tải lên ảnh mới."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Chọn tuỳ chọn khác"
 
@@ -3608,7 +3622,7 @@ msgstr "Chọn…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Gán tác giả thủ công sẽ thay thế phần ghi nhận tự động này."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Xoá"
@@ -3620,7 +3634,7 @@ msgstr "Xoá mục đã hoàn tất"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3746,7 +3760,7 @@ msgstr "Mã"
 msgid "Code Block"
 msgstr "Khối mã"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Thao tác khối mã"
 
@@ -4211,11 +4225,11 @@ msgstr "Tiếp tục nhập dữ liệu"
 msgid "Continue with {0}."
 msgstr "Tiếp tục với {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Tiếp tục trên thiết bị khác"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Tiếp tục với khoá bảo mật"
 
@@ -4226,8 +4240,8 @@ msgstr "Cộng tác viên"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4260,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Sao chép {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Sao chép mã"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Sao chép thất bại"
 
@@ -4610,7 +4624,7 @@ msgstr "Tạo một mật khẩu trong WordPress: Tài khoản → Hồ sơ → 
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Hãy tạo một quan hệ để các mục ở đây liên kết được với mục thuộc loại nội dung khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Tạo khoá truy cập"
 
@@ -4682,7 +4696,7 @@ msgstr "Tạo tài khoản của bạn"
 msgid "Create your first content type"
 msgstr "Tạo loại nội dung đầu tiên của bạn"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Tạo mục đầu tiên"
 
@@ -4707,7 +4721,7 @@ msgstr "Tạo, cập nhật và xoá thuật ngữ phân loại"
 msgid "Create, update, delete content"
 msgstr "Tạo, cập nhật, xoá nội dung"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Các định nghĩa do cơ sở dữ liệu quản lý, dùng được trong trường khối."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Ngày"
 
@@ -4890,7 +4904,7 @@ msgstr "Bộ chọn ngày và giờ"
 msgid "Date column source"
 msgstr "Nguồn cột ngày"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Trường ngày dùng để lọc"
 
@@ -4898,7 +4912,7 @@ msgstr "Trường ngày dùng để lọc"
 msgid "Date Format"
 msgstr "Định dạng ngày tháng"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Khoảng ngày"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "Xoá mục menu?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Xoá vĩnh viễn"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Xoá vĩnh viễn"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Xoá vĩnh viễn?"
 
@@ -5191,7 +5205,7 @@ msgstr "Xoá khu vực tiện ích?"
 msgid "Delete widget?"
 msgstr "Xoá tiện ích?"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Đã xoá"
 
@@ -5223,7 +5237,7 @@ msgstr "Việc xoá \"{0}\" cũng sẽ xoá {1, plural, one {# giá trị đã l
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "Đang hạ vai trò..."
 msgid "Deny"
 msgstr "Từ chối"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "Giảm dần"
 
@@ -5313,7 +5327,7 @@ msgid "Describe what this section is for..."
 msgstr "Mô tả mục đích của mẫu này..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,7 +5579,7 @@ msgstr "Không ghép"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Nháp"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Nháp"
@@ -5751,7 +5765,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "Đã thả {label}."
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5795,7 @@ msgstr "ví dụ: import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "VD: Pipeline CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "VD: MacBook Pro, iPhone"
 
@@ -5802,7 +5816,7 @@ msgstr "Mỗi đoạn đường dẫn chỉ được chứa tối đa một bi�
 msgid "Earliest saved version"
 msgstr "Phiên bản lưu cũ nhất"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6220,7 +6234,7 @@ msgstr "Đã phát hiện plugin EmDash Exporter! Bạn có thể nhập trực 
 msgid "EmDash is scanning existing content."
 msgstr "EmDash đang quét nội dung hiện có."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash không bao giờ nhận hay lưu trữ mã PIN, mật khẩu hoặc thông tin sinh trắc học của bạn."
 
@@ -6813,7 +6827,7 @@ msgstr "Không thể tạo bản sao lưu"
 msgid "Failed to create block type"
 msgstr "Không thể tạo loại khối"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Không thể tạo tác giả"
 
@@ -6821,7 +6835,7 @@ msgstr "Không thể tạo tác giả"
 msgid "Failed to create byline field"
 msgstr "Không thể tạo trường tác giả"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Không thể tạo bản dịch của tác giả"
 
@@ -6907,7 +6921,7 @@ msgstr "Không thể xoá tên miền được phép"
 msgid "Failed to delete backup"
 msgstr "Không thể xoá bản sao lưu"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Không thể xoá tác giả"
 
@@ -7086,15 +7100,15 @@ msgstr "Không thể tải loại khối"
 msgid "Failed to fetch block types"
 msgstr "Không thể tải các loại khối"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Không thể tải tác giả"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Không thể tải các bản dịch của tác giả"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Không thể tải danh sách tác giả"
 
@@ -7731,7 +7745,7 @@ msgstr "Không thể cập nhật cài đặt sao lưu"
 msgid "Failed to update block type"
 msgstr "Không thể cập nhật loại khối"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Không thể cập nhật tác giả"
 
@@ -7841,7 +7855,7 @@ msgstr "Không thể tải lên tệp vào thư viện"
 msgid "Failed to upload to provider"
 msgstr "Không thể tải lên nhà cung cấp"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Xác thực không thành công"
 
@@ -7849,11 +7863,11 @@ msgstr "Xác thực không thành công"
 msgid "Failed to verify plugin"
 msgstr "Không thể xác minh plugin"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Không thể xác thực đăng ký"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Câu hỏi thường gặp"
 
@@ -7970,7 +7984,7 @@ msgstr "Tự điền từ tên hiển thị. Dùng chữ thường, số và d�
 msgid "Filter"
 msgstr "Lọc"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Lọc theo tác giả"
 
@@ -7986,7 +8000,7 @@ msgstr "Lọc theo quyền hạn"
 msgid "Filter by collection"
 msgstr "Lọc theo bộ sưu tập"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Lọc theo khoảng ngày: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "Lọc theo vai trò"
 msgid "Filter by source"
 msgstr "Lọc theo nguồn"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Lọc theo trạng thái"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "Tự do"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Từ {0}"
 
@@ -8216,7 +8230,7 @@ msgstr "Đặt nhãn mới cho menu này."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Đặt nhãn và mã định danh trang web cho menu điều hướng này."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Hãy đặt tên cho khoá truy cập này để dễ nhận ra về sau."
 
@@ -8560,7 +8574,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Tôi đã hoàn tất các bước trên và hiểu rằng tính năng theo dõi sẽ không thể tắt sau khi đã bật."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Tôi đã thiết lập xong — kiểm tra lại"
 
@@ -8845,7 +8859,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Trong thùng rác"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Trong phần Cài đặt Windows (Windows Settings), hãy mở mục Tài khoản (Accounts), sau đó chọn Tuỳ chọn đăng nhập (Sign-in options) và thiết lập mã PIN. Việc sử dụng vân tay và nhận diện khuôn mặt là tuỳ chọn."
 
@@ -8963,7 +8977,7 @@ msgstr "Chèn HTML"
 msgid "Insert image"
 msgstr "Chèn ảnh"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Cắm hoặc chạm khoá bảo mật của bạn khi trình duyệt yêu cầu."
 
@@ -9009,7 +9023,7 @@ msgstr "Đã chặn cài đặt"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Cài đặt plugin EmDash Exporter trên trang web WordPress của bạn và tạo khoá tại Tools → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Cài đặt"
 
@@ -9124,7 +9138,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Khoá truy cập được lưu trữ bởi trình xác thực hoặc trình quản lý thông tin xác thực mà bạn đã chọn trong lời nhắc bảo mật của hệ thống."
 
@@ -9314,7 +9328,7 @@ msgstr "Nhãn (số ít)"
 msgid "Landscape"
 msgstr "Ngang"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9566,8 +9580,8 @@ msgstr "Xem bản live"
 msgid "Load more"
 msgstr "Tải thêm"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "Đang tải nơi dùng"
 msgid "Loading widgets..."
 msgstr "Đang tải tiện ích..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "Giờ địa phương"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Ngôn ngữ"
@@ -10295,7 +10309,7 @@ msgstr "Có nhiều hơn một bài viết khớp với liên kết này"
 msgid "Most Popular"
 msgstr "Phổ biến nhất"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Bỏ \"{title}\" vào thùng rác? Bạn có thể khôi phục sau."
 
@@ -10355,21 +10369,21 @@ msgstr "Chuyển xuống cuối"
 msgid "Move to top"
 msgstr "Chuyển lên đầu"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Bỏ vào thùng rác"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Bỏ vào thùng rác"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Bỏ vào thùng rác?"
@@ -10484,7 +10498,7 @@ msgstr "Đã huỷ di chuyển {label}."
 msgid "Moving from another EmDash site?"
 msgstr "Bạn đang chuyển từ một trang web EmDash khác?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Đang bỏ vào thùng rác..."
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "Tháng sau"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10715,16 @@ msgid "Next screenshot"
 msgstr "Ảnh chụp màn hình tiếp theo"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Tiếp theo, {0} sẽ mở ra"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Tiếp theo, cửa sổ khoá truy cập của trình duyệt sẽ mở ra"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "Không (dùng chung cho các bản dịch)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Chưa có {0} nào."
 
@@ -10758,7 +10772,7 @@ msgstr "Chưa có loại khối nào"
 msgid "No blocks yet"
 msgstr "Chưa có khối nào"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Không tìm thấy trình xác thực khoá truy cập tích hợp"
 
@@ -10950,11 +10964,11 @@ msgstr "Không có tài khoản liên kết"
 msgid "No loaded entries match these filters"
 msgstr "Không có mục đã tải nào khớp với các bộ lọc này"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Không có kết quả khớp"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Không có kết quả khớp. Nhấn Enter để dùng “{freeFormLanguage}”."
 
@@ -10979,7 +10993,7 @@ msgstr "Không tìm thấy nội dung phù hợp."
 msgid "No matching media"
 msgstr "Không có tệp thư viện nào khớp"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Không tìm thấy khoá truy cập phù hợp cho tài khoản này."
 
@@ -11088,8 +11102,8 @@ msgstr "Chưa có quan hệ nào."
 msgid "No results"
 msgstr "Không có kết quả"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Không có kết quả cho \"{activeSearch}\""
 
@@ -11148,7 +11162,7 @@ msgstr "Chưa có phiên bản nào"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Chưa có khu vực tiện ích nào. Hãy tạo một khu vực để bắt đầu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Không tìm thấy trình xác thực Windows Hello"
 
@@ -11200,7 +11214,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr "Chưa lưu"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11415,7 +11429,7 @@ msgstr "Mở trang quản trị"
 msgid "Open the sign-in page at the new address:"
 msgstr "Mở trang đăng nhập ở địa chỉ mới:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Mở Cài đặt Windows"
 
@@ -11496,7 +11510,7 @@ msgstr "Hoặc tải lên tệp đã xuất"
 msgid "or upload directly"
 msgstr "hoặc tải lên trực tiếp"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "Thứ tự"
 
@@ -11644,7 +11658,7 @@ msgstr "Đạt"
 msgid "Passkey added successfully"
 msgstr "Đã thêm khoá truy cập"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Đã tạo khoá truy cập"
 
@@ -11653,11 +11667,11 @@ msgstr "Đã tạo khoá truy cập"
 msgid "Passkey name"
 msgstr "Tên khoá truy cập"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Tên khoá truy cập (tuỳ chọn)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Đăng ký khoá truy cập thành công!"
 
@@ -11687,8 +11701,8 @@ msgstr "Khoá truy cập là cách đăng nhập an toàn, không cần mật kh
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Khoá truy cập tạo ở địa chỉ cũ không dùng được ở địa chỉ mới. Vui lòng đăng nhập qua liên kết gửi tới email, sau đó thêm khoá truy cập trong cài đặt bảo mật."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Khoá truy cập không dùng được ở đây"
 
@@ -11817,7 +11831,7 @@ msgstr "Mỗi trang"
 msgid "Period"
 msgstr "Buổi"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Xoá vĩnh viễn \"{title}\"? Bạn không thể hoàn tác thao tác này."
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "Tháng trước"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "Ngày xuất bản"
 msgid "visualEditing.publish"
 msgstr "Xuất bản"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "Đã xuất bản"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12642,11 +12656,11 @@ msgstr "Đăng ký khoá truy cập"
 msgid "Registered user"
 msgstr "Tài khoản đã đăng ký"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Đăng ký thất bại"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Việc đăng ký đã bị huỷ hoặc hết thời gian chờ. Vui lòng thử lại."
 
@@ -13265,7 +13279,7 @@ msgstr "Đang phân giải tên định danh của nhà phát hành..."
 msgid "Restart numbering"
 msgstr "Đánh số lại từ đầu"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13357,8 @@ msgstr "Thử lại {0}"
 msgid "Retry cache refresh"
 msgstr "Thử làm mới lại bộ nhớ đệm"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Thử sao chép lại"
 
@@ -13724,7 +13738,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Dùng điện thoại hoặc máy tính bảng gần bạn để quét mã."
 
@@ -13752,7 +13766,7 @@ msgstr "Đã huỷ đặt lịch"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "Tìm kiếm"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Tìm {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Tìm {0}..."
 
@@ -13943,7 +13957,7 @@ msgstr "Tìm kiếm thất bại. Kiểm tra kết nối và thử lại."
 msgid "Search folders"
 msgstr "Tìm thư mục"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Tìm một ngôn ngữ…"
 
@@ -14096,7 +14110,7 @@ msgstr "Không thể tải các mẫu."
 msgid "Secure your account"
 msgstr "Bảo mật tài khoản của bạn"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14146,8 @@ msgstr "Kiểm tra bảo mật đạt"
 msgid "Security contacts"
 msgstr "Liên hệ bảo mật"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Lỗi bảo mật. Hãy đảm bảo bạn đang dùng kết nối an toàn."
 
@@ -14176,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "Chọn {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Chọn {title}"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Hãy chọn một bản phát hành trước khi xác minh"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Chọn tất cả trên trang này"
 
@@ -14311,7 +14325,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Chọn tối đa 50 bài viết mỗi lần."
 
@@ -14467,11 +14481,11 @@ msgstr "Đặt kích thước hiển thị tuỳ chỉnh cho lần dùng ảnh n
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Đặt chiều rộng và chiều cao tuỳ chỉnh cho ảnh này trong tài liệu. Đặt lại sẽ dùng kích thước gốc của tệp trong thư viện. Tệp gốc trong thư viện không bị thay đổi."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Đặt ngôn ngữ"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Đặt ngôn ngữ (hiện tại: {label})"
 
@@ -14483,9 +14497,9 @@ msgstr "Đặt vai trò"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Đặt 0 để không bao giờ tự động đóng bình luận."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Chuyển về nháp"
 
@@ -14497,8 +14511,8 @@ msgstr "Hãy thiết lập nhà cung cấp email trong cài đặt Email để g
 msgid "Set up media usage tracking"
 msgstr "Thiết lập theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Thiết lập Windows Hello"
 
@@ -15009,19 +15023,19 @@ msgstr ""
 msgid "Something went wrong"
 msgstr "Đã có lỗi xảy ra"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "Sắp xếp"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "Sắp xếp theo"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "Sắp xếp theo {label}, tăng dần"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "Sắp xếp theo {label}, giảm dần"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS (cổng 587)"
 msgid "State"
 msgstr "Trạng thái"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15517,11 +15531,11 @@ msgstr "Trợ lý được phép thực hiện 1 lần xuất trang web này tro
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Trợ lý được phép thực hiện đúng lượt nhập này một lần duy nhất trong vòng 15 phút. Thao tác này sẽ thay thế toàn bộ nội dung mẫu của trang web bằng dữ liệu từ gói đã được phân tích."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Trình duyệt sẽ hiển thị hộp thoại phù hợp và có thể gợi ý phương thức xác thực tương thích khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Trình duyệt thường sẽ hiện mã QR."
 
@@ -15559,7 +15573,7 @@ msgstr "Không thể đổi các loại nội dung và slug sau khi quan hệ đ
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Loại nội dung và slug là cố định. Tên của mỗi bên và số mục mỗi bên chứa thì không."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Khoá truy cập sẽ được lưu trong trình quản lý mật khẩu trên thiết bị bạn chọn. EmDash hoàn toàn không nhận hay lưu trữ khoá này."
 
@@ -15782,7 +15796,7 @@ msgstr "Chỉ mục tệp của gói không hợp lệ."
 msgid "The page you're looking for doesn't exist."
 msgstr "Trang bạn đang tìm không tồn tại."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Khoá truy cập được lưu trên khoá bảo mật vật lý của bạn và dùng được trên các thiết bị tương thích."
 
@@ -16287,7 +16301,7 @@ msgstr "Gói này cần các tính năng mà phiên bản EmDash này không h�
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Gói này được tạo từ một phiên bản EmDash mới hơn hoặc khác."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Khoá truy cập đã được đăng ký trên thiết bị này."
 
@@ -16514,9 +16528,9 @@ msgstr "Giờ hiển thị theo {zoneName}. Trình duyệt của bạn dùng {vi
 msgid "Timezone"
 msgstr "Múi giờ"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "thùng rác"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Thùng rác"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Thùng rác trống"
 
@@ -16685,7 +16699,7 @@ msgstr "Thùng rác trống"
 msgid "Trash is empty."
 msgstr "Thùng rác trống."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Phân trang thùng rác"
 
@@ -16952,8 +16966,8 @@ msgstr "Khoá truy cập chưa đặt tên"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Loại phần tử tiện ích không được hỗ trợ: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Đến {0}"
 
@@ -17101,7 +17115,7 @@ msgstr "Cập nhật quy tắc chuyển hướng này."
 msgid "Update to v{0}"
 msgstr "Cập nhật lên v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17358,7 +17372,7 @@ msgstr "Sử dụng cổng 587 (STARTTLS) hoặc 465 (TLS mặc định)."
 msgid "Use 63 characters or fewer."
 msgstr "Dùng tối đa 63 ký tự."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Dùng khoá bảo mật"
 
@@ -17366,11 +17380,11 @@ msgstr "Dùng khoá bảo mật"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Vui lòng sử dụng URL có phần mở rộng ảnh được hỗ trợ, ví dụ như .jpg hoặc .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Dùng thiết bị khác"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Dùng làm ngày kết thúc"
 
@@ -17400,7 +17414,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Dùng URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Dùng xác thực sinh trắc học, khoá bảo mật hoặc mã PIN của thiết bị để đăng nhập."
 
@@ -17537,8 +17551,8 @@ msgstr "Đang xác minh lời mời của bạn..."
 msgid "Verifying your link..."
 msgstr "Đang xác minh liên kết của bạn..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Đang xác minh..."
@@ -17611,7 +17625,7 @@ msgstr "Xem bản live"
 msgid "View mode"
 msgstr "Chế độ xem"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "Xem bản đã xuất bản"
 
@@ -17628,7 +17642,7 @@ msgstr "Xem trang web"
 msgid "View source"
 msgstr "Xem mã nguồn"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Xem giấy phép {license} trên spdx.org"
 
@@ -17703,7 +17717,7 @@ msgstr "Cảnh báo"
 msgid "Was due"
 msgstr "Đến hạn lúc"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Hệ thống đã kiểm tra trước khi mở hộp thoại khoá truy cập để bạn có thể chọn bước tiếp theo."
 
@@ -17763,7 +17777,7 @@ msgstr "Chào mừng bạn đến với EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Tên gọi của mỗi bên. Tên này đặt cho các trường gắn với quan hệ này."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Điều gì xảy ra tiếp theo?"
 
@@ -17937,7 +17951,7 @@ msgstr "Sẽ bị xoá khi lưu"
 msgid "Will create"
 msgstr "Sẽ tạo"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello không dùng được trên trình duyệt này. Bạn có thể thử thiết bị khác hoặc khoá bảo mật vật lý."
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Theo năm"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18068,7 +18082,7 @@ msgstr "Bạn vẫn có thể sửa các trường cố định ở trên. Việ
 msgid "You can view and contribute to the site."
 msgstr "Bạn có thể xem và đóng góp cho trang web."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Bạn có thể xem, đổi tên hoặc thêm khoá truy cập trong Cài đặt bảo mật."
 
@@ -18139,7 +18153,7 @@ msgstr "Bạn sẽ không thể dùng khoá truy cập này để đăng nhập 
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Bạn sẽ tham gia với vai trò <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Hệ thống sẽ yêu cầu bạn dùng sinh trắc học, khoá bảo mật hoặc mã PIN của thiết bị."
 
@@ -18193,8 +18207,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Tài khoản của bạn đã được tạo thành công."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Trình duyệt của bạn không hỗ trợ khoá truy cập. Vui lòng dùng trình duyệt như: Chrome, Safari, Firefox hoặc Edge."
 
@@ -18219,8 +18233,8 @@ msgstr "Trình quản lý xác thực của bạn chẳng hạn như Google Pass
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Trình quản lý thông tin xác thực của bạn, như iCloud Keychain, sẽ lưu khoá này và có thể đồng bộ sang các thiết bị khác của bạn."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Thiết bị của bạn không hỗ trợ các tính năng bảo mật cần thiết."
 

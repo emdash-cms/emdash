@@ -162,6 +162,10 @@ msgstr "La voce \"{0}\" verrà rimossa da questo menu. Questa azione non può es
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "Il widget \"{0}\" verrà rimosso da questa area widget. Questa azione non può essere annullata."
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr "(modificato)"
@@ -655,7 +659,7 @@ msgstr "{base} verso: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# carattere} other {# caratteri}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Paginazione di {collectionLabel}"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Deve ancora essere caricato # file. Scegli d
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} elemento} other {#{1} elementi}}"
 
@@ -856,7 +860,7 @@ msgstr "{lateness} di ritardo"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# elemento corrispondente a \"{searchQuery}\"} other {# elementi corrispondenti a \"{searchQuery}\"}}"
 
@@ -978,6 +982,10 @@ msgstr "{name}: posizione invariata"
 msgid "{name}: this site already has some"
 msgstr "{name}: questo sito ne contiene già"
 
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Verrà creata # nuova collezione} other {Verranno create # nuove collezioni}}"
@@ -1078,31 +1086,31 @@ msgstr "Tabella {rows} × {columns} incollata"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {# selezionato} other {# selezionati}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Spostare # elemento nel cestino? Potrai ripristinarlo in seguito.} other {Spostare # elementi nel cestino? Potrai ripristinarli in seguito.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr "{selectedCount, plural, one {Pubblicare # elemento?} other {Pubblicare # elementi?}}"
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr "{selectedCount, plural, one {Impostare # elemento come bozza?} other {Impostare # elementi come bozza?}}"
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr "{selectedCount, plural, one {La programmazione viene annullata e l'elemento viene pubblicato subito.} other {La programmazione viene annullata e gli elementi vengono pubblicati subito.}}"
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {La programmazione viene annullata. L'elemento non sarà visibile ai visitatori finché non lo pubblichi di nuovo.} other {La programmazione viene annullata. Gli elementi non saranno visibili ai visitatori finché non li pubblichi di nuovo.}}"
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr "{selectedCount, plural, one {I visitatori lo vedranno subito.} other {I visitatori li vedranno subito.}}"
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr "{selectedCount, plural, one {L'elemento non sarà visibile ai visitatori finché non lo pubblichi di nuovo.} other {Gli elementi non saranno visibili ai visitatori finché non li pubblichi di nuovo.}}"
 
@@ -1167,7 +1175,7 @@ msgstr "{toFix, plural, one {# problema da correggere. Vai al problema} other {#
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# da correggere} other {# da correggere}}"
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# elemento} other {# elementi}}"
 
@@ -1230,10 +1238,15 @@ msgstr "• Gli URL nei contenuti vengono aggiornati automaticamente"
 msgid "← Back"
 msgstr "← Indietro"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -1563,8 +1576,8 @@ msgstr "Campi ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1604,8 @@ msgstr "Azioni per {0}"
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr "Azioni per {title}"
 
@@ -1630,7 +1643,7 @@ msgstr "Aggiungi"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1823,7 +1836,7 @@ msgstr "Aggiungi collegamento"
 msgid "Add MIME type or extension"
 msgstr "Aggiungi tipo MIME o estensione"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Aggiungi nuovo"
 
@@ -1888,7 +1901,7 @@ msgstr "Aggiungi sottocampo"
 msgid "Add tag"
 msgstr "Aggiungi tag"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Aggiungi termine"
 
@@ -2088,7 +2101,7 @@ msgstr "Allinea a destra"
 msgid "Alignment"
 msgstr "Allineamento"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Tutti"
 
@@ -2103,8 +2116,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Tutti gli autori"
 
@@ -2142,7 +2155,7 @@ msgstr "Tutti i ruoli"
 msgid "All sources"
 msgstr "Tutte le fonti"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Tutti gli stati"
@@ -2469,7 +2482,7 @@ msgstr "Approvare questa esportazione?"
 msgid "Approve this import?"
 msgstr "Approvare questa importazione?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Approva usando il riconoscimento del volto, l'impronta digitale, il PIN o il codice di sblocco di quel dispositivo."
 
@@ -2489,7 +2502,7 @@ msgstr "Approvazione…"
 msgid "Arbitrary JSON data"
 msgstr "Dati JSON arbitrari"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Archiviato"
@@ -2522,7 +2535,7 @@ msgstr "Vuoi eliminare questo menu? Verranno eliminate anche tutte le voci del m
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Come amministratore, puoi invitare altri utenti dalla sezione Utenti."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr "Crescente"
 
@@ -2574,8 +2587,8 @@ msgid "Audio"
 msgstr "Audio"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Errore di autenticazione: {0}"
 
@@ -2583,7 +2596,7 @@ msgstr "Errore di autenticazione: {0}"
 msgid "Authentication error: {error}"
 msgstr "Errore di autenticazione: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Autenticazione non riuscita"
 
@@ -2592,7 +2605,7 @@ msgstr "Autenticazione non riuscita"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "L'autenticazione è gestita da un servizio esterno ({0}). Le impostazioni delle passkey non sono disponibili quando si usa l'autenticazione esterna."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "L'autenticazione è stata annullata o è scaduta. Riprova."
 
@@ -2719,10 +2732,10 @@ msgstr "Avatar"
 msgid "visualEditing.back"
 msgstr "Indietro"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
@@ -3001,6 +3014,7 @@ msgstr "Profilo aggiornato"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3338,7 +3352,7 @@ msgstr "Titolo modificato"
 msgid "Changed:"
 msgstr "Modifiche:"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Registro delle modifiche"
 
@@ -3445,7 +3459,7 @@ msgstr "Verifica dei riferimenti"
 msgid "Checking the package"
 msgstr "Verifica del pacchetto"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Verifica del supporto delle passkey su questo dispositivo..."
 
@@ -3472,7 +3486,7 @@ msgstr "Scegli una collezione."
 msgid "Choose a content type."
 msgstr "Scegli un tipo di contenuto."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Scegli un gestore di credenziali su questo dispositivo, un altro dispositivo o una chiave di sicurezza."
 
@@ -3480,8 +3494,8 @@ msgstr "Scegli un gestore di credenziali su questo dispositivo, un altro disposi
 msgid "Choose a date"
 msgstr "Scegli una data"
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Scegli un intervallo di date"
 
@@ -3522,7 +3536,7 @@ msgstr "Scegli un video dalla libreria o caricane uno nuovo."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Scegli un'immagine dalla libreria o caricane una nuova."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Scegli un'altra opzione"
 
@@ -3608,7 +3622,7 @@ msgstr "Scegli…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Scegliendo un profilo sostituirai questa attribuzione automatica."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Cancella"
@@ -3620,7 +3634,7 @@ msgstr "Rimuovi completati"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3746,7 +3760,7 @@ msgstr "Codice"
 msgid "Code Block"
 msgstr "Blocco di codice"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Azioni del blocco di codice"
 
@@ -4211,11 +4225,11 @@ msgstr "Continua con l'importazione"
 msgid "Continue with {0}."
 msgstr "Continua con {0}."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Continua con un altro dispositivo"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Continua con chiave di sicurezza"
 
@@ -4226,8 +4240,8 @@ msgstr "Collaboratore"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4260,12 @@ msgstr "Copia"
 msgid "Copy {label}"
 msgstr "Copia {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Copia codice"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Copia non riuscita"
 
@@ -4610,7 +4624,7 @@ msgstr "Creane una in WordPress: Utenti → Profilo → Password per le applicaz
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Creane una per consentire agli elementi di questo tipo di contenuto di collegarsi agli elementi di un altro tipo di contenuto."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Crea passkey"
 
@@ -4682,7 +4696,7 @@ msgstr "Crea il tuo account"
 msgid "Create your first content type"
 msgstr "Crea il tuo primo tipo di contenuto"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Crea il primo elemento"
 
@@ -4707,7 +4721,7 @@ msgstr "Crea, aggiorna ed elimina termini di tassonomia"
 msgid "Create, update, delete content"
 msgstr "Crea, aggiorna, elimina contenuti"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4872,8 +4886,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Definizioni memorizzate nel database disponibili per i campi a blocchi."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Data"
 
@@ -4890,7 +4904,7 @@ msgstr "Selettore di data e ora"
 msgid "Date column source"
 msgstr "Campo per la colonna Data"
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Campo data su cui filtrare"
 
@@ -4898,7 +4912,7 @@ msgstr "Campo data su cui filtrare"
 msgid "Date Format"
 msgstr "Formato della data"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Intervallo di date"
 
@@ -5122,17 +5136,17 @@ msgid "Delete menu item?"
 msgstr "Eliminare la voce di menu?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Elimina definitivamente"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Elimina definitivamente"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Eliminare definitivamente?"
 
@@ -5191,7 +5205,7 @@ msgstr "Eliminare l'area widget?"
 msgid "Delete widget?"
 msgstr "Eliminare il widget?"
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Eliminato"
 
@@ -5223,7 +5237,7 @@ msgstr "L'eliminazione di \"{0}\" comporta anche la rimozione di {1, plural, one
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5295,7 @@ msgstr "Riduzione del ruolo in corso..."
 msgid "Deny"
 msgstr "Rifiuta"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr "Decrescente"
 
@@ -5313,7 +5327,7 @@ msgid "Describe what this section is for..."
 msgstr "Descrivi lo scopo di questa sezione..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,7 +5579,7 @@ msgstr "Non associare"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2197
@@ -5644,7 +5658,7 @@ msgid "visualEditing.draft"
 msgstr "Bozza"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Bozza"
@@ -5751,7 +5765,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr "Rilascio di {label}."
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5795,7 @@ msgstr "ad es. importazione, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "ad es. pipeline CI/CD"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "ad es. MacBook Pro, iPhone"
 
@@ -5802,7 +5816,7 @@ msgstr "Ogni segmento del percorso può contenere al massimo un segnaposto, ad e
 msgid "Earliest saved version"
 msgstr "Prima versione salvata"
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -6220,7 +6234,7 @@ msgstr "Plugin EmDash Exporter rilevato! Puoi importare direttamente."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash sta analizzando i contenuti esistenti."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash non riceve il tuo PIN, la password o le informazioni biometriche."
 
@@ -6813,7 +6827,7 @@ msgstr "Impossibile creare il backup"
 msgid "Failed to create block type"
 msgstr "Impossibile creare il tipo di blocco"
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr "Impossibile creare il profilo"
 
@@ -6821,7 +6835,7 @@ msgstr "Impossibile creare il profilo"
 msgid "Failed to create byline field"
 msgstr "Impossibile creare il campo dei crediti"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr "Impossibile creare la traduzione del profilo"
 
@@ -6907,7 +6921,7 @@ msgstr "Impossibile eliminare il dominio consentito"
 msgid "Failed to delete backup"
 msgstr "Impossibile eliminare il backup"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Impossibile eliminare il profilo"
 
@@ -7086,15 +7100,15 @@ msgstr "Impossibile recuperare il tipo di blocco"
 msgid "Failed to fetch block types"
 msgstr "Impossibile recuperare i tipi di blocco"
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr "Impossibile recuperare il profilo"
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr "Impossibile recuperare le traduzioni del profilo"
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr "Impossibile recuperare i profili dei crediti"
 
@@ -7731,7 +7745,7 @@ msgstr "Impossibile aggiornare le impostazioni di backup"
 msgid "Failed to update block type"
 msgstr "Impossibile aggiornare il tipo di blocco"
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr "Impossibile aggiornare il profilo"
 
@@ -7841,7 +7855,7 @@ msgstr "Impossibile caricare i media"
 msgid "Failed to upload to provider"
 msgstr "Impossibile caricare sul fornitore"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Impossibile verificare l'autenticazione"
 
@@ -7849,11 +7863,11 @@ msgstr "Impossibile verificare l'autenticazione"
 msgid "Failed to verify plugin"
 msgstr "Impossibile verificare il plugin"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Impossibile verificare la registrazione"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Domande frequenti"
 
@@ -7970,7 +7984,7 @@ msgstr "Compilato a partire dal nome visualizzato. Usa lettere minuscole, numeri
 msgid "Filter"
 msgstr "Filtro"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Filtra per autore"
 
@@ -7986,7 +8000,7 @@ msgstr "Filtra per funzionalità"
 msgid "Filter by collection"
 msgstr "Filtra per collezione"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtra per intervallo di date: {rangeLabel}"
 
@@ -8002,7 +8016,7 @@ msgstr "Filtra per ruolo"
 msgid "Filter by source"
 msgstr "Filtra per origine"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtra per stato"
@@ -8141,7 +8155,7 @@ msgid "Freeform"
 msgstr "Libero"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Da {0}"
 
@@ -8216,7 +8230,7 @@ msgstr "Assegna una nuova etichetta a questo menu."
 msgid "Give this navigation a label and a site identifier."
 msgstr "Assegna un'etichetta e un identificatore del sito a questa navigazione."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Assegna un nome a questa passkey per riconoscerla in seguito."
 
@@ -8560,7 +8574,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Ho completato questi passaggi e ho compreso che il tracciamento non può essere disattivato."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Ho completato la configurazione: verifica di nuovo"
 
@@ -8845,7 +8859,7 @@ msgstr ""
 msgid "In trash"
 msgstr "Nel cestino"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Nelle Impostazioni di Windows, apri Account, poi Opzioni di accesso e configura un PIN. L'impronta digitale e il riconoscimento del volto sono facoltativi."
 
@@ -8963,7 +8977,7 @@ msgstr "Inserisci HTML"
 msgid "Insert image"
 msgstr "Inserisci un'immagine"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Inserisci o tocca la tua chiave di sicurezza quando lo richiede il browser."
 
@@ -9009,7 +9023,7 @@ msgstr "Installazione bloccata"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Installa il plugin EmDash Exporter sul tuo sito WordPress e genera una chiave in Strumenti → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Installazione"
 
@@ -9124,7 +9138,7 @@ msgstr "Potrà riceverli dopo che un utente con il permesso di modifica avrà sa
 msgid "It has formatting this editor can’t keep."
 msgstr "La modifica contiene una formattazione che questo editor non può conservare."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Viene memorizzata dall'autenticatore o dal gestore di credenziali che hai selezionato nella finestra di sistema protetta."
 
@@ -9314,7 +9328,7 @@ msgstr "Etichetta (singolare)"
 msgid "Landscape"
 msgstr "Orizzontale"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9566,8 +9580,8 @@ msgstr "Visualizza sul sito"
 msgid "Load more"
 msgstr "Carica altri"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9734,10 @@ msgstr "Caricamento dei dati di utilizzo in corso"
 msgid "Loading widgets..."
 msgstr "Caricamento dei widget in corso..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9781,9 @@ msgstr "Ora locale"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Lingua"
@@ -10295,7 +10309,7 @@ msgstr "Più di un contenuto corrisponde a questo link"
 msgid "Most Popular"
 msgstr "Più popolari"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Spostare «{title}» nel cestino? Potrai ripristinarlo in seguito."
 
@@ -10355,21 +10369,21 @@ msgstr "Sposta in fondo"
 msgid "Move to top"
 msgstr "Sposta all'inizio"
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Sposta nel cestino"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Sposta nel cestino"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Spostare nel cestino?"
@@ -10484,7 +10498,7 @@ msgstr "Spostamento di {label} annullato."
 msgid "Moving from another EmDash site?"
 msgstr "Stai trasferendo un altro sito EmDash?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Spostamento nel cestino in corso..."
@@ -10690,7 +10704,7 @@ msgid "Next month"
 msgstr "Mese successivo"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10715,16 @@ msgid "Next screenshot"
 msgstr "Schermata successiva"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Successivamente, {0} si aprirà"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Si aprirà la finestra delle passkey del browser"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10735,7 @@ msgid "No (shared across translations)"
 msgstr "No (condiviso tra le traduzioni)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Non ci sono ancora {0}."
 
@@ -10758,7 +10772,7 @@ msgstr "Nessun tipo di blocco definito"
 msgid "No blocks yet"
 msgstr "Nessun blocco"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Nessun autenticatore di passkey integrato trovato"
 
@@ -10950,11 +10964,11 @@ msgstr "Nessun utente collegato"
 msgid "No loaded entries match these filters"
 msgstr "Nessuno degli elementi caricati corrisponde a questi filtri"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Nessuna corrispondenza"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Nessuna corrispondenza. Premi Invio per usare «{freeFormLanguage}»."
 
@@ -10979,7 +10993,7 @@ msgstr "Nessun contenuto corrispondente trovato."
 msgid "No matching media"
 msgstr "Nessun media corrispondente"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Nessuna passkey corrispondente trovata per questo account."
 
@@ -11088,8 +11102,8 @@ msgstr "Nessuna relazione."
 msgid "No results"
 msgstr "Nessun risultato"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Nessun risultato per «{activeSearch}»"
 
@@ -11148,7 +11162,7 @@ msgstr "Nessuna versione"
 msgid "No widget areas yet. Create one to get started."
 msgstr "Nessuna area widget. Creane una per iniziare."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Nessun autenticatore Windows Hello trovato"
 
@@ -11200,7 +11214,7 @@ msgstr "Non salvato"
 msgid "Not saved yet"
 msgstr "Non ancora salvato"
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11415,7 +11429,7 @@ msgstr "Apri la bacheca"
 msgid "Open the sign-in page at the new address:"
 msgstr "Apri la pagina di accesso al nuovo indirizzo:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Apri le impostazioni di Windows"
 
@@ -11496,7 +11510,7 @@ msgstr "Oppure carica un file di esportazione"
 msgid "or upload directly"
 msgstr "oppure carica direttamente"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr "Ordine"
 
@@ -11644,7 +11658,7 @@ msgstr "Superato"
 msgid "Passkey added successfully"
 msgstr "Passkey aggiunta"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Passkey creata"
 
@@ -11653,11 +11667,11 @@ msgstr "Passkey creata"
 msgid "Passkey name"
 msgstr "Nome della passkey"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Nome della passkey (facoltativo)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Passkey registrata!"
 
@@ -11687,8 +11701,8 @@ msgstr "Le passkey sono un metodo sicuro per accedere al tuo account senza passw
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Le passkey del vecchio indirizzo non funzionano al nuovo indirizzo. Accedi tramite un link ricevuto via email, poi aggiungi una passkey nelle impostazioni di sicurezza."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Passkey non disponibili qui"
 
@@ -11817,7 +11831,7 @@ msgstr "Per pagina"
 msgid "Period"
 msgstr "Periodo"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Eliminare definitivamente \"{title}\"? L'operazione non può essere annullata."
 
@@ -12183,7 +12197,7 @@ msgid "Previous month"
 msgstr "Mese precedente"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12268,9 @@ msgstr "Data di pubblicazione"
 msgid "visualEditing.publish"
 msgstr "Pubblica"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12310,8 @@ msgstr "Pubblicato"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12642,11 +12656,11 @@ msgstr "Registra una passkey"
 msgid "Registered user"
 msgstr "Utente registrato"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Registrazione non riuscita"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "La registrazione è stata annullata o è scaduta. Riprova."
 
@@ -13265,7 +13279,7 @@ msgstr "Risoluzione dell'handle dell'editore in corso…"
 msgid "Restart numbering"
 msgstr "Ricomincia la numerazione"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13357,8 @@ msgstr "Riprova {0}"
 msgid "Retry cache refresh"
 msgstr "Riprova l'aggiornamento della cache"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Riprova la copia"
 
@@ -13724,7 +13738,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Scansionalo con un telefono o un tablet nelle vicinanze."
 
@@ -13752,7 +13766,7 @@ msgstr "Programmazione rimossa"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13852,12 +13866,12 @@ msgid "Search"
 msgstr "Cerca"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Cerca {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Cerca {0}…"
 
@@ -13943,7 +13957,7 @@ msgstr "Ricerca non riuscita. Controlla la connessione e riprova."
 msgid "Search folders"
 msgstr "Cerca cartelle"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Cerca un linguaggio…"
 
@@ -14096,7 +14110,7 @@ msgstr "Impossibile caricare le sezioni."
 msgid "Secure your account"
 msgstr "Proteggi il tuo account"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14146,8 @@ msgstr "Verifica di sicurezza superata"
 msgid "Security contacts"
 msgstr "Contatti per la sicurezza"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Errore di sicurezza. Assicurati di usare una connessione sicura."
 
@@ -14176,7 +14190,7 @@ msgstr ""
 msgid "Select {label}"
 msgstr "Seleziona {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Seleziona {title}"
 
@@ -14210,7 +14224,7 @@ msgid "Select a release before verifying it"
 msgstr "Seleziona una versione prima di verificarla"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Seleziona tutto in questa pagina"
 
@@ -14311,7 +14325,7 @@ msgstr "Seleziona del testo all'interno di un solo paragrafo per commentarlo"
 msgid "Select text within one paragraph to comment on it"
 msgstr "Seleziona del testo all'interno di un solo paragrafo per commentarlo"
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Seleziona fino a 50 articoli alla volta."
 
@@ -14467,11 +14481,11 @@ msgstr "Imposta dimensioni di visualizzazione personalizzate per questa istanza 
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Imposta larghezza e altezza personalizzate per questa immagine nel documento. Il ripristino usa le dimensioni originali del media. Il file originale rimane invariato."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Imposta lingua"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Imposta lingua (attuale: {label})"
 
@@ -14483,9 +14497,9 @@ msgstr "Imposta ruolo"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Imposta a 0 per non chiudere mai i commenti automaticamente."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Imposta come bozza"
 
@@ -14497,8 +14511,8 @@ msgstr "Configura un fornitore email nelle impostazioni email per inviare email 
 msgid "Set up media usage tracking"
 msgstr "Configura il monitoraggio dell'utilizzo dei media"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Configura Windows Hello"
 
@@ -15009,19 +15023,19 @@ msgstr "Qualcuno"
 msgid "Something went wrong"
 msgstr "Si è verificato un errore"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr "Ordina"
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr "Ordina per"
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr "Ordina per {label}, crescente"
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr "Ordina per {label}, decrescente"
 
@@ -15158,8 +15172,8 @@ msgstr "STARTTLS (porta 587)"
 msgid "State"
 msgstr "Stato"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15517,11 +15531,11 @@ msgstr "L'assistente può avviare una sola esportazione di questo sito entro 15 
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "L'assistente può avviare questa specifica importazione una sola volta entro 15 minuti. Sostituisce i contenuti iniziali di questo sito con il pacchetto che ha analizzato."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Il browser determina la richiesta esatta e potrebbe proporre un altro metodo compatibile."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Di solito il browser mostra un codice QR."
 
@@ -15559,7 +15573,7 @@ msgstr "I tipi di contenuto e lo slug non possono essere modificati dopo la crea
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "I tipi di contenuto e lo slug sono fissi. Il nome e il numero di elementi ammessi su ciascun lato possono essere modificati."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "La passkey viene salvata dal gestore delle credenziali sul telefono o tablet che scegli. EmDash non riceve la passkey."
 
@@ -15782,7 +15796,7 @@ msgstr "L'indice dei file del pacchetto non è valido."
 msgid "The page you're looking for doesn't exist."
 msgstr "La pagina che cerchi non esiste."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "La passkey viene salvata sulla tua chiave di sicurezza fisica e può essere usata sui dispositivi compatibili."
 
@@ -16287,7 +16301,7 @@ msgstr "Questo pacchetto richiede funzionalità non supportate da questa version
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Questo pacchetto è stato creato con una versione di EmDash più recente o diversa."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Questa passkey è già registrata su questo dispositivo."
 
@@ -16514,9 +16528,9 @@ msgstr "Gli orari sono nel fuso {zoneName}. Il tuo browser usa {viewerZoneName}.
 msgid "Timezone"
 msgstr "Fuso orario"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16687,11 @@ msgstr "cestino"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Cestino"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Il cestino è vuoto"
 
@@ -16685,7 +16699,7 @@ msgstr "Il cestino è vuoto"
 msgid "Trash is empty."
 msgstr "Il cestino è vuoto."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Paginazione del cestino"
 
@@ -16952,8 +16966,8 @@ msgstr "Passkey senza nome"
 msgid "visualEditing.unnamedUser"
 msgstr "Utente senza nome"
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17037,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Tipo di elemento widget non supportato: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Fino a {0}"
 
@@ -17101,7 +17115,7 @@ msgstr "Aggiorna questa regola di reindirizzamento."
 msgid "Update to v{0}"
 msgstr "Aggiorna alla v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17358,7 +17372,7 @@ msgstr "Usa 587 (STARTTLS) o 465 (TLS implicito)."
 msgid "Use 63 characters or fewer."
 msgstr "Usa al massimo 63 caratteri."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Usa una chiave di sicurezza"
 
@@ -17366,11 +17380,11 @@ msgstr "Usa una chiave di sicurezza"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Usa un URL che termini con un'estensione immagine riconosciuta, come .jpg o .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Usa un altro dispositivo"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Usa come data di fine"
 
@@ -17400,7 +17414,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Usa URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Usa l'autenticazione biometrica, chiave di sicurezza o PIN del tuo dispositivo per accedere."
 
@@ -17537,8 +17551,8 @@ msgstr "Verifica dell'invito in corso..."
 msgid "Verifying your link..."
 msgstr "Verifica del link in corso..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Verifica in corso..."
@@ -17611,7 +17625,7 @@ msgstr "Visualizza sul sito"
 msgid "View mode"
 msgstr "Modalità di visualizzazione"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr "Visualizza pubblicato"
 
@@ -17628,7 +17642,7 @@ msgstr "Vai al sito"
 msgid "View source"
 msgstr "Visualizza sorgente"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Visualizza la licenza {license} su spdx.org"
 
@@ -17703,7 +17717,7 @@ msgstr "Avvisi"
 msgid "Was due"
 msgstr "Era previsto per"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Abbiamo eseguito il controllo prima di aprire la richiesta di passkey del browser, così puoi scegliere come procedere."
 
@@ -17763,7 +17777,7 @@ msgstr "Ti diamo il benvenuto su EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Il nome di ciascun lato. Questi nomi identificano i campi associati a questa relazione."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Cosa succede dopo?"
 
@@ -17937,7 +17951,7 @@ msgstr "Verrà cancellato al salvataggio"
 msgid "Will create"
 msgstr "Verrà creato"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello non è ancora disponibile in questo browser. Puoi provare un altro dispositivo o una chiave di sicurezza."
 
@@ -18025,7 +18039,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Annuale"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18068,7 +18082,7 @@ msgstr "Puoi comunque modificare i campi fissi qui sopra. Il salvataggio non mod
 msgid "You can view and contribute to the site."
 msgstr "Puoi visualizzare il sito e contribuire ai suoi contenuti."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Potrai visualizzare, rinominare o aggiungere altre passkey in seguito nelle impostazioni di sicurezza."
 
@@ -18139,7 +18153,7 @@ msgstr "Non potrai più usare questa passkey per accedere. L'operazione è irrev
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Ti unirai con il ruolo di <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Ti verrà chiesto di usare l'autenticazione biometrica, la chiave di sicurezza o il PIN del tuo dispositivo."
 
@@ -18193,8 +18207,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "Il tuo account è stato creato correttamente."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Il tuo browser non supporta le passkey. Usa un browser moderno come Chrome, Safari, Firefox o Edge."
 
@@ -18219,8 +18233,8 @@ msgstr "Il tuo gestore delle credenziali, come Google Password Manager, la salva
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Il tuo gestore di credenziali, come Portachiavi iCloud, la salva e potrebbe sincronizzarla con gli altri tuoi dispositivi."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Il tuo dispositivo non supporta le funzionalità di sicurezza richieste."
 

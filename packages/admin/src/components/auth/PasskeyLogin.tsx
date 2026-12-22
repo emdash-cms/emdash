@@ -184,11 +184,13 @@ export function PasskeyLogin({
 					rpId: options.rpId,
 					timeout: options.timeout,
 					userVerification: options.userVerification,
-					allowCredentials: options.allowCredentials?.map((cred) => ({
-						type: cred.type,
-						id: base64urlToBuffer(cred.id),
-						transports: cred.transports,
-					})),
+					...(options.allowCredentials && {
+						allowCredentials: options.allowCredentials.map((cred) => ({
+							type: cred.type,
+							id: base64urlToBuffer(cred.id),
+							transports: cred.transports,
+						})),
+					}),
 				};
 
 				const credentialOptions: CredentialRequestOptions = {

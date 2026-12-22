@@ -503,6 +503,20 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	}
 }
 
+/* Moves the avatar inside its tooltip trigger, so the trigger stays under the pointer. */
+.emdash-byline-avatars > [data-byline-avatar] > * {
+	transform: translateY(var(--shift, 0px)) scale(var(--scale-active, 1));
+	transform-origin: center;
+	transition: transform 320ms var(--emdash-byline-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.emdash-byline-avatars > [data-byline-avatar] > * {
+		transition: none;
+		transform: none;
+	}
+}
+
 [data-sidebar-popup] {
 	width: var(--sidebar-width);
 	transition-property: transform, translate, opacity !important;
