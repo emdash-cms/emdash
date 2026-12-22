@@ -104,6 +104,7 @@ export function ContentSettingsSections({
 	onTabSelect,
 	onTabShown,
 	headerEnd,
+	headerBelow,
 	footer,
 	children,
 }: {
@@ -118,6 +119,8 @@ export function ContentSettingsSections({
 	onTabShown?: (tab: EditorTabId) => void;
 	/** Shares the tabs' row, such as the phone sheet's close button. */
 	headerEnd?: React.ReactNode;
+	/** Sits under the tabs' row and stays there whichever tab is open. */
+	headerBelow?: React.ReactNode;
 	/** Ends the Details tab. */
 	footer?: React.ReactNode;
 	children: React.ReactNode;
@@ -154,41 +157,44 @@ export function ContentSettingsSections({
 
 	return (
 		<>
-			{(tabbed || headerEnd) && (
-				<div
-					className={cn(
-						"flex shrink-0 items-center justify-end border-b py-3 ps-4",
-						headerEnd ? "gap-1 pe-2" : "pe-4",
-					)}
-				>
-					{tabbed && (
-						<Tabs
-							variant="segmented"
-							value={active}
-							onValueChange={(value) => {
-								const next = tabs.find(({ id }) => id === value);
-								if (next) onTabSelect(next.id);
-							}}
-							className="flex-1"
-							// Long labels share what the short ones leave and are cut to fit, so the strip never
-							// scrolls. Kumo's scroll arrows read `scrollLeft` as positive, which it isn't in RTL.
-							listClassName="grid grid-flow-col auto-cols-[minmax(0,auto)]"
-							tabs={tabs.map(({ id }) => ({
-								value: id,
-								label: <span className="truncate">{t(TAB_LABELS[id])}</span>,
-								className: "min-w-0 justify-center px-0.5",
-								render: (
-									<button
-										type="button"
-										id={tabElementId(id)}
-										aria-controls={panelElementId(id)}
-										onPointerEnter={titleCutLabel}
-									/>
-								),
-							}))}
-						/>
-					)}
-					{headerEnd}
+			{(tabbed || headerEnd || headerBelow) && (
+				<div className="shrink-0 border-b">
+					<div
+						className={cn(
+							"flex items-center justify-end py-3 ps-4",
+							headerEnd ? "gap-1 pe-2" : "pe-4",
+						)}
+					>
+						{tabbed && (
+							<Tabs
+								variant="segmented"
+								value={active}
+								onValueChange={(value) => {
+									const next = tabs.find(({ id }) => id === value);
+									if (next) onTabSelect(next.id);
+								}}
+								className="flex-1"
+								// Long labels share what the short ones leave and are cut to fit, so the strip never
+								// scrolls. Kumo's scroll arrows read `scrollLeft` as positive, which it isn't in RTL.
+								listClassName="grid grid-flow-col auto-cols-[minmax(0,auto)]"
+								tabs={tabs.map(({ id }) => ({
+									value: id,
+									label: <span className="truncate">{t(TAB_LABELS[id])}</span>,
+									className: "min-w-0 justify-center px-0.5",
+									render: (
+										<button
+											type="button"
+											id={tabElementId(id)}
+											aria-controls={panelElementId(id)}
+											onPointerEnter={titleCutLabel}
+										/>
+									),
+								}))}
+							/>
+						)}
+						{headerEnd}
+					</div>
+					{headerBelow}
 				</div>
 			)}
 			{tabs.map(({ id, sections: members }) => (

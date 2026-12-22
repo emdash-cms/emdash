@@ -2024,6 +2024,30 @@ export function ContentEditor({
 		roomBlocked ||
 		fieldsLoading;
 
+	// Phones have no room for Save draft in the editor bar.
+	const savesFromSheet = Boolean(
+		isBelowLg && !room && !isNew && supportsDrafts && supportsRevisions && onAutosave && onSave,
+	);
+	const sheetSaveButton = React.useMemo(
+		() =>
+			savesFromSheet && (
+				<div className="px-4 pb-3 sm:hidden">
+					<Button
+						type="submit"
+						variant="secondary"
+						className="w-full"
+						icon={<FloppyDisk />}
+						loading={Boolean(saveFeedbackActive)}
+						disabled={isContentSaveBlocked || autosaveFeedbackActive}
+						data-keep-mobile-sidebar-open=""
+					>
+						{t`Save draft`}
+					</Button>
+				</div>
+			),
+		[savesFromSheet, saveFeedbackActive, isContentSaveBlocked, autosaveFeedbackActive, t],
+	);
+
 	// Replace a reference field's staged current selection (add/remove/reorder).
 	// Upserts the field so one with no hydrated rows can take its first pick.
 	// In a room, a selection saves at once.
@@ -3887,28 +3911,6 @@ export function ContentEditor({
 							style={isBelowLg ? { paddingTop: ADMIN_HEADER_HEIGHT_PX } : undefined}
 						>
 							<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
-								{isBelowLg &&
-									!room &&
-									!isNew &&
-									supportsDrafts &&
-									supportsRevisions &&
-									onAutosave &&
-									onSave &&
-									!blockSidebarPanel && (
-										<div className="shrink-0 px-4 pt-3 sm:hidden">
-											<Button
-												type="submit"
-												variant="secondary"
-												className="w-full"
-												icon={<FloppyDisk />}
-												loading={Boolean(saveFeedbackActive)}
-												disabled={isContentSaveBlocked || autosaveFeedbackActive}
-												data-keep-mobile-sidebar-open=""
-											>
-												{t`Save draft`}
-											</Button>
-										</div>
-									)}
 								<EditorFieldRenderContext.Provider value={renderPanelField}>
 									<RoomContentSettingsPanel
 										room={room}
@@ -3918,6 +3920,7 @@ export function ContentEditor({
 										onTabSelect={setSettingsTab}
 										onTabShown={setShownSettingsTab}
 										closeButton={isBelowLg ? SHEET_CLOSE_BUTTON : undefined}
+										saveButton={sheetSaveButton}
 										readOnly={readOnly}
 										collection={collection}
 										item={item}

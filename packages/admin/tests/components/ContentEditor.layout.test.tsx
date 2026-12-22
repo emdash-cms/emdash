@@ -899,6 +899,22 @@ describe("settings panel tabs", () => {
 			.toHaveAttribute("aria-selected", "true");
 	});
 
+	it("opens the phone sheet on its tabs, not on Save draft", async () => {
+		await page.viewport(390, 844);
+		onTestFinished(() => page.viewport(1280, 800));
+		const screen = await renderEditor(layout, {
+			fields,
+			onAutosave: vi.fn(),
+			supportsDrafts: true,
+			supportsRevisions: true,
+		});
+		await screen.getByRole("button", { name: "Show settings" }).click();
+
+		const sheet = screen.getByRole("navigation", { name: "Settings" });
+		await expect.element(sheet.getByRole("tab", { name: "Details" })).toHaveFocus();
+		await expect.element(sheet.getByRole("button", { name: "Save draft" })).toBeVisible();
+	});
+
 	it("opens the tab of a field that stops a save", async () => {
 		const screen = await renderEditor(layout, { fields });
 		await screen.getByRole("tab", { name: "Outline" }).click();

@@ -889,6 +889,8 @@ export interface ContentSettingsPanelProps {
 	onTabShown?: (tab: EditorTabId) => void;
 	/** The phone sheet's close button, which shares the tabs' row. Keep the identity stable. */
 	closeButton?: React.ReactNode;
+	/** The phone sheet's save button, which sits under the tabs. Keep the identity stable. */
+	saveButton?: React.ReactNode;
 	/** Disables the panel's controls for someone who can't edit the entry. */
 	readOnly?: boolean;
 }
@@ -963,6 +965,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	onTabSelect,
 	onTabShown,
 	closeButton,
+	saveButton,
 	readOnly,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
@@ -1069,6 +1072,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 				onTabSelect={onTabSelect}
 				onTabShown={onTabShown}
 				headerEnd={closeButton}
+				headerBelow={saveButton}
 				footer={
 					<>
 						{canTrash && (
