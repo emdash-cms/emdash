@@ -15,7 +15,7 @@ Collections without an `editorLayout` setting use a default layout:
 - The body's word count, character count and reading time move from below the body to the settings panel's **Outline** section.
 - A Portable Text field named `body` becomes the body when the collection has no Portable Text field named `content`. It gains the outline, the word count and document styling.
 
-Every field stays visible and editable, and keeps its ID, accessible name and `?field=` link. When an invalid field blocks a save, the editor opens the settings panel if the field is there and focuses it.
+Every field stays visible and editable, and keeps its ID, accessible name and `?field=` link. When an invalid field blocks a save, the editor opens the settings panel if the field is there, focuses it and highlights it for a moment.
 
 #### Setting a layout
 

@@ -310,9 +310,9 @@ Three other writes keep the stored setting valid:
 
 When the collection has a body, the body's toolbar stays pinned to the top of the middle column as the page scrolls. It always acts on the body. It comes first in the tab order as a single stop, and the arrow keys move between its buttons.
 
-The header renders its items in order:
+The header reads in the direction of the entry's language, not the admin's, and renders its items in order:
 
-- **Title.** A large heading with no border and no visible label. Its accessible name is the field's label. A long title wraps and can't contain a line break. An empty title shows the placeholder "Untitled". Enter, or the down arrow at the end of the title, moves focus to the next header field or the body. Length errors show under the title as they do today.
+- **Title.** A large heading with no border and no visible label, or a smaller one in a collection without a body. Its accessible name is the field's label. A long title wraps and can't contain a line break. An empty title shows the placeholder "Untitled". Enter, or the down arrow at the end of the title, moves focus to the next header field or the body. Length errors show under the title as they do today.
 - **Text field.** Lead text with no box and no visible label. Its accessible name is the field's label. It keeps its `required` flag, length limits and error messages. When empty, it shows its label as a faint placeholder.
 - **Image field.** The image at the column's width and its own aspect ratio, up to 28rem tall. Replace, Edit and Remove appear over the image on hover and on keyboard focus, and stay visible on touch screens. When empty, it renders as a faint one-line control with an add icon and the field's label. It keeps its `required` flag and error message.
 - **Property row.** The field's label on the start side and its control on the end side, as compact as the control allows. The required mark and errors show in the row. A trusted plugin field widget gets `minimal`, which today's widgets use to leave out their own label. For a sandboxed widget, the row's label replaces the label the host draws today. An empty control shows a faint "Empty" placeholder when the control supports placeholder text.
@@ -346,7 +346,7 @@ One field frame wraps every field in every place, including property rows. It ow
 
 On a field with a hidden label, the comment control and the presence marker sit at the frame's top end corner. The comment control shows on hover, on keyboard focus, and whenever the field has an open thread. The body keeps today's behavior and has no field comment control.
 
-One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), shows the field's section, scrolls to the field and focuses it. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
+One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), shows the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
 
 `?field=` links, visual editing links, validation and the header all use this operation. The settings aliases `publishedAt`, `bylines`, `slug` and `seo` keep working, with `taxonomies` added. A field whose slug matches an alias still takes precedence over the alias.
 
@@ -501,15 +501,14 @@ In the editor, the header fetches the entry's terms using the same query keys as
 
 ## Rollout and implementation
 
-Implementation splits into three stacked pull requests. Because the first PR alone would let the API accept layouts that the editor doesn't render yet, it merges only once the second PR is approved. All three merge before the next release is cut, because admins use Content Types to move a default header field back to the page.
+Implementation splits into pull requests that each work without the ones after them. The first two merge before the next release is cut, because admins use Content Types to move a default header field back to the page.
 
-1. **Model and API.** The migration, the resolver, validation, the update and get endpoints, the manifest, MCP, the CLI command, seeds, export, transfer, the skills and the reference docs.
-2. **Editor.** The field frame, the reveal operation, the header, the page, the panel sections, validation order, the revision view, and the personal sidebar rules. The blog, starter and portfolio seeds declare their headers.
-3. **Content Types.** The three areas, header parts, groups, dragging and the Show in menu.
+1. **Layouts.** The model and API: the migration, the resolver, validation, the update and get endpoints, the manifest, MCP, the CLI command, seeds, export, transfer, the skills and the reference docs. The editor: the field frame, the reveal operation, the header, the page, the panel sections, validation order, the revision view, and the personal sidebar rules. The blog, starter and portfolio seeds declare their headers.
+2. **Content Types.** The three areas, header parts, groups, dragging and the Show in menu.
 
 A behavior-preserving refactor that extracts the field frame from `ContentEditor.tsx` can merge before this RFC is accepted.
 
-There is no feature flag. The editor layout applies to every collection once the three changes are released.
+There is no feature flag. The editor layout applies to every collection once the first pull request is released.
 
 ## Alternatives
 
