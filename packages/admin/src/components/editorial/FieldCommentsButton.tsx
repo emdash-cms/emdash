@@ -21,10 +21,10 @@ export function fieldThreadsByName(threads: EditorialThread[]): Map<string, Edit
 
 /** How tall a field's first line stands, which a comment control in the page's margin centers on. */
 const FIRST_LINE = {
-	title: "h-12",
+	title: "h-10 sm:h-12",
 	compactTitle: "h-8",
 	lead: "h-7",
-	property: "h-8",
+	property: "h-5 @md/header:h-8",
 	prompt: "h-8",
 	page: "h-5",
 } as const;

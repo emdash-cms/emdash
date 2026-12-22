@@ -23,12 +23,22 @@ export interface FieldFrameComments {
  */
 export type FieldLabelMode = "control" | "hidden" | "row";
 
-/** A row label's grid: label and control side by side in a wide header, stacked in a narrow one. */
-export const PROPERTY_ROW =
-	"grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
+/** Property rows, closer together where each keeps to one line. */
+export const PROPERTY_LIST = "grid gap-3 @md/header:gap-0.5";
 
-/** A row label: up to two lines, level with the first line of its control. */
-export const PROPERTY_LABEL = "line-clamp-2 py-1 text-kumo-subtle [overflow-wrap:anywhere]";
+/** A row's grid: label and control side by side in a wide header, stacked in a narrow one. */
+export const PROPERTY_ROW =
+	"grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-0.5 text-base leading-5 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
+
+/** A row label's cell, whose first line is level with the control's. */
+export const PROPERTY_LABEL_CELL =
+	"relative flex min-w-0 items-start @md/header:min-h-8 @md/header:py-1.5";
+
+/** A row label: up to two lines. */
+export const PROPERTY_LABEL = "line-clamp-2 text-kumo-subtle [overflow-wrap:anywhere]";
+
+/** A row control's cell. Stacked, it reaches out by the control's own inset, so its text starts under the label. */
+export const PROPERTY_CONTROL_CELL = "-mx-2 min-w-0 @md/header:mx-0";
 
 const FieldScopeContext = React.createContext<React.RefObject<HTMLDivElement | null> | null>(null);
 
@@ -98,7 +108,7 @@ export function FieldFrame({
 	if (labelMode === "row") {
 		const row = (
 			<div className={PROPERTY_ROW}>
-				<div className="relative flex min-h-8 min-w-0 items-start">
+				<div className={PROPERTY_LABEL_CELL}>
 					<span
 						id={fieldFrameLabelId(name)}
 						dir="auto"
@@ -108,17 +118,17 @@ export function FieldFrame({
 						{label}
 					</span>
 					{required && (
-						<span aria-hidden="true" className="shrink-0 py-1 text-kumo-subtle">
+						<span aria-hidden="true" className="shrink-0 text-kumo-subtle">
 							*
 						</span>
 					)}
 					{presence}
 				</div>
-				<div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+				<div className={cn(PROPERTY_CONTROL_CELL, "grid grid-cols-[minmax(0,1fr)] gap-2")}>
 					<fieldset disabled={disabled} className="contents">
 						{children}
 					</fieldset>
-					{errorMessage}
+					{errorMessage && <div className="px-2">{errorMessage}</div>}
 				</div>
 			</div>
 		);

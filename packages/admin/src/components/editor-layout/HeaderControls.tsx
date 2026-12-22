@@ -144,7 +144,7 @@ export const HeaderTitle = React.forwardRef<
 				"font-semibold! text-kumo-default",
 				compact
 					? "-my-1 py-1 text-2xl! leading-8 tracking-[-0.015em]"
-					: "-my-2 py-2 text-[2.5rem]! leading-12 tracking-[-0.025em]",
+					: "-my-2 py-2 text-[2.5rem]! leading-12 tracking-[-0.025em] max-sm:text-[2rem]! max-sm:leading-10 max-sm:tracking-[-0.02em]",
 			)}
 		/>
 	);

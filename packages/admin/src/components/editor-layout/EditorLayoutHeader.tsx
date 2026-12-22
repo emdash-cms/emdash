@@ -14,7 +14,13 @@ import {
 import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
 import { cn } from "../../lib/utils.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
-import { PROPERTY_LABEL, PROPERTY_ROW } from "./FieldFrame.js";
+import {
+	PROPERTY_CONTROL_CELL,
+	PROPERTY_LABEL,
+	PROPERTY_LABEL_CELL,
+	PROPERTY_LIST,
+	PROPERTY_ROW,
+} from "./FieldFrame.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
 
@@ -125,7 +131,7 @@ export function EditorLayoutHeader({
 				return renderField(block.field, block.kind);
 			case "properties":
 				return (
-					<div className="grid gap-0.5">
+					<div className={PROPERTY_LIST}>
 						{block.rows.map((row) =>
 							row.kind === "field" ? (
 								<React.Fragment key={row.field}>
@@ -246,12 +252,17 @@ function TermsRow({
 	if (label === undefined) return null;
 	return (
 		<div className={PROPERTY_ROW} role="group" aria-labelledby={labelId}>
-			<div className="flex min-h-8 min-w-0 items-start">
+			<div className={PROPERTY_LABEL_CELL}>
 				<span id={labelId} dir="auto" title={label} className={PROPERTY_LABEL}>
 					{label}
 				</span>
 			</div>
-			<div className="flex min-h-8 min-w-0 flex-wrap items-center gap-1.5 px-2 py-1">
+			<div
+				className={cn(
+					PROPERTY_CONTROL_CELL,
+					"flex min-h-8 flex-wrap items-center gap-1.5 px-2 py-1",
+				)}
+			>
 				{entryTerms.length > 0 ? (
 					<TermChips terms={entryTerms} onReveal={onReveal} />
 				) : entryId === undefined ? (
