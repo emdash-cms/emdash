@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 
+import { resolveEntriesForWrite, resolveEntry } from "../../content/entry-ref.js";
 import { ContentRepository } from "../../database/repositories/content.js";
 import {
 	RelationRepository,
@@ -9,7 +10,10 @@ import {
 	type UpdateRelationInput,
 } from "../../database/repositories/relation.js";
 import { RevisionRepository } from "../../database/repositories/revision.js";
-import { InvalidCursorError } from "../../database/repositories/types.js";
+import {
+	ContentAmbiguousLocaleError,
+	InvalidCursorError,
+} from "../../database/repositories/types.js";
 import type { ContentItem } from "../../database/repositories/types.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
@@ -559,7 +563,7 @@ export async function handleReferenceChildrenGet(
 			};
 		}
 
-		const entry = await content.findByIdOrSlug(collection, entryId);
+		const entry = await resolveEntry(content, collection, entryId, { access: "read" });
 		// A caller without draft access must not anchor on a non-published entry —
 		// return NOT_FOUND (not 403) so they can't probe draft ids by status code,
 		// mirroring the single-item content read.
@@ -676,7 +680,12 @@ async function resolveReferenceTargets(
 	// batch (constant queries, not an N+1 of point lookups for a set up to 1000).
 	// An id that does not resolve there fails collection-agreement (invariant 3);
 	// order is preserved by iterating the caller's ids.
-	const resolved = await content.findManyByIdOrSlug(otherCollection, selectedIds);
+	let resolved: Map<string, ContentItem>;
+	try {
+		resolved = await resolveEntriesForWrite(content, otherCollection, selectedIds);
+	} catch (error) {
+		return ambiguousLocaleOrThrow(error);
+	}
 	const groups: string[] = [];
 	for (const selectedId of selectedIds) {
 		const other = resolved.get(selectedId);
@@ -757,6 +766,17 @@ export async function validateOppositeSideLimit(
 	return { success: true, data: true };
 }
 
+/** The `AMBIGUOUS_LOCALE` result for a slug that names entries in several locales; rethrows anything else. */
+function ambiguousLocaleOrThrow(error: unknown): {
+	success: false;
+	error: { code: string; message: string };
+} {
+	if (error instanceof ContentAmbiguousLocaleError) {
+		return { success: false, error: { code: "AMBIGUOUS_LOCALE", message: error.message } };
+	}
+	throw error;
+}
+
 /**
  * {@link resolveReferenceTargets} for an entry that already exists, anchoring the
  * selection on that entry's translation group.
@@ -768,7 +788,12 @@ async function resolveReferenceSide(
 	constraints: ReferenceFieldConstraints,
 	selectedIds: string[],
 ): Promise<ApiResult<ReferenceSelectionWrite>> {
-	const entry = await new ContentRepository(db).findByIdOrSlug(collection, entryId);
+	let entry: ContentItem | null;
+	try {
+		entry = await resolveEntry(new ContentRepository(db), collection, entryId, { access: "write" });
+	} catch (error) {
+		return ambiguousLocaleOrThrow(error);
+	}
 	if (!entry?.translationGroup) {
 		return { success: false, error: { code: "NOT_FOUND", message: "Content entry not found" } };
 	}
@@ -941,7 +966,7 @@ export async function handleReferenceParentsGet(
 			};
 		}
 
-		const entry = await content.findByIdOrSlug(collection, entryId);
+		const entry = await resolveEntry(content, collection, entryId, { access: "read" });
 		// Same draft-anchor guard as the children read: a non-draft-reader anchoring
 		// on an unpublished entry gets NOT_FOUND, not its backlinks.
 		if (!entry?.translationGroup || (!includeDrafts && entry.status !== "published")) {

@@ -632,12 +632,8 @@ function isPublished(t: unknown): boolean {
 	);
 }
 
-function isEntry(t: unknown, idOrSlug: string): boolean {
-	return (
-		typeof t === "object" &&
-		t !== null &&
-		(("id" in t && t.id === idOrSlug) || ("slug" in t && t.slug === idOrSlug))
-	);
+function isEntry(t: unknown, entryId: unknown): boolean {
+	return typeof t === "object" && t !== null && "id" in t && t.id === entryId;
 }
 
 function getExtra(extra: { authInfo?: { extra?: Record<string, unknown> } }): EmDashExtra {
@@ -1992,6 +1988,7 @@ export function createMcpServer(
 			inputSchema: z.object({
 				collection: z.string().describe("Collection slug"),
 				id: z.string().describe("Content item ID or slug"),
+				locale: z.string().optional().describe(SLUG_LOCALE_PARAM_DESCRIPTION),
 			}),
 			annotations: { readOnlyHint: true },
 		},
@@ -1999,7 +1996,7 @@ export function createMcpServer(
 			requireScope(extra, "content:read");
 			requireDraftAccess(extra);
 			const ec = getEmDash(extra);
-			return unwrap(await ec.handleContentCompare(args.collection, args.id));
+			return unwrap(await ec.handleContentCompare(args.collection, args.id, args.locale));
 		},
 	);
 
@@ -2088,13 +2085,14 @@ export function createMcpServer(
 			inputSchema: z.object({
 				collection: z.string().describe("Collection slug"),
 				id: z.string().describe("Content item ID or slug to duplicate"),
+				locale: z.string().optional().describe(SLUG_LOCALE_PARAM_DESCRIPTION),
 			}),
 		},
 		async (args, extra) => {
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.CONTRIBUTOR);
 			const { emdash, userId } = getExtra(extra);
-			const existing = await emdash.handleContentGetForWrite(args.collection, args.id);
+			const existing = await emdash.handleContentGetForWrite(args.collection, args.id, args.locale);
 			if (!existing.success) return unwrap(existing);
 			requireOwnership(
 				extra,
@@ -2118,13 +2116,14 @@ export function createMcpServer(
 			inputSchema: z.object({
 				collection: z.string().describe("Collection slug"),
 				id: z.string().describe("Content item ID or slug"),
+				locale: z.string().optional().describe(SLUG_LOCALE_PARAM_DESCRIPTION),
 			}),
 			annotations: { readOnlyHint: true },
 		},
 		async (args, extra) => {
 			requireScope(extra, "content:read");
 			const ec = getEmDash(extra);
-			const result = await ec.handleContentTranslations(args.collection, args.id);
+			const result = await ec.handleContentTranslations(args.collection, args.id, args.locale);
 			// Filter out non-published translations for users without draft
 			// access so a subscriber can't enumerate locales that aren't yet live.
 			// The requested entry is one of the translations; if it isn't
@@ -2137,7 +2136,7 @@ export function createMcpServer(
 						: undefined;
 				const translations = Array.isArray(data?.translations) ? data.translations : [];
 				const filtered = translations.filter(isPublished);
-				if (!filtered.some((t) => isEntry(t, args.id))) {
+				if (!filtered.some((t) => isEntry(t, data?.entryId))) {
 					return unwrap({
 						success: false,
 						error: { code: "NOT_FOUND", message: `Content item not found: ${args.id}` },

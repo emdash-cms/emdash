@@ -1474,6 +1474,7 @@ describe("MCP Authorization", () => {
 			handlers.handleContentTranslations = vi.fn().mockResolvedValue({
 				success: true,
 				data: {
+					entryId: "t-en",
 					translationGroup: "tg-1",
 					translations: [
 						{ id: "t-en", locale: "en", slug: "p", status: "published", updatedAt: "" },

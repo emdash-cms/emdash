@@ -404,6 +404,13 @@
 			"rules": {
 				"no-restricted-imports": "off"
 			}
+		},
+		{
+			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
+			"excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+			"rules": {
+				"emdash/no-entry-lookup-outside-resolver": "error"
+			}
 		}
 	],
 	"ignorePatterns": [

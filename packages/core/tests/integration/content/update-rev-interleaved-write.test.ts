@@ -56,10 +56,10 @@ describeEachDialect("handleContentUpdate _rev against an interleaved write", (di
 	 * interleaved save sees the real repository.
 	 */
 	function interleaveBeforeSecondRead(write: () => Promise<unknown>) {
-		const original = ContentRepository.prototype.findByIdOrSlug;
+		const original = ContentRepository.prototype.findByEntryRef;
 		let calls = 0;
 		const spy = vi
-			.spyOn(ContentRepository.prototype, "findByIdOrSlug")
+			.spyOn(ContentRepository.prototype, "findByEntryRef")
 			.mockImplementation(async function (this: ContentRepository, ...args) {
 				if (calls++ === 1) {
 					spy.mockRestore();

@@ -143,7 +143,7 @@ const getCommand = defineCommand({
 
 			// If a draft exists, overlay draft data unless --published
 			if (!args.published && item.draftRevisionId) {
-				const comparison = await client.compare(args.collection, args.id);
+				const comparison = await client.compare(args.collection, item.id);
 				if (comparison.hasChanges && comparison.draft) {
 					item.data = comparison.draft;
 					// The comparison endpoint returns raw PT data. Apply the same
@@ -473,13 +473,16 @@ const translationsCommand = defineCommand({
 			description: "Content item ID or slug",
 			required: true,
 		},
+		locale: { type: "string", description: "Locale for slug resolution" },
 		...connectionArgs,
 	},
 	async run({ args }) {
 		configureOutputMode(args);
 		try {
 			const client = createClientFromArgs(args);
-			const translations = await client.translations(args.collection, args.id);
+			const translations = await client.translations(args.collection, args.id, {
+				locale: args.locale,
+			});
 			output(translations, args);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Unknown error");

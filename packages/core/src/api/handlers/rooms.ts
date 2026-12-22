@@ -5,12 +5,16 @@
 import { hasPermission, type RoleLevel } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 
-import { ContentRepository } from "../../database/repositories/content.js";
+import { resolveEntry } from "../../content/entry-ref.js";
+import { assertEntrySlugAllowed, ContentRepository } from "../../database/repositories/content.js";
 import { EntryLockRepository } from "../../database/repositories/entry-locks.js";
 import { RevisionRepository } from "../../database/repositories/revision.js";
-import { EmDashValidationError, type ContentItem } from "../../database/repositories/types.js";
+import {
+	ContentAmbiguousLocaleError,
+	EmDashValidationError,
+	type ContentItem,
+} from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
-import { resolveConfiguredLocale } from "../../i18n/config.js";
 import { roomId, type RoomAccess, type RoomHost } from "../../rooms/types.js";
 import { apiPath } from "../../utils/api-path.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
@@ -77,11 +81,11 @@ function findEntry(
 	input: Pick<RoomJoinInput, "collection" | "id" | "locale">,
 	options: { includeTrashed: boolean },
 ): Promise<ContentItem | null> {
-	const repo = new ContentRepository(db);
-	const locale = input.locale ? resolveConfiguredLocale(input.locale) : undefined;
-	return options.includeTrashed
-		? repo.findByIdOrSlugIncludingTrashed(input.collection, input.id, locale)
-		: repo.findByIdOrSlug(input.collection, input.id, locale);
+	return resolveEntry(new ContentRepository(db), input.collection, input.id, {
+		locale: input.locale,
+		access: "write",
+		includeTrashed: options.includeTrashed,
+	});
 }
 
 /**
@@ -107,6 +111,9 @@ export async function handleRoomJoin(
 		return second === "stale" ? roomBusy() : second;
 	} catch (error) {
 		if (isMissingTableError(error)) return failure(ErrorCode.NOT_FOUND, "Content item not found");
+		if (error instanceof ContentAmbiguousLocaleError) {
+			return failure(ErrorCode.AMBIGUOUS_LOCALE, error.message);
+		}
 		console.error(`${LOG} join failed:`, error);
 		return failure("ROOM_JOIN_ERROR", "Failed to join the room");
 	}
@@ -221,6 +228,7 @@ export async function handleRecoveryRevisionCreate(
 		if (!entryEditAccess(input.user, { authorId: entry.authorId ?? "", status: entry.status })) {
 			return failure(ErrorCode.FORBIDDEN, "Insufficient permissions");
 		}
+		await assertEntrySlugAllowed(db, input.collection, input.slug, entry.id);
 		const revision = await new RevisionRepository(db).create({
 			collection: input.collection,
 			entryId: entry.id,
@@ -231,6 +239,9 @@ export async function handleRecoveryRevisionCreate(
 		return { success: true, data: { id: revision.id } };
 	} catch (error) {
 		if (isMissingTableError(error)) return failure(ErrorCode.NOT_FOUND, "Content item not found");
+		if (error instanceof ContentAmbiguousLocaleError) {
+			return failure(ErrorCode.AMBIGUOUS_LOCALE, error.message);
+		}
 		if (error instanceof EmDashValidationError) {
 			return failure(ErrorCode.VALIDATION_ERROR, error.message);
 		}

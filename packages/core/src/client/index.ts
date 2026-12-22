@@ -1123,6 +1123,10 @@ export class EmDashClient {
 	async compare(
 		collection: string,
 		id: string,
+		options: {
+			/** Locale to resolve a slug in. */
+			locale?: string;
+		} = {},
 	): Promise<{
 		hasChanges: boolean;
 		live: Record<string, unknown> | null;
@@ -1132,18 +1136,22 @@ export class EmDashClient {
 			hasChanges: boolean;
 			live: Record<string, unknown> | null;
 			draft: Record<string, unknown> | null;
-		}>("GET", apiPath`/content/${collection}/${id}/compare`);
+		}>("GET", withLocale(apiPath`/content/${collection}/${id}/compare`, options.locale));
 	}
 
 	/** Discard draft revision, reverting to the published version */
 	async discardDraft(
 		collection: string,
 		id: string,
-		options: { overrideLock?: boolean } = {},
+		options: {
+			overrideLock?: boolean;
+			/** Locale to resolve a slug in. */
+			locale?: string;
+		} = {},
 	): Promise<void> {
 		await this.request<unknown>(
 			"POST",
-			apiPath`/content/${collection}/${id}/discard-draft`,
+			withLocale(apiPath`/content/${collection}/${id}/discard-draft`, options.locale),
 			options.overrideLock ? { overrideLock: true } : undefined,
 		);
 	}
@@ -1155,8 +1163,14 @@ export class EmDashClient {
 	async translations(
 		collection: string,
 		id: string,
+		options: {
+			/** Locale to resolve a slug in. */
+			locale?: string;
+		} = {},
 	): Promise<{
 		translationGroup: string;
+		/** The ID of the entry `id` resolved to. */
+		entryId: string;
 		translations: Array<{
 			id: string;
 			locale: string | null;
@@ -1165,7 +1179,10 @@ export class EmDashClient {
 			updatedAt: string;
 		}>;
 	}> {
-		return this.request("GET", apiPath`/content/${collection}/${id}/translations`);
+		return this.request(
+			"GET",
+			withLocale(apiPath`/content/${collection}/${id}/translations`, options.locale),
+		);
 	}
 
 	// -----------------------------------------------------------------------

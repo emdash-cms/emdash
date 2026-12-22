@@ -11,7 +11,7 @@ import { apiError, unwrapResult } from "#api/error.js";
 
 export const prerender = false;
 
-export const GET: APIRoute = async ({ params, locals }) => {
+export const GET: APIRoute = async ({ params, url, locals }) => {
 	const { emdash, user } = locals;
 	if (!emdash?.handleContentCompare) {
 		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
@@ -21,7 +21,9 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	const collection = params.collection!;
 	const id = params.id!;
 
-	const result = await emdash.handleContentCompare(collection, id);
+	const locale = url.searchParams.get("locale") || undefined;
+
+	const result = await emdash.handleContentCompare(collection, id, locale);
 
 	return unwrapResult(result);
 };

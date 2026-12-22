@@ -7,6 +7,7 @@ import { sql } from "kysely";
 
 import { after } from "../../after.js";
 import type { ContentFieldFilters } from "../../content-list-query.js";
+import { resolveEntry, type EntryAccess } from "../../content/entry-ref.js";
 import { readStagedSlug } from "../../content/staged-slug.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
@@ -26,6 +27,7 @@ import { RevisionRepository } from "../../database/repositories/revision.js";
 import { SeoRepository } from "../../database/repositories/seo.js";
 import { TaxonomyRepository } from "../../database/repositories/taxonomy.js";
 import {
+	ContentAmbiguousLocaleError,
 	ContentCollectionNotFoundError,
 	ContentMutationConflictError,
 	ContentSlugConflictError,
@@ -593,40 +595,30 @@ async function hydrateBylinesMany(
 }
 
 /**
- * Resolve an identifier (ID or slug) to a real content ID.
- * Returns the ID if found, null if not found.
- * When locale is provided, slug lookups are scoped to that locale.
+ * Resolve the identifier (ID or slug) a write names to the entry's ID, or
+ * `null` when it names no entry.
  */
 async function resolveId(
 	repo: ContentRepository,
 	collection: string,
 	identifier: string,
 	locale?: string,
+	options: { includeTrashed?: boolean } = {},
 ): Promise<string | null> {
-	const item = await repo.findByIdOrSlug(
-		collection,
-		identifier,
-		locale ? resolveConfiguredLocale(locale) : undefined,
-	);
+	const item = await resolveEntry(repo, collection, identifier, {
+		locale,
+		access: "write",
+		includeTrashed: options.includeTrashed,
+	});
 	return item?.id ?? null;
 }
 
-/**
- * Resolve an identifier (ID or slug) to a real content ID,
- * including trashed (soft-deleted) items.
- */
-async function resolveIdIncludingTrashed(
+function resolveIdIncludingTrashed(
 	repo: ContentRepository,
 	collection: string,
 	identifier: string,
-	locale?: string,
 ): Promise<string | null> {
-	const item = await repo.findByIdOrSlugIncludingTrashed(
-		collection,
-		identifier,
-		locale ? resolveConfiguredLocale(locale) : undefined,
-	);
-	return item?.id ?? null;
+	return resolveId(repo, collection, identifier, undefined, { includeTrashed: true });
 }
 
 /**
@@ -1184,40 +1176,25 @@ export async function handleContentAuthors(
 	}
 }
 
-/** Options for resolving the target of a write. */
+/** Options for resolving the entry a get names. */
 export interface ContentGetOptions {
 	/** Address the entry by its ID only, never by slug. */
 	exactId?: boolean;
-	/**
-	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
-	 * slug that rows in more than one locale share.
-	 */
+	/** Resolve as the target of a write: see `parseEntryRef`. Defaults to `"read"`. */
+	access?: EntryAccess;
+	/** @deprecated Use `access: "write"`. */
 	refuseAmbiguousSlug?: boolean;
 }
 
-async function ambiguousSlugError(
-	repo: ContentRepository,
-	collection: string,
-	identifier: string,
-	item: ContentItem,
-	includeTrashed: boolean,
-): Promise<{ success: false; error: { code: "AMBIGUOUS_LOCALE"; message: string } } | null> {
-	if (item.id === identifier || item.slug !== identifier) return null;
-	const rows = await repo.findSlugLocales(collection, identifier);
-	const candidates =
-		includeTrashed && rows.some((row) => row.trashed)
-			? rows.filter((row) => row.trashed)
-			: rows.filter((row) => !row.trashed);
-	const locales = [
-		...new Set(candidates.map((row) => resolveConfiguredLocale(row.locale))),
-	].toSorted();
-	if (locales.length < 2) return null;
+function accessOf(options: ContentGetOptions): EntryAccess {
+	return options.access ?? (options.refuseAmbiguousSlug ? "write" : "read");
+}
+
+function ambiguousLocale(error: unknown) {
+	if (!(error instanceof ContentAmbiguousLocaleError)) return null;
 	return {
-		success: false,
-		error: {
-			code: "AMBIGUOUS_LOCALE",
-			message: `Content '${identifier}' exists in multiple locales (${locales.join(", ")}); pass 'locale' or use the entry's ID.`,
-		},
+		success: false as const,
+		error: { code: "AMBIGUOUS_LOCALE" as const, message: error.message },
 	};
 }
 
@@ -1236,11 +1213,7 @@ export async function handleContentGet(
 		const repo = new ContentRepository(db);
 		const item = options.exactId
 			? await repo.findById(collection, id)
-			: await repo.findByIdOrSlug(
-					collection,
-					id,
-					locale ? resolveConfiguredLocale(locale) : undefined,
-				);
+			: await resolveEntry(repo, collection, id, { locale, access: accessOf(options) });
 
 		if (!item) {
 			return {
@@ -1250,11 +1223,6 @@ export async function handleContentGet(
 					message: `Content item not found: ${id}`,
 				},
 			};
-		}
-
-		if (options.refuseAmbiguousSlug && !locale) {
-			const ambiguous = await ambiguousSlugError(repo, collection, id, item, false);
-			if (ambiguous) return ambiguous;
 		}
 
 		// Hydrate SEO data if the collection has SEO enabled
@@ -1273,6 +1241,8 @@ export async function handleContentGet(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		console.error("Content get error:", error);
 		return {
 			success: false,
@@ -1324,11 +1294,11 @@ export async function handleContentGetIncludingTrashed(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlugIncludingTrashed(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = await resolveEntry(repo, collection, id, {
+			locale,
+			access: accessOf(options),
+			includeTrashed: true,
+		});
 
 		if (!item) {
 			return {
@@ -1338,11 +1308,6 @@ export async function handleContentGetIncludingTrashed(
 					message: `Content item not found: ${id}`,
 				},
 			};
-		}
-
-		if (options.refuseAmbiguousSlug && !locale) {
-			const ambiguous = await ambiguousSlugError(repo, collection, id, item, true);
-			if (ambiguous) return ambiguous;
 		}
 
 		// Hydrate SEO data if the collection has SEO enabled
@@ -1355,6 +1320,8 @@ export async function handleContentGetIncludingTrashed(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		console.error("Content get error:", error);
 		return {
 			success: false,
@@ -1917,6 +1884,8 @@ export async function handleContentUpdate(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		// Handle structured errors thrown from inside the transaction
 		// (rev check failures, not-found)
 		if (hasApiError(error)) {
@@ -2071,6 +2040,8 @@ export async function handleContentDuplicate(
 			data: { item: duplicate },
 		};
 	} catch (err) {
+		const ambiguous = ambiguousLocale(err);
+		if (ambiguous) return ambiguous;
 		if (err instanceof EmDashValidationError) {
 			return {
 				success: false,
@@ -2135,6 +2106,8 @@ export async function handleContentDelete(
 			data: { deleted: true, id: result.id },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		console.error("Content delete error:", error);
 		return {
 			success: false,
@@ -2178,6 +2151,8 @@ export async function handleContentRestore(
 			data: { restored: true, item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2288,6 +2263,8 @@ export async function handleContentPermanentDelete(
 			data: { deleted: true, id: resolvedId },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		console.error("Content permanent delete error:", error);
 		return {
 			success: false,
@@ -2414,7 +2391,7 @@ export async function handleContentSchedule(
 		const expectedRevision = decodeRevisionPrecondition(_rev);
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const existing = await repo.findByIdOrSlug(collection, id);
+			const existing = await resolveEntry(repo, collection, id, { access: "write" });
 			const resolvedId = existing?.id ?? id;
 			if (existing) {
 				const publishConfig = await getCollectionPublishConfig(trx, collection);
@@ -2434,6 +2411,8 @@ export async function handleContentSchedule(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2485,6 +2464,8 @@ export async function handleContentUnschedule(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2553,6 +2534,8 @@ export async function handleScheduledPolicyRejection(
 		await hydrateSeo(db, collection, item, hasSeo);
 		return { success: true, data: { item, _rev: encodeRev(item) } };
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2756,6 +2739,8 @@ export async function handleContentPublish(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (hasApiError(error)) {
 			return {
 				success: false,
@@ -2856,6 +2841,8 @@ export async function handleContentUnpublish(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2934,6 +2921,8 @@ export async function handleContentDiscardDraft(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		const ambiguous = ambiguousLocale(error);
+		if (ambiguous) return ambiguous;
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2967,6 +2956,7 @@ export async function handleContentCompare(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	locale?: string,
 ): Promise<
 	ApiResult<{
 		hasChanges: boolean;
@@ -2976,7 +2966,7 @@ export async function handleContentCompare(
 > {
 	try {
 		const repo = new ContentRepository(db);
-		const entry = await repo.findByIdOrSlug(collection, id);
+		const entry = await resolveEntry(repo, collection, id, { locale, access: "read" });
 
 		if (!entry) {
 			return {
@@ -3040,8 +3030,11 @@ export async function handleContentTranslations(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	locale?: string,
 ): Promise<
 	ApiResult<{
+		/** The entry the identifier named. */
+		entryId: string;
 		translationGroup: string;
 		translations: Array<{
 			id: string;
@@ -3054,7 +3047,7 @@ export async function handleContentTranslations(
 > {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(collection, id);
+		const item = await resolveEntry(repo, collection, id, { locale, access: "read" });
 
 		if (!item) {
 			return {
@@ -3070,6 +3063,7 @@ export async function handleContentTranslations(
 			return {
 				success: true,
 				data: {
+					entryId: item.id,
 					translationGroup: item.id,
 					translations: [
 						{
@@ -3089,6 +3083,7 @@ export async function handleContentTranslations(
 		return {
 			success: true,
 			data: {
+				entryId: item.id,
 				translationGroup: item.translationGroup,
 				translations: translations.map((t) => ({
 					id: t.id,

@@ -92,12 +92,16 @@ describeEachDialect("getEmDashEntry without a locale", (dialect) => {
 			slug: "quarterly-results",
 			status: "published",
 		});
-		await repo.create({
+		// New slugs shaped like an entry id are refused; this row predates that.
+		const other = await repo.create({
 			type: "post",
 			data: { title: "Other" },
-			slug: target.id,
+			slug: "other",
 			status: "published",
 		});
+		await sql`UPDATE ${sql.ref("ec_post")} SET slug = ${target.id} WHERE id = ${other.id}`.execute(
+			ctx.db,
+		);
 
 		expect(await load(target.id)).toMatchObject({ title: "Quarterly results" });
 	});

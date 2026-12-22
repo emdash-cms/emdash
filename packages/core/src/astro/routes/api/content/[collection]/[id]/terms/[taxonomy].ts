@@ -30,6 +30,7 @@ import { withTransaction } from "#db/transaction.js";
 import { validateIdentifier } from "#db/validate.js";
 import { chunks } from "#utils/chunks.js";
 
+import { resolveEntry } from "../../../../../../../content/entry-ref.js";
 import { getI18nConfig } from "../../../../../../../i18n/config.js";
 import { invalidateTaxonomyAssignmentsObjectCache } from "../../../../../../../object-cache/index.js";
 
@@ -85,7 +86,7 @@ function assignmentResponse(
 /**
  * Get terms assigned to an entry
  */
-export const GET: APIRoute = async ({ params, locals }) => {
+export const GET: APIRoute = async ({ params, url, locals }) => {
 	const { emdash, user } = locals;
 	const { collection, id, taxonomy } = params;
 
@@ -103,7 +104,10 @@ export const GET: APIRoute = async ({ params, locals }) => {
 		// Assignments store content and term translation groups. Resolve the
 		// entry's locale server-side so the response includes only that locale's
 		// term variant.
-		const entry = await new ContentRepository(emdash.db).findByIdOrSlug(collection, id);
+		const entry = await resolveEntry(new ContentRepository(emdash.db), collection, id, {
+			locale: url.searchParams.get("locale") || undefined,
+			access: "read",
+		});
 		if (!entry || (entry.status !== "published" && !hasPermission(user, "content:read_drafts"))) {
 			return apiError("NOT_FOUND", "Content not found", 404);
 		}
@@ -130,7 +134,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 /**
  * Set terms for an entry (replaces existing)
  */
-export const POST: APIRoute = async ({ params, request, locals, cache }) => {
+export const POST: APIRoute = async ({ params, request, url, locals, cache }) => {
 	const { emdash, user } = locals;
 	const { collection, id, taxonomy } = params;
 
@@ -149,7 +153,11 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 	}
 
 	// Verify the content exists before modifying its terms
-	const existing = await emdash.handleContentGetForWrite(collection, id);
+	const existing = await emdash.handleContentGetForWrite(
+		collection,
+		id,
+		url.searchParams.get("locale") || undefined,
+	);
 	if (!existing.success) {
 		return apiError(
 			existing.error?.code ?? "NOT_FOUND",

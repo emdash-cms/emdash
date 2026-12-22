@@ -478,6 +478,7 @@ async function applySeedWrites(
 
 	// Track seed content IDs for reference resolution (shared across content and menus)
 	const seedIdMap = new Map<string, string>(); // seed id -> real entry id
+	const seedGroupMap = new Map<string, string>(); // seed id -> real entry translation group
 	const seedBylineIdMap = new Map<string, string>(); // seed byline id -> real byline id
 	const staleMarkedContentCollections = new Set<string>();
 	const failedStaleContentCollections = new Set<string>();
@@ -1125,6 +1126,7 @@ async function applySeedWrites(
 							}
 
 							seedIdMap.set(entry.id, existing.id);
+							seedGroupMap.set(entry.id, existing.translationGroup ?? existing.id);
 							result.content.updated++;
 							progress.done++;
 							await markSeedContentCollectionStale(collectionSlug);
@@ -1134,6 +1136,7 @@ async function applySeedWrites(
 						// skip
 						result.content.skipped++;
 						seedIdMap.set(entry.id, existing.id);
+						seedGroupMap.set(entry.id, existing.translationGroup ?? existing.id);
 						progress.done++;
 						continue;
 					}
@@ -1239,6 +1242,7 @@ async function applySeedWrites(
 					}
 
 					seedIdMap.set(entry.id, created.id);
+					seedGroupMap.set(entry.id, created.translationGroup ?? created.id);
 					existingEntries.set(entryKey, created);
 					result.content.created++;
 					progress.done++;
@@ -1332,7 +1336,7 @@ async function applySeedWrites(
 					menu.items,
 					null, // parent_id
 					0, // sort_order
-					seedIdMap,
+					seedGroupMap,
 					itemSeedIdMap,
 				);
 				result.menus.items += itemCount;
@@ -2281,7 +2285,8 @@ function collectMenuItems(
 	items: SeedMenuItem[],
 	parentId: string | null,
 	startOrder: number,
-	seedIdMap: Map<string, string>,
+	/** Seed entry id -> the entry's translation group, which a menu item references. */
+	seedGroupMap: Map<string, string>,
 	itemSeedIdMap: Map<string, { id: string; translationGroup: string }>,
 ): number {
 	let count = 0;
@@ -2301,7 +2306,7 @@ function collectMenuItems(
 			if (item.ref) {
 				// An unresolved ref stays fully unset: a "collection" item that kept
 				// its collection would render as that collection's archive link.
-				const resolved = seedIdMap.get(item.ref);
+				const resolved = seedGroupMap.get(item.ref);
 				if (resolved && collection) {
 					referenceId = resolved;
 					referenceCollection = collection;
@@ -2352,7 +2357,7 @@ function collectMenuItems(
 				item.children,
 				itemId,
 				0,
-				seedIdMap,
+				seedGroupMap,
 				itemSeedIdMap,
 			);
 			count += childCount;
