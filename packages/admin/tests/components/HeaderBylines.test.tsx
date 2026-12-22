@@ -169,7 +169,9 @@ describe("HeaderBylines", () => {
 		const screen = await render(<Editor inferred={OMAR} />);
 		await expect.element(header(screen)).toHaveTextContent("Omar Haddad");
 		await expect
-			.element(screen.getByText("Automatic, from the post's owner. Choosing a byline replaces it."))
+			.element(
+				screen.getByText("Automatic, from the entry's owner. Choosing a byline replaces it."),
+			)
 			.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Remove Omar Haddad" }).query()).toBeNull();
 

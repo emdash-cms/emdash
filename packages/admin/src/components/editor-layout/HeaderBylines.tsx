@@ -107,7 +107,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 						? [
 								{
 									...toOption(inferred),
-									note: t`Automatic, from the post's owner. Choosing a byline replaces it.`,
+									note: t`Automatic, from the entry's owner. Choosing a byline replaces it.`,
 								},
 							]
 						: undefined

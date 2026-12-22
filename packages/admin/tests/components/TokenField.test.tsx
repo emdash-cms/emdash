@@ -289,21 +289,6 @@ describe("TokenField", () => {
 		expect(optionLabels()).toEqual(["Banana"]);
 	});
 
-	it("offers only what's chosen once the limit is reached", async () => {
-		const screen = await render(<Field chosen={["apple"]} max={2} />);
-		await openMenu(screen);
-		await screen.getByRole("option", { name: "Banana" }).click();
-		await expect.element(screen.getByText("2 is the most you can add")).toBeVisible();
-		await expect
-			.element(screen.getByRole("option", { name: "Cherry" }))
-			.toHaveAttribute("aria-disabled", "true");
-		await userEvent.keyboard("ch{Enter}");
-		expect(chipLabels()).toEqual(["Apple", "Banana"]);
-		await userEvent.clear(searchInput(screen));
-		await screen.getByRole("option", { name: "Apple" }).click();
-		await expect.poll(chipLabels).toEqual(["Banana"]);
-	});
-
 	it("asks to narrow a list cut at 100 rows", async () => {
 		const options = Array.from({ length: 130 }, (_, index) => ({
 			id: `fruit-${index}`,

@@ -4,10 +4,12 @@
 
 Adds editing in the content editor's header, so writers can set an entry's terms, bylines and publication date where the page shows them, with the settings panel open or closed.
 
-- **Terms:** Select **Add tag**, or the plus button after the last tag, to search, choose and create terms. This also works on a new entry before its first save.
+- **Terms:** Select **Add tag**, or the plus button after the last tag, to search, choose and create terms. This also works on a new entry before its first save, in the header and in the settings panel's **Taxonomies** section.
 - **Bylines:** Add, remove and reorder the people credited on the entry. Roles and profiles stay in the settings panel.
 - **Date:** Select the date to change it, or the scheduled date to change the schedule.
 
 Terms still save as soon as you choose them. On a published entry, readers see the change without **Publish changes**.
+
+A new entry opens with the cursor in its title. The Up and Down arrow keys move between the title, the header's other text and the body.
 
 Header fields and parts without a value show a prompt such as **Add tag** or **Add byline** instead of being hidden. To remove a prompt that your page doesn't need, leave that part out of the collection's `editorLayout.header`.

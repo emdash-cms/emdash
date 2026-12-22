@@ -72,8 +72,6 @@ export interface TokenFieldProps {
 	create?: readonly TokenCreate[];
 	/** Replaces local filtering when options come from a server search. */
 	search?: TokenSearch;
-	/** The most values that can be chosen. */
-	max?: number;
 	sortable?: boolean;
 	/** Chosen values that can't be removed, such as an automatic byline. */
 	locked?: readonly { id: string; label: string; note: string }[];
@@ -195,7 +193,6 @@ function EditableTokens({
 	onChange,
 	create,
 	search,
-	max,
 	sortable = false,
 	locked = [],
 	renderLead,
@@ -238,7 +235,6 @@ function EditableTokens({
 	const query = search?.query ?? localQuery;
 	const setQuery = search?.onQueryChange ?? setLocalQuery;
 	const needle = query.trim();
-	const full = max !== undefined && tokens.length >= max;
 
 	const answered = search?.status === "idle";
 	const matches = React.useMemo(() => {
@@ -256,7 +252,7 @@ function EditableTokens({
 	const waiting = loading || searching || creating;
 	const settled = !waiting && search?.status !== "error";
 	const createRows = new Map<string, TokenOption & { place: TokenCreate }>();
-	if (needle && settled && !full) {
+	if (needle && settled) {
 		for (const place of create ?? []) {
 			const id = `${CREATE_ROWS}:${place.id}`;
 			const rowLabel = place.label(needle);
@@ -688,7 +684,6 @@ function EditableTokens({
 														<Combobox.Item
 															key={id}
 															value={id}
-															disabled={!createRow && full && !ids.includes(id)}
 															title={[option.label, option.hint].filter(Boolean).join(" · ")}
 															className={cn(
 																"mx-0 h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-0 text-[13px] leading-5 pointer-coarse:h-10",
@@ -730,7 +725,6 @@ function EditableTokens({
 								</MenuNote>
 							)}
 							{truncated && <MenuNote>{t`Keep typing to narrow the list`}</MenuNote>}
-							{full && <MenuNote>{t`${max} is the most you can add`}</MenuNote>}
 							{footer != null && (
 								<div
 									className="shrink-0 border-t border-kumo-hairline p-1"
