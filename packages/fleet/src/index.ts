@@ -14,7 +14,7 @@ export type {
 	SiteEntry,
 	SiteLayout,
 } from "./config.js";
-export { envVariable, loadFleetEnv } from "./env.js";
+export { loadFleetEnv } from "./env.js";
 export type { FleetEnv, LoadedFleetEnv, LoadFleetEnvOptions } from "./env.js";
 export { FleetUsageError } from "./errors.js";
 export type { FleetUsageErrorCode } from "./errors.js";
