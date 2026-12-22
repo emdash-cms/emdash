@@ -162,6 +162,10 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
@@ -213,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# zbirka} few {# zbirke} other {# zbirki}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# komentar uvezen} few {# komentara uvezena} other {# komentara uvezeno}}"
 
@@ -228,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# komentar} few {# komentara} other {# komentara}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# pogreška sadržaja} few {# pogreške sadržaja} other {# pogrešaka sadržaja}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {# stavka sadržaja uvezena} few {# stavke sadržaja uvezene} other {# stavki sadržaja uvezeno}}"
 
@@ -299,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# MCP alat} few {# MCP alata} other {# MCP alata}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# pogreška medija} few {# pogreške medija} other {# pogrešaka medija}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {# medijska datoteka uvezena} few {# medijske datoteke uvezene} other {# medijskih datoteka uvezeno}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {# izbornik uvezen} few {# izbornika uvezena} other {# izbornika uvezeno}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr ""
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {Bit će uvezen # izbornik} few {Bit će uvezena # izbornika} other {Bit će uvezeno # izbornika}}"
 
@@ -345,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# objava} few {# objave} other {# objava}}"
 
@@ -375,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "Odabrano: {0, plural, one {# redak} few {# retka} other {# redaka}} × {1, plural, one {# stupac} few {# stupca} other {# stupaca}}"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {# preskočen (već postoji)} few {# preskočena (već postoje)} other {# preskočeno (već postoje)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# dodjela taksonomije} few {# dodjele taksonomije} other {# dodjela taksonomije}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {Stvorena # taksonomija} few {Stvorene # taksonomije} other {Stvoreno # taksonomija}}"
 
@@ -497,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "Stavka {0} ne može se premjestiti ovdje – njezin nadređeni element nema prijevod na ovom jeziku, pa ovaj popis nije grupa kojoj pripada."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "Otkriveno: {0}"
 
@@ -533,12 +537,12 @@ msgstr "Dodatak {0} sada je aktivan"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "Stavki: {0} → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "Bit će uvezeno stavki: {0}"
 
@@ -655,7 +659,7 @@ msgstr "{base} prema: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# znak} few {# znaka} other {# znakova}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr "Numeriranje stranica: {collectionLabel}"
 
@@ -689,13 +693,13 @@ msgstr ""
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# datoteka} few {# datoteke} other {# datoteka}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# stavka} few {# stavke} other {# stavki}}"
 
@@ -712,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} od {total}"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {Još treba prenijeti # datoteku. Ponovno oda
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} stavka} few {#{1} stavke} other {#{1} stavki}}"
 
@@ -856,15 +860,15 @@ msgstr "Kasni {lateness}"
 msgid "{list} +{more}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# stavka odgovara upitu „{searchQuery}“} few {# stavke odgovaraju upitu „{searchQuery}“} other {# stavki odgovara upitu „{searchQuery}“}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "Dodijeljeno {matchedCount} od {totalCount}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "Upareno {matchedCount} od {totalCount} autora prema adresi e-pošte"
 
@@ -978,11 +982,15 @@ msgstr ""
 msgid "{name}: this site already has some"
 msgstr "{name}: ova web-stranica već ih sadrži"
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Bit će stvorena # nova zbirka} few {Bit će stvorene # nove zbirke} other {Bit će stvoreno # novih zbirki}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {Polja će biti dodana u # postojeću zbirku} few {Polja će biti dodana u # postojeće zbirke} other {Polja će biti dodana u # postojećih zbirki}}"
 
@@ -1078,31 +1086,31 @@ msgstr "Zalijepljena tablica {rows} × {columns}"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {Odabrano: #} other {Odabrano: #}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Premjestiti # stavku u smeće? Kasnije je možete vratiti.} few {Premjestiti # stavke u smeće? Kasnije ih možete vratiti.} other {Premjestiti # stavki u smeće? Kasnije ih možete vratiti.}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1167,7 +1175,7 @@ msgstr ""
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# stavka} few {# stavke} other {# stavki}}"
 
@@ -1212,27 +1220,40 @@ msgstr "/nova-stranica ili /clanci/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/stara-stranica ili /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• Datoteke se preuzimaju s vaše WordPress web-stranice"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• Prenose se u vašu EmDash pohranu medija"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• URL-ovi u vašem sadržaju automatski se ažuriraju"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← Natrag"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
+msgstr ""
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
@@ -1278,11 +1299,11 @@ msgstr "Ažurirana je 1 objava"
 msgid "1 year"
 msgstr "1 godina"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. Prijavite se u administraciju WordPressa"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. Prijavite se na nadzornu ploču WordPressa"
 
@@ -1290,11 +1311,11 @@ msgstr "1. Prijavite se na nadzornu ploču WordPressa"
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. Idite na <0>Alati → Izvoz</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. Idite na Korisnici → Profil"
 
@@ -1302,11 +1323,11 @@ msgstr "2. Idite na Korisnici → Profil"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. Pomaknite se do odjeljka „Lozinke aplikacija“"
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. Odaberite „Sav sadržaj“"
 
@@ -1334,11 +1355,11 @@ msgstr "308 Trajno (strogo)"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. Kliknite „Preuzmi izvoznu datoteku“"
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Unesite „EmDash“ i kliknite „Dodaj novo“"
 
@@ -1358,11 +1379,11 @@ msgstr "410 Sadržaj izbrisan (Gone)"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Nedostupno iz pravnih razloga"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. Kopirajte generiranu lozinku"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. Prenesite datoteku ovdje"
 
@@ -1557,14 +1578,14 @@ msgstr "Račun postoji"
 msgid "Account Info"
 msgstr "Podatci o računu"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "ACF polja"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1612,8 @@ msgstr ""
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr ""
 
@@ -1630,7 +1651,7 @@ msgstr "Dodaj"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1739,7 +1760,7 @@ msgstr "Dodaj stupac ispred"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "Dodaj varijantu za tamni način"
 
@@ -1754,7 +1775,7 @@ msgstr "Dodaj domenu"
 msgid "Add Field"
 msgstr "Dodaj polje"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "Dodaj polja"
 
@@ -1823,7 +1844,7 @@ msgstr "Dodaj poveznicu"
 msgid "Add MIME type or extension"
 msgstr "Dodaj MIME vrstu ili ekstenziju"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Dodaj novo"
 
@@ -1888,7 +1909,7 @@ msgstr "Dodaj potpolje"
 msgid "Add tag"
 msgstr "Dodaj oznaku"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Dodaj pojam"
 
@@ -1988,7 +2009,7 @@ msgstr "Dodavanje..."
 msgid "Adding…"
 msgstr "Dodavanje…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "Dodatni podatci za uvoz."
 
@@ -2000,7 +2021,7 @@ msgstr "Dodatni detalji"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "admin"
 
@@ -2088,7 +2109,7 @@ msgstr "Poravnaj desno"
 msgid "Alignment"
 msgstr "Poravnanje"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Sve"
 
@@ -2103,8 +2124,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "Svi autori"
 
@@ -2125,7 +2146,7 @@ msgstr "Sve zbirke"
 msgid "All comments require approval"
 msgstr "Svi komentari zahtijevaju odobrenje"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "Sav uvezeni sadržaj bit će bez dodijeljenog autora. Autore možete kasnije ponovno dodijeliti u uređivaču sadržaja."
 
@@ -2142,7 +2163,7 @@ msgstr "Sve uloge"
 msgid "All sources"
 msgstr "Svi izvori"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Svi statusi"
@@ -2244,7 +2265,7 @@ msgstr "Alternativni tekst ne primjenjuje se na mape"
 msgid "Alt text set"
 msgstr "Alternativni tekst postavljen"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "Umjesto toga, možete izvesti sadržaj iz WordPressa (Alati → Izvoz) i prenijeti datoteku."
 
@@ -2329,11 +2350,11 @@ msgstr "Došlo je do neočekivane pogreške."
 msgid "An unknown error occurred"
 msgstr "Došlo je do nepoznate pogreške"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "Analiziranje izvozne datoteke..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "Analiziranje WordPress web-stranice..."
 
@@ -2423,7 +2444,7 @@ msgstr "API tokeni"
 msgid "Appears on posts and pages"
 msgstr "Pojavljuje se u objavama i na stranicama"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Lozinka aplikacije"
 
@@ -2469,7 +2490,7 @@ msgstr "Odobriti ovaj izvoz?"
 msgid "Approve this import?"
 msgstr "Odobriti ovaj uvoz?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "Odobrite licem, otiskom prsta, PIN-om ili šifrom tog uređaja."
 
@@ -2489,7 +2510,7 @@ msgstr "Odobravanje…"
 msgid "Arbitrary JSON data"
 msgstr "Proizvoljni JSON podatci"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Arhivirano"
@@ -2522,7 +2543,7 @@ msgstr "Jeste li sigurni da želite izbrisati ovaj izbornik? Time će se izbrisa
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Kao administrator možete pozvati druge korisnike u odjeljku Korisnici."
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr ""
 
@@ -2534,7 +2555,7 @@ msgstr "Zamolite administratora da dovrši ovo postavljanje."
 msgid "Aspect ratio"
 msgstr "Omjer stranica"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "Dodijelite WordPress autore EmDash korisnicima. Objave će biti pripisane odabranom korisniku."
 
@@ -2574,8 +2595,8 @@ msgid "Audio"
 msgstr "Zvuk"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "Pogreška pri provjeri autentičnosti: {0}"
 
@@ -2583,7 +2604,7 @@ msgstr "Pogreška pri provjeri autentičnosti: {0}"
 msgid "Authentication error: {error}"
 msgstr "Pogreška pri provjeri autentičnosti: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "Provjera autentičnosti nije uspjela"
 
@@ -2592,7 +2613,7 @@ msgstr "Provjera autentičnosti nije uspjela"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "Provjeru autentičnosti obavlja vanjski pružatelj ({0}). Postavke pristupnih ključeva nisu dostupne kada se upotrebljava vanjska provjera autentičnosti."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Provjera autentičnosti je otkazana ili je isteklo vrijeme. Pokušajte ponovno."
 
@@ -2604,7 +2625,7 @@ msgstr "Provjera autentičnosti je otkazana ili je isteklo vrijeme. Pokušajte p
 msgid "Author"
 msgstr "Autor"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "Mapiranje autora"
 
@@ -2719,15 +2740,15 @@ msgstr "Avatar"
 msgid "visualEditing.back"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "Natrag"
 
@@ -2880,7 +2901,7 @@ msgstr "Podebljano"
 msgid "Boolean"
 msgstr "Logička vrijednost"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr ""
 
@@ -2912,8 +2933,8 @@ msgstr "Pregledajte i instalirajte dodatke za proširenje svoje web-stranice."
 msgid "Browse files"
 msgstr "Pregledaj datoteke"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "Pregledaj datoteke"
 
@@ -3001,6 +3022,7 @@ msgstr "Potpis ažuriran"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3107,7 +3129,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "Odustani"
@@ -3186,11 +3208,11 @@ msgid "Categories"
 msgstr "Kategorije"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "Kategorije ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "Kategorije i oznake"
 
@@ -3338,7 +3360,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "Zapisnik promjena"
 
@@ -3386,7 +3408,7 @@ msgstr "Provjerite registry.policy.minimumReleaseAge u astro.config.mjs, zatim p
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "Provjerite registry.policy.minimumReleaseAgeExclude u astro.config.mjs, zatim ponovno pokrenite EmDash."
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "Provjeri web-stranicu"
 
@@ -3408,7 +3430,7 @@ msgstr "Provjerite vezu i pokušajte ponovno."
 msgid "Check your email"
 msgstr "Provjerite e-poštu"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "Provjera {urlInput}..."
 
@@ -3445,7 +3467,7 @@ msgstr "Provjera referenci"
 msgid "Checking the package"
 msgstr "Provjera paketa"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "Provjera podržava li ovaj uređaj pristupne ključeve..."
 
@@ -3472,7 +3494,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "Odaberite upravitelja vjerodajnica na ovom uređaju, drugom uređaju ili sigurnosni ključ."
 
@@ -3480,8 +3502,8 @@ msgstr "Odaberite upravitelja vjerodajnica na ovom uređaju, drugom uređaju ili
 msgid "Choose a date"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "Odaberi raspon datuma"
 
@@ -3522,7 +3544,7 @@ msgstr "Odaberite videozapis iz biblioteke ili prenesite novi."
 msgid "Choose an image from the library or upload a new one."
 msgstr "Odaberite sliku iz biblioteke ili prenesite novu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "Odaberi drugu mogućnost"
 
@@ -3608,7 +3630,7 @@ msgstr "Odaberi…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Odabir potpisa zamjenjuje ovo automatsko navođenje autora."
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Očisti"
@@ -3620,7 +3642,7 @@ msgstr "Očisti dovršene"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3730,7 +3752,7 @@ msgstr "Zatvori ploču"
 msgid "Close settings"
 msgstr "Zatvori postavke"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr ""
 
@@ -3746,7 +3768,7 @@ msgstr "Kod"
 msgid "Code Block"
 msgstr "Blok koda"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "Radnje bloka koda"
 
@@ -3801,7 +3823,7 @@ msgstr "Zbirke"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "Zbirke i polja, sav sadržaj sa skicama, revizijama, zakazanim objavama i smećem, prijevodi, taksonomije, potpisi, medijske datoteke, izbornici, widgeti, odjeljci, preusmjeravanja, SEO i postavke web-stranice."
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "Stvorene zbirke:"
 
@@ -4012,17 +4034,17 @@ msgstr "Potvrdite s pomoću Face ID-a, Touch ID-a ili šifre uređaja."
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "Potvrdite otiskom prsta, licem ili PIN-om."
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "Poveži"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "Poveži i analiziraj"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "Poveži se s {0}"
 
@@ -4036,7 +4058,7 @@ msgstr "Povezivanje s bilo kojim mrežnim hostom i učitavanje vanjskih slika ad
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "Povezivanje s mrežnim hostovima i učitavanje vanjskih slika administracije dodatka"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "Poveži se s WordPressom"
 
@@ -4082,11 +4104,11 @@ msgid "Content digest"
 msgstr "Sažetak sadržaja (digest)"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "Pogreške sadržaja ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "Pronađeni sadržaj:"
 
@@ -4143,7 +4165,7 @@ msgstr "Rezultati pretraživanja sadržaja"
 msgid "Content that credits this byline loses the credit."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "Sadržaj za uvoz"
 
@@ -4166,7 +4188,7 @@ msgstr "Vrste sadržaja s istom grupom dijele sklopivu mapu u bočnoj traci"
 msgid "Content using this media item may show a broken reference."
 msgstr "Sadržaj u kojem se upotrebljava ova medijska stavka može prikazivati neispravnu referencu."
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "Sadržaj je preskočen jer već postoji"
 
@@ -4185,7 +4207,7 @@ msgstr "Nastavi"
 msgid "Continue →"
 msgstr "Nastavi →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "Nastavi uvoz"
 
@@ -4197,6 +4219,10 @@ msgstr "Nastavi numeriranje"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Nastavi na {handoverHost}"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4211,11 +4237,11 @@ msgstr "Nastavi na uvoz"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "Nastavi s drugim uređajem"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "Nastavi sa sigurnosnim ključem"
 
@@ -4226,8 +4252,8 @@ msgstr "Suradnik"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4272,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "Kopiraj {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "Kopiraj kod"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "Kopiranje nije uspjelo"
 
@@ -4380,7 +4406,7 @@ msgstr "Nije moguće potvrditi postoje li još medijska stavka ili odabrana mapa
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "WordPress nije otkriven"
 
@@ -4602,7 +4628,7 @@ msgstr "Stvori novo: {singularLower}"
 msgid "Create New Token"
 msgstr "Stvori novi token"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "Stvorite je u WordPressu: Korisnici → Profil → Lozinke aplikacija"
 
@@ -4610,7 +4636,7 @@ msgstr "Stvorite je u WordPressu: Korisnici → Profil → Lozinke aplikacija"
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "Stvorite je kako bi se unosi ovdje mogli povezivati s unosima druge vrste sadržaja."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "Stvori pristupni ključ"
 
@@ -4642,7 +4668,7 @@ msgstr "Stvori relaciju"
 msgid "Create Relation"
 msgstr "Stvori relaciju"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "Stvori shemu i uvezi"
 
@@ -4682,7 +4708,7 @@ msgstr "Izradite svoj račun"
 msgid "Create your first content type"
 msgstr "Stvorite svoju prvu vrstu sadržaja"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "Stvorite prvi"
 
@@ -4707,7 +4733,7 @@ msgstr "Stvaranje, ažuriranje i brisanje pojmova taksonomije"
 msgid "Create, update, delete content"
 msgstr "Stvaranje, ažuriranje i brisanje sadržaja"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4742,7 +4768,7 @@ msgstr "Vrijeme stvaranja"
 msgid "Creating collections and fields"
 msgstr "Stvaranje zbirki i polja"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "Stvaranje zbirki i polja..."
 
@@ -4834,7 +4860,7 @@ msgstr "Prilagođeni sadržaj datoteke robots.txt. Ostavite prazno za zadani sad
 msgid "Custom Section"
 msgstr "Prilagođeni odjeljak"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "Prilagođene taksonomije"
 
@@ -4853,7 +4879,7 @@ msgstr "Dnevne automatske sigurnosne kopije"
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "Varijanta za tamni način"
 
@@ -4872,8 +4898,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Definicije pohranjene u bazi podataka, dostupne poljima blokova."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "Datum"
 
@@ -4890,7 +4916,7 @@ msgstr "Odabir datuma i vremena"
 msgid "Date column source"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "Polje datuma za filtriranje"
 
@@ -4898,7 +4924,7 @@ msgstr "Polje datuma za filtriranje"
 msgid "Date Format"
 msgstr "Format datuma"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "Raspon datuma"
 
@@ -5122,17 +5148,17 @@ msgid "Delete menu item?"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "Izbriši trajno"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "Izbriši trajno"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "Izbrisati trajno?"
 
@@ -5191,7 +5217,7 @@ msgstr "Izbrisati područje widgeta?"
 msgid "Delete widget?"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "Izbrisano"
 
@@ -5223,7 +5249,7 @@ msgstr "Brisanjem polja „{0}“ uklonit će se i {1, plural, one {# pohranjena
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5307,7 @@ msgstr "Snižavanje uloge..."
 msgid "Deny"
 msgstr "Odbij"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr ""
 
@@ -5313,7 +5339,7 @@ msgid "Describe what this section is for..."
 msgstr "Opišite čemu služi ovaj odjeljak..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,10 +5591,10 @@ msgstr "Ne pridružuj"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "Gotovo"
 
@@ -5630,7 +5656,7 @@ msgstr "Preuzmite ovu web-stranicu kao jednu datoteku paketa .emdash koju može 
 msgid "Downloaded"
 msgstr "Preuzeto"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "Preuzimanje"
 
@@ -5644,7 +5670,7 @@ msgid "visualEditing.draft"
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Skica"
@@ -5667,7 +5693,7 @@ msgstr "skica, objavljeno ili arhivirano"
 msgid "Drafts"
 msgstr "Skice"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "Skice i privatno"
 
@@ -5675,7 +5701,7 @@ msgstr "Skice i privatno"
 msgid "Drag and drop files here"
 msgstr "Povucite i ispustite datoteke ovdje"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Povucite i ispustite ili kliknite za pregledavanje (.xml)"
 
@@ -5730,7 +5756,7 @@ msgstr "Ispuštajte jednu po jednu sliku."
 msgid "Drop to add widget"
 msgstr "Ispustite za dodavanje widgeta"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "Ispustite ovdje svoju WordPress izvoznu datoteku"
 
@@ -5751,7 +5777,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5807,7 @@ msgstr "npr. uvoz, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "npr. CI/CD cjevovod"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "npr. MacBook Pro, iPhone"
 
@@ -5802,7 +5828,7 @@ msgstr "Svaki segment putanje može sadržavati najviše jedno rezervirano mjest
 msgid "Earliest saved version"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5858,11 +5884,11 @@ msgstr "Uredi {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Uredi resurs"
@@ -5895,7 +5921,7 @@ msgstr ""
 msgid "Edit content type"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "Uredi resurs za tamni način"
 
@@ -6084,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Urednici mogu odabrati drugu sliku koju web-stranica prikazuje u tamnom načinu."
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6212,7 +6238,7 @@ msgstr "EmDash ne čuva prethodnu sliku."
 msgid "EmDash does not keep the uncropped image."
 msgstr "EmDash ne čuva neobrezanu sliku."
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "Otkriven je dodatak EmDash Exporter! Možete uvesti izravno."
 
@@ -6220,7 +6246,7 @@ msgstr "Otkriven je dodatak EmDash Exporter! Možete uvesti izravno."
 msgid "EmDash is scanning existing content."
 msgstr "EmDash pretražuje postojeći sadržaj."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash nikada ne prima vaš PIN, lozinku ni biometrijske podatke."
 
@@ -6467,7 +6493,7 @@ msgstr ""
 msgid "Enter an email address."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "Unesi vjerodajnice ručno"
 
@@ -6509,12 +6535,12 @@ msgstr "Unesite URL..."
 msgid "Enter your handle to sign in."
 msgstr "Unesite svoj handle za prijavu."
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "Unesite svoje WordPress vjerodajnice kako biste izravno uvezli sadržaj."
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "Unesite URL svoje WordPress web-stranice"
 
@@ -6620,7 +6646,7 @@ msgstr "Postojeći elementi ({pluralLower}) ostaju na mjestu."
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "Postojeći sadržaj je indeksiran. Nove promjene prate se automatski."
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "Postoji"
 
@@ -6651,7 +6677,7 @@ msgstr "Istek"
 msgid "Export"
 msgstr "Izvoz"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "Ručno izvezi iz WordPressa"
 
@@ -6667,7 +6693,7 @@ msgstr "Izvoz je zatražio korisnik {requester}"
 msgid "Export site"
 msgstr "Izvezi web-stranicu"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "Izvezite sadržaj iz WordPressa kako biste uvezli sve, uključujući skice."
 
@@ -6701,7 +6727,7 @@ msgstr "Neuspjelo"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "Neuspjelo"
 
@@ -6733,7 +6759,7 @@ msgstr ""
 msgid "Failed to add the comment"
 msgstr ""
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr ""
 
@@ -6741,8 +6767,8 @@ msgstr ""
 msgid "Failed to analyze import"
 msgstr "Analiza uvoza nije uspjela"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "Analiza WordPress web-stranice nije uspjela"
 
@@ -6813,7 +6839,7 @@ msgstr "Izrada sigurnosne kopije nije uspjela"
 msgid "Failed to create block type"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr ""
 
@@ -6821,7 +6847,7 @@ msgstr ""
 msgid "Failed to create byline field"
 msgstr "Stvaranje polja potpisa nije uspjelo"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr ""
 
@@ -6865,7 +6891,7 @@ msgstr ""
 msgid "Failed to create section"
 msgstr "Stvaranje odjeljka nije uspjelo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "Stvaranje nekih zbirki nije uspjelo"
 
@@ -6907,7 +6933,7 @@ msgstr "Brisanje dopuštene domene nije uspjelo"
 msgid "Failed to delete backup"
 msgstr "Brisanje sigurnosne kopije nije uspjelo"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "Brisanje potpisa nije uspjelo"
 
@@ -7054,7 +7080,7 @@ msgstr "Omogućivanje pretraživanja nije uspjelo"
 msgid "Failed to enable user"
 msgstr "Omogućivanje korisnika nije uspjelo"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "Izvršavanje uvoza nije uspjelo"
 
@@ -7086,15 +7112,15 @@ msgstr ""
 msgid "Failed to fetch block types"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr ""
 
@@ -7340,18 +7366,18 @@ msgstr "Dohvaćanje opcija registracije nije uspjelo"
 msgid "Failed to get upload URL"
 msgstr "Dohvaćanje URL-a za prijenos nije uspjelo"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "Uvoz iz WordPressa nije uspio"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "Uvoz medija nije uspio"
 
@@ -7504,12 +7530,12 @@ msgstr "Izvršavanje grupne radnje nije uspjelo"
 msgid "Failed to permanently delete content"
 msgstr "Trajno brisanje sadržaja nije uspjelo"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "Priprema uvoza nije uspjela"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr ""
 
@@ -7607,8 +7633,9 @@ msgstr "Vraćanje revizije nije uspjelo"
 msgid "Failed to revoke API token"
 msgstr "Opoziv API tokena nije uspio"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "Prepisivanje URL-ova nije uspjelo"
 
@@ -7731,7 +7758,7 @@ msgstr "Ažuriranje postavki sigurnosnih kopija nije uspjelo"
 msgid "Failed to update block type"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr ""
 
@@ -7761,6 +7788,11 @@ msgstr "Ažuriranje domene nije uspjelo"
 
 #: packages/admin/src/lib/api/schema.ts:465
 msgid "Failed to update field"
+msgstr ""
+
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
 msgstr ""
 
 #: packages/admin/src/lib/api/media.ts:755
@@ -7841,7 +7873,7 @@ msgstr "Prijenos medija nije uspio"
 msgid "Failed to upload to provider"
 msgstr "Prijenos kod pružatelja nije uspio"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "Provjera autentičnosti nije uspjela"
 
@@ -7849,11 +7881,11 @@ msgstr "Provjera autentičnosti nije uspjela"
 msgid "Failed to verify plugin"
 msgstr "Provjera dodatka nije uspjela"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "Provjera registracije nije uspjela"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "Česta pitanja"
 
@@ -7863,11 +7895,11 @@ msgstr "Česta pitanja"
 msgid "Favicon"
 msgstr "Favicon"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "Značajka"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "Istaknute slike"
 
@@ -7876,7 +7908,7 @@ msgstr "Istaknute slike"
 msgid "Features"
 msgstr "Značajke"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "Dohvaćanje sadržaja iz API-ja EmDash Exportera."
 
@@ -7918,7 +7950,7 @@ msgstr "slug_polja"
 msgid "Fields"
 msgstr "Polja"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "Stvorena polja:"
 
@@ -7927,7 +7959,7 @@ msgid "File"
 msgstr "Datoteka"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "Datoteka {0}"
 
@@ -7970,7 +8002,7 @@ msgstr ""
 msgid "Filter"
 msgstr "Filtar"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "Filtriraj po autoru"
 
@@ -7986,7 +8018,7 @@ msgstr "Filtriraj po mogućnosti"
 msgid "Filter by collection"
 msgstr "Filtriraj po zbirci"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtriraj po rasponu datuma: {rangeLabel}"
 
@@ -8002,7 +8034,7 @@ msgstr "Filtriraj po ulozi"
 msgid "Filter by source"
 msgstr "Filtriraj po izvoru"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtriraj po statusu"
@@ -8120,11 +8152,11 @@ msgstr "Mape nije moguće učitati."
 msgid "Fonts"
 msgstr "Fontovi"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "Za potpun uvoz, uključujući skice i sav sadržaj, izvezite iz WordPressa."
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Za najbolji uvoz instalirajte dodatak <0>EmDash Exporter</0> na svoju WordPress web-stranicu."
 
@@ -8141,7 +8173,7 @@ msgid "Freeform"
 msgstr "Slobodno"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "Od {0}"
 
@@ -8162,7 +8194,7 @@ msgid "From URL"
 msgstr "S URL-a"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "Puna"
 
@@ -8216,7 +8248,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "Dodijelite ovoj navigaciji natpis i identifikator za web-stranicu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "Dajte ovom pristupnom ključu naziv kako biste ga kasnije lakše prepoznali."
 
@@ -8240,7 +8272,7 @@ msgstr "Objavi {countdown}"
 msgid "Go to block"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Idi na nadzornu ploču"
@@ -8507,7 +8539,7 @@ msgstr "Kako se generira slug?"
 msgid "How many"
 msgstr "Koliko"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "Kako stvoriti lozinku aplikacije"
 
@@ -8552,7 +8584,7 @@ msgstr "https://primjer.hr/blog/moja-objava"
 msgid "https://example.com/image.jpg"
 msgstr "https://primjer.hr/slika.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://vasa-stranica.hr"
 
@@ -8560,7 +8592,7 @@ msgstr "https://vasa-stranica.hr"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "Dovršio/la sam ove korake i razumijem da se praćenje ne može isključiti."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "Postavio/la sam ga – provjeri ponovno"
 
@@ -8622,8 +8654,8 @@ msgstr "Slika"
 msgid "Image {0}"
 msgstr "Slika {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "Radnje slike"
@@ -8641,10 +8673,10 @@ msgid "Image link"
 msgstr "Poveznica slike"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Slika nije pronađena"
@@ -8698,12 +8730,12 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "Uvoz"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "Uvezi {0}"
 
@@ -8715,7 +8747,7 @@ msgstr "Uvezi paket web-stranice"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "Uvoz paketa web-stranice na ovu web-stranicu dok je prazna, uz prepisivanje njezinih početnih postavki. Admin to uključuje; odaberite ovo umjesto opsega Admin kako biste agentu dali uži pristup."
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "Uvezite sav sadržaj izravno, uključujući skice, prilagođene vrste objava, ACF polja i SEO podatke. Nije potrebno preuzimati datoteku."
 
@@ -8723,11 +8755,11 @@ msgstr "Uvezite sav sadržaj izravno, uključujući skice, prilagođene vrste ob
 msgid "Import an existing EmDash site"
 msgstr "Uvezi postojeću EmDash web-stranicu"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "Uvezi drugu datoteku"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "Mogućnosti uvoza"
 
@@ -8736,32 +8768,32 @@ msgstr "Mogućnosti uvoza"
 msgid "Import complete"
 msgstr "Uvoz dovršen"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "Uvoz dovršen"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "Uvoz je dovršen s pogreškama"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "Uvoz nije uspio"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Uvoz iz WordPressa"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "Uvezi medije"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "Uvezi medijske datoteke"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "Uvezite objave, stranice i prilagođene vrste objava iz WordPressa."
 
@@ -8769,7 +8801,7 @@ msgstr "Uvezite objave, stranice i prilagođene vrste objava iz WordPressa."
 msgid "Import requested by {requester}"
 msgstr "Uvoz je zatražio korisnik {requester}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "Uvezite konfiguraciju web-stranice iz WordPressa."
 
@@ -8777,7 +8809,7 @@ msgstr "Uvezite konfiguraciju web-stranice iz WordPressa."
 msgid "Import this package?"
 msgstr "Uvesti ovaj paket?"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "Uvoz putem EmDash Exportera"
 
@@ -8785,7 +8817,7 @@ msgstr "Uvoz putem EmDash Exportera"
 msgid "Imported"
 msgstr "Uvezeno"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "Uvezeno po zbirci"
 
@@ -8794,7 +8826,7 @@ msgid "Importing"
 msgstr "Uvoz u tijeku"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "Uvoz komentara... {0}"
 
@@ -8802,25 +8834,25 @@ msgstr "Uvoz komentara... {0}"
 msgid "Importing content"
 msgstr "Uvoz sadržaja"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "Uvoz sadržaja..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "Uvoz sadržaja... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "Uvoz sadržaja... {0} od {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "Uvoz medija"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "Uvoz izbornika i postavki web-stranice..."
 
@@ -8828,7 +8860,7 @@ msgstr "Uvoz izbornika i postavki web-stranice..."
 msgid "Importing menus, widgets, and settings"
 msgstr "Uvoz izbornika, widgeta i postavki"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "Uvoz blokova za višekratnu upotrebu..."
 
@@ -8845,7 +8877,7 @@ msgstr ""
 msgid "In trash"
 msgstr "U smeću"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "U postavkama sustava Windows otvorite Računi, zatim Mogućnosti prijave i postavite PIN. Otisak prsta i prepoznavanje lica nisu obvezni."
 
@@ -8862,7 +8894,7 @@ msgstr "Uključi komentare"
 msgid "Include inferred bylines"
 msgstr "Uključi izvedene potpise"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "Nekompatibilno"
 
@@ -8963,7 +8995,7 @@ msgstr "Umetni HTML"
 msgid "Insert image"
 msgstr "Umetni sliku"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Umetnite ili dodirnite svoj sigurnosni ključ kada to preglednik zatraži."
 
@@ -9005,11 +9037,11 @@ msgstr "Instaliraj"
 msgid "Install blocked"
 msgstr "Instalacija blokirana"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Instalirajte dodatak EmDash Exporter na svoju WordPress web-stranicu i generirajte ključ pod Alati → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "Instalacija"
 
@@ -9124,7 +9156,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Pohranjuje ga autentifikator ili upravitelj vjerodajnica koji ste odabrali u sigurnom upitu sustava."
 
@@ -9261,7 +9293,7 @@ msgstr "Zadrži vrijednost ove web-stranice (prazno)"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "Zadrži vrijednost ove web-stranice: „{targetValue}“"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "Ostavite ovu karticu otvorenom. Uvoz se izvodi u malim koracima i može se sigurno ponovno pokrenuti ako se prekine."
 
@@ -9314,7 +9346,7 @@ msgstr "Natpis (jednina)"
 msgid "Landscape"
 msgstr "Vodoravno"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9393,7 +9425,7 @@ msgstr ""
 msgid "Leave empty to keep current password"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "Ostavi nedodijeljeno"
 
@@ -9566,8 +9598,8 @@ msgstr "Prikaz uživo"
 msgid "Load more"
 msgstr "Učitaj više"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9752,10 @@ msgstr "Učitavanje korištenja"
 msgid "Loading widgets..."
 msgstr "Učitavanje widgeta..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9799,9 @@ msgstr "Lokalno vrijeme"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Jezik"
@@ -9814,7 +9846,7 @@ msgstr "Odjava"
 msgid "Logo"
 msgstr "Logotip"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "Logotip i favicon"
 
@@ -9903,12 +9935,12 @@ msgstr "Ručno"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "Pridruži autore"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "Pridruži WordPress korisnika {0} EmDash korisniku"
 
@@ -9987,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Mediji"
@@ -9999,7 +10031,7 @@ msgid "Media details"
 msgstr "Detalji medija"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "Pogreške medija ({0})"
 
@@ -10008,15 +10040,16 @@ msgstr "Pogreške medija ({0})"
 msgid "Media folders"
 msgstr "Medijske mape"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "Uvoz medija"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "Uvoz medija dovršen"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "Uvoz medija je preskočen"
 
@@ -10140,13 +10173,13 @@ msgstr ""
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Izbornici"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "Izbornici ({0})"
 
@@ -10176,7 +10209,7 @@ msgstr "Sadržaj meta oznake za verifikaciju u Bing Webmaster Tools"
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Sadržaj meta oznake za verifikaciju u Google Search Consoleu"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Meta naslovi, opisi i slike za društvene mreže"
 
@@ -10184,7 +10217,7 @@ msgstr "Meta naslovi, opisi i slike za društvene mreže"
 msgid "Migration guide"
 msgstr "Vodič za migraciju"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "Ključ za migraciju"
 
@@ -10267,7 +10300,7 @@ msgstr ""
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "Više informacija o: {label}"
 
@@ -10295,7 +10328,7 @@ msgstr "Ovoj poveznici odgovara više od jedne objave"
 msgid "Most Popular"
 msgstr "Najpopularnije"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Premjestiti „{title}“ u smeće? Kasnije ga možete vratiti."
 
@@ -10355,21 +10388,21 @@ msgstr ""
 msgid "Move to top"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "Premjesti u smeće"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Premjesti u smeće"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Premjestiti u smeće?"
@@ -10484,7 +10517,7 @@ msgstr "Premještanje stavke {label} je otkazano."
 msgid "Moving from another EmDash site?"
 msgstr "Prelazite s druge EmDash web-stranice?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
@@ -10591,7 +10624,7 @@ msgstr "Novi potpis"
 msgid "New byline field"
 msgstr "Novo polje potpisa"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "Nova zbirka"
 
@@ -10690,7 +10723,7 @@ msgid "Next month"
 msgstr "Sljedeći mjesec"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10734,16 @@ msgid "Next screenshot"
 msgstr "Sljedeća snimka zaslona"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "Zatim će se otvoriti {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "Zatim će se otvoriti prozor preglednika za pristupne ključeve"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10754,7 @@ msgid "No (shared across translations)"
 msgstr "Ne (zajedničko za sve prijevode)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "Još nema: {0}."
 
@@ -10758,7 +10791,7 @@ msgstr "Nema definiranih vrsta blokova"
 msgid "No blocks yet"
 msgstr "Još nema blokova"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "Nije pronađen ugrađeni autentifikator pristupnih ključeva"
 
@@ -10858,7 +10891,7 @@ msgstr "Nije konfiguriran pružatelj e-pošte"
 msgid "No email provider configured. Share this link manually."
 msgstr "Nije konfiguriran pružatelj e-pošte. Podijelite ovu poveznicu ručno."
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "Nije pronađen nijedan EmDash korisnik"
 
@@ -10950,11 +10983,11 @@ msgstr "Nema povezanog korisnika"
 msgid "No loaded entries match these filters"
 msgstr "Nijedan učitani unos ne odgovara ovim filtrima"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "Nema podudaranja"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "Nema podudaranja. Pritisnite Enter za korištenje „{freeFormLanguage}“."
 
@@ -10979,7 +11012,7 @@ msgstr "Nije pronađen odgovarajući sadržaj."
 msgid "No matching media"
 msgstr "Nema odgovarajućih medija"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "Za ovaj račun nije pronađen odgovarajući pristupni ključ."
 
@@ -11088,8 +11121,8 @@ msgstr "Još nema relacija."
 msgid "No results"
 msgstr "Nema rezultata"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "Nema rezultata za „{activeSearch}“"
 
@@ -11148,7 +11181,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "Još nema područja widgeta. Stvorite prvo za početak."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "Nije pronađen autentifikator Windows Hello"
 
@@ -11200,7 +11233,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11263,7 +11296,7 @@ msgstr "Broj objava po stranici u prikazima popisa"
 msgid "Numbered List"
 msgstr "Numerirani popis"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "OAuth autorizacija zahtijeva HTTPS. Upotrijebite ručno unesene vjerodajnice."
 
@@ -11345,6 +11378,10 @@ msgstr "Ovdje se mogu prenositi samo slikovne datoteke."
 msgid "Only images and videos can be uploaded here."
 msgstr "Ovdje se mogu prenositi samo slike i videozapisi."
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "Za ovo polje prihvaćat će se samo navedene MIME vrste."
@@ -11415,11 +11452,11 @@ msgstr "Otvori nadzornu ploču"
 msgid "Open the sign-in page at the new address:"
 msgstr "Otvorite stranicu za prijavu na novoj adresi:"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "Otvori postavke sustava Windows"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "Otvori WordPress profil"
 
@@ -11474,11 +11511,11 @@ msgstr "Opcije (jedna po retku)"
 msgid "Or browse files from your computer"
 msgstr "Ili pregledajte datoteke na računalu"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "Ili kliknite za pregledavanje. Prihvaća .xml datoteke izvezene iz WordPressa."
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "ili se povežite putem URL-a"
 
@@ -11488,15 +11525,15 @@ msgstr "ili se povežite putem URL-a"
 msgid "Or continue with"
 msgstr "Ili nastavite s"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "Ili prenesite izvoznu datoteku"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "ili prenesite izravno"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr ""
 
@@ -11606,7 +11643,7 @@ msgid "Page size"
 msgstr "Veličina stranice"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "Stranice"
 
@@ -11632,7 +11669,7 @@ msgstr "Nadređena stavka"
 msgid "Part of a redirect loop"
 msgstr "Dio petlje preusmjeravanja"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "Djelomično"
 
@@ -11644,7 +11681,7 @@ msgstr "Prolaz"
 msgid "Passkey added successfully"
 msgstr "Pristupni ključ je uspješno dodan"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "Pristupni ključ stvoren"
 
@@ -11653,11 +11690,11 @@ msgstr "Pristupni ključ stvoren"
 msgid "Passkey name"
 msgstr "Naziv pristupnog ključa"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "Naziv pristupnog ključa (neobvezno)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "Pristupni ključ je uspješno registriran!"
 
@@ -11687,8 +11724,8 @@ msgstr "Pristupni ključevi siguran su način prijave u račun bez lozinke. Mož
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr "Pristupni ključevi sa stare adrese ondje ne rade. Prijavite se poveznicom iz e-pošte, zatim dodajte pristupni ključ u sigurnosnim postavkama."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "Pristupni ključevi ovdje nisu dostupni"
 
@@ -11721,7 +11758,7 @@ msgid "Password"
 msgstr ""
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr ""
 
@@ -11733,7 +11770,7 @@ msgstr "Zalijepite kod za ugradnju ili https poveznicu…"
 msgid "Paste the address of what to embed."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "Zalijepite svoj ključ za migraciju"
 
@@ -11817,7 +11854,7 @@ msgstr "Po stranici"
 msgid "Period"
 msgstr "Doba dana"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Trajno izbrisati „{title}“? Ovo se ne može poništiti."
 
@@ -11894,7 +11931,7 @@ msgstr "Unesite valjanu adresu e-pošte"
 msgid "Please enter a valid URL"
 msgstr "Unesite valjani URL"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Dodatak"
@@ -12094,11 +12131,11 @@ msgstr "URL-ovi objava (jedan po retku)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "Objave"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "Objave i stranice"
 
@@ -12110,7 +12147,7 @@ msgstr "Objava po stranici"
 msgid "Pre-release"
 msgstr "Predizdanje"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "Priprema kategorija i oznaka..."
 
@@ -12122,7 +12159,7 @@ msgstr "Priprema registracije..."
 msgid "Preparing this site"
 msgstr "Priprema ove web-stranice"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "Priprema preuzimanja datoteka iz WordPressa..."
 
@@ -12183,7 +12220,7 @@ msgid "Previous month"
 msgstr "Prethodni mjesec"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12291,9 @@ msgstr "Datum objave"
 msgid "visualEditing.publish"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12333,8 @@ msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12384,7 +12421,7 @@ msgstr "Brzo stvaranje imenuje relaciju prema ovom polju i ovoj zbirci, broj uno
 msgid "Quote"
 msgstr "Citat"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "Neobrađeni meta podatci"
 
@@ -12476,7 +12513,7 @@ msgstr "Čitanje paketa"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "Spremno"
 
@@ -12642,11 +12679,11 @@ msgstr "Registriraj pristupni ključ"
 msgid "Registered user"
 msgstr "Registrirani korisnik"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "Registracija nije uspjela"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Registracija je otkazana ili je isteklo vrijeme. Pokušajte ponovno."
 
@@ -12723,10 +12760,10 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12760,7 +12797,7 @@ msgstr "Ukloni {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12771,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "Ukloni dodjelu"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "Ukloni varijantu za tamni način"
 
@@ -12788,9 +12825,9 @@ msgid "Remove from post"
 msgstr "Ukloni iz objave"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "Ukloni sliku"
 
@@ -12998,13 +13035,13 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13019,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Zamijeni {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "Zamijeni sliku za tamni način"
 
@@ -13035,7 +13072,7 @@ msgstr "Zamijeni sliku za tamni način"
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "Zamijeni varijantu za tamni način za {label}"
 
@@ -13146,7 +13183,7 @@ msgstr "Zahtijevaj slug prije objave sadržaja"
 msgid "Required"
 msgstr "Obvezno"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "Obvezna polja:"
 
@@ -13265,7 +13302,7 @@ msgstr "Razrješavanje handlea izdavača..."
 msgid "Restart numbering"
 msgstr "Ponovno započni numeriranje"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13380,8 @@ msgstr "Pokušaj ponovno: {0}"
 msgid "Retry cache refresh"
 msgstr "Ponovno pokušaj osvježiti predmemoriju"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "Ponovno pokušaj kopirati"
 
@@ -13381,7 +13418,7 @@ msgstr "Blokovi sadržaja za višekratnu upotrebu koje možete umetnuti u bilo k
 msgid "Reverted to published version"
 msgstr "Vraćeno na objavljenu verziju"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "Pregled"
 
@@ -13724,7 +13761,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Skenirajte ga obližnjim telefonom ili tabletom."
 
@@ -13752,7 +13789,7 @@ msgstr "Raspored uklonjen"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13784,11 +13821,11 @@ msgstr "Zakazana objava"
 msgid "Scheduled publishing needs attention"
 msgstr "Zakazano objavljivanje zahtijeva pozornost"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "Promjene sheme"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "Priprema sheme nije uspjela"
 
@@ -13852,12 +13889,12 @@ msgid "Search"
 msgstr "Pretraživanje"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Pretraži {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Pretraži {0}..."
 
@@ -13943,7 +13980,7 @@ msgstr "Pretraživanje nije uspjelo. Provjerite vezu i pokušajte ponovno."
 msgid "Search folders"
 msgstr "Pretraži mape"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "Potražite jezik…"
 
@@ -14096,7 +14133,7 @@ msgstr "Odjeljke nije moguće učitati."
 msgid "Secure your account"
 msgstr "Zaštitite svoj račun"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14169,8 @@ msgstr "Sigurnosna provjera je prošla"
 msgid "Security contacts"
 msgstr "Sigurnosni kontakti"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "Sigurnosna pogreška. Provjerite upotrebljavate li sigurnu vezu."
 
@@ -14170,13 +14207,13 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Odaberi {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "Odaberi {title}"
 
@@ -14210,7 +14247,7 @@ msgid "Select a release before verifying it"
 msgstr "Odaberite izdanje prije provjere"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Odaberi sve na ovoj stranici"
 
@@ -14239,7 +14276,7 @@ msgstr "Odaberi sadržaj"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "Odaberi varijantu za tamni način za {label}"
 
@@ -14265,9 +14302,9 @@ msgstr "Odaberi datoteku"
 msgid "Select gallery images"
 msgstr "Odaberi slike galerije"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14311,7 +14348,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Odaberite najviše 50 objava odjednom."
 
@@ -14320,7 +14357,7 @@ msgstr "Odaberite najviše 50 objava odjednom."
 msgid "Select video"
 msgstr "Odaberi videozapis"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "Odaberite koje vrste sadržaja želite uvesti."
 
@@ -14339,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "Odabrano: {selectedItemTitle}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "Odabrana slika"
@@ -14436,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "SEO postavke"
 
@@ -14467,11 +14504,11 @@ msgstr "Postavite prilagođenu veličinu prikaza za ovu instancu slike."
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "Postavite prilagođenu širinu i visinu ove slike u dokumentu. Vraćanje na zadano vraća izvorne dimenzije medija. Izvorna medijska datoteka ostaje nepromijenjena."
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "Postavi jezik"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "Postavi jezik (trenutačno: {label})"
 
@@ -14483,9 +14520,9 @@ msgstr "Postavi ulogu"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Postavite na 0 kako se komentari nikada ne bi automatski zatvarali."
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Vrati u skicu"
 
@@ -14497,8 +14534,8 @@ msgstr "Postavite pružatelja e-pošte u postavkama e-pošte kako biste korisnic
 msgid "Set up media usage tracking"
 msgstr "Postavi praćenje korištenja medija"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "Postavi Windows Hello"
 
@@ -14522,7 +14559,7 @@ msgstr "Postavljanje..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Postavke"
@@ -14762,7 +14799,7 @@ msgstr "Identitet web-stranice"
 msgid "Site Identity"
 msgstr "Identitet web-stranice"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "primijenjen identitet web-stranice (naslov, slogan, logotip)"
 
@@ -14789,7 +14826,7 @@ msgstr "Postavke web-stranice"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "Postavke web-stranice"
 
@@ -14810,7 +14847,7 @@ msgstr "Naslov web-stranice"
 msgid "Site Title"
 msgstr "Naslov web-stranice"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "Naslov i slogan web-stranice"
 
@@ -14851,11 +14888,11 @@ msgstr "Veličina se ne primjenjuje na mape"
 msgid "Size:"
 msgstr "Veličina:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "Preskoči uvoz medija"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "Preskočeno"
 
@@ -14972,7 +15009,7 @@ msgstr "Dio sadržaja upućuje na medijske datoteke koje izvorna web-stranica ne
 msgid "Some content may not appear here yet."
 msgstr "Dio sadržaja možda se ovdje još ne prikazuje."
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "Neke vrste sadržaja nije moguće uvesti"
 
@@ -15009,19 +15046,19 @@ msgstr ""
 msgid "Something went wrong"
 msgstr "Nešto je pošlo po zlu"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr ""
 
@@ -15101,12 +15138,16 @@ msgstr ""
 msgid "Start a new import"
 msgstr "Pokreni novi uvoz"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "Pokreni uvoz"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "Pokreni uvoz"
 
@@ -15158,8 +15199,8 @@ msgstr ""
 msgid "State"
 msgstr "Stanje"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15207,11 +15248,11 @@ msgstr "Pohranjuje se po jeziku – svaki prijevod potpisa dobiva vlastitu vrije
 msgid "Strikethrough"
 msgstr "Precrtano"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "Struktura"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "Strukturirano"
 
@@ -15330,7 +15371,7 @@ msgid "Tags"
 msgstr "Oznake"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "Oznake ({0})"
 
@@ -15517,11 +15558,11 @@ msgstr "Asistent može pokrenuti jedan izvoz ove web-stranice u roku od 15 minut
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "Asistent može jednom pokrenuti upravo ovaj uvoz u roku od 15 minuta. Uvoz zamjenjuje početni sadržaj ove web-stranice paketom koji je analizirao."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "Preglednik određuje točan upit i može ponuditi drugu kompatibilnu metodu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "Preglednik će obično prikazati QR kod."
 
@@ -15559,7 +15600,7 @@ msgstr "Vrste sadržaja i slug ne mogu se mijenjati nakon stvaranja relacije."
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "Vrste sadržaja i slug su fiksni. Naziv svake strane i broj unosa koje sadrži nisu."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "Sprema ga upravitelj vjerodajnica na telefonu ili tabletu koji odaberete. EmDash ne prima pristupni ključ."
 
@@ -15575,7 +15616,7 @@ msgstr "Uređaju neće biti odobren pristup."
 msgid "The download stopped"
 msgstr "Preuzimanje se zaustavilo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "Postojeća zbirka ima polja nekompatibilnih vrsta."
 
@@ -15615,11 +15656,11 @@ msgstr "Uvoz se može nastaviti, ali najprije provjerite ovo."
 msgid "The import can’t start until these are resolved."
 msgstr "Uvoz ne može započeti dok se ovo ne riješi."
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "Uvoz nije vratio pokazivač dovršetka"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "Uvoz nije vratio pokazivač pripreme"
 
@@ -15782,7 +15823,7 @@ msgstr "Indeks datoteka paketa nije valjan."
 msgid "The page you're looking for doesn't exist."
 msgstr "Stranica koju tražite ne postoji."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Pristupni ključ sprema se na vaš fizički sigurnosni ključ i može se upotrebljavati na kompatibilnim uređajima."
 
@@ -15975,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Preusmjeravanja je previše da bi se prije uvoza provjerila na petlje"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr ""
 
@@ -16087,7 +16128,7 @@ msgstr ""
 msgid "This device is requesting permission to use:"
 msgstr "Ovaj uređaj traži dopuštenje za korištenje:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "Ovo ne izgleda kao valjani ključ za migraciju. Generirajte novi u dodatku i zalijepite cijeli niz koji počinje s „em1.“."
 
@@ -16172,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "Ovo polje očekuje popis. Pohranjena vrijednost ostaje nepromijenjena dok je ne zamijenite praznim popisom, čime se briše. Najprije kopirajte što vam iz nje treba."
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "Ovo je polje obvezno"
 
@@ -16230,7 +16271,7 @@ msgstr "Ovo je prilagođeni odjeljak."
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "Ovo je WordPress web-stranica."
 
@@ -16258,7 +16299,7 @@ msgstr "Ova poveznica istječe za 7 dana i može se iskoristiti samo jednom."
 msgid "This link expires in 7 days."
 msgstr "Ova poveznica istječe za 7 dana."
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "Za velike izvoze ovo može potrajati."
 
@@ -16287,7 +16328,7 @@ msgstr "Ovaj paket zahtijeva značajke koje ova verzija EmDasha ne podržava."
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "Ovaj je paket izradila novija ili drukčija verzija EmDasha."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Ovaj je pristupni ključ već registriran na ovom uređaju."
 
@@ -16514,9 +16555,9 @@ msgstr "Vremena su u zoni {zoneName}. Vaš preglednik upotrebljava {viewerZoneNa
 msgid "Timezone"
 msgstr "Vremenska zona"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16714,11 @@ msgstr "smeće"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Smeće"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "Smeće je prazno"
 
@@ -16685,7 +16726,7 @@ msgstr "Smeće je prazno"
 msgid "Trash is empty."
 msgstr "Smeće je prazno."
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr "Numeriranje stranica smeća"
 
@@ -16729,7 +16770,7 @@ msgstr "Pokušajte prilagoditi pretraživanje ili filtre."
 msgid "Try again"
 msgstr "Pokušaj ponovno"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "Pokušaj ponovno"
 
@@ -16758,8 +16799,8 @@ msgstr "Pokušajte s drugim nazivom datoteke ili očistite pretraživanje."
 msgid "Try another filename, or clear your search and filters."
 msgstr "Pokušajte s drugim nazivom datoteke ili očistite pretraživanje i filtre."
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "Pokušaj s drugim URL-om"
 
@@ -16842,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "Upišite opis videozapisa (neobvezno)"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "Nepodudaranje vrste ({0})"
 
@@ -16952,8 +16993,8 @@ msgstr "Neimenovani pristupni ključ"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17064,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Nepodržana vrsta elementa widgeta: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "Do {0}"
 
@@ -17101,7 +17142,7 @@ msgstr "Ažurirajte ovo pravilo preusmjeravanja."
 msgid "Update to v{0}"
 msgstr "Ažuriraj na v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17112,7 +17153,7 @@ msgstr "Ažurirano"
 msgid "Updated At"
 msgstr "Vrijeme ažuriranja"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "Ažuriranje URL-ova sadržaja..."
 
@@ -17154,7 +17195,7 @@ msgstr "Prenesite datoteku za početak"
 msgid "Upload a video to get started"
 msgstr "Prenesite videozapis za početak"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "Prenesi izvoznu datoteku"
 
@@ -17171,8 +17212,8 @@ msgstr "Prijenos i brisanje medija"
 msgid "Upload and manage media"
 msgstr "Prijenos i upravljanje medijima"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "Prenesi izvoznu datoteku"
 
@@ -17229,7 +17270,7 @@ msgstr "Prenesi u {0}"
 msgid "Upload to {providerName}"
 msgstr "Prenesi na {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "Prenesi WordPress izvoznu datoteku"
 
@@ -17243,7 +17284,7 @@ msgstr "Preneseno:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "Prijenos u tijeku"
 
@@ -17358,7 +17399,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "Upotrijebi sigurnosni ključ"
 
@@ -17366,11 +17407,11 @@ msgstr "Upotrijebi sigurnosni ključ"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Upotrijebite URL koji završava prepoznatom ekstenzijom slike, poput .jpg ili .png."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "Upotrijebi drugi uređaj"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "Upotrijebi kao završni datum"
 
@@ -17400,7 +17441,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "Upotrijebi URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "Za prijavu upotrijebite biometrijsku provjeru uređaja, sigurnosni ključ ili PIN."
 
@@ -17537,8 +17578,8 @@ msgstr "Provjera pozivnice..."
 msgid "Verifying your link..."
 msgstr "Provjera poveznice..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "Provjera..."
@@ -17611,7 +17652,7 @@ msgstr "Prikaži objavljeno"
 msgid "View mode"
 msgstr "Način prikaza"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr ""
 
@@ -17628,7 +17669,7 @@ msgstr "Prikaži web-stranicu"
 msgid "View source"
 msgstr "Prikaži izvorni kod"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "Prikaži licencu {license} na spdx.org"
 
@@ -17703,16 +17744,16 @@ msgstr "Upozorenja"
 msgid "Was due"
 msgstr "Trebalo je biti"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "Provjerili smo prije otvaranja upita preglednika za pristupni ključ kako biste mogli odabrati što će se dogoditi dalje."
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "Nismo se uspjeli povezati s WordPress web-stranicom na {0}. To može značiti da web-stranica nije WordPress, da je REST API onemogućen ili da web-stranica nije dostupna."
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "Provjerit ćemo koje su mogućnosti uvoza dostupne za vašu web-stranicu."
 
@@ -17763,11 +17804,11 @@ msgstr "Dobro došli u EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "Naziv svake strane. Time se imenuju polja vezana uz ovu relaciju."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "Što slijedi?"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "Što se događa pri uvozu:"
 
@@ -17791,7 +17832,7 @@ msgstr "Što paket uključuje"
 msgid "What will be imported"
 msgstr "Što će se uvesti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "Što će se dogoditi pri uvozu"
 
@@ -17915,7 +17956,7 @@ msgstr "Widget ažuriran"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widgeti"
@@ -17933,11 +17974,11 @@ msgstr "Širine"
 msgid "Will be cleared on save"
 msgstr "Bit će očišćeno pri spremanju"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "Bit će stvoreno"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "Windows Hello i dalje nije dostupan ovom pregledniku. Umjesto toga možete pokušati s drugim uređajem ili sigurnosnim ključem."
 
@@ -17953,11 +17994,11 @@ msgstr "S pristupnim ključem ne morate pamtiti složene lozinke"
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "Bez pružatelja e-pošte poveznice pozivnica moraju se dijeliti ručno."
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "WordPress korisničko ime"
 
@@ -18005,7 +18046,7 @@ msgstr "Napišite sadržaj widgeta..."
 msgid "Writing the file index"
 msgstr "Zapisivanje indeksa datoteka"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "WXR datoteka"
 
@@ -18013,7 +18054,7 @@ msgstr "WXR datoteka"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18025,7 +18066,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Godišnje"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18036,7 +18077,7 @@ msgstr "Da"
 msgid "Yesterday"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18068,7 +18109,7 @@ msgstr "I dalje možete uređivati gornja fiksna polja. Spremanje neće utjecati
 msgid "You can view and contribute to the site."
 msgstr "Možete pregledavati web-stranicu i doprinositi joj."
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "Kasnije možete pregledavati, preimenovati ili dodavati pristupne ključeve u sigurnosnim postavkama."
 
@@ -18139,11 +18180,11 @@ msgstr "Ovim se pristupnim ključem više nećete moći prijaviti. Ova se radnja
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "Pridružit ćete se kao <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Od vas će se zatražiti biometrijska provjera uređaja, sigurnosni ključ ili PIN."
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "Bit ćete preusmjereni na WordPress kako biste autorizirali vezu."
 
@@ -18193,8 +18234,8 @@ msgstr "vi@primjer.hr"
 msgid "Your account has been created successfully."
 msgstr "Vaš je račun uspješno stvoren."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Vaš preglednik ne podržava pristupne ključeve. Upotrijebite moderan preglednik poput Chromea, Safarija, Firefoxa ili Edgea."
 
@@ -18219,8 +18260,8 @@ msgstr "Sprema ga vaš upravitelj vjerodajnica, primjerice Google Password Manag
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "Sprema ga vaš upravitelj vjerodajnica, primjerice iCloud Keychain, koji ga može sinkronizirati s vašim ostalim uređajima."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "Vaš uređaj ne podržava potrebne sigurnosne značajke."
 
@@ -18355,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "Vaše nespremljene promjene medija bit će izgubljene."
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "Vaš WordPress izvoz sadrži medijskih datoteka: {0}."
 

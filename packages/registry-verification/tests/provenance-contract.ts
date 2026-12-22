@@ -117,6 +117,20 @@ export function provenanceContract(): void {
 			});
 		});
 
+		it("verifies GitHub repository case differences without changing signed identities", async () => {
+			const result = await verify(
+				fixtureDocument(),
+				{ sourceRepository: "https://github.com/Sigstore/Sigstore-JS" },
+				artifactDigest,
+				"https://github.com/SIGSTORE/sigstore-js",
+			);
+
+			expect(result).toMatchObject({
+				success: true,
+				value: { sourceRepository, builderId, workflowRef, invocationId },
+			});
+		});
+
 		it("verifies a bundle that uses the actions.github.io build type", async () => {
 			const document = encoder.encode(JSON.stringify(actionsBundleFixture));
 			const checksum = await computeMultihash(document);
@@ -258,6 +272,13 @@ export function provenanceContract(): void {
 			);
 		});
 
+		it.each([
+			builderId.replace("release.yml", "Release.yml"),
+			builderId.replace("refs/heads/main", "refs/heads/Main"),
+		])("rejects workflow path or ref case changes in %s", async (changedBuilderId) => {
+			expectUnverifiable(await verify(fixtureDocument(), { builderId: changedBuilderId }));
+		});
+
 		it("rejects an attested workflow mismatch", async () => {
 			const document = mutatedStatement((statement) => {
 				statement.predicate.buildDefinition.externalParameters.workflow.path =
@@ -294,6 +315,51 @@ export function provenanceContract(): void {
 				bundle.verificationMaterial.tlogEntries[0].integratedTime = "1893456000";
 			});
 			expectUnverifiable(await verify(document));
+		});
+	});
+
+	describe("Repository identity casing", () => {
+		it.each([
+			[bundleFixture, sourceRepository],
+			[actionsBundleFixture, actionsRelease.sourceRepository],
+			[reusableBundleFixture, reusableRelease.sourceRepository],
+		])("preserves mixed-case attested workflow identities %#", (bundle, repository) => {
+			const mixedRepository = `https://github.com/${repository.slice("https://github.com/".length).toUpperCase()}`;
+			const payload = decoder
+				.decode(decodeBase64(bundle.dsseEnvelope.payload))
+				.replaceAll(repository, mixedRepository);
+			const expected = validateFixtureStatement(
+				{ dsseEnvelope: { payload: encodeBase64(encoder.encode(payload)) } },
+				undefined,
+				{ sourceRepository: repository, profileRepository: repository },
+			);
+
+			expect(expected.repository).toBe(mixedRepository);
+			expect(expected.builderId).toContain(`${mixedRepository}/.github/workflows/`);
+			expect(expected.signerId).toContain(`${mixedRepository}/.github/workflows/`);
+		});
+
+		it("compares certificate source repository identity case-insensitively", () => {
+			expect(() =>
+				provenanceTestInternals.validateSignerIdentity(
+					reusableCertificateIdentity({ 12: reusableRelease.sourceRepository.toUpperCase() }),
+					validateFixtureStatement(reusableBundleFixture),
+				),
+			).not.toThrow();
+		});
+
+		it("keeps non-GitHub repository paths case-sensitive", () => {
+			const repository = "https://git.example/Sigstore/Sigstore-JS";
+			const payload = decoder
+				.decode(decodeBase64(bundleFixture.dsseEnvelope.payload))
+				.replaceAll(sourceRepository, repository);
+			expect(() =>
+				validateFixtureStatement(
+					{ dsseEnvelope: { payload: encodeBase64(encoder.encode(payload)) } },
+					undefined,
+					{ profileRepository: repository.toLowerCase() },
+				),
+			).toThrow("Repository identity mismatch");
 		});
 	});
 
@@ -550,6 +616,7 @@ type RunnerStatement = {
 function validateFixtureStatement(
 	bundle: { dsseEnvelope: { payload: string } },
 	mutate: (statement: RunnerStatement) => void = () => {},
+	repositories: { sourceRepository?: string; profileRepository?: string } = {},
 ) {
 	const statement: RunnerStatement = JSON.parse(
 		decoder.decode(decodeBase64(bundle.dsseEnvelope.payload)),
@@ -563,12 +630,12 @@ function validateFixtureStatement(
 			builderId: `${repository}/${workflow.path}@${workflow.ref}`,
 			checksum: "",
 			predicateType,
-			sourceRepository: repository,
+			sourceRepository: repositories.sourceRepository ?? repository,
 			url: "https://example.test/attestation",
 		},
 		artifactDigest,
 		artifactDigests: [actionsRelease.artifactDigest, reusableRelease.artifactDigest],
-		profileRepository: repository,
+		profileRepository: repositories.profileRepository ?? repository,
 	});
 }
 
