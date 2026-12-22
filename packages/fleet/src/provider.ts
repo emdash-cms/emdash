@@ -309,7 +309,7 @@ export function childEnvironment(
 
 export interface ProviderRun {
 	provider: FleetProvider;
-	/** The values of the provider's credentials, for redaction. */
+	/** The values of the provider's credentials as a request sends them, for redaction. */
 	credentials: string[];
 }
 
@@ -339,7 +339,7 @@ export function requireProvider(
 				`${name} isn't set. \`${command}\` needs it for the ${provider.name} provider: set it in the environment or in .env beside ${fleet.configPath}.`,
 			);
 		}
-		credentials.push(value);
+		credentials.push(trimHttpWhitespace(value));
 	}
 	return {
 		provider: provider.withContext({
