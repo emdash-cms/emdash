@@ -14,7 +14,7 @@ export type {
 	SiteEntry,
 	SiteLayout,
 } from "./config.js";
-export { loadFleetEnv } from "./env.js";
+export { envVariable, loadFleetEnv } from "./env.js";
 export type { FleetEnv, LoadedFleetEnv, LoadFleetEnvOptions } from "./env.js";
 export { FleetUsageError } from "./errors.js";
 export type { FleetUsageErrorCode } from "./errors.js";
@@ -23,6 +23,7 @@ export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.js";
 export { selectSites } from "./selection.js";
 export type { SelectSitesOptions, SiteSelection } from "./selection.js";
+export { isHeaderValue } from "./site-http.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusResult, StatusSite, TokenSource } from "./status.js";
 export type { SiteResources } from "./config.js";
