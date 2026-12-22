@@ -1454,6 +1454,30 @@ describe("Portable Text ↔ ProseMirror conversion", () => {
 		expect(textContent.trim()).toBe("");
 	});
 
+	it("reads in the given direction until it has text, then in the text's own", async () => {
+		const direction = (element: Element) => getComputedStyle(element).direction;
+		await render(<PortableTextEditor value={[]} emptyDir="rtl" />);
+		const pm = await waitForEditor();
+		expect(direction(pm)).toBe("rtl");
+
+		await userEvent.click(pm);
+		await userEvent.keyboard("Hello");
+		await expect.poll(() => direction(pm)).toBe("ltr");
+
+		await userEvent.keyboard("{Backspace>5/}");
+		await expect.poll(() => direction(pm)).toBe("rtl");
+	});
+
+	it("reads in its surroundings' direction while empty, when not given one", async () => {
+		await render(
+			<div dir="rtl">
+				<PortableTextEditor value={[]} />
+			</div>,
+		);
+		const pm = await waitForEditor();
+		expect(getComputedStyle(pm).direction).toBe("rtl");
+	});
+
 	it("teaches writing and slash commands in the default placeholder", async () => {
 		await render(<PortableTextEditor value={[]} />);
 		const pm = await waitForEditor();

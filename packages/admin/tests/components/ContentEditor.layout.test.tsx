@@ -559,6 +559,8 @@ describe("header rhythm", () => {
 		expect(getComputedStyle(title).direction).toBe("rtl");
 		const label = document.getElementById("field-client-frame-label")!;
 		expect(box(label).left).toBeGreaterThan(box(document.querySelector("#field-client")!).left);
+		const body = document.querySelector("[data-emdash-editor-variant='document'] .ProseMirror")!;
+		expect(getComputedStyle(body).direction).toBe("rtl");
 	});
 });
 

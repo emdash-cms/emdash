@@ -1301,6 +1301,13 @@ function findPluginBlock(
 	return null;
 }
 
+function hasText(doc: ProseMirrorNode): boolean {
+	for (let index = 0; index < doc.childCount; index++) {
+		if (doc.child(index).textContent !== "") return true;
+	}
+	return false;
+}
+
 /**
  * Plugin block insertion/editing modal.
  * When the block has `fields`, renders Block Kit elements.
@@ -2229,6 +2236,8 @@ export interface PortableTextEditorProps {
 	};
 	/** With the `document` variant, renders the toolbar here, pinned above the page, instead of above the text. */
 	toolbarSlot?: HTMLElement | null;
+	/** The direction to read in until there is text, which then says. Defaults to that of its surroundings. */
+	emptyDir?: "ltr" | "rtl";
 }
 
 // For external providers, src is only used for admin preview; the frontend Image
@@ -2306,6 +2315,7 @@ export function PortableTextEditor({
 	imageDarkVariant = false,
 	editorialComments,
 	toolbarSlot,
+	emptyDir,
 }: PortableTextEditorProps) {
 	const { t } = useLingui();
 	const editorialBridgeRef = React.useRef<EditorialCommentsBridge>({});
@@ -2857,7 +2867,7 @@ export function PortableTextEditor({
 			// it, scrolls the caret out from under them.
 			scrollThreshold: isDocument ? { top: 96, right: 0, bottom: 0, left: 0 } : 0,
 			scrollMargin: isDocument ? { top: 96, right: 5, bottom: 5, left: 5 } : 5,
-			attributes: (): Record<string, string> => ({
+			attributes: ({ doc }: EditorState): Record<string, string> => ({
 				"aria-label": editorLabel,
 				...(ariaLabelledby ? { "aria-labelledby": ariaLabelledby } : {}),
 				...(editableRef.current ? {} : { "aria-readonly": "true" }),
@@ -2866,10 +2876,10 @@ export function PortableTextEditor({
 				class: isDocument
 					? "emdash-document flow-root min-h-32 pt-1 pb-2 focus:outline-none"
 					: "prose prose-sm sm:prose-base dark:prose-invert flow-root w-full max-w-[calc(75ch+8rem)] mx-auto focus:outline-none min-h-[200px] p-4 pt-5 ps-14 pe-14 sm:ps-16 sm:pe-16",
-				dir: "auto",
+				...(hasText(doc) ? { dir: "auto" } : emptyDir ? { dir: emptyDir } : {}),
 			}),
 		}),
-		[ariaLabelledby, editorLabel, isDocument],
+		[ariaLabelledby, editorLabel, emptyDir, isDocument],
 	);
 
 	const editorEditable = editable && unsupportedMarks.length === 0 && tableConversionError === null;

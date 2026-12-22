@@ -3491,6 +3491,7 @@ export function ContentEditor({
 				place: role === "panel" ? "panel" : undefined,
 				isDocumentBody,
 				toolbarSlot: isDocumentBody ? toolbarSlot : undefined,
+				contentDir,
 				onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 				minimal: role === "property" || undefined,
 				chrome:
@@ -4472,6 +4473,8 @@ interface FieldRendererProps {
 	isDocumentBody?: boolean;
 	/** Where the body's toolbar renders, pinned to the top of the page. */
 	toolbarSlot?: HTMLElement | null;
+	/** The direction the entry reads in. */
+	contentDir?: "ltr" | "rtl";
 	/** ArrowUp from the body's first line, to move back to the title. */
 	onArrowUpAtStart?: () => void;
 	/** Binds a rich-text field's editor to the room, which then owns its content. */
@@ -4625,6 +4628,7 @@ function FieldRenderer({
 	place,
 	isDocumentBody = false,
 	toolbarSlot,
+	contentDir,
 	onArrowUpAtStart,
 	collaboration,
 	chrome,
@@ -4895,6 +4899,7 @@ function FieldRenderer({
 						collaboration={collaboration}
 						imageDarkVariant={imageDarkVariant}
 						toolbarSlot={isDocumentBody ? toolbarSlot : undefined}
+						emptyDir={isDocumentBody ? contentDir : undefined}
 					/>
 				</div>
 			);
