@@ -169,7 +169,7 @@ const updateCommand = defineCommand({
 		try {
 			updated = await createClientFromArgs(args).updateCollection(args.collection, input);
 		} catch (error) {
-			consola.error(error instanceof Error ? error.message : "Unknown error");
+			consola.error(error instanceof Error ? escapeForTerminal(error.message) : "Unknown error");
 			process.exit(1);
 		}
 		if (input.editorLayout !== undefined && !updated.resolvedEditorLayout) {
