@@ -44,7 +44,7 @@ export const CHIP_ROW_INSET: Record<TokenVariant, number> = { tag: 0, person: 4 
 
 const CHIP: Record<TokenVariant, string> = {
 	tag: "h-6 bg-kumo-tint px-2 text-[13px] leading-5 text-kumo-subtle pointer-coarse:h-8",
-	person: "h-7 px-1 text-sm leading-5 text-kumo-default pointer-coarse:h-8",
+	person: "h-7 px-1 text-base leading-5 text-kumo-default pointer-coarse:h-8",
 };
 
 function chipClassName(variant: TokenVariant, removable: boolean): string {

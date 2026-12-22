@@ -578,7 +578,7 @@ function EditableTokens({
 										empty
 											? "-ms-1.5 w-auto max-w-[calc(100%+0.375rem)] min-w-0 shrink gap-1 px-1.5 font-normal"
 											: "w-6 justify-center p-0 pointer-coarse:w-8",
-										empty && variant === "person" && "-ms-0.5",
+										empty && variant === "person" && "ms-0 h-7 max-w-full px-1",
 										empty && emptyLabel && "text-kumo-placeholder",
 										// The chips make room for the dragged one without it.
 										drag && "invisible",
@@ -591,7 +591,11 @@ function EditableTokens({
 							{empty && (
 								<span
 									id={emptyLabel ? `${labelId}-empty` : undefined}
-									className="min-w-0 truncate text-[13px] leading-5"
+									className={cn(
+										"min-w-0 truncate",
+										variant === "person" ? "text-base" : "text-[13px]",
+										"leading-5",
+									)}
 								>
 									{emptyLabel ?? addLabel}
 								</span>
