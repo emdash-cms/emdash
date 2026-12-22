@@ -26,6 +26,8 @@ export interface HeaderByline {
 export interface EditorLayoutHeaderProps {
 	blocks: readonly HeaderBlock[];
 	renderField: (field: string, role: HeaderFieldRole) => React.ReactNode;
+	/** The content's direction, which the header reads in whatever the admin's is. */
+	dir: "ltr" | "rtl";
 	collection: string;
 	entryId?: string;
 	entryLocale?: string;
@@ -98,6 +100,7 @@ function useEmptyBlocks(
 export function EditorLayoutHeader({
 	blocks,
 	renderField,
+	dir,
 	collection,
 	entryId,
 	entryLocale,
@@ -153,6 +156,7 @@ export function EditorLayoutHeader({
 	return (
 		<div
 			ref={headerRef}
+			dir={dir}
 			data-emdash-editor-header=""
 			className="@container/header grid grid-cols-[minmax(0,1fr)]"
 		>
@@ -326,7 +330,7 @@ function MetaLine({
 							type="button"
 							variant="ghost"
 							size="xs"
-							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-sm font-normal text-kumo-default"
+							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-base leading-5 font-normal text-kumo-default"
 							onClick={() => onReveal("bylines")}
 						>
 							<span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">
@@ -352,10 +356,10 @@ function MetaLine({
 						type="button"
 						variant="ghost"
 						size="xs"
-						className="h-7 px-1 text-sm font-normal text-kumo-subtle"
+						className="h-7 px-1 text-base leading-5 font-normal text-kumo-subtle"
 						onClick={() => onReveal("publishedAt")}
 					>
-						{date.scheduled ? t`Scheduled for ${formatted}` : formatted}
+						<bdi>{date.scheduled ? t`Scheduled for ${formatted}` : formatted}</bdi>
 					</Button>
 				),
 			});
@@ -363,9 +367,9 @@ function MetaLine({
 			items.push({
 				key: part,
 				node: (
-					<span className="px-1 tabular-nums">
+					<bdi className="px-1 tabular-nums">
 						{plural(minutes, { one: "# min read", other: "# min read" })}
-					</span>
+					</bdi>
 				),
 			});
 		}
@@ -374,7 +378,7 @@ function MetaLine({
 	return (
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.
-		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip text-sm text-kumo-subtle [overflow-clip-margin:2px]">
+		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip text-base leading-5 text-kumo-subtle [overflow-clip-margin:2px]">
 			{items.map((item, index) => (
 				<span key={item.key} className="relative flex min-w-0 items-center">
 					{index > 0 && (

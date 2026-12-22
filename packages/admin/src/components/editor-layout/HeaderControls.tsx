@@ -57,6 +57,14 @@ interface HeaderTextProps {
 	error?: React.ComponentProps<typeof InputArea>["error"];
 }
 
+/**
+ * A header text reads in its own words' direction. An empty one follows the header, so its
+ * placeholder starts where the text will.
+ */
+function textDir(value: string): "auto" | undefined {
+	return value ? "auto" : undefined;
+}
+
 /** Submits `form` the way Enter in a text input does: with its default button, unless that is disabled. */
 function submitImplicitly(form: HTMLFormElement) {
 	const submitter = [...form.elements].find(
@@ -110,7 +118,7 @@ export const HeaderTitle = React.forwardRef<
 			aria-describedby={describedBy}
 			value={value}
 			maxLength={maxLength}
-			dir="auto"
+			dir={textDir(value)}
 			placeholder={t`Untitled`}
 			description={description}
 			error={error}
@@ -161,7 +169,7 @@ export function HeaderLead({
 			aria-describedby={props.describedBy}
 			value={props.value}
 			maxLength={props.maxLength}
-			dir="auto"
+			dir={textDir(props.value)}
 			placeholder={label}
 			description={props.description}
 			error={props.error}

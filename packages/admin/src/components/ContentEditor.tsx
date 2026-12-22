@@ -72,6 +72,7 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
+import { contentDirection } from "../lib/content-direction.js";
 import { hasContentPermission } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
@@ -3361,6 +3362,12 @@ export function ContentEditor({
 		: item?.scheduledAt
 			? { value: item.scheduledAt, scheduled: true }
 			: null;
+	const contentDir = contentDirection({
+		locale: item?.locale ?? entryLocale ?? manifest?.contentLocale?.defaultLocale,
+		implicit: manifest?.contentLocale?.implicit ?? false,
+		title: liveTitle,
+		adminLocale: uiLocale,
+	});
 	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
 		const field = fields[name];
 		if (!field) return null;
@@ -3647,6 +3654,7 @@ export function ContentEditor({
 													<EditorLayoutHeader
 														blocks={headerBlocks}
 														renderField={renderField}
+														dir={contentDir}
 														collection={collection}
 														entryId={item?.id}
 														entryLocale={item?.locale ?? entryLocale ?? undefined}
