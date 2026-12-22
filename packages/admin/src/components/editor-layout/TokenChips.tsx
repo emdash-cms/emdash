@@ -33,11 +33,17 @@ export const TOKEN_STOP = { "data-token-stop": "" } as const;
 /** Space between chips in px, across and between rows. */
 const CHIP_GAP: Record<TokenVariant, number> = { tag: 6, person: 4 };
 
+// `--add` is the width of [+] and the gap before it. The last chip keeps that much free after it
+// and [+] sits there, so a wrapping row never leaves [+] on a line of its own.
 export const CHIP_ROW: Record<TokenVariant, string> = {
-	tag: "min-h-6 gap-1.5 pointer-coarse:min-h-8",
+	tag: "min-h-6 gap-1.5 [--add:1.875rem] pointer-coarse:min-h-8 pointer-coarse:[--add:2.375rem]",
 	// Chips are 4px wider than what they show on each side, so a focus ring clears the avatar.
-	person: "-mx-1 min-h-7 gap-1 pointer-coarse:min-h-8",
+	person:
+		"-mx-1 min-h-7 gap-1 [--add:1.75rem] pointer-coarse:min-h-8 pointer-coarse:[--add:2.25rem]",
 };
+
+/** Moves [+] into the room the last chip keeps for it. */
+export const ADD_BESIDE_CHIP = "-ms-(--add)";
 
 /** How far a row of chips starts before what's around it, in px. */
 export const CHIP_ROW_INSET: Record<TokenVariant, number> = { tag: 0, person: 4 };
@@ -47,9 +53,10 @@ const CHIP: Record<TokenVariant, string> = {
 	person: "h-7 px-1 text-base leading-5 text-kumo-default pointer-coarse:h-8",
 };
 
-function chipClassName(variant: TokenVariant, removable: boolean): string {
+function chipClassName(variant: TokenVariant, removable: boolean, beforeAdd = false): string {
 	return cn(
-		"relative inline-flex max-w-[min(100%,20rem)] min-w-0 items-center rounded-md outline-none",
+		"relative inline-flex min-w-0 items-center rounded-md outline-none",
+		beforeAdd ? "me-(--add) max-w-[min(100%_-_var(--add),20rem)]" : "max-w-[min(100%,20rem)]",
 		"focus-visible:ring-2 focus-visible:ring-kumo-brand has-focus-visible:ring-2 has-focus-visible:ring-kumo-brand",
 		CHIP[variant],
 		removable && "gap-0.5 pointer-coarse:pe-0",
@@ -99,6 +106,8 @@ interface ChipProps {
 	option: TokenOption;
 	lead: React.ReactNode;
 	variant: TokenVariant;
+	/** The last chip before [+]. */
+	beforeAdd?: boolean;
 }
 
 /** A value shown for reading only. With `tabStop`, it takes focus so its note can be read. */
@@ -106,6 +115,7 @@ export function PlainChip({
 	option,
 	lead,
 	variant,
+	beforeAdd,
 	note,
 	tabStop,
 }: ChipProps & { note?: string; tabStop?: boolean }) {
@@ -116,7 +126,7 @@ export function PlainChip({
 			render={
 				<span
 					data-token-id={option.id}
-					className={chipClassName(variant, false)}
+					className={chipClassName(variant, false, beforeAdd)}
 					{...(tabStop !== undefined && { tabIndex: tabStop ? 0 : -1, ...TOKEN_STOP })}
 				>
 					<ChipLabel label={option.label} lead={lead} />
@@ -157,12 +167,19 @@ function RemoveButton({
 	);
 }
 
-export function RemovableChip({ option, lead, variant, tabStop, onRemove }: RemovableChipProps) {
+export function RemovableChip({
+	option,
+	lead,
+	variant,
+	beforeAdd,
+	tabStop,
+	onRemove,
+}: RemovableChipProps) {
 	return (
 		<ChipTooltip
 			label={option.label}
 			render={
-				<span data-token-id={option.id} className={chipClassName(variant, true)}>
+				<span data-token-id={option.id} className={chipClassName(variant, true, beforeAdd)}>
 					<ChipLabel label={option.label} lead={lead} />
 					<RemoveButton
 						option={option}
@@ -184,6 +201,7 @@ function SortableChip({
 	option,
 	lead,
 	variant,
+	beforeAdd,
 	tabStop,
 	movable,
 	onRemove,
@@ -197,7 +215,7 @@ function SortableChip({
 			ref={setNodeRef}
 			data-token-id={option.id}
 			className={cn(
-				chipClassName(variant, true),
+				chipClassName(variant, true, beforeAdd),
 				"motion-reduce:transition-none!",
 				isDragging && "z-10 bg-kumo-base shadow-md ring ring-kumo-line",
 			)}
@@ -228,12 +246,20 @@ function SortableChip({
 	);
 }
 
-/** Where chips of these widths go, in rows no wider than `rowWidth`. */
-function placeInRows(widths: readonly number[], rowWidth: number, gap: number) {
+interface ChipRow {
+	width: number;
+	rtl: boolean;
+	/** The room the last chip keeps for [+]. */
+	add: number;
+}
+
+/** Where chips of these widths go in the row's lines. */
+function placeInRows(widths: readonly number[], { width: rowWidth, add }: ChipRow, gap: number) {
 	let x = 0;
 	let row = 0;
-	return widths.map((width) => {
-		if (x > 0 && Math.floor(x + width) > rowWidth) {
+	return widths.map((width, index) => {
+		const needed = index === widths.length - 1 ? width + add : width;
+		if (x > 0 && Math.floor(x + needed) > rowWidth) {
 			x = 0;
 			row++;
 		}
@@ -247,18 +273,18 @@ function placeInRows(widths: readonly number[], rowWidth: number, gap: number) {
  * Shows each chip where it lands once the dragged one drops. Chips have different widths and
  * wrap, which dnd-kit's own strategies don't lay out.
  */
-function wrappingStrategy(rowWidth: number, gap: number, rtl: boolean): SortingStrategy {
+function wrappingStrategy(row: ChipRow, gap: number): SortingStrategy {
 	return ({ rects, activeIndex, overIndex, index }) => {
 		const rect = rects[index];
 		if (!rect || overIndex < 0) return null;
 		const before = rects.map((_, position) => position);
 		const after = arrayMove(before, activeIndex, overIndex);
 		const widthOf = (position: number) => rects[position]?.width ?? 0;
-		const from = placeInRows(before.map(widthOf), rowWidth, gap)[index];
-		const to = placeInRows(after.map(widthOf), rowWidth, gap)[after.indexOf(index)];
+		const from = placeInRows(before.map(widthOf), row, gap)[index];
+		const to = placeInRows(after.map(widthOf), row, gap)[after.indexOf(index)];
 		if (!from || !to) return null;
 		return {
-			x: (to.x - from.x) * (rtl ? -1 : 1),
+			x: (to.x - from.x) * (row.rtl ? -1 : 1),
 			y: (to.row - from.row) * (rect.height + gap),
 			scaleX: 1,
 			scaleY: 1,
@@ -317,16 +343,14 @@ export function SortableChips({
 }) {
 	const ids = tokens.map((token) => token.id);
 	const gap = CHIP_GAP[variant];
-	const [row, setRow] = React.useState({ width: 0, rtl: false });
-	/** How much taller the row is with one chip moved, counting [+] after the last. */
+	const [row, setRow] = React.useState<ChipRow>({ width: 0, rtl: false, add: 0 });
+	/** How much taller the row is with one chip moved. */
 	const growthOf = (from: number, to: number) => {
-		const items = [
-			...(rowRef.current?.querySelectorAll<HTMLElement>("[data-token-id], [role=combobox]") ?? []),
-		];
-		const widths = items.map((item) => item.getBoundingClientRect().width);
-		const lastRow = (order: number[]) => placeInRows(order, row.width, gap).at(-1)?.row ?? 0;
+		const chips = [...(rowRef.current?.querySelectorAll<HTMLElement>("[data-token-id]") ?? [])];
+		const widths = chips.map((chip) => chip.getBoundingClientRect().width);
+		const lastRow = (order: number[]) => placeInRows(order, row, gap).at(-1)?.row ?? 0;
 		const added = lastRow(arrayMove(widths, from, to)) - lastRow(widths);
-		return Math.max(0, added) * ((items[0]?.offsetHeight ?? 0) + gap);
+		return Math.max(0, added) * ((chips[0]?.offsetHeight ?? 0) + gap);
 	};
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
@@ -347,10 +371,12 @@ export function SortableChips({
 			modifiers={[restrictToRows]}
 			onDragStart={(event) => {
 				const element = rowRef.current;
-				if (element) {
+				const add = element?.querySelector<HTMLElement>("[role=combobox]");
+				if (element && add) {
 					setRow({
 						width: element.clientWidth,
 						rtl: getComputedStyle(element).direction === "rtl",
+						add: add.offsetWidth + gap,
 					});
 				}
 				onDragChange({ growth: 0 });
@@ -370,13 +396,14 @@ export function SortableChips({
 				drag.onDragCancel(event);
 			}}
 		>
-			<SortableContext items={ids} strategy={wrappingStrategy(row.width, gap, row.rtl)}>
-				{tokens.map((token) => (
+			<SortableContext items={ids} strategy={wrappingStrategy(row, gap)}>
+				{tokens.map((token, index) => (
 					<SortableChip
 						key={token.id}
 						option={token}
 						lead={leadOf(token)}
 						variant={variant}
+						beforeAdd={index === tokens.length - 1}
 						tabStop={focusedId === token.id}
 						movable={tokens.length > 1}
 						onRemove={onRemove}

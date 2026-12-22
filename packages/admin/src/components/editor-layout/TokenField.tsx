@@ -8,6 +8,7 @@ import { useStableCallback } from "../../lib/hooks.js";
 import { rankTermMatches } from "../../lib/taxonomy-match.js";
 import { cn } from "../../lib/utils.js";
 import {
+	ADD_BESIDE_CHIP,
 	CHIP_ROW,
 	CHIP_ROW_INSET,
 	type ChipDrag,
@@ -489,13 +490,14 @@ function EditableTokens({
 				if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(null);
 			}}
 		>
-			{locked.map(({ note, ...option }) => (
+			{locked.map(({ note, ...option }, index) => (
 				<PlainChip
 					key={option.id}
 					option={option}
 					note={note}
 					lead={leadOf(option)}
 					variant={variant}
+					beforeAdd={tokens.length === 0 && index === locked.length - 1}
 					tabStop={focusedId === option.id}
 				/>
 			))}
@@ -512,12 +514,13 @@ function EditableTokens({
 					onChange={onChange}
 				/>
 			) : (
-				tokens.map((option) => (
+				tokens.map((option, index) => (
 					<RemovableChip
 						key={option.id}
 						option={option}
 						lead={leadOf(option)}
 						variant={variant}
+						beforeAdd={index === tokens.length - 1}
 						tabStop={focusedId === option.id}
 						onRemove={removeToken}
 					/>
@@ -573,7 +576,7 @@ function EditableTokens({
 										"h-6 rounded-md text-kumo-subtle hover:text-kumo-default data-popup-open:bg-kumo-tint data-popup-open:text-kumo-default pointer-coarse:h-8",
 										empty
 											? "-ms-1.5 w-auto max-w-[calc(100%+0.375rem)] min-w-0 shrink gap-1 px-1.5 font-normal"
-											: "w-6 justify-center p-0 pointer-coarse:w-8",
+											: cn("w-6 justify-center p-0 pointer-coarse:w-8", ADD_BESIDE_CHIP),
 										empty && variant === "person" && "ms-0 h-7 max-w-full px-1",
 										empty && emptyLabel && "text-kumo-placeholder",
 										// The chips make room for the dragged one without it.
