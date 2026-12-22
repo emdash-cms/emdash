@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { FIXTURE_VERSION, LocalGitHost, templateFixtureFiles } from "../src/conformance/index.js";
 import { migrateStub, PLATFORM_TOKEN, useCliFleet } from "./helpers/cli-fleet.js";
+import { privateDirectory } from "./helpers/private-directory.js";
 import { serveTemplates, type TemplateServer } from "./helpers/template-server.js";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -201,8 +202,8 @@ export default defineFleet({
 	});
 
 	it("removes the run's temporary directory when a repository host ends the process", async () => {
-		const temporary = join(fleet.dir, "tmp");
-		await mkdir(temporary);
+		const temporary = privateDirectory();
+		onTestFinished(() => rm(temporary, { recursive: true, force: true }));
 		await writeFile(
 			join(fleet.dir, "fleet.config.ts"),
 			`import { defineFleet } from ${JSON.stringify(new URL("index.mjs", DIST).href)};

@@ -296,6 +296,8 @@ The tool never replaces a commit that isn't its own. When the branch refuses the
 
 The install and the build run the template's code without any of the fleet's credentials in their environment. `emdash migrate` and the deploy then run from the checkout with the provider's credentials, so a template is code you have to trust. So is what the site's repository holds: a run that still has to set the site up or deploy it builds the repository's branch. Give push access only to people whose code you would run with those credentials.
 
+`provision` makes the checkout where no other user of the machine can put a file above it, by [the rule that `update` follows](#code-that-update-runs). When there is no such directory, it stops with exit code 2 before it creates anything.
+
 ### `deploy`
 
 Deploys the shared project's existing build to the selected `shared` sites. It needs a selection, and it doesn't build: run the project's build first.

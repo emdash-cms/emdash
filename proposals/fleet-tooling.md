@@ -496,7 +496,7 @@ Each step looks for its result first and skips what exists.
 
 #### Repo layout
 
-Before it creates anything, `provision` stops with exit code 2 when Git isn't installed or has no author for the tool's commits, as `update` does.
+Before it creates anything, `provision` stops with exit code 2 where `update` does: when Git isn't installed, when Git has no author for the tool's commits, or when other users of the machine can write to or above both the temporary directory and the operator's cache directory, where the checkout would go.
 
 1. **limits**, **database**, **media** and **sessions** as above.
 2. **repository:** finds the entry's `repository`, or creates it empty. With the plain Git host, it has to exist. Until the site's setup is complete, an existing repository is used only if it's empty or every commit in it is the tool's own for this site, by the two trailers described under `update`, so a run that stopped can continue in it and any other repository stops the run. The trailers aren't a signature: the check keeps the tool out of a repository that holds someone's work, and it doesn't prove who wrote a commit. Once setup is complete, the repository has its own history and the check no longer applies.

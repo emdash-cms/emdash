@@ -31,6 +31,7 @@ import { RepositoryHostError } from "../src/repository-host.js";
 import { restore } from "../src/restore.js";
 import { readSiteDatabase } from "../src/site-database.js";
 import { gigetTemplates } from "../src/template.js";
+import { privateDirectory, sharedDirectory } from "./helpers/private-directory.js";
 import {
 	ADMIN,
 	HOST_TOKEN,
@@ -655,6 +656,33 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(site.error?.message).toContain("has no `emdash` installed");
 		expect(existsSync(ran)).toBe(false);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"makes the checkout where no other user can put a file above it, when the temporary directory is shared",
+		async () => {
+			const shared = sharedDirectory();
+			const own = privateDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(own, "cache"));
+				const checkouts: string[] = [];
+				const download = test.templates.download;
+				test.templates.download = async (template, directory, credentials) => {
+					checkouts.push(directory);
+					await download(template, directory, credentials);
+				};
+
+				const site = await run();
+
+				expect(statuses(site)).toMatchObject({ build: "done" });
+				expect(checkouts).toHaveLength(1);
+				expect(checkouts[0]).toContain(join(own, "cache", "emdash-fleet"));
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+				await rm(own, { recursive: true, force: true });
+			}
+		},
+	);
 
 	it("fails the build step when the template has no lockfile and names no package manager", async () => {
 		test = repoTest(root, { template: { packageManager: false } });
