@@ -154,7 +154,7 @@ export function makeTemporaryDirectory(name: string, options: { private?: boolea
 /**
  * Removes a directory that a repository's code wrote into, also when that
  * code left directories without write permission. What still can't be removed
- * stays in the temporary directory; it holds no credential.
+ * is left in place; it holds no credential.
  */
 export async function removeTree(directory: string): Promise<void> {
 	try {
