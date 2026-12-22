@@ -64,6 +64,7 @@ import {
 } from "../lib/co-editing/hooks.js";
 import { ListSaver } from "../lib/co-editing/outside-lists.js";
 import type { DraftCapture, RichTextBinding, RoomEditing } from "../lib/co-editing/types.js";
+import { contentDirection } from "../lib/content-direction.js";
 import {
 	boundReference,
 	checkSandboxedPatch,
@@ -72,7 +73,6 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
-import { contentDirection } from "../lib/content-direction.js";
 import { hasContentPermission } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
@@ -153,6 +153,7 @@ import {
 	fieldFrameErrorId,
 	fieldFrameLabelId,
 	useFieldScope,
+	type FieldFrameComments,
 } from "./editor-layout/FieldFrame.js";
 import { HeaderLead, HeaderTitle } from "./editor-layout/HeaderControls.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
@@ -530,7 +531,7 @@ function resolveEditorBylines(item?: ContentItem | null): {
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
-import { fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
+import { FieldCommentsButton, fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
 import { MarginComments } from "./editorial/MarginComments.js";
 import { useEditorialComments } from "./editorial/useEditorialComments.js";
 import { MediaPickerModal } from "./MediaPickerModal";
@@ -3384,7 +3385,27 @@ export function ContentEditor({
 			role === "property" ? "row" : role === "page" || role === "panel" ? "control" : "hidden";
 		const labelledBy = labelMode === "control" ? undefined : fieldFrameLabelId(name);
 		const label = getFieldLabel(name, field);
-		const showFieldComments = canComment && !isViewing && !isDocumentBody;
+		// A cover draws the control in its photo's row of actions.
+		const coverComments = role === "image" && !rendersWidget(field);
+		const comments: FieldFrameComments | null =
+			canComment && !isViewing && !isDocumentBody
+				? {
+						label: fieldLabels[name] ?? name,
+						threads: fieldThreads.get(name) ?? [],
+						activeThreadId: editorial.activeThreadId,
+						onOpen: openEditorialThread,
+						onStart: () => startFieldComment(name),
+						place: coverComments
+							? "field"
+							: role === "panel"
+								? "label"
+								: role === "image"
+									? "prompt"
+									: role === "title" && !bodyField
+										? "compactTitle"
+										: role,
+					}
+				: null;
 		const drawField = (value: unknown, valueRead = true) => {
 			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
 			// A boxed control shows a length or range limit as its own error, a URL field checks
@@ -3415,6 +3436,19 @@ export function ContentEditor({
 				onDocumentTitleExit: role === "title" ? focusAfterTitle : undefined,
 				isLead: role === "lead",
 				coverImage: role === "image",
+				renderCoverComments:
+					comments && coverComments
+						? (place) => (
+								<FieldCommentsButton
+									label={comments.label}
+									threads={comments.threads}
+									activeThreadId={comments.activeThreadId}
+									onOpen={comments.onOpen}
+									onStart={comments.onStart}
+									place={place}
+								/>
+							)
+						: undefined,
 				labelledBy,
 				errorId,
 				place: role === "panel" ? "panel" : undefined,
@@ -3457,22 +3491,10 @@ export function ContentEditor({
 					labelMode={labelMode}
 					required={field.required}
 					error={error}
-					comments={
-						showFieldComments
-							? {
-									label: fieldLabels[name] ?? name,
-									threads: fieldThreads.get(name) ?? [],
-									activeThreadId: editorial.activeThreadId,
-									onOpen: openEditorialThread,
-									onStart: () => startFieldComment(name),
-								}
-							: null
-					}
+					comments={comments}
 					room={room}
-					disabled={readOnly}
-					className={
-						(role === "title" || role === "lead") && showFieldComments ? "pe-8" : undefined
-					}
+					// A cover turns its own controls off, so its comment control stays on.
+					disabled={readOnly && !coverComments}
 				>
 					{room ? (
 						<RoomFieldRenderer
@@ -4374,6 +4396,8 @@ interface FieldRendererProps {
 	isLead?: boolean;
 	/** Render this image field at the header column's width. */
 	coverImage?: boolean;
+	/** Draws a cover image's comment control among its actions. */
+	renderCoverComments?: (place: "photo" | "prompt") => React.ReactNode;
 	/** The id of the label the field's frame draws, for a control that draws none. */
 	labelledBy?: string;
 	/** The id of the frame's message about the field's value, which marks the control invalid. */
@@ -4531,6 +4555,7 @@ function FieldRenderer({
 	onDocumentTitleExit,
 	isLead = false,
 	coverImage = false,
+	renderCoverComments,
 	labelledBy,
 	errorId,
 	place,
@@ -5015,6 +5040,8 @@ function FieldRenderer({
 					variant={coverImage ? "cover" : "default"}
 					darkVariant={!Array.isArray(field.options) && field.options?.darkVariant === true}
 					labelledBy={chrome?.labelledBy ?? (coverImage ? labelledBy : undefined)}
+					renderComments={renderCoverComments}
+					disabled={coverImage && readOnly}
 					describedBy={chrome?.describedBy}
 					invalid={chrome?.emptyIssue}
 					thumbnail={chrome?.thumbnail}

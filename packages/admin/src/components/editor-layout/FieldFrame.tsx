@@ -3,7 +3,7 @@ import * as React from "react";
 import type { EditorialThread } from "../../lib/api/editorial-threads.js";
 import type { RoomEditing } from "../../lib/co-editing/types.js";
 import { cn } from "../../lib/utils.js";
-import { FieldCommentsButton } from "../editorial/FieldCommentsButton.js";
+import { FieldCommentsButton, type FieldCommentsPlace } from "../editorial/FieldCommentsButton.js";
 import { FieldPresence } from "../presence/FieldPresence.js";
 import { RequiredFieldMessage } from "../RequiredFieldError.js";
 
@@ -13,6 +13,8 @@ export interface FieldFrameComments {
 	activeThreadId: string | null;
 	onOpen: (threadId: string) => void;
 	onStart: () => void;
+	/** Where the frame draws the control. `field` leaves it to the field, which draws it inside. */
+	place: FieldCommentsPlace | "field";
 }
 
 /**
@@ -81,13 +83,14 @@ export function FieldFrame({
 	const errorMessage = error ? (
 		<RequiredFieldMessage id={fieldFrameErrorId(name)}>{error}</RequiredFieldMessage>
 	) : null;
-	const commentsButton = comments && (
+	const commentsButton = comments && comments.place !== "field" && (
 		<FieldCommentsButton
 			label={comments.label}
 			threads={comments.threads}
 			activeThreadId={comments.activeThreadId}
 			onOpen={comments.onOpen}
 			onStart={comments.onStart}
+			place={comments.place}
 		/>
 	);
 	const presence = room ? <FieldPresence room={room} field={name} /> : null;
@@ -95,7 +98,7 @@ export function FieldFrame({
 	if (labelMode === "row") {
 		const row = (
 			<div className={PROPERTY_ROW}>
-				<div className="relative flex min-h-8 min-w-0 items-start pe-7">
+				<div className="relative flex min-h-8 min-w-0 items-start">
 					<span
 						id={fieldFrameLabelId(name)}
 						dir="auto"
@@ -109,7 +112,6 @@ export function FieldFrame({
 							*
 						</span>
 					)}
-					{commentsButton}
 					{presence}
 				</div>
 				<div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
@@ -125,6 +127,7 @@ export function FieldFrame({
 				data-editorial-field={name}
 				className={cn(comments && "group/field", "relative", className)}
 			>
+				{commentsButton}
 				{room ? (
 					<div ref={scope} data-co-editing-field={name}>
 						<FieldScopeContext.Provider value={scope}>{row}</FieldScopeContext.Provider>
@@ -152,7 +155,6 @@ export function FieldFrame({
 	return (
 		<div
 			data-editorial-field={name}
-			data-field-comments={comments ? "" : undefined}
 			className={cn(comments && "group/field relative", !room && spaced, className)}
 		>
 			{commentsButton}
@@ -160,7 +162,14 @@ export function FieldFrame({
 				{room ? (
 					<div ref={scope} data-co-editing-field={name} className={cn("relative", spaced)}>
 						<FieldScopeContext.Provider value={scope}>{content}</FieldScopeContext.Provider>
-						{presence}
+						{/* A field with no label row has its first line there, so the names sit above it. */}
+						{labelMode === "hidden" ? (
+							<div className="pointer-events-none absolute inset-x-0 bottom-full h-5">
+								{presence}
+							</div>
+						) : (
+							presence
+						)}
 					</div>
 				) : (
 					content

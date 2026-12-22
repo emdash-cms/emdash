@@ -97,6 +97,10 @@ export const QUIET_DATE = `${QUIET_INPUT} [&::-webkit-calendar-picker-indicator]
 export const IMAGE_EDGE =
 	"outline outline-1 -outline-offset-1 outline-[color:light-dark(oklch(0%_0_0/0.1),oklch(100%_0_0/0.1))]";
 
+/** A button over a photo, with a backing so it reads on any picture. */
+export const PHOTO_ACTION =
+	"bg-kumo-base/85 shadow-sm backdrop-blur-sm not-disabled:hover:bg-kumo-base pointer-coarse:h-11 pointer-coarse:min-w-11";
+
 /** A row's hover wash, painted over its background so a pinned header or a lifted row stays opaque. */
 export const ROW_HOVER =
 	"hover:bg-[image:linear-gradient(var(--color-emdash-hover),var(--color-emdash-hover))]";

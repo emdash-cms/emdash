@@ -32,7 +32,13 @@ import {
 	syncMediaCaption,
 } from "../lib/media-utils.js";
 import { cn } from "../lib/utils.js";
-import { DISCLOSURE_EASE, DISCLOSURE_MS, IMAGE_EDGE, ROW_BUTTON } from "./block-field-styles.js";
+import {
+	DISCLOSURE_EASE,
+	DISCLOSURE_MS,
+	IMAGE_EDGE,
+	PHOTO_ACTION,
+	ROW_BUTTON,
+} from "./block-field-styles.js";
 import { FieldHelpLabel } from "./FieldHelpLabel.js";
 import { useImageDrop } from "./media/ImageDropTarget.js";
 import { useMediaAssetEditor } from "./media/useMediaAssetEditor.js";
@@ -145,6 +151,10 @@ export interface ImageFieldRendererProps {
 	 * Remove beside it, or in a table cell as a button that opens the picker.
 	 */
 	thumbnail?: "row" | "cell";
+	/** With `cover`, draws the field's comment control: last in the photo's row of actions, or beside the prompt. */
+	renderComments?: (place: "photo" | "prompt") => React.ReactNode;
+	/** With `cover`, turns off everything but the comment control. */
+	disabled?: boolean;
 }
 
 const HOVER_REVEAL =
@@ -160,8 +170,6 @@ const THUMB_REVEAL = cn(
 	HOVER_REVEAL,
 	"group-hover/thumb:opacity-100 group-hover/thumb:duration-100 group-[:not([data-quiet-focus]):has(:focus-visible)]/thumb:opacity-100",
 );
-const PHOTO_ACTION =
-	"bg-kumo-base/85 shadow-sm backdrop-blur-sm not-disabled:hover:bg-kumo-base pointer-coarse:h-11 pointer-coarse:min-w-11";
 
 export function ImageFieldRenderer({
 	id,
@@ -181,6 +189,8 @@ export function ImageFieldRenderer({
 	describedBy,
 	invalid = false,
 	thumbnail,
+	renderComments,
+	disabled = false,
 }: ImageFieldRendererProps) {
 	const { t } = useLingui();
 	const labelled = labelledBy !== undefined;
@@ -798,15 +808,14 @@ export function ImageFieldRenderer({
 							onError={() => setImageBroken(true)}
 						/>
 					)}
-					<div
-						className={cn(
-							"absolute end-2 top-2 flex gap-1",
-							// Clear of the field's comment control in the same corner.
-							isCover && "in-data-[field-comments]:end-9",
-							imageBroken ? undefined : PHOTO_REVEAL,
-						)}
-					>
-						{photoActions}
+					<div className="absolute end-2 top-2 flex gap-1">
+						<fieldset
+							disabled={disabled}
+							className={cn("flex gap-1", imageBroken ? undefined : PHOTO_REVEAL)}
+						>
+							{photoActions}
+						</fieldset>
+						{renderComments?.("photo")}
 					</div>
 				</div>
 			) : displayUrl ? (
@@ -831,45 +840,48 @@ export function ImageFieldRenderer({
 					</div>
 				)
 			) : isCover ? (
-				<div
-					{...coverDrop.dropProps}
-					className={cn(
-						"w-fit rounded-lg",
-						coverDrop.dragActive && "bg-kumo-tint ring ring-kumo-brand",
-					)}
-				>
-					<Button
-						ref={slotButtonRef}
-						type="button"
-						variant="ghost"
+				<div className="relative">
+					<div
+						{...(disabled ? undefined : coverDrop.dropProps)}
 						className={cn(
-							"h-8 w-fit justify-start gap-2 px-2 font-normal",
-							invalid || showRequiredError ? "text-kumo-danger" : "text-kumo-subtle",
+							"-ms-2 w-fit rounded-lg",
+							coverDrop.dragActive && "bg-kumo-tint ring ring-kumo-brand",
 						)}
-						icon={
-							coverDrop.uploading ? (
-								<span aria-hidden="true" className="flex">
-									<Loader size="sm" />
-								</span>
-							) : (
-								<Plus aria-hidden="true" />
-							)
-						}
-						disabled={coverDrop.uploading}
-						aria-invalid={showRequiredError || undefined}
-						aria-describedby={
-							[describedBy, showRequiredError && errorId].filter(Boolean).join(" ") || undefined
-						}
-						onClick={() => {
-							coverDrop.clearError();
-							openPicker("image");
-						}}
 					>
-						{label}
-					</Button>
-					<span role="status" className="sr-only">
-						{coverDrop.uploading ? t`Uploading image…` : ""}
-					</span>
+						<Button
+							ref={slotButtonRef}
+							type="button"
+							variant="ghost"
+							className={cn(
+								"h-8 w-fit justify-start gap-2 px-2 font-normal",
+								invalid || showRequiredError ? "text-kumo-danger" : "text-kumo-subtle",
+							)}
+							icon={
+								coverDrop.uploading ? (
+									<span aria-hidden="true" className="flex">
+										<Loader size="sm" />
+									</span>
+								) : (
+									<Plus aria-hidden="true" />
+								)
+							}
+							disabled={disabled || coverDrop.uploading}
+							aria-invalid={showRequiredError || undefined}
+							aria-describedby={
+								[describedBy, showRequiredError && errorId].filter(Boolean).join(" ") || undefined
+							}
+							onClick={() => {
+								coverDrop.clearError();
+								openPicker("image");
+							}}
+						>
+							{label}
+						</Button>
+						<span role="status" className="sr-only">
+							{coverDrop.uploading ? t`Uploading image…` : ""}
+						</span>
+					</div>
+					{renderComments?.("prompt")}
 				</div>
 			) : (
 				<Button
@@ -895,7 +907,11 @@ export function ImageFieldRenderer({
 					</div>
 				</Button>
 			)}
-			{darkVariantSlot}
+			{darkVariantSlot && (
+				<fieldset disabled={disabled} className="contents">
+					{darkVariantSlot}
+				</fieldset>
+			)}
 			{picker}
 			{assetEditor.dialog}
 			{assetEditor.error && (
