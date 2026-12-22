@@ -174,6 +174,33 @@ export function buildHeaderBlocks(
 	return blocks;
 }
 
+/** The space between neighbouring header blocks, in px. */
+export type HeaderGap = 8 | 12 | 16 | 24;
+
+/**
+ * The space between two neighbouring header blocks. Property rows and images are blocks of their
+ * own, so they stand clear of whatever is beside them; lines of text sit closer the more they
+ * belong together.
+ */
+export function headerGap(above: HeaderBlock["kind"], below: HeaderBlock["kind"]): HeaderGap {
+	const either = (kind: HeaderBlock["kind"]) => above === kind || below === kind;
+	if (either("properties") || either("image")) return 24;
+	if (above === "title" && below === "lead") return 8;
+	if (either("title")) return 12;
+	return either("lead") ? 16 : 12;
+}
+
+/**
+ * The index of the block the header's hairline goes before, or the number of blocks for one at
+ * its end: after its text, and before the images that close it. Null for a header that is only a
+ * title and lead text, which needs nothing between it and the page.
+ */
+export function headerRuleIndex(kinds: readonly HeaderBlock["kind"][]): number | null {
+	if (kinds.every((kind) => kind === "title" || kind === "lead")) return null;
+	const lastText = kinds.findLastIndex((kind) => kind !== "image");
+	return lastText === -1 ? null : lastText + 1;
+}
+
 export function buildPlaceItems(items: readonly EditorLayoutItem[]): PlaceItem[] {
 	return items.map((item) =>
 		isGroup(item)

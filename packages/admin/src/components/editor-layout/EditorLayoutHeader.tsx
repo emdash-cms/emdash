@@ -4,7 +4,13 @@ import { useLingui } from "@lingui/react/macro";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 
-import type { HeaderBlock, HeaderMetaPart } from "../../lib/editor-layout.js";
+import {
+	headerGap,
+	type HeaderBlock,
+	type HeaderGap,
+	type HeaderMetaPart,
+	headerRuleIndex,
+} from "../../lib/editor-layout.js";
 import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
 import { cn } from "../../lib/utils.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
@@ -36,6 +42,54 @@ export interface EditorLayoutHeaderProps {
 
 const CHIP = "h-6 w-auto max-w-full px-2 text-[13px] font-normal";
 
+const GAP: Record<HeaderGap, string> = { 8: "mt-2", 12: "mt-3", 16: "mt-4", 24: "mt-6" };
+
+function blockKey(block: HeaderBlock, index: number): string {
+	switch (block.kind) {
+		case "title":
+		case "lead":
+		case "image":
+			return `${block.kind}:${block.field}`;
+		case "terms":
+			return `terms:${block.taxonomy ?? ""}:${index}`;
+		default:
+			return `${block.kind}:${index}`;
+	}
+}
+
+const NONE_EMPTY: ReadonlySet<string> = new Set();
+
+/**
+ * The keys of the blocks that draw nothing, such as a terms line without terms. Only a block's
+ * own component knows, so this reads what it rendered.
+ */
+function useEmptyBlocks(
+	headerRef: React.RefObject<HTMLDivElement | null>,
+	blocks: readonly HeaderBlock[],
+): ReadonlySet<string> {
+	const [empty, setEmpty] = React.useState(NONE_EMPTY);
+	React.useLayoutEffect(() => {
+		const elements = [
+			...(headerRef.current?.querySelectorAll<HTMLElement>(":scope > [data-header-block]") ?? []),
+		];
+		const read = () => {
+			const next = elements.flatMap((element) =>
+				element.hasChildNodes() ? [] : [element.dataset.headerBlock ?? ""],
+			);
+			setEmpty((current) =>
+				current.size === next.length && next.every((key) => current.has(key))
+					? current
+					: new Set(next),
+			);
+		};
+		read();
+		const observer = new MutationObserver(read);
+		for (const element of elements) observer.observe(element, { childList: true });
+		return () => observer.disconnect();
+	}, [headerRef, blocks]);
+	return empty;
+}
+
 /**
  * The header: the title and what the template's page shows above the body, in that order. A
  * field always shows because the header is its only place; a part shows only when it has a
@@ -55,62 +109,81 @@ export function EditorLayoutHeader({
 	onReveal,
 }: EditorLayoutHeaderProps) {
 	const terms = { collection, entryId, entryLocale, defaultLocale, onReveal };
+	const headerRef = React.useRef<HTMLDivElement>(null);
+	const empty = useEmptyBlocks(headerRef, blocks);
+	const drawn = blocks.filter((block, index) => !empty.has(blockKey(block, index)));
+	const ruleIndex = headerRuleIndex(drawn.map((block) => block.kind));
+
+	const renderBlock = (block: HeaderBlock) => {
+		switch (block.kind) {
+			case "title":
+			case "lead":
+			case "image":
+				return renderField(block.field, block.kind);
+			case "properties":
+				return (
+					<div className="grid gap-0.5">
+						{block.rows.map((row) =>
+							row.kind === "field" ? (
+								<React.Fragment key={row.field}>
+									{renderField(row.field, "property")}
+								</React.Fragment>
+							) : (
+								<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} {...terms} />
+							),
+						)}
+					</div>
+				);
+			case "terms":
+				return <TermsLine taxonomy={block.taxonomy} {...terms} />;
+			case "meta":
+				return (
+					<MetaLine
+						parts={block.parts}
+						bylines={bylines}
+						bylinesLinked={bylinesLinked}
+						date={date}
+						bodyEditor={bodyEditor}
+						onReveal={onReveal}
+					/>
+				);
+		}
+	};
+
 	return (
 		<div
+			ref={headerRef}
 			data-emdash-editor-header=""
-			className="@container/header grid grid-cols-[minmax(0,1fr)] gap-4"
+			className="@container/header grid grid-cols-[minmax(0,1fr)]"
 		>
 			{blocks.map((block, index) => {
-				switch (block.kind) {
-					case "title":
-					case "lead":
-					case "image":
-						return (
-							<React.Fragment key={block.field}>
-								{renderField(block.field, block.kind)}
-							</React.Fragment>
-						);
-					case "properties":
-						return (
-							<div key={`properties:${index}`} className="grid gap-0.5">
-								{block.rows.map((row) => {
-									if (row.kind === "field") {
-										return (
-											<React.Fragment key={row.field}>
-												{renderField(row.field, "property")}
-											</React.Fragment>
-										);
-									}
-									return (
-										<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} {...terms} />
-									);
-								})}
-							</div>
-						);
-					case "terms":
-						return (
-							<TermsLine
-								key={`terms:${block.taxonomy ?? ""}:${index}`}
-								taxonomy={block.taxonomy}
-								{...terms}
-							/>
-						);
-					case "meta":
-						return (
-							<MetaLine
-								key={`meta:${index}`}
-								parts={block.parts}
-								bylines={bylines}
-								bylinesLinked={bylinesLinked}
-								date={date}
-								bodyEditor={bodyEditor}
-								onReveal={onReveal}
-							/>
-						);
-				}
+				const key = blockKey(block, index);
+				const place = drawn.indexOf(block);
+				const above = drawn[place - 1];
+				return (
+					<React.Fragment key={key}>
+						{place > 0 && place === ruleIndex && <HeaderRule />}
+						<div
+							data-header-block={key}
+							className={cn(
+								"empty:hidden",
+								block.kind === "terms" && "flex flex-wrap items-center gap-1.5",
+								above && GAP[headerGap(above.kind, block.kind)],
+							)}
+						>
+							{renderBlock(block)}
+						</div>
+					</React.Fragment>
+				);
 			})}
+			{ruleIndex === drawn.length && <HeaderRule />}
 		</div>
 	);
+}
+
+/** Closes the header's text, above the image that ends it or the page. */
+function HeaderRule() {
+	return <hr className="mt-6 border-kumo-line" />;
 }
 
 interface TermsSource {
@@ -195,27 +268,11 @@ function TermsRow({
 	);
 }
 
-/** One line of chips for the entry's terms in `taxonomy`, or in every taxonomy when null, shown only when it has any. */
+/** The chips of the entry's terms in `taxonomy`, or in every taxonomy when null. */
 function TermsLine({ taxonomy, ...source }: TermsSource & { taxonomy: string | null }) {
-	const taxonomies = useApplicableTaxonomies(
-		source.collection,
-		source.entryLocale,
-		source.defaultLocale,
-	)
-		.map((candidate) => candidate.name)
-		.filter((name) => taxonomy === null || name === taxonomy);
-	const [counts, setCounts] = React.useState<Record<string, number>>({});
-	const report = React.useCallback((name: string, count: number) => {
-		setCounts((current) => (current[name] === count ? current : { ...current, [name]: count }));
-	}, []);
-	const shown = taxonomies.some((name) => (counts[name] ?? 0) > 0);
-	return (
-		<div className={cn("flex flex-wrap items-center gap-1.5", !shown && "hidden")}>
-			{taxonomies.map((name) => (
-				<TaxonomyChips key={name} taxonomy={name} onCount={report} {...source} />
-			))}
-		</div>
-	);
+	return useApplicableTaxonomies(source.collection, source.entryLocale, source.defaultLocale)
+		.filter(({ name }) => taxonomy === null || name === taxonomy)
+		.map(({ name }) => <TaxonomyChips key={name} taxonomy={name} {...source} />);
 }
 
 function TaxonomyChips({
@@ -224,13 +281,8 @@ function TaxonomyChips({
 	entryId,
 	entryLocale,
 	onReveal,
-	onCount,
-}: TermsSource & { taxonomy: string; onCount: (taxonomy: string, count: number) => void }) {
+}: TermsSource & { taxonomy: string }) {
 	const entryTerms = useEntryTerms(collection, entryId, taxonomy, entryLocale);
-	React.useEffect(
-		() => onCount(taxonomy, entryTerms.length),
-		[entryTerms.length, onCount, taxonomy],
-	);
 	return <TermChips terms={entryTerms} onReveal={onReveal} />;
 }
 

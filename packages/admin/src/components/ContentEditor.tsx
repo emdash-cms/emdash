@@ -3626,7 +3626,11 @@ export function ContentEditor({
 											)}
 											<div
 												ref={fieldsRef}
-												className="space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base"
+												className={cn(
+													"space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base",
+													// The pinned toolbar holds 1rem below itself, half of what the page needs there.
+													bodyField && "pt-4",
+												)}
 												style={
 													fieldsLoading && roomFieldsHeightRef.current !== null
 														? { minHeight: roomFieldsHeightRef.current }
