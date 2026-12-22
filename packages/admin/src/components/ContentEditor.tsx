@@ -59,6 +59,7 @@ import {
 	type BlockValueIssue,
 	validateBlocks,
 } from "../lib/block-validation.js";
+import { BylineDirectoryContext, useBylineDirectory } from "../lib/byline-directory.js";
 import { copyEditsText } from "../lib/co-editing/copy-edits.js";
 import {
 	useRemountKey,
@@ -94,6 +95,7 @@ import {
 	revealSection,
 	type RevealTarget,
 } from "../lib/editor-layout.js";
+import { EntryTermsProvider, type NewEntryTerms } from "../lib/entry-terms.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import {
@@ -149,11 +151,7 @@ import {
 } from "./ContentSettingsPanel.js";
 import { useSettingsTab } from "./ContentSettingsSections.js";
 import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
-import {
-	EditorLayoutHeader,
-	type HeaderByline,
-	type HeaderFieldRole,
-} from "./editor-layout/EditorLayoutHeader.js";
+import { EditorLayoutHeader, type HeaderFieldRole } from "./editor-layout/EditorLayoutHeader.js";
 import {
 	FieldFrame,
 	fieldFrameErrorId,
@@ -735,6 +733,8 @@ function buildReferencesPayload(
  * commenting needs: someone who can't edit the entry may still comment on it.
  */
 const EDITORIAL_COMMENT_MIN_ROLE = 20;
+const NO_BYLINES: BylineSummary[] = [];
+const NO_NEW_TERMS: NewEntryTerms = {};
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
 const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
 
@@ -785,6 +785,8 @@ export interface ContentEditorProps {
 		slug?: string;
 		bylines?: BylineCreditInput[];
 		references?: Record<string, string[]>;
+		/** The terms chosen for a new entry. An entry that exists saves its terms by itself. */
+		terms?: NewEntryTerms;
 	}) => void | Promise<unknown>;
 	/** Callback for autosave (debounced, skips revision creation) */
 	onAutosave?: (payload: {
@@ -1105,6 +1107,23 @@ export function ContentEditor({
 	// empty for entries with credits at other locales, and sending `[]`
 	// would wipe them.
 	const [bylinesTouched, setBylinesTouched] = React.useState(false);
+
+	const [newEntryTerms, setNewEntryTerms] = React.useState({
+		entry: editorIdentity,
+		terms: NO_NEW_TERMS,
+	});
+	const newTerms = newEntryTerms.entry === editorIdentity ? newEntryTerms.terms : NO_NEW_TERMS;
+	const handleTermsChange = React.useCallback(
+		(taxonomy: string, terms: NewEntryTerms[string]) =>
+			setNewEntryTerms((current) => ({
+				entry: editorIdentity,
+				terms: {
+					...(current.entry === editorIdentity ? current.terms : NO_NEW_TERMS),
+					[taxonomy]: terms,
+				},
+			})),
+		[editorIdentity],
+	);
 
 	// Staged reference-field selections, keyed by field slug.
 	// Seeded from the hydrated first page; the picker fills titles for
@@ -1925,8 +1944,9 @@ export function ContentEditor({
 			),
 		[fields],
 	);
+	const hasNewTerms = Object.values(newTerms).some((terms) => terms.length > 0);
 	const hasUnsavedNewEntry =
-		Boolean(isNew) && (referencesDirty || currentData !== newEntryInitialState);
+		Boolean(isNew) && (hasNewTerms || referencesDirty || currentData !== newEntryInitialState);
 	const isDirtyRef = React.useRef(isDirty);
 	isDirtyRef.current = isDirty;
 	const onDirtyChangeRef = React.useRef(onDirtyChange);
@@ -2479,6 +2499,7 @@ export function ContentEditor({
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
+			terms?: NewEntryTerms;
 		} = {
 			data: formDataRef.current,
 			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
@@ -2486,8 +2507,9 @@ export function ContentEditor({
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
+		if (isNew && hasNewTerms) payload.terms = newTerms;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
+	}, [activeBylines, bylinesTouched, hasNewTerms, isNew, newTerms, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -3416,31 +3438,12 @@ export function ContentEditor({
 	);
 
 	const [toolbarSlot, setToolbarSlot] = React.useState<HTMLDivElement | null>(null);
-	const headerBylines = React.useMemo((): HeaderByline[] => {
-		const known = new Map<string, string>();
-		for (const byline of availableBylines ?? []) known.set(byline.id, byline.displayName);
-		for (const credit of item?.bylines ?? [])
-			known.set(credit.byline.id, credit.byline.displayName);
-		const credited = activeBylines.flatMap((credit) => {
-			const name = known.get(credit.bylineId);
-			return name ? [{ id: credit.bylineId, name }] : [];
-		});
-		const inferred = resolvedItemBylines.inferredByline;
-		return credited.length === 0 && inferred && !bylinesTouched
-			? [{ id: inferred.id, name: inferred.displayName }]
-			: credited;
-	}, [
-		availableBylines,
-		item?.bylines,
-		activeBylines,
-		resolvedItemBylines.inferredByline,
-		bylinesTouched,
-	]);
-	const headerDate = item?.publishedAt
-		? { value: item.publishedAt, scheduled: false }
-		: item?.scheduledAt
-			? { value: item.scheduledAt, scheduled: true }
-			: null;
+	const creditedBylines = React.useMemo(
+		() => item?.bylines?.map((credit) => credit.byline),
+		[item?.bylines],
+	);
+	const bylineDirectory = useBylineDirectory(availableBylines, creditedBylines);
+	const showBylineSettings = React.useCallback(() => revealField("bylines"), [revealField]);
 	// A room keeps its title out of `formData`, and only a change of direction re-renders the editor.
 	const contentDir = useRoomFieldSelection(room, documentTitleField ?? null, (roomTitle) =>
 		contentDirection({
@@ -3773,15 +3776,40 @@ export function ContentEditor({
 														blocks={headerBlocks}
 														renderField={renderField}
 														dir={contentDir}
-														collection={collection}
-														entryId={item?.id}
-														entryLocale={item?.locale ?? entryLocale ?? undefined}
-														defaultLocale={i18n?.defaultLocale}
-														bylines={headerBylines}
-														bylinesLinked={hasContentPermission(currentUser, "content:edit_any")}
-														date={headerDate}
+														bylines={{
+															credits: activeBylines,
+															inferred: bylinesTouched ? null : resolvedItemBylines.inferredByline,
+															directory: bylineDirectory,
+															options: availableBylines ?? NO_BYLINES,
+															loading: availableBylinesLoaded === false,
+															entryLocale: item?.locale ?? entryLocale ?? null,
+															canEdit:
+																!readOnly && hasContentPermission(currentUser, "content:edit_any"),
+															onChange: handleBylinesChange,
+															onQuickCreate: onQuickCreateByline,
+															onOpenSettings: showBylineSettings,
+														}}
+														date={{
+															entryKey: scheduleEntryKey,
+															publishedAt: item?.publishedAt ?? null,
+															scheduledAt: item?.scheduledAt ?? null,
+															onPublishedAtChange:
+																!readOnly &&
+																onPublishedAtChange &&
+																hasContentPermission(currentUser, "content:publish_any")
+																	? handlePublishedAtChange
+																	: undefined,
+															isUpdatingPublishedAt,
+															onOpenSchedule:
+																!readOnly &&
+																!hasSaveConflict &&
+																supportsScheduling &&
+																onSchedule &&
+																(canSchedule || hasSchedule)
+																	? handleOpenSchedule
+																	: undefined,
+														}}
 														bodyEditor={portableTextEditor}
-														onReveal={revealField}
 													/>
 												)}
 												{!fieldsLoading &&
@@ -4056,7 +4084,22 @@ export function ContentEditor({
 	);
 
 	return (
-		<SaveAttemptedContext.Provider value={saveAttempted}>{form}</SaveAttemptedContext.Provider>
+		<SaveAttemptedContext.Provider value={saveAttempted}>
+			<EntryTermsProvider
+				collection={collection}
+				entryId={item?.id}
+				entryLocale={item?.locale ?? entryLocale ?? undefined}
+				defaultLocale={i18n?.defaultLocale}
+				canEdit={!readOnly}
+				canManageTaxonomies={hasContentPermission(currentUser, "taxonomies:manage")}
+				isLive={isLive}
+				onChange={isNew ? handleTermsChange : undefined}
+			>
+				<BylineDirectoryContext.Provider value={bylineDirectory}>
+					{form}
+				</BylineDirectoryContext.Provider>
+			</EntryTermsProvider>
+		</SaveAttemptedContext.Provider>
 	);
 }
 

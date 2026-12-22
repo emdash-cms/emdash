@@ -44,7 +44,6 @@ export interface TaxonomyDef {
 	translationGroup?: string | null;
 }
 
-const EMPTY_TERMS: TaxonomyTerm[] = [];
 const EMPTY_TAXONOMIES: TaxonomyDef[] = [];
 
 export interface FlatTaxonomyTerm {
@@ -160,25 +159,4 @@ export async function setEntryTerms(
 		},
 	);
 	if (!res.ok) await throwResponseError(res, i18n._(msg`Failed to set entry terms`));
-}
-
-/**
- * An entry's terms in one taxonomy. Shares its request with the Taxonomies section's picker for
- * that taxonomy, which keeps it current.
- */
-export function useEntryTerms(
-	collection: string,
-	entryId: string | undefined,
-	taxonomy: string,
-	entryLocale: string | undefined,
-): readonly TaxonomyTerm[] {
-	const { data } = useQuery({
-		queryKey: ["entry-terms", collection, entryId, taxonomy, entryLocale],
-		queryFn: () => {
-			if (!entryId) return null;
-			return fetchEntryTerms(collection, entryId, taxonomy);
-		},
-		enabled: !!entryId,
-	});
-	return data?.terms ?? EMPTY_TERMS;
 }
