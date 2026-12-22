@@ -137,7 +137,6 @@ export function FieldFrame({
 				data-editorial-field={name}
 				className={cn(comments && "group/field", "relative", className)}
 			>
-				{commentsButton}
 				{room ? (
 					<div ref={scope} data-co-editing-field={name}>
 						<FieldScopeContext.Provider value={scope}>{row}</FieldScopeContext.Provider>
@@ -145,6 +144,7 @@ export function FieldFrame({
 				) : (
 					row
 				)}
+				{commentsButton}
 			</div>
 		);
 	}
@@ -173,14 +173,18 @@ export function FieldFrame({
 				className,
 			)}
 		>
-			{commentsButton}
+			{comments?.place === "label" && commentsButton}
 			<fieldset disabled={disabled} className="contents">
 				{room ? (
-					<div ref={scope} data-co-editing-field={name} className={cn("relative", spaced)}>
+					<div
+						ref={scope}
+						data-co-editing-field={name}
+						className={cn("relative", labelMode === "hidden" && "flow-root", spaced)}
+					>
 						<FieldScopeContext.Provider value={scope}>{content}</FieldScopeContext.Provider>
 						{/* A field with no label row has its first line there, so the names sit above it. */}
 						{labelMode === "hidden" ? (
-							<div className="pointer-events-none absolute inset-x-0 bottom-full h-5">
+							<div className="pointer-events-none absolute inset-x-0 bottom-full h-lh">
 								{presence}
 							</div>
 						) : (
@@ -191,6 +195,7 @@ export function FieldFrame({
 					content
 				)}
 			</fieldset>
+			{comments?.place !== "label" && commentsButton}
 		</div>
 	);
 }

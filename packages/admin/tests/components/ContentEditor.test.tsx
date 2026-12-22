@@ -6263,6 +6263,7 @@ describe("editorial comments", () => {
 		layout.textContent = `
 			.relative { position: relative; }
 			.absolute { position: absolute; }
+			.top-0 { top: 0; }
 			.inset-x-0 { inset-inline: 0; }
 			.field-sizing-content { field-sizing: content; }
 		`;
