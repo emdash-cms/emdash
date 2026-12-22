@@ -217,7 +217,7 @@ Native admin code must follow the repository's Kumo, localization, accessibility
 
 ## Native content editor panels
 
-A native plugin adds a section to the settings sidebar of a saved entry by exporting `contentEditorPanels` from its admin entry. The panel needs the `adminEntry` and `admin.entry` pair so the module loads, but no `admin.pages` or `admin.widgets` declaration. Panels do not mount for new entries.
+A native plugin adds a section to the **Details** tab of a saved entry's settings panel by exporting `contentEditorPanels` from its admin entry. The panel needs the `adminEntry` and `admin.entry` pair so the module loads, but no `admin.pages` or `admin.widgets` declaration. Panels do not mount for new entries.
 
 ```tsx title="src/admin.tsx"
 import type { ContentEditorPanelExtension } from "@emdash-cms/admin";
