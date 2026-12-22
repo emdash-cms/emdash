@@ -30,6 +30,46 @@ describe("createRedactor", () => {
 		expect(redact("key generated-key-value")).toBe("key [redacted]");
 	});
 
+	it("hides each line of a secret when a tool starts every line with its own text", () => {
+		const redact = createRedactor(["ghp_FAKEfirstline1234\nREGISTRY_PASSWORD=FAKEpass5678  "]);
+		const printed = [
+			"npm error Bearer ghp_FAKEfirstline1234",
+			"npm error REGISTRY_PASSWORD=FAKEpass5678 is not a legal HTTP header value",
+		].join("\n");
+
+		const redacted = redact(printed);
+
+		expect(redacted).not.toContain("ghp_FAKEfirstline1234");
+		expect(redacted).not.toContain("FAKEpass5678");
+	});
+
+	it.each([
+		{ name: "CRLF", lineEnd: "\r\n" },
+		{ name: "CR", lineEnd: "\r" },
+	])("hides a secret of several lines once its $name line ends became LF", ({ lineEnd }) => {
+		const redact = createRedactor([`FAKEtokenOne1234${lineEnd}FAKEtokenTwo5678`]);
+
+		const redacted = redact("Bearer FAKEtokenOne1234\nFAKEtokenTwo5678 is invalid");
+
+		expect(redacted).not.toContain("FAKEtokenOne1234");
+		expect(redacted).not.toContain("FAKEtokenTwo5678");
+	});
+
+	it("hides a secret whole when a shorter secret it contains was added first", () => {
+		const redact = createRedactor(["FAKEinner123456", "FAKEinner123456XYZouter789"]);
+
+		expect(redact("token FAKEinner123456XYZouter789 refused")).toBe("token [redacted] refused");
+	});
+
+	it("hides a secret whole when it is added during the run after a shorter one it contains", () => {
+		const redact = createRedactor(["FAKEinner123456"]);
+		expect(redact("token FAKEinner123456 refused")).toBe("token [redacted] refused");
+
+		redact.add("FAKEinner123456XYZouter789");
+
+		expect(redact("token FAKEinner123456XYZouter789 refused")).toBe("token [redacted] refused");
+	});
+
 	it("leaves a word alone when only the secret's trimmed form is short", () => {
 		const redact = createRedactor(["ab    "]);
 
