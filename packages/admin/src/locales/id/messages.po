@@ -164,7 +164,7 @@ msgstr "\"{0}\" akan dihapus dari area widget ini. Tindakan ini tidak dapat diba
 
 #: packages/admin/src/components/ContentBylines.tsx:115
 msgid "(automatic)"
-msgstr ""
+msgstr "(otomatis)"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
@@ -984,7 +984,7 @@ msgstr "{name}: situs ini sudah memiliki beberapa"
 
 #: packages/admin/src/components/ContentBylines.tsx:106
 msgid "{names} (automatic)"
-msgstr ""
+msgstr "{names} (otomatis)"
 
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
@@ -1246,7 +1246,7 @@ msgstr "+{more}"
 
 #: packages/admin/src/components/ContentBylines.tsx:64
 msgid "<0>{displayName}</0> (automatic)"
-msgstr ""
+msgstr "<0>{displayName}</0> (otomatis)"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
