@@ -186,7 +186,12 @@ import type {
 	EditorDraftResponse,
 } from "./SandboxedContentEditorPanel.js";
 import { adoptSavedSeoText, createSeoTextBridge, seoTextInput } from "./SeoPanel.js";
-import { SettingsPanelToggle, useSettingsPanel } from "./SettingsPanelToggle.js";
+import {
+	type ConstraintControl,
+	firstInvalidControl,
+	SettingsPanelToggle,
+	useSettingsPanel,
+} from "./SettingsPanelToggle.js";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard.js";
 
 /** Autosave debounce delay in milliseconds */
@@ -228,8 +233,16 @@ function RoomFieldValue({
 	return children(useRoomFieldValue(room, name));
 }
 
+/** A control whose value the browser stopped a save for, which reports the problem once shown. */
+interface InvalidControlTarget {
+	readonly kind: "invalid";
+	readonly control: ConstraintControl;
+}
+
 interface RevealRequest {
-	target: RevealTarget;
+	target: RevealTarget | InvalidControlTarget;
+	/** The settings panel section that holds the target, if any. */
+	section: string | null;
 	/** Advances with each reveal, so revealing the same field again focuses it again. */
 	token: number;
 	/** False to bring the field into view without focusing it. */
@@ -1369,16 +1382,12 @@ export function ContentEditor({
 		return shown;
 	}, [revealedSections, editorIdentity, layoutSections, fields]);
 	const [revealRequest, setRevealRequest] = React.useState<RevealRequest | null>(null);
-	/**
-	 * Shows a field wherever the layout puts it, or a settings panel control by its alias, and
-	 * focuses it. A field in the settings panel opens the panel, or the sheet below lg, and its
-	 * section even if the user hid it. False when nothing has that name.
-	 */
-	const revealField = useStableCallback(
-		(name: string, options: { focus?: boolean; onFocused?: () => void } = {}): boolean => {
-			const target = resolveRevealTarget(name, layout, fields);
-			if (!target) return false;
-			const section = revealSection(target);
+	const requestReveal = useStableCallback(
+		(
+			target: RevealRequest["target"],
+			section: string | null,
+			options: { focus?: boolean; onFocused?: () => void } = {},
+		) => {
 			if (section) {
 				setRevealedSections((current) => {
 					const ids = current.entry === editorIdentity ? current.ids : new Set<string>();
@@ -1389,10 +1398,23 @@ export function ContentEditor({
 			}
 			setRevealRequest((current) => ({
 				target,
+				section,
 				token: (current?.token ?? 0) + 1,
 				focus: options.focus ?? true,
 				onFocused: options.onFocused,
 			}));
+		},
+	);
+	/**
+	 * Shows a field wherever the layout puts it, or a settings panel control by its alias, and
+	 * focuses it. A field in the settings panel opens the panel, or the sheet below lg, and its
+	 * section even if the user hid it. False when nothing has that name.
+	 */
+	const revealField = useStableCallback(
+		(name: string, options: { focus?: boolean; onFocused?: () => void } = {}): boolean => {
+			const target = resolveRevealTarget(name, layout, fields);
+			if (!target) return false;
+			requestReveal(target, revealSection(target), options);
 			return true;
 		},
 	);
@@ -2606,6 +2628,18 @@ export function ContentEditor({
 		if (isContentSaveBlocked || isPublishingRef.current) return;
 		if (stopForInvalidFields(readFieldValues())) event.preventDefault();
 	};
+	/**
+	 * The browser can't focus the first invalid control, or say what's wrong with it, while the
+	 * phone sheet that holds it is closed. Opens the sheet on it and has the browser report it there.
+	 */
+	const revealInvalidInSheet = (event: React.FormEvent<HTMLFormElement>) => {
+		const first = firstInvalidControl(event.currentTarget);
+		if (!first?.closest("[inert]")) return;
+		event.preventDefault();
+		if (event.target !== first) return;
+		const section = first.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
+		requestReveal({ kind: "invalid", control: first }, section ?? null);
+	};
 	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
 		if (
 			event.defaultPrevented ||
@@ -3539,6 +3573,7 @@ export function ContentEditor({
 			onInvalidCapture={(event) => {
 				setSaveAttempted(true);
 				settingsPanel.onInvalidCapture(event);
+				if (isBelowLg) revealInvalidInSheet(event);
 			}}
 			className="flex h-full flex-col bg-kumo-elevated"
 		>
@@ -4214,8 +4249,7 @@ function FieldRevealer({
 
 	React.useEffect(() => {
 		if (!request || triedRef.current === request.token) return;
-		const { target } = request;
-		const section = revealSection(target);
+		const { target, section } = request;
 		const started = startedRef.current;
 		if (started?.token !== request.token || started.mobile !== isMobile) {
 			startedRef.current = { token: request.token, mobile: isMobile };
@@ -4258,6 +4292,12 @@ function FieldRevealer({
 				return;
 			}
 			triedRef.current = request.token;
+			if (target.kind === "invalid") {
+				const field = target.control.closest<HTMLElement>("[data-editorial-field]");
+				if (field) tintRevealed(field, "field");
+				target.control.reportValidity();
+				return;
+			}
 			const element =
 				document.getElementById(`field-${target.path}`) ??
 				document.querySelector<HTMLElement>(`[data-editorial-field="${CSS.escape(target.field)}"]`);

@@ -958,6 +958,29 @@ describe("what a reveal points at", () => {
 		}
 		expect(seen.size).toBe(1);
 	});
+
+	it("opens the phone sheet on a value the browser refuses to submit", async () => {
+		await page.viewport(390, 844);
+		onTestFinished(() => page.viewport(1280, 800));
+		const onSave = vi.fn();
+		const screen = await renderEditor(layout, {
+			fields: { ...fields, year: { ...fields.year!, required: false } },
+			onSave,
+		});
+		await screen.getByRole("button", { name: "Show settings" }).click();
+		const count = screen.getByRole("spinbutton", { name: "Count" });
+		await expect.element(count).toBeVisible();
+		await userEvent.type(count, "1e");
+		await screen.getByRole("button", { name: "Close settings" }).click();
+		await expect.element(count).not.toBeInTheDocument();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(count).toBeVisible();
+		await expect.element(count).toHaveFocus();
+		expect(onSave).not.toHaveBeenCalled();
+	});
 });
 
 describe("messages for values that stop a save", () => {
