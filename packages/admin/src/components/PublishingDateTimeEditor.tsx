@@ -550,10 +550,13 @@ export function PublishingScheduleDialog({
 export interface PublicationDateDialogProps {
 	entryKey: string;
 	publishedAt: string;
-	label: string;
+	/** Names the date in the settings row that opens the dialog by default. */
+	label?: string;
 	formattedValue: string;
 	isPending?: boolean;
 	onPublishedAtChange: (publishedAt: string) => void | Promise<void>;
+	/** A button to open the dialog from instead of the settings row. It shows the date. */
+	trigger?: React.ReactElement;
 }
 
 export function PublicationDateDialog({
@@ -563,6 +566,7 @@ export function PublicationDateDialog({
 	formattedValue,
 	isPending,
 	onPublishedAtChange,
+	trigger,
 }: PublicationDateDialogProps) {
 	const { t } = useLingui();
 	const initial = React.useMemo(() => publishingInstantToLocalFields(publishedAt), [publishedAt]);
@@ -648,34 +652,42 @@ export function PublicationDateDialog({
 			dismissDisabled={pending}
 		>
 			<LayerDialog.Trigger
+				aria-label={t`Change publication date: ${isolate(formattedValue)}`}
 				render={
-					<Button
-						type="button"
-						variant="ghost"
-						className="-mx-2 h-9 w-[calc(100%+1rem)] min-w-0 overflow-hidden whitespace-nowrap px-2 py-1.5 font-normal"
-						aria-label={t`Change publication date: ${isolate(formattedValue)}`}
-					/>
+					trigger ?? (
+						<Button
+							type="button"
+							variant="ghost"
+							className="-mx-2 h-9 w-[calc(100%+1rem)] min-w-0 overflow-hidden whitespace-nowrap px-2 py-1.5 font-normal"
+						/>
+					)
 				}
 			>
-				<span className="flex w-full min-w-0 items-center gap-2">
-					<Text
-						as="span"
-						variant="secondary"
-						size="xs"
-						truncate
-						DANGEROUS_className="flex-1 text-start"
-					>
-						{label}
-					</Text>
-					<span className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap text-end">
-						<time dateTime={publishedAt}>
-							<Text as="span" variant="secondary" size="xs">
-								<bdi>{formattedValue}</bdi>
-							</Text>
-						</time>
-						<PencilSimple className="size-3 shrink-0" aria-hidden="true" />
+				{trigger ? (
+					<time dateTime={publishedAt}>
+						<bdi>{formattedValue}</bdi>
+					</time>
+				) : (
+					<span className="flex w-full min-w-0 items-center gap-2">
+						<Text
+							as="span"
+							variant="secondary"
+							size="xs"
+							truncate
+							DANGEROUS_className="flex-1 text-start"
+						>
+							{label}
+						</Text>
+						<span className="flex shrink-0 items-center justify-end gap-1.5 whitespace-nowrap text-end">
+							<time dateTime={publishedAt}>
+								<Text as="span" variant="secondary" size="xs">
+									<bdi>{formattedValue}</bdi>
+								</Text>
+							</time>
+							<PencilSimple className="size-3 shrink-0" aria-hidden="true" />
+						</span>
 					</span>
-				</span>
+				)}
 			</LayerDialog.Trigger>
 			<PublishingDateTimeDialogContent
 				title={t`Change publication date`}
