@@ -165,7 +165,13 @@ export function FieldFrame({
 	return (
 		<div
 			data-editorial-field={name}
-			className={cn(comments && "group/field relative", !room && spaced, className)}
+			className={cn(
+				comments && "group/field relative",
+				// Holds the text area's margins, so the field's box is its lines.
+				labelMode === "hidden" && "flow-root",
+				!room && spaced,
+				className,
+			)}
 		>
 			{commentsButton}
 			<fieldset disabled={disabled} className="contents">

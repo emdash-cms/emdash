@@ -432,6 +432,190 @@ describe("editor header", () => {
 	});
 });
 
+const COVER = {
+	id: "",
+	src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+	width: 1600,
+	height: 900,
+};
+
+function noTerms() {
+	mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+		data: {
+			terms: [],
+			unresolved: [],
+			entryLocale: "en",
+			defaultLocale: "en",
+			implicitDefaultLocale: true,
+		},
+	});
+}
+
+describe("header rhythm", () => {
+	const box = (element: Element) => element.getBoundingClientRect();
+	const rule = () => header().querySelector("hr");
+
+	it("holds a lead closest to its title, then the date, then the image", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "summary", "publishedAt", "cover"],
+			}),
+			{
+				item: makeItem({
+					status: "published",
+					publishedAt: "2025-03-02T12:00:00Z",
+					data: { title: "My Post", summary: "A summary", cover: COVER },
+				}),
+			},
+		);
+
+		const title = box(document.querySelector("#field-title")!.closest("[data-editorial-field]")!);
+		const lead = box(document.querySelector("#field-summary")!.closest("[data-editorial-field]")!);
+		const date = box(
+			screen
+				.getByRole("button", { name: "Mar 2, 2025" })
+				.element()
+				.closest("[data-emdash-editor-header] > *")!,
+		);
+		const cover = box(header().querySelector("img")!);
+		const gaps = [lead.top - title.bottom, date.top - lead.bottom, cover.top - date.bottom];
+		expect(gaps[0]).toBeGreaterThan(0);
+		expect(gaps[1]).toBeGreaterThan(gaps[0]!);
+		expect(gaps[2]).toBeGreaterThan(gaps[1]!);
+	});
+
+	it("takes no space for a terms line with no terms", async () => {
+		noTerms();
+		const layout = (items: string[]) =>
+			resolvedLayout({ title: "title", body: "content", header: items });
+		const titleTop = async (items: string[]) => {
+			const screen = await renderEditor(layout(items));
+			const title = screen.getByRole("textbox", { name: "Title" });
+			await expect.element(title).toBeVisible();
+			const top = box(title.element()).top - box(header()).top;
+			await screen.unmount();
+			return top;
+		};
+
+		expect(await titleTop(["terms", "title"])).toBe(await titleTop(["title"]));
+	});
+
+	it("closes the header with a line only when it holds more than the title and lead", async () => {
+		noTerms();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary", "terms"] }),
+		);
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		await expect.poll(rule).toBeNull();
+		await screen.unmount();
+
+		await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client"] }),
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+	});
+
+	it("draws the line above an image that ends the header, and under the text after one that starts it", async () => {
+		const item = makeItem({ data: { title: "My Post", client: "Acme", cover: COVER } });
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "cover"] }),
+			{ item },
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+		expect(precedes(rule()!, header().querySelector("img")!)).toBe(true);
+		await screen.unmount();
+
+		await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["cover", "title", "client"] }),
+			{ item },
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+	});
+
+	it("reads in the entry's direction under an admin in the other one", async () => {
+		const layout = resolvedLayout({
+			title: "title",
+			body: "content",
+			header: ["title", "client"],
+		});
+		const manifest = layoutManifest(layout, {
+			extra: {
+				supports: ["drafts"],
+				contentLocale: { defaultLocale: "en", implicit: false },
+			},
+		});
+		await renderEditor(layout, {
+			manifest,
+			item: makeItem({ locale: "ar", data: { title: "", client: "" } }),
+		});
+
+		const title = document.querySelector("#field-title")!;
+		expect(getComputedStyle(document.documentElement).direction).toBe("ltr");
+		expect(getComputedStyle(title).direction).toBe("rtl");
+		const label = document.getElementById("field-client-frame-label")!;
+		expect(box(label).left).toBeGreaterThan(box(document.querySelector("#field-client")!).left);
+	});
+});
+
+describe("comment controls", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "summary", "client", "cover"],
+	});
+	const long = "A title long enough to run to the very end of its line and wrap onto the next one";
+
+	afterEach(() => page.viewport(1280, 800));
+
+	it.each([1280, 390])("take no width from the title and lead at %spx", async (width) => {
+		await page.viewport(width, 900);
+		const screen = await renderEditor(layout, {
+			item: makeItem({ data: { title: long, summary: long } }),
+		});
+
+		for (const name of ["Title", "Summary", "Client"]) {
+			const control = screen.getByRole("button", { name: `Comment on ${name}` });
+			await expect.element(control).toBeInTheDocument();
+			const edge = header().getBoundingClientRect().right;
+			const rect = control.element().getBoundingClientRect();
+			expect(rect.left).toBeGreaterThanOrEqual(edge - 0.5);
+			expect(rect.right).toBeLessThanOrEqual(width);
+		}
+		const title = screen.getByRole("textbox", { name: "Title" }).element();
+		expect(title.getBoundingClientRect().right).toBeCloseTo(
+			header().getBoundingClientRect().right,
+			0,
+		);
+	});
+
+	it("sits in one row with a cover's other actions, and works where the cover can't be changed", async () => {
+		const screen = await renderEditor(layout, {
+			readOnly: true,
+			item: makeItem({ data: { title: "My Post", cover: COVER } }),
+		});
+
+		const cover = screen.getByRole("group", { name: "Cover image" });
+		await expect.element(cover.getByRole("button", { name: "Replace" })).toBeDisabled();
+		await expect.element(cover.getByRole("button", { name: "Remove image" })).toBeDisabled();
+		const comment = cover.getByRole("button", { name: "Comment on Cover image" });
+		await expect.element(comment).toBeEnabled();
+		const boxes = cover
+			.getByRole("button")
+			.elements()
+			.map((element) => element.getBoundingClientRect())
+			.toSorted((a, b) => a.left - b.left);
+		expect(new Set(boxes.map((rect) => Math.round(rect.top))).size).toBe(1);
+		for (let index = 1; index < boxes.length; index++) {
+			expect(boxes[index]!.left).toBeGreaterThanOrEqual(boxes[index - 1]!.right);
+		}
+	});
+});
+
 describe("page groups and settings panel sections", () => {
 	const groupedLayout = resolvedLayout({
 		title: "title",
