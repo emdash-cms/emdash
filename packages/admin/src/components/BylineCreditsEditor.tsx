@@ -38,12 +38,15 @@ import {
 	UserMinus,
 	X,
 } from "@phosphor-icons/react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { fetchBylines, type BylineCreditInput, type BylineSummary } from "../lib/api";
-import { useDebouncedValue } from "../lib/hooks.js";
-import { BylineFormDialog, toBylineSlug, type BylineFormValues } from "./BylineFormDialog.js";
+import type { BylineCreditInput, BylineSummary } from "../lib/api";
+import {
+	BylineDirectoryContext,
+	useBylineDirectory,
+	useBylineSearch,
+} from "../lib/byline-directory.js";
+import { BylineFormDialog, isSameByline, type BylineFormValues } from "./BylineFormDialog.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
 const restrictToBylineList: Modifier = ({ activeNodeRect, containerNodeRect, transform }) => {
@@ -94,7 +97,6 @@ export function BylineCreditsEditor({
 	const { t } = useLingui();
 	const [chooserOpen, setChooserOpen] = React.useState(false);
 	const [search, setSearch] = React.useState("");
-	const [knownBylines, setKnownBylines] = React.useState<Record<string, BylineSummary>>({});
 	const [announcement, setAnnouncement] = React.useState("");
 	const [activeDragId, setActiveDragId] = React.useState<string | null>(null);
 	const [roleEditorId, setRoleEditorId] = React.useState<string | null>(null);
@@ -109,62 +111,39 @@ export function BylineCreditsEditor({
 	const creditsRef = React.useRef(credits);
 	creditsRef.current = credits;
 
-	const debouncedSearch = useDebouncedValue(search, 300);
-	const currentSearch = search.trim();
-	const trimmedSearch = debouncedSearch.trim();
-	const searchIsDebouncing = chooserOpen && currentSearch !== trimmedSearch;
-	const searchEnabled = chooserOpen && trimmedSearch.length > 0;
-	const searchResults = useQuery({
-		queryKey: ["bylines", "credit-picker", entryLocale ?? null, trimmedSearch],
-		queryFn: () =>
-			fetchBylines({ search: trimmedSearch, locale: entryLocale ?? undefined, limit: 20 }),
-		enabled: searchEnabled,
-		placeholderData: keepPreviousData,
-	});
+	const sharedDirectory = React.useContext(BylineDirectoryContext);
+	const ownDirectory = useBylineDirectory(
+		sharedDirectory ? undefined : bylines,
+		sharedDirectory ? undefined : selectedBylineDetails,
+	);
+	const directory = sharedDirectory ?? ownDirectory;
+	const { remember } = directory;
 
-	const bylineMap = React.useMemo(() => {
-		const map = new Map<string, BylineSummary>();
-		for (const byline of selectedBylineDetails ?? []) map.set(byline.id, byline);
-		for (const byline of bylines) map.set(byline.id, byline);
-		for (const byline of searchResults.data?.items ?? []) map.set(byline.id, byline);
-		for (const byline of Object.values(knownBylines)) map.set(byline.id, byline);
-		return map;
-	}, [bylines, knownBylines, searchResults.data?.items, selectedBylineDetails]);
-
-	const resultPool = searchIsDebouncing
-		? []
-		: searchEnabled
-			? searchResults.isError
-				? []
-				: (searchResults.data?.items ?? [])
-			: bylines;
+	const bylineSearch = useBylineSearch(chooserOpen ? search : "", entryLocale);
+	const searchEnabled = chooserOpen && search.trim().length > 0;
+	const searchBusy = searchEnabled && bylineSearch.status === "loading";
+	const resultPool = !searchEnabled
+		? bylines
+		: bylineSearch.status === "idle"
+			? bylineSearch.results
+			: [];
 	const selectedIds = React.useMemo(
 		() => new Set(credits.map((credit) => credit.bylineId)),
 		[credits],
 	);
 	const availableResults = resultPool.filter((byline) => !selectedIds.has(byline.id));
-	const normalizedSearch = trimmedSearch.toLocaleLowerCase();
-	const generatedSearchSlug = toBylineSlug(trimmedSearch);
-	const hasExactMatch = resultPool.some(
-		(byline) =>
-			byline.displayName.trim().toLocaleLowerCase() === normalizedSearch ||
-			byline.slug === generatedSearchSlug,
-	);
 	const showCreate =
 		!!onQuickCreate &&
-		!searchIsDebouncing &&
 		searchEnabled &&
-		searchResults.isSuccess &&
-		!searchResults.isFetching &&
-		!hasExactMatch;
+		bylineSearch.status === "idle" &&
+		!resultPool.some((byline) => isSameByline(byline, bylineSearch.query));
 	const options = React.useMemo<BylineOption[]>(
 		() => [
 			...availableResults.map((byline) => ({ type: "byline" as const, byline })),
-			...(showCreate ? [{ type: "create" as const, label: trimmedSearch }] : []),
+			...(showCreate ? [{ type: "create" as const, label: bylineSearch.query }] : []),
 		],
-		[availableResults, showCreate, trimmedSearch],
+		[availableResults, bylineSearch.query, showCreate],
 	);
-	const searchBusy = chooserOpen && (searchIsDebouncing || searchResults.isFetching);
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -215,12 +194,12 @@ export function BylineCreditsEditor({
 			const current = creditsRef.current;
 			if (current.some((credit) => credit.bylineId === byline.id)) return;
 			pendingRowFocusRef.current = byline.id;
-			setKnownBylines((known) => ({ ...known, [byline.id]: byline }));
+			remember(byline);
 			changeCredits([...current, { bylineId: byline.id, roleLabel: null }]);
 			closeChooser(false);
 			setAnnouncement(t`${byline.displayName} added to this post.`);
 		},
-		[changeCredits, closeChooser, t],
+		[changeCredits, closeChooser, remember, t],
 	);
 
 	const handleDragStart = React.useCallback((event: DragStartEvent) => {
@@ -236,11 +215,11 @@ export function BylineCreditsEditor({
 			if (from < 0 || to < 0) return;
 			changeCredits(arrayMove(current, from, to));
 			const id = String(event.active.id);
-			const label = bylineMap.get(id)?.displayName ?? t`Byline`;
+			const label = directory.get(id)?.displayName ?? t`Byline`;
 			setAnnouncement(t`${label} moved to position ${to + 1}.`);
 			focusRow(id);
 		},
-		[bylineMap, changeCredits, focusRow, t],
+		[changeCredits, directory, focusRow, t],
 	);
 
 	const openCreate = React.useCallback(() => {
@@ -270,11 +249,11 @@ export function BylineCreditsEditor({
 				addByline(saved);
 				return;
 			}
-			setKnownBylines((known) => ({ ...known, [saved.id]: saved }));
+			remember(saved);
 			setAnnouncement(t`${saved.displayName} updated everywhere it appears.`);
 			focusRow(saved.id);
 		},
-		[addByline, focusRow, formTarget, t],
+		[addByline, focusRow, formTarget, remember, t],
 	);
 
 	const isMultiLocale = !!i18n && i18n.locales.length > 1;
@@ -354,20 +333,19 @@ export function BylineCreditsEditor({
 							aria-busy={searchBusy}
 							className="-mx-1 max-h-42 min-h-0 shrink overflow-y-auto overscroll-contain p-1"
 						>
-							{searchIsDebouncing ||
-							(searchEnabled && searchResults.isLoading && !searchResults.data) ? (
+							{searchBusy ? (
 								<div className="flex h-full items-center justify-center gap-2">
 									<Loader size="sm" />
 									<Text variant="secondary" size="xs">
 										{t`Searching…`}
 									</Text>
 								</div>
-							) : searchEnabled && searchResults.isError ? (
+							) : searchEnabled && bylineSearch.status === "error" ? (
 								<div className="flex h-full flex-col items-center justify-center gap-2 text-center">
 									<Text variant="error" size="xs">
 										{t`Couldn’t search bylines.`}
 									</Text>
-									<Button type="button" variant="secondary" onClick={() => searchResults.refetch()}>
+									<Button type="button" variant="secondary" onClick={bylineSearch.retry}>
 										{t`Retry`}
 									</Button>
 								</div>
@@ -430,8 +408,7 @@ export function BylineCreditsEditor({
 											</LayerCard>
 										</li>
 									))}
-									{(searchResults.data?.nextCursor ||
-										(!searchEnabled && bylines.length >= 100)) && (
+									{(searchEnabled ? bylineSearch.truncated : bylines.length >= 100) && (
 										<li className="px-2 py-1">
 											<Text variant="secondary" size="xs">
 												{t`Keep typing to narrow the list.`}
@@ -484,7 +461,7 @@ export function BylineCreditsEditor({
 								>
 									<div className="space-y-2">
 										{credits.map((credit) => {
-											const byline = bylineMap.get(credit.bylineId);
+											const byline = directory.get(credit.bylineId);
 											if (!byline) return null;
 											return (
 												<SortableBylineRow

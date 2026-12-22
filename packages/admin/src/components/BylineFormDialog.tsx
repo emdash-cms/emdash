@@ -55,6 +55,14 @@ export function toBylineSlug(value: string): string {
 	return withLeadingLetter.slice(0, BYLINE_SLUG_MAX_LENGTH).replace(TRAILING_HYPHENS_PATTERN, "");
 }
 
+/** Whether a new byline called `name` would repeat this one. */
+export function isSameByline(byline: BylineSummary, name: string): boolean {
+	return (
+		byline.displayName.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase() ||
+		byline.slug === toBylineSlug(name)
+	);
+}
+
 /** The byline fields the form edits. Callers add the locale when creating. */
 export type BylineFormValues = Omit<BylineInput, "locale" | "translationOf">;
 
