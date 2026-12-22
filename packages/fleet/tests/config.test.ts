@@ -698,8 +698,10 @@ describe("the provider of a command run", () => {
 
 	it("returns the provider with the credential values to redact", () => {
 		const run = requireProvider(fleet(), "provision", context({ LOCAL_PLATFORM_TOKEN: TOKEN }));
+		const padded = context({ LOCAL_PLATFORM_TOKEN: `\t${TOKEN}\r\n` });
 
 		expect(run.credentials).toEqual([TOKEN]);
+		expect(requireProvider(fleet(), "provision", padded).credentials).toEqual([TOKEN]);
 		expect(run.provider.name).toBe(fleet().provider?.name);
 	});
 
