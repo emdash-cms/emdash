@@ -1179,10 +1179,9 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 							<Text
 								as="h3"
 								id={`${sectionHeadingId}-${section.id}`}
-								dir="auto"
 								DANGEROUS_className="mb-4 font-semibold"
 							>
-								{section.label ?? t`Details`}
+								<bdi>{section.label ?? t`Details`}</bdi>
 							</Text>
 							<LayoutPanelFields fields={section.fields} />
 						</div>

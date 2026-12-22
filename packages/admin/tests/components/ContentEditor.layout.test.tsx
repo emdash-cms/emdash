@@ -678,6 +678,30 @@ describe("page groups and settings panel sections", () => {
 		expect(sectionIds().slice(0, 3)).toEqual(["publish", "details", "group:inventory"]);
 	});
 
+	it("starts a group's heading where its fields start in a right-to-left admin", async () => {
+		document.documentElement.dir = "rtl";
+		onTestFinished(() => document.documentElement.removeAttribute("dir"));
+		const screen = await renderEditor(groupedLayout);
+		const textRight = (element: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return range.getBoundingClientRect().right;
+		};
+
+		for (const [heading, label] of [
+			["About the client", "Client"],
+			["Inventory", "SKU"],
+		] as const) {
+			const title = screen.getByRole("heading", { name: heading });
+			await expect.element(title).toBeInTheDocument();
+			const region = title.element().closest("section")!;
+			const first = [...region.querySelectorAll("label")].find((element) =>
+				element.textContent!.startsWith(label),
+			)!;
+			expect(textRight(title.element())).toBeCloseTo(textRight(first), 0);
+		}
+	});
+
 	it("has no Details section when every panel field is in a group", async () => {
 		const screen = await renderEditor(
 			resolvedLayout({
@@ -723,6 +747,22 @@ describe("field frame", () => {
 				document.getElementById(`field-${name}`)?.closest(`[data-editorial-field="${name}"]`),
 			).not.toBeNull();
 		}
+	});
+
+	it("wraps a long label in the settings panel before the comment control", async () => {
+		const label = "Primary point of contact for partner organisations and press enquiries";
+		const screen = await renderEditor(resolvedLayout({ title: "title", panel: ["note"] }), {
+			fields: { ...FIELDS, note: { kind: "string", label } },
+		});
+
+		const control = screen.getByRole("button", { name: `Comment on ${label}` });
+		await expect.element(control).toBeInTheDocument();
+		const button = control.element().getBoundingClientRect();
+		const text = document.createRange();
+		text.selectNodeContents(document.querySelector('[data-editorial-field="note"] label')!);
+		const lines = [...text.getClientRects()];
+		expect(new Set(lines.map((line) => Math.round(line.top))).size).toBeGreaterThan(1);
+		for (const line of lines) expect(line.right).toBeLessThanOrEqual(button.left);
 	});
 
 	it("keeps the title's and lead's comment controls clear of their text", async () => {

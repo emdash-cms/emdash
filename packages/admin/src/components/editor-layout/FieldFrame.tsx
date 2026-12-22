@@ -54,6 +54,12 @@ export function fieldFrameLabelId(name: string): string {
 	return `field-${name}-frame-label`;
 }
 
+/**
+ * Wraps a field's label before the comment control at the end of its row. A label inside what
+ * another label names is an option's, further down.
+ */
+const LABEL_BEFORE_COMMENTS = "[&_label]:pe-10 [&_[id$='-label']]:pe-10 [&_label~*_label]:pe-0";
+
 export function fieldFrameErrorId(name: string): string {
 	return `field-${name}-frame-error`;
 }
@@ -167,6 +173,7 @@ export function FieldFrame({
 			data-editorial-field={name}
 			className={cn(
 				comments && "group/field relative",
+				comments?.place === "label" && LABEL_BEFORE_COMMENTS,
 				// Holds the text area's margins, so the field's box is its lines.
 				labelMode === "hidden" && "flow-root",
 				!room && spaced,
