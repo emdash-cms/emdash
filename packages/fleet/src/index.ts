@@ -71,7 +71,7 @@ export { git } from "./hosts/git.js";
 export type { GitHostOptions } from "./hosts/git.js";
 export { github } from "./hosts/github.js";
 export type { GitHubOptions } from "./hosts/github.js";
-export { RepositoryHostError } from "./repository-host.js";
+export { RepositoryHostError, sendableToken } from "./repository-host.js";
 export type {
 	GitCredentials,
 	PullRequestInput,

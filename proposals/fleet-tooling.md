@@ -674,7 +674,7 @@ interface PullRequestState {
 }
 ```
 
-A repository host reports an error as a `RepositoryHostError` with one of the codes `RATE_LIMITED`, `CREDENTIAL_REFUSED`, `CREDENTIAL_MISSING`, `REPOSITORY_INVALID` and `HOST_ERROR`. Its message holds no credential, so the tool can print it.
+A repository host reports an error as a `RepositoryHostError` with one of the codes `RATE_LIMITED`, `CREDENTIAL_REFUSED`, `CREDENTIAL_MISSING`, `CREDENTIAL_UNSENDABLE`, `REPOSITORY_INVALID` and `HOST_ERROR`. Its message holds no credential, so the tool can print it.
 
 #### Command results
 

@@ -81,7 +81,7 @@ export function pullRequestReader(
 						status.status = "failed";
 						status.error = { code, message: detail };
 					}
-				} else if (code === "CREDENTIAL_REFUSED") {
+				} else if (code === "CREDENTIAL_REFUSED" || code === "CREDENTIAL_UNSENDABLE") {
 					record({ status: "waiting", detail });
 					if (status.status === "done") status.status = "waiting";
 				} else {

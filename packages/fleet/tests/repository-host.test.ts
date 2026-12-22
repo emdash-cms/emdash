@@ -282,6 +282,32 @@ describe("the plain Git host", () => {
 		expect(host.credentialEnv).toEqual(["GIT_SERVER_TOKEN"]);
 	});
 
+	it("signs in with a token that has a line break at its end", async () => {
+		const host = git({ origin: server.origin, tokenEnv: "GIT_SERVER_TOKEN", username: "deploy" });
+		const url = `${server.origin}/harbour.git`;
+
+		const found = await host
+			.withContext({ env: { GIT_SERVER_TOKEN: `${TOKEN}\n` } })
+			.findRepository(specOf(url, host));
+
+		expect(found).toMatchObject({ cloneUrl: url, defaultBranch: "main" });
+	});
+
+	it("refuses a token with a line break inside as a host error, and doesn't quote it", async () => {
+		const host = git({ origin: server.origin, tokenEnv: "GIT_SERVER_TOKEN", username: "deploy" });
+
+		const error = await hostError(
+			host
+				.withContext({ env: { GIT_SERVER_TOKEN: `${TOKEN}\nOTHER_TOKEN=madeup-5b2c8e17` } })
+				.findRepository(specOf(`${server.origin}/harbour.git`, host)),
+		);
+
+		expect(error.code).toBe("CREDENTIAL_UNSENDABLE");
+		expect(error.message).toContain("GIT_SERVER_TOKEN holds a line break");
+		expect(error.message).not.toContain(TOKEN);
+		expect(error.message).not.toContain("madeup-5b2c8e17");
+	});
+
 	it("reports a refused token as one, without the token and without waiting for a prompt", async () => {
 		const host = git({ origin: server.origin, tokenEnv: "GIT_SERVER_TOKEN", username: "deploy" });
 

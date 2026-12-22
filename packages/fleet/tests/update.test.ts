@@ -1526,6 +1526,41 @@ describe("update: the code of a site's repository", () => {
 		}
 	});
 
+	it("fails a site whose repository host's token holds a line break, asks the server nothing and names the variable only", async () => {
+		const token = "git-server-token-3f8a1c6e92";
+		const test = testFleet(root, { harbour: {} });
+		await test.git.createRepository("agency/harbour", siteFiles());
+		const server = await serveGitOverHttp(join(root, "repositories"), {
+			username: "deploy",
+			password: token,
+		});
+		try {
+			const host = git({ origin: server.origin, tokenEnv: "GIT_SERVER_TOKEN", username: "deploy" });
+			const served = testFleet(
+				root,
+				{ harbour: { repository: `${server.origin}/agency/harbour.git` } },
+				{ config: { repositoryHosts: [host] } },
+			);
+			served.running.set("harbour", "1.5.0");
+
+			const result = await run(served, {
+				noWait: true,
+				env: { GIT_SERVER_TOKEN: `${token}\nOTHER_TOKEN=madeup-6a1d3f58` },
+			});
+
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: { code: "CREDENTIAL_UNSENDABLE" },
+			});
+			expect(result.sites[0]?.error?.message).toContain("GIT_SERVER_TOKEN holds a line break");
+			expect(server.authorizations).toEqual([]);
+			expect(JSON.stringify(result)).not.toContain(token);
+			expect(JSON.stringify(result)).not.toContain("madeup-6a1d3f58");
+		} finally {
+			await server.close();
+		}
+	});
+
 	it("clones and pushes with the repository host's token, which the install finds nowhere", async () => {
 		const token = "git-server-token-3f8a1c6e92";
 		const test = testFleet(root, { harbour: {} });
