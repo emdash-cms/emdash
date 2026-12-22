@@ -356,6 +356,7 @@ export interface EmDashHandlers {
 			includeInferredBylines?: boolean;
 			fieldFilters?: ContentFieldFilters;
 			termFilters?: ContentTermFilters;
+			visibleTermsOnly?: boolean;
 		},
 	) => Promise<HandlerResponse>;
 

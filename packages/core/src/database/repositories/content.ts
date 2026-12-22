@@ -1,11 +1,7 @@
 import { sql, type Kysely, type RawBuilder } from "kysely";
 import { ulid } from "ulidx";
 
-import type {
-	ContentFieldFilterValue,
-	ContentFieldFilters,
-	ContentTermFilters,
-} from "../../content-list-query.js";
+import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
 import { readStagedSlug } from "../../content/staged-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
@@ -1019,7 +1015,7 @@ export class ContentRepository {
 		const nullableOrder =
 			resolvedOrderField.indexedCustomField || !NON_NULL_ORDER_COLUMNS.has(dbField);
 		const resolvedFieldFilters = await this.resolveFieldFilters(type, options.where?.fieldFilters);
-		const termGroups = await this.resolveTermFilters(options.where?.termFilters);
+		const termGroups = await this.resolveTermFilters(options.where);
 		if (termGroups?.some((groups) => groups.length === 0)) return { items: [], total: 0 };
 
 		// Validate order direction to prevent injection
@@ -2337,9 +2333,11 @@ export class ContentRepository {
 	 * Returns one set per taxonomy, in key order. An empty set matches nothing.
 	 */
 	private async resolveTermFilters(
-		filters: ContentTermFilters | undefined,
+		where: FindManyOptions["where"],
 	): Promise<string[][] | undefined> {
+		const filters = where?.termFilters;
 		if (!filters) return undefined;
+		const visibleLocales = where.termFilterLocales;
 		const entries = Object.entries(filters);
 		if (entries.length === 0) return undefined;
 
@@ -2358,6 +2356,14 @@ export class ContentRepository {
 								sql<boolean>`${sql.ref("slug")} IN (${jsonTextValues(this.db, slugs)})`,
 							]),
 						),
+					),
+				)
+				.$if(visibleLocales !== undefined, (qb) =>
+					qb.where("translation_group", "in", (eb) =>
+						eb
+							.selectFrom("taxonomies as visible")
+							.select("visible.translation_group")
+							.where("visible.locale", "in", visibleLocales ?? []),
 					),
 				)
 				.execute();
@@ -2403,7 +2409,7 @@ export class ContentRepository {
 	 */
 	async count(type: string, where?: FindManyOptions["where"]): Promise<number> {
 		const resolvedFieldFilters = await this.resolveFieldFilters(type, where?.fieldFilters);
-		const termGroups = await this.resolveTermFilters(where?.termFilters);
+		const termGroups = await this.resolveTermFilters(where);
 		if (termGroups?.some((groups) => groups.length === 0)) return 0;
 		return this.countWithResolvedFilters(type, where, resolvedFieldFilters, termGroups);
 	}

@@ -224,7 +224,7 @@ describe("GET /content/:collection — subscriber drafts leak", () => {
 		expect(res.status).toBe(200);
 		expect(emdash.handleContentList).toHaveBeenCalledWith(
 			"post",
-			expect.objectContaining({ status: "published" }),
+			expect.objectContaining({ status: "published", visibleTermsOnly: true }),
 		);
 		const body = (await res.json()) as { data: { items: StubItem[] } };
 		expect(body.data.items.map((i) => i.id)).toEqual(["pub-1"]);
@@ -257,6 +257,7 @@ describe("GET /content/:collection — subscriber drafts leak", () => {
 		// status param is undefined (caller-controlled), not forced
 		const call = emdash.handleContentList.mock.calls[0]?.[1];
 		expect(call?.status).toBeUndefined();
+		expect(call?.visibleTermsOnly).toBeUndefined();
 	});
 
 	it("hides a published item's pending draft from SUBSCRIBER", async () => {

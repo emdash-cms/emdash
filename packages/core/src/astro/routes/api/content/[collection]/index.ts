@@ -32,7 +32,7 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
 	const readDrafts = hasPermission(user, "content:read_drafts");
 	const result = await emdash.handleContentList(
 		collection,
-		readDrafts ? query : { ...query, status: "published" },
+		readDrafts ? query : { ...query, status: "published", visibleTermsOnly: true },
 	);
 	if (result.success && !readDrafts) {
 		// A published entry can still carry a pending draft.

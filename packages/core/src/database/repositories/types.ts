@@ -219,6 +219,12 @@ export interface FindManyOptions {
 		 * AND across taxonomies. Keyed by taxonomy name, valued by term slug.
 		 */
 		termFilters?: ContentTermFilters;
+		/**
+		 * Match `termFilters` only through terms with a variant in one of these
+		 * locales. For callers who may not see draft content: a term with no such
+		 * variant may have been assigned while editing an unpublished translation.
+		 */
+		termFilterLocales?: string[];
 	};
 	orderBy?: {
 		field: string;

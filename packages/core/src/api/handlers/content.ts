@@ -49,7 +49,12 @@ import { UserRepository } from "../../database/repositories/user.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
-import { getI18nConfig, isI18nEnabled, resolveConfiguredLocale } from "../../i18n/config.js";
+import {
+	getI18nConfig,
+	getLocaleCandidates,
+	isI18nEnabled,
+	resolveConfiguredLocale,
+} from "../../i18n/config.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import { invalidateTaxonomyAssignmentsObjectCache } from "../../object-cache/index.js";
 import {
@@ -974,6 +979,8 @@ export async function handleContentList(
 		includeInferredBylines?: boolean;
 		fieldFilters?: ContentFieldFilters;
 		termFilters?: ContentTermFilters;
+		/** Set for callers without `content:read_drafts`; see `termFilterLocales`. */
+		visibleTermsOnly?: boolean;
 	},
 ): Promise<ApiResult<ContentListResponse>> {
 	try {
@@ -1020,6 +1027,15 @@ export async function handleContentList(
 				};
 			}
 			where.termFilters = params.termFilters;
+			if (params.visibleTermsOnly) {
+				// The per-entry terms route shows an entry's own locale, then the
+				// default. Without a locale the rows are mixed, so only the default
+				// is known to be visible on all of them.
+				const defaultLocale = getI18nConfig()?.defaultLocale ?? "en";
+				where.termFilterLocales = [
+					...new Set([locale ?? defaultLocale, defaultLocale].flatMap(getLocaleCandidates)),
+				];
+			}
 		}
 
 		const bylineFilter = resolveBylineFilter(params, locale);

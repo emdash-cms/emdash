@@ -4393,6 +4393,7 @@ export class EmDashRuntime {
 			includeInferredBylines?: boolean;
 			fieldFilters?: ContentFieldFilters;
 			termFilters?: ContentTermFilters;
+			visibleTermsOnly?: boolean;
 		},
 	) {
 		return handleContentList(this.db, collection, params);

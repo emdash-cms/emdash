@@ -438,6 +438,7 @@ An entry matches when it carries any of a taxonomy's slugs, for every taxonomy n
 - A slug matches its term in any locale. A list in one locale also finds entries tagged with a term that exists only in the default locale.
 - A parent term matches only entries that carry it, not entries that carry only one of its children. Name the children too to include them.
 - A slug that matches no term returns an empty list.
+- For callers without `content:read_drafts`, a term matches only when it has a translation in the requested `locale` or the default locale. Without `locale`, only the default locale counts.
 
 Validation returns `400 VALIDATION_ERROR` for:
 

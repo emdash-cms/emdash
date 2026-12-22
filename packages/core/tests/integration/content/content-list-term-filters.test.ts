@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { handleContentCreate, handleContentList } from "../../../src/api/handlers/content.js";
 import { handleTaxonomyCreate } from "../../../src/api/handlers/taxonomies.js";
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
+import { setI18nConfig } from "../../../src/i18n/config.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	describeEachDialect,
@@ -58,6 +59,7 @@ describeEachDialect("content list term filters", (dialect) => {
 	});
 
 	afterEach(async () => {
+		setI18nConfig(null);
 		await teardownForDialect(ctx);
 	});
 
@@ -104,6 +106,47 @@ describeEachDialect("content list term filters", (dialect) => {
 			"polo-post",
 			"rodeo-post",
 		]);
+	});
+
+	it("hides terms outside the visible locales from callers without draft access", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "de", "fr"] });
+		const taxonomies = new TaxonomyRepository(ctx.db);
+		const germanOnly = await taxonomies.create({
+			name: "topics",
+			slug: "projektstart",
+			label: "Projektstart",
+			locale: "de",
+		});
+		const post = await handleContentList(ctx.db, "posts", {
+			termFilters: { places: ["kentucky"] },
+		});
+		await taxonomies.attachGroupsToEntry("posts", post.data!.items[0]!.id, [
+			germanOnly.translationGroup!,
+		]);
+		const total = async (slug: string, params: { locale?: string; visibleTermsOnly?: boolean }) => {
+			const result = await handleContentList(ctx.db, "posts", {
+				termFilters: { topics: [slug] },
+				...params,
+			});
+			expect(result.data!.items).toHaveLength(result.data!.total!);
+			return result.data!.total;
+		};
+
+		expect(await total("projektstart", { locale: "en" })).toBe(1);
+		expect(await total("projektstart", { locale: "en", visibleTermsOnly: true })).toBe(0);
+		expect(await total("projektstart", { visibleTermsOnly: true })).toBe(0);
+		expect(await total("rodeo", { locale: "en", visibleTermsOnly: true })).toBe(1);
+		expect(await total("rodeo", { visibleTermsOnly: true })).toBe(1);
+
+		const german = await handleContentCreate(ctx.db, "posts", {
+			slug: "rodeo-post-de",
+			data: { title: "rodeo-post-de" },
+			locale: "de",
+			translationOf: post.data!.items[0]!.id,
+		});
+		expect(german.success).toBe(true);
+		expect(await total("projektstart", { locale: "de", visibleTermsOnly: true })).toBe(1);
+		expect(await total("rodeo", { locale: "de", visibleTermsOnly: true })).toBe(1);
 	});
 
 	it("rejects a taxonomy that is not applied to the collection", async () => {
