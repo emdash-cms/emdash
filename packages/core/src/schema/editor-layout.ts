@@ -65,6 +65,8 @@ export interface ResolvedEditorLayout {
 		panel: EditorLayoutSource;
 		body: EditorLayoutSource;
 	};
+	/** Header parts the setting lists that don't show, and why. Absent when they all show. */
+	notShown?: { item: string; reason: string }[];
 }
 
 /** A field as the layout sees it. Pass fields in field order. */
@@ -197,6 +199,18 @@ class LayoutFields {
 		return null;
 	}
 
+	reasonForNoBody(setting: unknown): string {
+		if (setting === false) {
+			return "This collection has no body, because editorLayout.body is false.";
+		}
+		const candidates = this.ordered
+			.map((field) => field.slug)
+			.filter((slug) => this.isBodyCandidate(slug));
+		return candidates.length > 0
+			? `This collection has no body to measure. Set editorLayout.body to its Portable Text field: ${candidates.join(" or ")}.`
+			: 'This collection has no body to measure. Add a Portable Text field named "content".';
+	}
+
 	headerAccepts(slug: string): boolean {
 		const field = this.bySlug.get(slug);
 		if (!field) return false;
@@ -225,6 +239,8 @@ export function resolveEditorLayout(input: {
 	fields: readonly EditorLayoutField[];
 	/** Taxonomy names that apply to this collection. */
 	taxonomies: readonly string[];
+	/** The site's other taxonomy names, which only make a reason in `notShown` more exact. */
+	otherTaxonomies?: readonly string[];
 }): ResolvedEditorLayout {
 	const layout = input.editorLayout ?? {};
 	const fields = new LayoutFields(input.fields, input.titleField);
@@ -233,33 +249,53 @@ export function resolveEditorLayout(input: {
 	const taxonomies = new Set(input.taxonomies);
 	const placed = new Set<string>();
 
-	const partApplies = (part: EditorLayoutHeaderPart): boolean => {
-		if (part === "terms") return taxonomies.size > 0;
-		if (part.startsWith(TERMS_PREFIX)) return taxonomies.has(part.slice(TERMS_PREFIX.length));
-		if (part === "readingTime") return body !== null;
-		return true;
-	};
-
-	const headerSource = Array.isArray(layout.header)
+	const headerSource: readonly unknown[] = Array.isArray(layout.header)
 		? layout.header
 		: defaultHeader(fields, listedNames(layout.page), listedNames(layout.panel));
+
+	/** Why a header part can't show, or `null` when it can. */
+	const reasonHidden = (part: EditorLayoutHeaderPart): string | null => {
+		if (part === "terms") {
+			return taxonomies.size > 0
+				? null
+				: "This collection has no taxonomies. Add it to a taxonomy's collections to show its terms.";
+		}
+		if (part.startsWith(TERMS_PREFIX)) {
+			const name = part.slice(TERMS_PREFIX.length);
+			if (taxonomies.has(name)) {
+				return headerSource.includes("terms") ? '"terms" already shows every taxonomy.' : null;
+			}
+			if (input.otherTaxonomies?.includes(name)) {
+				return `The taxonomy "${name}" isn't assigned to this collection. Add the collection to that taxonomy's collections to show its terms.`;
+			}
+			return taxonomies.size > 0
+				? `There is no taxonomy named "${name}". This collection has: ${[...taxonomies].join(", ")}.`
+				: `There is no taxonomy named "${name}", and this collection has none.`;
+		}
+		if (part === "readingTime" && body === null) return fields.reasonForNoBody(layout.body);
+		return null;
+	};
+
 	const header: string[] = [];
+	const hidden = new Map<string, string>();
 	for (const item of headerSource) {
 		if (typeof item !== "string" || header.includes(item)) continue;
 		if (fields.headerAccepts(item)) {
 			header.push(item);
 			placed.add(item);
-		} else if (isHeaderPart(item) && partApplies(item)) {
-			header.push(item);
+		} else if (isHeaderPart(item)) {
+			const reason = reasonHidden(item);
+			if (reason === null) header.push(item);
+			else hidden.set(item, reason);
 		}
 	}
-	const resolvedHeader = header.includes("terms")
-		? header.filter((item) => !item.startsWith(TERMS_PREFIX))
-		: header;
 	if (title !== null && !placed.has(title)) {
-		resolvedHeader.unshift(title);
+		header.unshift(title);
 		placed.add(title);
 	}
+	const notShown = Array.isArray(layout.header)
+		? Array.from(hidden, ([item, reason]) => ({ item, reason }))
+		: [];
 
 	const claimedGroupIds = new Set<string>();
 	const placeItems = (place: ItemPlaceKey, list: readonly unknown[]): EditorLayoutItem[] => {
@@ -308,7 +344,7 @@ export function resolveEditorLayout(input: {
 	return {
 		title,
 		body,
-		header: resolvedHeader,
+		header,
 		page,
 		panel,
 		source: {
@@ -317,6 +353,7 @@ export function resolveEditorLayout(input: {
 			panel: sourceOf(Array.isArray(layout.panel)),
 			body: sourceOf(typeof layout.body === "string" || layout.body === false),
 		},
+		...(notShown.length > 0 ? { notShown } : {}),
 	};
 }
 

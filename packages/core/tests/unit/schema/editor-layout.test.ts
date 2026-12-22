@@ -46,6 +46,7 @@ interface ResolverCase {
 	name: string;
 	fields: EditorLayoutField[];
 	taxonomies?: string[];
+	otherTaxonomies?: string[];
 	titleField?: string;
 	editorLayout?: StoredEditorLayout;
 	expected: ResolvedEditorLayout;
@@ -239,6 +240,27 @@ const cases: ResolverCase[] = [
 			page: ["featured_image", "content", "excerpt"],
 			panel: [],
 			source: { ...defaults, header: "explicit" },
+			notShown: [{ item: "terms:tag", reason: '"terms" already shows every taxonomy.' }],
+		},
+	},
+	{
+		name: "terms:<taxonomy> for a taxonomy the collection doesn't have",
+		fields: blogPosts,
+		taxonomies: blogTaxonomies,
+		editorLayout: { header: ["title", "terms:genre", "bylines"] },
+		expected: {
+			title: "title",
+			body: "content",
+			header: ["title", "bylines"],
+			page: ["featured_image", "content", "excerpt"],
+			panel: [],
+			source: { ...defaults, header: "explicit" },
+			notShown: [
+				{
+					item: "terms:genre",
+					reason: 'There is no taxonomy named "genre". This collection has: category, tag.',
+				},
+			],
 		},
 	},
 	{
@@ -252,6 +274,13 @@ const cases: ResolverCase[] = [
 			page: ["content"],
 			panel: [],
 			source: { ...defaults, header: "explicit" },
+			notShown: [
+				{
+					item: "terms",
+					reason:
+						"This collection has no taxonomies. Add it to a taxonomy's collections to show its terms.",
+				},
+			],
 		},
 	},
 	{
@@ -265,6 +294,13 @@ const cases: ResolverCase[] = [
 			page: ["content"],
 			panel: [],
 			source: { ...defaults, header: "explicit" },
+			notShown: [
+				{
+					item: "readingTime",
+					reason:
+						'This collection has no body to measure. Add a Portable Text field named "content".',
+				},
+			],
 		},
 	},
 	{
@@ -601,6 +637,59 @@ const cases: ResolverCase[] = [
 			source: defaults,
 		},
 	},
+	{
+		name: "header parts for a taxonomy assigned elsewhere and a body named something else",
+		fields: [
+			field("title", "string"),
+			field("description", "portableText"),
+			field("notes", "portableText", "markdown"),
+		],
+		otherTaxonomies: ["tag"],
+		editorLayout: { header: ["terms:tag", "title", "readingTime", "terms:tags", "terms:tag"] },
+		expected: {
+			title: "title",
+			body: null,
+			header: ["title"],
+			page: ["description", "notes"],
+			panel: [],
+			source: { ...defaults, header: "explicit" },
+			notShown: [
+				{
+					item: "terms:tag",
+					reason:
+						"The taxonomy \"tag\" isn't assigned to this collection. Add the collection to that taxonomy's collections to show its terms.",
+				},
+				{
+					item: "readingTime",
+					reason:
+						"This collection has no body to measure. Set editorLayout.body to its Portable Text field: description.",
+				},
+				{
+					item: "terms:tags",
+					reason: 'There is no taxonomy named "tags", and this collection has none.',
+				},
+			],
+		},
+	},
+	{
+		name: "readingTime with body set to false",
+		fields: pages,
+		editorLayout: { header: ["title", "readingTime"], body: false },
+		expected: {
+			title: "title",
+			body: null,
+			header: ["title"],
+			page: ["content"],
+			panel: [],
+			source: { ...defaults, header: "explicit", body: "explicit" },
+			notShown: [
+				{
+					item: "readingTime",
+					reason: "This collection has no body, because editorLayout.body is false.",
+				},
+			],
+		},
+	},
 ];
 
 describe("resolveEditorLayout", () => {
@@ -611,6 +700,7 @@ describe("resolveEditorLayout", () => {
 				editorLayout: testCase.editorLayout,
 				fields: testCase.fields,
 				taxonomies: testCase.taxonomies ?? [],
+				otherTaxonomies: testCase.otherTaxonomies,
 			}),
 		).toEqual(testCase.expected);
 	});

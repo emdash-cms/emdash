@@ -69,6 +69,23 @@ describe("seed editor layouts", () => {
 		it("accepts terms:<taxonomy> before the taxonomy exists", () => {
 			const result = validateSeed(seedWith(projects({ header: ["title", "terms:discipline"] })));
 			expect(result.errors).toEqual([]);
+			expect(result.warnings).toEqual([]);
+		});
+
+		it("warns about a header part that the seed's own taxonomies and fields leave out", () => {
+			const seed = {
+				...seedWith(projects({ header: ["terms:tags", "title", "terms:tag", "terms:genre"] })),
+				taxonomies: [
+					{ name: "tag", label: "Tags", hierarchical: false, collections: ["projects"] },
+					{ name: "genre", label: "Genres", hierarchical: false, collections: ["posts"] },
+				],
+			};
+			const result = validateSeed(seed);
+			expect(result.valid).toBe(true);
+			expect(result.warnings).toEqual([
+				'collections[0].editorLayout.header: "terms:tags" won\'t show, going by this seed alone. There is no taxonomy named "tags". This collection has: tag.',
+				'collections[0].editorLayout.header: "terms:genre" won\'t show, going by this seed alone. The taxonomy "genre" isn\'t assigned to this collection. Add the collection to that taxonomy\'s collections to show its terms.',
+			]);
 		});
 
 		it("checks the title against the seed's titleField", () => {
@@ -226,7 +243,7 @@ describe("seed editor layouts", () => {
 					const seed = JSON.parse(
 						readFileSync(resolve(TEMPLATES, template, "seed/seed.json"), "utf8"),
 					) as SeedFile;
-					expect(validateSeed(seed).errors, template).toEqual([]);
+					expect(validateSeed(seed), template).toMatchObject({ errors: [], warnings: [] });
 
 					const site = await setupTestDatabase();
 					try {

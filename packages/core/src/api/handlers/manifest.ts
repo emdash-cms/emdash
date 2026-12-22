@@ -211,6 +211,9 @@ export async function buildManifestCollections(
 					taxonomies: taxonomies
 						.filter((taxonomy) => taxonomy.collections.includes(collection.slug))
 						.map((taxonomy) => taxonomy.name),
+					otherTaxonomies: taxonomies
+						.filter((taxonomy) => !taxonomy.collections.includes(collection.slug))
+						.map((taxonomy) => taxonomy.name),
 				}),
 			};
 		}

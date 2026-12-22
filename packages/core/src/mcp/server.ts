@@ -326,7 +326,8 @@ const EDITOR_LAYOUT_GUIDANCE =
 	"Keep the body and the rest of that page's content on the page. " +
 	"Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. " +
 	"When you change the template, update the layout in the same change. " +
-	"Confirm a layout write by checking that the response includes resolvedEditorLayout; a site on an older version accepts the call and ignores the setting.";
+	"Then read resolvedEditorLayout in the response: it lists where everything shows, and its notShown lists each header part that doesn't show, with the reason. " +
+	"A site on an older version ignores the setting and returns no resolvedEditorLayout.";
 
 const schemaCreateFieldToolSchema = z.object({
 	...createFieldBody.shape,
@@ -2399,7 +2400,8 @@ export function createMcpServer(
 				"multiSelect, slug, blocks), constraints, and validation rules. Blocks fields " +
 				"include every allowed and retired block type version. Use this to " +
 				"understand what data content_create and content_update expect. " +
-				"resolvedEditorLayout says where each field shows in the content editor; " +
+				"resolvedEditorLayout says where each field shows in the content editor, " +
+				"and its notShown says why a header part doesn't show; " +
 				"editorLayout is the stored setting, present only when set.",
 			inputSchema: z.object({
 				slug: z

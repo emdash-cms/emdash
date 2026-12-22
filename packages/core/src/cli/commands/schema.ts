@@ -7,9 +7,20 @@
 import { defineCommand } from "citty";
 import { consola } from "consola";
 
-import type { EmDashClient, UpdateCollectionInput } from "../../client/index.js";
+import type {
+	EmDashClient,
+	ResolvedEditorLayout,
+	UpdateCollectionInput,
+} from "../../client/index.js";
 import { connectionArgs as commonArgs, createClientFromArgs } from "../client-factory.js";
-import { configureOutputMode, output } from "../output.js";
+import { configureOutputMode, escapeForTerminal, output } from "../output.js";
+
+/** Says which header parts a collection's editor layout lists without effect, and why. */
+function warnAboutHiddenParts(collection: { resolvedEditorLayout?: ResolvedEditorLayout }): void {
+	for (const { item, reason } of collection.resolvedEditorLayout?.notShown ?? []) {
+		consola.warn(escapeForTerminal(`"${item}" doesn't show in the editor's header. ${reason}`));
+	}
+}
 
 const listCommand = defineCommand({
 	meta: {
@@ -51,6 +62,7 @@ const getCommand = defineCommand({
 			const client = createClientFromArgs(args);
 			const collection = await client.collection(args.collection);
 			output(collection, args);
+			warnAboutHiddenParts(collection);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Unknown error");
 			process.exit(1);
@@ -164,6 +176,7 @@ const updateCommand = defineCommand({
 		}
 		consola.success(`Updated collection "${args.collection}"`);
 		output(updated, args);
+		warnAboutHiddenParts(updated);
 	},
 });
 

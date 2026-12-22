@@ -2,6 +2,7 @@ import { Role } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleTaxonomyUpdate } from "../../../src/api/handlers/taxonomies.js";
 import { GET, PUT } from "../../../src/astro/routes/api/schema/collections/[slug]/index.js";
 import { GET as LIST, POST } from "../../../src/astro/routes/api/schema/collections/index.js";
 import type { Database } from "../../../src/database/types.js";
@@ -161,6 +162,38 @@ describeEachDialect("schema API editor layout", (dialect) => {
 		expect(list.data?.items?.find((item) => item.slug === "projects")?.editorLayout).toEqual(
 			editorLayout,
 		);
+	});
+
+	it("says why a header part doesn't show, on the write and on later reads, until it applies", async () => {
+		const editorLayout = { header: ["title", "terms:tag", "terms:tags", "summary"] };
+		const noTags = 'There is no taxonomy named "tags"';
+		const updated = await put("projects", { editorLayout });
+		expect(updated.status).toBe(200);
+		const resolvedEditorLayout = {
+			header: ["title", "summary"],
+			notShown: [
+				{
+					item: "terms:tag",
+					reason: expect.stringContaining(`The taxonomy "tag" isn't assigned to this collection.`),
+				},
+				{ item: "terms:tags", reason: `${noTags}, and this collection has none.` },
+			],
+		};
+		expect(updated.body.data?.item).toMatchObject({ editorLayout, resolvedEditorLayout });
+		expect(await get("projects")).toMatchObject({ editorLayout, resolvedEditorLayout });
+		expect(await get("projects", "?includeFields=true")).toMatchObject({ resolvedEditorLayout });
+
+		const assigned = await handleTaxonomyUpdate(ctx.db, "tag", {
+			collections: ["posts", "projects"],
+		});
+		expect(assigned.success).toBe(true);
+		expect((await get("projects")).resolvedEditorLayout).toMatchObject({
+			header: ["title", "terms:tag", "summary"],
+			notShown: [{ item: "terms:tags", reason: `${noTags}. This collection has: tag.` }],
+		});
+
+		await put("projects", { editorLayout: { header: ["title", "terms:tag"] } });
+		expect((await get("projects")).resolvedEditorLayout).not.toHaveProperty("notShown");
 	});
 
 	it("merges each key, resets a key sent as null, and clears the setting with null", async () => {

@@ -189,18 +189,22 @@ function invalidEditorLayout(message: string) {
 	return { success: false as const, error: { code: "INVALID_EDITOR_LAYOUT", message } };
 }
 
-/** Names of the taxonomies that apply to a collection, in any locale. */
-async function collectionTaxonomyNames(db: Kysely<Database>, slug: string): Promise<string[]> {
+/** The names of a site's taxonomies, in any locale, split by whether they apply to a collection. */
+async function taxonomyNamesFor(
+	db: Kysely<Database>,
+	slug: string,
+): Promise<{ taxonomies: string[]; otherTaxonomies: string[] }> {
+	const taxonomies = new Set<string>();
+	const otherTaxonomies = new Set<string>();
 	try {
-		const rows = await selectTaxonomyDefs(db).execute();
-		const names = rows
-			.filter((row) => parseTaxonomyCollections(row.collections).includes(slug))
-			.map((row) => row.name);
-		return [...new Set(names)];
+		for (const row of await selectTaxonomyDefs(db).execute()) {
+			const applies = parseTaxonomyCollections(row.collections).includes(slug);
+			(applies ? taxonomies : otherTaxonomies).add(row.name);
+		}
 	} catch (error) {
-		if (isMissingTableError(error)) return [];
-		throw error;
+		if (!isMissingTableError(error)) throw error;
 	}
+	return { taxonomies: [...taxonomies], otherTaxonomies: [...otherTaxonomies] };
 }
 
 /** Add the collection's resolved editor layout, loading its fields unless given. */
@@ -209,9 +213,9 @@ export async function withResolvedEditorLayout<T extends Collection>(
 	collection: T,
 	fields?: readonly Field[],
 ): Promise<WithResolvedEditorLayout<T>> {
-	const [layoutFields, taxonomies] = await Promise.all([
+	const [layoutFields, taxonomyNames] = await Promise.all([
 		fields ?? new SchemaRegistry(db).listFields(collection.id),
-		collectionTaxonomyNames(db, collection.slug),
+		taxonomyNamesFor(db, collection.slug),
 	]);
 	return {
 		...collection,
@@ -219,7 +223,7 @@ export async function withResolvedEditorLayout<T extends Collection>(
 			titleField: collection.titleField,
 			editorLayout: collection.editorLayout,
 			fields: layoutFields,
-			taxonomies,
+			...taxonomyNames,
 		}),
 	};
 }
