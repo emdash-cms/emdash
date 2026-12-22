@@ -126,6 +126,8 @@ interface LayoutListContext {
 	readonly dragging: LayoutDragItem | null;
 	readonly dropAnchor: SlotAnchor | null;
 	readonly fieldsBySlug: ReadonlyMap<string, SchemaField>;
+	/** Why a header part doesn't show, by part. */
+	readonly notShown: ReadonlyMap<string, string>;
 	partLabel: (part: string) => string;
 	onEditField: (field: SchemaField) => void;
 	onDeleteField: (field: SchemaField) => void;
@@ -192,9 +194,17 @@ export function FieldLayoutList({
 	const confirmed = React.useMemo(() => {
 		const slugs = fields.map((field) => field.slug);
 		const resolved = collection.resolvedEditorLayout ?? formEditorLayout(slugs);
-		return arrangementFromLayout(completeEditorLayout(resolved, slugs));
-	}, [collection.resolvedEditorLayout, fields]);
+		return arrangementFromLayout(
+			completeEditorLayout(resolved, slugs),
+			collection.editorLayout?.header,
+		);
+	}, [collection.editorLayout, collection.resolvedEditorLayout, fields]);
 	const confirmedKey = JSON.stringify(confirmed);
+	const notShown = React.useMemo(
+		() =>
+			new Map(collection.resolvedEditorLayout?.notShown?.map(({ item, reason }) => [item, reason])),
+		[collection.resolvedEditorLayout],
+	);
 
 	// What the list shows: the server's layout, or a change still on its way there, plus any
 	// empty group, which the server never stores.
@@ -486,6 +496,7 @@ export function FieldLayoutList({
 				? slotAnchor(arrangement, dragging, dropSlot)
 				: null,
 		fieldsBySlug,
+		notShown,
 		partLabel,
 		onEditField,
 		onDeleteField,
@@ -785,8 +796,10 @@ function LayoutRow({
 	place: LayoutPlace;
 	group: EditorLayoutGroup | null;
 }) {
-	const { arrangement, fieldsBySlug, partLabel, readOnly, dropAnchor } = useLayoutContext();
+	const { arrangement, fieldsBySlug, notShown, partLabel, readOnly, dropAnchor } =
+		useLayoutContext();
 	const part = place === "header" && isHeaderPart(entry);
+	const notShownReason = part ? notShown.get(entry) : undefined;
 	const field = part ? undefined : fieldsBySlug.get(entry);
 	const label = part ? partLabel(entry) : (field?.label ?? entry);
 	const item: LayoutDragItem = part
@@ -815,8 +828,9 @@ function LayoutRow({
 					</code>
 					{field && entry === arrangement.title && <TitleBadge />}
 					{field && entry === arrangement.body && <BodyBadge />}
+					{notShownReason && <NotShownBadge />}
 				</div>
-				<FieldMeta field={field} part={part} />
+				{part ? <PartMeta notShownReason={notShownReason} /> : field && <FieldMeta field={field} />}
 			</div>
 			{!readOnly &&
 				(part ? (
@@ -839,10 +853,22 @@ function BodyBadge() {
 	return <Badge variant="secondary">{t`Body`}</Badge>;
 }
 
-function FieldMeta({ field, part }: { field: SchemaField | undefined; part: boolean }) {
+function NotShownBadge() {
 	const { t } = useLingui();
-	if (part) return <p className="mt-1 text-xs text-kumo-subtle">{t`Header part`}</p>;
-	if (!field) return null;
+	return <Badge variant="secondary">{t`Not shown`}</Badge>;
+}
+
+function PartMeta({ notShownReason }: { notShownReason: string | undefined }) {
+	const { t } = useLingui();
+	return (
+		<p className="mt-1 text-xs text-kumo-subtle">
+			{notShownReason ? <bdi>{notShownReason}</bdi> : t`Header part`}
+		</p>
+	);
+}
+
+function FieldMeta({ field }: { field: SchemaField }) {
+	const { t } = useLingui();
 	return (
 		<div className="mt-1 flex flex-wrap items-center gap-2">
 			<span className={cn("text-xs text-kumo-subtle", !field.unsupportedType && "capitalize")}>

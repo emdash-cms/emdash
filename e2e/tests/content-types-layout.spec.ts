@@ -168,6 +168,30 @@ test.describe("Content Types editor layout", () => {
 		}
 	});
 
+	test("gives the server's reason for a header part that doesn't show, and keeps the part when the header changes", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const setup = await createCollection(page, serverInfo);
+		try {
+			await setup.setLayout({ header: ["title", "terms:missing", "excerpt"] });
+			await admin.goto(`/content-types/${setup.collection}`);
+			await admin.waitForShell();
+			const header = page.getByRole("region", { name: "Header" });
+			await expect(header.getByText('There is no taxonomy named "missing"')).toBeVisible();
+
+			const save = saved(page, setup.collection);
+			await page.getByRole("button", { name: "Show Client in" }).click();
+			await page.getByRole("menuitemradio", { name: "Header" }).click();
+			expect((await save).ok()).toBe(true);
+			const stored = await setup.read();
+			expect(stored.editorLayout.header).toEqual(["title", "terms:missing", "excerpt", "client"]);
+		} finally {
+			await setup.cleanup();
+		}
+	});
+
 	test("drops a field dragged just above the Settings panel at the end of the page, after its last group", async ({
 		admin,
 		page,

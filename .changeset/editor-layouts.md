@@ -43,7 +43,7 @@ To show `excerpt` and `featured_image` on the page again, drag them into the Pag
 }
 ```
 
-Set it in a seed file, with `PUT /_emdash/api/schema/collections/{slug}`, with the MCP tool `schema_update_collection`, or with the new `emdash schema update` command. The response's `resolvedEditorLayout` shows where every field ends up, and its `notShown` explains any header part that doesn't show, such as `terms:tags` on a site whose taxonomy is named `tag`.
+Set it in a seed file, with `PUT /_emdash/api/schema/collections/{slug}`, with the MCP tool `schema_update_collection`, or with the new `emdash schema update` command. The response's `resolvedEditorLayout` shows where every field ends up, and its `notShown` explains any header part that doesn't show, such as `terms:tags` on a site whose taxonomy is named `tag`. Content Types gives the same reason on that part's row.
 
 Scripts can move `excerpt` and `featured_image` back to the page by listing them in `page` with the body, in the order you want:
 

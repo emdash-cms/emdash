@@ -86,7 +86,10 @@ const LAYOUT: ResolvedEditorLayout = {
 	source: { header: "default", page: "default", panel: "default", body: "default" },
 };
 
-function collection(layout: Partial<ResolvedEditorLayout> = {}): SchemaCollectionWithFields {
+function collection(
+	layout: Partial<ResolvedEditorLayout> = {},
+	stored?: CollectionEditorLayout,
+): SchemaCollectionWithFields {
 	return {
 		id: "col-1",
 		slug: "posts",
@@ -104,6 +107,7 @@ function collection(layout: Partial<ResolvedEditorLayout> = {}): SchemaCollectio
 		commentsAutoApproveUsers: true,
 		createdAt: "2025-01-01T00:00:00Z",
 		updatedAt: "2025-01-01T00:00:00Z",
+		editorLayout: stored,
 		resolvedEditorLayout: { ...LAYOUT, ...layout },
 	};
 }
@@ -116,24 +120,26 @@ interface HeldUpdate {
 
 /**
  * The Content Types screen for Posts. Each layout update resolves like the server: the areas it
- * sends replace the resolved ones, which the screen then renders. `reject` fails every update
- * with that message instead. With `hold`, each update waits until the test answers it through
- * `held`.
+ * sends replace the resolved ones, which the screen then renders, and a header part that doesn't
+ * show still doesn't. `reject` fails every update with that message instead. With `hold`, each
+ * update waits until the test answers it through `held`.
  */
 function renderScreen({
 	layout,
+	stored,
 	reject,
 	hold = false,
 	...props
 }: Partial<ContentTypeEditorProps> & {
 	layout?: Partial<ResolvedEditorLayout>;
+	stored?: CollectionEditorLayout;
 	reject?: string;
 	hold?: boolean;
 } = {}) {
 	const updates: CollectionEditorLayout[] = [];
 	const held: HeldUpdate[] = [];
 	function Screen() {
-		const [current, setCurrent] = React.useState(() => collection(layout));
+		const [current, setCurrent] = React.useState(() => collection(layout, stored));
 		return (
 			<ContentTypeEditor
 				collection={current}
@@ -150,15 +156,21 @@ function renderScreen({
 						});
 					}
 					if (reject) throw new Error(reject);
-					setCurrent((previous) => ({
-						...previous,
-						resolvedEditorLayout: {
-							...previous.resolvedEditorLayout!,
-							...(update.header && { header: update.header }),
-							...(update.page && { page: update.page }),
-							...(update.panel && { panel: update.panel }),
-						},
-					}));
+					setCurrent((previous) => {
+						const { notShown = [], ...resolved } = previous.resolvedEditorLayout!;
+						const header = update.header ?? previous.editorLayout?.header ?? resolved.header;
+						return {
+							...previous,
+							editorLayout: { ...previous.editorLayout, ...update },
+							resolvedEditorLayout: {
+								...resolved,
+								...(update.page && { page: update.page }),
+								...(update.panel && { panel: update.panel }),
+								header: header.filter((name) => !notShown.some(({ item }) => item === name)),
+								notShown: notShown.filter(({ item }) => header.includes(item)),
+							},
+						};
+					});
 				}}
 			/>
 		);
@@ -414,6 +426,33 @@ describe("Content Types editor layout", () => {
 		}
 		await vi.waitFor(() => expect(updates.at(-1)).toEqual({ header: ["title"] }));
 		expect(areaRows("header")).toEqual(["title"]);
+	});
+
+	it("gives the reason a header part doesn't show, and keeps the part when the header changes", async () => {
+		const reason = 'There is no taxonomy named "tags". test reason';
+		const { updates } = renderScreen({
+			stored: { header: ["title", "terms:tags", "bylines"] },
+			layout: { header: ["title", "bylines"], notShown: [{ item: "terms:tags", reason }] },
+		});
+		const row = page.getByRole("listitem").filter({ hasText: "terms:tags" });
+		await expect.element(row).toHaveTextContent("Not shown");
+		await expect.element(row).toHaveTextContent(reason);
+		expect(areaRows("header")).toEqual(["title", "terms:tags", "bylines"]);
+
+		await openShowIn("Featured");
+		await page.getByRole("menuitemradio", { name: "Header" }).click();
+		await vi.waitFor(() => expect(updates).toHaveLength(1));
+		expect(updates[0]).toEqual({
+			header: ["title", "terms:tags", "bylines", "featured"],
+			panel: [],
+		});
+		await expect.element(row).toHaveTextContent(reason);
+
+		await page.getByRole("button", { name: "Actions for tags" }).click();
+		await page.getByRole("menuitem", { name: "Remove from header" }).click();
+		await vi.waitFor(() => expect(updates).toHaveLength(2));
+		expect(updates[1]).toEqual({ header: ["title", "bylines", "featured"] });
+		await expect.element(row).not.toBeInTheDocument();
 	});
 
 	it("creates a group from a field's Show in menu, renames it keeping its ID, and removes it keeping its fields", async () => {

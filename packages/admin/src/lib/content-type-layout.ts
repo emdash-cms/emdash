@@ -22,7 +22,7 @@ export const LAYOUT_PLACES: readonly LayoutPlace[] = ["header", "page", "panel"]
 export interface LayoutArrangement {
 	readonly title: string | null;
 	readonly body: string | null;
-	/** Field slugs and header parts. */
+	/** Field slugs and header parts, including the parts that don't show. */
 	readonly header: readonly string[];
 	readonly page: readonly EditorLayoutItem[];
 	readonly panel: readonly EditorLayoutItem[];
@@ -49,14 +49,35 @@ export function isLayoutGroup(item: EditorLayoutItem): item is EditorLayoutGroup
 	return typeof item === "object" && item !== null;
 }
 
-export function arrangementFromLayout(layout: ResolvedEditorLayout): LayoutArrangement {
+/**
+ * The arrangement of a resolved layout. A header part the server reports as not shown keeps its
+ * place in `storedHeader`, so an update to the header doesn't drop it.
+ */
+export function arrangementFromLayout(
+	layout: ResolvedEditorLayout,
+	storedHeader: readonly string[] | undefined,
+): LayoutArrangement {
 	return {
 		title: layout.title,
 		body: layout.body,
-		header: layout.header,
+		header: listedHeader(layout, storedHeader),
 		page: layout.page,
 		panel: layout.panel,
 	};
+}
+
+function listedHeader(
+	{ header, notShown }: ResolvedEditorLayout,
+	storedHeader: readonly string[] | undefined,
+): readonly string[] {
+	if (!notShown || !storedHeader) return header;
+	const listed = new Set([...header, ...notShown.map(({ item }) => item)]);
+	return [
+		...new Set([
+			...header.filter((item) => !storedHeader.includes(item)),
+			...storedHeader.filter((item) => listed.has(item)),
+		]),
+	];
 }
 
 export function placeItems(

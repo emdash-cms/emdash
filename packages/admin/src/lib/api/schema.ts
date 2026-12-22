@@ -71,6 +71,8 @@ export interface ResolvedEditorLayout {
 		panel: EditorLayoutSource;
 		body: EditorLayoutSource;
 	};
+	/** Header parts the setting lists that don't show, and why. Absent when they all show. */
+	notShown?: { item: string; reason: string }[];
 }
 
 export interface BlockFieldDefinition {

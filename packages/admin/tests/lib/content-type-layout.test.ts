@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { FieldType } from "../../src/lib/api/schema";
+import type { FieldType, ResolvedEditorLayout } from "../../src/lib/api/schema";
 import {
 	addGroup,
 	addHeaderPart,
 	addableHeaderParts,
+	arrangementFromLayout,
 	currentSlot,
 	editorLayoutUpdate,
 	groupField,
@@ -48,6 +49,36 @@ const LAYOUT: LayoutArrangement = {
 };
 
 const field = (slug: string) => ({ kind: "field", slug }) as const;
+
+describe("arrangementFromLayout", () => {
+	const resolved: ResolvedEditorLayout = {
+		title: "title",
+		body: null,
+		header: ["title", "excerpt", "bylines"],
+		page: ["sku"],
+		panel: [],
+		source: { header: "explicit", page: "default", panel: "default", body: "default" },
+		notShown: [
+			{ item: "terms:genre", reason: "test reason" },
+			{ item: "readingTime", reason: "test reason" },
+		],
+	};
+
+	it("keeps the header parts that don't show where the setting lists them", () => {
+		const stored = ["terms:genre", "title", "excerpt", "readingTime", "bylines"];
+		expect(arrangementFromLayout(resolved, stored).header).toEqual(stored);
+	});
+
+	it("puts a title the setting leaves out first, and skips the names the server ignores", () => {
+		const stored = ["removed_field", "excerpt", "readingTime", "excerpt", "bylines"];
+		expect(arrangementFromLayout(resolved, stored).header).toEqual([
+			"title",
+			"excerpt",
+			"readingTime",
+			"bylines",
+		]);
+	});
+});
 
 describe("layoutSlots", () => {
 	it("offers every place to a field each accepts, including inside groups", () => {
