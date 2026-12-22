@@ -176,7 +176,7 @@ export function ContentSettingsSections({
 							tabs={tabs.map(({ id }) => ({
 								value: id,
 								label: <span className="truncate">{t(TAB_LABELS[id])}</span>,
-								className: "min-w-0 justify-center px-1",
+								className: "min-w-0 justify-center px-0.5",
 								render: (
 									<button
 										type="button"
