@@ -112,7 +112,7 @@ The admin does not store a durable resume token for a WXR import. If a request f
 - Rerunning media is safe for files that were already stored because byte-identical downloads reuse the content hash.
 - Inspect partial schema changes and entries with changed slugs before retrying.
 
-The exporter flow is chunked to fit Worker limits. The browser carries cursors and WordPress-to-EmDash relationship maps between requests. If the browser loses that state, restart the import; skipped entries rebuild the relationship map as the content pages are processed.
+The exporter flow is chunked to fit Worker limits. The browser carries cursors, WordPress-to-EmDash relationship maps, and rewrite tokens between requests. If the browser loses that state, restart the import; skipped entries rebuild the relationship map as the content pages are processed. A custom integration must retain rewrite tokens from all chunks until the media rewrite completes. A failed batch can leave it unclear which metadata requests the server completed, so do not blindly retry with the same tokens; inspect the returned errors and counts, then use the refreshed tokens that were returned.
 
 The separate `emdash import wordpress` CLI writes converted JSON files to an output directory. Its `--resume` option reads `.wp-migration-progress.json` and skips WordPress post and attachment IDs already recorded there. That file-conversion workflow is not the admin database import and does not make admin requests resumable.
 
@@ -161,9 +161,19 @@ Its `data` value contains `success`, `collectionsCreated`, `fieldsCreated`, and 
 `POST /_emdash/api/import/wordpress/execute` accepts `multipart/form-data` with:
 
 - `file`: the WXR file.
-- `config`: a JSON string containing `postTypeMappings`, `skipExisting`, optional `authorMappings`, optional `importSections`, and an optional import-wide `locale`.
+- `config`: a JSON string containing `postTypeMappings`, `skipExisting`, optional `authorMappings`, optional `importSections`, an optional import-wide `locale`, and an optional `rewriteBatchId` UUID. When `rewriteBatchId` is supplied by an authenticated actor, the response includes rewrite tokens for metadata updates to entries created by that import.
 
-Its `data` value contains `success`, `imported`, `skipped`, `errors`, `byCollection`, and optional section and taxonomy summaries. When the request imports password-protected posts, `data` also contains `passwordProtected`, which lists each one as `{ id, collection, title }`.
+A client should generate its own UUID for each independent import and send that same value in the execute configuration and every rewrite request. Reuse a batch ID only for explicitly selected parts of the same split import. Batch IDs are client-chosen labels, not secrets or standalone authorization. Server matching catches mixed requests; the wizard’s explicit continuation and cache isolation decide which earlier grants are carried forward.
+
+```json title="WXR execute configuration"
+{
+  "postTypeMappings": { "post": { "collection": "posts", "enabled": true } },
+  "skipExisting": false,
+  "rewriteBatchId": "11111111-1111-4111-8111-111111111111"
+}
+```
+
+Its `data` value contains `success`, `imported`, `skipped`, `errors`, `byCollection`, and optional section and taxonomy summaries. When the request imports password-protected posts, `data` also contains `passwordProtected`, which lists each one as `{ id, collection, title }`. It can also contain `rewriteTokens`, opaque one-day tokens that authorize metadata updates for entries created by this import. Tokens are bound to the authenticated actor and the supplied batch ID, and their payload covers the entry collection and ID plus its current version. They are signed in chunks of at most 50 entries. For chunked WXR responses, read `data.result.rewriteTokens` from each content chunk; an unchunked WXR response returns `data.rewriteTokens`. Keep tokens from every part or chunk before rewriting media URLs. The admin page creates its own UUID for each independent import. **Import Another File** starts a new batch and clears its token cache; **Continue This Split Import** retains the current batch and cache for the explicitly selected next part. Each refresh renews the one-day validity period; closing the page loses the cache.
 
 ### Copy media
 
@@ -171,13 +181,33 @@ Its `data` value contains `success`, `imported`, `skipped`, `errors`, `byCollect
 
 ### Rewrite media URLs
 
-`POST /_emdash/api/import/wordpress/rewrite-urls` accepts JSON `{ "urlMap": { "old": "new" }, "collections": ["posts"] }`. The optional collection list limits the rewrite. Its `data` value contains updated-entry and rewritten-URL counts plus errors.
+`POST /_emdash/api/import/wordpress/rewrite-urls` accepts JSON with a URL map, an optional collection list, optional `rewriteTokens`, and an optional `metadataOnly` flag:
+
+```json title="Metadata request body"
+{
+  "urlMap": { "https://wordpress.example/uploads/photo.jpg": "/_emdash/api/media/file/01J..." },
+  "collections": ["posts"],
+  "rewriteBatchId": "11111111-1111-4111-8111-111111111111",
+  "rewriteTokens": ["opaque-token-from-import-result"],
+  "metadataOnly": true
+}
+```
+
+Each issued token is valid for one day, is bound to the authenticated actor and batch ID, and covers at most 50 created `collection:id:version` entries. Refreshing it starts another one-day validity period. The admin client sends at most four tokens per `metadataOnly` request; the endpoint does not enforce that token-count limit. Keep custom-client batches small enough for the runtime's request limits. The metadata request must include the matching `rewriteBatchId` and tokens; provided tokens with a missing or mismatched batch ID are ignored and reported, while a URL-only rewrite remains available for legacy callers. The endpoint queries only granted IDs and updates only rows still at the signed version. Each response includes refreshed `rewriteTokens`, with successfully updated entries at their new versions. Changed-version rows are skipped and reported. Immediately replace all consumed tokens with the returned list, even when it is empty, rather than appending old proofs. Invalid or expired tokens are ignored and reported as warnings or errors. There is no overall entry-count cap on signing or token transport.
+
+For a content import, after all metadata-only requests, send the same `urlMap` and optional `collections` once without `rewriteTokens` or `metadataOnly`. This final URL-only pass handles remaining matching entries and preserves metadata on existing rows that were not granted. Do not run it before the metadata requests, because it replaces source URLs needed by later metadata updates. Its response contains updated-entry and rewritten-URL counts plus errors, including rows skipped after a concurrent save. The admin client checkpoints each successful metadata response before the next request and attempts this final pass even if a metadata request fails. Request errors are caught and combined with the other errors, counts, and refreshed tokens instead of throwing and losing the warning. The final URL-only pass does not fill missing dimensions, and its version changes can invalidate a failed batch's old tokens. Normal content imports retain this final URL-only behavior. For batch-only operations, such as an independent media-only WXR import or a media-only part continued from a split import, send only `metadataOnly` requests with the matching batch ID and cached authorized tokens; omit the final pass. A stale, expired, invalid, or unauthorized token must not be handled by falling back to an unscoped URL-only write. The completion step reports **Import Completed with Errors** and shows the acknowledged counts when any content or rewrite errors remain.
+
+### Recover URLs after losing split-import state
+
+Reloading the page, starting an independent import, or changing an entry can make earlier entries ineligible for automatic media-only rewriting. Their WordPress URLs remain unchanged. A trusted operator can perform a deliberate URL-only repair using the `urlMap` returned by the media import and an explicit `collections` list. Send the rewrite request without `rewriteTokens` or `metadataOnly`.
+
+Review the map and affected collections first: this operation can update every matching entry in those collections, including published or edited entries, and URL matching can ignore query strings. It does not restore missing media IDs, dimensions, or placeholders. Use per-entry content updates for that repair.
 
 ### Use the exporter API
 
 `POST /_emdash/api/import/wordpress-plugin/analyze` accepts JSON `{ "url", "token" }`, where `token` is a Base64 Basic Authentication value for a WordPress user and application password. Its `data` value is `{ success: true, analysis }`.
 
-`POST /_emdash/api/import/wordpress-plugin/execute` accepts JSON with `url`, `token`, and `config`. The admin also supplies a `phase` (`content`, `comments`, or `finalize`). Each response contains `done`, an optional next `cursor`, a partial `result`, and a `chunk` object with any updated `idMap`, `translationGroups`, or `commentRoots`. The admin merges the `chunk` values and sends the accumulated maps with the next request.
+`POST /_emdash/api/import/wordpress-plugin/execute` accepts JSON with `url`, `token`, and `config`. The `config` may include the same optional `rewriteBatchId` UUID as the WXR endpoint; tokens are issued only when that ID and an authenticated actor are present. The admin also supplies a `phase` (`content`, `comments`, or `finalize`). Each response contains `done`, an optional next `cursor`, a partial `result`, and a `chunk` object with any updated `idMap`, `translationGroups`, or `commentRoots`. The `result` can include `rewriteTokens`; retain tokens from every response before calling the rewrite endpoint, and replace each consumed token with the refreshed tokens returned by that call. The admin merges the `chunk` values and sends the accumulated maps with the next request.
 
 <Aside type="caution">
   The import endpoints create schema, content, media, and settings. Use the admin workflow unless you need to integrate these exact authenticated contracts, and test an integration against the installed EmDash version.
