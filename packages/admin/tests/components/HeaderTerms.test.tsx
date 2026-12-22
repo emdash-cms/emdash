@@ -1,0 +1,548 @@
+import { Toasty } from "@cloudflare/kumo";
+import * as React from "react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+
+import { HeaderTerms } from "../../src/components/editor-layout/HeaderTerms";
+import { TaxonomySidebar } from "../../src/components/TaxonomySidebar";
+import { whenOutsideValuesUnfocused } from "../../src/lib/co-editing/outside-values";
+import { EntryTermsProvider, type NewEntryTerms } from "../../src/lib/entry-terms";
+import type { TaxonomyDef, TaxonomyTerm } from "../../src/lib/taxonomy-queries";
+import { render } from "../utils/render.tsx";
+
+vi.mock("../../src/lib/api/client.js", async () => {
+	const actual = await vi.importActual("../../src/lib/api/client.js");
+	return { ...actual, apiFetch: vi.fn() };
+});
+
+import { apiFetch } from "../../src/lib/api/client.js";
+
+function taxonomy(name: string, labels: [string, string], hierarchical = false): TaxonomyDef {
+	return {
+		id: `tax_${name}`,
+		name,
+		label: labels[0],
+		labelSingular: labels[1],
+		hierarchical,
+		collections: ["posts"],
+	};
+}
+
+const TAGS = taxonomy("tag", ["Tags", "Tag"]);
+const CATEGORIES = taxonomy("category", ["Categories", "Category"], true);
+const SERIES = taxonomy("series", ["Series", "Series"]);
+
+function term(label: string, children: TaxonomyTerm[] = []): TaxonomyTerm {
+	const slug = label.toLowerCase();
+	return {
+		id: `term_${slug}`,
+		name: "",
+		slug,
+		label,
+		parentId: null,
+		children,
+		locale: "en",
+		translationGroup: `term_${slug}`,
+	};
+}
+
+const [ALPHA, BETA, GAMMA, DELTA] = ["Alpha", "Beta", "Gamma", "Delta"].map((label) => term(label));
+
+const flat = (terms: TaxonomyTerm[]): TaxonomyTerm[] =>
+	terms.flatMap((entry) => [entry, ...flat(entry.children)]);
+
+function json(data: unknown, status = 200) {
+	return new Response(JSON.stringify(status < 400 ? { data } : { error: data }), {
+		status,
+		headers: { "Content-Type": "application/json" },
+	});
+}
+
+/** The entry `post_1` and its site's taxonomies, answering as the content and taxonomy routes do. */
+function serve({
+	taxonomies = [TAGS],
+	terms = { tag: [ALPHA!, BETA!, GAMMA!, DELTA!] },
+	assigned = {},
+}: {
+	taxonomies?: TaxonomyDef[];
+	terms?: Record<string, TaxonomyTerm[]>;
+	assigned?: Record<string, TaxonomyTerm[]>;
+} = {}) {
+	const server = {
+		assigned: { ...assigned },
+		saves: [] as { taxonomy: string; termIds: string[]; expected?: string[] }[],
+		created: [] as { taxonomy: string; label: string }[],
+		listReads: [] as string[],
+		/** Awaited before a save is answered. */
+		beforeSave: undefined as ((count: number) => Promise<void> | void) | undefined,
+		/** The names that can't be created. */
+		refuse: [] as string[],
+		/** Answers the next save, instead of saving it. */
+		refuseSave: undefined as (() => Response) | undefined,
+	};
+	vi.mocked(apiFetch).mockImplementation(async (input: unknown, init?: RequestInit) => {
+		const { pathname } = new URL(String(input), "http://localhost");
+		const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+		if (pathname === "/_emdash/api/taxonomies") return json({ taxonomies });
+		const list = /^\/_emdash\/api\/taxonomies\/(\w+)\/terms$/.exec(pathname)?.[1];
+		if (list && init?.method === "POST") {
+			if (server.refuse.includes(body.label)) {
+				return json({ code: "TERM_CREATE_ERROR", message: `No ${body.label}` }, 500);
+			}
+			const created = term(body.label);
+			server.created.push({ taxonomy: list, label: body.label });
+			terms = { ...terms, [list]: [...(terms[list] ?? []), created] };
+			return json({ term: created });
+		}
+		if (list) {
+			server.listReads.push(list);
+			return json({ terms: terms[list] ?? [] });
+		}
+		const name = /^\/_emdash\/api\/content\/posts\/post_1\/terms\/(\w+)$/.exec(pathname)?.[1];
+		if (!name) throw new Error(`Unexpected request to ${pathname}`);
+		const current = () => server.assigned[name] ?? [];
+		if (init?.method === "POST") {
+			server.saves.push({ taxonomy: name, ...body });
+			await server.beforeSave?.(server.saves.length);
+			if (server.refuseSave) {
+				const answer = server.refuseSave();
+				server.refuseSave = undefined;
+				return answer;
+			}
+			const stored = current().map((entry) => entry.id);
+			if (body.expected.toSorted().join() !== stored.toSorted().join()) {
+				return json({ code: "LIST_CONFLICT", message: "The terms changed" }, 409);
+			}
+			const known = flat(terms[name] ?? []);
+			server.assigned[name] = body.termIds.map((id: string) =>
+				known.find((entry) => entry.id === id)!,
+			);
+		}
+		return json({
+			terms: current(),
+			unresolved: [],
+			entryLocale: "en",
+			defaultLocale: "en",
+			implicitDefaultLocale: true,
+		});
+	});
+	return server;
+}
+
+/** Holds a save until `release`. */
+function hold() {
+	let release: () => void = () => undefined;
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	return { held, release };
+}
+
+function Editor({
+	entryId = "post_1",
+	taxonomy: shownTaxonomy = null,
+	canEdit = true,
+	canManageTaxonomies = true,
+	panel = true,
+	isLive = false,
+	onChange,
+}: {
+	entryId?: string | null;
+	taxonomy?: string | null;
+	canEdit?: boolean;
+	canManageTaxonomies?: boolean;
+	panel?: boolean;
+	isLive?: boolean;
+	onChange?: (taxonomy: string, terms: readonly TaxonomyTerm[]) => void;
+}) {
+	return (
+		<Toasty>
+			<EntryTermsProvider
+				collection="posts"
+				entryId={entryId ?? undefined}
+				canEdit={canEdit}
+				canManageTaxonomies={canManageTaxonomies}
+				isLive={isLive}
+				onChange={onChange}
+			>
+				<div data-testid="header">
+					<HeaderTerms taxonomy={shownTaxonomy} variant="line" />
+				</div>
+				<div data-testid="panel">
+					{panel && (
+						<TaxonomySidebar
+							collection="posts"
+							entryId={entryId ?? undefined}
+							canManageTaxonomies={canManageTaxonomies}
+						/>
+					)}
+				</div>
+			</EntryTermsProvider>
+		</Toasty>
+	);
+}
+
+type Screen = Awaited<ReturnType<typeof render>>;
+
+/** The chips one view shows, by the names of their remove buttons. */
+function chips(screen: Screen, view: "header" | "panel"): string[] {
+	return Array.from(
+		screen.getByTestId(view).element().querySelectorAll('button[aria-label^="Remove "]'),
+		(button) => button.getAttribute("aria-label")!.slice("Remove ".length),
+	);
+}
+
+async function expectChips(screen: Screen, names: string[]) {
+	await vi.waitFor(() => {
+		expect(chips(screen, "header")).toEqual(names);
+		expect(chips(screen, "panel")).toEqual(names);
+	});
+}
+
+async function openMenu(screen: Screen, name: string) {
+	await screen.getByTestId("header").getByRole("combobox", { name }).click();
+	const input = screen.getByRole("dialog").getByRole("combobox");
+	await expect.element(input).toHaveFocus();
+	return input;
+}
+
+describe("HeaderTerms", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("shows a change made in one place in the other while its save is still on its way", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		const { held, release } = hold();
+		server.beforeSave = () => held;
+		const screen = await render(<Editor />);
+		await expectChips(screen, ["Alpha"]);
+
+		await openMenu(screen, "Add tag");
+		await screen.getByRole("option", { name: "Beta" }).click();
+		expect(chips(screen, "header")).toEqual(["Alpha", "Beta"]);
+		expect(chips(screen, "panel")).toEqual(["Alpha", "Beta"]);
+		await userEvent.keyboard("{Escape}");
+
+		await screen.getByTestId("panel").getByRole("button", { name: "Remove Alpha" }).click();
+		expect(chips(screen, "header")).toEqual(["Beta"]);
+		expect(chips(screen, "panel")).toEqual(["Beta"]);
+
+		release();
+		await vi.waitFor(() => expect(server.assigned.tag).toEqual([BETA]));
+		await expectChips(screen, ["Beta"]);
+	});
+
+	it("saves changes made in both places during a save with one more request", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		const { held, release } = hold();
+		server.beforeSave = (count) => (count === 1 ? held : undefined);
+		const screen = await render(<Editor />);
+		await expectChips(screen, ["Alpha"]);
+
+		await openMenu(screen, "Add tag");
+		await screen.getByRole("option", { name: "Beta" }).click();
+		await vi.waitFor(() => expect(server.saves).toHaveLength(1));
+		await screen.getByRole("option", { name: "Gamma" }).click();
+		await screen.getByRole("option", { name: "Delta" }).click();
+		await userEvent.keyboard("{Escape}");
+		await screen.getByTestId("panel").getByRole("button", { name: "Remove Alpha" }).click();
+		release();
+
+		await vi.waitFor(() => expect(server.assigned.tag).toEqual([BETA, GAMMA, DELTA]));
+		expect(server.saves).toEqual([
+			{ taxonomy: "tag", termIds: ["term_alpha", "term_beta"], expected: ["term_alpha"] },
+			{
+				taxonomy: "tag",
+				termIds: ["term_beta", "term_gamma", "term_delta"],
+				expected: ["term_alpha", "term_beta"],
+			},
+		]);
+	});
+
+	it("keeps another editor's term in both places when the save meets it", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		server.beforeSave = (count) => {
+			if (count === 1) server.assigned.tag = [ALPHA!, GAMMA!];
+		};
+		const screen = await render(<Editor />);
+		await expectChips(screen, ["Alpha"]);
+
+		await openMenu(screen, "Add tag");
+		await screen.getByRole("option", { name: "Beta" }).click();
+
+		await vi.waitFor(() =>
+			expect(server.assigned.tag?.map((entry) => entry.id).toSorted()).toEqual([
+				"term_alpha",
+				"term_beta",
+				"term_gamma",
+			]),
+		);
+		await expectChips(screen, ["Alpha", "Beta", "Gamma"]);
+		expect(screen.getByText("The terms changed").query()).toBeNull();
+	});
+
+	it("goes back to the entry's terms in both places when a save fails", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!, BETA!] } });
+		server.refuseSave = () => json({ code: "TERMS_SET_ERROR", message: "No room" }, 500);
+		const screen = await render(<Editor />);
+		await expectChips(screen, ["Alpha", "Beta"]);
+
+		await screen.getByTestId("header").getByRole("button", { name: "Remove Alpha" }).click();
+		await expect.element(screen.getByText("No room")).toBeInTheDocument();
+		await expectChips(screen, ["Alpha", "Beta"]);
+
+		// The failed change is gone, so the next one is sent alone.
+		await screen.getByTestId("panel").getByRole("button", { name: "Remove Beta" }).click();
+		await vi.waitFor(() => expect(server.assigned.tag).toEqual([ALPHA]));
+		await expectChips(screen, ["Alpha"]);
+	});
+
+	it("finishes a save, and what was queued behind it, after the panel closes", async () => {
+		const server = serve();
+		const { held, release } = hold();
+		server.beforeSave = (count) => (count === 1 ? held : undefined);
+		const screen = await render(<Editor />);
+
+		await screen.getByRole("button", { name: "Choose Tags" }).click();
+		await screen.getByRole("checkbox", { name: "Alpha" }).click();
+		await vi.waitFor(() => expect(server.saves).toHaveLength(1));
+		await screen.getByRole("checkbox", { name: "Beta" }).click();
+		await screen.rerender(<Editor panel={false} />);
+		expect(chips(screen, "header")).toEqual(["Alpha", "Beta"]);
+		release();
+
+		await vi.waitFor(() => expect(server.assigned.tag).toEqual([ALPHA, BETA]));
+		await screen.rerender(<Editor />);
+		await expectChips(screen, ["Alpha", "Beta"]);
+	});
+
+	it("reads a taxonomy's terms once, when its menu first opens", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		const screen = await render(<Editor panel={false} />);
+		await expect.element(screen.getByRole("button", { name: "Remove Alpha" })).toBeInTheDocument();
+		expect(server.listReads).toEqual([]);
+
+		await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		await userEvent.keyboard("{Escape}");
+		await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		expect(server.listReads).toEqual(["tag"]);
+	});
+
+	it("counts as being edited from the menu's opening until focus leaves the chips", async () => {
+		serve({ assigned: { tag: [ALPHA!] } });
+		const screen = await render(<Editor panel={false} />);
+		await openMenu(screen, "Add tag");
+		const unfocused = vi.fn();
+		void whenOutsideValuesUnfocused(["terms"]).then(unfocused);
+
+		await userEvent.keyboard("{Escape}");
+		const trigger = screen.getByTestId("header").getByRole("combobox", { name: "Add tag" });
+		await expect.element(trigger).toHaveFocus();
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(unfocused).not.toHaveBeenCalled();
+
+		trigger.element().blur();
+		await vi.waitFor(() => expect(unfocused).toHaveBeenCalled());
+	});
+
+	it("creates and chooses a term from the header", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		const screen = await render(<Editor />);
+		const input = await openMenu(screen, "Add tag");
+		await input.fill("Epsilon");
+		await screen.getByRole("option", { name: "Create “Epsilon”" }).click();
+
+		await expectChips(screen, ["Alpha", "Epsilon"]);
+		expect(server.created).toEqual([{ taxonomy: "tag", label: "Epsilon" }]);
+		await vi.waitFor(() =>
+			expect(server.saves).toEqual([
+				{
+					taxonomy: "tag",
+					termIds: ["term_alpha", "term_epsilon"],
+					expected: ["term_alpha"],
+				},
+			]),
+		);
+	});
+
+	it("adds several comma-separated terms at once, creating the ones that don't exist", async () => {
+		const server = serve();
+		server.refuse = ["Zeta"];
+		const screen = await render(<Editor />);
+		const input = await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		await input.fill("beta, Epsilon, Zeta");
+		await screen.getByRole("option", { name: "Add Beta, Epsilon, and Zeta" }).click();
+
+		await expectChips(screen, ["Beta", "Epsilon"]);
+		expect(server.created).toEqual([{ taxonomy: "tag", label: "Epsilon" }]);
+		await expect.element(screen.getByText("Failed to create Zeta")).toBeInTheDocument();
+		// What is left to do stays in the search field to try again.
+		await expect.element(input).toHaveValue("beta, Epsilon, Zeta");
+	});
+
+	it("doesn't offer to create a term without the permission", async () => {
+		serve();
+		const screen = await render(<Editor canManageTaxonomies={false} />);
+		const input = await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		await input.fill("Bet");
+		await expect.element(screen.getByRole("option")).toHaveTextContent("Beta");
+		await input.fill("Epsilon");
+		await expect.element(screen.getByText("No matches")).toBeInTheDocument();
+		expect(screen.getByRole("option").elements()).toHaveLength(0);
+	});
+
+	it("shows terms without controls to someone who can't edit the entry", async () => {
+		serve({ assigned: { tag: [ALPHA!] } });
+		const screen = await render(<Editor canEdit={false} panel={false} />);
+		const header = screen.getByTestId("header");
+		await expect.element(header.getByText("Alpha")).toBeInTheDocument();
+		expect(header.getByRole("button").elements()).toHaveLength(0);
+		expect(header.getByRole("combobox").elements()).toHaveLength(0);
+	});
+
+	describe("with two taxonomies on one line", () => {
+		const site = {
+			taxonomies: [CATEGORIES, TAGS],
+			terms: { category: [term("Travel", [term("France")])], tag: [ALPHA!, BETA!] },
+		};
+
+		it("saves each term to its own taxonomy and keeps the chips before it in place", async () => {
+			const server = serve({ ...site, assigned: { tag: [ALPHA!] } });
+			const screen = await render(<Editor />);
+			await openMenu(screen, "Add category or tag");
+
+			const groups = screen.getByRole("dialog").getByRole("group");
+			await expect.element(groups.first()).toHaveTextContent("CategoriesTravelFrance");
+			await expect.element(groups.nth(1)).toHaveTextContent("TagsAlphaBeta");
+
+			await screen.getByRole("option", { name: "France" }).click();
+			await screen.getByRole("option", { name: "Beta" }).click();
+			expect(chips(screen, "header")).toEqual(["Alpha", "France", "Beta"]);
+			await vi.waitFor(() =>
+				expect(server.saves).toEqual([
+					{ taxonomy: "category", termIds: ["term_france"], expected: [] },
+					{
+						taxonomy: "tag",
+						termIds: ["term_alpha", "term_beta"],
+						expected: ["term_alpha"],
+					},
+				]),
+			);
+		});
+
+		it("confirms a burst of changes to a live entry once, naming both taxonomies", async () => {
+			const server = serve(site);
+			const screen = await render(<Editor isLive />);
+			await openMenu(screen, "Add category or tag");
+			for (const name of ["Travel", "France", "Alpha", "Beta"]) {
+				await screen.getByRole("option", { name }).click();
+			}
+			await expect.element(screen.getByText("Categories and Tags updated")).toBeInTheDocument();
+			await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(2));
+			expect(
+				screen
+					.getByText("Saved immediately; term changes do not wait for Publish changes.")
+					.elements(),
+			).toHaveLength(1);
+		});
+
+		it("says where each new term goes, flat taxonomies first", async () => {
+			const server = serve(site);
+			const screen = await render(<Editor />);
+			const input = await openMenu(screen, "Add category or tag");
+			await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+			await input.fill("Paris");
+			const options = screen.getByRole("option");
+			await expect.element(options.first()).toHaveAccessibleName(/^Create “Paris”.*Tags$/);
+			await expect.element(options.nth(1)).toHaveAccessibleName(/^Create “Paris”.*Categories$/);
+			await options.nth(1).click();
+			await vi.waitFor(() =>
+				expect(server.assigned.category?.map(({ label }) => label)).toEqual(["Paris"]),
+			);
+			expect(server.assigned.tag).toBeUndefined();
+
+			// A name one taxonomy has can still be new to the other.
+			await input.fill("Travel");
+			await expect
+				.element(screen.getByRole("option", { name: /^Create “Travel”.*Tags$/ }))
+				.toBeInTheDocument();
+			expect(screen.getByRole("option", { name: /^Create.*Categories$/ }).query()).toBeNull();
+		});
+	});
+
+	it("names the prompt after the taxonomies it adds to", async () => {
+		serve({ taxonomies: [CATEGORIES, TAGS, SERIES], terms: {} });
+		const screen = await render(<Editor panel={false} />);
+		const header = screen.getByTestId("header");
+		await expect.element(header.getByText("Add terms")).toBeInTheDocument();
+		await screen.rerender(<Editor panel={false} taxonomy="category" />);
+		await expect.element(header.getByText("Add category")).toBeInTheDocument();
+	});
+
+	it("keeps an unsaved entry's terms in both places and reports them", async () => {
+		const server = serve();
+		let draft: NewEntryTerms = {};
+		const screen = await render(
+			<Editor
+				entryId={null}
+				onChange={(name, terms) => {
+					draft = { ...draft, [name]: terms };
+				}}
+			/>,
+		);
+		const input = await openMenu(screen, "Add tag");
+		await screen.getByRole("option", { name: "Beta" }).click();
+		await input.fill("Epsilon");
+		await screen.getByRole("option", { name: "Create “Epsilon”" }).click();
+		await expectChips(screen, ["Beta", "Epsilon"]);
+		await userEvent.keyboard("{Escape}");
+		await screen.getByTestId("panel").getByRole("button", { name: "Remove Beta" }).click();
+
+		await expectChips(screen, ["Epsilon"]);
+		expect(draft.tag?.map(({ slug }) => slug)).toEqual(["epsilon"]);
+		expect(server.saves).toEqual([]);
+	});
+
+	it("doesn't re-render as the page around it does", async () => {
+		serve({ assigned: { tag: [ALPHA!] } });
+		const rendered = vi.fn();
+		const views = (
+			<React.Profiler id="terms" onRender={rendered}>
+				<HeaderTerms taxonomy={null} variant="line" />
+				<TaxonomySidebar collection="posts" entryId="post_1" canManageTaxonomies />
+			</React.Profiler>
+		);
+		function Page({ text }: { text: string }) {
+			return (
+				<Toasty>
+					<p>{text}</p>
+					<EntryTermsProvider
+						collection="posts"
+						entryId="post_1"
+						canEdit
+						canManageTaxonomies
+						isLive
+						onChange={() => text}
+					>
+						{views}
+					</EntryTermsProvider>
+				</Toasty>
+			);
+		}
+		const screen = await render(<Page text="a" />);
+		await expect
+			.element(screen.getByRole("button", { name: "Remove Alpha" }).first())
+			.toBeInTheDocument();
+		await vi.waitFor(() => expect(vi.mocked(apiFetch)).toHaveBeenCalledTimes(3));
+		await new Promise(requestAnimationFrame);
+		rendered.mockClear();
+		await screen.rerender(<Page text="ab" />);
+		await expect.element(screen.getByText("ab")).toBeInTheDocument();
+		expect(rendered).not.toHaveBeenCalled();
+	});
+});

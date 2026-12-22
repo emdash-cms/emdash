@@ -44,6 +44,8 @@ export interface EntryTerms {
 	readonly selectedIds: ReadonlySet<string>;
 	/** The chosen terms this locale can show, in the order they were chosen. */
 	readonly chosen: readonly TaxonomyTerm[];
+	/** Orders terms from several taxonomies by when they were added; 0 is the entry as it opened. */
+	readonly additions: ReadonlyMap<string, number>;
 	/** The assignments this locale can't show, until they are removed. */
 	readonly unresolved: readonly UnresolvedAssignment[];
 	/** The entry's locale, as the server resolved it. */
@@ -93,12 +95,14 @@ function assignedIds({
 }
 
 /** `next` with the ids `shown` already has kept in their places, so nothing on screen moves. */
-export function keepPlaces(shown: readonly string[], next: readonly string[]): string[] {
+function keepPlaces(shown: readonly string[], next: readonly string[]): string[] {
 	const wanted = new Set(next);
 	const placed = shown.filter((id) => wanted.has(id));
 	const seen = new Set(placed);
 	return [...placed, ...next.filter((id) => !seen.has(id))];
 }
+
+let lastAddition = 0;
 
 /**
  * One entry's terms in one taxonomy. It outlives the components that show it, so a save on its
@@ -113,6 +117,7 @@ class EntryTermsStore implements EntryTermsActions {
 	readonly #listeners = new Set<() => void>();
 	/** Every term seen on the entry, chosen or created, which names it before the lists reload. */
 	readonly #known = new Map<string, TaxonomyTerm>();
+	readonly #additions = new Map<string, number>();
 	#stopReading: (() => void) | null = null;
 	#latest: EntryTermsResponse | undefined;
 	#readFailed = false;
@@ -158,7 +163,9 @@ class EntryTermsStore implements EntryTermsActions {
 		const next = this.#shown.filter((id) => !removed.has(id));
 		for (const term of add) {
 			this.#known.set(term.id, term);
-			if (!next.includes(term.id)) next.push(term.id);
+			if (next.includes(term.id)) continue;
+			next.push(term.id);
+			this.#additions.set(term.id, ++lastAddition);
 		}
 		const before = this.#shown;
 		if (next.length === before.length && next.every((id, index) => id === before[index])) return;
@@ -257,7 +264,7 @@ class EntryTermsStore implements EntryTermsActions {
 	#keepSaved(saved: readonly string[]): void {
 		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
 		if (!entryId) return;
-		this.#show(keepPlaces(this.#shown, saved));
+		this.#showNew(keepPlaces(this.#shown, saved));
 		// A component that mounts before the refetch lands starts from what was saved.
 		const savedIds = new Set(saved);
 		const queryKey = entryTermsKey(collection, entryId, taxonomy, entryLocale);
@@ -290,8 +297,14 @@ class EntryTermsStore implements EntryTermsActions {
 		const result = this.#observer?.getCurrentResult();
 		if (!result) return;
 		if (result.data && result.data !== this.#latest) {
+			const opening = this.#latest === undefined;
 			this.#learn(result.data);
-			this.#show(keepPlaces(this.#shown, this.#saver.adopt(assignedIds(result.data), this.#shown)));
+			const next = keepPlaces(
+				this.#shown,
+				this.#saver.adopt(assignedIds(result.data), this.#shown),
+			);
+			if (opening) for (const id of next) if (!this.#additions.has(id)) this.#additions.set(id, 0);
+			this.#showNew(next);
 		} else if (result.isError !== this.#readFailed) {
 			this.#readFailed = result.isError;
 			this.#show(this.#shown);
@@ -301,6 +314,12 @@ class EntryTermsStore implements EntryTermsActions {
 	#learn(latest: EntryTermsResponse): void {
 		this.#latest = latest;
 		for (const term of latest.terms) this.#known.set(term.id, term);
+	}
+
+	/** Shows ids that may include another editor's terms, which go after the ones already here. */
+	#showNew(ids: readonly string[]): void {
+		for (const id of ids) if (!this.#additions.has(id)) this.#additions.set(id, ++lastAddition);
+		this.#show(ids);
 	}
 
 	#show(ids: readonly string[]): void {
@@ -314,6 +333,7 @@ class EntryTermsStore implements EntryTermsActions {
 		return {
 			selectedIds,
 			chosen: this.#shown.flatMap((id) => this.#known.get(id) ?? []),
+			additions: new Map(this.#additions),
 			unresolved: (this.#latest?.unresolved ?? NO_ASSIGNMENTS).filter(({ translations }) =>
 				selectedIds.has(translations[0]?.id ?? ""),
 			),
@@ -377,14 +397,22 @@ export function EntryTermsProvider({
 	const changed = useStableCallback((taxonomy: string, terms: readonly TaxonomyTerm[]) =>
 		onChange?.(taxonomy, terms),
 	);
-	const lastSavedRef = React.useRef(new Map<string, number>());
+	const burstRef = React.useRef({ lastSave: -Infinity, taxonomies: [] as string[], toast: "" });
 	const saved = useStableCallback((taxonomy: string) => {
+		const burst = burstRef.current;
 		const now = Date.now();
-		const sameBurst = now - (lastSavedRef.current.get(taxonomy) ?? -Infinity) < BURST_MS;
-		lastSavedRef.current.set(taxonomy, now);
-		if (!isLive || sameBurst) return;
-		toastManager.add({
-			title: t`${taxonomyLabel(taxonomy)} updated`,
+		if (now - burst.lastSave >= BURST_MS) burst.taxonomies = [];
+		burst.lastSave = now;
+		if (!isLive || burst.taxonomies.includes(taxonomy)) return;
+		burst.taxonomies.push(taxonomy);
+		const labels = new Intl.ListFormat(lingui.locale, { type: "conjunction" });
+		const title = t`${labels.format(burst.taxonomies.map(taxonomyLabel))} updated`;
+		if (burst.taxonomies.length > 1) {
+			toastManager.update(burst.toast, { title });
+			return;
+		}
+		burst.toast = toastManager.add({
+			title,
 			description: t`Saved immediately; term changes do not wait for Publish changes.`,
 		});
 	});
