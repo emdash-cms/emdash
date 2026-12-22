@@ -1230,7 +1230,7 @@ msgstr "• Berkas diunduh dari situs WordPress Anda"
 
 #: packages/admin/src/components/WordPressImport.tsx:2254
 msgid "• Only unchanged entries created in this split import will be updated"
-msgstr "• Hanya entri yang belum berubah dibuat di impor pemisahan ini akan diperbarui"
+msgstr "• Hanya entri yang belum berubah dan dibuat dalam impor terbagi ini yang akan diperbarui"
 
 #: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
@@ -4222,7 +4222,7 @@ msgstr "Lanjutkan di {handoverHost}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2630
 msgid "Continue This Split Import"
-msgstr "Lanjutkan Impor Pemisahan Ini"
+msgstr "Lanjutkan Impor Terbagi Ini"
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -15140,7 +15140,7 @@ msgstr "Mulai impor baru"
 
 #: packages/admin/src/components/WordPressImport.tsx:2621
 msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
-msgstr "Mulai impor independen, atau lanjutkan hanya batch ini dengan bagian ekspor terpercaya yang sama yang lain."
+msgstr "Mulai impor independen, atau lanjutkan batch ini hanya dengan bagian lain dari ekspor tepercaya yang sama."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
