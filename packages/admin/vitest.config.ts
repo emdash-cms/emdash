@@ -20,6 +20,7 @@ export default defineConfig({
 	resolve: { dedupe: ["react", "react-dom"] },
 	optimizeDeps: {
 		include: [
+			"@cloudflare/kumo/primitives/combobox",
 			"@cloudflare/kumo/primitives/scroll-area",
 			"@codemirror/autocomplete",
 			"@codemirror/commands",
