@@ -68,12 +68,7 @@ import type { BylineFormValues } from "./BylineFormDialog.js";
 import { SyncStatus, type SyncProblem } from "./co-editing/SyncStatus.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import type { CurrentUserInfo } from "./ContentEditor.js";
-import {
-	ContentSettingsSection,
-	ContentSettingsSections,
-	useSettingsTab,
-	type SettingsReveal,
-} from "./ContentSettingsSections.js";
+import { ContentSettingsSection, ContentSettingsSections } from "./ContentSettingsSections.js";
 import { ContentStatusIcon } from "./ContentStatusBadge.js";
 import { LayoutPanelFields } from "./editor-layout/EditorFieldRenderContext.js";
 import { DocumentOutline } from "./editor/DocumentOutline";
@@ -886,9 +881,11 @@ export interface ContentSettingsPanelProps {
 	layoutSections?: readonly PanelSection[];
 	/** Sections shown even when the user hid them. Keep the identity stable. */
 	shownSections?: ReadonlySet<string>;
-	/** Opens the tab that holds a section, once per token. Keep the identity stable. */
-	reveal?: SettingsReveal | null;
-	/** Reports the tab that is open. */
+	/** The chosen tab. Null, or a tab this entry doesn't have, opens the first one. */
+	tab: EditorTabId | null;
+	/** Chooses a tab. Keep the identity stable. */
+	onTabSelect: (tab: EditorTabId) => void;
+	/** Reports the tab that is open. Keep the identity stable. */
 	onTabShown?: (tab: EditorTabId) => void;
 	/** The phone sheet's close button, which shares the tabs' row. Keep the identity stable. */
 	closeButton?: React.ReactNode;
@@ -962,7 +959,8 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	room = null,
 	layoutSections = NO_LAYOUT_SECTIONS,
 	shownSections,
-	reveal = null,
+	tab,
+	onTabSelect,
 	onTabShown,
 	closeButton,
 	readOnly,
@@ -971,7 +969,6 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
 	const sectionHeadingId = React.useId();
-	const [tab, setTab] = useSettingsTab(reveal);
 	const revisionView = useRevisionViewContext();
 	const viewingRevision = Boolean(revisionView?.viewingId);
 	const extensionSections = React.useMemo(
@@ -1069,7 +1066,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 				shown={shownSections}
 				disabled={readOnly}
 				tab={tab}
-				onTabSelect={setTab}
+				onTabSelect={onTabSelect}
 				onTabShown={onTabShown}
 				headerEnd={closeButton}
 				footer={

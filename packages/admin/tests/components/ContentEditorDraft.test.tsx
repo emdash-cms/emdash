@@ -521,19 +521,6 @@ describe("trusted panel draft access", () => {
 		expect(props.onAutosave).not.toHaveBeenCalled();
 	});
 
-	it("saves a seo.title patch at once before the SEO tab was open, and shows it there", async () => {
-		const onSeoChange = vi.fn();
-		const { screen } = await renderTrusted({ hasSeo: true, onSeoChange });
-
-		expect(
-			patchCurrent(currentDraft(), [{ op: "set", field: "seo.title", value: "Hola" }]),
-		).toEqual({ ok: true });
-		expect(onSeoChange).toHaveBeenCalledExactlyOnceWith({ title: "Hola" });
-
-		await openSeo(screen);
-		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
-	});
-
 	it("saves a seo.title patch at once while the block sidebar is open, and shows it after", async () => {
 		const onSeoChange = vi.fn();
 		const { screen } = await renderTrusted({ hasSeo: true, onSeoChange });

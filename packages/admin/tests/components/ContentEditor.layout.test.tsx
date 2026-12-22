@@ -873,6 +873,61 @@ describe("personal sidebar layout", () => {
 	});
 });
 
+describe("settings panel tabs", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title"],
+		panel: ["note"],
+	});
+	const fields: Record<string, FieldDescriptor> = {
+		title: FIELDS.title!,
+		content: FIELDS.content!,
+		note: { ...FIELDS.note!, required: true },
+	};
+
+	it("keeps the open tab when the screen gets too narrow for the panel", async () => {
+		onTestFinished(() => page.viewport(1280, 800));
+		const screen = await renderEditor(layout, { fields });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+
+		await page.viewport(800, 800);
+		await screen.getByRole("button", { name: "Show settings" }).click();
+
+		await expect
+			.element(screen.getByRole("tab", { name: "Outline" }))
+			.toHaveAttribute("aria-selected", "true");
+	});
+
+	it("opens the tab of a field that stops a save", async () => {
+		const screen = await renderEditor(layout, { fields });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		const note = screen.getByLabelText("Internal note", { exact: true });
+		await expect.element(note).not.toBeVisible();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(note).toBeVisible();
+		await expect.element(note).toHaveFocus();
+	});
+
+	it("has no outline of a body that can't be edited", async () => {
+		const body = {
+			...paragraph("a", "Text"),
+			children: [{ _type: "span", _key: "a-s", text: "Text", marks: ["sparkle"] }],
+		};
+		const screen = await renderEditor(layout, {
+			fields,
+			item: makeItem({ data: { title: "My Post", note: "Kept", content: [body] } }),
+		});
+
+		await expect.element(screen.getByText("This content cannot be edited safely")).toBeVisible();
+		await expect.element(screen.getByRole("tab", { name: "Outline" })).not.toBeInTheDocument();
+		await expect.element(screen.getByRole("textbox", { name: "Internal note" })).toBeVisible();
+	});
+});
+
 describe("validation in display order", () => {
 	const layout = resolvedLayout({
 		title: "title",

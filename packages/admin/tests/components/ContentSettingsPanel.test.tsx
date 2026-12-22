@@ -17,6 +17,7 @@ import {
 	type EditorActionsProps,
 } from "../../src/components/ContentSettingsPanel";
 import type { BlockSidebarPanel } from "../../src/components/PortableTextEditor";
+import type { EditorTabId } from "../../src/lib/admin-layout.js";
 import {
 	fetchRevisionEditors,
 	type AdminManifest,
@@ -180,6 +181,14 @@ function sectionIds(container: HTMLElement): string[] {
 	);
 }
 
+type SettingsPanelProps = Omit<ContentSettingsPanelProps, "tab" | "onTabSelect">;
+
+/** The panel with the tab its owner keeps. */
+function SettingsPanel(props: SettingsPanelProps) {
+	const [tab, setTab] = React.useState<EditorTabId | null>(null);
+	return <ContentSettingsPanel {...props} tab={tab} onTabSelect={setTab} />;
+}
+
 type PanelScreen = Awaited<ReturnType<typeof render>>;
 
 function tabNames(screen: PanelScreen): string[] {
@@ -193,9 +202,7 @@ async function openTab(screen: PanelScreen, name: string) {
 	await screen.getByRole("tab", { name, exact: true }).click();
 }
 
-function makePanelProps(
-	overrides: Partial<ContentSettingsPanelProps> = {},
-): ContentSettingsPanelProps {
+function makePanelProps(overrides: Partial<SettingsPanelProps> = {}): SettingsPanelProps {
 	return {
 		collection: "posts",
 		item: makeItem(),
@@ -238,7 +245,7 @@ describe("ContentSettingsPanel", () => {
 	});
 
 	it("opens the outline, SEO and revisions as tabs, and keeps every other section in Details", async () => {
-		const screen = await render(<ContentSettingsPanel {...makePanelProps()} />);
+		const screen = await render(<SettingsPanel {...makePanelProps()} />);
 
 		expect(tabNames(screen)).toEqual(["Details", "Outline", "SEO", "Revisions"]);
 		const details = screen.getByRole("tabpanel", { name: "Details" });
@@ -271,7 +278,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("goes back to the tab that was open when a block's panel closes", async () => {
 		const props = makePanelProps();
-		const screen = await render(<ContentSettingsPanel {...props} />);
+		const screen = await render(<SettingsPanel {...props} />);
 		await openTab(screen, "SEO");
 
 		const blockSidebarPanel: BlockSidebarPanel = {
@@ -282,18 +289,16 @@ describe("ContentSettingsPanel", () => {
 			onDelete: vi.fn(),
 			onClose: vi.fn(),
 		};
-		await screen.rerender(
-			<ContentSettingsPanel {...props} blockSidebarPanel={blockSidebarPanel} />,
-		);
+		await screen.rerender(<SettingsPanel {...props} blockSidebarPanel={blockSidebarPanel} />);
 		await expect.element(screen.getByTestId("image-detail-panel")).toBeVisible();
-		await screen.rerender(<ContentSettingsPanel {...props} />);
+		await screen.rerender(<SettingsPanel {...props} />);
 
 		await expect.element(screen.getByLabelText("SEO Title")).toBeVisible();
 	});
 
 	it("names the fields that have no group after the collection", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					layoutSections: [{ id: "details", fields: [] }],
 					manifest: {
@@ -330,7 +335,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					manifest,
 					item: makeItem({ data: { title: "Senior Engineer", headline: "Ada Lovelace" } }),
@@ -346,7 +351,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("keeps URL and language fields outside the Publish section", async () => {
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ item: makeItem({ locale: "en" }) })} />,
+			<SettingsPanel {...makePanelProps({ item: makeItem({ locale: "en" }) })} />,
 		);
 		const publishSection = screen
 			.getByRole("heading", { name: "Publish" })
@@ -367,7 +372,7 @@ describe("ContentSettingsPanel", () => {
 		const onOpenSchedule = vi.fn();
 		const onUnschedule = vi.fn();
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ scheduledAt: "2027-06-01T12:00:00.000Z" }),
 					publishingState: "scheduled",
@@ -389,7 +394,7 @@ describe("ContentSettingsPanel", () => {
 	it("moves byline ordering guidance into help beside the heading", async () => {
 		const byline = makeByline();
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					activeBylines: [{ bylineId: byline.id, roleLabel: null }],
 					availableBylines: [byline],
@@ -408,7 +413,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("omits the redundant lifecycle badge and distinguishes live and draft versions", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({
 						status: "published",
@@ -442,7 +447,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("keeps publication date primary and discloses created and updated dates on request", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({
 						status: "published",
@@ -476,14 +481,12 @@ describe("ContentSettingsPanel", () => {
 	});
 
 	it("only grants inline taxonomy management to editors", async () => {
-		const screen = await render(<ContentSettingsPanel {...makePanelProps()} />);
+		const screen = await render(<SettingsPanel {...makePanelProps()} />);
 		await expect
 			.element(screen.getByTestId("taxonomy-sidebar"))
 			.toHaveAttribute("data-can-manage", "true");
 
-		await screen.rerender(
-			<ContentSettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />,
-		);
+		await screen.rerender(<SettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />);
 		await expect
 			.element(screen.getByTestId("taxonomy-sidebar"))
 			.toHaveAttribute("data-can-manage", "false");
@@ -491,7 +494,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("shows the stored content locale separately from the admin language", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ locale: "ja" }),
 					manifest: {
@@ -511,7 +514,7 @@ describe("ContentSettingsPanel", () => {
 	it("keeps implicit English visible through compact help without a persistent warning", async () => {
 		const manifest = { ...TEST_MANIFEST, contentLocale: { defaultLocale: "en", implicit: true } };
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({ item: makeItem({ locale: "en" }), i18n: undefined, manifest })}
 			/>,
 		);
@@ -519,9 +522,7 @@ describe("ContentSettingsPanel", () => {
 		await expect.element(screen.getByText("EN", { exact: true })).toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Why English is used" }).query()).not.toBeNull();
 		await screen.rerender(
-			<ContentSettingsPanel
-				{...makePanelProps({ item: null, isNew: true, i18n: undefined, manifest })}
-			/>,
+			<SettingsPanel {...makePanelProps({ item: null, isNew: true, i18n: undefined, manifest })} />,
 		);
 		expect(
 			screen.getByRole("tooltip", { name: /stored with the entry and is separate/ }).query(),
@@ -546,7 +547,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("shows the scheduled summary without redundant status badges", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ scheduledAt: "2027-06-01T12:00:00.000Z" }),
 				})}
@@ -567,7 +568,7 @@ describe("ContentSettingsPanel", () => {
 	it("shows scheduled draft changes while the published version stays live", async () => {
 		const scheduledAt = "2027-06-01T12:00:00.000Z";
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({
 						status: "published",
@@ -592,7 +593,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("does not claim draft changes for a live item with only a persisted schedule", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({
 						status: "published",
@@ -613,19 +614,19 @@ describe("ContentSettingsPanel", () => {
 
 	it("omits header lifecycle badges when drafts are unsupported", async () => {
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ status: "published", supportsDrafts: false })} />,
+			<SettingsPanel {...makePanelProps({ status: "published", supportsDrafts: false })} />,
 		);
 		expect(screen.getByText("Published", { exact: true }).query()).toBeNull();
 
 		await screen.rerender(
-			<ContentSettingsPanel {...makePanelProps({ status: "reviewing", supportsDrafts: false })} />,
+			<SettingsPanel {...makePanelProps({ status: "reviewing", supportsDrafts: false })} />,
 		);
 		expect(screen.getByText("Reviewing", { exact: true }).query()).toBeNull();
 	});
 
 	it("shows a persisted schedule without live-and-draft language when drafts are unsupported", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ scheduledAt: "2027-06-01T12:00:00.000Z" }),
 					status: "reviewing",
@@ -657,7 +658,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -689,7 +690,7 @@ describe("ContentSettingsPanel", () => {
 				},
 			};
 			const screen = await render(
-				<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+				<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 				{ wrapper: pluginWrapper(pluginAdmins) },
 			);
 
@@ -716,7 +717,7 @@ describe("ContentSettingsPanel", () => {
 				},
 			};
 			const screen = await render(
-				<ContentSettingsPanel
+				<SettingsPanel
 					{...makePanelProps({
 						manifest: TEST_MANIFEST,
 						entryLocale: "en",
@@ -766,7 +767,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -796,7 +797,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					manifest: TEST_MANIFEST,
 					entryLocale: "fr",
@@ -816,7 +817,7 @@ describe("ContentSettingsPanel", () => {
 		);
 
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					manifest: TEST_MANIFEST,
 					entryLocale: "fr",
@@ -842,7 +843,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 		await vi.waitFor(() => expect(deferreds).toHaveLength(1));
@@ -851,7 +852,7 @@ describe("ContentSettingsPanel", () => {
 			.element(screen.getByRole("heading", { name: "Stale insights" }))
 			.toBeInTheDocument();
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					collection: "pages",
 					item: makeItem({ type: "pages" }),
@@ -862,7 +863,7 @@ describe("ContentSettingsPanel", () => {
 		await vi.waitFor(() => expect(deferreds).toHaveLength(2));
 		expect(screen.getByRole("heading", { name: "Stale insights" }).query()).toBeNull();
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({ item: makeItem({ id: "item-2" }), manifest: TEST_MANIFEST })}
 			/>,
 		);
@@ -906,7 +907,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const props = makePanelProps({ manifest: TEST_MANIFEST });
-		const screen = await render(<ContentSettingsPanel {...props} />, {
+		const screen = await render(<SettingsPanel {...props} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		const input = screen.getByRole("textbox", { name: "Panel note" });
@@ -916,14 +917,14 @@ describe("ContentSettingsPanel", () => {
 		const panel = screen.getByTestId("stateful-panel").element();
 
 		await screen.rerender(
-			<ContentSettingsPanel {...props} item={makeItem({ updatedAt: "2025-01-15T10:30:30Z" })} />,
+			<SettingsPanel {...props} item={makeItem({ updatedAt: "2025-01-15T10:30:30Z" })} />,
 		);
 		expect(screen.getByTestId("stateful-panel").element()).toBe(panel);
 		await expect.element(input).toHaveValue("keep this");
 
 		const rerenderSaved = async (updatedAt: string, expectedChecks: number) => {
 			await screen.rerender(
-				<ContentSettingsPanel
+				<SettingsPanel
 					{...props}
 					item={makeItem({
 						status: "published",
@@ -948,7 +949,7 @@ describe("ContentSettingsPanel", () => {
 		await act(async () => checks[2]?.resolve(false));
 		await vi.waitFor(() => expect(screen.getByTestId("stateful-panel").query()).toBeNull());
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...props}
 				item={makeItem({ status: "published", updatedAt: "2025-01-15T10:34:00Z" })}
 			/>,
@@ -980,12 +981,12 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const props = makePanelProps({ manifest: TEST_MANIFEST });
-		const screen = await render(<ContentSettingsPanel {...props} />, {
+		const screen = await render(<SettingsPanel {...props} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		const rerender = async (updatedAt: string, expectedChecks: number) => {
 			await screen.rerender(
-				<ContentSettingsPanel {...props} item={makeItem({ status: "published", updatedAt })} />,
+				<SettingsPanel {...props} item={makeItem({ status: "published", updatedAt })} />,
 			);
 			await vi.waitFor(() => expect(checks).toHaveLength(expectedChecks));
 		};
@@ -1025,7 +1026,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const props = makePanelProps({ manifest: TEST_MANIFEST, entryLocale: "en" });
-		const screen = await render(<ContentSettingsPanel {...props} />, {
+		const screen = await render(<SettingsPanel {...props} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		await vi.waitFor(() => expect(checks).toHaveLength(1));
@@ -1033,7 +1034,7 @@ describe("ContentSettingsPanel", () => {
 		await act(async () => checks[0]?.resolve(true));
 		await expect.element(screen.getByTestId("insights-panel")).toBeInTheDocument();
 
-		await screen.rerender(<ContentSettingsPanel {...props} {...overrides} />);
+		await screen.rerender(<SettingsPanel {...props} {...overrides} />);
 		await vi.waitFor(() => expect(checks).toHaveLength(2));
 		expect(screen.getByTestId("insights-panel").query()).toBeNull();
 		await act(async () => checks[1]?.resolve(true));
@@ -1066,12 +1067,12 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const props = makePanelProps({ manifest: TEST_MANIFEST });
-		const screen = await render(<ContentSettingsPanel {...props} />, {
+		const screen = await render(<SettingsPanel {...props} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		const rerender = async (updatedAt: string, expectedChecks: number) => {
 			await screen.rerender(
-				<ContentSettingsPanel {...props} item={makeItem({ status: "published", updatedAt })} />,
+				<SettingsPanel {...props} item={makeItem({ status: "published", updatedAt })} />,
 			);
 			await vi.waitFor(() => expect(checks).toHaveLength(expectedChecks));
 		};
@@ -1086,11 +1087,11 @@ describe("ContentSettingsPanel", () => {
 		await act(async () => checks[2]?.reject(staleError));
 		expect(errorSpy).not.toHaveBeenCalled();
 
-		const latestScreen = await render(<ContentSettingsPanel {...props} />, {
+		const latestScreen = await render(<SettingsPanel {...props} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		await latestScreen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...props}
 				item={makeItem({ status: "published", updatedAt: "2025-01-15T10:34:00Z" })}
 			/>,
@@ -1103,11 +1104,11 @@ describe("ContentSettingsPanel", () => {
 			newestError,
 		);
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('panel "errors"'), newestError);
-		await latestScreen.rerender(<ContentSettingsPanel {...props} />);
+		await latestScreen.rerender(<SettingsPanel {...props} />);
 		await expect.element(latestScreen.getByTestId("insights-panel")).toBeInTheDocument();
 		throwNext = true;
 		await latestScreen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...props}
 				item={makeItem({ status: "published", updatedAt: "2025-01-15T10:35:00Z" })}
 			/>,
@@ -1151,7 +1152,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -1173,12 +1174,12 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const panelProps = makePanelProps({ manifest: TEST_MANIFEST });
-		const screen = await render(<ContentSettingsPanel {...panelProps} />, {
+		const screen = await render(<SettingsPanel {...panelProps} />, {
 			wrapper: pluginWrapper(pluginAdmins),
 		});
 		await expect.element(screen.getByRole("heading", { name: "Stable" })).toBeInTheDocument();
 		expect(isVisible).toHaveBeenCalledOnce();
-		await screen.rerender(<ContentSettingsPanel {...panelProps} slug="changed" />);
+		await screen.rerender(<SettingsPanel {...panelProps} slug="changed" />);
 		expect(isVisible).toHaveBeenCalledOnce();
 	});
 
@@ -1196,7 +1197,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					manifest: TEST_MANIFEST,
 					entryLocale: "en",
@@ -1231,7 +1232,7 @@ describe("ContentSettingsPanel", () => {
 
 		try {
 			const screen = await render(
-				<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+				<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 				{ wrapper: pluginWrapper(pluginAdmins) },
 			);
 
@@ -1267,7 +1268,7 @@ describe("ContentSettingsPanel", () => {
 		};
 
 		try {
-			const screen = await render(<ContentSettingsPanel {...makePanelProps({ manifest })} />, {
+			const screen = await render(<SettingsPanel {...makePanelProps({ manifest })} />, {
 				wrapper: ({ children }) => (
 					<I18nProvider i18n={localI18n}>
 						<Toasty>{pluginWrapper(pluginAdmins)({ children })}</Toasty>
@@ -1318,7 +1319,7 @@ describe("ContentSettingsPanel", () => {
 				},
 			},
 		};
-		const screen = await render(<ContentSettingsPanel {...makePanelProps({ manifest })} />, {
+		const screen = await render(<SettingsPanel {...makePanelProps({ manifest })} />, {
 			wrapper: ({ children }) => (
 				<I18nProvider i18n={localI18n}>
 					<Toasty>{pluginWrapper(pluginAdmins)({ children })}</Toasty>
@@ -1347,15 +1348,13 @@ describe("ContentSettingsPanel", () => {
 			plugins: { insights: { enabled: false } },
 		};
 		const disabledScreen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: disabledManifest })} />,
+			<SettingsPanel {...makePanelProps({ manifest: disabledManifest })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 		expect(disabledScreen.container.querySelector('[data-testid="insights-panel"]')).toBeNull();
 
 		const newScreen = await render(
-			<ContentSettingsPanel
-				{...makePanelProps({ item: null, isNew: true, manifest: TEST_MANIFEST })}
-			/>,
+			<SettingsPanel {...makePanelProps({ item: null, isNew: true, manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 		expect(newScreen.container.querySelector('[data-testid="insights-panel"]')).toBeNull();
@@ -1378,7 +1377,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -1409,7 +1408,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -1441,13 +1440,13 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
 		await expect.element(screen.getByTestId("identity-panel")).toHaveTextContent("item-1:mount-1");
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ id: "item-2", slug: "second-post" }),
 					manifest: TEST_MANIFEST,
@@ -1476,13 +1475,13 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
 		await expect.element(screen.getByTestId("collection-panel")).toHaveTextContent("posts:mount-1");
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					collection: "pages",
 					item: makeItem({ type: "pages" }),
@@ -1513,7 +1512,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
+			<SettingsPanel {...makePanelProps({ manifest: TEST_MANIFEST })} />,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
 
@@ -1524,7 +1523,7 @@ describe("ContentSettingsPanel", () => {
 		await expect.element(screen.getByRole("alert")).toBeInTheDocument();
 
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ id: "item-2", slug: "second-post" }),
 					manifest: TEST_MANIFEST,
@@ -1538,7 +1537,7 @@ describe("ContentSettingsPanel", () => {
 		await screen.getByTestId("context-panel").click();
 		await expect.element(screen.getByRole("alert")).toBeInTheDocument();
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					collection: "pages",
 					item: makeItem({ id: "item-2", slug: "second-page", type: "pages" }),
@@ -1554,7 +1553,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("hides Ownership and Bylines for users below the editor role", async () => {
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />,
+			<SettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />,
 		);
 
 		await expect.element(screen.getByRole("heading", { name: "Publish" })).toBeInTheDocument();
@@ -1572,7 +1571,7 @@ describe("ContentSettingsPanel", () => {
 		try {
 			const screen = await render(
 				<div dir="rtl">
-					<ContentSettingsPanel
+					<SettingsPanel
 						{...makePanelProps({
 							item: makeItem({
 								status: "published",
@@ -1621,7 +1620,7 @@ describe("ContentSettingsPanel", () => {
 		const onPublishedAtChange = vi.fn().mockRejectedValue(new Error("Date update failed"));
 		const publishedAt = "2025-01-15T10:30:00.000Z";
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ status: "published", publishedAt }),
 					isLive: true,
@@ -1651,7 +1650,7 @@ describe("ContentSettingsPanel", () => {
 		const firstPublishedAt = "2025-01-15T10:30:00.000Z";
 		const secondPublishedAt = "2025-02-20T17:15:00.000Z";
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ id: "item-1", status: "published", publishedAt: firstPublishedAt }),
 					isLive: true,
@@ -1666,7 +1665,7 @@ describe("ContentSettingsPanel", () => {
 		await expect.element(screen.getByRole("button", { name: "Save date" })).toBeDisabled();
 
 		await screen.rerender(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ id: "item-2", status: "published", publishedAt: secondPublishedAt }),
 					isLive: true,
@@ -1698,7 +1697,7 @@ describe("ContentSettingsPanel", () => {
 		const publishedAt = "2025-01-15T10:30:00.000Z";
 		const initial = publishingInstantToLocalFields(publishedAt);
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({ status: "draft", publishedAt, liveRevisionId: null }),
 					isLive: false,
@@ -1718,7 +1717,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("does not expose publish-date editing below the editor role", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: makeItem({
 						status: "published",
@@ -1743,7 +1742,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("hides capability-gated sections when their flags are off", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					hasSeo: false,
 					supportsRevisions: false,
@@ -1763,9 +1762,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("hides item-dependent sections for new entries", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
-				{...makePanelProps({ item: null, isNew: true, supportsDrafts: false })}
-			/>,
+			<SettingsPanel {...makePanelProps({ item: null, isNew: true, supportsDrafts: false })} />,
 		);
 
 		expect(screen.getByRole("heading", { name: "Publish" }).query()).toBeNull();
@@ -1780,9 +1777,7 @@ describe("ContentSettingsPanel", () => {
 	});
 
 	it("explains that saving a new entry keeps it as a draft", async () => {
-		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ item: null, isNew: true })} />,
-		);
+		const screen = await render(<SettingsPanel {...makePanelProps({ item: null, isNew: true })} />);
 
 		const summary = screen.getByRole("group", { name: "Publishing summary" });
 		await expect.element(summary).toBeVisible();
@@ -1797,7 +1792,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("a new entry follows the saved editor order", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					item: null,
 					isNew: true,
@@ -1828,7 +1823,7 @@ describe("ContentSettingsPanel", () => {
 			},
 		};
 		const screen = await render(
-			<ContentSettingsPanel
+			<SettingsPanel
 				{...makePanelProps({
 					manifest: TEST_MANIFEST,
 					adminLayout: { order: ["bylines", "plugin:insights:summary", "ownership"], hidden: [] },
@@ -1851,9 +1846,7 @@ describe("ContentSettingsPanel", () => {
 
 	it("does not render an empty publishing summary for a new collection without drafts", async () => {
 		const screen = await render(
-			<ContentSettingsPanel
-				{...makePanelProps({ item: null, isNew: true, supportsDrafts: false })}
-			/>,
+			<SettingsPanel {...makePanelProps({ item: null, isNew: true, supportsDrafts: false })} />,
 		);
 
 		expect(screen.getByRole("group", { name: "Publishing summary" }).query()).toBeNull();
@@ -1869,7 +1862,7 @@ describe("ContentSettingsPanel", () => {
 			onClose: vi.fn(),
 		};
 		const screen = await render(
-			<ContentSettingsPanel {...makePanelProps({ blockSidebarPanel: blockPanel })} />,
+			<SettingsPanel {...makePanelProps({ blockSidebarPanel: blockPanel })} />,
 		);
 
 		await expect.element(screen.getByTestId("image-detail-panel")).toBeInTheDocument();
@@ -1878,7 +1871,7 @@ describe("ContentSettingsPanel", () => {
 	});
 
 	it("ends Details, and no other tab, with Move to Trash and Customize sidebar", async () => {
-		const screen = await render(<ContentSettingsPanel {...makePanelProps()} />);
+		const screen = await render(<SettingsPanel {...makePanelProps()} />);
 		const details = screen.getByRole("tabpanel", { name: "Details" }).element();
 		const last = [...details.querySelectorAll("button, a")].slice(-2);
 		expect(last.map((control) => control.textContent)).toEqual([

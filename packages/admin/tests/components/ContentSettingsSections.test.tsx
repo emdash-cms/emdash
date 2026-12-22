@@ -153,10 +153,32 @@ describe("ContentSettingsSections", () => {
 		expect(onTabShown).toHaveBeenLastCalledWith("outline");
 	});
 
-	it("mounts a tab when it first opens and keeps what was typed in it", async () => {
+	it("mounts the outline and the revisions when they first open", async () => {
 		const mounted = vi.fn();
+		function Mounts({ name }: { name: string }) {
+			React.useEffect(() => mounted(name), [name]);
+			return <p>{name}</p>;
+		}
+		const screen = await render(
+			<Panel>
+				{(["publish", "outline", "seo", "revisions"] as const).map((id) => (
+					<ContentSettingsSection key={id} id={id}>
+						<Mounts name={id} />
+					</ContentSettingsSection>
+				))}
+			</Panel>,
+		);
+		expect(mounted.mock.calls.flat()).toEqual(["publish", "seo"]);
+
+		await screen.getByRole("tab", { name: "Revisions" }).click();
+		await expect.element(screen.getByText("revisions", { exact: true })).toBeVisible();
+		await screen.getByRole("tab", { name: "Details" }).click();
+		await screen.getByRole("tab", { name: "Revisions" }).click();
+		expect(mounted.mock.calls.flat()).toEqual(["publish", "seo", "revisions"]);
+	});
+
+	it("keeps what was typed in a tab, and tells it whether it is open", async () => {
 		function Seo() {
-			React.useEffect(() => mounted(), []);
 			return <input aria-label="SEO Title" data-shown={useSettingsTabShown()} />;
 		}
 		const screen = await render(
@@ -167,7 +189,6 @@ describe("ContentSettingsSections", () => {
 				</ContentSettingsSection>
 			</Panel>,
 		);
-		expect(mounted).not.toHaveBeenCalled();
 
 		await screen.getByRole("tab", { name: "SEO" }).click();
 		const title = screen.getByLabelText("SEO Title");
@@ -178,7 +199,7 @@ describe("ContentSettingsSections", () => {
 
 		await screen.getByRole("tab", { name: "SEO" }).click();
 		await expect.element(title).toHaveValue("Typed");
-		expect(mounted).toHaveBeenCalledOnce();
+		await expect.element(title).toHaveAttribute("data-shown", "true");
 	});
 
 	it("opens a revealed section's tab once per request, even a tab the user hid", async () => {

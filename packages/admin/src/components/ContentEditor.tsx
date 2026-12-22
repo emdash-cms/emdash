@@ -147,6 +147,7 @@ import {
 	type ContentSettingsPanelProps,
 	EditorActions,
 } from "./ContentSettingsPanel.js";
+import { useSettingsTab } from "./ContentSettingsSections.js";
 import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
 import {
 	EditorLayoutHeader,
@@ -1275,6 +1276,7 @@ export function ContentEditor({
 
 	/** The body field's editor, which the outline, word count and reading time read. */
 	const [portableTextEditor, setPortableTextEditor] = React.useState<Editor | null>(null);
+	const [bodyUneditable, setBodyUneditable] = React.useState(false);
 	/** Every Portable Text field's editor, by field slug, for editorial comments. */
 	const [editorialEditors, setEditorialEditors] = React.useState<ReadonlyMap<string, Editor>>(
 		() => new Map(),
@@ -1486,9 +1488,11 @@ export function ContentEditor({
 		return () => observer.disconnect();
 	}, [room]);
 	const settingsButtonRef = React.useRef<HTMLButtonElement>(null);
-	const [settingsTab, setSettingsTab] = React.useState<EditorTabId>("details");
+	// Kept here because the panel mounts again when the screen gets narrow enough for the sheet.
+	const [settingsTab, setSettingsTab] = useSettingsTab(panelReveal);
+	const [shownSettingsTab, setShownSettingsTab] = React.useState<EditorTabId>("details");
 	const listVisible =
-		settingsPanel.listVisible && settingsTab === "revisions" && blockSidebarPanel === null;
+		settingsPanel.listVisible && shownSettingsTab === "revisions" && blockSidebarPanel === null;
 	const focusAfterRevisionView = React.useCallback(() => {
 		// Focusing a text field on a phone would open the keyboard. The Settings button may have
 		// scrolled away with the editor bar, and the page stays where the writer left it.
@@ -3484,6 +3488,7 @@ export function ContentEditor({
 				onChange: handleFieldChange,
 				onEditorReady:
 					field.kind === "portableText" ? editorReadyFor(name, isDocumentBody) : undefined,
+				onUneditableChange: isDocumentBody ? setBodyUneditable : undefined,
 				editorialComments: editorialBridges.get(name),
 				isDocumentTitle: role === "title",
 				compactTitle: role === "title" && !bodyField,
@@ -3578,7 +3583,8 @@ export function ContentEditor({
 		);
 	};
 	// A plugin's widget draws a body without the editor the outline reads.
-	const bodyHasOutline = bodyField !== null && !rendersWidget(fields[bodyField]!);
+	const bodyHasOutline =
+		bodyField !== null && !rendersWidget(fields[bodyField]!) && !bodyUneditable;
 	const renderPanelField = (name: string) => renderField(name, "panel");
 	const isBodyItem = (pageItem: (typeof pageItems)[number] | undefined) =>
 		pageItem?.kind === "field" && pageItem.field === bodyField;
@@ -3908,8 +3914,9 @@ export function ContentEditor({
 										room={room}
 										layoutSections={layoutSections}
 										shownSections={shownSections}
-										reveal={panelReveal}
-										onTabShown={setSettingsTab}
+										tab={settingsTab}
+										onTabSelect={setSettingsTab}
+										onTabShown={setShownSettingsTab}
 										closeButton={isBelowLg ? SHEET_CLOSE_BUTTON : undefined}
 										readOnly={readOnly}
 										collection={collection}
@@ -4433,6 +4440,8 @@ interface FieldRendererProps {
 	/** Callback when a portableText editor is ready.
 	 * Called with the editor on mount, and with `null` on unmount. */
 	onEditorReady?: (editor: Editor | null) => void;
+	/** Called with true when a portableText value can't be edited, so no editor gets ready. */
+	onUneditableChange?: (uneditable: boolean) => void;
 	/** Editorial comment hooks for a Portable Text field's editor. */
 	editorialComments?: PortableTextEditorProps["editorialComments"];
 	/** Minimal chrome - hides toolbar, fades labels, removes borders */
@@ -4611,6 +4620,7 @@ function FieldRenderer({
 	value,
 	onChange,
 	onEditorReady,
+	onUneditableChange,
 	editorialComments,
 	minimal,
 	pluginBlocks,
@@ -4899,6 +4909,7 @@ function FieldRenderer({
 						)}
 						pluginBlocks={pluginBlocks}
 						onEditorReady={onEditorReady}
+						onUneditableChange={onUneditableChange}
 						editorialComments={editorialComments}
 						minimal={minimal}
 						onBlockSidebarOpen={onBlockSidebarOpen}

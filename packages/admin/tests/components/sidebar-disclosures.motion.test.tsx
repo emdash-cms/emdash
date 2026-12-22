@@ -42,6 +42,8 @@ async function heightTransitionsOnToggle(trigger: Locator) {
 async function renderContentDates() {
 	const screen = await render(
 		<ContentSettingsPanel
+			tab={null}
+			onTabSelect={vi.fn()}
 			collection="posts"
 			item={{
 				id: "item-1",

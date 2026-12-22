@@ -2195,6 +2195,8 @@ export interface PortableTextEditorProps {
 	 * Called with the editor on mount, and with `null` on unmount so consumers
 	 * can clear stale references (e.g. before the next instance mounts). */
 	onEditorReady?: (editor: Editor | null) => void;
+	/** Called with true when the content can't be edited, so no editor gets ready. */
+	onUneditableChange?: (uneditable: boolean) => void;
 	/** Minimal chrome - hides toolbar, border, footer */
 	minimal?: boolean;
 	/** Callback when a block node requests sidebar space (e.g. image settings) */
@@ -2307,6 +2309,7 @@ export function PortableTextEditor({
 	pluginBlocks: externalPluginBlocks = EMPTY_PLUGIN_BLOCKS,
 	focusMode: controlledFocusMode,
 	onEditorReady,
+	onUneditableChange,
 	minimal = false,
 	onBlockSidebarOpen,
 	onBlockSidebarClose,
@@ -2723,6 +2726,7 @@ export function PortableTextEditor({
 	}, []); // Only compute once on mount
 	const initialContent = initialConversion.content;
 	const tableConversionError = initialConversion.tableError ?? conversionTableError;
+	const uneditable = unsupportedMarks.length > 0 || tableConversionError !== null;
 
 	/**
 	 * Hands the document to `onChange` as Portable Text. While the slash line
@@ -2883,7 +2887,7 @@ export function PortableTextEditor({
 		[ariaLabelledby, editorLabel, emptyDir, isDocument],
 	);
 
-	const editorEditable = editable && unsupportedMarks.length === 0 && tableConversionError === null;
+	const editorEditable = editable && !uneditable;
 	editableRef.current = editorEditable;
 	const editor = useEditor({
 		extensions,
@@ -3076,14 +3080,19 @@ export function PortableTextEditor({
 	// reference before TipTap destroys the instance (e.g. when keying by item.id
 	// to switch translations).
 	React.useEffect(() => {
-		if (editor && onEditorReady && unsupportedMarks.length === 0 && tableConversionError === null) {
+		if (editor && onEditorReady && !uneditable) {
 			onEditorReady(editor);
 			return () => {
 				onEditorReady(null);
 			};
 		}
 		return undefined;
-	}, [editor, onEditorReady, tableConversionError, unsupportedMarks.length]);
+	}, [editor, onEditorReady, uneditable]);
+	React.useEffect(() => {
+		if (!uneditable || !onUneditableChange) return undefined;
+		onUneditableChange(true);
+		return () => onUneditableChange(false);
+	}, [onUneditableChange, uneditable]);
 
 	React.useEffect(() => {
 		const viewport = window.visualViewport;

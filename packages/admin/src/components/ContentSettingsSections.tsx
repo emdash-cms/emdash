@@ -73,6 +73,9 @@ export function useSettingsTab(
 	return [tab, setTab];
 }
 
+/** These follow the body or fetch, so they wait for their first visit to mount. */
+const MOUNTED_ON_FIRST_VISIT: ReadonlySet<EditorTabId> = new Set(["outline", "revisions"]);
+
 const TabShownContext = React.createContext(true);
 
 /** Whether the settings tab around a component is open. A tab stays mounted once it has been. */
@@ -91,8 +94,7 @@ function titleCutLabel(event: React.PointerEvent<HTMLButtonElement>) {
  * Renders the `ContentSettingsSection` children in the user's order, without the ones they hid,
  * in tabs that each scroll on their own. Children only decide which sections this entry has; the
  * order and the tabs come from `admin-layout.ts`, not from their JSX order. Sections in `shown`
- * render even when the user hid them. Details mounts at once, another tab when it is first open.
- * The parent must be a flex column with a height.
+ * render even when the user hid them. The parent must be a flex column with a height.
  */
 export function ContentSettingsSections({
 	layout,
@@ -132,7 +134,7 @@ export function ContentSettingsSections({
 	const tabbed = tabs.length > 1;
 
 	const [visited, setVisited] = React.useState<ReadonlySet<EditorTabId>>(
-		() => new Set<EditorTabId>(["details", active]),
+		() => new Set<EditorTabId>([active]),
 	);
 	if (!visited.has(active)) setVisited(new Set([...visited, active]));
 
@@ -174,7 +176,7 @@ export function ContentSettingsSections({
 							tabs={tabs.map(({ id }) => ({
 								value: id,
 								label: <span className="truncate">{t(TAB_LABELS[id])}</span>,
-								className: "min-w-0 justify-center px-2",
+								className: "min-w-0 justify-center px-1",
 								render: (
 									<button
 										type="button"
@@ -212,7 +214,7 @@ export function ContentSettingsSections({
 					}}
 				>
 					<TabShownContext.Provider value={id === active}>
-						{visited.has(id) &&
+						{(visited.has(id) || !MOUNTED_ON_FIRST_VISIT.has(id)) &&
 							members.map((section) =>
 								React.cloneElement(section.element, {
 									key: section.id,
