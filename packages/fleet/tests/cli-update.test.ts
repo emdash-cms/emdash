@@ -180,7 +180,7 @@ export default defineFleet({
 				});
 
 				expect(result.code).toBe(2);
-				expect(result.stderr).toMatch(/^emdash-fleet: .*Set TMPDIR.*\n$/);
+				expect(result.stderr).toMatch(/^emdash-fleet: .*every user can write to .*Set TMPDIR.*\n$/);
 				expect(result.stdout).toBe("");
 			} finally {
 				rmSync(shared, { recursive: true, force: true });

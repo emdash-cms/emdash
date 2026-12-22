@@ -9,7 +9,7 @@ import { cloneForUpdate, commitChanges, pushUpdate, snapshotTree } from "../src/
 import { LocalGitHost, localGit } from "../src/conformance/local-repository-host.js";
 import { createGitRunner, GitError, type GitRunner } from "../src/git.js";
 import { serveGitOverHttp, type GitHttpServer } from "./helpers/git-http.js";
-import { privateDirectory } from "./helpers/private-directory.js";
+import { sharedDirectory } from "./helpers/private-directory.js";
 
 const TOKEN = "git-host-token-5c9e1a7b33";
 const CREDENTIALS = { username: "x-access-token", password: TOKEN };
@@ -179,28 +179,45 @@ describe("the Git runner's credentials", () => {
 	});
 
 	it("reads no repository's configuration for a command that has no repository", async () => {
-		const planted = privateDirectory();
-		try {
-			await localGit(["init", "--quiet", planted]);
-			await localGit(["config", `url.http://127.0.0.1:1/.insteadOf`, `${server.origin}/`], {
-				cwd: planted,
-			});
-			vi.stubEnv("TMPDIR", planted);
-			const url = `${server.origin}/harbour.git`;
+		const planted = join(root, "tmp");
+		await mkdir(planted);
+		await localGit(["init", "--quiet", planted]);
+		await localGit(["config", `url.http://127.0.0.1:1/.insteadOf`, `${server.origin}/`], {
+			cwd: planted,
+		});
+		vi.stubEnv("TMPDIR", planted);
+		const url = `${server.origin}/harbour.git`;
 
-			const listed = await git.read(["ls-remote", "--", url], {
-				remote: { url, credentials: CREDENTIALS },
-			});
+		const listed = await git.read(["ls-remote", "--", url], {
+			remote: { url, credentials: CREDENTIALS },
+		});
 
-			expect(listed).toContain("refs/heads/main");
-			await expect(git.read(["rev-parse", "--git-dir"])).rejects.toThrow(GitError);
-			expect(
-				(await readdir(planted)).filter((name) => name.startsWith("emdash-fleet-git-")),
-			).toEqual([]);
-		} finally {
-			await rm(planted, { recursive: true, force: true });
-		}
+		expect(listed).toContain("refs/heads/main");
+		await expect(git.read(["rev-parse", "--git-dir"])).rejects.toThrow(GitError);
+		expect((await readdir(planted)).filter((name) => name.startsWith("emdash-fleet-git-"))).toEqual(
+			[],
+		);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"runs where other users can write above the temporary and the cache directory",
+		async () => {
+			const shared = sharedDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(shared, "cache"));
+				const url = `${server.origin}/harbour.git`;
+
+				const listed = await git.read(["ls-remote", "--", url], {
+					remote: { url, credentials: CREDENTIALS },
+				});
+
+				expect(listed).toContain("refs/heads/main");
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+			}
+		},
+	);
 
 	it("works in its own repositories when the environment names another one", async () => {
 		const other = join(root, "other.git");

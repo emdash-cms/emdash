@@ -48,16 +48,23 @@ function removeNow(directory: string): void {
 	}
 }
 
+export interface SharedDirectory {
+	path: string;
+	/** Who else can create a file in it: the user who owns it, its group, or every user. */
+	writer: "owner" | "group" | "everyone";
+}
+
 /**
  * The first directory, from the root down to `directory`, that a user other
  * than `uid` and root owns or can create a file in. A directory that no other
- * user can enter hides every directory below it from them.
+ * user can enter hides every directory below it from them. A group that can
+ * write counts as other users, because its members can't be read from here.
  */
 export function sharedAncestor(
 	directory: string,
 	uid: number,
 	stat: (path: string) => { uid: number; mode: number } = statSync,
-): string | undefined {
+): SharedDirectory | undefined {
 	const path: string[] = [];
 	for (let at = directory; ; at = dirname(at)) {
 		path.unshift(at);
@@ -66,19 +73,30 @@ export function sharedAncestor(
 	let reachable = true;
 	for (const part of path) {
 		const { uid: owner, mode } = stat(part);
-		if (owner !== uid && owner !== 0) return part;
-		if (reachable && (mode & 0o022) !== 0) return part;
+		if (owner !== uid && owner !== 0) return { path: part, writer: "owner" };
+		if (reachable && (mode & 0o002) !== 0) return { path: part, writer: "everyone" };
+		if (reachable && (mode & 0o020) !== 0) return { path: part, writer: "group" };
 		if ((mode & 0o011) === 0) reachable = false;
 	}
 	return undefined;
+}
+
+function whyShared(shared: SharedDirectory, directory: string): string {
+	const who =
+		shared.writer === "owner"
+			? `${shared.path} belongs to another user`
+			: shared.writer === "group"
+				? `the group of ${shared.path} can write to it`
+				: `every user can write to ${shared.path}`;
+	return shared.path === directory ? who : `${who}, and ${directory} is below it`;
 }
 
 /**
  * Where a run's directories are made: the system's temporary directory when
  * no other user of the machine can put a file there or above it, as on macOS,
  * and `emdash-fleet` in the operator's cache directory otherwise, as with
- * `/tmp` on Linux. Package managers, Node and Git read the directories above
- * a checkout, so a file another user puts there would run as the operator.
+ * `/tmp` on Linux. Package managers and Node read the directories above a
+ * checkout, so a file another user puts there would run as the operator.
  */
 function runDirectoryParent(): string {
 	const temporaryDir = realpathSync(tmpdir());
@@ -94,29 +112,38 @@ function runDirectoryParent(): string {
 		"emdash-fleet",
 	);
 	let unusable: string;
+	let ownGroupWritable: string | undefined;
 	try {
 		mkdirSync(cache, { recursive: true, mode: 0o700 });
 		const real = realpathSync(cache);
 		const sharedAboveCache = sharedAncestor(real, uid);
 		if (!sharedAboveCache) return real;
-		unusable = `other users can also change ${sharedAboveCache}, which ${real} is or is below`;
+		unusable = whyShared(sharedAboveCache, real);
+		if (sharedAboveCache.writer === "group" && statSync(sharedAboveCache.path).uid === uid) {
+			ownGroupWritable = sharedAboveCache.path;
+		}
 	} catch (error) {
-		unusable = `${cache} can't be used (${errorMessage(error)})`;
+		unusable = `${cache} can't be made (${errorMessage(error)})`;
 	}
+	const advice = ownGroupWritable
+		? `Take the group's write permission away from ${ownGroupWritable}, also when you are that group's only member, because the tool can't read who is in a group. Or set`
+		: "Set";
 	throw new FleetUsageError(
 		"TEMPORARY_DIRECTORY_SHARED",
-		`Other users of this machine can change ${sharedAbove}, which the temporary directory ${temporaryDir} is or is below, and ${unusable}. A file they put above a checkout would be read by the package manager, Node and Git that run in it. Set TMPDIR to a directory that only you can write and that is below no directory other users can write.`,
+		`No directory for the run's files is out of reach of this machine's other users. The temporary directory isn't: ${whyShared(sharedAbove, temporaryDir)}. The cache directory isn't: ${unusable}. A file above a directory of the run would be read by a package manager or Node that runs in it. ${advice} TMPDIR to a directory that only you can write and that is below no directory others can write. Set it in the environment the command starts in, not in an env file.`,
 	);
 }
 
 /**
  * Makes a directory for a run, named `emdash-fleet-<name>-` and a random
  * ending, where no other user of the machine can write to it or above it.
- * When the tool ends before `removeTree` removed it, by a signal too, it is
- * removed then.
+ * With `private: false` it is in the system's temporary directory wherever
+ * that is, for a directory that no program looks above. When the tool ends
+ * before `removeTree` removed it, by a signal too, it is removed then.
  */
-export function makeTemporaryDirectory(name: string): string {
-	const directory = realpathSync(mkdtempSync(join(runDirectoryParent(), `emdash-fleet-${name}-`)));
+export function makeTemporaryDirectory(name: string, options: { private?: boolean } = {}): string {
+	const parent = options.private === false ? realpathSync(tmpdir()) : runDirectoryParent();
+	const directory = realpathSync(mkdtempSync(join(parent, `emdash-fleet-${name}-`)));
 	temporary.set(
 		directory,
 		atEnd(() => removeNow(directory)),
