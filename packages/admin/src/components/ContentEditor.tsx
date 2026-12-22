@@ -3495,6 +3495,9 @@ export function ContentEditor({
 					room={room}
 					// A cover turns its own controls off, so its comment control stays on.
 					disabled={readOnly && !coverComments}
+					// The document pads its first line by 0.25rem, and the empty space it ends with
+					// is all the gap the next field needs.
+					className={isDocumentBody ? "-mt-1 mb-0" : undefined}
 				>
 					{room ? (
 						<RoomFieldRenderer
@@ -3519,6 +3522,8 @@ export function ContentEditor({
 		);
 	};
 	const renderPanelField = (name: string) => renderField(name, "panel");
+	const isBodyItem = (pageItem: (typeof pageItems)[number] | undefined) =>
+		pageItem?.kind === "field" && pageItem.field === bodyField;
 	const revisionImageFields = headerImageFields(layout, fields);
 
 	const form = (
@@ -3624,6 +3629,7 @@ export function ContentEditor({
 										<fieldset hidden={isViewing} className="contents">
 											{unsupportedFields.length > 0 && (
 												<Banner
+													className="mb-6"
 													variant="error"
 													role="alert"
 													title={t`This entry is read-only because its schema uses field types this version of EmDash does not support.`}
@@ -3637,6 +3643,7 @@ export function ContentEditor({
 											)}
 											{hasSaveConflict && (
 												<Banner
+													className="mb-6"
 													variant="error"
 													role="alert"
 													title={t`This entry changed somewhere else after you opened it.`}
@@ -3689,7 +3696,7 @@ export function ContentEditor({
 													/>
 												)}
 												{!fieldsLoading &&
-													pageItems.map((pageItem) =>
+													pageItems.map((pageItem, index) =>
 														pageItem.kind === "field" ? (
 															<React.Fragment key={pageItem.field}>
 																{renderField(pageItem.field, "page")}
@@ -3698,12 +3705,15 @@ export function ContentEditor({
 															<section
 																key={`group:${pageItem.id}`}
 																aria-labelledby={`${settingsPanelId}-group-${pageItem.id}`}
-																className="grid gap-6"
+																className={cn(
+																	"grid gap-6",
+																	index > 0 && !isBodyItem(pageItems[index - 1]) && "pt-4",
+																)}
 															>
 																<h2
 																	id={`${settingsPanelId}-group-${pageItem.id}`}
 																	dir="auto"
-																	className="text-lg font-semibold text-kumo-default"
+																	className="-mb-2 text-lg leading-6 font-semibold text-kumo-default"
 																>
 																	{pageItem.label}
 																</h2>
