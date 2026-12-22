@@ -25,7 +25,6 @@ import {
 	ChatCircleText,
 	CaretUp,
 	CaretDown,
-	PencilSimple,
 	Plus,
 	Trash,
 } from "@phosphor-icons/react";
@@ -34,7 +33,12 @@ import type { Editor } from "@tiptap/react";
 import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 
-import { arrangeEditor, EMPTY_LIST_LAYOUT, type ListLayout } from "../lib/admin-layout.js";
+import {
+	arrangeEditor,
+	EMPTY_LIST_LAYOUT,
+	type EditorTabId,
+	type ListLayout,
+} from "../lib/admin-layout.js";
 import type {
 	BylineCreditInput,
 	BylineSummary,
@@ -1383,6 +1387,13 @@ export function ContentEditor({
 		return shown;
 	}, [revealedSections, editorIdentity, layoutSections, fields]);
 	const [revealRequest, setRevealRequest] = React.useState<RevealRequest | null>(null);
+	const panelReveal = React.useMemo(
+		() =>
+			revealRequest?.section
+				? { section: revealRequest.section, token: revealRequest.token }
+				: null,
+		[revealRequest],
+	);
 	const requestReveal = useStableCallback(
 		(
 			target: RevealRequest["target"],
@@ -1475,7 +1486,9 @@ export function ContentEditor({
 		return () => observer.disconnect();
 	}, [room]);
 	const settingsButtonRef = React.useRef<HTMLButtonElement>(null);
-	const listVisible = settingsPanel.listVisible;
+	const [settingsTab, setSettingsTab] = React.useState<EditorTabId>("details");
+	const listVisible =
+		settingsPanel.listVisible && settingsTab === "revisions" && blockSidebarPanel === null;
 	const focusAfterRevisionView = React.useCallback(() => {
 		// Focusing a text field on a phone would open the keyboard. The Settings button may have
 		// scrolled away with the editor bar, and the page stays where the writer left it.
@@ -3564,6 +3577,8 @@ export function ContentEditor({
 			</RoomFieldValue>
 		);
 	};
+	// A plugin's widget draws a body without the editor the outline reads.
+	const bodyHasOutline = bodyField !== null && !rendersWidget(fields[bodyField]!);
 	const renderPanelField = (name: string) => renderField(name, "panel");
 	const isBodyItem = (pageItem: (typeof pageItems)[number] | undefined) =>
 		pageItem?.kind === "field" && pageItem.field === bodyField;
@@ -3862,14 +3877,9 @@ export function ContentEditor({
 						{...settingsPanel.asideProps}
 					>
 						<div
-							className="flex-1 overflow-y-auto overflow-x-hidden bg-kumo-base"
+							className="flex min-h-0 flex-1 flex-col bg-kumo-base"
 							style={isBelowLg ? { paddingTop: ADMIN_HEADER_HEIGHT_PX } : undefined}
 						>
-							{isBelowLg && blockSidebarPanel?.type !== "image" && (
-								<div className="flex justify-end px-4 pt-3">
-									<MobileSettingsCloseButton />
-								</div>
-							)}
 							<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
 								{isBelowLg &&
 									!room &&
@@ -3879,7 +3889,7 @@ export function ContentEditor({
 									onAutosave &&
 									onSave &&
 									!blockSidebarPanel && (
-										<div className="border-b border-kumo-line p-4 sm:hidden">
+										<div className="shrink-0 px-4 pt-3 sm:hidden">
 											<Button
 												type="submit"
 												variant="secondary"
@@ -3898,6 +3908,9 @@ export function ContentEditor({
 										room={room}
 										layoutSections={layoutSections}
 										shownSections={shownSections}
+										reveal={panelReveal}
+										onTabShown={setSettingsTab}
+										closeButton={isBelowLg ? SHEET_CLOSE_BUTTON : undefined}
 										readOnly={readOnly}
 										collection={collection}
 										item={item}
@@ -3943,6 +3956,7 @@ export function ContentEditor({
 										onSeoChange={onSeoChange ? handleSeoChange : undefined}
 										seoInRoom={room !== null || roomResetting}
 										portableTextEditor={portableTextEditor}
+										hasOutline={bodyHasOutline}
 										blockSidebarPanel={blockSidebarPanel}
 										onBlockSidebarClose={handleBlockSidebarClose}
 										onBlockSidebarDelete={handleBlockSidebarDelete}
@@ -3954,19 +3968,6 @@ export function ContentEditor({
 									/>
 								</EditorFieldRenderContext.Provider>
 							</RevisionViewProvider>
-							{!blockSidebarPanel && (
-								<div className={cn("px-4 pb-4", (isNew || !onDelete) && "border-t pt-4")}>
-									<RouterLinkButton
-										to="/settings/sidebars"
-										search={{ tab: "editor" }}
-										variant="ghost"
-										icon={<PencilSimple aria-hidden="true" />}
-										className="w-full min-w-0 justify-start ps-2.5 text-kumo-subtle hover:text-kumo-default"
-									>
-										<span className="truncate">{t`Customize sidebar`}</span>
-									</RouterLinkButton>
-								</div>
-							)}
 						</div>
 						{!isBelowLg && <ContentEditorSettingsResizeHandle panelId={settingsPanelId} />}
 					</Sidebar>
@@ -4420,6 +4421,9 @@ function MobileSettingsCloseButton() {
 		/>
 	);
 }
+
+/** One element for every render, which keeps the memoized settings panel from rendering again. */
+const SHEET_CLOSE_BUTTON = <MobileSettingsCloseButton />;
 
 interface FieldRendererProps {
 	name: string;

@@ -38,7 +38,7 @@ describe("listEditorSections", () => {
 		expect(ids(listEditorSections(manifest(), {}, 30))).toEqual(["publish", "url-language"]);
 	});
 
-	it("places plugin sections between SEO and Outline", () => {
+	it("places plugin sections before the sections that open as tabs", () => {
 		const pluginAdmins: PluginAdmins = {
 			insights: { contentEditorPanels: [{ id: "summary", title: "Insights", component: Panel }] },
 		};
@@ -61,9 +61,9 @@ describe("listEditorSections", () => {
 		expect(ids(entries)).toEqual([
 			"publish",
 			"url-language",
-			"seo",
 			"plugin:insights:summary",
 			"outline",
+			"seo",
 			"revisions",
 		]);
 		expect(entries.find((entry) => entry.kind === "plugin")).toMatchObject({

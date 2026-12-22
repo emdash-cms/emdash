@@ -632,6 +632,7 @@ describe("resetting a room", () => {
 		const title = screen.getByRole("textbox", { name: "Title", exact: true });
 		fake.remote({ title: "Edited in the room" });
 		await expect.element(title).toHaveValue("Edited in the room");
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 
 		show({ mode: "pending", waiting: true });
 
@@ -682,6 +683,7 @@ describe("resetting a room", () => {
 
 	it("saves a pending SEO edit as the room does, without _rev", async () => {
 		const { screen, server } = await openInRoom(entry());
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		await screen.getByRole("textbox", { name: "SEO Title" }).fill("A better title");
 
 		show({ mode: "pending", waiting: false });
@@ -697,6 +699,7 @@ describe("values outside the document in a room", () => {
 	it("saves SEO at once without _rev, sending only what changed", async () => {
 		const { screen, server } = await openInRoom(entry());
 
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		await screen.getByRole("textbox", { name: "SEO Title" }).fill("A better title");
 
 		await vi.waitFor(() => expect(server.log).toEqual(["PUT /_emdash/api/content/posts/post_1"]));
@@ -707,6 +710,7 @@ describe("values outside the document in a room", () => {
 
 	it("keeps another person's SEO change while this tab edits another SEO value", async () => {
 		const { screen, server } = await openInRoom(entry());
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		const description = screen.getByRole("textbox", { name: "Meta Description" });
 		const seoTitle = screen.getByRole("textbox", { name: "SEO Title" });
 		const puts = () =>
@@ -741,6 +745,7 @@ describe("values outside the document in a room", () => {
 				(request) => request.method === "PUT" && request.url.startsWith("/_emdash/api/content"),
 			);
 
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		await screen.getByRole("textbox", { name: "SEO Title" }).fill("A better title");
 		await expect.element(screen.getByText("Not allowed")).toBeVisible();
 		server.refuseWrites = false;
@@ -868,7 +873,8 @@ describe("values outside the document in a room", () => {
 		const { screen, server } = await openInRoom(entry());
 		const reads = () => server.reads("/_emdash/api/content/posts/post_1");
 		const title = screen.getByRole("textbox", { name: "Title", exact: true });
-		// A help tooltip the pointer opens in the SEO section holds the reload, as a menu would.
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
+		// A help tooltip the pointer opens in the SEO tab holds the reload, as a menu would.
 		await userEvent.hover(title);
 		const seoTitle = screen.getByRole("textbox", { name: "SEO Title" });
 		(seoTitle.element() as HTMLInputElement).focus();

@@ -573,6 +573,8 @@ describe("header rhythm", () => {
 				resolvedLayout({ title: "title", body: "content", header: items }),
 				{ item: makeItem({ data: { title: "My Post", content: [] } }) },
 			);
+			// The outline shows the same reading time, so it says when the first word was counted.
+			await screen.getByRole("tab", { name: "Outline", exact: true }).click();
 			await screen.getByRole("textbox", { name: "Title" }).click();
 			await userEvent.keyboard("{Enter}");
 			await expect.poll(() => document.activeElement?.closest(".ProseMirror")).not.toBeNull();

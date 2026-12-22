@@ -180,6 +180,19 @@ function sectionIds(container: HTMLElement): string[] {
 	);
 }
 
+type PanelScreen = Awaited<ReturnType<typeof render>>;
+
+function tabNames(screen: PanelScreen): string[] {
+	return screen
+		.getByRole("tab")
+		.elements()
+		.map((tab) => tab.textContent ?? "");
+}
+
+async function openTab(screen: PanelScreen, name: string) {
+	await screen.getByRole("tab", { name, exact: true }).click();
+}
+
 function makePanelProps(
 	overrides: Partial<ContentSettingsPanelProps> = {},
 ): ContentSettingsPanelProps {
@@ -224,33 +237,58 @@ describe("ContentSettingsPanel", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("renders all nine sections when every capability is enabled", async () => {
+	it("opens the outline, SEO and revisions as tabs, and keeps every other section in Details", async () => {
 		const screen = await render(<ContentSettingsPanel {...makePanelProps()} />);
 
-		await expect.element(screen.getByRole("heading", { name: "Publish" })).toBeInTheDocument();
-		await expect
-			.element(screen.getByRole("heading", { name: "URL & language" }))
-			.toBeInTheDocument();
-		await expect.element(screen.getByRole("heading", { name: "Ownership" })).toBeInTheDocument();
-		await expect.element(screen.getByRole("heading", { name: "Bylines" })).toBeInTheDocument();
-		await expect.element(screen.getByRole("heading", { name: "Translations" })).toBeInTheDocument();
-		await expect.element(screen.getByTestId("taxonomy-sidebar")).toBeInTheDocument();
-		await expect.element(screen.getByRole("heading", { name: "SEO" })).toBeInTheDocument();
-		await expect.element(screen.getByTestId("doc-outline")).toBeInTheDocument();
-		await expect.element(screen.getByTestId("revision-history")).toBeInTheDocument();
-		await expect.element(screen.getByRole("button", { name: "Move to Trash" })).toBeInTheDocument();
-
-		expect(sectionIds(screen.container)).toEqual([
+		expect(tabNames(screen)).toEqual(["Details", "Outline", "SEO", "Revisions"]);
+		const details = screen.getByRole("tabpanel", { name: "Details" });
+		for (const name of ["Publish", "URL & language", "Ownership", "Bylines", "Translations"]) {
+			await expect.element(details.getByRole("heading", { name })).toBeVisible();
+		}
+		await expect.element(details.getByTestId("taxonomy-sidebar")).toBeVisible();
+		expect(sectionIds(details.element())).toEqual([
 			"publish",
 			"url-language",
 			"ownership",
 			"bylines",
 			"translations",
 			"taxonomies",
-			"seo",
-			"outline",
-			"revisions",
 		]);
+
+		await openTab(screen, "Outline");
+		await expect
+			.element(screen.getByRole("tabpanel", { name: "Outline" }).getByTestId("doc-outline"))
+			.toBeVisible();
+		await openTab(screen, "SEO");
+		await expect
+			.element(screen.getByRole("tabpanel", { name: "SEO" }).getByLabelText("SEO Title"))
+			.toBeVisible();
+		await openTab(screen, "Revisions");
+		await expect
+			.element(screen.getByRole("tabpanel", { name: "Revisions" }).getByTestId("revision-history"))
+			.toBeVisible();
+	});
+
+	it("goes back to the tab that was open when a block's panel closes", async () => {
+		const props = makePanelProps();
+		const screen = await render(<ContentSettingsPanel {...props} />);
+		await openTab(screen, "SEO");
+
+		const blockSidebarPanel: BlockSidebarPanel = {
+			type: "image",
+			attrs: {},
+			onUpdate: vi.fn(),
+			onReplace: vi.fn(),
+			onDelete: vi.fn(),
+			onClose: vi.fn(),
+		};
+		await screen.rerender(
+			<ContentSettingsPanel {...props} blockSidebarPanel={blockSidebarPanel} />,
+		);
+		await expect.element(screen.getByTestId("image-detail-panel")).toBeVisible();
+		await screen.rerender(<ContentSettingsPanel {...props} />);
+
+		await expect.element(screen.getByLabelText("SEO Title")).toBeVisible();
 	});
 
 	it("shows the collection's titleField value as the SEO Title placeholder", async () => {
@@ -276,6 +314,7 @@ describe("ContentSettingsPanel", () => {
 			/>,
 		);
 
+		await openTab(screen, "SEO");
 		await expect
 			.element(screen.getByLabelText("SEO Title"))
 			.toHaveAttribute("placeholder", "Ada Lovelace");
@@ -716,7 +755,8 @@ describe("ContentSettingsPanel", () => {
 			.toBeInTheDocument();
 		await expect.element(screen.getByTestId("healthy-panel")).toBeInTheDocument();
 		await expect.element(screen.getByRole("heading", { name: "Publish" })).toBeInTheDocument();
-		await expect.element(screen.getByTestId("doc-outline")).toBeInTheDocument();
+		await openTab(screen, "Outline");
+		await expect.element(screen.getByTestId("doc-outline")).toBeVisible();
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Plugin "insights"'), error);
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('panel "broken"'), error);
 		expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('panel "rejected"'), error);
@@ -1321,7 +1361,8 @@ describe("ContentSettingsPanel", () => {
 		await expect.element(screen.getByRole("alert")).toHaveTextContent("Plugin panel unavailable.");
 		await expect.element(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
 		await expect.element(screen.getByTestId("healthy-panel")).toHaveTextContent("Healthy panel");
-		await expect.element(screen.getByTestId("doc-outline")).toBeInTheDocument();
+		await openTab(screen, "Outline");
+		await expect.element(screen.getByTestId("doc-outline")).toBeVisible();
 		expect(errorSpy).toHaveBeenCalled();
 	});
 
@@ -1693,6 +1734,7 @@ describe("ContentSettingsPanel", () => {
 		expect(screen.container.querySelector('[data-testid="revision-history"]')).toBeNull();
 		expect(screen.container.querySelector('[data-testid="doc-outline"]')).toBeNull();
 		expect(screen.container.textContent).not.toContain("Translations");
+		expect(screen.getByRole("tablist").query()).toBeNull();
 	});
 
 	it("hides item-dependent sections for new entries", async () => {
@@ -1710,6 +1752,7 @@ describe("ContentSettingsPanel", () => {
 		expect(screen.container.querySelector('[data-testid="taxonomy-sidebar"]')).toBeNull();
 		expect(screen.getByLabelText("SEO Title").query()).toBeNull();
 		expect(screen.container.querySelector('[data-testid="revision-history"]')).toBeNull();
+		expect(tabNames(screen)).toEqual(["Details", "Outline"]);
 	});
 
 	it("explains that saving a new entry keeps it as a draft", async () => {
@@ -1740,7 +1783,7 @@ describe("ContentSettingsPanel", () => {
 		);
 
 		await expect.element(screen.getByRole("heading", { name: "Bylines" })).toBeVisible();
-		expect(sectionIds(screen.container)).toEqual(["bylines", "publish", "url-language", "outline"]);
+		expect(sectionIds(screen.container)).toEqual(["bylines", "publish", "url-language"]);
 	});
 
 	it("shows a pending panel at its saved position once its visibility check allows it", async () => {
@@ -1764,12 +1807,12 @@ describe("ContentSettingsPanel", () => {
 			<ContentSettingsPanel
 				{...makePanelProps({
 					manifest: TEST_MANIFEST,
-					adminLayout: { order: ["seo", "plugin:insights:summary", "outline"], hidden: [] },
+					adminLayout: { order: ["bylines", "plugin:insights:summary", "ownership"], hidden: [] },
 				})}
 			/>,
 			{ wrapper: pluginWrapper(pluginAdmins) },
 		);
-		await expect.element(screen.getByRole("heading", { name: "SEO" })).toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Bylines" })).toBeVisible();
 		expect(screen.getByRole("heading", { name: "Content insights" }).query()).toBeNull();
 
 		await act(async () => resolveVisibility(true));
@@ -1778,8 +1821,8 @@ describe("ContentSettingsPanel", () => {
 			.element(screen.getByRole("heading", { name: "Content insights" }))
 			.toBeInTheDocument();
 		const ids = sectionIds(screen.container);
-		expect(ids.indexOf("plugin:insights:summary")).toBe(ids.indexOf("seo") + 1);
-		expect(ids.indexOf("outline")).toBe(ids.indexOf("plugin:insights:summary") + 1);
+		expect(ids.indexOf("plugin:insights:summary")).toBe(ids.indexOf("bylines") + 1);
+		expect(ids.indexOf("ownership")).toBe(ids.indexOf("plugin:insights:summary") + 1);
 	});
 
 	it("does not render an empty publishing summary for a new collection without drafts", async () => {
@@ -1810,11 +1853,18 @@ describe("ContentSettingsPanel", () => {
 		expect(screen.container.textContent).not.toContain("Move to Trash");
 	});
 
-	it("keeps Move to Trash as the last section", async () => {
+	it("ends Details, and no other tab, with Move to Trash and Customize sidebar", async () => {
 		const screen = await render(<ContentSettingsPanel {...makePanelProps()} />);
-		const root = screen.container.firstElementChild;
-		const lastSection = root?.lastElementChild;
-		expect(lastSection?.textContent).toContain("Move to Trash");
+		const details = screen.getByRole("tabpanel", { name: "Details" }).element();
+		const last = [...details.querySelectorAll("button, a")].slice(-2);
+		expect(last.map((control) => control.textContent)).toEqual([
+			"Move to Trash",
+			"Customize sidebar",
+		]);
+
+		await openTab(screen, "Outline");
+		await expect.element(screen.getByText("Move to Trash")).not.toBeVisible();
+		await expect.element(screen.getByText("Customize sidebar")).not.toBeVisible();
 	});
 });
 

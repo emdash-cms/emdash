@@ -29,6 +29,9 @@ import {
 
 const ROLE_EDITOR = 40;
 
+/** The settings panel's tab for every section that doesn't open as a tab of its own. */
+export const DETAILS_TAB_LABEL: MessageDescriptor = msg`Details`;
+
 export const EDITOR_SECTION_LABELS: Record<BuiltInEditorSectionId, MessageDescriptor> = {
 	publish: msg`Publish`,
 	"url-language": msg`URL & language`,
@@ -154,7 +157,7 @@ export type EditorSectionEntry =
 			readonly label: MessageDescriptor | string;
 	  };
 
-export const DETAILS_SECTION_LABEL: MessageDescriptor = msg`Details`;
+const DETAILS_SECTION_LABEL: MessageDescriptor = msg`Details`;
 
 /**
  * Details and the group sections of every collection's settings panel. Groups that share an ID

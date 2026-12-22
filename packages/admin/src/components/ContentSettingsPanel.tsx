@@ -20,6 +20,7 @@ import {
 	Eye,
 	GlobeSimple,
 	GlobeSimpleX,
+	PencilSimple,
 	Trash,
 	X,
 } from "@phosphor-icons/react";
@@ -29,7 +30,7 @@ import type { Editor } from "@tiptap/react";
 import * as React from "react";
 import { flushSync } from "react-dom";
 
-import { EMPTY_LIST_LAYOUT, type ListLayout } from "../lib/admin-layout.js";
+import { EMPTY_LIST_LAYOUT, type EditorTabId, type ListLayout } from "../lib/admin-layout.js";
 import {
 	fetchRevisionEditors,
 	type AdminManifest,
@@ -67,7 +68,12 @@ import type { BylineFormValues } from "./BylineFormDialog.js";
 import { SyncStatus, type SyncProblem } from "./co-editing/SyncStatus.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import type { CurrentUserInfo } from "./ContentEditor.js";
-import { ContentSettingsSection, ContentSettingsSections } from "./ContentSettingsSections.js";
+import {
+	ContentSettingsSection,
+	ContentSettingsSections,
+	useSettingsTab,
+	type SettingsReveal,
+} from "./ContentSettingsSections.js";
 import { ContentStatusIcon } from "./ContentStatusBadge.js";
 import { LayoutPanelFields } from "./editor-layout/EditorFieldRenderContext.js";
 import { DocumentOutline } from "./editor/DocumentOutline";
@@ -82,6 +88,7 @@ import { PublicationDateDialog } from "./PublishingDateTimeEditor.js";
 import { RevisionHistory } from "./RevisionHistory";
 import { useRevisionFormat } from "./revisions/revision-format.js";
 import { useRevisionViewContext } from "./revisions/revision-view-context.js";
+import { RouterLinkButton } from "./RouterLinkButton.js";
 import { SandboxedContentEditorPanel } from "./SandboxedContentEditorPanel.js";
 import type {
 	BrowserEditorDraftRequest,
@@ -851,8 +858,10 @@ export interface ContentSettingsPanelProps {
 	onSeoChange?: (seo: ContentSeoInput) => void | Promise<boolean>;
 	/** In a co-editing room, where the SEO panel sends only the values changed here. */
 	seoInRoom?: boolean;
-	/** portableText editor for the document outline (null when none mounted) */
+	/** The body's editor, which the outline reads. Null while it loads. */
 	portableTextEditor: Editor | null;
+	/** Whether the entry has a body to outline. Defaults to whether there is an editor. */
+	hasOutline?: boolean;
 	/** When set, the panel shows the block's detail panel instead of settings */
 	blockSidebarPanel: BlockSidebarPanel | null;
 	onBlockSidebarClose: () => void;
@@ -877,6 +886,12 @@ export interface ContentSettingsPanelProps {
 	layoutSections?: readonly PanelSection[];
 	/** Sections shown even when the user hid them. Keep the identity stable. */
 	shownSections?: ReadonlySet<string>;
+	/** Opens the tab that holds a section, once per token. Keep the identity stable. */
+	reveal?: SettingsReveal | null;
+	/** Reports the tab that is open. */
+	onTabShown?: (tab: EditorTabId) => void;
+	/** The phone sheet's close button, which shares the tabs' row. Keep the identity stable. */
+	closeButton?: React.ReactNode;
 	/** Disables the panel's controls for someone who can't edit the entry. */
 	readOnly?: boolean;
 }
@@ -884,8 +899,9 @@ export interface ContentSettingsPanelProps {
 const NO_LAYOUT_SECTIONS: readonly PanelSection[] = [];
 
 /**
- * Content settings sidebar: publish controls, ownership, bylines,
- * translations, taxonomies, SEO, document outline, and revision history.
+ * Content settings sidebar: a Details tab with the publish controls, ownership, bylines,
+ * translations, taxonomies and plugin panels, and tabs for the document outline, SEO and
+ * revision history. It fills a flex column, and each tab scrolls on its own.
  *
  * Memoized — ContentEditor re-renders on every keystroke (formData state),
  * and this subtree is expensive (queries + lists). All handler props must be
@@ -933,6 +949,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	onSeoChange,
 	seoInRoom = false,
 	portableTextEditor,
+	hasOutline = portableTextEditor !== null,
 	blockSidebarPanel,
 	onBlockSidebarClose,
 	onBlockSidebarDelete,
@@ -945,12 +962,16 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	room = null,
 	layoutSections = NO_LAYOUT_SECTIONS,
 	shownSections,
+	reveal = null,
+	onTabShown,
+	closeButton,
 	readOnly,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
 	const sectionHeadingId = React.useId();
+	const [tab, setTab] = useSettingsTab(reveal);
 	const revisionView = useRevisionViewContext();
 	const viewingRevision = Boolean(revisionView?.viewingId);
 	const extensionSections = React.useMemo(
@@ -1003,40 +1024,95 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	if (blockSidebarPanel) {
 		// A block requesting the sidebar replaces the default sections.
 		return (
-			<fieldset disabled={readOnly} className="contents">
-				{blockSidebarPanel.type === "image" ? (
-					<ImageDetailPanel
-						attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
-						onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
-						onReplace={(attrs) =>
-							blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
-						}
-						onDelete={onBlockSidebarDelete}
-						onClose={onBlockSidebarClose}
-						inlineClassName="rounded-none border-0"
-						stickyFooter
-						inline
-					/>
-				) : blockSidebarPanel.type === "gallery" ? (
-					<div className="p-4">
-						<GalleryDetailPanel
-							attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
+			<div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-kumo-base">
+				{closeButton && blockSidebarPanel.type !== "image" && (
+					<div className="flex justify-end px-4 pt-3">{closeButton}</div>
+				)}
+				<fieldset disabled={readOnly} className="contents">
+					{blockSidebarPanel.type === "image" ? (
+						<ImageDetailPanel
+							attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
 							onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+							onReplace={(attrs) =>
+								blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
+							}
 							onDelete={onBlockSidebarDelete}
 							onClose={onBlockSidebarClose}
+							inlineClassName="rounded-none border-0"
+							stickyFooter
 							inline
 						/>
-					</div>
-				) : null}
-			</fieldset>
+					) : blockSidebarPanel.type === "gallery" ? (
+						<div className="p-4">
+							<GalleryDetailPanel
+								attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
+								onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+								onDelete={onBlockSidebarDelete}
+								onClose={onBlockSidebarClose}
+								inline
+							/>
+						</div>
+					) : null}
+				</fieldset>
+			</div>
 		);
 	}
 
+	const canTrash = !isNew && Boolean(onDelete);
 	return (
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
-		<div className="flex flex-col whitespace-normal [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base">
-			<ContentSettingsSections layout={adminLayout} shown={shownSections} disabled={readOnly}>
+		<div className="flex min-h-0 flex-1 flex-col whitespace-normal [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base">
+			<ContentSettingsSections
+				layout={adminLayout}
+				shown={shownSections}
+				disabled={readOnly}
+				tab={tab}
+				onTabSelect={setTab}
+				onTabShown={onTabShown}
+				headerEnd={closeButton}
+				footer={
+					<>
+						{canTrash && (
+							// The Customize sidebar link follows this group and adds the bottom padding.
+							<div
+								data-testid="content-trash-actions"
+								className="border-t bg-kumo-base px-4 pt-4 pb-2"
+							>
+								<Button
+									type="button"
+									variant="ghost"
+									className="w-full bg-kumo-danger/10 text-kumo-danger hover:bg-kumo-danger/10 hover:text-kumo-danger"
+									disabled={isDeleting || operationsBlocked || readOnly}
+									icon={isDeleting ? <Loader size="sm" /> : <Trash />}
+									onClick={trash.show}
+								>
+									{t`Move to Trash`}
+								</Button>
+								<ConfirmDialog
+									{...trash.dialog}
+									undoable
+									title={t`Move to Trash?`}
+									description={t`This will move the item to trash. You can restore it later from the trash.`}
+									confirmLabel={t`Move to Trash`}
+									pendingLabel={t`Moving to trash...`}
+								/>
+							</div>
+						)}
+						<div className={cn("px-4 pb-4", !canTrash && "border-t pt-4")}>
+							<RouterLinkButton
+								to="/settings/sidebars"
+								search={{ tab: "editor" }}
+								variant="ghost"
+								icon={<PencilSimple aria-hidden="true" />}
+								className="w-full min-w-0 justify-start ps-2.5 text-kumo-subtle hover:text-kumo-default"
+							>
+								<span className="truncate">{t`Customize sidebar`}</span>
+							</RouterLinkButton>
+						</div>
+					</>
+				}
+			>
 				{!(isNew && !supportsDrafts) && (
 					<ContentSettingsSection id="publish">
 						<div className="p-4">
@@ -1319,9 +1395,6 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 				{hasSeo && !isNew && onSeoChange && (
 					<ContentSettingsSection id="seo">
 						<div className="p-4" data-emdash-outside="seo">
-							<Text as="h3" DANGEROUS_className="mb-4 font-semibold">
-								{t`SEO`}
-							</Text>
 							<SeoPanel
 								contentKey={item?.id ?? `new:${collection}`}
 								seo={item?.seo}
@@ -1403,19 +1476,16 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 						);
 					})}
 
-				{portableTextEditor && (
+				{hasOutline && (
 					<ContentSettingsSection id="outline">
 						<div
 							className="p-4"
 							// A heading moves the caret in the editor, so the editor has to be back on screen
-							// before the outline handles the click. The section toggle stays in the view.
+							// before the outline handles the click.
 							onClickCapture={
 								viewingRevision && revisionView
 									? (event) => {
-											if (
-												event.target instanceof Element &&
-												event.target.closest("button:not([aria-expanded])")
-											) {
+											if (event.target instanceof Element && event.target.closest("button")) {
 												flushSync(revisionView.exit);
 											}
 										}
@@ -1435,31 +1505,6 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 					</ContentSettingsSection>
 				)}
 			</ContentSettingsSections>
-
-			{!isNew &&
-				onDelete && (
-					// The editor's Customize sidebar link follows this group and adds the bottom padding.
-					<div data-testid="content-trash-actions" className="border-t bg-kumo-base px-4 pt-4 pb-2">
-						<Button
-							type="button"
-							variant="ghost"
-							className="w-full bg-kumo-danger/10 text-kumo-danger hover:bg-kumo-danger/10 hover:text-kumo-danger"
-							disabled={isDeleting || operationsBlocked || readOnly}
-							icon={isDeleting ? <Loader size="sm" /> : <Trash />}
-							onClick={trash.show}
-						>
-							{t`Move to Trash`}
-						</Button>
-						<ConfirmDialog
-							{...trash.dialog}
-							undoable
-							title={t`Move to Trash?`}
-							description={t`This will move the item to trash. You can restore it later from the trash.`}
-							confirmLabel={t`Move to Trash`}
-							pendingLabel={t`Moving to trash...`}
-						/>
-					</div>
-				)}
 		</div>
 	);
 });
