@@ -17,7 +17,7 @@ created: 2026-11-30
 
 Each collection gets an editor layout setting that arranges the content editor into three places:
 
-- The **header** shows the title, other fields, and the entry's terms, bylines, publication date and reading time. They appear in the order the template's page shows them above the body.
+- The **header** shows the title, other fields, and the entry's terms, bylines, publication date and reading time. They appear in the order the template's page shows them above the body, and writers edit them where they appear.
 - The **page** shows the body and the other content below the header.
 - The **settings panel** holds what the entry's own published page doesn't show, such as flags, IDs and internal notes. The outline, the SEO fields and the revisions each have a tab of their own there.
 
@@ -53,7 +53,7 @@ Agents have little control over how a collection appears in the admin. No MCP to
 
 Other products solve the same problem with one layout per content type. Notion applies [one layout per database](https://www.notion.com/help/layouts), keeps the title in a heading that can't be removed, and shows chosen properties as rows under it. Craft stores [one field layout per entry type](https://craftcms.com/docs/5.x/system/fields.html) with tabs of fields. Contentful keeps an [editor interface](https://www.contentful.com/developers/docs/extensibility/app-framework/editor-interfaces/) per content type, which its Management API reads and writes. WordPress has no admin screen for layout, and custom fields land in a meta box area [below the content](https://github.com/WordPress/gutenberg/issues/84587) where writers miss them.
 
-The [prototype](https://emdash-editor-page-layout-prototype.gifted-market-6ca.workers.dev) demonstrates the editor with sample content. It predates groups, header property rows and the Content Types layout screen, and includes a hover row that this proposal drops. Its in-page pickers would be a separate feature plan.
+The [prototype](https://emdash-editor-page-layout-prototype.gifted-market-6ca.workers.dev) demonstrates the editor with sample content. It predates groups, header property rows and the Content Types layout screen, and includes a hover row that this proposal drops.
 
 ## Example
 
@@ -103,6 +103,7 @@ Groups collect related fields. A shop's Products collection could keep the inter
 ## Goals
 
 - The editor shows what the published page shows, in the same reading order, whether the settings panel is open or closed.
+- A writer edits everything the published page shows above the body where it shows, on a new entry as well as a saved one.
 - A template sets its header in one place, and changing that setting updates the editor.
 - EmDash's own templates declare headers that match their pages.
 - A schema owner arranges a collection's editor: which fields the published page shows and which it doesn't, their order, and named groups.
@@ -115,7 +116,6 @@ Groups collect related fields. A shop's Products collection could keep the inter
 
 ## Non-goals
 
-- Editing terms and bylines from the header. This RFC displays terms and bylines and links them to their settings panel sections; in-page pickers would be a separate feature plan.
 - Field widths, read-only or hidden fields, conditional fields and per-role visibility. [Room to grow](#room-to-grow) reserves their shape.
 - Header parts after the body, such as the starter template's tags.
 - Copying a theme's columns or exact positions. The editor shows one column in reading order, and Preview shows the exact page.
@@ -313,13 +313,25 @@ When the collection has a body, the body's toolbar stays pinned to the top of th
 The header reads in the direction of the entry's language, not the admin's, and renders its items in order:
 
 - **Title.** A large heading with no border and no visible label, or a smaller one in a collection without a body. Its accessible name is the field's label. A long title wraps and can't contain a line break. An empty title shows the placeholder "Untitled". Enter, or the down arrow at the end of the title, moves focus to the next header field or the body. Length errors show under the title as they do today.
-- **Text field.** Lead text with no box and no visible label. Its accessible name is the field's label. It keeps its `required` flag, length limits and error messages. When empty, it shows its label as a faint placeholder.
-- **Image field.** The image at the column's width and its own aspect ratio, up to 28rem tall. Replace, Edit and Remove appear over the image on hover and on keyboard focus, and stay visible on touch screens. When empty, it renders as a faint one-line control with an add icon and the field's label. It keeps its `required` flag and error message.
+- **Text field.** Lead text with no box and no visible label. Its accessible name is the field's label. It keeps its `required` flag, length limits and error messages. When empty, it shows a faint placeholder built from its label, such as "Add excerpt…".
+- **Image field.** The image at the column's width and its own aspect ratio, up to 28rem tall. Replace, Edit and Remove appear over the image on hover and on keyboard focus, and stay visible on touch screens. When empty, it renders as a faint one-line control built from its label, such as "+ Add featured image". It keeps its `required` flag and error message.
 - **Property row.** The field's label on the start side and its control on the end side, as compact as the control allows. The required mark and errors show in the row. A trusted plugin field widget gets `minimal`, which today's widgets use to leave out their own label. For a sandboxed widget, the row's label replaces the label the host draws today. An empty control shows a faint "Empty" placeholder when the control supports placeholder text.
-- **Terms.** A line of chips, each linking to the Taxonomies section of the settings panel. Inside a property block, a row with the taxonomy's label holds the chips, and an empty row shows a faint "Empty" link to the Taxonomies section.
-- **Bylines, date and reading time.** One line. Each byline and the date link to their settings panel controls. A user whose role has no Bylines section sees the bylines as text. Reading time shows next to a byline or the date. It appears with the first word typed, so on its own it would start the line then and push the page down. When reading time is the only part between two other header items, the line keeps its height from the start instead.
+- **Terms.** A line of chips, each with a remove button, followed by an add button that opens a menu of terms. When the entry has none, the line is a prompt that names the taxonomies, such as "+ Add tag" or "+ Add category or tag". Inside a property block, a row with the taxonomy's label holds the chips, and an empty row shows "Empty", which opens the same menu.
+- **Bylines.** Each person's avatar and name with a remove button, followed by the same add button, or "+ Add byline" when the entry has none. Writers reorder bylines by dragging them or with the keyboard, and readers see that order. The automatic byline from the entry's owner has no remove button, and choosing a byline replaces it.
+- **Date.** The publication date opens the publication date dialog, and a scheduled date opens the schedule dialog. An entry with neither shows "Not published yet", which opens the schedule dialog when the entry can be scheduled.
+- **Reading time.** Text that appears with the first word typed. It shows next to a byline or the date, because on its own it would start the line then and push the page down. When it is the only part between two other header items, the line keeps its height from the start instead.
 
-Two rules govern empty header items. A header field always shows because the header is its only place. A header part shows only when it has a value because the settings panel also holds it. The one exception is a terms row inside a property block, which always shows.
+Consecutive bylines, date and reading time share one line, as described in [Header items](#header-items).
+
+Every empty item except the reading time keeps its place, so adding the first value doesn't move the page.
+
+**The menu.** Terms and bylines use one menu, with a search field and a list of options. It stays open while the writer picks. A chosen option stays in the list with a check mark, and picking it again removes it. Search ignores case and accents. In the terms menu, options are grouped by taxonomy and a child term is indented under its parent. The byline menu searches the server and links to the Bylines section for roles and profiles. A user who can manage taxonomies or bylines can create one from the search text. Loading, no matches, a failed search, a failed create and a list too long to show in full each have their own message.
+
+**Saving.** The header and the settings panel's Taxonomies section share one state for each entry and taxonomy, so a change in either shows in both. Terms save at once, as they do in the settings panel today. A toast says so only when the entry is live, because readers then see the change before **Publish changes**. On a new entry, chosen terms stay with the draft and go in the create request's `taxonomies`, which the API applies in the same transaction. Bylines save the way the settings panel saves them.
+
+**Keyboard.** The Tab order follows the page. Terms and bylines are one Tab stop each. The arrow keys move between chips, Delete or Backspace removes one, and focus moves to its neighbour. The down arrow at the end of a header text field moves on to the next text or the body, and the up arrow at the start moves back. A new entry opens with the cursor in the title on wide screens with a mouse.
+
+**Permissions.** A user who can't edit the entry sees chips, names and dates without controls. A user who can edit it but can't manage taxonomies can choose terms and can't create them. Bylines are editable for the roles that have the Bylines section.
 
 A collection with no title has no heading. A collection with no body has no pinned toolbar, Outline section, word count or reading time. The Outline section's availability check, which looks for a field named `content` today, reads the resolved body.
 
@@ -353,7 +365,7 @@ One field frame wraps every field in every place, including property rows. It ow
 
 In the settings panel, a field's comment control sits at the end of its label. In the header and on the page, it sits in the margin beside the field's first line, where it takes no width from the text. On a header image, it joins the actions over the image. The control shows on hover, on keyboard focus, on touch screens, and whenever the field has an open thread. The names of other people in a field show at the end of its label, or above its first line when the label is hidden. The body keeps today's behavior and has no field comment control.
 
-One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), selects the tab that holds the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
+One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), selects the tab that holds the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The byline menu's **Roles and profiles** button reveals the Bylines section the same way.
 
 `?field=` links, visual editing links, validation and the header all use this operation. The settings aliases `publishedAt`, `bylines`, `slug` and `seo` keep working, with `taxonomies` added. A field whose slug matches an alias still takes precedence over the alias.
 
@@ -392,7 +404,7 @@ The field editor dialog is unchanged. The [block type editor](block-type-editor.
 - **Editorial comments.** [Editorial comments](editorial-comments.md) puts a comment control beside each field label. This RFC amends that sentence for fields with a hidden label, as described in [Field frame and revealing a field](#field-frame-and-revealing-a-field). Property rows and panel fields have the same comment control. The comments margin already lists threads on fields outside the page at the top of its column, so panel field threads appear there. Below 1680px, as today, the margin and the settings panel don't show together: opening the margin from a panel field closes the panel, and reopening the panel closes the margin.
 - **Co-editing.** Fields bind to the room by slug, so a field's place doesn't change how it syncs. Presence shows on the field wherever it is.
 - **Revision view.** The revision view lists fields in editor order: header fields, page fields, then settings panel fields. Its two name checks (`content` and `featured_image`) instead read the resolved body and the header's image fields.
-- **Read-only users.** The layout is the same, with every control disabled.
+- **Read-only users.** The layout is the same. Fields are disabled, and terms, bylines and the date have no controls.
 - **Small screens.** The settings panel is a sheet below the `lg` breakpoint. Panel fields render in the sheet, and property rows stack the label above the control when the column is narrow.
 
 ### Localization and accessibility
@@ -438,7 +450,7 @@ On write, a server rejects unknown keys and item shapes; on read, it ignores the
 
 - A `string` or `slug` title renders as a heading with no box or label, the body loses its visible label, and the toolbar is pinned to the top of the column.
 - A `text` field named `excerpt` and an `image` field named `featured_image` move into the header, in the blog template's order.
-- In a collection with either of those fields, the entry's terms, bylines, publication date and reading time show in the header when the entry has them. In any other collection, the header shows the entry's terms and the title.
+- In a collection with either of those fields, the entry's terms, bylines, publication date and reading time show in the header, where writers can edit all but the reading time. In any other collection, the header shows the entry's terms and the title.
 - In a collection without a Portable Text `content` field, a Portable Text field named `body` gains the body treatment: the outline, word count and document styling.
 - The revision view lists the header's fields first.
 - Outline, SEO and Revisions are tabs in the settings panel instead of collapsible sections, in the user's order.
@@ -484,7 +496,7 @@ No public route reads the layout or gains a query. The registry's collection rea
 
 The manifest resolves each collection's layout in memory from the collections, fields and taxonomies it already loads. It adds no query.
 
-In the editor, the header fetches the entry's terms using the same query keys as the Taxonomies section (one admin request per taxonomy shown in the header). While the Taxonomies section is mounted, both share those requests. When it isn't mounted (because the user hid the section or the sheet is closed), the header makes those requests itself.
+In the editor, the header and the Taxonomies section share one state for each taxonomy, so showing terms in both places costs one admin request per taxonomy. The state outlives the settings panel, so closing or reopening the panel fetches nothing again. Typing in the title or body doesn't re-render the menus.
 
 ## Failure handling
 
@@ -492,6 +504,8 @@ In the editor, the header fetches the entry's terms using the same query keys as
 - **Rejected write.** The stored setting is unchanged. Content Types shows the server's message and keeps the previous layout.
 - **Field deleted without pruning.** The resolver ignores the stale name and drops any group left empty. The stale name stays in the stored setting until a write replaces that key, and `export-seed` omits it.
 - **Migration retry.** The migration checks for the column before adding it, so it can run again after a lost response on D1.
+- **Failed term save.** The editor shows an error toast with the server's message.
+- **Failed term or byline create.** The menu stays open, keeps the typed name and shows the error.
 - **Blocked save.** The editor reveals the first invalid field, including one in a closed panel, a closed sheet or a hidden section.
 
 ## Verification
@@ -500,10 +514,10 @@ In the editor, the header fetches the entry's terms using the same query keys as
 - **Core tests on SQLite and PostgreSQL.** A layout round-trips through the update and get endpoints. Each key merges, `null` resets a key, and `editorLayout: null` clears the setting. A write sending one key succeeds even while another stored key holds a stale name. Moving a field between places in one write succeeds, while sending only one of the two keys fails with the two-places error. Each error in the table returns its message. Deleting a field, changing its type and setting `titleField` prune the setting, and deleting a group's last field removes the group. `listColumns` and `quickCreate` survive a layout write, and the layout survives an `admin` write.
 - **Seed tests.** A seed with a layout validates, applies after its fields, and round-trips through `export-seed` (which omits stale names). A seed naming an undeclared field fails validation, while one naming `terms:tag` before its taxonomy exists passes. A seed that declares `tag` and names `terms:tags` passes with a warning. The blog, starter and portfolio seeds declare the headers their pages show.
 - **MCP and CLI tests.** `schema_update_collection` and `emdash schema update` set a layout, the read-back matches, and a failed write returns the full message. A header part that doesn't show is named with its reason in the write's response and in a later read, and assigning the missing taxonomy makes it show.
-- **Admin component tests.** Header items render in the listed order. The title, header text and header image render without visible labels while keeping their accessible names. Consecutive property rows form one block, a terms part next to them becomes a labelled row, and consecutive bylines, date and reading time share one line. Pressing Enter in the title focuses the next header field or the body. Empty header fields show their placeholders, and header parts follow the two emptiness rules. Groups render with headings on the page and as their own sections in the panel. Details is absent when the panel has no ungrouped fields.
+- **Admin component tests.** Header items render in the listed order. The title, header text and header image render without visible labels while keeping their accessible names. Consecutive property rows form one block, a terms part next to them becomes a labelled row, and consecutive bylines, date and reading time share one line. Pressing Enter in the title focuses the next header field or the body. Empty header fields and parts show their prompts, and adding the first value doesn't change the line's height. Chosen options stay in the menu, a term chosen in the header shows in the Taxonomies section, and a term chosen before the first save is in the create request. Delete on a chip removes it and moves focus to its neighbour. A read-only user sees no controls. Groups render with headings on the page and as their own sections in the panel. Details is absent when the panel has no ungrouped fields.
 - **Content Types tests.** Dragging a field between areas sends one update with both keys. Adding and removing header parts works for each kind. Creating and renaming a group work, removing a group keeps its fields in the area, a group with an Arabic label gets `group_1`, and renaming keeps the ID. Field order is unchanged after any arrangement.
 - **Panel tab tests.** A tab shows only when its section does, and one tab shows no strip. The arrow keys move between tabs. Revisions doesn't fetch until its tab opens, and a visited tab keeps its state. A plugin panel shows on Details. Tabs follow a saved personal order, and hiding a section removes its tab.
-- **Personal layout tests.** A saved order without the layout sections shows them after Publish without changing the position of any other section. A hidden layout section shows in a collection where it holds a required field and stays hidden where it doesn't. A hidden Taxonomies section shows when the header's terms link reveals it.
+- **Personal layout tests.** A saved order without the layout sections shows them after Publish without changing the position of any other section. A hidden layout section shows in a collection where it holds a required field and stays hidden where it doesn't. A hidden Bylines section shows when the byline menu's **Roles and profiles** button reveals it.
 - **Browser tests.** Publishing with an empty required panel field while the panel is closed opens the panel (or the sheet at phone width) and focuses the field. Publishing with an over-long value in a hidden group section shows that section. A `?field=` link to a panel field opens the panel, and one to `seo` selects the SEO tab. The pinned toolbar formats a body selection after focus has been in the title, and takes one Tab stop. Comments and presence markers work on property rows and panel fields.
 - **Visual regression.** New baselines for the editor with a saved entry, a new entry and a closed panel, in light mode, dark mode and Arabic, for the blog and portfolio layouts.
 - **Manual check.** An upgraded site with a saved personal sidebar layout and no `editorLayout` shows every field.
@@ -515,6 +529,7 @@ Implementation splits into pull requests that each work without the ones after t
 1. **Layouts.** The model and API: the migration, the resolver, validation, the update and get endpoints, the manifest, MCP, the CLI command, seeds, export, transfer, the skills and the reference docs. The editor: the field frame, the reveal operation, the header, the page, the panel sections, validation order, the revision view, and the personal sidebar rules. The blog, starter and portfolio seeds declare their headers.
 2. **Content Types.** The three areas, header parts, groups, dragging and the Show in menu.
 3. **Settings panel tabs.** The Details, Outline, SEO and Revisions tabs, in the admin alone.
+4. **Header editing.** Terms, bylines and the date edited in the header, in the admin alone. Until it merges, the header links them to their settings panel sections and hides the empty ones.
 
 A behavior-preserving refactor that extracts the field frame from `ContentEditor.tsx` can merge before this RFC is accepted.
 
@@ -525,6 +540,7 @@ There is no feature flag. The editor layout applies to every collection once the
 - **A `placement` key in each field's `options`.** The prototype used this approach. Field updates replace `options` as a whole, so any script that updates a field's options removes its placement. Blocks fields reject unknown options, the manifest replaces a select field's `options` with its choices, and plugin widgets share the same object for their own options. Ordering or grouping across fields would also need a tie-breaker.
 - **A key in the collection's `admin` settings.** An `admin` update replaces the whole object, and `parseCollectionAdmin` drops unknown keys, so an unrelated write can remove a layout stored there.
 - **Named roles, such as a summary and a cover.** An earlier draft of this RFC gave the header two roles. The role names didn't match the fields' own labels, and roles couldn't follow a template's header order or hold the portfolio's client, year and website.
+- **Header parts that only link to the settings panel.** This needs less code, but it sends a writer to the panel for something the page shows, and an entry with no terms or bylines has nothing in the header to select.
 - **Title, summary and body as one document.** The New York Times' Oak editor stores its headline, byline and summary inside the story. Storing EmDash's title and excerpt inside the body would change stored content and the content API that themes, SEO, search and the content list read. Joining those fields into one document only while editing would keep the existing storage format. Doing so would require reworking co-editing, field widgets, per-field validation, `?field=` links and comments to gain one undo history and selection across the title and body. Because this layout describes where fields show rather than how the editor is built, it doesn't rule that out later.
 - **Reading the header from the template.** The admin can't read a theme's code at runtime. Reading a rendered page needs a published entry with a URL, and fails for drafts, new entries and collections without routes.
 - **Copying the theme's columns.** The middle column shares the screen with the settings panel and the comments margin, and a theme's columns stack on a phone anyway.
@@ -545,6 +561,7 @@ There is no feature flag. The editor layout applies to every collection once the
 - Once a layout is set, the editor's display order and the collection's field order can differ.
 - `titleField` is documented as the content list's Title column, and it also decides the editor's heading (as the editor already does today).
 - Below 1680px, a panel field and its comment thread can't be seen at the same time.
+- Terms save at once, while the title and body of a live entry wait for **Publish changes**. A writer who edits them side by side in the header can publish a term before the text it belongs with.
 - With tabs, the outline and the entry's settings can't be seen at the same time.
 
 ## Open questions
