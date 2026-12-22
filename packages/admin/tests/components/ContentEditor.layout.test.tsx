@@ -235,7 +235,7 @@ describe("editor header", () => {
 		const title = screen.getByRole("textbox", { name: "Title" }).element();
 		const summary = screen.getByRole("textbox", { name: "Summary" }).element();
 		const date = inHeader().getByRole("button", { name: "Mar 2, 2025" }).element();
-		const cover = screen.getByRole("button", { name: "Cover image", exact: true }).element();
+		const cover = screen.getByRole("button", { name: "Add cover image", exact: true }).element();
 		const order = [chip.element(), title, summary, date, cover];
 		for (const element of order) expect(header().contains(element)).toBe(true);
 		for (let index = 1; index < order.length; index++) {
@@ -254,14 +254,14 @@ describe("editor header", () => {
 		await expect.element(title).toHaveAttribute("aria-required", "true");
 		await expect
 			.element(screen.getByRole("textbox", { name: "Summary" }))
-			.toHaveAttribute("placeholder", "Summary");
+			.toHaveAttribute("placeholder", expect.stringContaining("Add summary…"));
 		for (const label of ["Title", "Summary"]) {
 			for (const element of screen.getByText(label, { exact: true }).elements()) {
 				if (header().contains(element)) expect(element).toHaveClass("sr-only");
 			}
 		}
 		await expect
-			.element(screen.getByRole("button", { name: "Cover image", exact: true }))
+			.element(screen.getByRole("button", { name: "Add cover image", exact: true }))
 			.toBeVisible();
 	});
 
@@ -1276,7 +1276,7 @@ describe("messages for values that stop a save", () => {
 				onSave,
 			},
 		);
-		const cover = screen.getByRole("button", { name: "Cover image", exact: true });
+		const cover = screen.getByRole("button", { name: "Add cover image", exact: true });
 		await expect.element(cover).not.toHaveAttribute("aria-invalid");
 		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
 
@@ -1502,6 +1502,25 @@ describe("read-only entries", () => {
 			await expect.element(screen.getByRole("textbox", { name })).toBeDisabled();
 		}
 		await expect.element(screen.getByRole("button", { name: "Replace" })).toBeDisabled();
+	});
+
+	it("shows a reader no prompts to add what's missing", async () => {
+		noTerms();
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["terms", "title", "summary", "bylines", "publishedAt", "cover"],
+			}),
+			{ readOnly: true, onSchedule: vi.fn() },
+		);
+
+		await expect.element(screen.getByText("Not published yet", { exact: true })).toBeVisible();
+		expect(header().textContent).not.toMatch(/Add /);
+		expect(screen.getByRole("textbox", { name: "Summary" }).query()).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Not published yet", exact: true }).query(),
+		).toBeNull();
 	});
 });
 

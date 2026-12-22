@@ -104,7 +104,7 @@ test("phone media picker keeps results scrollable and source controls evenly arr
 		await page.setViewportSize({ width: 390, height: 758 });
 		const featuredImage = page
 			.locator("#field-featured_image")
-			.getByRole("button", { name: "Featured Image", exact: true });
+			.getByRole("button", { name: "Add featured image", exact: true });
 		await featuredImage.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		await filterMedia(picker, prefix);

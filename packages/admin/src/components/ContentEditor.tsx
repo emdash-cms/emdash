@@ -79,7 +79,7 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
-import { hasContentPermission } from "../lib/content-permissions.js";
+import { entryEditAccess, hasContentPermission } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
 import {
@@ -3453,6 +3453,9 @@ export function ContentEditor({
 			adminLocale: uiLocale,
 		}),
 	);
+	// A reader sees no prompts to add what's missing. A room turns read-only for a moment as it
+	// reconnects, where someone who can edit the entry keeps them so the page holds still.
+	const showsPrompts = !readOnly || Boolean(room && item && entryEditAccess(currentUser, item));
 	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
 		const field = fields[name];
 		if (!field) return null;
@@ -3493,6 +3496,8 @@ export function ContentEditor({
 					}
 				: null;
 		const drawField = (value: unknown, valueRead = true) => {
+			const isPrompt = (role === "lead" || role === "image") && !value && !rendersWidget(field);
+			if (isPrompt && !showsPrompts && !fieldThreads.has(name)) return null;
 			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
 			// A boxed control shows a length or range limit as its own error, a URL field checks
 			// itself, and an image or file picker says it's required. A plugin widget draws its own

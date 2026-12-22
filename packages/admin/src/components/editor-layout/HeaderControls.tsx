@@ -3,7 +3,8 @@ import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
 import { hasLetter } from "../../lib/content-direction.js";
-import { cn } from "../../lib/utils.js";
+import { inlineLabel } from "../../lib/inline-label.js";
+import { cn, isolate } from "../../lib/utils.js";
 
 const LINE_BREAKS = /[\r\n]+/g;
 
@@ -151,13 +152,14 @@ export const HeaderTitle = React.forwardRef<
 	);
 });
 
-/** A text field in the header, drawn as lead text: no box, its label as a faint placeholder. */
+/** A text field in the header, drawn as lead text: no box, and a prompt to add it while it's empty. */
 export function HeaderLead({
 	label,
 	...props
 }: HeaderTextProps & {
 	label: string;
 }) {
+	const { t, i18n } = useLingui();
 	const ref = useFitHeight(props.value);
 	return (
 		<InputArea
@@ -171,7 +173,8 @@ export function HeaderLead({
 			value={props.value}
 			maxLength={props.maxLength}
 			dir={textDir(props.value)}
-			placeholder={label}
+			// Its words are the admin's language, whose direction can differ from the header's.
+			placeholder={isolate(t`Add ${inlineLabel(label, i18n.locale)}…`)}
 			description={props.description}
 			error={props.error}
 			onChange={(event) => props.onChange(event.target.value)}

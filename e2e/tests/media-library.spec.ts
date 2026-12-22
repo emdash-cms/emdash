@@ -433,7 +433,9 @@ test.describe("Media Library", () => {
 		await admin.waitForLoading();
 		const editorUrl = page.url();
 		const featuredImageField = page.locator("#field-featured_image");
-		await featuredImageField.getByRole("button", { name: "Featured Image", exact: true }).click();
+		await featuredImageField
+			.getByRole("button", { name: "Add featured image", exact: true })
+			.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		const workspaceElement = await picker.elementHandle();
 		expect(workspaceElement).not.toBeNull();
@@ -504,7 +506,7 @@ test.describe("Media Library", () => {
 		await page.setViewportSize({ width: 320, height: 800 });
 		const featuredImageField = page.locator("#field-featured_image");
 		const addImage = featuredImageField.getByRole("button", {
-			name: "Featured Image",
+			name: "Add featured image",
 			exact: true,
 		});
 		await addImage.click();
@@ -959,7 +961,7 @@ test.describe("Media Library", () => {
 		await admin.waitForLoading();
 		await page
 			.locator("#field-featured_image")
-			.getByRole("button", { name: "Featured Image", exact: true })
+			.getByRole("button", { name: "Add featured image", exact: true })
 			.click();
 		const picker = page.getByRole("dialog", { name: "Select Featured Image" });
 		await picker.getByRole("button", { name: `Open folder ${folderName}` }).click();
