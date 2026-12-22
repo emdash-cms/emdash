@@ -8,7 +8,6 @@ import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../fixtures";
 
 const EXTERNAL_IMAGE_URL = "http://media.example.test/settings-panel.png";
-const REVISIONS_TRIGGER = /^Revisions/;
 const VERSION_VIEW = /^Version from /;
 
 function editorBar(page: Page): Locator {
@@ -231,6 +230,35 @@ test.describe("Editor settings panel", () => {
 			}).catch(() => {});
 		});
 
+		test("reads the versions when the Revisions tab first opens, and keeps the other tabs' values", async ({
+			admin,
+			page,
+		}) => {
+			const versionReads: string[] = [];
+			page.on("request", (request) => {
+				if (request.url().includes(`/${postId}/revisions`)) versionReads.push(request.url());
+			});
+			await admin.goToEditContent(collectionSlug, postId);
+			await admin.waitForLoading();
+			const panel = await settingsPanel(page);
+			const details = panel.getByRole("tabpanel", { name: "Details" });
+			const slug = details.getByLabel("Slug", { exact: true });
+			await slug.fill("typed-in-details");
+			expect(versionReads).toHaveLength(0);
+
+			await panel.getByRole("tab", { name: "Details" }).focus();
+			await page.keyboard.press("End");
+			await page.keyboard.press("Enter");
+			await expect(
+				panel.getByRole("tabpanel", { name: "Revisions" }).locator("[data-revision-row]"),
+			).not.toHaveCount(0);
+			await expect(details).toBeHidden();
+			expect(versionReads.length).toBeGreaterThan(0);
+
+			await panel.getByRole("tab", { name: "Details" }).click();
+			await expect(slug).toHaveValue("typed-in-details");
+		});
+
 		test("steps between versions from the bar while the panel is hidden", async ({
 			admin,
 			page,
@@ -239,7 +267,7 @@ test.describe("Editor settings panel", () => {
 			await admin.waitForLoading();
 			await expect(page.locator("#field-title")).toHaveValue("Latest Title");
 
-			await page.getByRole("button", { name: REVISIONS_TRIGGER }).click();
+			await page.getByRole("tab", { name: "Revisions", exact: true }).click();
 			const rows = page.locator("[data-revision-row]");
 			await expect(rows).toHaveCount(3);
 			await rows.nth(1).click();
