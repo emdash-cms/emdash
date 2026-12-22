@@ -5,6 +5,13 @@ const REDACTED = "[redacted]";
 const LAYOUT_CHARACTER = /([\t\n])/;
 const LINE_BREAK = /[\r\n]/;
 const MIN_SECRET_LENGTH = 6;
+const SECRET_PART = /[ \t]+|\r\n|[\r\n]|./gsu;
+const SPACE_OR_LINE_BREAK = /^[ \t\r\n]/;
+const SPACES = /^[ \t]/;
+const REGEX_SYNTAX = /[.*+?^${}()|[\]\\]/g;
+// pnpm, for one, wraps its error text at 80 columns and indents the next line.
+const WRAP = String.raw`(?:\r?\n[ \t]*)?`;
+const WRAPPED_SPACES = String.raw`[ \t]*\r?\n[ \t]*`;
 
 /** Removes secrets and control characters from text before it is printed or returned. */
 export interface Redactor {
@@ -13,8 +20,31 @@ export interface Redactor {
 	add(secret: string | undefined): void;
 }
 
+/**
+ * Matches the secret also where a tool wrapped its line: a line break and
+ * indentation may come before any character that isn't whitespace, or stand
+ * for the spaces between two such characters. Other spaces match only
+ * themselves. As a wrap next to a line break, they would let the matcher try
+ * exponentially many ways through text with many line breaks, and at an end
+ * of the secret the wrap would take the line break beside it.
+ */
+function wrappable(secret: string): RegExp {
+	const parts = secret.match(SECRET_PART) ?? [];
+	const isText = (part: string | undefined) =>
+		part !== undefined && !SPACE_OR_LINE_BREAK.test(part);
+	const pattern = parts.map((part, index) => {
+		if (isText(part)) return (index > 0 ? WRAP : "") + part.replace(REGEX_SYNTAX, "\\$&");
+		if (SPACES.test(part) && isText(parts[index - 1]) && isText(parts[index + 1])) {
+			return `(?:${part}|${WRAPPED_SPACES})`;
+		}
+		return part;
+	});
+	return new RegExp(pattern.join(""), "g");
+}
+
 export function createRedactor(secrets: Iterable<string | undefined> = []): Redactor {
 	const known = new Set<string>();
+	let patterns: RegExp[] | undefined;
 	const add = (secret: string | undefined) => {
 		if (!secret) return;
 		// A program that trims the value, as `fetch` does in its error for a header it
@@ -24,16 +54,19 @@ export function createRedactor(secrets: Iterable<string | undefined> = []): Reda
 		const lines = secret.split(LINE_BREAK).map((line) => line.trim());
 		for (const form of [secret, secret.trim(), ...lines]) {
 			// A short value would blank out ordinary words wherever they appear.
-			if (form.length >= MIN_SECRET_LENGTH) known.add(form);
+			if (form.length >= MIN_SECRET_LENGTH && !known.has(form)) {
+				known.add(form);
+				patterns = undefined;
+			}
 		}
 	};
 	for (const secret of secrets) add(secret);
 
 	const redact = (text: string) => {
-		let result = text;
 		// A secret that contains another one no longer matches once the other is replaced.
-		const longestFirst = [...known].toSorted((a, b) => b.length - a.length);
-		for (const secret of longestFirst) result = result.replaceAll(secret, REDACTED);
+		patterns ??= [...known].toSorted((a, b) => b.length - a.length).map(wrappable);
+		let result = text;
+		for (const pattern of patterns) result = result.replace(pattern, REDACTED);
 		return result
 			.split(LAYOUT_CHARACTER)
 			.map((part, index) => (index % 2 === 1 ? part : withoutControlCharacters(part)))
