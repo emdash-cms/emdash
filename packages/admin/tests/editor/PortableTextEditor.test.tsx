@@ -1454,13 +1454,17 @@ describe("Portable Text ↔ ProseMirror conversion", () => {
 		expect(textContent.trim()).toBe("");
 	});
 
-	it("reads in the given direction until it has text, then in the text's own", async () => {
+	it("reads in the given direction until the text has a letter, then in the text's own", async () => {
 		const direction = (element: Element) => getComputedStyle(element).direction;
 		await render(<PortableTextEditor value={[]} emptyDir="rtl" />);
 		const pm = await waitForEditor();
 		expect(direction(pm)).toBe("rtl");
 
 		await userEvent.click(pm);
+		await userEvent.keyboard("2026 ");
+		await expect.poll(() => pm.textContent).toContain("2026");
+		expect(direction(pm)).toBe("rtl");
+
 		await userEvent.keyboard("Hello");
 		await expect.poll(() => direction(pm)).toBe("ltr");
 

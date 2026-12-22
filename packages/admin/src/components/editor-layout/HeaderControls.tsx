@@ -2,6 +2,7 @@ import { InputArea } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
+import { hasLetter } from "../../lib/content-direction.js";
 import { cn } from "../../lib/utils.js";
 
 const LINE_BREAKS = /[\r\n]+/g;
@@ -58,11 +59,11 @@ interface HeaderTextProps {
 }
 
 /**
- * A header text reads in its own words' direction. An empty one follows the header, so its
- * placeholder starts where the text will.
+ * A header text reads in its own words' direction. Until it has a letter it follows the header, so
+ * its placeholder, or a digit or quote that starts it, stands where the words will.
  */
 function textDir(value: string): "auto" | undefined {
-	return value ? "auto" : undefined;
+	return hasLetter(value) ? "auto" : undefined;
 }
 
 /** Submits `form` the way Enter in a text input does: with its default button, unless that is disabled. */

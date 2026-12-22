@@ -301,7 +301,11 @@ function TaxonomyChips({
 	return <TermChips terms={entryTerms} onReveal={onReveal} />;
 }
 
-/** Consecutive bylines, date and reading time on one line, each shown only when it has a value. */
+/**
+ * Consecutive bylines, date and reading time on one line, each shown only when it has a value.
+ * Reading time turns up with the first word typed, so on its own it never starts the line, which
+ * would push the page down. A line made only of reading time keeps its height instead.
+ */
 function MetaLine({
 	parts,
 	bylines,
@@ -319,6 +323,10 @@ function MetaLine({
 }) {
 	const { t, i18n } = useLingui();
 	const minutes = useEditorMetrics(parts.includes("readingTime") ? bodyEditor : null).readingTime;
+	const starts = parts.some(
+		(part) => (part === "bylines" && bylines.length > 0) || (part === "publishedAt" && date),
+	);
+	if (!starts && parts.some((part) => part !== "readingTime")) return null;
 	const items: { key: string; node: React.ReactNode }[] = [];
 	for (const part of parts) {
 		if (part === "bylines" && bylines.length > 0) {
@@ -385,7 +393,6 @@ function MetaLine({
 			});
 		}
 	}
-	if (items.length === 0) return null;
 	return (
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.

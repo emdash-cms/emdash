@@ -543,14 +543,11 @@ describe("header rhythm", () => {
 			body: "content",
 			header: ["title", "client"],
 		});
-		const manifest = layoutManifest(layout, {
-			extra: {
-				supports: ["drafts"],
+		await renderEditor(layout, {
+			manifest: {
+				...layoutManifest(layout, { extra: { supports: ["drafts"] } }),
 				contentLocale: { defaultLocale: "en", implicit: false },
 			},
-		});
-		await renderEditor(layout, {
-			manifest,
 			item: makeItem({ locale: "ar", data: { title: "", client: "" } }),
 		});
 
@@ -561,6 +558,38 @@ describe("header rhythm", () => {
 		expect(box(label).left).toBeGreaterThan(box(document.querySelector("#field-client")!).left);
 		const body = document.querySelector("[data-emdash-editor-variant='document'] .ProseMirror")!;
 		expect(getComputedStyle(body).direction).toBe("rtl");
+
+		await userEvent.fill(title, "«2026»");
+		expect(getComputedStyle(title).direction).toBe("rtl");
+		await userEvent.fill(title, "«2026» release");
+		await expect.poll(() => getComputedStyle(title).direction).toBe("ltr");
+	});
+
+	it("doesn't move the page when the first word typed gives it a reading time", async () => {
+		const pageTop = () =>
+			box(document.querySelector("[data-emdash-editor-variant='document'] .ProseMirror")!).top;
+		const typeFirstWord = async (items: string[]) => {
+			const screen = await renderEditor(
+				resolvedLayout({ title: "title", body: "content", header: items }),
+				{ item: makeItem({ data: { title: "My Post", content: [] } }) },
+			);
+			await screen.getByRole("textbox", { name: "Title" }).click();
+			await userEvent.keyboard("{Enter}");
+			await expect.poll(() => document.activeElement?.closest(".ProseMirror")).not.toBeNull();
+			const before = pageTop();
+			await userEvent.keyboard("Word");
+			await expect.element(screen.getByText("1 min read").first()).toBeVisible();
+			const shown = header().textContent!.includes("1 min read");
+			const moved = pageTop() - before;
+			await screen.unmount();
+			return { shown, moved };
+		};
+
+		expect(await typeFirstWord(["title", "bylines", "publishedAt", "readingTime"])).toEqual({
+			shown: false,
+			moved: 0,
+		});
+		expect(await typeFirstWord(["title", "readingTime"])).toEqual({ shown: true, moved: 0 });
 	});
 });
 

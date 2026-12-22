@@ -17,6 +17,11 @@ function localeDirection(locale: string): Direction {
 	}
 }
 
+/** Whether `text` has a letter. Without one, `dir="auto"` reads it left to right. */
+export function hasLetter(text: string): boolean {
+	return LETTER.test(text);
+}
+
 /** The direction of `text` by its first letter, as `dir="auto"` reads it. Null without a letter. */
 function textDirection(text: string): Direction | null {
 	const letter = LETTER.exec(text)?.[0];

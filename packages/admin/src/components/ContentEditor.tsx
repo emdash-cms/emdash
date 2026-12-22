@@ -58,6 +58,7 @@ import {
 import { copyEditsText } from "../lib/co-editing/copy-edits.js";
 import {
 	useRemountKey,
+	useRoomFieldSelection,
 	useRoomFieldValue,
 	useRoomSaveState,
 	useRoomSelf,
@@ -2635,10 +2636,11 @@ export function ContentEditor({
 	const revealInvalidInSheet = (event: React.FormEvent<HTMLFormElement>) => {
 		const first = firstInvalidControl(event.currentTarget);
 		if (!first?.closest("[inert]")) return;
+		const section = first.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
+		if (!section) return;
 		event.preventDefault();
 		if (event.target !== first) return;
-		const section = first.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
-		requestReveal({ kind: "invalid", control: first }, section ?? null);
+		requestReveal({ kind: "invalid", control: first }, section);
 	};
 	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
 		if (
@@ -3398,12 +3400,15 @@ export function ContentEditor({
 		: item?.scheduledAt
 			? { value: item.scheduledAt, scheduled: true }
 			: null;
-	const contentDir = contentDirection({
-		locale: item?.locale ?? entryLocale ?? manifest?.contentLocale?.defaultLocale,
-		implicit: manifest?.contentLocale?.implicit ?? false,
-		title: liveTitle,
-		adminLocale: uiLocale,
-	});
+	// A room keeps its title out of `formData`, and only a change of direction re-renders the editor.
+	const contentDir = useRoomFieldSelection(room, documentTitleField ?? null, (roomTitle) =>
+		contentDirection({
+			locale: item?.locale ?? entryLocale ?? manifest?.contentLocale?.defaultLocale,
+			implicit: manifest?.contentLocale?.implicit ?? false,
+			title: !room ? liveTitle : typeof roomTitle === "string" ? roomTitle : "",
+			adminLocale: uiLocale,
+		}),
+	);
 	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
 		const field = fields[name];
 		if (!field) return null;
