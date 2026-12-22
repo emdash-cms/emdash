@@ -1032,17 +1032,6 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 		);
 	}
 
-	const slugInput = (
-		<Input
-			dir="ltr"
-			label={t`Slug`}
-			data-settings-field="slug"
-			value={slug}
-			onChange={(event) => onSlugChange(event.target.value)}
-			placeholder="my-post-slug"
-		/>
-	);
-
 	return (
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
@@ -1085,6 +1074,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 														<div
 															data-emdash-outside="publishedAt"
 															data-settings-field="publishedAt"
+															data-reveal-field=""
 														>
 															<dt className="sr-only">{t`Publication date`}</dt>
 															<dd>
@@ -1205,14 +1195,21 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 							{t`URL & language`}
 						</Text>
 						<div className="grid gap-4">
-							{room ? (
-								<div data-co-editing-field="slug" className="relative">
-									{slugInput}
-									<FieldPresence room={room} field="slug" />
-								</div>
-							) : (
-								slugInput
-							)}
+							<div
+								data-reveal-field=""
+								data-co-editing-field={room ? "slug" : undefined}
+								className="relative"
+							>
+								<Input
+									dir="ltr"
+									label={t`Slug`}
+									data-settings-field="slug"
+									value={slug}
+									onChange={(event) => onSlugChange(event.target.value)}
+									placeholder="my-post-slug"
+								/>
+								{room && <FieldPresence room={room} field="slug" />}
+							</div>
 							{contentLocale ? (
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-1.5">

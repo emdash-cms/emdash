@@ -5,8 +5,8 @@
 
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { cdp, page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import {
@@ -869,6 +869,94 @@ describe("validation in display order", () => {
 		await expect.element(screen.getByRole("textbox", { name: "SKU" })).toHaveFocus();
 		expect(sectionIds()).toContain("group:inventory");
 		expect(onPublish).not.toHaveBeenCalled();
+	});
+});
+
+describe("what a reveal points at", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "year", "terms:tag"],
+		panel: ["note", "count"],
+	});
+	const fields: Record<string, FieldDescriptor> = {
+		title: FIELDS.title!,
+		content: FIELDS.content!,
+		year: FIELDS.year!,
+		note: FIELDS.note!,
+		count: { kind: "number", label: "Count" },
+	};
+
+	const background = (element: Element) => getComputedStyle(element).backgroundColor;
+	const panelSection = (id: string) =>
+		document.querySelector<HTMLElement>(`[data-settings-section="${id}"]`)!;
+	const frameOf = (field: string) =>
+		document.querySelector<HTMLElement>(`[data-editorial-field="${field}"]`)!;
+
+	/** Where every section and field sits, which a tint must not change. */
+	const places = () =>
+		Array.from(
+			document.querySelectorAll("[data-settings-section], [data-editorial-field]"),
+			(element) => {
+				const { top, left, width, height } = element.getBoundingClientRect();
+				return [top, left, width, height];
+			},
+		);
+
+	it("tints a section that was already on screen for a moment, moving nothing", async () => {
+		const screen = await renderEditor(layout, { fields });
+		await expect.element(screen.getByTestId("taxonomy-picker")).toBeInTheDocument();
+		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		const section = panelSection("taxonomies");
+		section.scrollIntoView({ block: "center" });
+		const plain = background(section);
+		const before = places();
+
+		await screen.getByRole("button", { name: "Design" }).click();
+
+		await expect.poll(() => background(section)).not.toBe(plain);
+		expect(places()).toEqual(before);
+		await expect.poll(() => background(section), { timeout: 3000 }).toBe(plain);
+		expect(places()).toEqual(before);
+	});
+
+	it("tints the field a blocked save stops on, wherever it is", async () => {
+		const screen = await renderEditor(layout, {
+			fields: { ...fields, note: { ...fields.note!, required: true } },
+			item: makeItem({ data: { title: "My Post", year: "", note: "" } }),
+		});
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		const plainYear = background(frameOf("year"));
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+		await expect.element(screen.getByRole("textbox", { name: "Year" })).toHaveFocus();
+		expect(background(frameOf("year"))).not.toBe(plainYear);
+
+		await screen.getByRole("textbox", { name: "Year" }).fill("2026");
+		const plainNote = background(frameOf("note"));
+		await screen.getByRole("button", { name: "Save" }).first().click();
+		await expect.element(screen.getByRole("textbox", { name: "Internal note" })).toHaveFocus();
+		expect(background(frameOf("note"))).not.toBe(plainNote);
+	});
+
+	it("holds the tint still, then drops it, under reduced motion", async () => {
+		await cdp().send("Emulation.setEmulatedMedia", {
+			features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+		});
+		onTestFinished(() => cdp().send("Emulation.setEmulatedMedia", { features: [] }));
+		const screen = await renderEditor(layout, { fields });
+		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		const section = panelSection("taxonomies");
+		const plain = background(section);
+
+		const seen = new Set<string>();
+		await screen.getByRole("button", { name: "Design" }).click();
+		await expect.poll(() => background(section)).not.toBe(plain);
+		while (background(section) !== plain) {
+			seen.add(background(section));
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		}
+		expect(seen.size).toBe(1);
 	});
 });
 

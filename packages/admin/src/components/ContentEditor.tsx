@@ -170,6 +170,7 @@ import {
 	SaveAttemptedContext,
 	useShowRequiredError,
 } from "./RequiredFieldError.js";
+import { bringIntoView, tintRevealed } from "./reveal.js";
 import { RevisionViewProvider } from "./revisions/revision-view-context.js";
 import { RevisionViewBar } from "./revisions/RevisionViewBar.js";
 import { RevisionViewCanvas } from "./revisions/RevisionViewCanvas.js";
@@ -4182,10 +4183,14 @@ function MobileSidebarPortalGuard() {
 	return null;
 }
 
+/** How long a reveal waits for a section that joins the panel once it loads, as Taxonomies does. */
+const REVEAL_WAIT_FRAMES = 120;
+
 /**
  * Carries out a reveal from inside the sidebar's context: opens the settings panel, or the sheet
- * below lg, for a target in it, waits for it to finish opening, then scrolls to the target and
- * focuses it. Each request is tried once.
+ * below lg, for a target in it, waits for it to finish opening, then scrolls to the target, tints
+ * it and focuses it. For a setting that is the field marked `data-reveal-field` around its
+ * control, or its whole section. Each request is tried once.
  */
 function FieldRevealer({
 	request,
@@ -4225,42 +4230,49 @@ function FieldRevealer({
 		if (section && (!(isMobile ? openMobile : open) || waitingTokenRef.current === openToken)) {
 			return;
 		}
-		const frame = requestAnimationFrame(() => {
+		let frame = 0;
+		let framesLeft = REVEAL_WAIT_FRAMES;
+		const show = () => {
 			if (triedRef.current === request.token) return;
-			triedRef.current = request.token;
 			if (target.kind === "setting") {
 				const panel = document.getElementById(panelId);
-				const marker = panel?.querySelector(`[data-settings-field="${target.alias}"]`);
+				const marker = panel?.querySelector<HTMLElement>(`[data-settings-field="${target.alias}"]`);
+				const field = marker?.closest<HTMLElement>("[data-reveal-field]");
+				const area =
+					field ?? panel?.querySelector<HTMLElement>(`[data-settings-section="${target.section}"]`);
+				if (!area && --framesLeft > 0) {
+					frame = requestAnimationFrame(show);
+					return;
+				}
+				triedRef.current = request.token;
+				if (!area) return;
+				tintRevealed(area, field ? "field" : "section");
+				bringIntoView(area);
 				const control = focusableIn(marker);
-				if (!control || control.closest("[inert]")) {
-					panel
-						?.querySelector(`[data-settings-section="${target.section}"]`)
-						?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-					return;
+				if (!control || control.closest("[inert]")) return;
+				if (request.focus) {
+					control.focus({ preventScroll: true });
+					if (document.activeElement !== control) return;
 				}
-				if (!request.focus) {
-					control.scrollIntoView({ block: "center", behavior: "smooth" });
-					focused();
-					return;
-				}
-				control.focus({ preventScroll: true });
-				if (document.activeElement !== control) return;
-				control.scrollIntoView({ block: "center", behavior: "smooth" });
 				focused();
 				return;
 			}
+			triedRef.current = request.token;
 			const element =
 				document.getElementById(`field-${target.path}`) ??
-				document.querySelector(`[data-editorial-field="${CSS.escape(target.field)}"]`);
+				document.querySelector<HTMLElement>(`[data-editorial-field="${CSS.escape(target.field)}"]`);
 			if (!element) return;
-			const control =
-				target.path === target.field ? fieldControl(target.field, element) : focusableIn(element);
-			element.scrollIntoView({ block: "center", behavior: "smooth" });
+			const wholeField = target.path === target.field;
+			const control = wholeField ? fieldControl(target.field, element) : focusableIn(element);
+			const fieldFrame = element.closest<HTMLElement>("[data-editorial-field]") ?? element;
+			tintRevealed(wholeField ? fieldFrame : (element.parentElement ?? element), "field");
+			bringIntoView(element);
 			if (request.focus && control && !control.closest("[inert]")) {
 				control.focus({ preventScroll: true });
 			}
 			focused();
-		});
+		};
+		frame = requestAnimationFrame(show);
 		return () => cancelAnimationFrame(frame);
 	}, [
 		request,
