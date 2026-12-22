@@ -1,0 +1,13 @@
+---
+"@emdash-cms/admin": minor
+---
+
+Adds editing in the content editor's header, so writers can set an entry's terms, bylines and publication date where the page shows them, with the settings panel open or closed.
+
+- **Terms:** Select **Add tag**, or the plus button after the last tag, to search, choose and create terms. This also works on a new entry before its first save.
+- **Bylines:** Add, remove and reorder the people credited on the entry. Roles and profiles stay in the settings panel.
+- **Date:** Select the date to change it, or the scheduled date to change the schedule.
+
+Terms still save as soon as you choose them. On a published entry, readers see the change without **Publish changes**.
+
+Header fields and parts without a value show a prompt such as **Add tag** or **Add byline** instead of being hidden. To remove a prompt that your page doesn't need, leave that part out of the collection's `editorLayout.header`.
