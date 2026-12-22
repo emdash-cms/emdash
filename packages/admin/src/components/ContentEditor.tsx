@@ -3403,7 +3403,9 @@ export function ContentEditor({
 									? "prompt"
 									: role === "title" && !bodyField
 										? "compactTitle"
-										: role,
+										: role === "page" && field.kind === "blocks"
+											? "blocks"
+											: role,
 					}
 				: null;
 		const drawField = (value: unknown, valueRead = true) => {
