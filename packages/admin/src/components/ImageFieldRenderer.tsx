@@ -214,7 +214,15 @@ export function ImageFieldRenderer({
 			const currentUsage = pickerTarget === "darkVariant" ? darkValue : objectValue;
 			const caption = currentUsage?.caption ?? metaString(currentUsage?.meta, "caption");
 			const selected = mediaItemToImageFieldValue(item);
-			if (caption !== undefined && metadataChanges?.caption === undefined) {
+			if (currentUsage?.meta?.preserveDescriptions === true) {
+				selected.filename = currentUsage.filename;
+				selected.alt = metadataChanges?.alt !== undefined ? selected.alt : currentUsage.alt;
+				selected.caption = metadataChanges?.caption !== undefined ? selected.caption : caption;
+				if (selected.alt === undefined) delete selected.alt;
+				if (selected.caption === undefined) delete selected.caption;
+				selected.meta = { ...selected.meta, preserveDescriptions: true };
+				delete selected.meta.caption;
+			} else if (caption !== undefined && metadataChanges?.caption === undefined) {
 				selected.caption = caption;
 			}
 			if (currentUsage?.meta && Object.hasOwn(currentUsage.meta, "caption")) {

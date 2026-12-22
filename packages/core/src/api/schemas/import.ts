@@ -18,7 +18,7 @@ export const wpPluginAnalyzeBody = z.object({
 export const wpPluginExecuteBody = z.object({
 	url: httpUrl,
 	token: z.string().min(1),
-	config: z.record(z.string(), z.unknown()),
+	config: z.object({ rewriteBatchId: z.string().uuid().optional() }).catchall(z.unknown()),
 	// --- Chunked mode (issue #475). Absent phase = single-shot legacy run. ---
 	// The admin drives the import in a loop of bounded requests; cross-chunk
 	// state travels with the client so the server stays stateless.
@@ -53,6 +53,7 @@ export const wxrImportConfig = z.object({
 	authorMappings: z.record(z.string(), z.string().min(1).nullable()).optional(),
 	locale: z.string().min(1).optional(),
 	importMenus: z.boolean().optional(),
+	rewriteBatchId: z.string().uuid().optional(),
 });
 
 export const wxrChunkCursor = z.object({
@@ -108,6 +109,9 @@ export const wpMediaImportBody = z.object({
 });
 
 export const wpRewriteUrlsBody = z.object({
+	rewriteBatchId: z.string().uuid().optional(),
+	rewriteTokens: z.array(z.string()).optional(),
+	metadataOnly: z.boolean().optional(),
 	urlMap: z.record(z.string(), z.string()),
 	collections: z.array(z.string()).optional(),
 });
