@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 // =============================================================================
 // WordPress Import API
@@ -142,6 +143,7 @@ export interface AuthorMapping {
 }
 
 export interface ImportConfig {
+	rewriteBatchId?: string;
 	postTypeMappings: Record<
 		string,
 		{
@@ -154,6 +156,8 @@ export interface ImportConfig {
 	authorMappings?: Record<string, string | null>;
 	/** Import navigation menus (default true) */
 	importMenus?: boolean;
+	/** Import reusable blocks as sections (WXR; default true) */
+	importSections?: boolean;
 	/** Take over site title & tagline (plugin import; default true) */
 	importSiteTitle?: boolean;
 	/** Take over logo & favicon (plugin import; default true) */
@@ -163,6 +167,7 @@ export interface ImportConfig {
 }
 
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	skipped: number;
@@ -243,7 +248,7 @@ async function executeWpPluginImportChunk(
 	cursor: WpImportCursor | undefined,
 	state: WpImportChunkState,
 ): Promise<WpImportChunkResponse> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress-plugin/execute`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress-plugin/execute`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -265,6 +270,7 @@ async function executeWpPluginImportChunk(
 
 /** Merge a chunk's partial result into the running aggregate. */
 function mergeImportResults(into: ImportResult, chunk: ImportResult): void {
+	if (chunk.rewriteTokens) (into.rewriteTokens ??= []).push(...chunk.rewriteTokens);
 	into.imported += chunk.imported;
 	into.skipped += chunk.skipped;
 	into.errors.push(...chunk.errors);
@@ -379,7 +385,7 @@ export async function analyzeWxr(file: File): Promise<WxrAnalysis> {
 	const formData = new FormData();
 	formData.append("file", file);
 
-	const response = await apiFetch(`${API_BASE}/import/wordpress/analyze`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/analyze`, {
 		method: "POST",
 		body: formData,
 	});
@@ -390,7 +396,7 @@ export async function analyzeWxr(file: File): Promise<WxrAnalysis> {
  * Prepare WordPress import (create collections/fields)
  */
 export async function prepareWxrImport(request: PrepareRequest): Promise<PrepareResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/prepare`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/prepare`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(request),
@@ -433,7 +439,7 @@ async function executeWxrImportChunk(
 	if (cursor) formData.append("cursor", JSON.stringify(cursor));
 	if (chunk) formData.append("chunk", JSON.stringify(chunk));
 
-	const response = await apiFetch(`${API_BASE}/import/wordpress/execute`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/execute`, {
 		method: "POST",
 		body: formData,
 	});
@@ -520,6 +526,7 @@ export interface RewriteUrlsResult {
 	byCollection: Record<string, number>;
 	urlsRewritten: number;
 	errors: Array<{ collection: string; id: string; error: string }>;
+	rewriteTokens?: string[];
 }
 
 /**
@@ -533,7 +540,7 @@ export async function importWxrMedia(
 	attachments: AttachmentInfo[],
 	onProgress?: (progress: MediaImportProgress) => void,
 ): Promise<MediaImportResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/media`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/media`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ attachments, stream: !!onProgress }),
@@ -710,7 +717,7 @@ export interface ProbeResult {
  * Probe a URL to detect import source
  */
 export async function probeImportUrl(url: string): Promise<ProbeResult> {
-	const response = await apiFetch(`${API_BASE}/import/probe`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/probe`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ url }),
@@ -728,13 +735,81 @@ export async function probeImportUrl(url: string): Promise<ProbeResult> {
 export async function rewriteContentUrls(
 	urlMap: Record<string, string>,
 	collections?: string[],
+	rewriteTokens?: string[],
+	onTokenProgress?: (consumed: readonly string[], replacement: readonly string[]) => void,
+	rewriteBatchId?: string,
+	options?: { batchOnly?: boolean },
 ): Promise<RewriteUrlsResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/rewrite-urls`, {
-		method: "POST",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ urlMap, collections }),
-	});
-	return parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`));
+	const combined: RewriteUrlsResult = {
+		updated: 0,
+		byCollection: {},
+		urlsRewritten: 0,
+		errors: [],
+	};
+	const merge = (result: RewriteUrlsResult) => {
+		combined.updated += result.updated;
+		combined.urlsRewritten += result.urlsRewritten;
+		combined.errors.push(...result.errors);
+		for (const [collection, count] of Object.entries(result.byCollection)) {
+			combined.byCollection[collection] = (combined.byCollection[collection] ?? 0) + count;
+		}
+	};
+
+	const tokens = [...new Set(rewriteTokens ?? [])];
+	const refreshedTokens: string[] = [];
+	for (let offset = 0; offset < tokens.length; offset += 4) {
+		const batch = tokens.slice(offset, offset + 4);
+		let result: RewriteUrlsResult;
+		try {
+			const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					urlMap,
+					collections,
+					rewriteTokens: batch,
+					rewriteBatchId,
+					metadataOnly: true,
+				}),
+			});
+			result = await parseApiResponse<RewriteUrlsResult>(
+				response,
+				i18n._(msg`Failed to update imported media metadata`),
+			);
+		} catch (error) {
+			const message =
+				error instanceof Error && error.message
+					? error.message
+					: i18n._(msg`Failed to update imported media metadata`);
+			combined.errors.push({ collection: "*", id: "*", error: message });
+			refreshedTokens.push(...batch);
+			continue;
+		}
+		merge(result);
+		const replacements = result.rewriteTokens ?? batch;
+		refreshedTokens.push(...replacements);
+		onTokenProgress?.(batch, replacements);
+	}
+
+	if (options?.batchOnly) {
+		combined.rewriteTokens = refreshedTokens;
+		return combined;
+	}
+
+	try {
+		const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ urlMap, collections, rewriteBatchId }),
+		});
+		merge(await parseApiResponse<RewriteUrlsResult>(response, i18n._(msg`Failed to rewrite URLs`)));
+	} catch (error) {
+		const message =
+			error instanceof Error && error.message ? error.message : i18n._(msg`Failed to rewrite URLs`);
+		combined.errors.push({ collection: "*", id: "*", error: message });
+	}
+	combined.rewriteTokens = refreshedTokens;
+	return combined;
 }
 
 // =============================================================================
@@ -766,7 +841,7 @@ export interface WpPluginAnalysis {
  * Analyze a WordPress site with EmDash Exporter plugin
  */
 export async function analyzeWpPluginSite(url: string, token: string): Promise<WpPluginAnalysis> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress-plugin/analyze`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress-plugin/analyze`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ url, token }),

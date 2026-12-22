@@ -11,7 +11,8 @@ import type { Block, BlockInteraction, BlockResponse } from "@emdash-cms/blocks"
 import { useLingui } from "@lingui/react/macro";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { apiFetch, API_BASE } from "../lib/api/client.js";
+import { apiPath } from "../api-path.js";
+import { apiFetch, API_BASE_PATH } from "../lib/api/client.js";
 import { resolvePluginLinkTarget } from "../lib/plugin-links.js";
 
 interface SandboxedPluginWidgetProps {
@@ -40,7 +41,7 @@ export function SandboxedPluginWidget({ pluginId, widgetId }: SandboxedPluginWid
 			try {
 				const requestInteraction =
 					interaction.type === "page_load" ? interaction : { ...interaction, page };
-				const response = await apiFetch(`${API_BASE}/plugins/${pluginId}/admin`, {
+				const response = await apiFetch(apiPath`${API_BASE_PATH}/plugins/${pluginId}/admin`, {
 					method: "POST",
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(requestInteraction),

@@ -49,8 +49,8 @@ const requested: string[] = [];
 
 function mockApi(taxonomies = [topics]) {
 	requested.length = 0;
-	vi.mocked(apiFetch).mockImplementation((input: string | URL | Request) => {
-		const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+	vi.mocked(apiFetch).mockImplementation((input: unknown) => {
+		const url = String(input);
 		requested.push(url);
 		const path = new URL(url, "http://localhost").pathname;
 		if (path === "/_emdash/api/taxonomies") return dataResponse({ taxonomies });

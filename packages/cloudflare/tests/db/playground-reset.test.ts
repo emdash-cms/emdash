@@ -69,6 +69,6 @@ describe("playground reset endpoint", () => {
 		);
 
 		expect(response.status).toBe(200);
-		expect(deleted).toEqual(["emdash_playground"]);
+		expect(deleted).toEqual(["__Host-emdash_playground", "emdash_playground"]);
 	});
 });

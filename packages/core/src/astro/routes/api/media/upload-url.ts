@@ -19,6 +19,7 @@ import { isParseError, parseBody } from "#api/parse.js";
 import { DEFAULT_MAX_UPLOAD_SIZE, mediaUploadUrlBody } from "#api/schemas.js";
 import { MediaRepository, SIGNED_UPLOAD_URL_EXPIRES_IN_SECONDS } from "#db/repositories/media.js";
 import { matchesMimeAllowlist, normalizeMime, resolveUploadMimeType } from "#media/mime.js";
+import { HookResultError } from "#plugins/hook-contract.js";
 
 export const prerender = false;
 
@@ -83,7 +84,15 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			size: body.size,
 		};
 		if (emdash.hooks?.hasHooks("media:beforeUpload")) {
-			const hookResult = await emdash.hooks.runMediaBeforeUpload(beforeUploadFile);
+			let hookResult: Awaited<ReturnType<typeof emdash.hooks.runMediaBeforeUpload>>;
+			try {
+				hookResult = await emdash.hooks.runMediaBeforeUpload(beforeUploadFile);
+			} catch (error) {
+				if (error instanceof HookResultError) {
+					return apiError("VALIDATION_ERROR", "Invalid media:beforeUpload result", 400);
+				}
+				throw error;
+			}
 			const metadata = uploadSchema.safeParse({
 				filename: hookResult.file?.name,
 				contentType: hookResult.file?.type,

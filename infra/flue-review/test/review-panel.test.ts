@@ -209,3 +209,74 @@ describe("runReviewPanel", () => {
 		);
 	});
 });
+
+describe("runReviewPanel with a security reviewer", () => {
+	const security: ReviewResult = {
+		verdict: "request_changes",
+		summary: "Security.",
+		findings: [finding("c.ts", 3)],
+	};
+
+	it("merges the security findings into the review and names the security reviewer", async () => {
+		const { panelDeps } = deps(
+			[],
+			JSON.stringify({ verdict: "comment", summary: "Merged.", findings: [finding("a.ts", 1)] }),
+		);
+		panelDeps.securityReview = async () => ({ data: security });
+		const outcome = await runReviewPanel(
+			{ reviewers: [OPUS, SOL], mergeModel: SONNET, securityReviewer: SOL },
+			panelDeps,
+		);
+		expect(outcome.result.findings.map((kept) => kept.path).toSorted()).toEqual([
+			"a.ts",
+			"b.ts",
+			"c.ts",
+		]);
+		expect(outcome.result.verdict).toBe("request_changes");
+		expect(outcome.result.summary).toContain(
+			`Reviewed by \`${OPUS}\`, \`${SOL}\` and \`${SOL}\` (security).`,
+		);
+	});
+
+	it("gives the merge the security review under its role, not its model", async () => {
+		const { panelDeps } = deps();
+		const merge = panelDeps.merge;
+		let prompt = "";
+		panelDeps.merge = (model, text, signal) => {
+			prompt = text;
+			return merge!(model, text, signal);
+		};
+		panelDeps.securityReview = async () => ({ data: security });
+		const outcome = await runReviewPanel(
+			{ reviewers: [OPUS, SOL], mergeModel: SONNET, securityReviewer: "cyber/gpt-6.2-sol" },
+			panelDeps,
+		);
+		expect(prompt).toContain("## Review by the security reviewer");
+		expect(prompt).not.toContain("cyber/gpt-6.2-sol");
+		expect(outcome.result.summary).toContain("`cyber/gpt-6.2-sol` (security).");
+	});
+
+	it("posts the review without security findings when the security reviewer fails", async () => {
+		const { panelDeps } = deps();
+		panelDeps.securityReview = async () => {
+			throw new Error("refused");
+		};
+		const outcome = await runReviewPanel(
+			{ reviewers: [OPUS, SOL], mergeModel: SONNET, securityReviewer: SOL },
+			panelDeps,
+		);
+		expect(outcome.result.findings.map((kept) => kept.path)).not.toContain("c.ts");
+		expect(outcome.result.summary).toContain(`\`${SOL}\` (security) was unavailable.`);
+	});
+
+	it("fails when only the security reviewer completes", async () => {
+		const { panelDeps } = deps([OPUS, SOL]);
+		panelDeps.securityReview = async () => ({ data: security });
+		await expect(
+			runReviewPanel(
+				{ reviewers: [OPUS, SOL], mergeModel: SONNET, securityReviewer: SOL },
+				panelDeps,
+			),
+		).rejects.toThrow(/404 model/);
+	});
+});

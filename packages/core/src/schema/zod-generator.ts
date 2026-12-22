@@ -20,9 +20,9 @@ const PASCAL_CASE_SPLIT_PATTERN = /[_\-\s]+/;
  * This allows runtime validation of content based on dynamically
  * defined schemas stored in D1.
  */
-export function generateZodSchema(
-	collection: CollectionWithFields,
-): z.ZodObject<Record<string, ZodType>> {
+export function generateZodSchema(collection: {
+	fields: readonly (RuntimeFieldDefinition & Pick<Field, "slug">)[];
+}): z.ZodObject<Record<string, ZodType>> {
 	const shape: Record<string, ZodType> = {};
 
 	for (const field of collection.fields) {

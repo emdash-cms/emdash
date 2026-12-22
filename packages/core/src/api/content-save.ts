@@ -9,6 +9,7 @@ import type { Kysely } from "kysely";
 import type { z } from "zod";
 
 import type { EmDashHandlers, HandlerResponse } from "../astro/types.js";
+import { readStagedSlug } from "../content/staged-slug.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { RevisionRepository } from "../database/repositories/revision.js";
 import type { ContentItem } from "../database/repositories/types.js";
@@ -53,6 +54,8 @@ export interface ContentSaveInput {
 	body: ContentSaveBody;
 	/** Users whose edits this save holds, latest first. Defaults to the actor alone. */
 	editedBy?: readonly string[];
+	/** The channel the actor saves through, passed to save hooks as `actor.source`. */
+	source?: "api" | "mcp" | "visual-editor";
 	/**
 	 * Apply the site-write fence, as plugin writes do. A refusal fails the save.
 	 * Leave it off where request middleware already applies the fence.
@@ -87,9 +90,8 @@ function failure(code: string, message: string): ContentSaveResult {
  * - `user` must be the actor's current, enabled account. A caller whose actor
  *   was deleted or disabled treats the save as `FORBIDDEN` instead of calling
  *   this.
- * - Send `data` with every save, `{}` when only the slug changes. A body
- *   without `data` or `references` skips draft staging and writes the live
- *   slug.
+ * - In collections with revisions, field, slug, and reference changes are
+ *   staged in a draft until publication.
  * - `saved` is present when the save went through the draft path (staging a
  *   revision, or matching the current draft) and wrote no live metadata. Take
  *   the write's `_rev` and stored values from it: reading the entry again can
@@ -138,7 +140,7 @@ export async function saveContent(
 		...writeBody,
 		locale,
 		_rev: rev,
-		actor: { id: user.id, role: user.role },
+		actor: { id: user.id, role: user.role, ...(input.source ? { source: input.source } : {}) },
 		editedBy: input.editedBy,
 	});
 	if (result.success) await recordWrite?.();
@@ -154,12 +156,13 @@ export function overlayDraft(
 	draft: Record<string, unknown> | null | undefined,
 ): Omit<ContentWrite, "rev"> {
 	if (!draft) return { data: { ...live.data }, slug: live.slug };
+	const stagedSlug = readStagedSlug(draft);
 	return {
 		data: {
 			...live.data,
 			...Object.fromEntries(Object.entries(draft).filter(([key]) => !key.startsWith("_"))),
 		},
-		slug: typeof draft._slug === "string" ? draft._slug : live.slug,
+		slug: stagedSlug !== undefined ? stagedSlug : live.slug,
 	};
 }
 

@@ -19,8 +19,6 @@ uploads/
 !.env.example
 
 # IDE
-.vscode/*
-!.vscode/mcp.json
 .idea/
 *.swp
 *.swo

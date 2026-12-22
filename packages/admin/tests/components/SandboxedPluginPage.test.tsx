@@ -1,10 +1,14 @@
+import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page as browserPage, userEvent } from "vitest/browser";
 
 import { SandboxedPluginPage } from "../../src/components/SandboxedPluginPage.js";
 import { resolvePluginLinkTarget } from "../../src/lib/plugin-links.js";
-import { render } from "../utils/render.js";
+import { render as renderWithProviders } from "../utils/render.js";
+
+const render: typeof renderWithProviders = (ui, options) =>
+	renderWithProviders(ui, { ...options, wrapper: Toasty });
 
 describe("SandboxedPluginPage navigation", () => {
 	beforeEach(() => {
@@ -115,12 +119,83 @@ describe("SandboxedPluginPage navigation", () => {
 		await expect.element(screen.getByRole("heading", { name: "Reports page" })).toBeVisible();
 
 		overview.resolve(
-			Response.json({ data: { blocks: [{ type: "header", text: "Overview page" }] } }),
+			Response.json({
+				data: {
+					blocks: [{ type: "header", text: "Overview page" }],
+					toast: { type: "info", message: "Stale feedback" },
+				},
+			}),
 		);
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		await expect
 			.element(screen.getByRole("heading", { name: "Overview page" }))
 			.not.toBeInTheDocument();
 		await expect.element(screen.getByRole("heading", { name: "Reports page" })).toBeVisible();
+		await expect
+			.element(browserPage.getByText("Stale feedback", { exact: true }))
+			.not.toBeInTheDocument();
+	});
+
+	it("announces action feedback, keeps it readable, and supports keyboard dismissal", async () => {
+		const blocks = [
+			{ type: "actions", elements: [{ type: "button", action_id: "save", label: "Save" }] },
+		];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+				if (typeof init?.body !== "string") throw new Error("Expected JSON request body");
+				const action = JSON.parse(init.body).type;
+				return Response.json({
+					data: {
+						blocks,
+						...(action === "block_action"
+							? {
+									toast: {
+										type: "success",
+										message: "Settings saved. The change applies to new requests in a few minutes.",
+									},
+								}
+							: {}),
+					},
+				});
+			}),
+		);
+		const screen = await render(<SandboxedPluginPage pluginId="settings" page="/overview" />);
+		const notifications = browserPage.getByRole("region", { name: "Notifications" });
+		await expect.element(notifications).toBeInTheDocument();
+		expect(notifications.element().getAttribute("aria-live")).toBe("polite");
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }));
+		const feedback = browserPage.getByText(
+			"Settings saved. The change applies to new requests in a few minutes.",
+			{ exact: true },
+		);
+		await expect.element(feedback).toBeVisible();
+		expect(notifications.element().contains(feedback.element())).toBe(true);
+		// Leave the pointer and focus outside the toast so neither pauses an automatic timeout.
+		await new Promise((resolve) => setTimeout(resolve, 5500));
+		await expect.element(feedback).toBeVisible();
+		const close = browserPage.getByRole("button", { name: "Close", exact: true });
+		for (let tabs = 0; tabs < 5; tabs++) {
+			await userEvent.tab();
+			if (document.activeElement?.getAttribute("aria-label") === "Close") break;
+		}
+		await expect.element(close).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(feedback).not.toBeInTheDocument();
+	});
+
+	it("removes the page notification when the page unmounts", async () => {
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async () =>
+				Response.json({ data: { blocks: [], toast: { type: "info", message: "Page feedback" } } }),
+			),
+		);
+		const screen = await render(<SandboxedPluginPage pluginId="settings" page="/overview" />);
+		const feedback = browserPage.getByText("Page feedback", { exact: true });
+		await expect.element(feedback).toBeVisible();
+		await screen.rerender(<div />);
+		await expect.element(feedback).not.toBeInTheDocument();
 	});
 
 	it("clears an earlier toast when the next interaction has none", async () => {
@@ -142,11 +217,11 @@ describe("SandboxedPluginPage navigation", () => {
 			.mockResolvedValueOnce(Response.json({ data: { blocks: [] } }));
 		vi.stubGlobal("fetch", fetchMock);
 		const screen = await render(<SandboxedPluginPage pluginId="content-guard" page="/overview" />);
-		await expect.element(screen.getByText("First response", { exact: true })).toBeVisible();
+		await expect.element(browserPage.getByText("First response", { exact: true })).toBeVisible();
 		await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
 		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
 		await expect
-			.element(screen.getByText("First response", { exact: true }))
+			.element(browserPage.getByText("First response", { exact: true }))
 			.not.toBeInTheDocument();
 	});
 });

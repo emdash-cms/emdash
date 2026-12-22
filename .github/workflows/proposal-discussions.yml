@@ -1,12 +1,14 @@
 name: Proposal Discussions
 
-# Keeps the Ideas Discussions linked from a proposal's front matter in step
-# with it: a comment when a design PR opens, a comment when the proposal is
-# accepted on main, and a comment and close when it is implemented.
+# Keeps the Ideas Discussions and the roadmap initiative linked from a
+# proposal's front matter in step with it: a comment when a design PR opens, a
+# comment when the proposal is accepted on main, and a comment when it is
+# implemented, which also closes the Discussions.
 # Only the base branch's script is checked out. PR content is read through the
 # API as data. On pull requests the script itself skips PRs that change no
-# proposal, and comments on each Discussion at most once per proposal file, so
-# it also runs on later pushes in case the opening event was superseded.
+# proposal, and comments on each Discussion and initiative at most once per
+# proposal file, so it also runs on later pushes in case the opening event was
+# superseded.
 
 on:
   workflow_run:
@@ -34,6 +36,7 @@ jobs:
       actions: read # download the PR Event artifact
       contents: read
       discussions: write # comment on linked Discussions
+      issues: write # comment on the linked initiative
       pull-requests: read # read the PR and its proposal files
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -66,6 +69,7 @@ jobs:
     permissions:
       contents: read
       discussions: write # comment on and close linked Discussions
+      issues: write # comment on the linked initiative
       pull-requests: read # find the merged PR for the commit
     concurrency:
       group: proposal-discussions-status

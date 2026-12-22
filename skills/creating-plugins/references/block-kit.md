@@ -436,6 +436,8 @@ The following repeater captures images and captions. Each `image` value is the s
 }
 ```
 
+Set `dark_action_id` (builder: `mediaPicker("hero", "Hero", { darkActionId: "hero_dark" })`) to let editors add a second image for dark color schemes once a primary is chosen. The URL is stored under the configured `dark_action_id` key (must be a non-empty string distinct from `action_id`, from every other field's `action_id` or `dark_action_id` in the same block or repeater, and from reserved keys `url`, `id`, and `_`-prefixed keys; invalid or colliding keys throw when the plugin is defined and fail Block Kit validation). Removing the primary clears it. Render with `<Image image={node.hero} darkVariant={node.hero_dark} />`.
+
 ## Dynamic select options (`optionsRoute`)
 
 A `select` in a Portable Text block's `fields` can set `optionsRoute` to fill its dropdown from one of the plugin's own routes. It also works for a `select` nested in a `repeater` in those fields.

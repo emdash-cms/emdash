@@ -3,7 +3,10 @@ import { ulid } from "ulidx";
 
 import { getLocaleCandidates, getLocaleChainRank, getLocaleRank } from "../../i18n/config.js";
 import { localeMatches, localeOrder } from "../../i18n/query.js";
-import { invalidateTaxonomyObjectCache } from "../../object-cache/index.js";
+import {
+	invalidateTaxonomyAssignmentsObjectCache,
+	invalidateTaxonomyObjectCache,
+} from "../../object-cache/index.js";
 import { hasRoomNotifier, notifyEntryGroups } from "../../rooms/notifications.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { slugify } from "../../utils/slugify.js";
@@ -686,7 +689,7 @@ export class TaxonomyRepository {
 
 		const inserted = await this.insertAssignments(collection, entryGroup, uniqueGroups);
 		if (inserted > 0) {
-			invalidateTaxonomyObjectCache();
+			invalidateTaxonomyAssignmentsObjectCache();
 			await this.notifyEntryGroups(collection, [entryGroup]);
 		}
 		return inserted;
@@ -727,7 +730,7 @@ export class TaxonomyRepository {
 			}
 		} catch (error) {
 			// Earlier batches are already written.
-			if (inserted > 0) invalidateTaxonomyObjectCache();
+			if (inserted > 0) invalidateTaxonomyAssignmentsObjectCache();
 			throw error;
 		}
 		return inserted;
@@ -754,7 +757,7 @@ export class TaxonomyRepository {
 			}
 		} catch (error) {
 			// Earlier batches are already deleted.
-			if (removed > 0) invalidateTaxonomyObjectCache();
+			if (removed > 0) invalidateTaxonomyAssignmentsObjectCache();
 			throw error;
 		}
 		return removed;
@@ -773,7 +776,7 @@ export class TaxonomyRepository {
 			.where("entry_id", "=", entryGroup)
 			.where("taxonomy_id", "=", taxonomyGroup)
 			.executeTakeFirst();
-		invalidateTaxonomyObjectCache();
+		invalidateTaxonomyAssignmentsObjectCache();
 		if ((result.numDeletedRows ?? 0n) > 0n) await this.notifyEntryGroups(collection, [entryGroup]);
 	}
 
@@ -790,7 +793,7 @@ export class TaxonomyRepository {
 
 		const removed = await this.deleteAssignments(collection, entryGroup, uniqueGroups);
 		if (removed > 0) {
-			invalidateTaxonomyObjectCache();
+			invalidateTaxonomyAssignmentsObjectCache();
 			await this.notifyEntryGroups(collection, [entryGroup]);
 		}
 		return removed;
@@ -943,7 +946,7 @@ export class TaxonomyRepository {
 				await this.deleteAssignments(collection, entryGroup, toRemove, onlyIf);
 			if (toAdd.length > 0) await this.insertAssignments(collection, entryGroup, toAdd, onlyIf);
 		} finally {
-			if (toRemove.length > 0 || toAdd.length > 0) invalidateTaxonomyObjectCache();
+			if (toRemove.length > 0 || toAdd.length > 0) invalidateTaxonomyAssignmentsObjectCache();
 		}
 		if (toRemove.length > 0 || toAdd.length > 0) {
 			await this.notifyEntryGroups(collection, [entryGroup]);
@@ -979,7 +982,7 @@ export class TaxonomyRepository {
 			.executeTakeFirst();
 		const removed = Number(result.numDeletedRows ?? 0);
 		if (removed > 0) {
-			invalidateTaxonomyObjectCache();
+			invalidateTaxonomyAssignmentsObjectCache();
 			await this.notifyEntryGroups(collection, [entryGroup]);
 		}
 		return removed;

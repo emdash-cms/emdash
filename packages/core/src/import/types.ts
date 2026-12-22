@@ -334,6 +334,7 @@ export interface PostTypeMapping {
 
 /** Import configuration */
 export interface ImportConfig {
+	rewriteBatchId?: string;
 	postTypeMappings: Record<string, PostTypeMapping>;
 	skipExisting?: boolean;
 }
@@ -350,6 +351,7 @@ export interface FetchOptions {
 
 /** Import result */
 export interface ImportResult {
+	rewriteTokens?: string[];
 	success: boolean;
 	imported: number;
 	/** Entries not imported because the slug already exists in the collection and locale. */

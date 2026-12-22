@@ -76,6 +76,9 @@ export const RESOLVED_VIRTUAL_ENV_ID = "\0" + VIRTUAL_ENV_ID;
 export const VIRTUAL_BUILD_ID = "virtual:emdash/build";
 export const RESOLVED_VIRTUAL_BUILD_ID = "\0" + VIRTUAL_BUILD_ID;
 
+export const VIRTUAL_BUILD_TIME_ID = "virtual:emdash/build-time";
+export const RESOLVED_VIRTUAL_BUILD_TIME_ID = "\0" + VIRTUAL_BUILD_TIME_ID;
+
 export const VIRTUAL_ROOMS_ID = "virtual:emdash/rooms";
 export const RESOLVED_VIRTUAL_ROOMS_ID = "\0" + VIRTUAL_ROOMS_ID;
 
@@ -533,21 +536,25 @@ export function generateEnvModule(adapterName: string | undefined): string {
 }
 
 /**
- * Generates the build virtual module.
- *
- * Content-hashed `/_astro/*` names make the response depend on the build, not
- * only on the content. Exposing the build timestamp lets the middleware fold
- * that dimension into the cache validator, so a code-only deploy stops
- * answering conditional requests with 304 while the assets the cached HTML
- * references are already gone.
- *
  * `devServer` tells dev-only endpoints whether they are running under
  * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
  * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
  * deployable output in which it is still `true`.
  */
-export function generateBuildModule(buildTime: number, devServer: boolean): string {
-	return `export const buildTime = ${buildTime};\nexport const devServer = ${devServer};`;
+export function generateBuildModule(devServer: boolean): string {
+	return `export const devServer = ${devServer};`;
+}
+
+/**
+ * Content-hashed `/_astro/*` names make the response depend on the build, not
+ * only on the content. Exposing the build timestamp lets the middleware fold
+ * that dimension into the cache validator for on-demand routes that already
+ * have a content validator, so a forward code-only deploy stops answering
+ * conditional requests with 304 while the assets the cached HTML references
+ * are already gone.
+ */
+export function generateBuildTimeModule(buildTime: number): string {
+	return `export const buildTime = ${buildTime};`;
 }
 
 /**

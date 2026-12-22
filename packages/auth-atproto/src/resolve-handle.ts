@@ -17,6 +17,11 @@ import {
 	DohJsonHandleResolver,
 	WellKnownHandleResolver,
 } from "@atcute/identity-resolver";
+import { configuredOrigin, createGuardedFetch, publicHosts } from "emdash/internal/egress";
+
+const DOH_URL = "https://cloudflare-dns.com/dns-query";
+const dohFetch = createGuardedFetch(configuredOrigin(DOH_URL));
+const publicFetch = createGuardedFetch(publicHosts({ dns: "system", devLoopback: true }));
 
 let resolver: CompositeHandleResolver | undefined;
 
@@ -25,8 +30,8 @@ function getResolver(): CompositeHandleResolver {
 		resolver = new CompositeHandleResolver({
 			strategy: "race",
 			methods: {
-				dns: new DohJsonHandleResolver({ dohUrl: "https://cloudflare-dns.com/dns-query" }),
-				http: new WellKnownHandleResolver(),
+				dns: new DohJsonHandleResolver({ dohUrl: DOH_URL, fetch: dohFetch }),
+				http: new WellKnownHandleResolver({ fetch: publicFetch }),
 			},
 		});
 	}

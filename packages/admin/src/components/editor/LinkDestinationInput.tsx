@@ -18,13 +18,15 @@ import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
 import {
-	apiFetch,
+	apiPath,
 	ApiResponseError,
 	fetchContent,
 	fetchManifest,
 	throwResponseError,
+	withQuery,
 } from "../../lib/api";
 import type { ContentItem } from "../../lib/api";
+import { apiFetch } from "../../lib/api/client";
 import { useDebouncedValue } from "../../lib/hooks";
 import { contentUrl } from "../../lib/url.js";
 import { cn } from "../../lib/utils";
@@ -81,7 +83,7 @@ async function searchByStatus(query: string, status?: string): Promise<LinkSearc
 	// Title-scoped: body-text matches surprise authors picking a link target.
 	const params = new URLSearchParams({ q: query, limit: String(RESULT_LIMIT), scope: "title" });
 	if (status) params.set("status", status);
-	const response = await apiFetch(`/_emdash/api/search?${params}`);
+	const response = await apiFetch(withQuery(apiPath`/_emdash/api/search`, params));
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Search failed`));
 	const body = (await response.json()) as { data?: { items?: Omit<LinkSearchResult, "status">[] } };
 	return (body.data?.items ?? []).map((item) => ({

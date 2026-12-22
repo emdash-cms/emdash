@@ -17,6 +17,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
+import { applySeed } from "../../../src/seed/apply.js";
 import type { SeedFile } from "../../../src/seed/types.js";
 import { LocalStorage } from "../../../src/storage/local.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
@@ -259,6 +260,130 @@ describe("setup dev-bypass seed gating", () => {
 		expect(response.status).toBe(200);
 
 		expect(await countPosts(db)).toBe(0);
+	});
+
+	it("validates the seed structure but not excluded content", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await GET(makeContext(db, "?content=0"));
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects invalid included content before creating a user or seed rows", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await GET(makeContext(db));
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(body.error.message).toContain("content.posts[0].data.title");
+			expect(
+				await db.selectFrom("users").select("id").where("email", "=", "dev@emdash.local").execute(),
+			).toHaveLength(0);
+			expect(await db.selectFrom("_emdash_collections").select("slug").execute()).toHaveLength(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects invalid included wizard content before writing schema or title options", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const context = makeSetupContext(db);
+			context.request = new Request(context.url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ title: "Manual Site", tagline: "", includeContent: true }),
+			});
+			const response = await SETUP_POST(context);
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(body.error.message).toContain("content.posts[0].data.title");
+			expect(await db.selectFrom("_emdash_collections").select("slug").execute()).toHaveLength(0);
+			expect(
+				await db
+					.selectFrom("options")
+					.select("name")
+					.where("name", "in", ["site:title", "emdash:site_title"])
+					.execute(),
+			).toHaveLength(0);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
+	it("rejects an invalid seed structure before creating a dev user", async () => {
+		const collection = fixtureSeed.collections![0]!;
+		const originalLabel = collection.label;
+		collection.label = "";
+
+		try {
+			const response = await GET(makeContext(db));
+			expect(response.status).toBe(400);
+			const body = await response.json();
+			expect(body.error.code).toBe("INVALID_SEED");
+			expect(
+				await db.selectFrom("users").select("id").where("email", "=", "dev@emdash.local").execute(),
+			).toHaveLength(0);
+		} finally {
+			collection.label = originalLabel;
+		}
+	});
+
+	it("uses the existing collection schema when validating included content", async () => {
+		await applySeed(db, fixtureSeed, { includeContent: false, onConflict: "skip" });
+		const titleField = fixtureSeed.collections![0]!.fields[0]!;
+		const originalValidation = titleField.validation;
+		titleField.validation = { minLength: 100 };
+
+		try {
+			const context = makeSetupContext(db);
+			context.request = new Request(context.url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ title: "Manual Site", tagline: "", includeContent: true }),
+			});
+			const response = await SETUP_POST(context);
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(1);
+		} finally {
+			titleField.validation = originalValidation;
+		}
+	});
+
+	it("creates schema without validating excluded seed content", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await SETUP_POST(makeSetupContext(db));
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(0);
+
+			const collections = await db
+				.selectFrom("_emdash_collections")
+				.select("slug")
+				.where("slug", "=", "posts")
+				.execute();
+			expect(collections).toHaveLength(1);
+		} finally {
+			post.data.title = originalTitle;
+		}
 	});
 
 	it.each([
