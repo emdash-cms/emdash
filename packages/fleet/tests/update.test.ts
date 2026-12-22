@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1836,6 +1836,35 @@ chmodSync("locked", 0o555);
 				expect(await readFile(join(root, "checkout-path"), "utf8")).toContain(
 					join(own, "cache", "emdash-fleet"),
 				);
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+				await rm(own, { recursive: true, force: true });
+			}
+		},
+	);
+
+	it.skipIf(process.platform === "win32")(
+		"gives the install and upgrade-emdash a temporary directory in the run's own, when other users can write to the system's",
+		async () => {
+			const shared = sharedDirectory();
+			const own = privateDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(own, "cache"));
+				const test = await oneSite({
+					postinstall: `import { mkdtempSync, writeFileSync } from "node:fs";\nimport { tmpdir } from "node:os";\nimport { join } from "node:path";\nmkdtempSync(join(tmpdir(), "install-"));\nwriteFileSync(${JSON.stringify(join(root, "install.json"))}, JSON.stringify({ cwd: process.cwd(), tmpdir: tmpdir(), TMP: process.env.TMP, TEMP: process.env.TEMP }));\n`,
+				});
+
+				const result = await run(test, { noWait: true });
+
+				expect(result.sites[0]?.status).toBe("waiting");
+				const install = JSON.parse(await readFile(join(root, "install.json"), "utf8"));
+				expect(install.cwd).toContain(join(own, "cache", "emdash-fleet"));
+				expect(dirname(install.tmpdir)).toBe(dirname(dirname(install.cwd)));
+				expect([install.TMP, install.TEMP]).toEqual([install.tmpdir, install.tmpdir]);
+				const calls = await registry.calls();
+				expect(calls.map((call) => call.env.TMPDIR)).toEqual([install.tmpdir, install.tmpdir]);
+				expect(existsSync(install.tmpdir)).toBe(false);
 			} finally {
 				await rm(shared, { recursive: true, force: true });
 				await rm(own, { recursive: true, force: true });

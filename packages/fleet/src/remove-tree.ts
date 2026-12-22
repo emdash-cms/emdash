@@ -91,6 +91,20 @@ function whyShared(shared: SharedDirectory, directory: string): string {
 	return shared.path === directory ? who : `${who}, and ${directory} is below it`;
 }
 
+/** `emdash-fleet` in the operator's cache directory. Throws when no absolute path leads to one. */
+function cacheDirectory(): string {
+	const cacheHome = process.env.XDG_CACHE_HOME;
+	if (cacheHome && isAbsolute(cacheHome)) return join(cacheHome, "emdash-fleet");
+	// Throws for a user without `HOME` and without an entry in the user database.
+	const home = homedir();
+	if (!isAbsolute(home)) {
+		throw new Error(
+			`the home directory is ${JSON.stringify(home)}, no absolute path, and XDG_CACHE_HOME holds none either`,
+		);
+	}
+	return join(home, ".cache", "emdash-fleet");
+}
+
 /**
  * Where a run's directories are made: the system's temporary directory when
  * no other user of the machine can put a file there or above it, as on macOS,
@@ -106,14 +120,11 @@ function runDirectoryParent(): string {
 	const sharedAbove = sharedAncestor(temporaryDir, uid);
 	if (!sharedAbove) return temporaryDir;
 
-	const cacheHome = process.env.XDG_CACHE_HOME;
-	const cache = join(
-		cacheHome && isAbsolute(cacheHome) ? cacheHome : join(homedir(), ".cache"),
-		"emdash-fleet",
-	);
+	let cache: string | undefined;
 	let unusable: string;
 	let ownGroupWritable: string | undefined;
 	try {
+		cache = cacheDirectory();
 		mkdirSync(cache, { recursive: true, mode: 0o700 });
 		const real = realpathSync(cache);
 		const sharedAboveCache = sharedAncestor(real, uid);
@@ -123,7 +134,9 @@ function runDirectoryParent(): string {
 			ownGroupWritable = sharedAboveCache.path;
 		}
 	} catch (error) {
-		unusable = `${cache} can't be made (${errorMessage(error)})`;
+		unusable = cache
+			? `${cache} can't be made (${errorMessage(error)})`
+			: `it has no place (${errorMessage(error)})`;
 	}
 	const advice = ownGroupWritable
 		? `Take the group's write permission away from ${ownGroupWritable}, also when you are that group's only member, because the tool can't read who is in a group. Or set`
@@ -149,6 +162,23 @@ export function makeTemporaryDirectory(name: string, options: { private?: boolea
 		atEnd(() => removeNow(directory)),
 	);
 	return directory;
+}
+
+/**
+ * `TMPDIR`, `TMP` and `TEMP` for the processes that run in the run directory
+ * `root`: a directory of their own in it when other users of the machine can
+ * write to the system's temporary directory or above it, and none of the
+ * three otherwise. Node and the package managers load cached code from the
+ * temporary directory, so what another user puts there would run as the
+ * operator.
+ */
+export function ownTemporaryVariables(root: string): Record<string, string> {
+	const uid = process.getuid?.();
+	if (uid === undefined || !sharedAncestor(realpathSync(tmpdir()), uid)) return {};
+	// No site's key starts with a dot, so no checkout has this name.
+	const directory = join(root, ".tmp");
+	mkdirSync(directory, { recursive: true, mode: 0o700 });
+	return { TMPDIR: directory, TMP: directory, TEMP: directory };
 }
 
 /**
