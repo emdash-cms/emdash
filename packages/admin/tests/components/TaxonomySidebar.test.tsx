@@ -237,6 +237,19 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 	);
 }
 
+/** Waits for `count` saves and the read that follows the last, which a confirmation comes before. */
+async function savesSettled(count: number) {
+	await vi.waitFor(() => {
+		const methods = vi
+			.mocked(apiFetch)
+			.mock.calls.filter(([url]) => requestUrl(url).includes("/content/products/entry_1/terms/"))
+			.map(([, init]) => init?.method ?? "GET");
+		expect(methods.filter((method) => method === "POST")).toHaveLength(count);
+		expect(methods.at(-1)).toBe("GET");
+	});
+	await new Promise(requestAnimationFrame);
+}
+
 type TestScreen = Awaited<ReturnType<typeof render>>;
 
 async function openPicker(screen: TestScreen, label: string, canCreate = true) {
@@ -484,16 +497,35 @@ describe("TaxonomySidebar", () => {
 		await expect.element(screen.getByLabelText("Remove Alpha")).toBeInTheDocument();
 	});
 
-	it("explains when saved term changes affect published content", async () => {
+	it("explains once per burst that a live entry's term changes are already on the site", async () => {
+		mockApiFetch();
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies isLive />,
+			{ wrapper: Wrapper },
+		);
+		await (await openPicker(screen, "Tags")).fill("Alpha");
+		await userEvent.keyboard("{Enter}");
+		const explanation = screen.getByText(
+			"Saved immediately; term changes do not wait for Publish changes.",
+		);
+		await expect.element(explanation).toBeInTheDocument();
+
+		await screen.getByRole("searchbox").fill("Beta");
+		await userEvent.keyboard("{Enter}");
+		await savesSettled(2);
+		expect(explanation.elements()).toHaveLength(1);
+	});
+
+	it("saves a draft's terms without a confirmation", async () => {
+		mockApiFetch();
 		const screen = await render(
 			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies />,
 			{ wrapper: Wrapper },
 		);
 		await (await openPicker(screen, "Tags")).fill("Alpha");
 		await userEvent.keyboard("{Enter}");
-		await expect
-			.element(screen.getByText("Saved immediately; term changes do not wait for Publish changes."))
-			.toBeInTheDocument();
+		await savesSettled(1);
+		expect(screen.getByText("Tags updated").query()).toBeNull();
 	});
 
 	it("assigns comma-separated existing terms together", async () => {
