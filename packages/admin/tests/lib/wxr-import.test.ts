@@ -178,6 +178,34 @@ describe("executeWxrImport", () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
+	it("sends unambiguous attachment IDs only on scoped rewrite requests", async () => {
+		const fetch = vi
+			.spyOn(globalThis, "fetch")
+			.mockImplementation(async () =>
+				response({ updated: 0, byCollection: {}, urlsRewritten: 0, errors: [] }),
+			);
+		const photo = { wpId: 20, originalUrl: "a.jpg", newUrl: "local-a", mediaId: "a" };
+		await rewriteContentUrls(
+			{ "a.jpg": "local-a", "b.jpg": "local-b" },
+			undefined,
+			["token"],
+			undefined,
+			"11111111-1111-4111-8111-111111111111",
+			{
+				imported: [
+					photo,
+					{ ...photo, wpId: undefined },
+					{ ...photo, wpId: 21 },
+					{ ...photo, wpId: 21, originalUrl: "b.jpg", newUrl: "local-b", mediaId: "b" },
+					{ ...photo, wpId: 22, newUrl: "wrong" },
+				],
+			},
+		);
+		expect(requestBody(fetch.mock.calls[0]?.[1])).toMatchObject({ metadataOnly: true });
+		expect(requestBody(fetch.mock.calls[0]?.[1]).attachmentSources).toEqual({ "20": "a.jpg" });
+		expect(requestBody(fetch.mock.calls[1]?.[1])).not.toHaveProperty("attachmentSources");
+	});
+
 	it("runs scoped metadata batches and returns refreshed tokens without a legacy pass", async () => {
 		const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
 			response({

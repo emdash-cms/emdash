@@ -31,6 +31,11 @@ it("binds media hydration to the import batch on D1", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({ slug: collection, label: "Images" });
 		await registry.createField(collection, { slug: "hero", label: "Hero", type: "image" });
+		await registry.createField(collection, {
+			slug: "featured_image",
+			label: "Featured image",
+			type: "image",
+		});
 		const media = await new MediaRepository(db).create({
 			filename: "photo.jpg",
 			mimeType: "image/jpeg",
@@ -42,11 +47,25 @@ it("binds media hydration to the import batch on D1", async () => {
 		await sql`INSERT INTO ec_scoped_images (id, slug, version, hero)
 			VALUES ('a', 'a', 1, ${JSON.stringify(hero)})`.execute(db);
 
+		await sql`INSERT INTO ec_scoped_images (id,slug,version,featured_image)
+VALUES ('b','b',1,NULL),('c','c',2,NULL),('d','d',1,${JSON.stringify({ provider: "local", id: "chosen" })})`.execute(
+			db,
+		);
 		const tokens = await signCreatedEntries(
 			db,
 			"importer",
-			new Map([["scoped_images:a", 1]]),
+			new Map([
+				["scoped_images:a", 1],
+				["scoped_images:b", 1],
+				["scoped_images:c", 1],
+				["scoped_images:d", 1],
+			]),
 			batchA,
+			new Map([
+				["scoped_images:b", "20"],
+				["scoped_images:c", "20"],
+				["scoped_images:d", "20"],
+			]),
 		);
 		const rewrite = (rewriteBatchId: string, rewriteTokens: string[]) => {
 			const context = {
@@ -55,6 +74,7 @@ it("binds media hydration to the import batch on D1", async () => {
 					headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
 					body: JSON.stringify({
 						urlMap: { [sourceUrl]: localUrl },
+						attachmentSources: { "20": sourceUrl },
 						metadataOnly: true,
 						rewriteTokens,
 						rewriteBatchId,
@@ -80,7 +100,15 @@ it("binds media hydration to the import batch on D1", async () => {
 		const response = await rewrite(batchA, tokens);
 		expect(response.status).toBe(200);
 		const result = (await response.json()).data;
-		expect(result).toMatchObject({ updated: 1, errors: [] });
+		expect(result).toMatchObject({ updated: 2, errors: [{ id: "c" }] });
+		const thumbnails = await sql<{
+			featured_image: string | null;
+			version: number;
+		}>`SELECT featured_image,version FROM ec_scoped_images ORDER BY id`.execute(db);
+		expect(
+			thumbnails.rows.map((row) => (row.featured_image ? JSON.parse(row.featured_image).id : null)),
+		).toEqual([null, media.id, null, "chosen"]);
+		expect(thumbnails.rows.map((row) => row.version)).toEqual([2, 2, 2, 1]);
 		const row = await sql<{ hero: string; version: number }>`
 			SELECT hero, version FROM ec_scoped_images WHERE id = 'a'
 		`.execute(db);
@@ -92,6 +120,7 @@ it("binds media hydration to the import batch on D1", async () => {
 		});
 		expect(row.rows[0].version).toBe(2);
 		const returned = await readCreatedEntries(db, "importer", result.rewriteTokens, batchA);
+		expect(returned.pendingThumbnails.has("scoped_images:b")).toBe(false);
 		expect(returned.entries.get("scoped_images:a")).toBe(2);
 		expect((await readCreatedEntries(db, "importer", result.rewriteTokens, batchB)).rejected).toBe(
 			1,

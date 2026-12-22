@@ -82,6 +82,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			collections: body.collections,
 			importedEntries,
 			metadataOnly: body.metadataOnly,
+			pendingThumbnails: read?.pendingThumbnails,
+			attachmentSources: body.attachmentSources,
 		});
 		if (read?.rejected) {
 			result.errors.push({
@@ -98,6 +100,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 						user!.id,
 						importedEntries ?? new Map(),
 						body.rewriteBatchId,
+						read?.pendingThumbnails,
 					)
 				: [];
 		}
@@ -114,10 +117,14 @@ export async function rewriteUrls(
 	{
 		collections,
 		importedEntries,
+		pendingThumbnails,
+		attachmentSources,
 		metadataOnly = false,
 	}: {
 		collections?: string[];
 		importedEntries?: Map<string, number>;
+		pendingThumbnails?: Map<string, string>;
+		attachmentSources?: Record<string, string>;
 		metadataOnly?: boolean;
 	} = {},
 	markUsageCollectionStale: typeof markContentMediaUsageCollectionStaleSafely = markContentMediaUsageCollectionStaleSafely,
@@ -204,6 +211,20 @@ export async function rewriteUrls(
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};
 					let rowUrlsRewritten = 0;
+
+					// The attachment may arrive in a later WXR file, without a URL in this row to match.
+					const thumbnailId = pendingThumbnails?.get(scopeKey);
+					const sourceUrl = thumbnailId && attachmentSources?.[thumbnailId];
+					const thumbnail = sourceUrl && media?.get(urlMap[sourceUrl]);
+					if (
+						thumbnail &&
+						thumbnail.mimeType?.startsWith("image/") &&
+						row.featured_image === null &&
+						mediaFields.some((field) => field.slug === "featured_image" && field.type === "image")
+					) {
+						updates.featured_image = JSON.stringify(thumbnail);
+						rowUpdated = true;
+					}
 
 					// Handle Portable Text fields - parse JSON and rewrite URLs in blocks
 					for (const field of portableTextFields) {
@@ -296,6 +317,7 @@ export async function rewriteUrls(
 								continue;
 							}
 							if (mayHydrate) importedEntries?.set(scopeKey, row.version + 1);
+							if (updates.featured_image) pendingThumbnails?.delete(scopeKey);
 
 							result.updated++;
 							result.urlsRewritten += rowUrlsRewritten;

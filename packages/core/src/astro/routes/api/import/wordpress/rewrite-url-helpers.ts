@@ -2,6 +2,7 @@ import type { MediaValue } from "#media/types.js";
 
 const REGEX_SPECIAL_CHARS = /[.*+?^${}()|[\]\\]/g;
 const WORDPRESS_IMAGE_SIZE_SUFFIX = /-\d+x\d+(?=\.[^./?#]+$)/;
+const WORDPRESS_IMAGE_EDIT = /-(?:scaled|e\d{13})(?=\.(?:jpe?g|png|gif|webp|avif|heic)$)/i;
 const BASE_URL_EXTENSION = /^(.+)(\.[^./?#]+)$/;
 const QUERY_BEFORE_FRAGMENT = /^[^#]*\?/;
 /** What may follow a URL in a string field: its end, a quote, a tag, or the punctuation of prose. */
@@ -36,10 +37,20 @@ export function carriesQuery(url: string): boolean {
  */
 export function buildBaseUrlMap(urlMap: Record<string, string>): Map<string, string> {
 	const baseMap = new Map<string, string>();
+	const aliases = new Map<string, string | null>();
 	for (const [oldUrl, newUrl] of Object.entries(urlMap)) {
 		if (carriesQuery(oldUrl)) continue;
 		const baseUrl = getBaseUrl(oldUrl);
 		baseMap.set(baseUrl, newUrl);
+		const original = baseUrl.replace(WORDPRESS_IMAGE_EDIT, "");
+		if (original !== baseUrl) {
+			const previous = aliases.get(original);
+			aliases.set(original, previous === undefined || previous === newUrl ? newUrl : null);
+		}
+	}
+	// A real original always wins. Different edits of the same file are ambiguous.
+	for (const [original, target] of aliases) {
+		if (target && !baseMap.has(original)) baseMap.set(original, target);
 	}
 	return baseMap;
 }
