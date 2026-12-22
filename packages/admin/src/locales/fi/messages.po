@@ -217,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# kokoelma} other {# kokoelmaa}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# kommentti tuotu} other {# kommenttia tuotu}}"
 
@@ -232,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# kommentti} other {# kommenttia}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# sisältövirhe} other {# sisältövirhettä}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {# sisältökohde tuotu} other {# sisältökohdetta tuotu}}"
 
@@ -303,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# MCP-työkalu} other {# MCP-työkalua}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# mediavirhe} other {# mediavirhettä}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {# mediatiedosto tuotu} other {# mediatiedostoa tuotu}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {# valikko tuotu} other {# valikkoa tuotu}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr "{0, plural, one {# valikko ohitettu (on jo olemassa)} other {# valikkoa ohitettu (ovat jo olemassa)}}"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {# valikko tuodaan} other {# valikkoa tuodaan}}"
 
@@ -349,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# lisäosa} other {# lisäosaa}}"
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# artikkeli} other {# artikkelia}}"
 
@@ -379,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "{0, plural, one {# rivi} other {# riviä}} × {1, plural, one {# sarake} other {# saraketta}} valittu"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {# ohitettu (on jo olemassa)} other {# ohitettu (ovat jo olemassa)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# taksonomian määritys} other {# taksonomian määritystä}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {# taksonomia luotu} other {# taksonomiaa luotu}}"
 
@@ -501,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "{0} ei ole siirrettävissä tähän — sen yläkohteella ei ole käännöstä tässä kieliversiossa, joten tämä luettelo ei ole ryhmä, johon se kuuluu."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "{0} havaittu"
 
@@ -537,12 +537,12 @@ msgstr "{0} on nyt käytössä"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "{0} kohdetta → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "{0} kohdetta tuodaan"
 
@@ -693,13 +693,13 @@ msgstr "{count, plural, one {# kommenttiketju kohteessa {label}} other {# kommen
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# kohde} other {# kohdetta}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# tiedosto} other {# tiedostoa}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# kohde} other {# kohdetta}}"
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {Näytä # vastaus lisää} other {Näytä # vastausta lisää}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
@@ -864,11 +864,11 @@ msgstr "{list} +{more}"
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# kohde vastaa hakua \"{searchQuery}\"} other {# kohdetta vastaa hakua \"{searchQuery}\"}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "{matchedCount} / {totalCount} määritetty"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "{matchedCount} / {totalCount} kirjoittajaa täsmäytetty sähköpostin perusteella"
 
@@ -986,11 +986,11 @@ msgstr "{name}: näitä on jo sivustolla"
 msgid "{names} (automatic)"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {# uusi kokoelma luodaan} other {# uutta kokoelmaa luodaan}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {# olemassa oleva kokoelma saa lisää kenttiä} other {# olemassa olevaa kokoelmaa saa lisää kenttiä}}"
 
@@ -1220,21 +1220,29 @@ msgstr "/new-page tai /articles/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page tai /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• Tiedostot ladataan WordPress-sivustolta"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• Lähetetään EmDash-mediatallennukseen"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• Sisällön URL-osoitteet päivitetään automaattisesti"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← Takaisin"
 
@@ -1291,11 +1299,11 @@ msgstr "1 artikkeli päivitetty"
 msgid "1 year"
 msgstr "1 vuosi"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. Kirjaudu sisään WordPress-hallintaan"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. Kirjaudu sisään WordPress-hallintapaneeliin"
 
@@ -1303,11 +1311,11 @@ msgstr "1. Kirjaudu sisään WordPress-hallintapaneeliin"
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. Siirry kohtaan <0>Työkalut → Vie</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. Siirry kohtaan Käyttäjät → Profiili"
 
@@ -1315,11 +1323,11 @@ msgstr "2. Siirry kohtaan Käyttäjät → Profiili"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. Vieritä kohtaan \"Sovellussalasanat\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. Valitse \"Kaikki sisältö\""
 
@@ -1347,11 +1355,11 @@ msgstr "308 pysyvä (tiukka)"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. Napsauta \"Lataa vientitiedosto\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Syötä \"EmDash\" ja napsauta \"Lisää uusi\""
 
@@ -1371,11 +1379,11 @@ msgstr "410 sisältö poistettu (poissa)"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 ei saatavilla oikeudellisista syistä"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. Kopioi luotu salasana"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. Lähetä tiedosto tähän"
 
@@ -1570,7 +1578,7 @@ msgstr "Tili on olemassa"
 msgid "Account Info"
 msgstr "Tilin tiedot"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "ACF-kentät"
 
@@ -1752,7 +1760,7 @@ msgstr "Lisää sarake eteen"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "Lisää tumman tilan muunnelma"
 
@@ -1767,7 +1775,7 @@ msgstr "Lisää verkkotunnus"
 msgid "Add Field"
 msgstr "Lisää kenttä"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "Lisää kenttiä"
 
@@ -2001,7 +2009,7 @@ msgstr "Lisätään..."
 msgid "Adding…"
 msgstr "Lisätään…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "Tuotavat lisätiedot."
 
@@ -2013,7 +2021,7 @@ msgstr "Lisätiedot"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "Lisää robots.txt-tiedostoon säännöt, jotka pyytävät tekoälyn hakurobotteja olemaan käyttämättä sivustoa koulutukseen. Hakukoneet voivat silti indeksoida sen."
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "admin"
 
@@ -2138,7 +2146,7 @@ msgstr "Kaikki kokoelmat"
 msgid "All comments require approval"
 msgstr "Kaikki kommentit vaativat hyväksynnän"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "Kaikki tuotu sisältö jää ilman kirjoittajaa. Kirjoittajat voi määrittää uudelleen myöhemmin sisältömuokkaimessa."
 
@@ -2257,7 +2265,7 @@ msgstr "Alt-teksti ei sovellu kansioihin"
 msgid "Alt text set"
 msgstr "Alt-teksti asetettu"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "Vaihtoehtoisesti sisällön voi viedä WordPressista (Työkalut → Vie) ja lähettää tiedoston."
 
@@ -2342,11 +2350,11 @@ msgstr "Tapahtui odottamaton virhe."
 msgid "An unknown error occurred"
 msgstr "Tapahtui tuntematon virhe"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "Analysoidaan vientitiedostoa..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "Analysoidaan WordPress-sivustoa..."
 
@@ -2436,7 +2444,7 @@ msgstr "API-tunnisteet"
 msgid "Appears on posts and pages"
 msgstr "Näkyy artikkeleissa ja sivuilla"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Sovellussalasana"
 
@@ -2547,7 +2555,7 @@ msgstr "Pyydä pääkäyttäjää viimeistelemään tämä käyttöönotto."
 msgid "Aspect ratio"
 msgstr "Kuvasuhde"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "Kohdista WordPress-kirjoittajat EmDash-käyttäjiin. Artikkelien kirjoittajaksi tulee valittu käyttäjä."
 
@@ -2617,7 +2625,7 @@ msgstr "Todennus peruttiin tai aikakatkaistiin. Yritä uudelleen."
 msgid "Author"
 msgstr "Kirjoittaja"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "Kirjoittajien kohdistus"
 
@@ -2739,8 +2747,8 @@ msgstr "Takaisin"
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "Takaisin"
 
@@ -2893,7 +2901,7 @@ msgstr "Lihavointi"
 msgid "Boolean"
 msgstr "Totuusarvo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr "Bottisuojaus esti yhteyden"
 
@@ -2925,8 +2933,8 @@ msgstr "Selaa ja asenna lisäosia sivuston laajentamiseen."
 msgid "Browse files"
 msgstr "Selaa tiedostoja"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "Selaa tiedostoja"
 
@@ -3121,7 +3129,7 @@ msgstr "EmDash-palveluun ei saada yhteyttä"
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "Peruuta"
@@ -3200,11 +3208,11 @@ msgid "Categories"
 msgstr "Kategoriat"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "Kategoriat ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "Kategoriat ja avainsanat"
 
@@ -3400,7 +3408,7 @@ msgstr "Tarkista registry.policy.minimumReleaseAge tiedostossa astro.config.mjs 
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "Tarkista registry.policy.minimumReleaseAgeExclude tiedostossa astro.config.mjs ja käynnistä sitten EmDash uudelleen."
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "Tarkista sivusto"
 
@@ -3422,7 +3430,7 @@ msgstr "Tarkista yhteys ja yritä uudelleen."
 msgid "Check your email"
 msgstr "Tarkista sähköposti"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "Tarkistetaan {urlInput}..."
 
@@ -3744,7 +3752,7 @@ msgstr "Sulje paneeli"
 msgid "Close settings"
 msgstr "Sulje asetukset"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Cloudflaren bottisuojaus palautti haastesivun, joten EmDash ei tavoita EmDash Exporter API -rajapintaa. Salli pyynnöt osoitteeseen /wp-json/emdash/v1/ (ja ?rest_route=/emdash/v1/ sivustoilla, joilla ei ole kauniita kestolinkkejä), esimerkiksi mukautetulla WAF-säännöllä, joka ohittaa bottisuojauksen, tai keskeytä bottisuojaus siirron ajaksi ja yritä sitten uudelleen."
 
@@ -3815,7 +3823,7 @@ msgstr "Kokoelmat"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "Kokoelmat ja kentät, kaikki sisältö, mukaan lukien luonnokset, versiot, ajastetut julkaisut ja roskakori, käännökset, taksonomiat, kirjoittajat, mediatiedostot, valikot, vimpaimet, osiot, uudelleenohjaukset, SEO ja sivuston asetukset."
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "Luodut kokoelmat:"
 
@@ -4026,17 +4034,17 @@ msgstr "Vahvista Face ID:llä, Touch ID:llä tai laitteen pääsykoodilla."
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "Vahvista sormenjäljellä, kasvoilla tai PIN-koodilla."
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "Yhdistä"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "Yhdistä ja analysoi"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "Yhdistä kohteeseen {0}"
 
@@ -4050,7 +4058,7 @@ msgstr "Yhdistä mihin tahansa verkkoisäntään ja lataa lisäosan hallinnan ul
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "Yhdistä verkkoisäntiin ja lataa lisäosan hallinnan ulkoiset kuvat"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "Yhdistä WordPressiin"
 
@@ -4096,11 +4104,11 @@ msgid "Content digest"
 msgstr "Sisältökooste"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "Sisältövirheet ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "Sisältöä löytyi:"
 
@@ -4157,7 +4165,7 @@ msgstr "Sisältöhaun tulokset"
 msgid "Content that credits this byline loses the credit."
 msgstr "Sisältö, joka käyttää tätä kirjoittajaa, menettää tekijämerkinnän."
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "Tuotava sisältö"
 
@@ -4180,7 +4188,7 @@ msgstr "Saman ryhmän sisältötyypit jakavat supistettavan kansion sivupalkissa
 msgid "Content using this media item may show a broken reference."
 msgstr "Tätä mediakohdetta käyttävä sisältö voi näyttää rikkinäisen viittauksen."
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "Sisältö ohitettiin, koska se on jo olemassa"
 
@@ -4199,7 +4207,7 @@ msgstr "Jatka"
 msgid "Continue →"
 msgstr "Jatka →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "Jatka tuontia"
 
@@ -4211,6 +4219,10 @@ msgstr "Jatka numerointia"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Jatka osoitteessa {handoverHost}"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4394,7 +4406,7 @@ msgstr "Ei voitu varmistaa, onko mediakohde tai valittu kansio yhä olemassa. Yr
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr "Kopiointi ei onnistunut. Valitse sivun teksti ja kopioi se sen sijaan."
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "WordPressia ei tunnistettu"
 
@@ -4616,7 +4628,7 @@ msgstr "Luo uusi {singularLower}"
 msgid "Create New Token"
 msgstr "Luo uusi tunniste"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "Luo sovellussalasana WordPressissa: Käyttäjät → Profiili → Sovellussalasanat"
 
@@ -4656,7 +4668,7 @@ msgstr "Luo relaatio"
 msgid "Create Relation"
 msgstr "Luo relaatio"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "Luo skeema ja tuo"
 
@@ -4756,7 +4768,7 @@ msgstr "Luontiaika"
 msgid "Creating collections and fields"
 msgstr "Luodaan kokoelmia ja kenttiä"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "Luodaan kokoelmia ja kenttiä..."
 
@@ -4848,7 +4860,7 @@ msgstr "Mukautettu robots.txt-sisältö. Jätä tyhjäksi, jotta käytetään ol
 msgid "Custom Section"
 msgstr "Mukautettu osio"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "Mukautetut taksonomiat"
 
@@ -4867,7 +4879,7 @@ msgstr "Päivittäiset automaattiset varmuuskopiot"
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "Tumman tilan variantti"
 
@@ -5582,7 +5594,7 @@ msgstr "Älä yhdistä"
 #: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "Valmis"
 
@@ -5644,7 +5656,7 @@ msgstr "Lataa tämä sivusto yhtenä .emdash-pakettitiedostona, jonka toinen EmD
 msgid "Downloaded"
 msgstr "Ladattu"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "Ladataan"
 
@@ -5681,7 +5693,7 @@ msgstr "luonnos, julkaistu tai arkistoitu"
 msgid "Drafts"
 msgstr "Luonnokset"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "Luonnokset ja yksityiset"
 
@@ -5689,7 +5701,7 @@ msgstr "Luonnokset ja yksityiset"
 msgid "Drag and drop files here"
 msgstr "Vedä ja pudota tiedostot tähän"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Vedä ja pudota tai selaa napsauttamalla (.xml)"
 
@@ -5744,7 +5756,7 @@ msgstr "Pudota yksi kuva kerrallaan."
 msgid "Drop to add widget"
 msgstr "Pudota vimpaimen lisäämiseksi"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "Pudota WordPress-vientitiedosto tähän"
 
@@ -5872,11 +5884,11 @@ msgstr "Muokkaa {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Muokkaa aineistoa"
@@ -5909,7 +5921,7 @@ msgstr "Muokkaa sisältöä"
 msgid "Edit content type"
 msgstr "Muokkaa sisältötyyppiä"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "Muokkaa tumman tilan aineistoa"
 
@@ -6098,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Muokkaajat voivat valita toisen kuvan, jonka sivusto näyttää tummassa tilassa."
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6226,7 +6238,7 @@ msgstr "EmDash ei säilytä edellistä kuvaa."
 msgid "EmDash does not keep the uncropped image."
 msgstr "EmDash ei säilytä rajaamatonta kuvaa."
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "EmDash Exporter -lisäosa on havaittu! Tuonti voidaan tehdä suoraan."
 
@@ -6481,7 +6493,7 @@ msgstr "Syötä kokonaisluku, joka on vähintään 2."
 msgid "Enter an email address."
 msgstr "Anna sähköpostiosoite."
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "Anna tunnistetiedot manuaalisesti"
 
@@ -6523,12 +6535,12 @@ msgstr "Syötä URL..."
 msgid "Enter your handle to sign in."
 msgstr "Anna käyttäjätunnus kirjautumista varten."
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "Anna WordPress-tunnistetiedot, jotta sisältö voidaan tuoda suoraan."
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "Anna WordPress-sivuston URL"
 
@@ -6634,7 +6646,7 @@ msgstr "Olemassa olevat {pluralLower} pysyvät paikallaan."
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "Nykyinen sisältö on indeksoitu. Uusia muutoksia seurataan automaattisesti."
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "Olemassa"
 
@@ -6665,7 +6677,7 @@ msgstr "Vanhentuminen"
 msgid "Export"
 msgstr "Vienti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "Vie WordPressistä manuaalisesti"
 
@@ -6681,7 +6693,7 @@ msgstr "Vientiä pyysi {requester}"
 msgid "Export site"
 msgstr "Vie sivusto"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "Vie sisältö WordPressistä, jotta kaikki, myös luonnokset, voidaan tuoda."
 
@@ -6715,7 +6727,7 @@ msgstr "Epäonnistui"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "Epäonnistui"
 
@@ -6747,7 +6759,7 @@ msgstr "Termin lisäys kohteisiin epäonnistui"
 msgid "Failed to add the comment"
 msgstr "Kommentin lisäys epäonnistui"
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr "Tiedoston analysointi epäonnistui"
 
@@ -6755,8 +6767,8 @@ msgstr "Tiedoston analysointi epäonnistui"
 msgid "Failed to analyze import"
 msgstr "Tuonnin analysointi epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "WordPress-sivuston analysointi epäonnistui"
 
@@ -6879,7 +6891,7 @@ msgstr "Relaation luonti epäonnistui"
 msgid "Failed to create section"
 msgstr "Osion luonti epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "Joidenkin kokoelmien luonti epäonnistui"
 
@@ -7068,7 +7080,7 @@ msgstr "Haun käyttöönotto epäonnistui"
 msgid "Failed to enable user"
 msgstr "Käyttäjän käyttöönotto epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "Tuonnin suoritus epäonnistui"
 
@@ -7354,18 +7366,18 @@ msgstr "Rekisteröintivaihtoehtojen haku epäonnistui"
 msgid "Failed to get upload URL"
 msgstr "Lähetys-URL:n nouto epäonnistui"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr "Tuonti epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "Tuonti WordPressistä epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "Median tuonti epäonnistui"
 
@@ -7518,12 +7530,12 @@ msgstr "Massatoiminnon suorittaminen epäonnistui"
 msgid "Failed to permanently delete content"
 msgstr "Sisällön pysyvä poisto epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "Tuonnin valmistelu epäonnistui"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr "URL:n tarkistus epäonnistui"
 
@@ -7621,8 +7633,9 @@ msgstr "Version palautus epäonnistui"
 msgid "Failed to revoke API token"
 msgstr "API-tunnuksen mitätöinti epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "URL-osoitteiden uudelleenkirjoitus epäonnistui"
 
@@ -7777,6 +7790,11 @@ msgstr "Verkkotunnuksen päivitys epäonnistui"
 msgid "Failed to update field"
 msgstr "Kentän päivitys epäonnistui"
 
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
+msgstr ""
+
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
 msgstr "Median päivitys epäonnistui"
@@ -7877,11 +7895,11 @@ msgstr "UKK"
 msgid "Favicon"
 msgstr "Favicon"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "Ominaisuus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "Artikkelikuvat"
 
@@ -7890,7 +7908,7 @@ msgstr "Artikkelikuvat"
 msgid "Features"
 msgstr "Ominaisuudet"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "Haetaan sisältöä EmDash Exporter API:sta."
 
@@ -7932,7 +7950,7 @@ msgstr "field_slug"
 msgid "Fields"
 msgstr "Kentät"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "Luodut kentät:"
 
@@ -7941,7 +7959,7 @@ msgid "File"
 msgstr "Tiedosto"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "Tiedosto {0}"
 
@@ -8134,11 +8152,11 @@ msgstr "Kansioita ei voitu ladata."
 msgid "Fonts"
 msgstr "Fontit"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "Vie tiedot WordPressistä, jotta tuonti sisältää luonnokset ja kaiken sisällön."
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Parhaan tuontikokemuksen saa asentamalla <0>EmDash Exporter</0> -lisäosan WordPress-sivustolle."
 
@@ -8176,7 +8194,7 @@ msgid "From URL"
 msgstr "URL-osoitteesta"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "Täysi"
 
@@ -8254,7 +8272,7 @@ msgstr "Julkaise {countdown}"
 msgid "Go to block"
 msgstr "Siirry lohkoon"
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Siirry ohjausnäkymään"
@@ -8521,7 +8539,7 @@ msgstr "Miten polkutunnus luodaan?"
 msgid "How many"
 msgstr "Kuinka monta"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "Näin luodaan sovellussalasana"
 
@@ -8566,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8636,8 +8654,8 @@ msgstr "Kuva"
 msgid "Image {0}"
 msgstr "Kuva {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "Kuvan toiminnot"
@@ -8655,10 +8673,10 @@ msgid "Image link"
 msgstr "Kuvan linkki"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Kuvaa ei löydy"
@@ -8712,12 +8730,12 @@ msgstr "Implisiittinen TLS (portti 465)"
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "Tuonti"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "Tuo {0}"
 
@@ -8729,7 +8747,7 @@ msgstr "Tuo sivustopaketti"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "Tuo sivustopaketti tähän sivustoon sen ollessa tyhjä ja korvaa alkuperäinen määritys. Pääkäyttäjän oikeus sisältää tämän. Valitse tämä pääkäyttäjän sijaan, jotta agentin käyttöoikeus jää suppeammaksi."
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "Tuo kaikki sisältö suoraan, mukaan lukien luonnokset, mukautetut artikkelityypit, ACF-kentät ja SEO-tiedot. Tiedostoa ei tarvitse ladata."
 
@@ -8737,11 +8755,11 @@ msgstr "Tuo kaikki sisältö suoraan, mukaan lukien luonnokset, mukautetut artik
 msgid "Import an existing EmDash site"
 msgstr "Tuo olemassa oleva EmDash-sivusto"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "Tuo toinen tiedosto"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "Tuonnin ominaisuudet"
 
@@ -8750,32 +8768,32 @@ msgstr "Tuonnin ominaisuudet"
 msgid "Import complete"
 msgstr "Tuonti valmis"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "Tuonti valmis"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "Tuonti valmistui virheillä"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "Tuonti epäonnistui"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Tuo WordPressistä"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "Tuo media"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "Tuo mediatiedostot"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "Tuo artikkelit, sivut ja mukautetut artikkelityypit WordPressistä."
 
@@ -8783,7 +8801,7 @@ msgstr "Tuo artikkelit, sivut ja mukautetut artikkelityypit WordPressistä."
 msgid "Import requested by {requester}"
 msgstr "Tuonnin pyysi {requester}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "Tuo sivuston määritykset WordPressistä."
 
@@ -8791,7 +8809,7 @@ msgstr "Tuo sivuston määritykset WordPressistä."
 msgid "Import this package?"
 msgstr "Tuodaanko tämä paketti?"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "Tuonti EmDash Exporterin kautta"
 
@@ -8799,7 +8817,7 @@ msgstr "Tuonti EmDash Exporterin kautta"
 msgid "Imported"
 msgstr "Tuotu"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "Tuotu kokoelmittain"
 
@@ -8808,7 +8826,7 @@ msgid "Importing"
 msgstr "Tuodaan"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "Tuodaan kommentteja... {0}"
 
@@ -8816,25 +8834,25 @@ msgstr "Tuodaan kommentteja... {0}"
 msgid "Importing content"
 msgstr "Tuodaan sisältöä"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "Tuodaan sisältöä..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "Tuodaan sisältöä... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "Tuodaan sisältöä... {0} / {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "Tuodaan mediaa"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "Tuodaan valikkoja ja sivuston asetuksia..."
 
@@ -8842,7 +8860,7 @@ msgstr "Tuodaan valikkoja ja sivuston asetuksia..."
 msgid "Importing menus, widgets, and settings"
 msgstr "Tuodaan valikoita, vimpaimia ja asetuksia"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "Tuodaan uudelleenkäytettäviä lohkoja..."
 
@@ -8876,7 +8894,7 @@ msgstr "Sisällytä kommentit"
 msgid "Include inferred bylines"
 msgstr "Sisällytä päätellyt kirjoittajat"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "Yhteensopimaton"
 
@@ -9019,7 +9037,7 @@ msgstr "Asenna"
 msgid "Install blocked"
 msgstr "Asennus estetty"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Asenna EmDash Exporter -lisäosa WordPress-sivustolle ja luo avain kohdassa Työkalut → EmDash Migration."
 
@@ -9275,7 +9293,7 @@ msgstr "Säilytä tämän sivuston (tyhjä)"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "Säilytä tämän sivuston: “{targetValue}”"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "Pidä tämä välilehti auki. Tuonti etenee pienin askelin, ja sen voi suorittaa uudelleen turvallisesti, jos se keskeytyy."
 
@@ -9407,7 +9425,7 @@ msgstr "Poistu"
 msgid "Leave empty to keep current password"
 msgstr "Jätä tyhjäksi, niin nykyinen salasana säilyy."
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "Jätä määrittämättä"
 
@@ -9828,7 +9846,7 @@ msgstr "Kirjaudu ulos"
 msgid "Logo"
 msgstr "Logo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "Logo ja favicon"
 
@@ -9917,12 +9935,12 @@ msgstr "Manuaalinen"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "Yhdistä kirjoittajat"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "Yhdistä WordPress-käyttäjä {0} EmDash-käyttäjään"
 
@@ -10001,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Media"
@@ -10013,7 +10031,7 @@ msgid "Media details"
 msgstr "Median tiedot"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "Median virheet ({0})"
 
@@ -10022,15 +10040,16 @@ msgstr "Median virheet ({0})"
 msgid "Media folders"
 msgstr "Mediakansiot"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "Median tuonti"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "Median tuonti valmis"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "Median tuonti ohitettiin"
 
@@ -10154,13 +10173,13 @@ msgstr "Valikko on nimetty uudelleen"
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Valikot"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "Valikot ({0})"
 
@@ -10190,7 +10209,7 @@ msgstr "Meta-tunnisteen sisältö Bing Webmaster Tools -vahvistusta varten"
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Meta-tunnisteen sisältö Google Search Console -vahvistusta varten"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Metaotsikot, kuvaukset ja sosiaalisen median kuvat"
 
@@ -10198,7 +10217,7 @@ msgstr "Metaotsikot, kuvaukset ja sosiaalisen median kuvat"
 msgid "Migration guide"
 msgstr "Siirto-opas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "Siirtoavain"
 
@@ -10281,7 +10300,7 @@ msgstr "Lisätietoja"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "Lisätietoja: {label}"
 
@@ -10605,7 +10624,7 @@ msgstr "Uusi kirjoittaja"
 msgid "New byline field"
 msgstr "Uusi kirjoittajakenttä"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "Uusi kokoelma"
 
@@ -10872,7 +10891,7 @@ msgstr "Sähköpostin palveluntarjoajaa ei ole määritetty"
 msgid "No email provider configured. Share this link manually."
 msgstr "Sähköpostin palveluntarjoajaa ei ole määritetty. Jaa tämä linkki manuaalisesti."
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "EmDash-käyttäjiä ei löytynyt"
 
@@ -11277,7 +11296,7 @@ msgstr "Luettelonäkymissä sivulla näytettävien julkaisujen määrä"
 msgid "Numbered List"
 msgstr "Numeroitu luettelo"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "OAuth-valtuutus vaatii HTTPS-yhteyden. Käytä manuaalisia tunnuksia."
 
@@ -11359,6 +11378,10 @@ msgstr "Tänne voi lähettää vain kuvatiedostoja."
 msgid "Only images and videos can be uploaded here."
 msgstr "Tänne voi lähettää vain kuvia ja videoita."
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "Tämä kenttä hyväksyy vain luetellut MIME-tyypit."
@@ -11433,7 +11456,7 @@ msgstr "Avaa kirjautumissivu uudessa osoitteessa:"
 msgid "Open Windows settings"
 msgstr "Avaa Windowsin asetukset"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "Avaa WordPress-profiili"
 
@@ -11488,11 +11511,11 @@ msgstr "Vaihtoehdot (yksi riville)"
 msgid "Or browse files from your computer"
 msgstr "Tai selaa tiedostoja tietokoneelta"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "Tai selaa napsauttamalla. Hyväksyy WordPressistä viedyt .xml-tiedostot."
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "tai yhdistä URL-osoitteella"
 
@@ -11502,11 +11525,11 @@ msgstr "tai yhdistä URL-osoitteella"
 msgid "Or continue with"
 msgstr "Tai jatka käyttämällä"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "Tai lähetä vientitiedosto"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "tai lähetä suoraan"
 
@@ -11620,7 +11643,7 @@ msgid "Page size"
 msgstr "Sivukoko"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "Sivut"
 
@@ -11646,7 +11669,7 @@ msgstr "Yläkohde"
 msgid "Part of a redirect loop"
 msgstr "Osa uudelleenohjaussilmukkaa"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "Osittainen"
 
@@ -11735,7 +11758,7 @@ msgid "Password"
 msgstr "Salasana"
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr "Salasanalla suojatut kohteet ({0})"
 
@@ -11747,7 +11770,7 @@ msgstr "Liitä upotuskoodi tai https-linkki…"
 msgid "Paste the address of what to embed."
 msgstr "Liitä upotettavan kohteen osoite."
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "Liitä siirtoavain"
 
@@ -11908,7 +11931,7 @@ msgstr "Anna kelvollinen sähköpostiosoite"
 msgid "Please enter a valid URL"
 msgstr "Anna kelvollinen URL"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Lisäosa"
@@ -12108,11 +12131,11 @@ msgstr "Artikkelien URL-osoitteet (yksi riville)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "Artikkelit"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "Artikkelit ja sivut"
 
@@ -12124,7 +12147,7 @@ msgstr "Julkaisuja sivulla"
 msgid "Pre-release"
 msgstr "Ennakkoversio"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "Valmistellaan kategorioita ja avainsanoja..."
 
@@ -12136,7 +12159,7 @@ msgstr "Valmistellaan rekisteröintiä..."
 msgid "Preparing this site"
 msgstr "Valmistellaan tätä sivustoa"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "Valmistellaan tiedostojen latausta WordPressistä..."
 
@@ -12398,7 +12421,7 @@ msgstr "Pikaluonti nimeää suhteen tämän kentän ja tämän kokoelman mukaan,
 msgid "Quote"
 msgstr "Lainaus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "Raakametadata"
 
@@ -12490,7 +12513,7 @@ msgstr "Luetaan pakettia"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "Valmis"
 
@@ -12737,10 +12760,10 @@ msgstr "Poista"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12774,7 +12797,7 @@ msgstr "Poista {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12785,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "Poista määritys"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "Poista tumman tilan variantti"
 
@@ -12802,9 +12825,9 @@ msgid "Remove from post"
 msgstr "Poista artikkelista"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "Poista kuva"
 
@@ -13012,13 +13035,13 @@ msgstr "Korvaa"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13033,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Korvaa {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "Korvaa tumman tilan kuva"
 
@@ -13049,7 +13072,7 @@ msgstr "Korvaa tumman tilan kuva"
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "Korvaa tumman tilan variantti kohteelle {label}"
 
@@ -13160,7 +13183,7 @@ msgstr "Vaadi polkutunnus, ennen kuin sisältö voidaan julkaista"
 msgid "Required"
 msgstr "Pakollinen"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "Pakolliset kentät:"
 
@@ -13395,7 +13418,7 @@ msgstr "Uudelleenkäytettävät sisältölohkot, jotka voi lisätä mihin tahans
 msgid "Reverted to published version"
 msgstr "Palautettu julkaistuun versioon"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "Tarkista"
 
@@ -13798,11 +13821,11 @@ msgstr "Ajastettu julkaisu"
 msgid "Scheduled publishing needs attention"
 msgstr "Ajastettu julkaisu vaatii huomiota"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "Skeemamuutokset"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "Skeeman valmistelu epäonnistui"
 
@@ -14184,8 +14207,8 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Valitse {label}"
@@ -14253,7 +14276,7 @@ msgstr "Valitse sisältö"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "Valitse tumman tilan variantti kohteelle {label}"
 
@@ -14279,9 +14302,9 @@ msgstr "Valitse tiedosto"
 msgid "Select gallery images"
 msgstr "Valitse gallerian kuvat"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14334,7 +14357,7 @@ msgstr "Valitse enintään 50 artikkelia kerrallaan."
 msgid "Select video"
 msgstr "Valitse video"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "Valitse tuotavat sisältötyypit."
 
@@ -14353,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "Valittu {selectedItemTitle}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "Valittu kuva"
@@ -14450,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "SEO-asetukset"
 
@@ -14536,7 +14559,7 @@ msgstr "Otetaan käyttöön..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Asetukset"
@@ -14776,7 +14799,7 @@ msgstr "Sivuston identiteetti"
 msgid "Site Identity"
 msgstr "Sivuston identiteetti"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "sivuston identiteetti otettu käyttöön (otsikko, iskulause, logo)"
 
@@ -14803,7 +14826,7 @@ msgstr "Sivuston asetukset"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "Sivuston asetukset"
 
@@ -14824,7 +14847,7 @@ msgstr "Sivuston otsikko"
 msgid "Site Title"
 msgstr "Sivuston otsikko"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "Sivuston otsikko ja iskulause"
 
@@ -14865,11 +14888,11 @@ msgstr "Koko ei koske kansioita"
 msgid "Size:"
 msgstr "Koko:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "Ohita median tuonti"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "Ohitettu"
 
@@ -14986,7 +15009,7 @@ msgstr "Osa sisällöstä viittaa mediatiedostoihin, joita lähdesivustolla ei o
 msgid "Some content may not appear here yet."
 msgstr "Osa sisällöstä ei ehkä vielä näy tässä."
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "Joitakin sisältötyyppejä ei voi tuoda"
 
@@ -15115,12 +15138,16 @@ msgstr "Testiympäristö"
 msgid "Start a new import"
 msgstr "Aloita uusi tuonti"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "Aloita tuonti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "Aloita tuonti"
 
@@ -15221,11 +15248,11 @@ msgstr "Tallennetaan kieliversioittain — jokaisella saman kirjoittajan käänn
 msgid "Strikethrough"
 msgstr "Yliviivaus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "Rakenne"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "Jäsennelty"
 
@@ -15344,7 +15371,7 @@ msgid "Tags"
 msgstr "Avainsanat"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "Avainsanat ({0})"
 
@@ -15589,7 +15616,7 @@ msgstr "Laitteelle ei myönnetä käyttöoikeutta."
 msgid "The download stopped"
 msgstr "Lataus pysähtyi"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "Olemassa olevassa kokoelmassa on kenttiä, joiden tyypit eivät ole yhteensopivia."
 
@@ -15629,11 +15656,11 @@ msgstr "Tuonti voi edetä, mutta tarkista nämä ensin."
 msgid "The import can’t start until these are resolved."
 msgstr "Tuontia ei voi aloittaa, ennen kuin nämä on ratkaistu."
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "Tuonti ei palauttanut valmistumisen kursoria"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "Tuonti ei palauttanut valmistelun kursoria"
 
@@ -15989,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Uudelleenohjauksia on liikaa, jotta ne voitaisiin tarkistaa silmukoiden varalta ennen tuontia"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "Nämä kohteet ovat salasanasuojattuja WordPressissä. EmDash:ssa ei ole kohdekohtaisia salasanoja, joten ne tuotiin luonnoksina. Tarkista jokainen kohde ennen julkaisua."
 
@@ -16101,7 +16128,7 @@ msgstr "Tämä poistaa ketjun ja kaikki sen vastaukset. Toimintoa ei voi kumota.
 msgid "This device is requesting permission to use:"
 msgstr "Tämä laite pyytää lupaa käyttää:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "Tämä ei näytä kelvolliselta siirtoavaimelta. Luo uusi avain lisäosassa ja liitä koko merkkijono, joka alkaa merkeillä \"em1.\"."
 
@@ -16186,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "Tämä kenttä odottaa luetteloa. Tallennettu arvo pysyy ennallaan, kunnes se korvataan tyhjällä luettelolla, mikä poistaa arvon. Kopioi siitä tarvittavat tiedot ensin."
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "Tämä kenttä on pakollinen"
 
@@ -16244,7 +16271,7 @@ msgstr "Tämä on mukautettu osio."
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "Tämä on WordPress-sivusto."
 
@@ -16272,7 +16299,7 @@ msgstr "Tämä linkki vanhenee 7 päivän kuluttua, ja sitä voi käyttää vain
 msgid "This link expires in 7 days."
 msgstr "Tämä linkki vanhenee 7 päivän kuluttua."
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "Tämä voi kestää kauan, jos vienti on suuri."
 
@@ -16743,7 +16770,7 @@ msgstr "Kokeile säätää hakua tai suodattimia."
 msgid "Try again"
 msgstr "Yritä uudelleen"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "Yritä uudelleen"
 
@@ -16772,8 +16799,8 @@ msgstr "Kokeile toista tiedostonimeä tai tyhjennä haku."
 msgid "Try another filename, or clear your search and filters."
 msgstr "Kokeile toista tiedostonimeä, tai tyhjennä haku ja suodattimet."
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "Kokeile toista URL-osoitetta"
 
@@ -16856,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "Kirjoita videon kuvateksti (valinnainen)"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "Tyyppiristiriita ({0})"
 
@@ -17126,7 +17153,7 @@ msgstr "Päivitetty"
 msgid "Updated At"
 msgstr "Päivitysaika"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "Päivitetään sisällön URL-osoitteita..."
 
@@ -17168,7 +17195,7 @@ msgstr "Lähetä tiedosto ja aloita"
 msgid "Upload a video to get started"
 msgstr "Lähetä video ja aloita"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "Lähetä vientitiedosto"
 
@@ -17185,8 +17212,8 @@ msgstr "Lähetä ja poista mediaa"
 msgid "Upload and manage media"
 msgstr "Lähetä ja hallitse mediaa"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "Lähetä vientitiedosto"
 
@@ -17243,7 +17270,7 @@ msgstr "Lähetä kohteeseen {0}"
 msgid "Upload to {providerName}"
 msgstr "Lähetä palveluun {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "Lähetä WordPress-vientitiedosto"
 
@@ -17257,7 +17284,7 @@ msgstr "Lähetetty:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "Lähetetään"
 
@@ -17722,11 +17749,11 @@ msgid "We checked before opening the browser's passkey prompt so you can choose 
 msgstr "Tarkistus tehtiin ennen selaimen pääsyavainkehotetta, jotta seuraava vaihe voidaan valita."
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "WordPress-sivustoon osoitteessa {0} ei saatu yhteyttä. Tämä voi tarkoittaa, että sivusto ei ole WordPress, REST API on poissa käytöstä tai sivusto ei ole tavoitettavissa."
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "Tarkistetaan, mitkä tuontivaihtoehdot sivustolle ovat saatavilla."
 
@@ -17781,7 +17808,7 @@ msgstr "Osapuolten nimitykset. Nämä nimeävät tähän suhteeseen sidotut kent
 msgid "What happens next?"
 msgstr "Mitä tapahtuu seuraavaksi?"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "Mitä tuonnissa tapahtuu:"
 
@@ -17805,7 +17832,7 @@ msgstr "Mitä paketti sisältää"
 msgid "What will be imported"
 msgstr "Mitä tuodaan"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "Mitä tuonnissa tulee tapahtumaan"
 
@@ -17929,7 +17956,7 @@ msgstr "Vimpain päivitetty"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Vimpaimet"
@@ -17947,7 +17974,7 @@ msgstr "Leveydet"
 msgid "Will be cleared on save"
 msgstr "Tyhjennetään tallennettaessa"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "Luodaan"
 
@@ -17967,11 +17994,11 @@ msgstr "Pääsyavaimella ei tarvitse muistaa monimutkaisia salasanoja"
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "Ilman sähköpostipalvelua kutsulinkit on jaettava manuaalisesti."
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr "WordPress ei hyväksynyt yhteyttä, tai hyväksyntä vanheni."
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "WordPress-käyttäjätunnus"
 
@@ -18019,7 +18046,7 @@ msgstr "Kirjoita vimpaimen sisältö..."
 msgid "Writing the file index"
 msgstr "Kirjoitetaan tiedostoindeksiä"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "WXR-tiedosto"
 
@@ -18027,7 +18054,7 @@ msgstr "WXR-tiedosto"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18050,7 +18077,7 @@ msgstr "Kyllä"
 msgid "Yesterday"
 msgstr "Eilen"
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18157,7 +18184,7 @@ msgstr "Liittyminen roolissa <0>{0}</0>"
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Seuraavaksi pyydetään laitteen biometristä tunnistusta, suojausavainta tai PIN-koodia."
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "Siirrytään WordPressiin yhteyden valtuutusta varten."
 
@@ -18369,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "Median tallentamattomat muutokset menetetään."
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "WordPress-vienti sisältää {0} mediatiedostoa."
 

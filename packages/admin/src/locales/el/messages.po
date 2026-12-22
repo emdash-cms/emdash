@@ -217,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# συλλογή} other {# συλλογές}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {Εισήχθη # σχόλιο} other {Εισήχθησαν # σχόλια}}"
 
@@ -232,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# σχόλιο} other {# σχόλια}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# σφάλμα περιεχομένου} other {# σφάλματα περιεχομένου}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {Εισήχθη # στοιχείο περιεχομένου} other {Εισήχθησαν # στοιχεία περιεχομένου}}"
 
@@ -303,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# εργαλείο MCP} other {# εργαλεία MCP}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# σφάλμα στα πολυμέσα} other {# σφάλματα στα πολυμέσα}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {Εισήχθη # αρχείο πολυμέσων} other {Εισήχθησαν # αρχεία πολυμέσων}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {Εισήχθη # μενού} other {Εισήχθησαν # μενού}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr "{0, plural, one {Παραλείφθηκε # μενού (υπάρχει ήδη)} other {Παραλείφθηκαν # μενού (υπάρχουν ήδη)}}"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {Θα εισαχθεί # μενού} other {Θα εισαχθούν # μενού}}"
 
@@ -349,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# πρόσθετο} other {# πρόσθετα}}"
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# άρθρο} other {# άρθρα}}"
 
@@ -379,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "Επιλογή: {0, plural, one {# γραμμή} other {# γραμμές}} × {1, plural, one {# στήλη} other {# στήλες}}"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {Παραλείφθηκε # (υπάρχει ήδη)} other {Παραλείφθηκαν # (υπάρχουν ήδη)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# αντιστοίχιση ταξινομίας} other {# αντιστοιχίσεις ταξινομίας}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {Δημιουργήθηκε # ταξινομία} other {Δημιουργήθηκαν # ταξινομίες}}"
 
@@ -501,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "Το {0} δεν μπορεί να μετακινηθεί εδώ. Το γονικό του στοιχείο δεν έχει μετάφραση σε αυτή τη γλώσσα, οπότε δεν ανήκει στη συγκεκριμένη λίστα."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "Εντοπίστηκε: {0}"
 
@@ -537,12 +537,12 @@ msgstr "Ενεργοποιήθηκε: {0}"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "{0} στοιχεία → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "Θα εισαχθούν {0} στοιχεία"
 
@@ -693,13 +693,13 @@ msgstr ""
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# καταχώριση} other {# καταχωρίσεις}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# αρχείο} other {# αρχεία}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# στοιχείο} other {# στοιχεία}}"
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} από {total}"
 
@@ -864,11 +864,11 @@ msgstr "{list} +{more}"
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# στοιχείο που αντιστοιχεί στο «{searchQuery}»} other {# στοιχεία που αντιστοιχούν στο «{searchQuery}»}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "{matchedCount} από {totalCount} έχουν εκχωρηθεί"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "Αντιστοιχίστηκαν {matchedCount} από τους {totalCount} συντάκτες βάσει email"
 
@@ -986,11 +986,11 @@ msgstr "{name}: ο ιστότοπος διαθέτει ήδη ορισμένα �
 msgid "{names} (automatic)"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Θα δημιουργηθεί # νέα συλλογή} other {Θα δημιουργηθούν # νέες συλλογές}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {Θα προστεθούν πεδία σε # υπάρχουσα συλλογή} other {Θα προστεθούν πεδία σε # υπάρχουσες συλλογές}}"
 
@@ -1220,21 +1220,29 @@ msgstr "/new-page ή /articles/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page ή /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• Τα αρχεία κατεβάζονται από τον ιστότοπό σας WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• Μεταφορτώνονται στον χώρο αποθήκευσης πολυμέσων του EmDash"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• Οι διευθύνσεις URL στο περιεχόμενό σας ενημερώνονται αυτόματα."
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← Πίσω"
 
@@ -1291,11 +1299,11 @@ msgstr "Ενημερώθηκε 1 άρθρο"
 msgid "1 year"
 msgstr "1 έτος"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. Συνδεθείτε στη διαχείριση του WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. Συνδεθείτε στον πίνακα διαχείρισης του WordPress"
 
@@ -1303,11 +1311,11 @@ msgstr "1. Συνδεθείτε στον πίνακα διαχείρισης τ�
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. Μεταβείτε στα <0>Εργαλεία → Εξαγωγή</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. Μεταβείτε στην ενότητα Χρήστες → Προφίλ"
 
@@ -1315,11 +1323,11 @@ msgstr "2. Μεταβείτε στην ενότητα Χρήστες → Προ�
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. Εντοπίστε την ενότητα «Κωδικοί εφαρμογών»"
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. Επιλέξτε «Όλο το περιεχόμενο»"
 
@@ -1347,11 +1355,11 @@ msgstr "308 Μόνιμη ανακατεύθυνση (διατηρεί τη μέ�
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. Πατήστε «Λήψη αρχείου εξαγωγής»"
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Πληκτρολογήστε «EmDash» και πατήστε «Προσθήκη νέου»"
 
@@ -1371,11 +1379,11 @@ msgstr "410 Το περιεχόμενο διαγράφηκε (Gone)"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Μη διαθέσιμο για νομικούς λόγους"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. Αντιγράψτε τον κωδικό που δημιουργήθηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. Μεταφορτώστε το αρχείο εδώ"
 
@@ -1570,7 +1578,7 @@ msgstr "Ο λογαριασμός υπάρχει"
 msgid "Account Info"
 msgstr "Στοιχεία λογαριασμού"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "Πεδία ACF"
 
@@ -1752,7 +1760,7 @@ msgstr "Προσθήκη στήλης πριν"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "Προσθήκη παραλλαγής σκοτεινού θέματος"
 
@@ -1767,7 +1775,7 @@ msgstr "Προσθήκη τομέα"
 msgid "Add Field"
 msgstr "Προσθήκη πεδίου"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "Προσθήκη πεδίων"
 
@@ -2001,7 +2009,7 @@ msgstr "Προσθήκη…"
 msgid "Adding…"
 msgstr "Προσθήκη…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "Πρόσθετα δεδομένα για εισαγωγή."
 
@@ -2013,7 +2021,7 @@ msgstr "Περισσότερες πληροφορίες"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "Προσθέτει κανόνες στο robots.txt που ζητούν από τα προγράμματα ανίχνευσης τεχνητής νοημοσύνης να μη χρησιμοποιούν τον ιστότοπο για εκπαίδευση μοντέλων. Οι μηχανές αναζήτησης μπορούν να συνεχίσουν να τον ευρετηριάζουν."
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "Διαχειριστής"
 
@@ -2138,7 +2146,7 @@ msgstr "Όλες οι συλλογές"
 msgid "All comments require approval"
 msgstr "Όλα τα σχόλια απαιτούν έγκριση."
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "Το εισαγόμενο περιεχόμενο θα μείνει χωρίς συντάκτη. Μπορείτε να ορίσετε συντάκτες αργότερα από το εργαλείο επεξεργασίας περιεχομένου."
 
@@ -2257,7 +2265,7 @@ msgstr "Το εναλλακτικό κείμενο δεν ισχύει για φ
 msgid "Alt text set"
 msgstr "Εναλλακτική περιγραφή"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "Εναλλακτικά, μπορείτε να κάνετε εξαγωγή από το WordPress (Εργαλεία → Εξαγωγή) και να ανεβάσετε το αρχείο."
 
@@ -2342,11 +2350,11 @@ msgstr "Παρουσιάστηκε μη αναμενόμενο σφάλμα."
 msgid "An unknown error occurred"
 msgstr "Παρουσιάστηκε άγνωστο σφάλμα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "Ανάλυση αρχείου εξαγωγής..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "Ανάλυση ιστοσελίδας WordPress..."
 
@@ -2436,7 +2444,7 @@ msgstr "API token"
 msgid "Appears on posts and pages"
 msgstr "Εμφανίζεται στα άρθρα και τις σελίδες"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Κωδικός Εφαρμογής"
 
@@ -2547,7 +2555,7 @@ msgstr "Ζητήστε από έναν διαχειριστή να ολοκλη�
 msgid "Aspect ratio"
 msgstr "Αναλογία διαστάσεων"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "Αντιστοιχίστε τους συγγραφείς του WordPress στους χρήστες του EmDash. Τα άρθρα θα αποδίδονται στον επιλεγμένο χρήστη."
 
@@ -2617,7 +2625,7 @@ msgstr "Η διαδικασία ταυτοποίησης ακυρώθηκε ή �
 msgid "Author"
 msgstr "Συντάκτης"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "Αντιστοίχιση συντακτών"
 
@@ -2739,8 +2747,8 @@ msgstr "Πίσω"
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "Πίσω"
 
@@ -2893,7 +2901,7 @@ msgstr "Έντονα"
 msgid "Boolean"
 msgstr "Λογική τιμή"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr "Η προστασία από bots μπλόκαρε τη σύνδεση."
 
@@ -2925,8 +2933,8 @@ msgstr "Αναζητήστε και εγκαταστήστε πρόσθετα γ
 msgid "Browse files"
 msgstr "Επιλογή αρχείων"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "Επιλογή αρχείων"
 
@@ -3121,7 +3129,7 @@ msgstr "Δεν είναι δυνατή η σύνδεση με το EmDash"
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "Ακύρωση"
@@ -3200,11 +3208,11 @@ msgid "Categories"
 msgstr "Κατηγορίες"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "Κατηγορίες ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "Κατηγορίες & Ετικέτες"
 
@@ -3400,7 +3408,7 @@ msgstr "Ελέγξτε το `registry.policy.minimumReleaseAge` στο `astro.co
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "Ελέγξτε το `registry.policy.minimumReleaseAgeExclude` στο `astro.config.mjs` και στη συνέχεια επανεκκινήστε το EmDash."
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "Ελέγξτε τον ιστότοπο"
 
@@ -3422,7 +3430,7 @@ msgstr "Ελέγξτε τη σύνδεσή σας και προσπαθήστε 
 msgid "Check your email"
 msgstr "Ελέγξτε τα εισερχόμενά σας"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "Έλεγχος της διεύθυνσης URL {urlInput}..."
 
@@ -3744,7 +3752,7 @@ msgstr "Κλείσιμο πάνελ"
 msgid "Close settings"
 msgstr "Κλείσιμο ρυθμίσεων"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Η προστασία από bots της Cloudflare απάντησε με μια σελίδα προκλήσεων, οπότε το EmDash δεν μπορεί να επικοινωνήσει με την API του EmDash Exporter. Επιτρέψτε αιτήσεις προς το /wp-json/emdash/v1/ (και το ?rest_route=/emdash/v1/ σε ιστοσελίδες χωρίς προσαρμοσμένους μόνιμους συνδέσμους), για παράδειγμα, με ένα προσαρμοσμένο κανόνα WAF που παρακάμπτει την προστασία από bots, ή παύστε την προστασία από bots κατά τη μεταφορά, και δοκιμάστε ξανά."
 
@@ -3815,7 +3823,7 @@ msgstr "Συλλογές"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "Συλλογές και πεδία, όλο το περιεχόμενο μαζί με τα πρόχειρα, τις αναθεωρήσεις, τα προγραμματισμένα άρθρα και τα στοιχεία του κάδου, καθώς και μεταφράσεις, ταξινομίες, υπογραφές συντακτών, αρχεία πολυμέσων, μενού, μικροεφαρμογές, ενότητες, ανακατευθύνσεις, SEO και ρυθμίσεις ιστοτόπου."
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "Δημιουργήθηκαν οι ακόλουθες συλλογές:"
 
@@ -4026,17 +4034,17 @@ msgstr "Επιβεβαιώστε με το Face ID, το Touch ID ή τον κω
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "Επιβεβαιώστε με δακτυλικό αποτύπωμα, αναγνώριση προσώπου ή PIN."
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "Σύνδεση"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "Συνδεθείτε και αναλύστε"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "Συνδεθείτε με το {0}"
 
@@ -4050,7 +4058,7 @@ msgstr "Συνδεθείτε σε οποιοδήποτε διακομιστή δ
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "Συνδεθείτε στους διακομιστές δικτύου και φορτώστε εικόνες διαχείρισης για εξωτερικά πρόσθετα."
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "Συνδεθείτε με το WordPress"
 
@@ -4096,11 +4104,11 @@ msgid "Content digest"
 msgstr "Αποτύπωμα περιεχομένου"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "Σφάλματα περιεχομένου ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "Βρέθηκαν περιεχόμενα:"
 
@@ -4157,7 +4165,7 @@ msgstr "Αποτελέσματα αναζήτησης περιεχομένου"
 msgid "Content that credits this byline loses the credit."
 msgstr "Η υπογραφή θα αφαιρεθεί από το περιεχόμενο στο οποίο αναφέρεται."
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "Περιεχόμενο προς εισαγωγή"
 
@@ -4180,7 +4188,7 @@ msgstr "Οι τύποι περιεχομένου με την ίδια ομάδα
 msgid "Content using this media item may show a broken reference."
 msgstr "Στο περιεχόμενο που χρησιμοποιεί αυτό το αρχείο ενδέχεται να εμφανιστεί σύνδεσμος που δεν λειτουργεί."
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "Το περιεχόμενο παραλείφθηκε επειδή υπάρχει ήδη."
 
@@ -4199,7 +4207,7 @@ msgstr "Συνέχεια"
 msgid "Continue →"
 msgstr "Συνέχεια →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "Συνέχεια Εισαγωγής"
 
@@ -4211,6 +4219,10 @@ msgstr "Συνεχίστε την αρίθμηση"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Συνέχεια στο {handoverHost}"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4394,7 +4406,7 @@ msgstr "Δεν ήταν δυνατό να επιβεβαιωθεί αν το α�
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr "Η αντιγραφή απέτυχε. Επιλέξτε το κείμενο στη σελίδα και αντιγράψτε το."
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "Δεν εντοπίστηκε εγκατάσταση WordPress."
 
@@ -4616,7 +4628,7 @@ msgstr "Δημιουργήστε ένα νέο {singularLower}"
 msgid "Create New Token"
 msgstr "Δημιουργία νέου token"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "Δημιουργήστε έναν κωδικό στο WordPress, από την ενότητα Χρήστες → Προφίλ → Κωδικοί εφαρμογών"
 
@@ -4656,7 +4668,7 @@ msgstr "Δημιουργία σχέσης"
 msgid "Create Relation"
 msgstr "Δημιουργία σχέσης"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "Δημιουργία σχήματος και εισαγωγή"
 
@@ -4756,7 +4768,7 @@ msgstr "Δημιουργήθηκε στις"
 msgid "Creating collections and fields"
 msgstr "Δημιουργία συλλογών και πεδίων"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "Δημιουργία συλλογών και πεδίων..."
 
@@ -4848,7 +4860,7 @@ msgstr "Προσαρμοσμένο περιεχόμενο του αρχείου 
 msgid "Custom Section"
 msgstr "Προσαρμοσμένη ενότητα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "Προσαρμοσμένες ταξινομίες"
 
@@ -4867,7 +4879,7 @@ msgstr "Καθημερινά αυτόματα αντίγραφα ασφαλεί�
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "Έκδοση με σκοτεινό θέμα"
 
@@ -5582,7 +5594,7 @@ msgstr "Μην κάνετε αντιστοίχιση"
 #: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "Τέλος"
 
@@ -5644,7 +5656,7 @@ msgstr "Κατεβάστε αυτόν τον ιστότοπο ως ένα ενι
 msgid "Downloaded"
 msgstr "Η λήψη ολοκληρώθηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "Λήψη"
 
@@ -5681,7 +5693,7 @@ msgstr "πρόχειρο, δημοσιευμένο ή αρχειοθετημέν
 msgid "Drafts"
 msgstr "Πρόχειρα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "Πρόχειρα & Ιδιωτικά"
 
@@ -5689,7 +5701,7 @@ msgstr "Πρόχειρα & Ιδιωτικά"
 msgid "Drag and drop files here"
 msgstr "Σύρετε και αποθέστε τα αρχεία εδώ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Σύρετε και αποθέστε ή κάντε κλικ για να περιηγηθείτε (.xml)"
 
@@ -5744,7 +5756,7 @@ msgstr "Προσθέστε μία εικόνα κάθε φορά."
 msgid "Drop to add widget"
 msgstr "Αφήστε εδώ τη μικροεφαρμογή για να την προσθέσετε"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "Ανεβάστε το αρχείο εξαγωγής του WordPress σας εδώ"
 
@@ -5872,11 +5884,11 @@ msgstr "Επεξεργαστείτε {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Επεξεργασία αρχείου πολυμέσων"
@@ -5909,7 +5921,7 @@ msgstr "Επεξεργαστείτε το περιεχόμενο"
 msgid "Edit content type"
 msgstr "Επεξεργαστείτε τον τύπο περιεχομένου"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "Επεξεργασία αρχείου για το σκοτεινό θέμα"
 
@@ -6098,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Οι συντάκτες μπορούν να επιλέξουν δεύτερη εικόνα που θα εμφανίζεται όταν ο ιστότοπος χρησιμοποιεί σκοτεινό θέμα."
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6226,7 +6238,7 @@ msgstr "Το EmDash δεν διατηρεί την προηγούμενη εικ
 msgid "EmDash does not keep the uncropped image."
 msgstr "Το EmDash δεν κρατά την εικόνα χωρίς περικοπή."
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "Βρέθηκε το πρόσθετο EmDash Exporter. Μπορείτε να κάνετε απευθείας εισαγωγή."
 
@@ -6481,7 +6493,7 @@ msgstr "Εισαγάγετε έναν ακέραιο αριθμό, τουλάχ�
 msgid "Enter an email address."
 msgstr "Εισαγάγετε μια διεύθυνση ηλεκτρονικού ταχυδρομείου."
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "Εισαγάγετε τα στοιχεία σύνδεσης χειροκίνητα"
 
@@ -6523,12 +6535,12 @@ msgstr "Εισαγάγετε τη διεύθυνση URL..."
 msgid "Enter your handle to sign in."
 msgstr "Εισαγάγετε το όνομα χρήστη σας για να συνδεθείτε."
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "Εισαγάγετε τα διαπιστευτήριά σας στο WordPress για να εισαγάγετε περιεχόμενο απευθείας."
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "Εισαγάγετε τη διεύθυνση URL του ιστοτόπου σας WordPress."
 
@@ -6634,7 +6646,7 @@ msgstr "Τα υπάρχοντα στοιχεία ({pluralLower}) παραμέν�
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "Το υπάρχον περιεχόμενο έχει ευρετηριαστεί. Οι νέες αλλαγές παρακολουθούνται αυτόματα."
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "Υπάρχει"
 
@@ -6665,7 +6677,7 @@ msgstr "Λήξη"
 msgid "Export"
 msgstr "Εξαγωγή"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "Εξαγωγή χειροκίνητα από το WordPress"
 
@@ -6681,7 +6693,7 @@ msgstr "Εξαγωγή που ζητήθηκε από τον/την {requester}"
 msgid "Export site"
 msgstr "Εξαγωγή ιστοσελίδας"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "Εξάγετε το περιεχόμενό σας από το WordPress για να εισαγάγετε οτιδήποτε, συμπεριλαμβανομένων των πρόχειρων εκδόσεων."
 
@@ -6715,7 +6727,7 @@ msgstr "Αποτυχία"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "Αποτυχία"
 
@@ -6747,7 +6759,7 @@ msgstr "Δεν ήταν δυνατή η προσθήκη του όρου στι�
 msgid "Failed to add the comment"
 msgstr ""
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr "Δεν ήταν δυνατή η ανάλυση του αρχείου."
 
@@ -6755,8 +6767,8 @@ msgstr "Δεν ήταν δυνατή η ανάλυση του αρχείου."
 msgid "Failed to analyze import"
 msgstr "Δεν ήταν δυνατή η ανάλυση της εισαγωγής."
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "Δεν ήταν δυνατή η ανάλυση του ιστοτόπου WordPress."
 
@@ -6879,7 +6891,7 @@ msgstr "Δεν ήταν δυνατή η δημιουργία της σχέσης
 msgid "Failed to create section"
 msgstr "Δεν ήταν δυνατή η δημιουργία της ενότητας."
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "Δεν ήταν δυνατή η δημιουργία ορισμένων συλλογών."
 
@@ -7068,7 +7080,7 @@ msgstr "Δεν ήταν δυνατή η ενεργοποίηση της αναζ
 msgid "Failed to enable user"
 msgstr "Δεν ήταν δυνατή η ενεργοποίηση του χρήστη."
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "Δεν ήταν δυνατή η εκτέλεση της εισαγωγής."
 
@@ -7354,18 +7366,18 @@ msgstr "Δεν ήταν δυνατή η ανάκτηση των επιλογών
 msgid "Failed to get upload URL"
 msgstr "Δεν ήταν δυνατή η ανάκτηση της διεύθυνσης URL μεταφόρτωσης."
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr "Δεν ήταν δυνατή η εισαγωγή."
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "Δεν ήταν δυνατή η εισαγωγή από το WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "Δεν ήταν δυνατή η εισαγωγή των πολυμέσων."
 
@@ -7518,12 +7530,12 @@ msgstr "Δεν ήταν δυνατή η εκτέλεση της μαζικής �
 msgid "Failed to permanently delete content"
 msgstr "Δεν ήταν δυνατή η οριστική διαγραφή του περιεχομένου."
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "Δεν ήταν δυνατή η προετοιμασία της εισαγωγής."
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr "Δεν ήταν δυνατή η δοκιμή της διεύθυνσης URL."
 
@@ -7621,8 +7633,9 @@ msgstr "Δεν ήταν δυνατή η επαναφορά της αναθεώρ
 msgid "Failed to revoke API token"
 msgstr "Η ανάκληση του API token απέτυχε."
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "Δεν ήταν δυνατή η ενημέρωση των διευθύνσεων URL."
 
@@ -7777,6 +7790,11 @@ msgstr "Δεν ήταν δυνατή η ενημέρωση του τομέα."
 msgid "Failed to update field"
 msgstr "Δεν ήταν δυνατή η ενημέρωση του πεδίου."
 
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
+msgstr ""
+
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
 msgstr "Δεν ήταν δυνατή η ενημέρωση των πολυμέσων."
@@ -7877,11 +7895,11 @@ msgstr "Συχνές ερωτήσεις"
 msgid "Favicon"
 msgstr "Εικονίδιο καρτέλας"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "Λειτουργία"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "Χαρακτηριστικές εικόνες"
 
@@ -7890,7 +7908,7 @@ msgstr "Χαρακτηριστικές εικόνες"
 msgid "Features"
 msgstr "Λειτουργίες"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "Λήψη περιεχομένου από το API του EmDash Exporter."
 
@@ -7932,7 +7950,7 @@ msgstr "field_slug"
 msgid "Fields"
 msgstr "Πεδία"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "Δημιουργήθηκαν τα ακόλουθα πεδία:"
 
@@ -7941,7 +7959,7 @@ msgid "File"
 msgstr "Αρχείο"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "Αρχείο {0}"
 
@@ -8134,11 +8152,11 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των φακέλων."
 msgid "Fonts"
 msgstr "Γραμματοσειρές"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "Για μια πλήρη εισαγωγή, συμπεριλαμβανομένων των πρόχειρων εκδόσεων και όλου του περιεχομένου, εξάγετε από το WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Για την καλύτερη εμπειρία εισαγωγής, εγκαταστήστε το πρόσθετο <0>EmDash Exporter</0> στον ιστότοπό σας WordPress."
 
@@ -8176,7 +8194,7 @@ msgid "From URL"
 msgstr "Από URL"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "Πλήρες"
 
@@ -8254,7 +8272,7 @@ msgstr "Δημοσιεύονται {countdown}"
 msgid "Go to block"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Μετάβαση στον πίνακα ελέγχου"
@@ -8521,7 +8539,7 @@ msgstr "Πώς δημιουργείται το τμήμα URL;"
 msgid "How many"
 msgstr "Πόσα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "Πώς να δημιουργήσετε κωδικό εφαρμογής"
 
@@ -8566,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8636,8 +8654,8 @@ msgstr "Εικόνα"
 msgid "Image {0}"
 msgstr "Εικόνα {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "Ενέργειες εικόνας"
@@ -8655,10 +8673,10 @@ msgid "Image link"
 msgstr "Σύνδεσμος εικόνας"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Η εικόνα δεν βρέθηκε."
@@ -8712,12 +8730,12 @@ msgstr "Άμεση σύνδεση TLS (θύρα 465)"
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "Εισαγωγή"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "Εισαγωγή {0}"
 
@@ -8729,7 +8747,7 @@ msgstr "Εισαγάγετε ένα πακέτο ιστοσελίδας"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "Εισαγωγή πακέτου σε κενό ιστότοπο, με αντικατάσταση της αρχικής του διαμόρφωσης. Το δικαίωμα διαχειριστή περιλαμβάνει αυτή τη δυνατότητα. Για να περιορίσετε την πρόσβαση ενός πράκτορα AI, εκχωρήστε μόνο αυτό το δικαίωμα."
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "Εισαγάγετε όλο το περιεχόμενο απευθείας, συμπεριλαμβανομένων των πρόχειρων εκδόσεων, των προσαρμοσμένων τύπων περιεχομένου, των πεδίων ACF και των δεδομένων SEO. Δεν απαιτείται λήψη αρχείων."
 
@@ -8737,11 +8755,11 @@ msgstr "Εισαγάγετε όλο το περιεχόμενο απευθεία
 msgid "Import an existing EmDash site"
 msgstr "Εισαγάγετε έναν υπάρχοντα ιστότοπο EmDash"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "Εισαγωγή Άλλου Αρχείου"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "Δυνατότητες Εισαγωγής"
 
@@ -8750,32 +8768,32 @@ msgstr "Δυνατότητες Εισαγωγής"
 msgid "Import complete"
 msgstr "Η εισαγωγή ολοκληρώθηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "Ολοκληρωμένη εισαγωγή"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "Εισαγωγή ολοκληρώθηκε με σφάλματα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "Αποτυχία εισαγωγής"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Εισαγωγή από το WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "Εισαγωγή πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "Εισαγωγή αρχείων πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "Εισαγάγετε άρθρα, σελίδες και προσαρμοσμένους τύπους περιεχομένου από το WordPress."
 
@@ -8783,7 +8801,7 @@ msgstr "Εισαγάγετε άρθρα, σελίδες και προσαρμο�
 msgid "Import requested by {requester}"
 msgstr "Εισαγωγή που ζητήθηκε από τον/την {requester}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "Εισαγωγή ρυθμίσεων ιστοσελίδας από το WordPress."
 
@@ -8791,7 +8809,7 @@ msgstr "Εισαγωγή ρυθμίσεων ιστοσελίδας από το W
 msgid "Import this package?"
 msgstr "Θέλετε να εισαγάγετε αυτό το πακέτο;"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "Εισαγωγή μέσω του εργαλείου Exporter EmDash"
 
@@ -8799,7 +8817,7 @@ msgstr "Εισαγωγή μέσω του εργαλείου Exporter EmDash"
 msgid "Imported"
 msgstr "Η εισαγωγή ολοκληρώθηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "Εισαγόμενο από τη Συλλογή"
 
@@ -8808,7 +8826,7 @@ msgid "Importing"
 msgstr "Εισαγωγή"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "Εισαγωγή σχολίων... {0}"
 
@@ -8816,25 +8834,25 @@ msgstr "Εισαγωγή σχολίων... {0}"
 msgid "Importing content"
 msgstr "Εισαγωγή περιεχομένου"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "Εισαγωγή περιεχομένου..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "Εισαγωγή περιεχομένου... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "Εισαγωγή περιεχομένου… {0} από {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "Εισαγωγή πολυμέσων…"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "Εισαγωγή μενού και ρυθμίσεων ιστοσελίδας..."
 
@@ -8842,7 +8860,7 @@ msgstr "Εισαγωγή μενού και ρυθμίσεων ιστοσελίδ
 msgid "Importing menus, widgets, and settings"
 msgstr "Εισαγωγή μενού, μικροεφαρμογών και ρυθμίσεων"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "Εισαγωγή επαναχρησιμοποιούμενων μπλοκ..."
 
@@ -8876,7 +8894,7 @@ msgstr "Προσθέστε σχόλια"
 msgid "Include inferred bylines"
 msgstr "Συμπερίληψη αυτόματων υπογραφών συντακτών"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "Μη συμβατό"
 
@@ -9019,7 +9037,7 @@ msgstr "Εγκατάσταση"
 msgid "Install blocked"
 msgstr "Η εγκατάσταση αποκλείστηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Εγκαταστήστε το πρόσθετο EmDash Exporter στον ιστότοπό σας WordPress και δημιουργήστε ένα κλειδί στην ενότητα \"Εργαλεία → Μεταφορά EmDash\"."
 
@@ -9275,7 +9293,7 @@ msgstr "Διατήρηση της τιμής του ιστοτόπου (κενή
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "Διατηρήστε τις ακόλουθες ρυθμίσεις του ιστοτόπου: \"{targetValue}\""
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "Παρακαλούμε, κρατήστε αυτή την καρτέλα ανοιχτή. Η εισαγωγή γίνεται σε μικρά βήματα και μπορεί να εκτελεστεί ξανά με ασφάλεια, σε περίπτωση διακοπής."
 
@@ -9407,7 +9425,7 @@ msgstr "Αποχώρηση"
 msgid "Leave empty to keep current password"
 msgstr "Αφήστε το κενό για να διατηρήσετε τον τρέχοντα κωδικό πρόσβασης."
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "Χωρίς αντιστοίχιση"
 
@@ -9828,7 +9846,7 @@ msgstr "Αποσύνδεση"
 msgid "Logo"
 msgstr "Λογότυπο"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "Λογότυπο και εικονίδιο καρτέλας"
 
@@ -9917,12 +9935,12 @@ msgstr "Χειροκίνητα"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "Αντιστοίχιση συντακτών"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "Αντιστοιχίστε τον χρήστη WordPress {0} στον χρήστη EmDash"
 
@@ -10001,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Πολυμέσα"
@@ -10013,7 +10031,7 @@ msgid "Media details"
 msgstr "Στοιχεία πολυμέσου"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "Σφάλματα πολυμέσων ({0})"
 
@@ -10022,15 +10040,16 @@ msgstr "Σφάλματα πολυμέσων ({0})"
 msgid "Media folders"
 msgstr "Φάκελοι πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "Εισαγωγή πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "Η εισαγωγή πολυμέσων ολοκληρώθηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "Η εισαγωγή πολυμέσων παραλείφθηκε"
 
@@ -10154,13 +10173,13 @@ msgstr "Το μενού έχει μετονομαστεί"
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Μενού"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "Μενού ({0})"
 
@@ -10190,7 +10209,7 @@ msgstr "Περιεχόμενο της μετα-ετικέτας για την ε
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Περιεχόμενο της μετα-ετικέτας για την επαλήθευση μέσω του Google Search Console"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Τίτλοι, περιγραφές και εικόνες για τα μέσα κοινωνικής δικτύωσης"
 
@@ -10198,7 +10217,7 @@ msgstr "Τίτλοι, περιγραφές και εικόνες για τα μ�
 msgid "Migration guide"
 msgstr "Οδηγός μεταφοράς"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "Κλειδί μεταφοράς"
 
@@ -10281,7 +10300,7 @@ msgstr "Περισσότερες πληροφορίες"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "Περισσότερες πληροφορίες σχετικά με το {label}"
 
@@ -10605,7 +10624,7 @@ msgstr "Νέα υπογραφή συντάκτη"
 msgid "New byline field"
 msgstr "Νέο πεδίο υπογραφής συντάκτη"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "Νέα συλλογή"
 
@@ -10872,7 +10891,7 @@ msgstr "Δεν έχει ρυθμιστεί κανένας πάροχος email."
 msgid "No email provider configured. Share this link manually."
 msgstr "Δεν έχει ρυθμιστεί κανένας πάροχος email. Παρακαλούμε, μοιραστείτε αυτόν τον σύνδεσμο χειροκίνητα."
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "Δεν βρέθηκαν χρήστες EmDash."
 
@@ -11277,7 +11296,7 @@ msgstr "Πλήθος άρθρων ανά σελίδα στις προβολές 
 msgid "Numbered List"
 msgstr "Λίστα με αριθμούς"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "Η εξουσιοδότηση OAuth απαιτεί HTTPS. Παρακαλούμε χρησιμοποιήστε χειροκίνητα διαπιστευτήρια."
 
@@ -11359,6 +11378,10 @@ msgstr "Μόνο αρχεία εικόνων μπορούν να ανεβαίν�
 msgid "Only images and videos can be uploaded here."
 msgstr "Μπορούν να ανεβάζονται μόνο εικόνες και βίντεο εδώ."
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "Μόνο οι τύποι MIME που αναφέρονται παρακάτω θα γίνουν δεκτοί για αυτό το πεδίο."
@@ -11433,7 +11456,7 @@ msgstr "Ανοίξτε τη σελίδα σύνδεσης στη νέα διεύ
 msgid "Open Windows settings"
 msgstr "Άνοιγμα ρυθμίσεων των Windows"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "Άνοιγμα προφίλ WordPress"
 
@@ -11488,11 +11511,11 @@ msgstr "Επιλογές (μία ανά γραμμή)"
 msgid "Or browse files from your computer"
 msgstr "Ή επιλέξτε αρχεία από τον υπολογιστή σας"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "Ή κάντε κλικ για να περιηγηθείτε. Υποστηρίζει αρχεία .xml που έχουν εξαχθεί από το WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "ή συνδεθείτε μέσω URL"
 
@@ -11502,11 +11525,11 @@ msgstr "ή συνδεθείτε μέσω URL"
 msgid "Or continue with"
 msgstr "Εναλλακτικά"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "Ή ανεβάστε ένα αρχείο εξαγωγής."
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "ή ανεβάστε απευθείας"
 
@@ -11620,7 +11643,7 @@ msgid "Page size"
 msgstr "Μέγεθος σελίδας"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "Σελίδες"
 
@@ -11646,7 +11669,7 @@ msgstr "Γονικό στοιχείο"
 msgid "Part of a redirect loop"
 msgstr "Μέρος ενός βρόχου ανακατεύθυνσης"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "Μερικό"
 
@@ -11735,7 +11758,7 @@ msgid "Password"
 msgstr "Κωδικός πρόσβασης"
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr "Καταχωρίσεις με Προστασία Κωδικού Πρόσβασης ({0})"
 
@@ -11747,7 +11770,7 @@ msgstr "Επικολλήστε έναν κώδικα ενσωμάτωσης ή �
 msgid "Paste the address of what to embed."
 msgstr "Επικολλήστε τη διεύθυνση του περιεχομένου που θέλετε να ενσωματώσετε."
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "Εισαγάγετε το κλειδί μεταφοράς σας"
 
@@ -11908,7 +11931,7 @@ msgstr "Παρακαλούμε, εισαγάγετε μια έγκυρη διε�
 msgid "Please enter a valid URL"
 msgstr "Παρακαλούμε, εισαγάγετε μια έγκυρη διεύθυνση URL."
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Πρόσθετο"
@@ -12108,11 +12131,11 @@ msgstr "Διευθύνσεις URL για τις δημοσιεύσεις (μί�
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "Άρθρα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "Άρθρα και Σελίδες"
 
@@ -12124,7 +12147,7 @@ msgstr "Άρθρα ανά σελίδα"
 msgid "Pre-release"
 msgstr "Δοκιμαστική έκδοση"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "Προετοιμασία κατηγοριών και ετικετών..."
 
@@ -12136,7 +12159,7 @@ msgstr "Προετοιμασία εγγραφής..."
 msgid "Preparing this site"
 msgstr "Προετοιμασία αυτού του ιστοτόπου"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "Προετοιμαζόμαστε για την λήψη αρχείων από το WordPress..."
 
@@ -12398,7 +12421,7 @@ msgstr "Η γρήγορη δημιουργία δίνει στη σχέση όν
 msgid "Quote"
 msgstr "Παράθεμα"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "Ακατέργαστα μεταδεδομένα"
 
@@ -12490,7 +12513,7 @@ msgstr "Ανάγνωση του πακέτου"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "Έτοιμο"
 
@@ -12737,10 +12760,10 @@ msgstr "Αφαίρεση"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12774,7 +12797,7 @@ msgstr "Αφαίρεση καταχώρισης {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12785,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "Αφαίρεση αντιστοίχισης"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "Απενεργοποιήστε την έκδοση με σκοτεινό θέμα"
 
@@ -12802,9 +12825,9 @@ msgid "Remove from post"
 msgstr "Αφαίρεση από το άρθρο"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "Αφαίρεση εικόνας"
 
@@ -13012,13 +13035,13 @@ msgstr "Αντικατάσταση"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13033,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Αντικατάσταση: {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "Αντικατάσταση εικόνας για το σκοτεινό θέμα"
 
@@ -13049,7 +13072,7 @@ msgstr "Αντικατάσταση εικόνας για το σκοτεινό �
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "Αντικατάσταση εικόνας για το σκοτεινό θέμα: {label}"
 
@@ -13160,7 +13183,7 @@ msgstr "Ορίστε τμήμα URL πριν δημοσιεύσετε το πε�
 msgid "Required"
 msgstr "Υποχρεωτικό"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "Απαιτούμενα πεδία:"
 
@@ -13395,7 +13418,7 @@ msgstr "Επαναχρησιμοποιούμενα μπλοκ περιεχομέ
 msgid "Reverted to published version"
 msgstr "Έγινε επαναφορά στη δημοσιευμένη έκδοση"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "Έλεγχος"
 
@@ -13798,11 +13821,11 @@ msgstr "Προγραμματισμένη δημοσίευση"
 msgid "Scheduled publishing needs attention"
 msgstr "Απαιτείται προσοχή σχετικά με το προγραμματισμένο άρθρο."
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "Αλλαγές Σχήματος"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "Αποτυχία προετοιμασίας του σχήματος"
 
@@ -14184,8 +14207,8 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Επιλογή: {label}"
@@ -14253,7 +14276,7 @@ msgstr "Επιλέξτε το περιεχόμενο"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "Επιλέξτε την έκδοση με σκοτεινό θέμα για το {label}"
 
@@ -14279,9 +14302,9 @@ msgstr "Επιλέξτε αρχείο"
 msgid "Select gallery images"
 msgstr "Επιλογή εικόνων συλλογής"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14334,7 +14357,7 @@ msgstr "Επιλέξτε έως και 50 άρθρα ταυτόχρονα."
 msgid "Select video"
 msgstr "Επιλέξτε βίντεο"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "Επιλέξτε ποια είδη περιεχομένου θέλετε να εισαγάγετε."
 
@@ -14353,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "Επιλεγμένο {selectedItemTitle}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "Επιλεγμένη εικόνα"
@@ -14450,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "Ρυθμίσεις SEO"
 
@@ -14536,7 +14559,7 @@ msgstr "Δημιουργία..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Ρυθμίσεις"
@@ -14776,7 +14799,7 @@ msgstr "Ταυτότητα ιστοτόπου"
 msgid "Site Identity"
 msgstr "Ταυτότητα ιστοτόπου"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "Ενημερώθηκε η ταυτότητα του ιστοτόπου (τίτλος, υπότιτλος, λογότυπο)"
 
@@ -14803,7 +14826,7 @@ msgstr "Ρυθμίσεις ιστοτόπου"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "Ρυθμίσεις ιστοτόπου"
 
@@ -14824,7 +14847,7 @@ msgstr "Τίτλος ιστοτόπου"
 msgid "Site Title"
 msgstr "Τίτλος ιστοτόπου"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "Τίτλος και υπότιτλος ιστοτόπου"
 
@@ -14865,11 +14888,11 @@ msgstr "Το μέγεθος δεν ισχύει για τους φακέλους
 msgid "Size:"
 msgstr "Μέγεθος:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "Παράλειψη εισαγωγής πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "Παραλείφθηκε"
 
@@ -14986,7 +15009,7 @@ msgstr "Ορισμένοι σύνδεσμοι στο περιεχόμενο πα
 msgid "Some content may not appear here yet."
 msgstr "Ορισμένες πληροφορίες ενδέχεται να μην εμφανίζονται ακόμη εδώ."
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "Ορισμένοι τύποι περιεχομένου δεν μπορούν να εισαχθούν."
 
@@ -15115,12 +15138,16 @@ msgstr "Δοκιμαστική λειτουργία"
 msgid "Start a new import"
 msgstr "Ξεκινήστε μια νέα εισαγωγή"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "Ξεκινήστε την εισαγωγή"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "Ξεκινήστε την εισαγωγή"
 
@@ -15221,11 +15248,11 @@ msgstr "Αποθηκεύεται ανά γλώσσα. Κάθε μετάφρασ�
 msgid "Strikethrough"
 msgstr "Διαγράμμιση"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "Δομή"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "Δομημένο"
 
@@ -15344,7 +15371,7 @@ msgid "Tags"
 msgstr "Ετικέτες"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "Ετικέτες ({0})"
 
@@ -15589,7 +15616,7 @@ msgstr "Η συσκευή δεν θα λάβει πρόσβαση."
 msgid "The download stopped"
 msgstr "Η λήψη διακόπηκε"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "Η υπάρχουσα συλλογή περιέχει πεδία με ασύμβατους τύπους."
 
@@ -15629,11 +15656,11 @@ msgstr "Η εισαγωγή μπορεί να συνεχιστεί, αλλά π�
 msgid "The import can’t start until these are resolved."
 msgstr "Η εισαγωγή δεν μπορεί να ξεκινήσει μέχρι να επιλυθούν αυτά."
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "Η εισαγωγή δεν επέστρεψε δείκτη ολοκλήρωσης."
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "Η εισαγωγή δεν επέστρεψε δείκτη προετοιμασίας."
 
@@ -15989,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Οι ανακατευθύνσεις είναι υπερβολικά πολλές για να ελεγχθούν για βρόχους πριν από την εισαγωγή"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "Αυτές οι καταχωρίσεις είναι προστατευμένες με κωδικό πρόσβασης στο WordPress. Το EmDash δεν έχει κωδικούς πρόσβασης ανά καταχώριση, επομένως τις εισήγαγε ως πρόχειρες. Ελέγξτε καθεμία πριν την δημοσιεύσετε."
 
@@ -16101,7 +16128,7 @@ msgstr ""
 msgid "This device is requesting permission to use:"
 msgstr "Αυτό το πρόγραμμα ζητάει άδεια για να χρησιμοποιήσει:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "Αυτό δεν φαίνεται να είναι ένας έγκυρος κωδικός μεταφοράς. Δημιουργήστε έναν νέο στην εφαρμογή και επικολλήστε ολόκληρη τη συμβολοσειρά που ξεκινά με \"em1.\"."
 
@@ -16186,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "Αυτό το πεδίο περιμένει μια λίστα. Η αποθηκευμένη τιμή παραμένει αμετάβλητη μέχρι να την αντικαταστήσετε με μια άδεια λίστα, η οποία την διαγράφει. Πρώτα, αντιγράψτε ό,τι χρειάζεστε από αυτήν."
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "Το πεδίο αυτό είναι υποχρεωτικό."
 
@@ -16244,7 +16271,7 @@ msgstr "Αυτό είναι ένα προσαρμοσμένο τμήμα."
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "Αυτό είναι ένα site WordPress."
 
@@ -16272,7 +16299,7 @@ msgstr "Αυτός ο σύνδεσμος λήγει σε 7 ημέρες και �
 msgid "This link expires in 7 days."
 msgstr "Αυτός ο σύνδεσμος λήγει σε 7 ημέρες."
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "Αυτό μπορεί να διαρκέσει αρκετό χρόνο για μεγάλες εξαγωγές."
 
@@ -16743,7 +16770,7 @@ msgstr "Δοκιμάστε να προσαρμόσετε την αναζήτησ
 msgid "Try again"
 msgstr "Δοκιμάστε ξανά"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "Δοκιμάστε ξανά"
 
@@ -16772,8 +16799,8 @@ msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου ή καθα
 msgid "Try another filename, or clear your search and filters."
 msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου, ή διαγράψτε την αναζήτησή σας και τα φίλτρα."
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "Δοκιμάστε μια άλλη διεύθυνση URL"
 
@@ -16856,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "Εισαγάγετε λεζάντα για το βίντεο (προαιρετικά)"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "Ασυμβατότητα τύπου ({0})"
 
@@ -17126,7 +17153,7 @@ msgstr "Ενημερώθηκε"
 msgid "Updated At"
 msgstr "Τελευταία Ενημέρωση"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "Ενημέρωση των URL περιεχομένου..."
 
@@ -17168,7 +17195,7 @@ msgstr "Ανεβάστε ένα αρχείο για να ξεκινήσετε"
 msgid "Upload a video to get started"
 msgstr "Ανεβάστε ένα βίντεο για να ξεκινήσετε"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "Ανεβάστε ένα αρχείο εξαγωγής"
 
@@ -17185,8 +17212,8 @@ msgstr "Μεταφόρτωση και διαγραφή πολυμέσων"
 msgid "Upload and manage media"
 msgstr "Μεταφόρτωση και διαχείριση πολυμέσων"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "Μεταφόρτωση αρχείου εξαγωγής"
 
@@ -17243,7 +17270,7 @@ msgstr "Ανεβάστε στο {0}"
 msgid "Upload to {providerName}"
 msgstr "Ανεβάστε στο {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "Ανεβάστε το αρχείο εξαγωγής του WordPress"
 
@@ -17257,7 +17284,7 @@ msgstr "Μεταφορτώθηκαν:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "Μεταφόρτωση"
 
@@ -17722,11 +17749,11 @@ msgid "We checked before opening the browser's passkey prompt so you can choose 
 msgstr "Πριν ανοίξει το παράθυρο του προγράμματος περιήγησης για το κλειδί πρόσβασης, έγινε έλεγχος ώστε να μπορείτε να επιλέξετε πώς θα συνεχίσετε."
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "Δεν μπόρεσαμε να συνδεθούμε σε έναν ιστότοπο WordPress στο {0}. Αυτό μπορεί να σημαίνει ότι ο ιστότοπος δεν είναι WordPress, ότι η REST API είναι απενεργοποιημένη, ή ότι ο ιστότοπος δεν είναι προσβάσιμος."
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "Θα ελέγξουμε ποιες επιλογές εισαγωγής είναι διαθέσιμες για τον ιστότοπό σας."
 
@@ -17781,7 +17808,7 @@ msgstr "Ο όρος που χρησιμοποιείται για κάθε πλε
 msgid "What happens next?"
 msgstr "Τι θα συμβεί στη συνέχεια;"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "Τι συμβαίνει όταν εισαγάγετε:"
 
@@ -17805,7 +17832,7 @@ msgstr "Τι περιλαμβάνει το πακέτο"
 msgid "What will be imported"
 msgstr "Τι θα εισαχθεί;"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "Τι θα συμβεί όταν εισαγάγετε"
 
@@ -17929,7 +17956,7 @@ msgstr "Η μικροεφαρμογή ενημερώθηκε"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Μικροεφαρμογές"
@@ -17947,7 +17974,7 @@ msgstr "Πλάτη"
 msgid "Will be cleared on save"
 msgstr "Θα διαγραφούν κατά την αποθήκευση."
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "Θα δημιουργήσει"
 
@@ -17967,11 +17994,11 @@ msgstr "Με το κλειδί πρόσβασης δεν χρειάζεται ν
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "Χωρίς έναν πάροχο email, οι σύνδεσμοι προσκλήσεων πρέπει να μοιραστούν χειροκίνητα."
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "Όνομα χρήστη WordPress"
 
@@ -18019,7 +18046,7 @@ msgstr "Γράψτε το περιεχόμενο της μικροεφαρμογ
 msgid "Writing the file index"
 msgstr "Δημιουργία του ευρετηρίου αρχείων"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "Αρχείο WXR"
 
@@ -18027,7 +18054,7 @@ msgstr "Αρχείο WXR"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18050,7 +18077,7 @@ msgstr "Ναι"
 msgid "Yesterday"
 msgstr "Χθες"
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18157,7 +18184,7 @@ msgstr "Θα ενταχθείτε ως <0>{0}</0>"
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Θα σας ζητηθεί να χρησιμοποιήσετε την βιομετρική αυθεντικοποίηση της συσκευής σας, το κλειδί ασφαλείας ή τον κωδικό PIN."
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "Θα σας μεταφέρουμε στον ιστότοπο WordPress για να ολοκληρώσετε την εξουσιοδότηση της σύνδεσης."
 
@@ -18369,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "Οι αλλαγές που δεν έχετε αποθηκεύσει στα πολυμέσα θα χαθούν."
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "Το αρχείο εξαγωγής WordPress περιέχει {0} αρχεία πολυμέσων."
 

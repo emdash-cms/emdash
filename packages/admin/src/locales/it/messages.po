@@ -217,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# collezione} other {# collezioni}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# commento importato} other {# commenti importati}}"
 
@@ -232,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# commento} other {# commenti}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# errore nei contenuti} other {# errori nei contenuti}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {# contenuto importato} other {# contenuti importati}}"
 
@@ -303,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# strumento MCP} other {# strumenti MCP}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# errore nei media} other {# errori nei media}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {# file multimediale importato} other {# file multimediali importati}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {# menu importato} other {# menu importati}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr "{0, plural, one {# menu saltato (già esistente)} other {# menu saltati (già esistenti)}}"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {# menu verrà importato} other {# menu verranno importati}}"
 
@@ -349,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# plugin} other {# plugin}}"
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# articolo} other {# articoli}}"
 
@@ -379,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "Selezione: {0, plural, one {# riga} other {# righe}} × {1, plural, one {# colonna} other {# colonne}}"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {# saltato (già esistente)} other {# saltati (già esistenti)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# assegnazione di tassonomia} other {# assegnazioni di tassonomia}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {# tassonomia creata} other {# tassonomie create}}"
 
@@ -501,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "Il termine {0} non può essere spostato qui: il suo elemento superiore non ha una traduzione in questa lingua, quindi questo elenco non è il gruppo a cui appartiene."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "{0} rilevato"
 
@@ -537,12 +537,12 @@ msgstr "{0} è attivo"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "Elementi: {0} → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "Elementi da importare: {0}"
 
@@ -693,13 +693,13 @@ msgstr "{count, plural, one {# discussione sul campo {label}} other {# discussio
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# elemento} other {# elementi}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# file} other {# file}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# elemento} other {# elementi}}"
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {Mostra # altra risposta} other {Mostra # altre risposte}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} di {total}"
 
@@ -864,11 +864,11 @@ msgstr "{list} +{more}"
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# elemento corrispondente a \"{searchQuery}\"} other {# elementi corrispondenti a \"{searchQuery}\"}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "Autori assegnati: {matchedCount} su {totalCount}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "Autori associati tramite email: {matchedCount} su {totalCount}"
 
@@ -986,11 +986,11 @@ msgstr "{name}: questo sito ne contiene già"
 msgid "{names} (automatic)"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Verrà creata # nuova collezione} other {Verranno create # nuove collezioni}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {Verranno aggiunti campi a # collezione esistente} other {Verranno aggiunti campi a # collezioni esistenti}}"
 
@@ -1220,21 +1220,29 @@ msgstr "/new-page o /articles/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page o /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• I file vengono scaricati dal tuo sito WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• Caricati nello spazio di archiviazione dei media di EmDash"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• Gli URL nei contenuti vengono aggiornati automaticamente"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← Indietro"
 
@@ -1291,11 +1299,11 @@ msgstr "1 contenuto aggiornato"
 msgid "1 year"
 msgstr "1 anno"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. Accedi all'amministrazione di WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. Accedi alla bacheca di amministrazione di WordPress"
 
@@ -1303,11 +1311,11 @@ msgstr "1. Accedi alla bacheca di amministrazione di WordPress"
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. Vai a <0>Strumenti → Esporta</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. Vai a Utenti → Profilo"
 
@@ -1315,11 +1323,11 @@ msgstr "2. Vai a Utenti → Profilo"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. Scorri fino a \"Password delle applicazioni\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. Seleziona \"Tutti i contenuti\""
 
@@ -1347,11 +1355,11 @@ msgstr "308 Permanente (rigoroso)"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. Fai clic su \"Scarica il file di esportazione\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Inserisci \"EmDash\" e fai clic su \"Aggiungi nuova\""
 
@@ -1371,11 +1379,11 @@ msgstr "410 Contenuto eliminato (Gone)"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Non disponibile per motivi legali"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. Copia la password generata"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. Carica il file qui"
 
@@ -1570,7 +1578,7 @@ msgstr "Account esistente"
 msgid "Account Info"
 msgstr "Informazioni sull'account"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "Campi ACF"
 
@@ -1752,7 +1760,7 @@ msgstr "Aggiungi colonna prima"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "Aggiungi variante per la modalità scura"
 
@@ -1767,7 +1775,7 @@ msgstr "Aggiungi dominio"
 msgid "Add Field"
 msgstr "Aggiungi campo"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "Aggiungi campi"
 
@@ -2001,7 +2009,7 @@ msgstr "Aggiunta in corso..."
 msgid "Adding…"
 msgstr "Aggiunta in corso…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "Dati aggiuntivi da importare."
 
@@ -2013,7 +2021,7 @@ msgstr "Dettagli aggiuntivi"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "Aggiunge regole a robots.txt che chiedono ai crawler di IA di non usare questo sito per l'addestramento. I motori di ricerca possono continuare a indicizzarlo."
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "admin"
 
@@ -2138,7 +2146,7 @@ msgstr "Tutte le collezioni"
 msgid "All comments require approval"
 msgstr "Tutti i commenti richiedono approvazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "Tutti i contenuti importati saranno senza assegnazione. Potrai riassegnare gli autori in seguito dall'editor dei contenuti."
 
@@ -2257,7 +2265,7 @@ msgstr "Il testo alternativo non si applica alle cartelle"
 msgid "Alt text set"
 msgstr "Testo alternativo impostato"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "In alternativa, puoi esportare da WordPress (Strumenti → Esporta) e caricare il file."
 
@@ -2342,11 +2350,11 @@ msgstr "Si è verificato un errore imprevisto."
 msgid "An unknown error occurred"
 msgstr "Si è verificato un errore sconosciuto"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "Analisi del file di esportazione..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "Analisi del sito WordPress..."
 
@@ -2436,7 +2444,7 @@ msgstr "Token API"
 msgid "Appears on posts and pages"
 msgstr "Compare negli articoli e nelle pagine"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Password dell'applicazione"
 
@@ -2547,7 +2555,7 @@ msgstr "Chiedi a un amministratore di completare questa configurazione."
 msgid "Aspect ratio"
 msgstr "Proporzioni"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "Associa gli autori di WordPress agli utenti di EmDash. Gli articoli verranno attribuiti all'utente selezionato."
 
@@ -2617,7 +2625,7 @@ msgstr "L'autenticazione è stata annullata o è scaduta. Riprova."
 msgid "Author"
 msgstr "Autore"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "Associazione degli autori"
 
@@ -2739,8 +2747,8 @@ msgstr "Indietro"
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "Indietro"
 
@@ -2893,7 +2901,7 @@ msgstr "Grassetto"
 msgid "Boolean"
 msgstr "Booleano"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr "La protezione dai bot ha bloccato la connessione"
 
@@ -2925,8 +2933,8 @@ msgstr "Esplora e installa plugin per estendere il tuo sito."
 msgid "Browse files"
 msgstr "Sfoglia file"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "Sfoglia file"
 
@@ -3121,7 +3129,7 @@ msgstr "EmDash non è raggiungibile"
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "Annulla"
@@ -3200,11 +3208,11 @@ msgid "Categories"
 msgstr "Categorie"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "Categorie ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "Categorie e tag"
 
@@ -3400,7 +3408,7 @@ msgstr "Controlla registry.policy.minimumReleaseAge in astro.config.mjs, poi ria
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "Controlla registry.policy.minimumReleaseAgeExclude in astro.config.mjs, poi riavvia EmDash."
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "Verifica sito"
 
@@ -3422,7 +3430,7 @@ msgstr "Controlla la connessione e riprova."
 msgid "Check your email"
 msgstr "Controlla la tua email"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "Verifica di {urlInput}..."
 
@@ -3744,7 +3752,7 @@ msgstr "Chiudi pannello"
 msgid "Close settings"
 msgstr "Chiudi impostazioni"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "La protezione dai bot di Cloudflare ha risposto con una pagina di verifica, impedendo a EmDash di raggiungere l'API EmDash Exporter. Consenti le richieste a /wp-json/emdash/v1/ (e a ?rest_route=/emdash/v1/ sui siti senza permalink leggibili), ad esempio con una regola WAF personalizzata che escluda la protezione dai bot, oppure sospendi la protezione dai bot durante la migrazione, poi riprova."
 
@@ -3815,7 +3823,7 @@ msgstr "Collezioni"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "Collezioni e campi, tutti i contenuti con bozze, revisioni, articoli programmati e cestino, traduzioni, tassonomie, crediti, file multimediali, menu, widget, sezioni, reindirizzamenti, SEO e impostazioni del sito."
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "Collezioni create:"
 
@@ -4026,17 +4034,17 @@ msgstr "Conferma con Face ID, Touch ID o il codice del dispositivo."
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "Conferma con l'impronta digitale, il volto o il PIN."
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "Collega"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "Collega e analizza"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "Collega a {0}"
 
@@ -4050,7 +4058,7 @@ msgstr "Collegati a qualsiasi host di rete e carica immagini esterne nel pannell
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "Collegati agli host di rete e carica immagini esterne nel pannello di amministrazione del plugin"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "Collega a WordPress"
 
@@ -4096,11 +4104,11 @@ msgid "Content digest"
 msgstr "Impronta dei contenuti"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "Errori nei contenuti ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "Contenuti trovati:"
 
@@ -4157,7 +4165,7 @@ msgstr "Risultati della ricerca nei contenuti"
 msgid "Content that credits this byline loses the credit."
 msgstr "I contenuti associati a questo profilo perderanno l'attribuzione."
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "Contenuti da importare"
 
@@ -4180,7 +4188,7 @@ msgstr "I tipi di contenuto con lo stesso gruppo condividono una cartella compri
 msgid "Content using this media item may show a broken reference."
 msgstr "I contenuti che utilizzano questo elemento multimediale potrebbero mostrare un riferimento non valido."
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "Il contenuto è stato ignorato perché esiste già"
 
@@ -4199,7 +4207,7 @@ msgstr "Continua"
 msgid "Continue →"
 msgstr "Continua →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "Continua importazione"
 
@@ -4211,6 +4219,10 @@ msgstr "Continua numerazione"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Continua su {handoverHost}"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4394,7 +4406,7 @@ msgstr "Impossibile verificare se l'elemento multimediale o la cartella selezion
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr "Copia non riuscita. Seleziona il testo sulla pagina e copialo."
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "Impossibile rilevare WordPress"
 
@@ -4616,7 +4628,7 @@ msgstr "Crea nuovo elemento: {singularLower}"
 msgid "Create New Token"
 msgstr "Crea nuovo token"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "Creane una in WordPress: Utenti → Profilo → Password per le applicazioni"
 
@@ -4656,7 +4668,7 @@ msgstr "Crea relazione"
 msgid "Create Relation"
 msgstr "Crea relazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "Crea schema e importa"
 
@@ -4756,7 +4768,7 @@ msgstr "Data di creazione"
 msgid "Creating collections and fields"
 msgstr "Creazione di collezioni e campi"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "Creazione di collezioni e campi..."
 
@@ -4848,7 +4860,7 @@ msgstr "Contenuto personalizzato di robots.txt. Lascia vuoto per usare quello pr
 msgid "Custom Section"
 msgstr "Sezione personalizzata"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "Tassonomie personalizzate"
 
@@ -4867,7 +4879,7 @@ msgstr "Backup automatici giornalieri"
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "Variante per la modalità scura"
 
@@ -5582,7 +5594,7 @@ msgstr "Non associare"
 #: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "Fine"
 
@@ -5644,7 +5656,7 @@ msgstr "Scarica questo sito come unico file di pacchetto .emdash importabile in 
 msgid "Downloaded"
 msgstr "Scaricato"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "Download in corso"
 
@@ -5681,7 +5693,7 @@ msgstr "draft, published o archived"
 msgid "Drafts"
 msgstr "Bozze"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "Bozze e contenuti privati"
 
@@ -5689,7 +5701,7 @@ msgstr "Bozze e contenuti privati"
 msgid "Drag and drop files here"
 msgstr "Trascina e rilascia i file qui"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Trascina e rilascia oppure fai clic per selezionare un file (.xml)"
 
@@ -5744,7 +5756,7 @@ msgstr "Rilascia un'immagine alla volta."
 msgid "Drop to add widget"
 msgstr "Rilascia per aggiungere il widget"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "Rilascia qui il file di esportazione di WordPress"
 
@@ -5872,11 +5884,11 @@ msgstr "Modifica {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Modifica la risorsa"
@@ -5909,7 +5921,7 @@ msgstr "Modifica contenuto"
 msgid "Edit content type"
 msgstr "Modifica tipo di contenuto"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "Modifica la risorsa per la modalità scura"
 
@@ -6098,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Chi modifica i contenuti può selezionare una seconda immagine da mostrare sul sito in modalità scura."
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6226,7 +6238,7 @@ msgstr "EmDash non conserva l'immagine precedente."
 msgid "EmDash does not keep the uncropped image."
 msgstr "EmDash non conserva l'immagine non ritagliata."
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "Plugin EmDash Exporter rilevato! Puoi importare direttamente."
 
@@ -6481,7 +6493,7 @@ msgstr "Inserisci un numero intero maggiore o uguale a 2."
 msgid "Enter an email address."
 msgstr "Inserisci un indirizzo email."
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "Inserisci le credenziali manualmente"
 
@@ -6523,12 +6535,12 @@ msgstr "Inserisci l'URL..."
 msgid "Enter your handle to sign in."
 msgstr "Inserisci il tuo nome utente per accedere."
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "Inserisci le credenziali di WordPress per importare i contenuti direttamente."
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "Inserisci l'URL del tuo sito WordPress"
 
@@ -6634,7 +6646,7 @@ msgstr "Le assegnazioni esistenti di {pluralLower} vengono mantenute."
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "I contenuti esistenti sono indicizzati. Le nuove modifiche vengono monitorate automaticamente."
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "Esiste"
 
@@ -6665,7 +6677,7 @@ msgstr "Scadenza"
 msgid "Export"
 msgstr "Esporta"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "Esporta da WordPress manualmente"
 
@@ -6681,7 +6693,7 @@ msgstr "Esportazione richiesta da {requester}"
 msgid "Export site"
 msgstr "Esporta il sito"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "Esporta i contenuti da WordPress per importare tutto, incluse le bozze."
 
@@ -6715,7 +6727,7 @@ msgstr "Non superato"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "Non riuscito"
 
@@ -6747,7 +6759,7 @@ msgstr "Impossibile aggiungere il termine agli elementi"
 msgid "Failed to add the comment"
 msgstr "Impossibile aggiungere il commento"
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr "Impossibile analizzare il file"
 
@@ -6755,8 +6767,8 @@ msgstr "Impossibile analizzare il file"
 msgid "Failed to analyze import"
 msgstr "Impossibile analizzare l'importazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "Impossibile analizzare il sito WordPress"
 
@@ -6879,7 +6891,7 @@ msgstr "Impossibile creare la relazione"
 msgid "Failed to create section"
 msgstr "Impossibile creare la sezione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "Impossibile creare alcune collezioni"
 
@@ -7068,7 +7080,7 @@ msgstr "Impossibile attivare la ricerca"
 msgid "Failed to enable user"
 msgstr "Impossibile attivare l'utente"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "Impossibile eseguire l'importazione"
 
@@ -7354,18 +7366,18 @@ msgstr "Impossibile ottenere le opzioni di registrazione"
 msgid "Failed to get upload URL"
 msgstr "Impossibile ottenere l'URL di caricamento"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr "Impossibile importare"
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "Impossibile importare da WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "Impossibile importare i media"
 
@@ -7518,12 +7530,12 @@ msgstr "Impossibile eseguire l'azione in blocco"
 msgid "Failed to permanently delete content"
 msgstr "Impossibile eliminare definitivamente i contenuti"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "Impossibile preparare l'importazione"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr "Impossibile verificare l'URL"
 
@@ -7621,8 +7633,9 @@ msgstr "Impossibile ripristinare la revisione"
 msgid "Failed to revoke API token"
 msgstr "Impossibile revocare il token API"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "Impossibile riscrivere gli URL"
 
@@ -7777,6 +7790,11 @@ msgstr "Impossibile aggiornare il dominio"
 msgid "Failed to update field"
 msgstr "Impossibile aggiornare il campo"
 
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
+msgstr ""
+
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
 msgstr "Impossibile aggiornare i media"
@@ -7877,11 +7895,11 @@ msgstr "Domande frequenti"
 msgid "Favicon"
 msgstr "Favicon"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "Funzionalità"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "Immagini in evidenza"
 
@@ -7890,7 +7908,7 @@ msgstr "Immagini in evidenza"
 msgid "Features"
 msgstr "Funzionalità"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "Recupero dei contenuti dall'API di EmDash Exporter."
 
@@ -7932,7 +7950,7 @@ msgstr "field_slug"
 msgid "Fields"
 msgstr "Campi"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "Campi creati:"
 
@@ -7941,7 +7959,7 @@ msgid "File"
 msgstr "File"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "File {0}"
 
@@ -8134,11 +8152,11 @@ msgstr "Impossibile caricare le cartelle."
 msgid "Fonts"
 msgstr "Font"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "Per un'importazione completa, comprese le bozze e tutti i contenuti, esporta da WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Per un'importazione ottimale, installa il plugin <0>EmDash Exporter</0> sul tuo sito WordPress."
 
@@ -8176,7 +8194,7 @@ msgid "From URL"
 msgstr "Da URL"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "Completo"
 
@@ -8254,7 +8272,7 @@ msgstr "Pubblicazione {countdown}"
 msgid "Go to block"
 msgstr "Vai al blocco"
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Vai alla bacheca"
@@ -8521,7 +8539,7 @@ msgstr "Come viene generato lo slug?"
 msgid "How many"
 msgstr "Quanti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "Come creare una password per le applicazioni"
 
@@ -8566,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8636,8 +8654,8 @@ msgstr "Immagine"
 msgid "Image {0}"
 msgstr "Immagine {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "Azioni sull'immagine"
@@ -8655,10 +8673,10 @@ msgid "Image link"
 msgstr "Link dell'immagine"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Immagine non trovata"
@@ -8712,12 +8730,12 @@ msgstr "TLS implicito (porta 465)"
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "Importa"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "Importa {0}"
 
@@ -8729,7 +8747,7 @@ msgstr "Importa un pacchetto del sito"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "Importa un pacchetto del sito in questo sito mentre è vuoto, sovrascrivendo la configurazione iniziale. L'ambito Admin include già questa autorizzazione; scegli questo ambito al posto di Admin per concedere a un agente un accesso più limitato."
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "Importa direttamente tutti i contenuti, comprese bozze, tipi di articolo personalizzati, campi ACF e dati SEO. Non occorre scaricare file."
 
@@ -8737,11 +8755,11 @@ msgstr "Importa direttamente tutti i contenuti, comprese bozze, tipi di articolo
 msgid "Import an existing EmDash site"
 msgstr "Importa un sito EmDash esistente"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "Importa un altro file"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "Funzionalità di importazione"
 
@@ -8750,32 +8768,32 @@ msgstr "Funzionalità di importazione"
 msgid "Import complete"
 msgstr "Importazione completata"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "Importazione completata"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "Importazione completata con errori"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "Importazione non riuscita"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Importa da WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "Importa media"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "Importa file multimediali"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "Importa articoli, pagine e tipi di articolo personalizzati da WordPress."
 
@@ -8783,7 +8801,7 @@ msgstr "Importa articoli, pagine e tipi di articolo personalizzati da WordPress.
 msgid "Import requested by {requester}"
 msgstr "Importazione richiesta da {requester}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "Importa la configurazione del sito da WordPress."
 
@@ -8791,7 +8809,7 @@ msgstr "Importa la configurazione del sito da WordPress."
 msgid "Import this package?"
 msgstr "Importare questo pacchetto?"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "Importa tramite EmDash Exporter"
 
@@ -8799,7 +8817,7 @@ msgstr "Importa tramite EmDash Exporter"
 msgid "Imported"
 msgstr "Importato"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "Importati per collezione"
 
@@ -8808,7 +8826,7 @@ msgid "Importing"
 msgstr "Importazione in corso"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "Importazione dei commenti in corso... {0}"
 
@@ -8816,25 +8834,25 @@ msgstr "Importazione dei commenti in corso... {0}"
 msgid "Importing content"
 msgstr "Importazione dei contenuti"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "Importazione dei contenuti in corso..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "Importazione dei contenuti in corso... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "Importazione dei contenuti in corso... {0} di {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "Importazione dei media"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "Importazione dei menu e delle impostazioni del sito in corso..."
 
@@ -8842,7 +8860,7 @@ msgstr "Importazione dei menu e delle impostazioni del sito in corso..."
 msgid "Importing menus, widgets, and settings"
 msgstr "Importazione di menu, widget e impostazioni"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "Importazione dei blocchi riutilizzabili in corso..."
 
@@ -8876,7 +8894,7 @@ msgstr "Includi i commenti"
 msgid "Include inferred bylines"
 msgstr "Includi i crediti automatici"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "Incompatibile"
 
@@ -9019,7 +9037,7 @@ msgstr "Installa"
 msgid "Install blocked"
 msgstr "Installazione bloccata"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Installa il plugin EmDash Exporter sul tuo sito WordPress e genera una chiave in Strumenti → EmDash Migration."
 
@@ -9275,7 +9293,7 @@ msgstr "Mantieni il valore di questo sito (vuoto)"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "Mantieni il valore di questo sito: «{targetValue}»"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "Tieni aperta questa scheda. L'importazione procede a piccoli passi e può essere riavviata senza rischi in caso di interruzione."
 
@@ -9407,7 +9425,7 @@ msgstr "Esci"
 msgid "Leave empty to keep current password"
 msgstr "Lascia vuoto per mantenere la password attuale"
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "Lascia senza assegnazione"
 
@@ -9828,7 +9846,7 @@ msgstr "Esci"
 msgid "Logo"
 msgstr "Logo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "Logo e favicon"
 
@@ -9917,12 +9935,12 @@ msgstr "Manuale"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "Associa gli autori"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "Associa l'utente WordPress {0} a un utente EmDash"
 
@@ -10001,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Media"
@@ -10013,7 +10031,7 @@ msgid "Media details"
 msgstr "Dettagli del media"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "Errori dei media ({0})"
 
@@ -10022,15 +10040,16 @@ msgstr "Errori dei media ({0})"
 msgid "Media folders"
 msgstr "Cartelle dei media"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "Importazione dei media"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "Importazione dei media completata"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "L'importazione dei media è stata saltata"
 
@@ -10154,13 +10173,13 @@ msgstr "Menu rinominato"
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Menu"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "Menu ({0})"
 
@@ -10190,7 +10209,7 @@ msgstr "Contenuto del meta tag per la verifica di Bing Webmaster Tools"
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Contenuto del meta tag per la verifica di Google Search Console"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Titoli, descrizioni e immagini social nei metadati"
 
@@ -10198,7 +10217,7 @@ msgstr "Titoli, descrizioni e immagini social nei metadati"
 msgid "Migration guide"
 msgstr "Guida alla migrazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "Chiave di migrazione"
 
@@ -10281,7 +10300,7 @@ msgstr "Ulteriori informazioni"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "Ulteriori informazioni su {label}"
 
@@ -10605,7 +10624,7 @@ msgstr "Nuovo profilo"
 msgid "New byline field"
 msgstr "Nuovo campo dei crediti"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "Nuova collezione"
 
@@ -10872,7 +10891,7 @@ msgstr "Nessun provider email configurato"
 msgid "No email provider configured. Share this link manually."
 msgstr "Nessun provider email configurato. Condividi questo link manualmente."
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "Nessun utente EmDash trovato"
 
@@ -11277,7 +11296,7 @@ msgstr "Numero di articoli da mostrare per pagina nelle viste elenco"
 msgid "Numbered List"
 msgstr "Elenco numerato"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "L'autorizzazione OAuth richiede HTTPS. Usa le credenziali manuali."
 
@@ -11359,6 +11378,10 @@ msgstr "Qui puoi caricare solo file immagine."
 msgid "Only images and videos can be uploaded here."
 msgstr "Qui puoi caricare solo immagini e video."
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "Per questo campo verranno accettati solo i tipi MIME elencati."
@@ -11433,7 +11456,7 @@ msgstr "Apri la pagina di accesso al nuovo indirizzo:"
 msgid "Open Windows settings"
 msgstr "Apri le impostazioni di Windows"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "Apri il profilo WordPress"
 
@@ -11488,11 +11511,11 @@ msgstr "Opzioni (una per riga)"
 msgid "Or browse files from your computer"
 msgstr "Oppure sfoglia i file sul computer"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "Oppure fai clic per sfogliare. Accetta file .xml esportati da WordPress."
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "oppure collega tramite URL"
 
@@ -11502,11 +11525,11 @@ msgstr "oppure collega tramite URL"
 msgid "Or continue with"
 msgstr "O continua con"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "Oppure carica un file di esportazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "oppure carica direttamente"
 
@@ -11620,7 +11643,7 @@ msgid "Page size"
 msgstr "Elementi per pagina"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "Pagine"
 
@@ -11646,7 +11669,7 @@ msgstr "Genitore"
 msgid "Part of a redirect loop"
 msgstr "Parte di un ciclo di reindirizzamenti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "Parziale"
 
@@ -11735,7 +11758,7 @@ msgid "Password"
 msgstr "Password"
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr "Elementi protetti da password ({0})"
 
@@ -11747,7 +11770,7 @@ msgstr "Incolla un codice di incorporamento o un link https…"
 msgid "Paste the address of what to embed."
 msgstr "Incolla l'indirizzo del contenuto da incorporare."
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "Incolla la tua chiave di migrazione"
 
@@ -11908,7 +11931,7 @@ msgstr "Inserisci un indirizzo email valido"
 msgid "Please enter a valid URL"
 msgstr "Inserisci un URL valido"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Plugin"
@@ -12108,11 +12131,11 @@ msgstr "URL dei contenuti (uno per riga)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "Articoli"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "Articoli e pagine"
 
@@ -12124,7 +12147,7 @@ msgstr "Articoli per pagina"
 msgid "Pre-release"
 msgstr "Versione preliminare"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "Preparazione di categorie e tag in corso…"
 
@@ -12136,7 +12159,7 @@ msgstr "Preparazione della registrazione in corso…"
 msgid "Preparing this site"
 msgstr "Preparazione del sito in corso"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "Preparazione del download dei file da WordPress in corso…"
 
@@ -12398,7 +12421,7 @@ msgstr "La creazione rapida assegna alla relazione un nome basato su questo camp
 msgid "Quote"
 msgstr "Citazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "Metadati grezzi"
 
@@ -12490,7 +12513,7 @@ msgstr "Lettura del pacchetto in corso"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "Pronto"
 
@@ -12737,10 +12760,10 @@ msgstr "Rimuovi"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12774,7 +12797,7 @@ msgstr "Rimuovi {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12785,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "Rimuovi l'assegnazione"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "Rimuovi la variante per la modalità scura"
 
@@ -12802,9 +12825,9 @@ msgid "Remove from post"
 msgstr "Rimuovi dai crediti"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "Rimuovi immagine"
 
@@ -13012,13 +13035,13 @@ msgstr "Sostituisci"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13033,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Sostituisci {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "Sostituisci l'immagine per la modalità scura"
 
@@ -13049,7 +13072,7 @@ msgstr "Sostituisci l'immagine per la modalità scura"
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "Sostituisci la variante per la modalità scura di {label}"
 
@@ -13160,7 +13183,7 @@ msgstr "Richiedi uno slug prima della pubblicazione dei contenuti"
 msgid "Required"
 msgstr "Obbligatorio"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "Campi obbligatori:"
 
@@ -13395,7 +13418,7 @@ msgstr "Blocchi di contenuto riutilizzabili che puoi inserire in qualsiasi conte
 msgid "Reverted to published version"
 msgstr "Versione pubblicata ripristinata"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "Rivedi"
 
@@ -13798,11 +13821,11 @@ msgstr "Pubblicazione programmata"
 msgid "Scheduled publishing needs attention"
 msgstr "La pubblicazione programmata richiede attenzione"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "Modifiche allo schema"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "Preparazione dello schema non riuscita"
 
@@ -14184,8 +14207,8 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Seleziona {label}"
@@ -14253,7 +14276,7 @@ msgstr "Seleziona contenuti"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "Seleziona la variante per la modalità scura di {label}"
 
@@ -14279,9 +14302,9 @@ msgstr "Seleziona file"
 msgid "Select gallery images"
 msgstr "Seleziona immagini per la galleria"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14334,7 +14357,7 @@ msgstr "Seleziona fino a 50 articoli alla volta."
 msgid "Select video"
 msgstr "Seleziona video"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "Seleziona i tipi di contenuto da importare."
 
@@ -14353,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "Selezione: {selectedItemTitle}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "Immagine selezionata"
@@ -14450,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "Impostazioni SEO"
 
@@ -14536,7 +14559,7 @@ msgstr "Configurazione in corso..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Impostazioni"
@@ -14776,7 +14799,7 @@ msgstr "Identità del sito"
 msgid "Site Identity"
 msgstr "Identità del sito"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "identità del sito applicata (titolo, motto, logo)"
 
@@ -14803,7 +14826,7 @@ msgstr "Impostazioni del sito"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "Impostazioni del sito"
 
@@ -14824,7 +14847,7 @@ msgstr "Titolo del sito"
 msgid "Site Title"
 msgstr "Titolo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "Titolo e motto del sito"
 
@@ -14865,11 +14888,11 @@ msgstr "Le dimensioni non si applicano alle cartelle"
 msgid "Size:"
 msgstr "Dimensioni:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "Salta importazione dei media"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "Saltati"
 
@@ -14986,7 +15009,7 @@ msgstr "Alcuni contenuti rimandano a file multimediali assenti dal sito di origi
 msgid "Some content may not appear here yet."
 msgstr "Alcuni contenuti potrebbero non essere ancora visibili qui."
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "Alcuni tipi di contenuto non possono essere importati"
 
@@ -15115,12 +15138,16 @@ msgstr "Staging"
 msgid "Start a new import"
 msgstr "Avvia una nuova importazione"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "Avvia importazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "Avvia importazione"
 
@@ -15221,11 +15248,11 @@ msgstr "Salvato per lingua: ogni traduzione di un profilo dei crediti ha il prop
 msgid "Strikethrough"
 msgstr "Barrato"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "Struttura"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "Strutturato"
 
@@ -15344,7 +15371,7 @@ msgid "Tags"
 msgstr "Tag"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "Tag ({0})"
 
@@ -15589,7 +15616,7 @@ msgstr "L'accesso non verrà concesso al dispositivo."
 msgid "The download stopped"
 msgstr "Il download si è interrotto"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "La collezione esistente contiene campi di tipo incompatibile."
 
@@ -15629,11 +15656,11 @@ msgstr "L'importazione può procedere, ma controlla prima questi punti."
 msgid "The import can’t start until these are resolved."
 msgstr "L'importazione non può iniziare finché questi problemi non vengono risolti."
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "L'importazione non ha restituito un cursore di completamento"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "L'importazione non ha restituito un cursore di preparazione"
 
@@ -15989,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "I reindirizzamenti sono troppi per verificare la presenza di cicli prima dell'importazione"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "Questi elementi sono protetti da password in WordPress. EmDash non supporta le password per i singoli elementi, quindi li ha importati come bozze. Controllali uno per uno prima di pubblicarli."
 
@@ -16101,7 +16128,7 @@ msgstr "Verranno eliminate la discussione e tutte le sue risposte. L'operazione 
 msgid "This device is requesting permission to use:"
 msgstr "Questo dispositivo sta chiedendo il permesso di usare:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "Questa non sembra una chiave di migrazione valida. Generane una nuova nel plugin e incolla l'intera stringa che inizia con \"em1.\"."
 
@@ -16186,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "Questo campo richiede un elenco. Il valore memorizzato resta invariato finché non lo sostituisci con un elenco vuoto, che lo elimina. Prima copia tutto ciò che ti serve."
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "Questo campo è obbligatorio"
 
@@ -16244,7 +16271,7 @@ msgstr "Questa è una sezione personalizzata."
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "Questo è un sito WordPress."
 
@@ -16272,7 +16299,7 @@ msgstr "Questo link scade tra 7 giorni e può essere utilizzato una sola volta."
 msgid "This link expires in 7 days."
 msgstr "Questo link scade tra 7 giorni."
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "L'operazione potrebbe richiedere del tempo per esportazioni di grandi dimensioni."
 
@@ -16743,7 +16770,7 @@ msgstr "Prova a modificare la ricerca o i filtri."
 msgid "Try again"
 msgstr "Riprova"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "Riprova"
 
@@ -16772,8 +16799,8 @@ msgstr "Prova un altro nome di file oppure azzera la ricerca."
 msgid "Try another filename, or clear your search and filters."
 msgstr "Prova un altro nome di file oppure azzera la ricerca e i filtri."
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "Prova un altro URL"
 
@@ -16856,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "Digita una didascalia per il video (facoltativa)"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "Tipo non corrispondente ({0})"
 
@@ -17126,7 +17153,7 @@ msgstr "Aggiornato"
 msgid "Updated At"
 msgstr "Ultimo aggiornamento"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "Aggiornamento degli URL dei contenuti in corso..."
 
@@ -17168,7 +17195,7 @@ msgstr "Carica un file per iniziare"
 msgid "Upload a video to get started"
 msgstr "Carica un video per iniziare"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "Carica un file di esportazione"
 
@@ -17185,8 +17212,8 @@ msgstr "Carica ed elimina media"
 msgid "Upload and manage media"
 msgstr "Carica e gestisci media"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "Carica file di esportazione"
 
@@ -17243,7 +17270,7 @@ msgstr "Carica in {0}"
 msgid "Upload to {providerName}"
 msgstr "Carica su {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "Carica file di esportazione WordPress"
 
@@ -17257,7 +17284,7 @@ msgstr "Caricato:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "Caricamento in corso"
 
@@ -17722,11 +17749,11 @@ msgid "We checked before opening the browser's passkey prompt so you can choose 
 msgstr "Abbiamo eseguito il controllo prima di aprire la richiesta di passkey del browser, così puoi scegliere come procedere."
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "Impossibile connettersi a un sito WordPress su {0}. Il sito potrebbe non usare WordPress, avere l'API REST disabilitata o non essere accessibile."
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "Verificheremo quali opzioni di importazione sono disponibili per il tuo sito."
 
@@ -17781,7 +17808,7 @@ msgstr "Il nome di ciascun lato. Questi nomi identificano i campi associati a qu
 msgid "What happens next?"
 msgstr "Cosa succede dopo?"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "Cosa succede durante l'importazione:"
 
@@ -17805,7 +17832,7 @@ msgstr "Cosa include il pacchetto"
 msgid "What will be imported"
 msgstr "Cosa verrà importato"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "Cosa succederà durante l'importazione"
 
@@ -17929,7 +17956,7 @@ msgstr "Widget aggiornato"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Widget"
@@ -17947,7 +17974,7 @@ msgstr "Larghezze"
 msgid "Will be cleared on save"
 msgstr "Verrà cancellato al salvataggio"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "Verrà creato"
 
@@ -17967,11 +17994,11 @@ msgstr "Con una passkey non hai bisogno di ricordare password complesse"
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "Senza un fornitore email, i link di invito devono essere condivisi manualmente."
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr "WordPress non ha approvato la connessione, oppure l'approvazione è scaduta."
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "Nome utente WordPress"
 
@@ -18019,7 +18046,7 @@ msgstr "Scrivi il contenuto del widget..."
 msgid "Writing the file index"
 msgstr "Scrittura dell'indice dei file in corso"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "File WXR"
 
@@ -18027,7 +18054,7 @@ msgstr "File WXR"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18050,7 +18077,7 @@ msgstr "Sì"
 msgid "Yesterday"
 msgstr "Ieri"
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18157,7 +18184,7 @@ msgstr "Ti unirai con il ruolo di <0>{0}</0>"
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Ti verrà chiesto di usare l'autenticazione biometrica, la chiave di sicurezza o il PIN del tuo dispositivo."
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "Verrai reindirizzato a WordPress per autorizzare la connessione."
 
@@ -18369,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "Le modifiche ai media non salvate andranno perse."
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "File multimediali nell'esportazione WordPress: {0}."
 

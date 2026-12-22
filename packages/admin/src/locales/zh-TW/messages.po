@@ -217,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# 個內容集合} other {# 個內容集合}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# 則留言已匯入} other {# 則留言已匯入}}"
 
@@ -232,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# 則留言} other {# 則留言}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# 個內容錯誤} other {# 個內容錯誤}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {已匯入 # 個內容項目} other {已匯入 # 個內容項目}}"
 
@@ -303,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# 個 MCP 工具} other {# 個 MCP 工具}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# 個媒體錯誤} other {# 個媒體錯誤}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {已匯入 # 個媒體檔案} other {已匯入 # 個媒體檔案}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {已匯入 # 個選單} other {已匯入 # 個選單}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr "{0, plural, one {# 個選單已略過（已存在）} other {# 個選單已略過（已存在）}}"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {將匯入 # 個選單} other {將匯入 # 個選單}}"
 
@@ -349,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# 個外掛} other {# 個外掛}}"
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# 篇文章} other {# 篇文章}}"
 
@@ -379,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "已選取 {0, plural, one {# 列} other {# 列}} × {1, plural, one {# 欄} other {# 欄}}"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {# 個已略過（已存在）} other {# 個已略過（已存在）}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# 個分類法指派} other {# 個分類法指派}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {已建立 # 個分類法} other {已建立 # 個分類法}}"
 
@@ -501,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "無法將 {0} 移到這裡，因為其上層項目沒有這個語言的翻譯，所以不屬於這份清單。"
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "偵測到 {0}"
 
@@ -537,12 +537,12 @@ msgstr "{0} 現已啟用"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "{0} 個項目 → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "將匯入 {0} 個項目"
 
@@ -693,13 +693,13 @@ msgstr "{count, plural, one {{label} 上有 # 個留言討論串} other {{label}
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# 筆內容} other {# 筆內容}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# 個檔案} other {# 個檔案}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# 個項目} other {# 個項目}}"
 
@@ -716,7 +716,7 @@ msgstr "{count, plural, one {新增 # 個項目} other {新增 # 個項目}}"
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, one {再顯示 # 則回覆} other {再顯示 # 則回覆}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} / {total}"
 
@@ -864,11 +864,11 @@ msgstr "{list} +{more}"
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {符合「{searchQuery}」的 # 個項目} other {符合「{searchQuery}」的 # 個項目}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "已指派 {totalCount} 個項目中的 {matchedCount} 個"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "已透過電子郵件比對到 {matchedCount}/{totalCount} 位作者"
 
@@ -986,11 +986,11 @@ msgstr "{name}：這個網站已有部分項目"
 msgid "{names} (automatic)"
 msgstr "{names}（自動）"
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {將建立 # 個新內容集合} other {將建立 # 個新內容集合}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {欄位將新增至 # 個現有內容集合} other {欄位將新增至 # 個現有內容集合}}"
 
@@ -1220,21 +1220,29 @@ msgstr "/new-page 或 /articles/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page 或 /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• 從 WordPress 網站下載檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• 上傳至 EmDash 媒體儲存空間"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• 內容中的網址會自動更新"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← 返回"
 
@@ -1291,11 +1299,11 @@ msgstr "已更新 1 篇文章"
 msgid "1 year"
 msgstr "1 年"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. 登入 WordPress 管理後台"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. 登入 WordPress 管理控制台"
 
@@ -1303,11 +1311,11 @@ msgstr "1. 登入 WordPress 管理控制台"
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. 前往 <0>工具 → 匯出</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. 前往「使用者」→「個人資料」"
 
@@ -1315,11 +1323,11 @@ msgstr "2. 前往「使用者」→「個人資料」"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. 捲動至「應用程式密碼」"
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. 選取「所有內容」"
 
@@ -1347,11 +1355,11 @@ msgstr "308 永久重新導向（嚴格）"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. 按一下「下載匯出檔案」"
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. 輸入「EmDash」，然後按一下「新增」"
 
@@ -1371,11 +1379,11 @@ msgstr "410 內容已刪除（已不存在）"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 因法律原因無法提供"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. 複製產生的密碼"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. 在這裡上傳檔案"
 
@@ -1570,7 +1578,7 @@ msgstr "帳號已存在"
 msgid "Account Info"
 msgstr "帳號資訊"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "ACF 欄位"
 
@@ -1752,7 +1760,7 @@ msgstr "在前方新增欄"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "新增深色模式版本"
 
@@ -1767,7 +1775,7 @@ msgstr "新增網域"
 msgid "Add Field"
 msgstr "新增欄位"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "新增欄位"
 
@@ -2001,7 +2009,7 @@ msgstr "正在新增…"
 msgid "Adding…"
 msgstr "正在加入…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "要匯入的其他資料。"
 
@@ -2013,7 +2021,7 @@ msgstr "其他詳細資料"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "在 robots.txt 中加入規則，要求 AI 爬蟲不要使用這個網站的內容進行訓練。搜尋引擎仍可為網站建立索引。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "管理員"
 
@@ -2138,7 +2146,7 @@ msgstr "所有內容集合"
 msgid "All comments require approval"
 msgstr "所有留言都需要審核"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "所有匯入內容將不會指派給任何人。之後可在內容編輯器中重新指派作者。"
 
@@ -2257,7 +2265,7 @@ msgstr "資料夾不適用替代文字"
 msgid "Alt text set"
 msgstr "已設定替代文字"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "或者，你也可以從 WordPress 匯出（工具 → 匯出），再上傳檔案。"
 
@@ -2342,11 +2350,11 @@ msgstr "發生未預期的錯誤。"
 msgid "An unknown error occurred"
 msgstr "發生不明錯誤"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "正在分析匯出檔案…"
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "正在分析 WordPress 網站…"
 
@@ -2436,7 +2444,7 @@ msgstr "API 權杖"
 msgid "Appears on posts and pages"
 msgstr "顯示於文章及頁面"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "應用程式密碼"
 
@@ -2547,7 +2555,7 @@ msgstr "請網站管理員完成這項設定。"
 msgid "Aspect ratio"
 msgstr "長寬比"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "將 WordPress 作者指派給 EmDash 使用者。文章會歸屬於選取的使用者。"
 
@@ -2617,7 +2625,7 @@ msgstr "身分驗證已取消或逾時。請再試一次。"
 msgid "Author"
 msgstr "作者"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "作者對應"
 
@@ -2739,8 +2747,8 @@ msgstr "返回"
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "返回"
 
@@ -2893,7 +2901,7 @@ msgstr "粗體"
 msgid "Boolean"
 msgstr "布林值"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr "機器人防護已封鎖連線"
 
@@ -2925,8 +2933,8 @@ msgstr "瀏覽並安裝外掛以擴充網站功能。"
 msgid "Browse files"
 msgstr "瀏覽檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "瀏覽檔案"
 
@@ -3121,7 +3129,7 @@ msgstr "無法連線至 EmDash"
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "取消"
@@ -3200,11 +3208,11 @@ msgid "Categories"
 msgstr "分類"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "分類（{0}）"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "分類與標籤"
 
@@ -3400,7 +3408,7 @@ msgstr "請檢查 astro.config.mjs 中的 registry.policy.minimumReleaseAge，�
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "請檢查 astro.config.mjs 中的 registry.policy.minimumReleaseAgeExclude，然後重新啟動 EmDash。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "檢查網站"
 
@@ -3422,7 +3430,7 @@ msgstr "請檢查連線後再試一次。"
 msgid "Check your email"
 msgstr "請查看電子郵件"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "正在檢查 {urlInput}…"
 
@@ -3744,7 +3752,7 @@ msgstr "關閉面板"
 msgid "Close settings"
 msgstr "關閉設定"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Cloudflare 的機器人防護回傳了驗證頁面，因此 EmDash 無法存取 EmDash Exporter API。請允許傳送至 /wp-json/emdash/v1/ 的請求（未使用易讀永久連結的網站還需允許 ?rest_route=/emdash/v1/），例如建立略過機器人防護的 WAF 自訂規則，或在移轉期間暫停機器人防護，然後再試一次。"
 
@@ -3815,7 +3823,7 @@ msgstr "內容集合"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "內容集合與欄位、所有內容（包含草稿、修訂版本、排程文章與回收桶）、翻譯、分類法、署名、媒體檔案、選單、小工具、區段、重新導向、SEO 與網站設定。"
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "已建立的內容集合："
 
@@ -4026,17 +4034,17 @@ msgstr "請使用 Face ID、Touch ID 或裝置密碼確認。"
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "請使用指紋、臉部辨識或 PIN 碼確認。"
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "連線"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "連線並分析"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "連線至 {0}"
 
@@ -4050,7 +4058,7 @@ msgstr "連線至任何網路主機，並載入外掛管理後台的外部圖片
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "連線至網路主機，並載入外掛管理後台的外部圖片"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "連線至 WordPress"
 
@@ -4096,11 +4104,11 @@ msgid "Content digest"
 msgstr "內容摘要值"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "內容錯誤（{0}）"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "找到的內容："
 
@@ -4157,7 +4165,7 @@ msgstr "內容搜尋結果"
 msgid "Content that credits this byline loses the credit."
 msgstr "這個署名會從採用它的內容中移除。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "要匯入的內容"
 
@@ -4180,7 +4188,7 @@ msgstr "同群組的內容類型會放在側邊欄的同一個可收合資料夾
 msgid "Content using this media item may show a broken reference."
 msgstr "使用這個媒體項目的內容可能會出現失效的參照。"
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "因內容已存在而略過"
 
@@ -4199,7 +4207,7 @@ msgstr "繼續"
 msgid "Continue →"
 msgstr "繼續 →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "繼續匯入"
 
@@ -4211,6 +4219,10 @@ msgstr "接續編號"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "前往 {handoverHost} 繼續"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4394,7 +4406,7 @@ msgstr "無法確認媒體項目或選取的資料夾是否仍存在。請再試
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr "無法複製。請改為選取頁面上的文字並複製。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "無法偵測 WordPress"
 
@@ -4616,7 +4628,7 @@ msgstr "建立新的 {singularLower}"
 msgid "Create New Token"
 msgstr "建立新權杖"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "在 WordPress 中建立：「使用者」→「個人資料」→「應用程式密碼」"
 
@@ -4656,7 +4668,7 @@ msgstr "建立關聯"
 msgid "Create Relation"
 msgstr "建立關聯"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "建立結構描述並匯入"
 
@@ -4756,7 +4768,7 @@ msgstr "建立時間"
 msgid "Creating collections and fields"
 msgstr "正在建立內容集合與欄位"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "正在建立內容集合及欄位…"
 
@@ -4848,7 +4860,7 @@ msgstr "自訂 robots.txt 內容。留空即可使用預設值。"
 msgid "Custom Section"
 msgstr "自訂區段"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "自訂分類法"
 
@@ -4867,7 +4879,7 @@ msgstr "每日自動備份"
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "深色模式版本"
 
@@ -5582,7 +5594,7 @@ msgstr "不配對"
 #: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "完成"
 
@@ -5644,7 +5656,7 @@ msgstr "將這個網站下載為單一 .emdash 套件檔案，供另一個 EmDas
 msgid "Downloaded"
 msgstr "已下載"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "正在下載"
 
@@ -5681,7 +5693,7 @@ msgstr "草稿、已發佈或已封存"
 msgid "Drafts"
 msgstr "草稿"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "草稿與私密內容"
 
@@ -5689,7 +5701,7 @@ msgstr "草稿與私密內容"
 msgid "Drag and drop files here"
 msgstr "將檔案拖放到這裡"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "拖放或按一下以瀏覽（.xml）"
 
@@ -5744,7 +5756,7 @@ msgstr "一次只能拖放一張圖片。"
 msgid "Drop to add widget"
 msgstr "放開以新增小工具"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "將 WordPress 匯出檔案拖放到這裡"
 
@@ -5872,11 +5884,11 @@ msgstr "編輯 {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "編輯媒體檔案"
@@ -5909,7 +5921,7 @@ msgstr "編輯內容"
 msgid "Edit content type"
 msgstr "編輯內容類型"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "編輯深色模式媒體檔案"
 
@@ -6098,7 +6110,7 @@ msgstr "編輯者可以為內文中的每張圖片選取第二張圖片，供網
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "編輯者可以選擇第二張圖片，供網站在深色模式下顯示。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6226,7 +6238,7 @@ msgstr "EmDash 不會保留先前的圖片。"
 msgid "EmDash does not keep the uncropped image."
 msgstr "EmDash 不會保留未裁切的圖片。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "偵測到 EmDash Exporter 外掛，你可以直接匯入。"
 
@@ -6481,7 +6493,7 @@ msgstr "請輸入大於或等於 2 的整數。"
 msgid "Enter an email address."
 msgstr "請輸入電子郵件地址。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "手動輸入認證資訊"
 
@@ -6523,12 +6535,12 @@ msgstr "輸入網址…"
 msgid "Enter your handle to sign in."
 msgstr "輸入帳號代稱以登入。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "輸入 WordPress 認證資訊，以直接匯入內容。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "輸入 WordPress 網站網址"
 
@@ -6634,7 +6646,7 @@ msgstr "現有的 {pluralLower} 會保留。"
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "已索引現有內容。新的變更會自動追蹤。"
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "已存在"
 
@@ -6665,7 +6677,7 @@ msgstr "到期日"
 msgid "Export"
 msgstr "匯出"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "從 WordPress 手動匯出"
 
@@ -6681,7 +6693,7 @@ msgstr "{requester} 已要求匯出"
 msgid "Export site"
 msgstr "匯出網站"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "從 WordPress 匯出內容，即可匯入包括草稿在內的所有內容。"
 
@@ -6715,7 +6727,7 @@ msgstr "失敗"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "失敗"
 
@@ -6747,7 +6759,7 @@ msgstr "無法將分類項目加入內容"
 msgid "Failed to add the comment"
 msgstr "無法新增留言"
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr "無法分析檔案"
 
@@ -6755,8 +6767,8 @@ msgstr "無法分析檔案"
 msgid "Failed to analyze import"
 msgstr "無法分析匯入資料"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "無法分析 WordPress 網站"
 
@@ -6879,7 +6891,7 @@ msgstr "無法建立關聯"
 msgid "Failed to create section"
 msgstr "無法建立區段"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "建立部分內容集合失敗"
 
@@ -7068,7 +7080,7 @@ msgstr "啟用搜尋失敗"
 msgid "Failed to enable user"
 msgstr "無法啟用使用者"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "無法執行匯入"
 
@@ -7354,18 +7366,18 @@ msgstr "無法取得註冊選項"
 msgid "Failed to get upload URL"
 msgstr "無法取得上傳網址"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr "無法匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "無法從 WordPress 匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "匯入媒體失敗"
 
@@ -7518,12 +7530,12 @@ msgstr "執行批次操作失敗"
 msgid "Failed to permanently delete content"
 msgstr "無法永久刪除內容"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "準備匯入失敗"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr "無法檢查網址"
 
@@ -7621,8 +7633,9 @@ msgstr "無法還原修訂版本"
 msgid "Failed to revoke API token"
 msgstr "撤銷 API 權杖失敗"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "重寫網址失敗"
 
@@ -7777,6 +7790,11 @@ msgstr "無法更新網域"
 msgid "Failed to update field"
 msgstr "無法更新欄位"
 
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
+msgstr ""
+
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
 msgstr "更新媒體失敗"
@@ -7877,11 +7895,11 @@ msgstr "常見問題"
 msgid "Favicon"
 msgstr "網站圖示"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "功能"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "精選圖片"
 
@@ -7890,7 +7908,7 @@ msgstr "精選圖片"
 msgid "Features"
 msgstr "功能"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "正在從 EmDash Exporter API 擷取內容。"
 
@@ -7932,7 +7950,7 @@ msgstr "field_slug"
 msgid "Fields"
 msgstr "欄位"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "已建立的欄位："
 
@@ -7941,7 +7959,7 @@ msgid "File"
 msgstr "檔案"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "檔案 {0}"
 
@@ -8134,11 +8152,11 @@ msgstr "無法載入資料夾。"
 msgid "Fonts"
 msgstr "字型"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "若要完整匯入草稿及所有內容，請從 WordPress 匯出。"
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "若要獲得最佳匯入體驗，請在 WordPress 網站安裝 <0>EmDash Exporter</0> 外掛。"
 
@@ -8176,7 +8194,7 @@ msgid "From URL"
 msgstr "從網址"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "完整"
 
@@ -8254,7 +8272,7 @@ msgstr "{countdown} 上線"
 msgid "Go to block"
 msgstr "前往區塊"
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "前往控制台"
@@ -8521,7 +8539,7 @@ msgstr "代稱如何產生？"
 msgid "How many"
 msgstr "數量限制"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "如何建立應用程式密碼"
 
@@ -8566,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8636,8 +8654,8 @@ msgstr "圖片"
 msgid "Image {0}"
 msgstr "圖片 {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "圖片操作"
@@ -8655,10 +8673,10 @@ msgid "Image link"
 msgstr "圖片連結"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "找不到圖片"
@@ -8712,12 +8730,12 @@ msgstr "隱含式 TLS（連接埠 465）"
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "匯入"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "匯入 {0}"
 
@@ -8729,7 +8747,7 @@ msgstr "匯入網站套件"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "在網站沒有內容時匯入網站套件，覆寫初始設定。「管理員」權限已包含這項權限；若要縮小代理程式的存取範圍，請選擇這項權限，而非「管理員」。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "直接匯入所有內容，包括草稿、自訂文章類型、ACF 欄位及 SEO 資料，無需下載檔案。"
 
@@ -8737,11 +8755,11 @@ msgstr "直接匯入所有內容，包括草稿、自訂文章類型、ACF 欄�
 msgid "Import an existing EmDash site"
 msgstr "匯入現有的 EmDash 網站"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "匯入另一個檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "支援的匯入功能"
 
@@ -8750,32 +8768,32 @@ msgstr "支援的匯入功能"
 msgid "Import complete"
 msgstr "匯入完成"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "匯入完成"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "匯入完成，但發生錯誤"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "匯入失敗"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "從 WordPress 匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "匯入媒體"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "匯入媒體檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "從 WordPress 匯入文章、頁面及自訂文章類型。"
 
@@ -8783,7 +8801,7 @@ msgstr "從 WordPress 匯入文章、頁面及自訂文章類型。"
 msgid "Import requested by {requester}"
 msgstr "{requester} 已要求匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "從 WordPress 匯入網站設定。"
 
@@ -8791,7 +8809,7 @@ msgstr "從 WordPress 匯入網站設定。"
 msgid "Import this package?"
 msgstr "要匯入這個套件嗎？"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "使用 EmDash Exporter 匯入"
 
@@ -8799,7 +8817,7 @@ msgstr "使用 EmDash Exporter 匯入"
 msgid "Imported"
 msgstr "已匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "依內容集合分組的匯入內容"
 
@@ -8808,7 +8826,7 @@ msgid "Importing"
 msgstr "匯入中"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "正在匯入留言… {0}"
 
@@ -8816,25 +8834,25 @@ msgstr "正在匯入留言… {0}"
 msgid "Importing content"
 msgstr "正在匯入內容"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "正在匯入內容…"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "正在匯入內容… {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "正在匯入內容… {0} / {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "正在匯入媒體"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "正在匯入選單與網站設定…"
 
@@ -8842,7 +8860,7 @@ msgstr "正在匯入選單與網站設定…"
 msgid "Importing menus, widgets, and settings"
 msgstr "正在匯入選單、小工具及設定"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "正在匯入可重複使用的區塊…"
 
@@ -8876,7 +8894,7 @@ msgstr "包含留言"
 msgid "Include inferred bylines"
 msgstr "包含推定的署名"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "不相容"
 
@@ -9019,7 +9037,7 @@ msgstr "安裝"
 msgid "Install blocked"
 msgstr "安裝遭到封鎖"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "在 WordPress 網站安裝 EmDash Exporter 外掛，然後前往「工具」→「EmDash Migration」產生金鑰。"
 
@@ -9275,7 +9293,7 @@ msgstr "保留這個網站的值（空白）"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "保留這個網站的值：「{targetValue}」"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "請保持此分頁開啟。匯入作業會分成數個小步驟執行，若中斷也能安全地重新執行。"
 
@@ -9407,7 +9425,7 @@ msgstr "離開"
 msgid "Leave empty to keep current password"
 msgstr "留空以保留目前的密碼"
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "保留未指派狀態"
 
@@ -9828,7 +9846,7 @@ msgstr "登出"
 msgid "Logo"
 msgstr "標誌"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "標誌與網站圖示"
 
@@ -9917,12 +9935,12 @@ msgstr "手動"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr "在 EmDash 外部進行變更後，手動重新整理已快取的頁面。"
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "對應作者"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "將 WordPress 使用者 {0} 對應至 EmDash 使用者"
 
@@ -10001,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "媒體"
@@ -10013,7 +10031,7 @@ msgid "Media details"
 msgstr "媒體詳細資料"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "媒體錯誤（{0}）"
 
@@ -10022,15 +10040,16 @@ msgstr "媒體錯誤（{0}）"
 msgid "Media folders"
 msgstr "媒體資料夾"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "媒體匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "媒體匯入完成"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "已略過媒體匯入"
 
@@ -10154,13 +10173,13 @@ msgstr "已重新命名選單"
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "選單"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "選單（{0}）"
 
@@ -10190,7 +10209,7 @@ msgstr "用於 Bing Webmaster Tools 驗證的中繼標籤內容"
 msgid "Meta tag content for Google Search Console verification"
 msgstr "用於 Google Search Console 驗證的中繼標籤內容"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Meta 標題、說明及社群圖片"
 
@@ -10198,7 +10217,7 @@ msgstr "Meta 標題、說明及社群圖片"
 msgid "Migration guide"
 msgstr "移轉指南"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "移轉金鑰"
 
@@ -10281,7 +10300,7 @@ msgstr "更多資訊"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "{label} 的詳細資訊"
 
@@ -10605,7 +10624,7 @@ msgstr "新增署名"
 msgid "New byline field"
 msgstr "新增署名欄位"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "新內容集合"
 
@@ -10872,7 +10891,7 @@ msgstr "尚未設定電子郵件供應商"
 msgid "No email provider configured. Share this link manually."
 msgstr "尚未設定電子郵件供應商。請手動分享此連結。"
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "找不到 EmDash 使用者"
 
@@ -11277,7 +11296,7 @@ msgstr "清單檢視中每頁顯示的文章數"
 msgid "Numbered List"
 msgstr "編號清單"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "OAuth 授權需要 HTTPS。請使用手動認證資訊。"
 
@@ -11359,6 +11378,10 @@ msgstr "這裡只能上傳圖片檔案。"
 msgid "Only images and videos can be uploaded here."
 msgstr "這裡只能上傳圖片和影片。"
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "這個欄位只接受清單中列出的 MIME 類型。"
@@ -11433,7 +11456,7 @@ msgstr "開啟新網址的登入頁面："
 msgid "Open Windows settings"
 msgstr "開啟 Windows 設定"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "開啟 WordPress 個人檔案"
 
@@ -11488,11 +11511,11 @@ msgstr "選項（每行一個）"
 msgid "Or browse files from your computer"
 msgstr "或瀏覽電腦中的檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "或按一下以瀏覽。接受從 WordPress 匯出的 .xml 檔案。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "或透過網址連線"
 
@@ -11502,11 +11525,11 @@ msgstr "或透過網址連線"
 msgid "Or continue with"
 msgstr "或繼續使用"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "或上傳匯出檔案"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "或直接上傳"
 
@@ -11620,7 +11643,7 @@ msgid "Page size"
 msgstr "每頁項目數"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "頁面"
 
@@ -11646,7 +11669,7 @@ msgstr "上層項目"
 msgid "Part of a redirect loop"
 msgstr "屬於重新導向迴圈的一部分"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "部分"
 
@@ -11735,7 +11758,7 @@ msgid "Password"
 msgstr "密碼"
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr "受密碼保護的內容（{0}）"
 
@@ -11747,7 +11770,7 @@ msgstr "貼上嵌入程式碼或 https 連結…"
 msgid "Paste the address of what to embed."
 msgstr "請貼上要嵌入內容的網址。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "貼上移轉金鑰"
 
@@ -11908,7 +11931,7 @@ msgstr "請輸入有效的電子郵件地址"
 msgid "Please enter a valid URL"
 msgstr "請輸入有效的網址"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "外掛"
@@ -12108,11 +12131,11 @@ msgstr "文章網址（每行一個）"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "文章"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "文章與頁面"
 
@@ -12124,7 +12147,7 @@ msgstr "每頁文章數"
 msgid "Pre-release"
 msgstr "發行前版本"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "正在準備分類及標籤…"
 
@@ -12136,7 +12159,7 @@ msgstr "正在準備註冊…"
 msgid "Preparing this site"
 msgstr "正在準備這個網站"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "正在準備從 WordPress 下載檔案…"
 
@@ -12398,7 +12421,7 @@ msgstr "快速建立會以這個欄位及內容集合命名關聯，依上方開
 msgid "Quote"
 msgstr "引用"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "原始中繼資料"
 
@@ -12490,7 +12513,7 @@ msgstr "正在讀取套件"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "就緒"
 
@@ -12737,10 +12760,10 @@ msgstr "移除"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12774,7 +12797,7 @@ msgstr "移除 {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12785,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "移除指派"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "移除深色模式版本"
 
@@ -12802,9 +12825,9 @@ msgid "Remove from post"
 msgstr "從文章移除"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "移除圖片"
 
@@ -13012,13 +13035,13 @@ msgstr "取代"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13033,15 +13056,15 @@ msgstr "取代 {darkLabel}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "取代 {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "取代深色模式圖片"
 
@@ -13049,7 +13072,7 @@ msgstr "取代深色模式圖片"
 msgid "Replace dark mode variant"
 msgstr "取代深色模式版本"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "取代 {label} 的深色模式版本"
 
@@ -13160,7 +13183,7 @@ msgstr "內容必須有代稱才能發佈"
 msgid "Required"
 msgstr "必填"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "必填欄位："
 
@@ -13395,7 +13418,7 @@ msgstr "可插入任何內容的可重複使用內容區塊"
 msgid "Reverted to published version"
 msgstr "已還原至已發佈版本"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "審閱"
 
@@ -13798,11 +13821,11 @@ msgstr "已排程發佈"
 msgid "Scheduled publishing needs attention"
 msgstr "排程發佈需要處理"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "結構描述變更"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "準備結構描述失敗"
 
@@ -14184,8 +14207,8 @@ msgstr "選取 {darkLabel}"
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "選取 {label}"
@@ -14253,7 +14276,7 @@ msgstr "選取內容"
 msgid "Select dark mode variant"
 msgstr "選取深色模式版本"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "選取 {label} 的深色模式版本"
 
@@ -14279,9 +14302,9 @@ msgstr "選取檔案"
 msgid "Select gallery images"
 msgstr "選取圖庫圖片"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14334,7 +14357,7 @@ msgstr "每次最多可選取 50 篇文章。"
 msgid "Select video"
 msgstr "選取影片"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "選取要匯入的內容類型。"
 
@@ -14353,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "已選取 {selectedItemTitle}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "已選取的圖片"
@@ -14450,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "SEO 設定"
 
@@ -14536,7 +14559,7 @@ msgstr "正在設定…"
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "設定"
@@ -14776,7 +14799,7 @@ msgstr "網站識別資訊"
 msgid "Site Identity"
 msgstr "網站識別資訊"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "已套用網站識別資訊（標題、網站標語及標誌）"
 
@@ -14803,7 +14826,7 @@ msgstr "網站設定"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "網站設定"
 
@@ -14824,7 +14847,7 @@ msgstr "網站標題"
 msgid "Site Title"
 msgstr "網站標題"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "網站標題及標語"
 
@@ -14865,11 +14888,11 @@ msgstr "資料夾不適用大小資訊"
 msgid "Size:"
 msgstr "大小："
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "略過媒體匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "已略過"
 
@@ -14986,7 +15009,7 @@ msgstr "部分內容連到來源網站中不存在的媒體檔案；這些連結
 msgid "Some content may not appear here yet."
 msgstr "部分內容可能尚未顯示在這裡。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "部分內容類型無法匯入"
 
@@ -15115,12 +15138,16 @@ msgstr "測試模式"
 msgid "Start a new import"
 msgstr "開始新的匯入作業"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "開始匯入"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "開始匯入"
 
@@ -15221,11 +15248,11 @@ msgstr "依語言地區分別儲存，每個署名翻譯都有自己的值。"
 msgid "Strikethrough"
 msgstr "刪除線"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "結構"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "結構化"
 
@@ -15344,7 +15371,7 @@ msgid "Tags"
 msgstr "標籤"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "標籤（{0}）"
 
@@ -15589,7 +15616,7 @@ msgstr "不會授予此裝置存取權。"
 msgid "The download stopped"
 msgstr "下載已停止"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "現有內容集合包含類型不相容的欄位。"
 
@@ -15629,11 +15656,11 @@ msgstr "可以繼續匯入，但請先檢查這些項目。"
 msgid "The import can’t start until these are resolved."
 msgstr "必須先解決這些問題，才能開始匯入。"
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "匯入作業未傳回完成游標"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "匯入作業未傳回準備游標"
 
@@ -15989,7 +16016,7 @@ msgstr "佈景主題會透過 getMenu(\"{0}\") 載入這個選單"
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "重新導向的數量太多，無法在匯入前檢查是否形成迴圈"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "這些內容在 WordPress 中受到密碼保護。EmDash 不支援為個別內容設定密碼，因此已將它們匯入為草稿。請逐筆檢查後再發佈。"
 
@@ -16101,7 +16128,7 @@ msgstr "這會刪除整個討論串及其中所有回覆。這個操作無法復
 msgid "This device is requesting permission to use:"
 msgstr "這個裝置要求使用下列權限："
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "這似乎不是有效的移轉金鑰。請在外掛中產生新的金鑰，並貼上以「em1.」開頭的完整字串。"
 
@@ -16186,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "這個欄位需要清單。儲存的值會保持不變，直到你用空白清單取代它，這會刪除原本的值。請先複製需要保留的內容。"
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "此欄位為必填"
 
@@ -16244,7 +16271,7 @@ msgstr "這是自訂區段。"
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr "這是手動輸入的「{matchName}」頁面網址。若該頁面網址變更，這個連結將會失效。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "這是 WordPress 網站。"
 
@@ -16272,7 +16299,7 @@ msgstr "此連結將於 7 天後到期，且只能使用一次。"
 msgid "This link expires in 7 days."
 msgstr "這個連結將在 7 天後過期。"
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "大型匯出可能需要一些時間。"
 
@@ -16743,7 +16770,7 @@ msgstr "嘗試調整搜尋條件或篩選器。"
 msgid "Try again"
 msgstr "再試一次"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "再試一次"
 
@@ -16772,8 +16799,8 @@ msgstr "請嘗試其他檔案名稱，或清除搜尋。"
 msgid "Try another filename, or clear your search and filters."
 msgstr "請嘗試其他檔案名稱，或清除搜尋及篩選條件。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "嘗試其他網址"
 
@@ -16856,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "輸入影片說明（選填）"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "類型不符（{0}）"
 
@@ -17126,7 +17153,7 @@ msgstr "已更新"
 msgid "Updated At"
 msgstr "更新時間"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "正在更新內容網址…"
 
@@ -17168,7 +17195,7 @@ msgstr "上傳檔案即可開始使用"
 msgid "Upload a video to get started"
 msgstr "上傳影片即可開始使用"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "上傳匯出檔案"
 
@@ -17185,8 +17212,8 @@ msgstr "上傳及刪除媒體"
 msgid "Upload and manage media"
 msgstr "上傳及管理媒體"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "上傳匯出檔案"
 
@@ -17243,7 +17270,7 @@ msgstr "上傳至 {0}"
 msgid "Upload to {providerName}"
 msgstr "上傳至 {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "上傳 WordPress 匯出檔案"
 
@@ -17257,7 +17284,7 @@ msgstr "上傳時間："
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "正在上傳"
 
@@ -17722,11 +17749,11 @@ msgid "We checked before opening the browser's passkey prompt so you can choose 
 msgstr "我們已在開啟瀏覽器的通行密鑰提示前完成檢查，讓你選擇接下來的操作。"
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "我們無法連線至位於 {0} 的 WordPress 網站。這可能表示該網站不是 WordPress 網站、REST API 已停用，或無法存取該網站。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "我們會檢查你的網站有哪些可用的匯入選項。"
 
@@ -17781,7 +17808,7 @@ msgstr "兩端各自的名稱。這些名稱會用於綁定此關聯的欄位。
 msgid "What happens next?"
 msgstr "接下來會怎麼做？"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "匯入時會進行下列作業："
 
@@ -17805,7 +17832,7 @@ msgstr "套件包含的內容"
 msgid "What will be imported"
 msgstr "將匯入的內容"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "匯入後將進行的作業"
 
@@ -17929,7 +17956,7 @@ msgstr "已更新小工具"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "小工具"
@@ -17947,7 +17974,7 @@ msgstr "寬度"
 msgid "Will be cleared on save"
 msgstr "儲存時將會清除"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "將會建立"
 
@@ -17967,11 +17994,11 @@ msgstr "使用通行密鑰，就不必記住複雜的密碼"
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "若未設定電子郵件供應商，必須手動分享邀請連結。"
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr "WordPress 未核准連線，或授權核准已過期。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "WordPress 使用者名稱"
 
@@ -18019,7 +18046,7 @@ msgstr "撰寫小工具內容…"
 msgid "Writing the file index"
 msgstr "正在寫入檔案索引"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "WXR 檔案"
 
@@ -18027,7 +18054,7 @@ msgstr "WXR 檔案"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18050,7 +18077,7 @@ msgstr "是"
 msgid "Yesterday"
 msgstr "昨天"
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18157,7 +18184,7 @@ msgstr "你將以 <0>{0}</0> 身分加入"
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "系統將提示你使用裝置的生物辨識、安全金鑰或 PIN。"
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "系統會將你重新導向至 WordPress，以授權連線。"
 
@@ -18369,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "未儲存的媒體變更將會遺失。"
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "你的 WordPress 匯出檔包含 {0} 個媒體檔案。"
 

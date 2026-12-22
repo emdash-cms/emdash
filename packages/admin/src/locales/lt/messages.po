@@ -217,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# kolekcija} few {# kolekcijos} many {# kolekcijos} other {# kolekcijų}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {Importuotas # komentaras} few {Importuoti # komentarai} many {Importuota # komentaro} other {Importuota # komentarų}}"
 
@@ -232,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# komentaras} few {# komentarai} many {# komentaro} other {# komentarų}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {# turinio klaida} few {# turinio klaidos} many {# turinio klaidos} other {# turinio klaidų}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {Importuotas # turinio elementas} few {Importuoti # turinio elementai} many {Importuota # turinio elemento} other {Importuota # turinio elementų}}"
 
@@ -303,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# MCP įrankis} few {# MCP įrankiai} many {# MCP įrankio} other {# MCP įrankių}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {# medijos failų klaida} few {# medijos failų klaidos} many {# medijos failų klaidos} other {# medijos failų klaidų}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {Importuotas # medijos failas} few {Importuoti # medijos failai} many {Importuota # medijos failo} other {Importuota # medijos failų}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {Importuotas # meniu} few {Importuoti # meniu} many {Importuota # meniu} other {Importuota # meniu}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr ""
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {Bus importuotas # meniu} few {Bus importuoti # meniu} many {Bus importuota # meniu} other {Bus importuota # meniu}}"
 
@@ -349,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# įskiepis} few {# įskiepiai} many {# įskiepio} other {# įskiepių}}"
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# įrašas} few {# įrašai} many {# įrašo} other {# įrašų}}"
 
@@ -379,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "Pasirinkta: {0, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}} × {1, plural, one {# stulpelis} few {# stulpeliai} many {# stulpelio} other {# stulpelių}}"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {Praleistas # (jau yra)} few {Praleisti # (jau yra)} many {Praleista # (jau yra)} other {Praleista # (jau yra)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {# taksonomijos priskyrimas} few {# taksonomijos priskyrimai} many {# taksonomijos priskyrimo} other {# taksonomijos priskyrimų}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {Sukurta # taksonomija} few {Sukurtos # taksonomijos} many {Sukurta # taksonomijos} other {Sukurta # taksonomijų}}"
 
@@ -501,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "„{0}“ čia perkelti negalima. Pirminis elementas neturi vertimo į šią kalbą, todėl elementas priklauso kitam sąrašui."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "Aptikta: {0}"
 
@@ -537,12 +537,12 @@ msgstr "Įskiepis „{0}“ įjungtas"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "Elementai: {0} → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "Bus importuota elementų: {0}"
 
@@ -693,13 +693,13 @@ msgstr ""
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# įrašas} few {# įrašai} many {# įrašo} other {# įrašų}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# failas} few {# failai} many {# failo} other {# failų}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# elementas} few {# elementai} many {# elemento} other {# elementų}}"
 
@@ -716,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} iš {total}"
 
@@ -864,11 +864,11 @@ msgstr "{list} +{more}"
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# elementas atitinka „{searchQuery}“} few {# elementai atitinka „{searchQuery}“} many {Užklausą „{searchQuery}“ atitinka # elemento} other {Užklausą „{searchQuery}“ atitinka # elementų}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "Priskirta: {matchedCount} iš {totalCount}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "Pagal el. paštą susieta autorių: {matchedCount} iš {totalCount}"
 
@@ -986,11 +986,11 @@ msgstr "{name}: svetainėje jau yra šių duomenų"
 msgid "{names} (automatic)"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {Bus sukurta # nauja kolekcija} few {Bus sukurtos # naujos kolekcijos} many {Bus sukurta # naujos kolekcijos} other {Bus sukurta # naujų kolekcijų}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {Laukai bus pridėti prie # esamos kolekcijos} few {Laukai bus pridėti prie # esamų kolekcijų} many {Laukai bus pridėti prie # esamos kolekcijos} other {Laukai bus pridėti prie # esamų kolekcijų}}"
 
@@ -1220,21 +1220,29 @@ msgstr "/naujas-puslapis arba /straipsniai/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/senas-puslapis arba /tinklarastis/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• Failai atsisiunčiami iš jūsų „WordPress“ svetainės"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• Įkeliami į „EmDash“ medijos failų saugyklą"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• Turinyje esantys URL atnaujinami automatiškai"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← Atgal"
 
@@ -1291,11 +1299,11 @@ msgstr "Atnaujintas 1 įrašas"
 msgid "1 year"
 msgstr "1 metai"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. Prisijunkite prie „WordPress“ administravimo srities"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. Prisijunkite prie „WordPress“ valdymo skydo"
 
@@ -1303,11 +1311,11 @@ msgstr "1. Prisijunkite prie „WordPress“ valdymo skydo"
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. Pasirinkite <0>Įrankiai → Eksportuoti</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. Pasirinkite Naudotojai → Profilis"
 
@@ -1315,11 +1323,11 @@ msgstr "2. Pasirinkite Naudotojai → Profilis"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. Slinkite iki skilties „Programų slaptažodžiai“"
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. Pasirinkite „Visas turinys“"
 
@@ -1347,11 +1355,11 @@ msgstr "308 Nuolatinis (išlaiko metodą)"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. Spustelėkite „Atsisiųsti eksporto failą“"
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Įveskite „EmDash“ ir spustelėkite „Pridėti naują“"
 
@@ -1371,11 +1379,11 @@ msgstr "410 Turinys pašalintas visam laikui"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Nepasiekiama dėl teisinių priežasčių"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. Nukopijuokite sugeneruotą slaptažodį"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. Čia įkelkite failą"
 
@@ -1570,7 +1578,7 @@ msgstr "Tokia paskyra jau yra"
 msgid "Account Info"
 msgstr "Paskyros informacija"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "ACF laukai"
 
@@ -1752,7 +1760,7 @@ msgstr "Pridėti stulpelį kairėje"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "Pridėti tamsiosios veiksenos variantą"
 
@@ -1767,7 +1775,7 @@ msgstr "Pridėti domeną"
 msgid "Add Field"
 msgstr "Pridėti lauką"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "Pridėti laukų"
 
@@ -2001,7 +2009,7 @@ msgstr "Pridedama..."
 msgid "Adding…"
 msgstr "Pridedama…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "Papildomi importuojami duomenys."
 
@@ -2013,7 +2021,7 @@ msgstr "Papildoma informacija"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "Į robots.txt įtraukiamos taisyklės, kuriomis DI robotų prašoma nenaudoti svetainės mokymui. Paieškos sistemos vis tiek gali ją indeksuoti."
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "administratorius"
 
@@ -2138,7 +2146,7 @@ msgstr "Visos kolekcijos"
 msgid "All comments require approval"
 msgstr "Visus komentarus būtina patvirtinti"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "Importuotas turinys bus be priskirtų autorių. Juos galėsite priskirti vėliau turinio rengyklėje."
 
@@ -2257,7 +2265,7 @@ msgstr "Aplankai neturi alternatyviojo teksto"
 msgid "Alt text set"
 msgstr "Alternatyvusis tekstas nustatytas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "Taip pat galite eksportuoti duomenis iš „WordPress“ (Įrankiai → Eksportuoti) ir įkelti failą."
 
@@ -2342,11 +2350,11 @@ msgstr "Įvyko netikėta klaida."
 msgid "An unknown error occurred"
 msgstr "Įvyko nežinoma klaida"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "Analizuojamas eksporto failas..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "Analizuojama „WordPress“ svetainė..."
 
@@ -2436,7 +2444,7 @@ msgstr "API raktai"
 msgid "Appears on posts and pages"
 msgstr "Rodoma įrašuose ir puslapiuose"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Programos slaptažodis"
 
@@ -2547,7 +2555,7 @@ msgstr "Paprašykite administratoriaus užbaigti sąranką."
 msgid "Aspect ratio"
 msgstr "Kraštinių santykis"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "Susiekite „WordPress“ autorius su „EmDash“ naudotojais. Įrašai bus priskirti pasirinktam naudotojui."
 
@@ -2617,7 +2625,7 @@ msgstr "Tapatybės patvirtinimas atšauktas arba baigėsi jam skirtas laikas. Ba
 msgid "Author"
 msgstr "Autorius"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "Autorių susiejimas"
 
@@ -2739,8 +2747,8 @@ msgstr "Atgal"
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "Atgal"
 
@@ -2893,7 +2901,7 @@ msgstr "Pusjuodis"
 msgid "Boolean"
 msgstr "Loginė reikšmė"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr "Apsauga nuo robotų užblokavo ryšį"
 
@@ -2925,8 +2933,8 @@ msgstr "Naršykite ir diekite įskiepius savo svetainės galimybėms išplėsti.
 msgid "Browse files"
 msgstr "Naršyti failus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "Naršyti failus"
 
@@ -3121,7 +3129,7 @@ msgstr "Nepavyko prisijungti prie „EmDash“"
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "Atšaukti"
@@ -3200,11 +3208,11 @@ msgid "Categories"
 msgstr "Kategorijos"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "Kategorijos ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "Kategorijos ir žymos"
 
@@ -3400,7 +3408,7 @@ msgstr "Patikrinkite „registry.policy.minimumReleaseAge“ reikšmę faile ast
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "Patikrinkite „registry.policy.minimumReleaseAgeExclude“ reikšmę faile astro.config.mjs ir iš naujo paleiskite „EmDash“."
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "Patikrinti svetainę"
 
@@ -3422,7 +3430,7 @@ msgstr "Patikrinkite ryšį ir bandykite dar kartą."
 msgid "Check your email"
 msgstr "Patikrinkite el. paštą"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "Tikrinama {urlInput}..."
 
@@ -3744,7 +3752,7 @@ msgstr "Užverti skydelį"
 msgid "Close settings"
 msgstr "Užverti nustatymus"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "„Cloudflare“ apsauga nuo robotų pateikė patikros puslapį, todėl „EmDash“ negali pasiekti „EmDash Exporter“ API. Leiskite užklausas adresu /wp-json/emdash/v1/ (o svetainėse be gražiųjų pastoviųjų nuorodų ir adresu ?rest_route=/emdash/v1/), pavyzdžiui, sukūrę pasirinktinę WAF taisyklę, praleidžiančią apsaugą nuo robotų, arba laikinai išjungę šią apsaugą perkėlimo metu, tada bandykite dar kartą."
 
@@ -3815,7 +3823,7 @@ msgstr "Kolekcijos"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "Kolekcijos ir laukai, visas turinys su juodraščiais, versijomis, suplanuotais įrašais ir šiukšlinės turiniu, vertimai, taksonomijos, autorių profiliai, medijos failai, meniu, valdikliai, skiltys, peradresavimai, SEO ir svetainės nustatymai."
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "Sukurtos kolekcijos:"
 
@@ -4026,17 +4034,17 @@ msgstr "Patvirtinkite naudodami „Face ID“, „Touch ID“ arba įrenginio at
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "Patvirtinkite piršto atspaudu, veido atpažinimu arba PIN kodu."
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "Prisijungti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "Prisijungti ir analizuoti"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "Prisijungti prie „{0}“"
 
@@ -4050,7 +4058,7 @@ msgstr "Jungtis prie bet kurio tinklo serverio ir įkelti išorinius įskiepio a
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "Jungtis prie tinklo serverių ir įkelti išorinius įskiepio administravimo sąsajos paveikslėlius"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "Prisijungti prie „WordPress“"
 
@@ -4096,11 +4104,11 @@ msgid "Content digest"
 msgstr "Turinio kontrolinė suma"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "Turinio klaidos ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "Rasta turinio:"
 
@@ -4157,7 +4165,7 @@ msgstr "Turinio paieškos rezultatai"
 msgid "Content that credits this byline loses the credit."
 msgstr "Turinyje, kuriame naudojamas šis autoriaus profilis, jis nebebus nurodytas."
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "Importuojamas turinys"
 
@@ -4180,7 +4188,7 @@ msgstr "Tai pačiai grupei priskirti turinio tipai šoninėje juostoje rodomi vi
 msgid "Content using this media item may show a broken reference."
 msgstr "Turinyje, kuriame naudojamas šis medijos failas, gali likti neveikianti nuoroda."
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "Turinys praleistas, nes jau yra"
 
@@ -4199,7 +4207,7 @@ msgstr "Tęsti"
 msgid "Continue →"
 msgstr "Tęsti →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "Tęsti importavimą"
 
@@ -4211,6 +4219,10 @@ msgstr "Tęsti numeravimą"
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Tęsti adresu {handoverHost}"
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
+msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -4394,7 +4406,7 @@ msgstr "Nepavyko patikrinti, ar medijos failas arba pasirinktas aplankas vis dar
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr "Nepavyko nukopijuoti. Pažymėkite tekstą puslapyje ir nukopijuokite jį."
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "Nepavyko aptikti „WordPress“"
 
@@ -4616,7 +4628,7 @@ msgstr "Sukurti naują „{singularLower}“"
 msgid "Create New Token"
 msgstr "Sukurti naują API raktą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "Sukurkite slaptažodį „WordPress“ svetainėje: Naudotojai → Profilis → Programų slaptažodžiai"
 
@@ -4656,7 +4668,7 @@ msgstr "Sukurti ryšį"
 msgid "Create Relation"
 msgstr "Sukurti ryšį"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "Sukurti schemą ir importuoti"
 
@@ -4756,7 +4768,7 @@ msgstr "Sukūrimo data"
 msgid "Creating collections and fields"
 msgstr "Kuriamos kolekcijos ir laukai"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "Kuriamos kolekcijos ir laukai..."
 
@@ -4848,7 +4860,7 @@ msgstr "Pasirinktinis robots.txt turinys. Palikite tuščią, jei norite naudoti
 msgid "Custom Section"
 msgstr "Pasirinktinė skiltis"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "Pasirinktinės taksonomijos"
 
@@ -4867,7 +4879,7 @@ msgstr "Kasdienės automatinės atsarginės kopijos"
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "Tamsiosios veiksenos variantas"
 
@@ -5582,7 +5594,7 @@ msgstr "Nesusieti"
 #: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "Atlikta"
 
@@ -5644,7 +5656,7 @@ msgstr "Atsisiųskite šią svetainę kaip vieną .emdash paketo failą, kurį g
 msgid "Downloaded"
 msgstr "Atsisiųsta"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "Atsisiunčiama"
 
@@ -5681,7 +5693,7 @@ msgstr "juodraštis, paskelbta arba archyvuota"
 msgid "Drafts"
 msgstr "Juodraščiai"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "Juodraščiai ir privatus turinys"
 
@@ -5689,7 +5701,7 @@ msgstr "Juodraščiai ir privatus turinys"
 msgid "Drag and drop files here"
 msgstr "Nuvilkite failus čia"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "Nuvilkite failą arba spustelėkite ir jį pasirinkite (.xml)"
 
@@ -5744,7 +5756,7 @@ msgstr "Vienu metu nuvilkite po vieną paveikslėlį."
 msgid "Drop to add widget"
 msgstr "Atleiskite, kad pridėtumėte valdiklį"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "Nuvilkite „WordPress“ eksporto failą čia"
 
@@ -5872,11 +5884,11 @@ msgstr "Redaguoti „{label}“"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Redaguoti išteklių"
@@ -5909,7 +5921,7 @@ msgstr "Redaguoti turinį"
 msgid "Edit content type"
 msgstr "Redaguoti turinio tipą"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "Redaguoti tamsiosios veiksenos išteklių"
 
@@ -6098,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Redaktoriai gali pasirinkti antrą paveikslėlį, kurį svetainė rodys įjungus tamsiąją veikseną."
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6226,7 +6238,7 @@ msgstr "Ankstesnio paveikslėlio „EmDash“ neišsaugo."
 msgid "EmDash does not keep the uncropped image."
 msgstr "Neapkirpto paveikslėlio „EmDash“ neišsaugo."
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "Aptiktas įskiepis „EmDash Exporter“! Galite importuoti tiesiogiai."
 
@@ -6481,7 +6493,7 @@ msgstr "Įveskite sveikąjį skaičių, lygų 2 arba didesnį."
 msgid "Enter an email address."
 msgstr "Įveskite el. pašto adresą."
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "Įvesti prisijungimo duomenis rankiniu būdu"
 
@@ -6523,12 +6535,12 @@ msgstr "Įveskite URL adresą..."
 msgid "Enter your handle to sign in."
 msgstr "Norėdami prisijungti, įveskite savo naudotojo identifikatorių."
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "Įveskite „WordPress“ prisijungimo duomenis, kad galėtumėte tiesiogiai importuoti turinį."
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "Įveskite savo „WordPress“ svetainės URL adresą"
 
@@ -6634,7 +6646,7 @@ msgstr "Esami įrašai („{pluralLower}“) lieka savo vietose."
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "Esamas turinys indeksuotas. Nauji pakeitimai stebimi automatiškai."
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "Yra"
 
@@ -6665,7 +6677,7 @@ msgstr "Galiojimo pabaiga"
 msgid "Export"
 msgstr "Eksportuoti"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "Eksportuoti iš „WordPress“ rankiniu būdu"
 
@@ -6681,7 +6693,7 @@ msgstr "Eksporto paprašė {requester}"
 msgid "Export site"
 msgstr "Eksportuoti svetainę"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "Eksportuokite turinį iš „WordPress“, kad galėtumėte importuoti viską, įskaitant juodraščius."
 
@@ -6715,7 +6727,7 @@ msgstr "Neišlaikyta"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "Nepavyko"
 
@@ -6747,7 +6759,7 @@ msgstr "Nepavyko priskirti termino įrašams"
 msgid "Failed to add the comment"
 msgstr ""
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr "Nepavyko išanalizuoti failo"
 
@@ -6755,8 +6767,8 @@ msgstr "Nepavyko išanalizuoti failo"
 msgid "Failed to analyze import"
 msgstr "Nepavyko išanalizuoti importuojamų duomenų"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "Nepavyko išanalizuoti „WordPress“ svetainės"
 
@@ -6879,7 +6891,7 @@ msgstr "Nepavyko sukurti ryšio"
 msgid "Failed to create section"
 msgstr "Nepavyko sukurti skilties"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "Nepavyko sukurti kai kurių kolekcijų"
 
@@ -7068,7 +7080,7 @@ msgstr "Nepavyko įjungti paieškos"
 msgid "Failed to enable user"
 msgstr "Nepavyko įjungti naudotojo paskyros"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "Nepavyko atlikti importavimo"
 
@@ -7354,18 +7366,18 @@ msgstr "Nepavyko gauti registracijos parinkčių"
 msgid "Failed to get upload URL"
 msgstr "Nepavyko gauti įkėlimo URL adreso"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr "Nepavyko importuoti"
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "Nepavyko importuoti iš „WordPress“"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "Nepavyko importuoti medijos failų"
 
@@ -7518,12 +7530,12 @@ msgstr "Nepavyko atlikti masinio veiksmo"
 msgid "Failed to permanently delete content"
 msgstr "Nepavyko visam laikui ištrinti turinio"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "Nepavyko paruošti importavimo"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr "Nepavyko patikrinti URL adreso"
 
@@ -7621,8 +7633,9 @@ msgstr "Nepavyko atkurti versijos"
 msgid "Failed to revoke API token"
 msgstr "Nepavyko atšaukti API rakto"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "Nepavyko perrašyti URL adresų"
 
@@ -7777,6 +7790,11 @@ msgstr "Nepavyko atnaujinti domeno"
 msgid "Failed to update field"
 msgstr "Nepavyko atnaujinti lauko"
 
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
+msgstr ""
+
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
 msgstr "Nepavyko atnaujinti medijos failo"
@@ -7877,11 +7895,11 @@ msgstr "DUK"
 msgid "Favicon"
 msgstr "Svetainės piktograma"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "Funkcija"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "Pagrindiniai paveikslėliai"
 
@@ -7890,7 +7908,7 @@ msgstr "Pagrindiniai paveikslėliai"
 msgid "Features"
 msgstr "Funkcijos"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "Gaunamas turinys iš „EmDash Exporter“ API."
 
@@ -7932,7 +7950,7 @@ msgstr "lauko_adreso_dalis"
 msgid "Fields"
 msgstr "Laukai"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "Sukurta laukų:"
 
@@ -7941,7 +7959,7 @@ msgid "File"
 msgstr "Failas"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "Failas „{0}“"
 
@@ -8134,11 +8152,11 @@ msgstr "Nepavyko įkelti aplankų."
 msgid "Fonts"
 msgstr "Šriftai"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "Jei norite importuoti visą turinį, įskaitant juodraščius, eksportuokite jį iš „WordPress“."
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Kad importuoti būtų patogiau, „WordPress“ svetainėje įdiekite įskiepį <0>„EmDash Exporter“</0>."
 
@@ -8176,7 +8194,7 @@ msgid "From URL"
 msgstr "Iš URL adreso"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "Visas"
 
@@ -8254,7 +8272,7 @@ msgstr "Paskelbti {countdown}"
 msgid "Go to block"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "Atverti valdymo skydą"
@@ -8521,7 +8539,7 @@ msgstr "Kaip sudaroma nuorodos dalis?"
 msgid "How many"
 msgstr "Kiek"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "Kaip sukurti programos slaptažodį"
 
@@ -8566,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8636,8 +8654,8 @@ msgstr "Paveikslėlis"
 msgid "Image {0}"
 msgstr "Paveikslėlis {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "Veiksmai su paveikslėliu"
@@ -8655,10 +8673,10 @@ msgid "Image link"
 msgstr "Paveikslėlio nuoroda"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Paveikslėlis nerastas"
@@ -8712,12 +8730,12 @@ msgstr "Tiesioginis TLS (465 prievadas)"
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "Importuoti"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "Importuoti „{0}“"
 
@@ -8729,7 +8747,7 @@ msgstr "Importuoti svetainės paketą"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "Importuokite svetainės paketą į šią dar tuščią svetainę ir perrašykite pradinę jos sąranką. Administratoriaus teisės apima ir šią galimybę. Pasirinkite šią teisę, jei norite agentui suteikti siauresnę prieigą."
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "Tiesiogiai importuokite visą turinį, įskaitant juodraščius, pasirinktinius įrašų tipus, ACF laukus ir SEO duomenis. Failo atsisiųsti nereikia."
 
@@ -8737,11 +8755,11 @@ msgstr "Tiesiogiai importuokite visą turinį, įskaitant juodraščius, pasirin
 msgid "Import an existing EmDash site"
 msgstr "Importuoti esamą „EmDash“ svetainę"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "Importuoti kitą failą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "Importavimo galimybės"
 
@@ -8750,32 +8768,32 @@ msgstr "Importavimo galimybės"
 msgid "Import complete"
 msgstr "Importavimas baigtas"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "Importavimas baigtas"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "Importavimas baigtas su klaidomis"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "Importuoti nepavyko"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "Importuoti iš „WordPress“"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "Importuoti medijos failus"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "Importuoti medijos failus"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "Importuokite įrašus, puslapius ir pasirinktinius įrašų tipus iš „WordPress“."
 
@@ -8783,7 +8801,7 @@ msgstr "Importuokite įrašus, puslapius ir pasirinktinius įrašų tipus iš �
 msgid "Import requested by {requester}"
 msgstr "Importavimo paprašė {requester}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "Importuoti svetainės konfigūraciją iš „WordPress“."
 
@@ -8791,7 +8809,7 @@ msgstr "Importuoti svetainės konfigūraciją iš „WordPress“."
 msgid "Import this package?"
 msgstr "Importuoti šį paketą?"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "Importuoti naudojant „EmDash Exporter“"
 
@@ -8799,7 +8817,7 @@ msgstr "Importuoti naudojant „EmDash Exporter“"
 msgid "Imported"
 msgstr "Importuota"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "Importuota pagal kolekciją"
 
@@ -8808,7 +8826,7 @@ msgid "Importing"
 msgstr "Importuojama"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "Importuojami komentarai... {0}"
 
@@ -8816,25 +8834,25 @@ msgstr "Importuojami komentarai... {0}"
 msgid "Importing content"
 msgstr "Importuojamas turinys"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "Importuojamas turinys..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "Importuojamas turinys... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "Importuojamas turinys... {0} iš {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "Importuojami medijos failai"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "Importuojami meniu ir svetainės nustatymai..."
 
@@ -8842,7 +8860,7 @@ msgstr "Importuojami meniu ir svetainės nustatymai..."
 msgid "Importing menus, widgets, and settings"
 msgstr "Importuojami meniu, valdikliai ir nustatymai"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "Importuojami daugkartinio naudojimo blokai..."
 
@@ -8876,7 +8894,7 @@ msgstr "Įtraukti komentarus"
 msgid "Include inferred bylines"
 msgstr "Įtraukti iš duomenų nustatytus autorių profilius"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "Nesuderinama"
 
@@ -9019,7 +9037,7 @@ msgstr "Įdiegti"
 msgid "Install blocked"
 msgstr "Diegimas užblokuotas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "„WordPress“ svetainėje įdiekite įskiepį „EmDash Exporter“, tada skiltyje „Tools → EmDash Migration“ sugeneruokite raktą."
 
@@ -9275,7 +9293,7 @@ msgstr "Palikti šios svetainės reikšmę (tuščia)"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "Palikti šios svetainės reikšmę: „{targetValue}“"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "Palikite šį skirtuką atvertą. Importuojama dalimis. Procesui nutrūkus, jį galima saugiai paleisti iš naujo."
 
@@ -9407,7 +9425,7 @@ msgstr "Išeiti"
 msgid "Leave empty to keep current password"
 msgstr "Palikite tuščią, jei norite pasilikti dabartinį slaptažodį"
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "Nepriskirti"
 
@@ -9828,7 +9846,7 @@ msgstr "Atsijungti"
 msgid "Logo"
 msgstr "Logotipas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "Logotipas ir svetainės piktograma"
 
@@ -9917,12 +9935,12 @@ msgstr "Rankinis"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "Susieti autorius"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "Susieti „WordPress“ naudotoją {0} su „EmDash“ naudotoju"
 
@@ -10001,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "Medija"
@@ -10013,7 +10031,7 @@ msgid "Media details"
 msgstr "Medijos failo informacija"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "Medijos klaidos ({0})"
 
@@ -10022,15 +10040,16 @@ msgstr "Medijos klaidos ({0})"
 msgid "Media folders"
 msgstr "Medijos aplankai"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "Medijos importas"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "Medijos importas baigtas"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "Medijos importas praleistas"
 
@@ -10154,13 +10173,13 @@ msgstr "Meniu pervadintas"
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "Meniu"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "Meniu ({0})"
 
@@ -10190,7 +10209,7 @@ msgstr "Metažymos turinys, skirtas patvirtinti svetainę „Bing Webmaster Tool
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Metažymos turinys, skirtas patvirtinti svetainę „Google Search Console“"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Metapavadinimai, aprašymai ir paveikslėliai socialiniams tinklams"
 
@@ -10198,7 +10217,7 @@ msgstr "Metapavadinimai, aprašymai ir paveikslėliai socialiniams tinklams"
 msgid "Migration guide"
 msgstr "Perkėlimo vadovas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "Perkėlimo raktas"
 
@@ -10281,7 +10300,7 @@ msgstr "Daugiau informacijos"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "Daugiau informacijos apie „{label}“"
 
@@ -10605,7 +10624,7 @@ msgstr "Naujas autoriaus profilis"
 msgid "New byline field"
 msgstr "Naujas autoriaus profilio laukas"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "Nauja kolekcija"
 
@@ -10872,7 +10891,7 @@ msgstr "Nesukonfigūruotas el. pašto paslaugų teikėjas"
 msgid "No email provider configured. Share this link manually."
 msgstr "Nesukonfigūruotas el. pašto paslaugų teikėjas. Pasidalykite šia nuoroda patys."
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "„EmDash“ naudotojų nerasta"
 
@@ -11277,7 +11296,7 @@ msgstr "Viename sąrašo puslapyje rodomų įrašų skaičius"
 msgid "Numbered List"
 msgstr "Numeruotas sąrašas"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "„OAuth“ autorizacijai būtinas HTTPS. Įveskite prisijungimo duomenis rankiniu būdu."
 
@@ -11359,6 +11378,10 @@ msgstr "Čia galima įkelti tik paveikslėlių failus."
 msgid "Only images and videos can be uploaded here."
 msgstr "Čia galima įkelti tik paveikslėlius ir vaizdo įrašus."
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "Šiame lauke leidžiami tik nurodyti MIME tipai."
@@ -11433,7 +11456,7 @@ msgstr "Atverkite prisijungimo puslapį naujuoju adresu:"
 msgid "Open Windows settings"
 msgstr "Atverti „Windows“ nustatymus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "Atverti „WordPress“ profilį"
 
@@ -11488,11 +11511,11 @@ msgstr "Parinktys (po vieną eilutėje)"
 msgid "Or browse files from your computer"
 msgstr "Arba pasirinkite failus savo kompiuteryje"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "Arba spustelėkite, kad pasirinktumėte failą. Priimami iš „WordPress“ eksportuoti .xml failai."
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "arba prisijunkite naudodami URL"
 
@@ -11502,11 +11525,11 @@ msgstr "arba prisijunkite naudodami URL"
 msgid "Or continue with"
 msgstr "Arba tęskite naudodami"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "Arba įkelkite eksporto failą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "arba įkelkite tiesiogiai"
 
@@ -11620,7 +11643,7 @@ msgid "Page size"
 msgstr "Puslapio dydis"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "Puslapiai"
 
@@ -11646,7 +11669,7 @@ msgstr "Pirminis elementas"
 msgid "Part of a redirect loop"
 msgstr "Peradresavimų ciklo dalis"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "Dalinis"
 
@@ -11735,7 +11758,7 @@ msgid "Password"
 msgstr "Slaptažodis"
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr "Slaptažodžiu apsaugoti įrašai ({0})"
 
@@ -11747,7 +11770,7 @@ msgstr "Įklijuokite įterpimo kodą arba HTTPS nuorodą…"
 msgid "Paste the address of what to embed."
 msgstr "Įklijuokite turinio, kurį norite įterpti, adresą."
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "Įklijuokite perkėlimo raktą"
 
@@ -11908,7 +11931,7 @@ msgstr "Įveskite galiojantį el. pašto adresą"
 msgid "Please enter a valid URL"
 msgstr "Įveskite galiojantį URL"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "Įskiepis"
@@ -12108,11 +12131,11 @@ msgstr "Įrašų URL (po vieną eilutėje)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "Įrašai"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "Įrašai ir puslapiai"
 
@@ -12124,7 +12147,7 @@ msgstr "Įrašų skaičius puslapyje"
 msgid "Pre-release"
 msgstr "Išankstinė versija"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "Ruošiamos kategorijos ir žymos..."
 
@@ -12136,7 +12159,7 @@ msgstr "Ruošiamasi registracijai..."
 msgid "Preparing this site"
 msgstr "Ruošiama ši svetainė"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "Ruošiamasi atsisiųsti failus iš „WordPress“..."
 
@@ -12398,7 +12421,7 @@ msgstr "Kuriant ryšį sparčiuoju būdu, jo pavadinimas sudaromas iš šio lauk
 msgid "Quote"
 msgstr "Citata"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "Neapdoroti metaduomenys"
 
@@ -12490,7 +12513,7 @@ msgstr "Skaitomas paketas"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "Paruošta"
 
@@ -12737,10 +12760,10 @@ msgstr "Pašalinti"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12774,7 +12797,7 @@ msgstr "Pašalinti „{entry}“"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12785,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "Panaikinti priskyrimą"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "Pašalinti tamsiosios veiksenos variantą"
 
@@ -12802,9 +12825,9 @@ msgid "Remove from post"
 msgstr "Pašalinti iš įrašo"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "Pašalinti paveikslėlį"
 
@@ -13012,13 +13035,13 @@ msgstr "Pakeisti"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13033,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Pakeisti „{label}“"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "Pakeisti tamsiosios veiksenos paveikslėlį"
 
@@ -13049,7 +13072,7 @@ msgstr "Pakeisti tamsiosios veiksenos paveikslėlį"
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "Pakeisti „{label}“ tamsiosios veiksenos variantą"
 
@@ -13160,7 +13183,7 @@ msgstr "Reikalauti nuorodos dalies prieš skelbiant turinį"
 msgid "Required"
 msgstr "Privaloma"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "Privalomi laukai:"
 
@@ -13395,7 +13418,7 @@ msgstr "Daugkartinio naudojimo blokai, kuriuos galite įterpti į bet kokį turi
 msgid "Reverted to published version"
 msgstr "Grąžinta paskelbta versija"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "Peržiūrėti"
 
@@ -13798,11 +13821,11 @@ msgstr "Suplanuotas skelbimas"
 msgid "Scheduled publishing needs attention"
 msgstr "Reikia patikrinti suplanuotą skelbimą"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "Schemos pakeitimai"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "Nepavyko paruošti schemos"
 
@@ -14184,8 +14207,8 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Pasirinkti „{label}“"
@@ -14253,7 +14276,7 @@ msgstr "Pasirinkti turinį"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "Pasirinkti „{label}“ tamsiosios veiksenos variantą"
 
@@ -14279,9 +14302,9 @@ msgstr "Pasirinkti failą"
 msgid "Select gallery images"
 msgstr "Pasirinkti galerijos paveikslėlius"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14334,7 +14357,7 @@ msgstr "Vienu metu pasirinkite iki 50 įrašų."
 msgid "Select video"
 msgstr "Pasirinkti vaizdo įrašą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "Pasirinkite importuojamo turinio tipus."
 
@@ -14353,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "Pasirinkta „{selectedItemTitle}“"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "Pasirinktas paveikslėlis"
@@ -14450,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "SEO nustatymai"
 
@@ -14536,7 +14559,7 @@ msgstr "Ruošiama..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "Nustatymai"
@@ -14776,7 +14799,7 @@ msgstr "Svetainės tapatybė"
 msgid "Site Identity"
 msgstr "Svetainės tapatybė"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "pritaikyta svetainės tapatybė (pavadinimas, poantraštė, logotipas)"
 
@@ -14803,7 +14826,7 @@ msgstr "Svetainės nustatymai"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "Svetainės nustatymai"
 
@@ -14824,7 +14847,7 @@ msgstr "Svetainės pavadinimas"
 msgid "Site Title"
 msgstr "Svetainės pavadinimas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "Svetainės pavadinimas ir poantraštė"
 
@@ -14865,11 +14888,11 @@ msgstr "Aplankų dydis nenurodomas"
 msgid "Size:"
 msgstr "Dydis:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "Praleisti medijos failų importą"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "Praleista"
 
@@ -14986,7 +15009,7 @@ msgstr "Kai kur turinyje pateikiamos nuorodos į medijos failus, kurių pradinė
 msgid "Some content may not appear here yet."
 msgstr "Dalis turinio čia dar gali būti nerodoma."
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "Kai kurių tipų turinio importuoti negalima"
 
@@ -15115,12 +15138,16 @@ msgstr "Bandomoji aplinka"
 msgid "Start a new import"
 msgstr "Pradėti naują importą"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "Pradėti importą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "Pradėti importą"
 
@@ -15221,11 +15248,11 @@ msgstr "Saugoma atskirai kiekvienai lokalei. Kiekvienas autoriaus profilio verti
 msgid "Strikethrough"
 msgstr "Perbraukimas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "Struktūra"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "Struktūrinis"
 
@@ -15344,7 +15371,7 @@ msgid "Tags"
 msgstr "Žymos"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "Žymos ({0})"
 
@@ -15589,7 +15616,7 @@ msgstr "Įrenginiui prieiga nebus suteikta."
 msgid "The download stopped"
 msgstr "Atsisiuntimas sustojo"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "Esamoje kolekcijoje yra nesuderinamų tipų laukų."
 
@@ -15629,11 +15656,11 @@ msgstr "Importą galima tęsti. Pirmiausia peržiūrėkite šias pastabas."
 msgid "The import can’t start until these are resolved."
 msgstr "Kad galėtumėte pradėti importą, išspręskite šias problemas."
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "Importavimo metu negautas užbaigimo žymeklis"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "Importavimo metu negautas parengimo žymeklis"
 
@@ -15989,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "Peradresavimų per daug, kad prieš importuojant būtų galima patikrinti, ar nėra ciklų"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "Šie įrašai „WordPress“ svetainėje apsaugoti slaptažodžiais. „EmDash“ nepalaiko atskirų įrašų slaptažodžių, todėl įrašai importuoti kaip juodraščiai. Prieš skelbdami peržiūrėkite kiekvieną įrašą."
 
@@ -16101,7 +16128,7 @@ msgstr ""
 msgid "This device is requesting permission to use:"
 msgstr "Šis įrenginys prašo leidimo naudoti:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "Tai nepanašu į galiojantį perkėlimo raktą. Sugeneruokite įskiepyje naują raktą ir įklijuokite visą eilutę, prasidedančią „em1.“."
 
@@ -16186,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "Šiame lauke turi būti sąrašas. Išsaugota reikšmė išliks, kol nepakeisite jos tuščiu sąrašu (tuomet ji bus ištrinta). Pirmiausia nukopijuokite tai, ko gali prireikti."
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "Šis laukas privalomas"
 
@@ -16244,7 +16271,7 @@ msgstr "Tai pasirinktinė skiltis."
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "Tai „WordPress“ svetainė."
 
@@ -16272,7 +16299,7 @@ msgstr "Nuoroda galioja 7 dienas ir ją galima panaudoti tik vieną kartą."
 msgid "This link expires in 7 days."
 msgstr "Nuoroda galioja 7 dienas."
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "Eksportuojant daug duomenų tai gali užtrukti."
 
@@ -16743,7 +16770,7 @@ msgstr "Pakeiskite paieškos tekstą arba filtrus."
 msgid "Try again"
 msgstr "Bandyti dar kartą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "Bandyti dar kartą"
 
@@ -16772,8 +16799,8 @@ msgstr "Įveskite kitą failo pavadinimą arba išvalykite paiešką."
 msgid "Try another filename, or clear your search and filters."
 msgstr "Įveskite kitą failo pavadinimą arba išvalykite paiešką ir filtrus."
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "Bandyti kitą URL"
 
@@ -16856,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr "Įveskite vaizdo įrašo užrašą (nebūtina)"
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "Tipo neatitiktis ({0})"
 
@@ -17126,7 +17153,7 @@ msgstr "Atnaujinta"
 msgid "Updated At"
 msgstr "Atnaujinimo laikas"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "Atnaujinami turinio URL..."
 
@@ -17168,7 +17195,7 @@ msgstr "Pradėkite įkeldami failą"
 msgid "Upload a video to get started"
 msgstr "Pradėkite įkeldami vaizdo įrašą"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "Įkelti eksporto failą"
 
@@ -17185,8 +17212,8 @@ msgstr "Įkelti ir trinti medijos failus"
 msgid "Upload and manage media"
 msgstr "Įkelti ir tvarkyti medijos failus"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "Įkelti eksporto failą"
 
@@ -17243,7 +17270,7 @@ msgstr "Įkelti į {0}"
 msgid "Upload to {providerName}"
 msgstr "Įkelti į {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "Įkelti „WordPress“ eksporto failą"
 
@@ -17257,7 +17284,7 @@ msgstr "Įkelta:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "Įkeliama"
 
@@ -17722,11 +17749,11 @@ msgid "We checked before opening the browser's passkey prompt so you can choose 
 msgstr "Prieš atverdami naršyklės prieigos rakto dialogą atlikome patikrą, kad galėtumėte pasirinkti tolesnį veiksmą."
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "Nepavyko prisijungti prie „WordPress“ svetainės adresu {0}. Galbūt tai ne „WordPress“ svetainė, išjungta REST API arba svetainė nepasiekiama."
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "Patikrinsime, kokiais būdais galite importuoti duomenis į savo svetainę."
 
@@ -17781,7 +17808,7 @@ msgstr "Abiejų ryšio pusių pavadinimai. Jie naudojami su šiuo ryšiu susieti
 msgid "What happens next?"
 msgstr "Kas vyks toliau?"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "Kas vyksta importuojant:"
 
@@ -17805,7 +17832,7 @@ msgstr "Kas įtraukta į paketą"
 msgid "What will be imported"
 msgstr "Kas bus importuota"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "Kas vyks importuojant"
 
@@ -17929,7 +17956,7 @@ msgstr "Valdiklis atnaujintas"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "Valdikliai"
@@ -17947,7 +17974,7 @@ msgstr "Pločiai"
 msgid "Will be cleared on save"
 msgstr "Bus išvalyta išsaugant"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "Bus sukurta"
 
@@ -17967,11 +17994,11 @@ msgstr "Naudojant prieigos raktą nereikia įsiminti sudėtingų slaptažodžių
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "Jei el. pašto paslaugos teikėjas nesukonfigūruotas, kvietimo nuorodas reikia perduoti patiems."
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "„WordPress“ naudotojo vardas"
 
@@ -18019,7 +18046,7 @@ msgstr "Įrašykite valdiklio turinį..."
 msgid "Writing the file index"
 msgstr "Rašoma failų rodyklė"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "WXR failas"
 
@@ -18027,7 +18054,7 @@ msgstr "WXR failas"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18050,7 +18077,7 @@ msgstr "Taip"
 msgid "Yesterday"
 msgstr "Vakar"
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18157,7 +18184,7 @@ msgstr "Jums bus suteikta rolė <0>{0}</0>"
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "Jūsų bus paprašyta patvirtinti tapatybę biometriniais duomenimis, saugos raktu arba PIN kodu."
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "Būsite nukreipti į „WordPress“, kur galėsite suteikti leidimą prisijungti."
 
@@ -18369,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "Neišsaugoti medijos failo pakeitimai bus prarasti."
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "„WordPress“ eksporte yra {0} medijos failų."
 
