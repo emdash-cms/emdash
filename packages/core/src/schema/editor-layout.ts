@@ -324,22 +324,25 @@ function sourceOf(provided: boolean): EditorLayoutSource {
 	return provided ? "explicit" : "default";
 }
 
-/** The blog template's header, without fields the setting places elsewhere. */
+/**
+ * The blog template's header, without fields the setting places elsewhere. An
+ * excerpt or a featured image marks a post, whose page credits and dates it.
+ */
 function defaultHeader(
 	fields: LayoutFields,
 	onPage: ReadonlySet<string>,
 	inPanel: ReadonlySet<string>,
 ): string[] {
-	const namedField = (slug: string, type: FieldType): string[] =>
-		fields.bySlug.get(slug)?.type === type && !onPage.has(slug) && !inPanel.has(slug) ? [slug] : [];
+	const has = (slug: string, type: FieldType) => fields.bySlug.get(slug)?.type === type;
+	const hasExcerpt = has("excerpt", "text");
+	const hasFeaturedImage = has("featured_image", "image");
+	const unlessPlaced = (slug: string) => (onPage.has(slug) || inPanel.has(slug) ? [] : [slug]);
 	return [
 		"terms",
 		...(fields.title === null ? [] : [fields.title]),
-		...namedField("excerpt", "text"),
-		"bylines",
-		"publishedAt",
-		"readingTime",
-		...namedField("featured_image", "image"),
+		...(hasExcerpt ? unlessPlaced("excerpt") : []),
+		...(hasExcerpt || hasFeaturedImage ? ["bylines", "publishedAt", "readingTime"] : []),
+		...(hasFeaturedImage ? unlessPlaced("featured_image") : []),
 	];
 }
 

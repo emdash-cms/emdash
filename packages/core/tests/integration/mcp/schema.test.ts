@@ -664,7 +664,7 @@ describe("collection editor layout tools", () => {
 		const collection = extractJson<Record<string, unknown>>(read);
 		expect(collection.editorLayout).toBeUndefined();
 		expect(collection.resolvedEditorLayout).toMatchObject({
-			header: ["title", "bylines", "publishedAt", "readingTime"],
+			header: ["title"],
 			page: ["summary", "client", "featured", "content"],
 		});
 	});
