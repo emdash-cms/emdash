@@ -571,7 +571,7 @@ export function PublishActions({
 					}
 					className={
 						compact
-							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-0 max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
+							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-max max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
 							: undefined
 					}
 					loading={isPending}
@@ -582,7 +582,7 @@ export function PublishActions({
 					{compact ? (
 						<>
 							<span className="@max-2xl/editor-bar:hidden">{publishLabel}</span>
-							<span className="hidden min-w-0 truncate @max-2xl/editor-bar:inline">{t`Publish`}</span>
+							<span className="hidden min-w-0 truncate max-sm:max-w-32 @max-2xl/editor-bar:inline">{t`Publish`}</span>
 							<CaretDown aria-hidden="true" className="absolute end-2 size-4 sm:hidden" />
 						</>
 					) : (
