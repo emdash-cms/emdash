@@ -7,7 +7,7 @@ authors:
 champion: Noah Pham (@khoinguyenpham04)
 sponsor: null
 discussions:
-  - https://github.com/emdash-cms/emdash/discussions/XXX
+  - https://github.com/emdash-cms/emdash/discussions/5200
 created: 2026-11-30
 ---
 
@@ -23,9 +23,9 @@ Each collection gets an editor layout setting that arranges the content editor i
 
 Fields on the page and in the settings panel can be grouped into named sections. Every field keeps its own name and label.
 
-A collection without a layout gets a default that follows EmDash's blog template. Fields named `excerpt` and `featured_image` show in the header with the terms, bylines, date and reading time. Every other field shows on the page in field order.
+A collection without a layout gets a default. When it has a `text` field named `excerpt` or an `image` field named `featured_image`, as posts do, its header follows EmDash's blog template: those fields show with the title, terms, bylines, date and reading time. In any other collection, such as pages, the header shows the title and the entry's terms. Every other field shows on the page in field order.
 
-Admins arrange the layout in Content Types by dragging fields within or between places, or with each field's **Show in** menu. Agents and scripts set the layout through the schema API, MCP, the CLI and seed files, and read back where every field shows. EmDash's templates ship layouts that match their own pages. Each user's personal sidebar layout keeps working inside the collection's layout.
+Admins arrange the layout in Content Types by dragging fields within or between places, or with each field's **Show in** menu. Agents and scripts set the layout through the schema API, MCP, the CLI and seed files, and read back where every field shows and which header parts don't show, with the reason. EmDash's templates ship layouts that match their own pages. Each user's personal sidebar layout keeps working inside the collection's layout.
 
 ## Problem and user case
 
@@ -106,8 +106,8 @@ Groups collect related fields. A shop's Products collection could keep the inter
 - A template sets its header in one place, and changing that setting updates the editor.
 - EmDash's own templates declare headers that match their pages.
 - A schema owner arranges a collection's editor: which fields the published page shows and which it doesn't, their order, and named groups.
-- A collection without a layout gets a default that works for the blog template's field names with no configuration.
-- Agents set the layout with one call, get an error that names the field and the fix, and read back where every field shows.
+- A collection without a layout gets a default that matches EmDash's own posts and pages with no configuration.
+- Agents set the layout with one call, get an error that names the field and the fix, and read back where every field shows and why a header part they asked for doesn't.
 - Every field keeps its own name and label, and the layout adds no extra field names.
 - The layout never hides a field, and it leaves stored content, content API responses and published pages unchanged.
 - A user's personal sidebar layout can't hide a required field.
@@ -207,14 +207,18 @@ The setting is stored as JSON in a new nullable `editor_layout` column of `_emda
 
 ### Defaults
 
-| Key      | Default                                                                                                                                                 |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `header` | `terms`, the title, a `text` field named `excerpt`, `bylines`, `publishedAt`, `readingTime`, and an `image` field named `featured_image`, in that order |
-| `body`   | A Portable Text field named `content`, otherwise one named `body`                                                                                       |
-| `page`   | Every field not in the header or settings panel, in field order                                                                                         |
-| `panel`  | Nothing                                                                                                                                                 |
+| Key      | Default                                                           |
+| -------- | ----------------------------------------------------------------- |
+| `header` | One of the two headers below                                      |
+| `body`   | A Portable Text field named `content`, otherwise one named `body` |
+| `page`   | Every field not in the header or settings panel, in field order   |
+| `panel`  | Nothing                                                           |
 
-The default header follows the blog template's order, using `terms` where the template shows tags. Any field listed in `page` or `panel` is left out of the default header.
+A collection with a `text` field named `excerpt` or an `image` field named `featured_image` holds posts, whose page credits and dates them. Its default header is `terms`, the title, `excerpt`, `bylines`, `publishedAt`, `readingTime` and `featured_image`, in that order. This is the blog template's order, using `terms` where the template shows tags.
+
+Any other collection's default header is `terms` and the title. EmDash's own page templates show nothing but the title above the content.
+
+Any field listed in `page` or `panel` is left out of the default header. Moving `excerpt` to the page doesn't remove the bylines, the date or the reading time, because the collection still has the field.
 
 ### The title
 
@@ -222,15 +226,27 @@ The title is the field named by `titleField`, or a field named `title` when `tit
 
 ### Resolving a layout
 
-One function in `packages/core` resolves a collection's layout from `titleField`, `editorLayout`, taxonomies and fields (in field order). It never fails, and the manifest, schema API and MCP all return its result.
+One function in `packages/core` resolves a collection's layout from `titleField`, `editorLayout`, taxonomies and fields (in field order). It never fails, and the manifest, schema API and MCP all return its result, `resolvedEditorLayout`.
 
 1. **Title.** Resolved using the rule in [The title](#the-title).
 2. **Body.** When `body` is `false`, the collection has no body. When `body` names a Portable Text field that has no custom widget and isn't the title, that field is the body. Otherwise, the default applies to fields that pass the same checks.
-3. **Header.** When `header` is set, take each item in order that is the title, a field the header accepts, or an applicable header part. `terms` applies when the collection has a taxonomy, `terms:<taxonomy>` when it has that taxonomy, and `readingTime` when it has a body. When `header` isn't set, use the default header without any field listed in `page` or `panel` and without parts that don't apply. In either case, keep only the first occurrence of a repeated item, and put the title first if the list omits it. When both `terms` and `terms:<taxonomy>` appear, keep `terms` at its position and drop `terms:<taxonomy>`.
+3. **Header.** When `header` is set, take each item in order that is the title, a field the header accepts, or an applicable header part. `terms` applies when the collection has a taxonomy, `terms:<taxonomy>` when it has that taxonomy, and `readingTime` when it has a body. When `header` isn't set, use the default header without any field listed in `page` or `panel` and without parts that don't apply. In either case, keep only the first occurrence of a repeated item, and put the title first if the list omits it. When both `terms` and `terms:<taxonomy>` appear, keep `terms` at its position and drop `terms:<taxonomy>`. When `header` is set, record each part that doesn't apply in `notShown`.
 4. **Settings panel.** When `panel` is set, take each item in order, keeping only the first occurrence of a repeated field. Keep a field if the settings panel accepts it and the header doesn't hold it. Keep only the fields in a group that pass the same checks, and drop any group left empty.
 5. **Page.** When `page` is set, take each item in order, keeping only the first occurrence of a repeated field and applying the same field and group checks against the page's rules and skipping fields placed in steps 3 and 4. Skip the body if it is listed in a group. Place an unplaced body first on the page, then append the remaining unplaced fields after the listed items in field order. When `page` isn't set, include every field not placed in an earlier step, in field order, with the body at its own position.
 
 For each key, `source` is `"explicit"` when the setting provides that key and `"default"` otherwise.
+
+`notShown` lists each header part that `editorLayout.header` names and the header leaves out, as `{ item, reason }`. It is absent when there is nothing to report, so it adds nothing to most responses or to the manifest. The reason says what is missing and what would work:
+
+| Part                                                                | Reason                                                                                                                       |
+| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `terms:tags`, when no taxonomy has that name                        | `There is no taxonomy named "tags". This collection has: category, tag.`                                                     |
+| `terms:tag`, when that taxonomy doesn't apply to the collection     | `The taxonomy "tag" isn't assigned to this collection. Add the collection to that taxonomy's collections to show its terms.` |
+| `terms`, when no taxonomy applies to the collection                 | `This collection has no taxonomies. Add it to a taxonomy's collections to show its terms.`                                   |
+| `terms:tag`, stored next to `terms`                                 | `"terms" already shows every taxonomy.`                                                                                      |
+| `readingTime`, when a Portable Text field exists but isn't the body | `This collection has no body to measure. Set editorLayout.body to its Portable Text field: description.`                     |
+| `readingTime`, when there is no Portable Text field                 | `This collection has no body to measure. Add a Portable Text field named "content".`                                         |
+| `readingTime`, when `body` is `false`                               | `This collection has no body, because editorLayout.body is false.`                                                           |
 
 The resolver ignores anything it can't use: a name that fails a check, an unknown key, a repeated group ID, or an unknown item shape. A field inside an unknown item shows on the page. This keeps the editor working when an older Worker deletes a field during a deploy, when a write fails partway on D1 (where the registry has no real transaction), or when a later version stored an item shape this version doesn't support.
 
@@ -248,7 +264,7 @@ The resolver ignores anything it can't use: a name that fails a check, an unknow
 
 The server validates only the keys sent in the request, checking them against the collection's fields and the stored values of the remaining keys. Unsent keys stay untouched in storage, including unknown keys or item shapes from a later version. Validation also skips unknown stored items. To move a field between places, send both keys in one write.
 
-Validation accepts `terms` whether or not the collection has a taxonomy, and accepts `terms:<taxonomy>` whether or not that taxonomy exists or belongs to the collection. Seeds rely on this because they set the layout before creating taxonomies. Validation also accepts `readingTime` without a body. The resolver drops each part while it doesn't apply.
+Validation accepts `terms` whether or not the collection has a taxonomy, and accepts `terms:<taxonomy>` whether or not that taxonomy exists or belongs to the collection. Seeds rely on this because they set the layout before creating taxonomies. Validation also accepts `readingTime` without a body. While a part doesn't apply, the resolver leaves it out of the header and says why in `notShown`, both in the response to the write and in every later read. The part shows as soon as it applies.
 
 Collection creation rejects `editorLayout` because the fields don't exist yet; create omits `titleField` for the same reason. Both the create and update body schemas declare `editorLayout` and `resolvedEditorLayout` so the server raises explicit validation errors instead of stripping those keys as unknown.
 
@@ -268,9 +284,10 @@ Three other writes keep the stored setting valid:
 | Unknown field               | `editorLayout.panel "featurd" is not a field on "posts" (fields: title, excerpt, content)`                                                                                   |
 | Type a place doesn't accept | `editorLayout.panel cannot include "gallery": rich text, blocks and repeater fields need the page's width (got "repeater")`                                                  |
 | Title outside the header    | `editorLayout.panel cannot include "title": it is the title field and always shows in the header`                                                                            |
+| Header part elsewhere       | `editorLayout.page cannot include "terms:tag": header parts show only in the header, and the settings panel already has the entry's terms, bylines and date`                 |
 | Body in a group             | `editorLayout.page group "intro" cannot include "content": the body can't be in a group`                                                                                     |
 | Wrong body type             | `editorLayout.body "layout" must be a Portable Text field (got "blocks")`                                                                                                    |
-| Unknown item                | `editorLayout.panel item 1 is not a field slug or a group`                                                                                                                   |
+| Unknown item                | `editorLayout.panel item 1 is not a field slug or a group like {"id":"inventory","label":"Inventory","fields":["sku","stock"]}`                                              |
 | Overlapping terms           | `editorLayout.header lists "terms" and "terms:tag"; "terms" already includes every taxonomy`                                                                                 |
 | One field in two places     | `"excerpt" is in both editorLayout.header and editorLayout.panel; a field can have only one place`                                                                           |
 | Repeated item               | `editorLayout.panel lists "client" twice`                                                                                                                                    |
@@ -283,9 +300,9 @@ Three other writes keep the stored setting valid:
 
 **MCP.** `schema_update_collection` accepts `editorLayout` under the same rules. Both `schema_get_collection` and `schema_update_collection` always return `resolvedEditorLayout`, and include `editorLayout` when set. The tool description states the rule in [Guidance for agents](#guidance-for-agents).
 
-**CLI.** `emdash schema update <collection>` is a new command that calls the update endpoint, accepting `--editor-layout <json>` and `--title-field <slug>`. `emdash schema get` prints `editorLayout` and `resolvedEditorLayout`. Because an older server ignores `editorLayout` and still returns 200, the command fails with `This site's EmDash version does not support editor layouts.` if the response has no `resolvedEditorLayout`.
+**CLI.** `emdash schema update <collection>` is a new command that calls the update endpoint, accepting `--editor-layout <json>` and `--title-field <slug>`. `emdash schema get` prints `editorLayout` and `resolvedEditorLayout`. Both print a warning for each entry in `notShown`. Because an older server ignores `editorLayout` and still returns 200, the command fails with `This site's EmDash version does not support editor layouts.` if the response has no `resolvedEditorLayout`.
 
-**Seed files.** A seed collection accepts `editorLayout`, validated against the collection's declared fields using the same rules. Applying a seed sets `editorLayout` after the fields exist, in the same step that sets `titleField` and `dateField`. A seed that declares `editorLayout` replaces the collection's whole layout setting, including when updating an existing collection. A seed that omits `editorLayout` leaves the setting unchanged. When set, `emdash export-seed` writes `editorLayout` without items that fail the resolver's checks so the exported seed validates.
+**Seed files.** A seed collection accepts `editorLayout`, validated against the collection's declared fields using the same rules. When the seed declares taxonomies, validation also resolves the layout against them and warns about each header part that wouldn't show. Applying a seed sets `editorLayout` after the fields exist, in the same step that sets `titleField` and `dateField`. A seed that declares `editorLayout` replaces the collection's whole layout setting, including when updating an existing collection. A seed that omits `editorLayout` leaves the setting unchanged. When set, `emdash export-seed` writes `editorLayout` without items that fail the resolver's checks so the exported seed validates.
 
 **Transfer.** The transfer format's collection record gains an optional `editorLayout`, written when the setting is set.
 
@@ -385,7 +402,7 @@ The `building-emdash-site` skill, the seed file reference and the MCP tool descr
 
 > List in `header` what the entry's own page shows above the body, in the same order, using field slugs and the header parts `terms`, `terms:<taxonomy>`, `bylines`, `publishedAt` and `readingTime`. Keep the body and the rest of that page's content on the page. Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. When you change the template, update the layout in the same change.
 
-The guidance also tells agents to confirm a write by checking that the response includes `resolvedEditorLayout`, because a site on an older version accepts the call and ignores the setting.
+The guidance also says that the settings panel always holds the entry's terms, bylines and date, so an agent knows where the ones it leaves out of `header` went. It tells agents to read `resolvedEditorLayout` after a write: `notShown` explains what didn't show, and a site on an older version returns no `resolvedEditorLayout`. The skill works through one template for each kind of page: an article, a landing page, and a product or project.
 
 The `emdash-cli` skill documents `schema update`. The `creating-plugins` skill says that a field widget must fit a 320px column and honour `minimal`.
 
@@ -414,7 +431,7 @@ On write, a server rejects unknown keys and item shapes; on read, it ignores the
 
 - A `string` or `slug` title renders as a heading with no box or label, the body loses its visible label, and the toolbar is pinned to the top of the column.
 - A `text` field named `excerpt` and an `image` field named `featured_image` move into the header, in the blog template's order.
-- The entry's terms, bylines, publication date and reading time show in the header when the entry has them.
+- In a collection with either of those fields, the entry's terms, bylines, publication date and reading time show in the header when the entry has them. In any other collection, the header shows the entry's terms and the title.
 - In a collection without a Portable Text `content` field, a Portable Text field named `body` gains the body treatment: the outline, word count and document styling.
 - The revision view lists the header's fields first.
 - In Content Types, the field list shows the Header, Page and Settings panel areas, and dragging arranges the editor instead of changing field order.
@@ -471,10 +488,10 @@ In the editor, the header fetches the entry's terms using the same query keys as
 
 ## Verification
 
-- **Resolver unit tests.** Cover each shipped collection shape in a table: blog, starter and portfolio collections (with the headers their seeds declare), default-seed Posts and Pages, marketing-template Pages, fixtures with a body named `body`, and a collection with no title or body. Add rows for a header without the title, `terms` with `terms:tag`, `terms:<taxonomy>` for a taxonomy the collection doesn't have, `readingTime` without a body, a default header field listed in `panel`, a group holding the body, an empty group, a repeated group ID, a stale name, a wrong type, a field no list places, an unplaced body, an unknown key, and an item shape from a later version.
+- **Resolver unit tests.** Cover each shipped collection shape in a table: blog, starter and portfolio collections (with the headers their seeds declare), default-seed Posts and Pages, marketing-template Pages, fixtures with a body named `body`, a post with only one of `excerpt` and `featured_image`, fields with those names and other types, and a collection with no title or body. Add rows for a header without the title, `terms` with `terms:tag`, `terms:<taxonomy>` for a taxonomy the collection doesn't have, `readingTime` without a body, a default header field listed in `panel`, a group holding the body, an empty group, a repeated group ID, a stale name, a wrong type, a field no list places, an unplaced body, an unknown key, and an item shape from a later version. Each reason in `notShown` has a row, and a default header never reports one.
 - **Core tests on SQLite and PostgreSQL.** A layout round-trips through the update and get endpoints. Each key merges, `null` resets a key, and `editorLayout: null` clears the setting. A write sending one key succeeds even while another stored key holds a stale name. Moving a field between places in one write succeeds, while sending only one of the two keys fails with the two-places error. Each error in the table returns its message. Deleting a field, changing its type and setting `titleField` prune the setting, and deleting a group's last field removes the group. `listColumns` and `quickCreate` survive a layout write, and the layout survives an `admin` write.
-- **Seed tests.** A seed with a layout validates, applies after its fields, and round-trips through `export-seed` (which omits stale names). A seed naming an undeclared field fails validation, while one naming `terms:tag` before its taxonomy exists passes. The blog, starter and portfolio seeds declare the headers their pages show.
-- **MCP and CLI tests.** `schema_update_collection` and `emdash schema update` set a layout, the read-back matches, and a failed write returns the full message.
+- **Seed tests.** A seed with a layout validates, applies after its fields, and round-trips through `export-seed` (which omits stale names). A seed naming an undeclared field fails validation, while one naming `terms:tag` before its taxonomy exists passes. A seed that declares `tag` and names `terms:tags` passes with a warning. The blog, starter and portfolio seeds declare the headers their pages show.
+- **MCP and CLI tests.** `schema_update_collection` and `emdash schema update` set a layout, the read-back matches, and a failed write returns the full message. A header part that doesn't show is named with its reason in the write's response and in a later read, and assigning the missing taxonomy makes it show.
 - **Admin component tests.** Header items render in the listed order. The title, header text and header image render without visible labels while keeping their accessible names. Consecutive property rows form one block, a terms part next to them becomes a labelled row, and consecutive bylines, date and reading time share one line. Pressing Enter in the title focuses the next header field or the body. Empty header fields show their placeholders, and header parts follow the two emptiness rules. Groups render with headings on the page and as their own sections in the panel. Details is absent when the panel has no ungrouped fields.
 - **Content Types tests.** Dragging a field between areas sends one update with both keys. Adding and removing header parts works for each kind. Creating and renaming a group work, removing a group keeps its fields in the area, a group with an Arabic label gets `group_1`, and renaming keeps the ID. Field order is unchanged after any arrangement.
 - **Personal layout tests.** A saved order without the layout sections shows them after Publish without changing the position of any other section. A hidden layout section shows in a collection where it holds a required field and stays hidden where it doesn't. A hidden Taxonomies section shows when the header's terms link reveals it.
@@ -510,7 +527,8 @@ There is no feature flag. The editor layout applies to every collection once the
 ## Drawbacks
 
 - Every site sees a different editor after upgrading, on a minor release.
-- The default header follows the blog template. A site whose template orders its header differently sees the blog order until an admin or agent sets `header`.
+- The default header for posts follows the blog template. A site whose template orders its header differently sees the blog order until an admin or agent sets `header`.
+- The default tells posts from pages by the field names `excerpt` and `featured_image`. A collection of posts that uses other names gets the shorter header until an admin or agent sets `header`.
 - Nothing checks that `header` matches the template. A template change has to update `header` in the same change.
 - Once Content Types or an agent sets `header`, it stops following the default. Any taxonomy assigned to the collection later won't appear in the header until someone adds it.
 - The title always shows in the header, even for templates that show it only in the page's `<title>`, such as the marketing template.
