@@ -93,7 +93,7 @@ The tags come after the body, so they stay out of `header`. Editors assign them 
 }
 ```
 
-The title always shows in the header, even when the page doesn't show it. The default header adds nothing else to a page without an `excerpt` or `featured_image` field, except its terms when it has a taxonomy.
+The title always shows in the header, even when the page doesn't show it. Without an `excerpt` or `featured_image` field, the default header adds only the entry's terms. When the collection has a taxonomy that the page doesn't show, set `"header": ["title"]` too.
 
 **Product or project.** The template shows a photo, name and price, then a rich text `description`, then a `specs` repeater. `sku` and `stock` are internal.
 
@@ -114,7 +114,7 @@ These rules apply to every layout:
 Check the layout before you report it done:
 
 - **In a seed**, run `npx emdash seed seed/seed.json --validate`. It rejects a layout that names an undeclared field, and warns about a header part that won't show.
-- **On a running site**, set the layout with `schema_update_collection` (MCP) or `npx emdash schema update <collection> --editor-layout '<json>'`, then read `resolvedEditorLayout` in the response. It lists where every field shows. `notShown` lists each header part that doesn't show, with the reason: `terms:tags` when the taxonomy is named `tag`, a taxonomy that isn't assigned to the collection, or `readingTime` without a body. A site on an older version returns no `resolvedEditorLayout` and ignores the setting.
+- **On a running site**, set the layout with `schema_update_collection` (MCP) or `npx emdash schema update <collection> --editor-layout '<json>'`, then read `resolvedEditorLayout` in the response. It lists where every field shows. `notShown` lists each header part that doesn't show, with the reason: `terms:tags` when the taxonomy is named `tag`, a taxonomy that isn't assigned to the collection, or `readingTime` without a body. To assign a taxonomy to the collection, add the collection to the taxonomy's `collections` in the seed. On a running site, send the full list with `taxonomy_update` (MCP) or `PUT /_emdash/api/taxonomies/<name>`. A site on an older version returns no `resolvedEditorLayout` and ignores the setting.
 - To undo a layout, set `editorLayout` to `null`. The collection returns to the default layout.
 
 ### Slug Rules
