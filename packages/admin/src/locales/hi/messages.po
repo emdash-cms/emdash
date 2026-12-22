@@ -426,7 +426,7 @@ msgstr "{0, plural, one {# वीडियो जोड़ें} other {# व�
 #. placeholder {0}: createdIds.length
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:469
 msgid "{0, plural, one {Added # item} other {Added # items}}"
-msgstr ""
+msgstr "{0, plural, one {# आइटम जोड़ा गया} other {# आइटम जोड़े गए}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5140
@@ -679,7 +679,7 @@ msgstr "{0} में से {completedCount} अपलोड पूरे ह�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:84
 msgid "{completedPurges, plural, one {Cache invalidation failed after # purge request already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.} other {Cache invalidation failed after # purge requests already completed. Earlier purges remain cleared; avoid repeating broad refreshes unless needed.}}"
-msgstr ""
+msgstr "{completedPurges, plural, one {# पर्ज रिक्वेस्ट पूरी होने के बाद कैश इनवैलिडेशन विफल हो गया। पहले के पर्ज साफ़ रहेंगे; ज़रूरत न हो तो बड़े पैमाने पर बार-बार रिफ़्रेश न करें।} other {# पर्ज रिक्वेस्ट पूरी होने के बाद कैश इनवैलिडेशन विफल हो गया। पहले के पर्ज साफ़ रहेंगे; ज़रूरत न हो तो बड़े पैमाने पर बार-बार रिफ़्रेश न करें।}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -705,11 +705,11 @@ msgstr "{count, plural, one {# आइटम} other {# आइटम}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:653
 msgid "{count, plural, one {# selected} other {# selected}}"
-msgstr ""
+msgstr "{count, plural, one {# चयनित} other {# चयनित}}"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:663
 msgid "{count, plural, one {Add # item} other {Add # items}}"
-msgstr ""
+msgstr "{count, plural, one {# आइटम जोड़ें} other {# आइटम जोड़ें}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:201
@@ -796,7 +796,7 @@ msgstr "{label} · वर्शन {versionNumber}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
 msgid "{label} (dark mode)"
-msgstr ""
+msgstr "{label} (डार्क मोड)"
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -818,11 +818,11 @@ msgstr "{label} हमेशा दिखाया जाता है"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:226
 msgid "{label} is at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} शीर्ष स्तर पर है, {count} में से स्थान {position}।"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:222
 msgid "{label} is inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} {parent} के अंदर है, {count} में से स्थान {position}।"
 
 #. placeholder {0}: newIndex + 1
 #. placeholder {1}: images.length
@@ -1121,7 +1121,7 @@ msgstr "{sent, plural, one {# उपयोगकर्ता को ईमेल
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:15
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "{siteName} व्यवस्थापक"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1153,7 +1153,7 @@ msgstr "{subLabel} ({label}, आइटम {position})"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:305
 msgid "{taxonomyLabel} · {termLabel}"
-msgstr ""
+msgstr "{taxonomyLabel} · {termLabel}"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
@@ -1369,7 +1369,7 @@ msgstr "404 एरर्स"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "404 लॉगिंग बंद है"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -1434,7 +1434,7 @@ msgstr "इस लेबल से नाम नहीं बनाया जा
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:134
 msgid "A new version of EmDash is ready"
-msgstr ""
+msgstr "EmDash का नया वर्शन तैयार है"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -1610,7 +1610,7 @@ msgstr "{0} के लिए एक्शन"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:482
 msgid "Actions for {label}"
-msgstr ""
+msgstr "{label} के लिए एक्शन"
 
 #: packages/admin/src/components/ContentList.tsx:1668
 #: packages/admin/src/components/ContentList.tsx:1867
@@ -1693,7 +1693,7 @@ msgstr "अपने कंटेंट पर श्रेय देने क�
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:149
 msgid "Add a URL or pick a page to turn this heading into a link."
-msgstr ""
+msgstr "इस शीर्षक को लिंक में बदलने के लिए URL जोड़ें या कोई पेज चुनें।"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:468
 msgid "Add another byline"
@@ -1701,11 +1701,11 @@ msgstr "एक और बायलाइन जोड़ें"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another heading"
-msgstr ""
+msgstr "एक और शीर्षक जोड़ें"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:574
 msgid "Add another link"
-msgstr ""
+msgstr "एक और लिंक जोड़ें"
 
 #: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
@@ -1822,7 +1822,7 @@ msgstr "नीचे आइटम जोड़ें"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:494
 msgid "Add item inside"
-msgstr ""
+msgstr "अंदर आइटम जोड़ें"
 
 #: packages/admin/src/components/BlockListField.tsx:897
 msgid "Add item to {label}"
@@ -1832,7 +1832,7 @@ msgstr "{label} में आइटम जोड़ें"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:497
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:662
 msgid "Add items"
-msgstr ""
+msgstr "आइटम जोड़ें"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:4070
 #: packages/admin/src/components/PortableTextEditor.tsx:4902
@@ -1864,7 +1864,7 @@ msgstr "एक या ज़्यादा लिंक बटन जोड़�
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Add pages, posts, categories, or links to build this menu."
-msgstr ""
+msgstr "यह मेनू बनाने के लिए पेज, पोस्ट, श्रेणियाँ या लिंक जोड़ें।"
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:202
 msgid "Add Passkey"
@@ -1916,7 +1916,7 @@ msgstr "शब्द जोड़ें"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:630
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:632
 msgid "Add to"
-msgstr ""
+msgstr "इसमें जोड़ें"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
@@ -2116,13 +2116,13 @@ msgstr "सभी"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:319
 msgid "All {0}"
-msgstr ""
+msgstr "सभी {0}"
 
 #: packages/admin/src/components/menus/menu-item-target.ts:297
 #: packages/admin/src/components/menus/use-link-suggestions.ts:168
 #: packages/admin/src/components/menus/use-link-suggestions.ts:310
 msgid "All {label}"
-msgstr ""
+msgstr "सभी {label}"
 
 #: packages/admin/src/components/ContentList.tsx:1142
 #: packages/admin/src/components/ContentList.tsx:1148
@@ -2231,7 +2231,7 @@ msgstr "जब किसी एंट्री पर कोई बायला�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:288
 msgid "Also refresh pages tagged <0>all</0>"
-msgstr ""
+msgstr "<0>all</0> टैग वाले पेज भी रिफ़्रेश करें"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:472
 msgid "Also requested, but not available to your role:"
@@ -3049,15 +3049,15 @@ msgstr "सी++"
 #: packages/admin/src/components/settings/CacheSettings.tsx:250
 #: packages/admin/src/router.tsx:3403
 msgid "Cache"
-msgstr ""
+msgstr "कैश"
 
 #: packages/admin/src/router.tsx:3402
 msgid "Cache Settings"
-msgstr ""
+msgstr "कैश सेटिंग्स"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:148
 msgid "Caching is not configured on this site"
-msgstr ""
+msgstr "इस साइट पर कैशिंग कॉन्फ़िगर नहीं है"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:143
 #: packages/admin/src/components/ContentTypeEditor.tsx:586
@@ -3166,7 +3166,7 @@ msgstr "रद्द किया गया। {label} वापस {count} म�
 
 #: packages/admin/src/components/menus/MenuTree.tsx:262
 msgid "Cancelled. {label} is back where it was."
-msgstr ""
+msgstr "रद्द किया गया। {label} वापस अपनी जगह पर है।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:357
 msgid "Cancelling…"
@@ -3262,7 +3262,7 @@ msgstr "बदलें कि बायलाइन इस जानकार�
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:126
 msgid "Change how this item shows in the menu."
-msgstr ""
+msgstr "बदलें कि यह आइटम मेनू में कैसे दिखता है।"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
@@ -3270,7 +3270,7 @@ msgstr "छवि बदलें"
 
 #: packages/admin/src/components/menus/LinkField.tsx:87
 msgid "Change link"
-msgstr ""
+msgstr "लिंक बदलें"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
@@ -4309,7 +4309,7 @@ msgstr "टोकन कॉपी करें"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:153
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
 msgid "Copy update command"
-msgstr ""
+msgstr "अपडेट कमांड कॉपी करें"
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:334
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:335
@@ -4352,7 +4352,7 @@ msgstr "{pluralLower} लोड नहीं किए जा सके।"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:17
 msgid "adminShell.loadFailed"
-msgstr ""
+msgstr "{siteName} लोड नहीं हो सका। दोबारा कोशिश करने के लिए पेज रीलोड करें।"
 
 #: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
@@ -4461,7 +4461,7 @@ msgstr "आयात योजना लोड नहीं की जा सक
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:595
 msgid "Couldn't load this list."
-msgstr ""
+msgstr "यह सूची लोड नहीं हो सकी।"
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4493,7 +4493,7 @@ msgstr "आयात योजना फिर से लोड नहीं क
 
 #: packages/admin/src/components/MenuEditor.tsx:197
 msgid "Couldn’t save the new order"
-msgstr ""
+msgstr "नया क्रम सहेजा नहीं जा सका"
 
 #: packages/admin/src/lib/api/admin-layout.ts:278
 msgid "Couldn't save your sidebars"
@@ -4850,7 +4850,7 @@ msgstr "तटकर क्षेत्र"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:217
 msgid "Custom link"
-msgstr ""
+msgstr "कस्टम लिंक"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
@@ -5766,11 +5766,11 @@ msgstr "{label} को {count} में से स्थान {position} प�
 
 #: packages/admin/src/components/menus/MenuTree.tsx:225
 msgid "Dropped {label} at the top level, position {position} of {count}."
-msgstr ""
+msgstr "{label} को शीर्ष स्तर पर छोड़ा गया, {count} में से स्थान {position}।"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:221
 msgid "Dropped {label} inside {parent}, position {position} of {count}."
-msgstr ""
+msgstr "{label} को {parent} के अंदर छोड़ा गया, {count} में से स्थान {position}।"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:275
 #: packages/admin/src/components/settings/LayoutList.tsx:443
@@ -5975,7 +5975,7 @@ msgstr "मेनू एडिट करें"
 
 #: packages/admin/src/components/menus/EditMenuItemDialog.tsx:125
 msgid "Edit menu item"
-msgstr ""
+msgstr "मेनू आइटम एडिट करें"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
@@ -6103,7 +6103,7 @@ msgstr "एडिटर साइडबार अनुभाग"
 
 #: packages/admin/src/components/FieldEditor.tsx:1819
 msgid "Editors can select a second image for each image in the text, which the site shows in dark mode."
-msgstr ""
+msgstr "एडिटर टेक्स्ट की हर छवि के लिए एक दूसरी छवि चुन सकते हैं, जिसे साइट डार्क मोड में दिखाती है।"
 
 #: packages/admin/src/components/FieldEditor.tsx:1749
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -6212,11 +6212,11 @@ msgstr "EmDash {0}"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:171
 msgid "EmDash caches refreshed"
-msgstr ""
+msgstr "EmDash कैश रिफ़्रेश हो गए"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:72
 msgid "EmDash content and chrome caches were refreshed, but refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "EmDash कंटेंट और क्रोम कैश रिफ़्रेश हो गए, लेकिन \"all\" टैग वाले पेज रिफ़्रेश नहीं हो सके। सिर्फ़ \"all\" टैग को दोबारा आज़माने के लिए फिर से कोशिश करें।"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:145
 msgid "EmDash couldn’t join this entry yet and keeps trying every few seconds."
@@ -6307,7 +6307,7 @@ msgstr "रीडायरेक्ट {0} चालू करें"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:294
 msgid "Enable this if your route cache rules add the \"all\" tag to every page."
-msgstr ""
+msgstr "अगर आपके राउट कैश रूल हर पेज में \"all\" टैग जोड़ते हैं, तो इसे सक्षम करें।"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6415,7 +6415,7 @@ msgstr "कोई संख्या दर्ज करें।"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:213
 msgid "Enter a path starting with /."
-msgstr ""
+msgstr "/ से शुरू होने वाला पथ दर्ज करें।"
 
 #: packages/admin/src/components/menus/menu-item-form.ts:16
 #: packages/admin/src/components/Redirects.tsx:89
@@ -7388,7 +7388,7 @@ msgstr "प्लगइन स्थापित करने में अस�
 
 #: packages/admin/src/lib/api/settings.ts:186
 msgid "Failed to invalidate cache"
-msgstr ""
+msgstr "कैश इनवैलिडेट करने में विफल"
 
 #: packages/admin/src/lib/api/users.ts:168
 msgid "Failed to invite user"
@@ -7555,7 +7555,7 @@ msgstr "बायलाइन फ़ील्ड उपयोग को पढ�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:200
 msgid "Failed to refresh path"
-msgstr ""
+msgstr "पथ रिफ़्रेश करने में विफल"
 
 #: packages/admin/src/router.tsx:3727
 msgid "Failed to register {slug}"
@@ -8375,7 +8375,7 @@ msgstr "हेडर"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:218
 #: packages/admin/src/components/menus/menu-item-target.ts:293
 msgid "Heading"
-msgstr ""
+msgstr "शीर्षक"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
@@ -8870,7 +8870,7 @@ msgstr "टर्म और बायलाइन आयात किए जा 
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:125
 msgid "In menu"
-msgstr ""
+msgstr "मेनू में"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
@@ -8904,7 +8904,7 @@ msgstr "कॉलम की चौड़ाई बढ़ाएँ"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:516
 msgid "Indent"
-msgstr ""
+msgstr "इंडेंट"
 
 #: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
@@ -9097,11 +9097,11 @@ msgstr "अमान्य पोर्ट"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:256
 msgid "Invalidate every collection, site setting, menu, taxonomy, and widget area cache."
-msgstr ""
+msgstr "हर कलेक्शन, साइट सेटिंग, मेनू, वर्गीकरण और विजेट क्षेत्र का कैश इनवैलिडेट करें।"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:305
 msgid "Invalidate one exact URL path (both with and without a trailing slash)."
-msgstr ""
+msgstr "एक सटीक URL पथ इनवैलिडेट करें (आखिरी स्लैश के साथ और उसके बिना, दोनों)।"
 
 #: packages/admin/src/routes/users.tsx:132
 msgid "Invitation sent to {email}"
@@ -9259,7 +9259,7 @@ msgstr "आस्पेक्ट रेशियो बनाए रखें"
 
 #: packages/admin/src/components/menus/LinkField.tsx:289
 msgid "Keep current link"
-msgstr ""
+msgstr "मौजूदा लिंक रखें"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
@@ -9568,7 +9568,7 @@ msgstr "लिस्ट व्यू"
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:216
 #: packages/admin/src/components/menus/use-link-suggestions.ts:198
 msgid "Listing pages"
-msgstr ""
+msgstr "लिस्टिंग पेज"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9629,7 +9629,7 @@ msgstr "{pluralLower} लोड हो रहे हैं…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:16
 msgid "adminShell.loading"
-msgstr ""
+msgstr "{siteName} लोड हो रहा है..."
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9933,7 +9933,7 @@ msgstr "नियमावली"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:251
 msgid "Manually refresh cached pages after changes made outside EmDash."
-msgstr ""
+msgstr "EmDash के बाहर किए गए बदलावों के बाद कैश किए गए पेज खुद रिफ़्रेश करें।"
 
 #: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
@@ -10185,7 +10185,7 @@ msgstr "मेनू ({0})"
 
 #: packages/admin/src/components/MenuList.tsx:276
 msgid "Menus hold the links in your site's header, footer and sidebars. Create one, then add pages, posts and links to it."
-msgstr ""
+msgstr "मेनू में आपकी साइट के हेडर, फ़ूटर और साइडबार के लिंक होते हैं। एक मेनू बनाएँ, फिर उसमें पेज, पोस्ट और लिंक जोड़ें।"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:82
 msgid "Menus Manage"
@@ -10358,7 +10358,7 @@ msgstr "{0} को ऊपर ले जाएँ"
 
 #: packages/admin/src/components/menus/MenuTree.tsx:472
 msgid "Move {label}"
-msgstr ""
+msgstr "{label} को ले जाएँ"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:238
 #: packages/admin/src/components/menus/MenuTree.tsx:509
@@ -10612,7 +10612,7 @@ msgstr "नया {singularLower} नाम"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "नई 404 एरर रिकॉर्ड नहीं की जातीं, क्योंकि साइट कॉन्फ़िगरेशन में <0>notFoundLog: false</0> सेट है।"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
@@ -10698,7 +10698,7 @@ msgstr "नई वर्गीकरण"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:125
 msgid "New version"
-msgstr ""
+msgstr "नया वर्शन"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10825,7 +10825,7 @@ msgstr "अभी कोई बायलाइन नहीं"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:70
 msgid "No cache was configured to clear, and refreshing pages tagged \"all\" failed. Try again to retry only the \"all\" tag."
-msgstr ""
+msgstr "साफ़ करने के लिए कोई कैश कॉन्फ़िगर नहीं था, और \"all\" टैग वाले पेज रिफ़्रेश नहीं हो सके। सिर्फ़ \"all\" टैग को दोबारा आज़माने के लिए फिर से कोशिश करें।"
 
 #: packages/admin/src/components/revisions/change-labels.ts:163
 msgid "No changes"
@@ -11209,7 +11209,7 @@ msgstr "इस वातावरण के अनुकूल नहीं ह�
 
 #: packages/admin/src/components/menus/MenuItemRow.tsx:29
 msgid "Not found"
-msgstr ""
+msgstr "नहीं मिला"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:298
 msgid "Not loaded"
@@ -11245,11 +11245,11 @@ msgstr "इस महीने और कुछ शेड्यूल नही�
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:600
 msgid "Nothing here yet."
-msgstr ""
+msgstr "यहाँ अभी कुछ नहीं है।"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:599
 msgid "Nothing matches “{debouncedSearch}”."
-msgstr ""
+msgstr "“{debouncedSearch}” से कुछ मेल नहीं खाता।"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:547
 msgid "Nothing on this day."
@@ -11302,7 +11302,7 @@ msgstr "OAuth प्राधिकरण के लिए HTTPS की आव�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:164
 msgid "Object cache refreshed"
-msgstr ""
+msgstr "ऑब्जेक्ट कैश रिफ़्रेश हो गया"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
@@ -11403,7 +11403,7 @@ msgstr "नए टैब में {0} खोलें"
 
 #: packages/admin/src/components/menus/LinkField.tsx:26
 msgid "Open {name}"
-msgstr ""
+msgstr "{name} खोलें"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
@@ -11463,7 +11463,7 @@ msgstr "वर्डप्रेस प्रोफ़ाइल खोलें"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:51
 #: packages/admin/src/components/menus/MenuItemRow.tsx:64
 msgid "Opens in a new tab"
-msgstr ""
+msgstr "नए टैब में खुलता है"
 
 #: packages/admin/src/components/FieldEditor.tsx:1297
 #: packages/admin/src/components/FieldEditor.tsx:1723
@@ -11569,7 +11569,7 @@ msgstr "आपके ऑनलाइन वापस आते ही अन्�
 
 #: packages/admin/src/components/menus/MenuTree.tsx:523
 msgid "Outdent"
-msgstr ""
+msgstr "आउटडेंट"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:242
 #: packages/admin/src/lib/editor-sections.ts:38
@@ -11635,7 +11635,7 @@ msgstr "पेज संख्या"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:318
 msgid "Page path"
-msgstr ""
+msgstr "पेज पथ"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1615
@@ -11780,11 +11780,11 @@ msgstr "पथ"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:221
 msgid "Path cannot include a query string or fragment."
-msgstr ""
+msgstr "पथ में क्वेरी स्ट्रिंग या फ़्रैगमेंट नहीं हो सकता।"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:217
 msgid "Path must start with a single / (for example /blog)."
-msgstr ""
+msgstr "पथ एक ही / से शुरू होना चाहिए (जैसे /blog)।"
 
 #: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
@@ -11876,7 +11876,7 @@ msgstr "पीएचपी"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:499
 msgid "Pick from any source, then add them all at once."
-msgstr ""
+msgstr "किसी भी सोर्स से चुनें, फिर सबको एक साथ जोड़ें।"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:433
 msgid "Picked up {label}, position {position} of {count}."
@@ -12616,21 +12616,21 @@ msgstr "संदर्भित फ़ेविकॉन अनुपलब्�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:304
 msgid "Refresh a path"
-msgstr ""
+msgstr "एक पथ रिफ़्रेश करें"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:268
 msgid "Refresh all cached pages?"
-msgstr ""
+msgstr "कैश किए गए सभी पेज रिफ़्रेश करें?"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:244
 #: packages/admin/src/components/settings/CacheSettings.tsx:255
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Refresh all pages"
-msgstr ""
+msgstr "सभी पेज रिफ़्रेश करें"
 
 #: packages/admin/src/components/Settings.tsx:76
 msgid "Refresh cached pages and object cache entries"
-msgstr ""
+msgstr "कैश किए गए पेज और ऑब्जेक्ट कैश एंट्रीज़ रिफ़्रेश करें"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
@@ -12639,7 +12639,7 @@ msgstr "पेज रीफ़्रेश करें"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refresh path"
-msgstr ""
+msgstr "पथ रिफ़्रेश करें"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
@@ -12655,16 +12655,16 @@ msgstr "पृष्ठ को ताज़ा करें या पुनः 
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:193
 msgid "Refreshed {isolatedPath}"
-msgstr ""
+msgstr "{isolatedPath} रिफ़्रेश हो गया"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:156
 msgid "Refreshed pages tagged \"all\""
-msgstr ""
+msgstr "\"all\" टैग वाले पेज रिफ़्रेश हो गए"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:271
 #: packages/admin/src/components/settings/CacheSettings.tsx:343
 msgid "Refreshing…"
-msgstr ""
+msgstr "रिफ़्रेश हो रहा है…"
 
 #: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
@@ -12725,7 +12725,7 @@ msgstr "रिलीज़ नोट्स"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:21
 msgid "adminShell.reload"
-msgstr ""
+msgstr "रीलोड करें"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
 #: packages/admin/src/router.tsx:2618
@@ -13051,7 +13051,7 @@ msgstr "बदलें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
 msgid "Replace {darkLabel}"
-msgstr ""
+msgstr "{darkLabel} बदलें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
@@ -13070,7 +13070,7 @@ msgstr "डार्क मोड इमेज बदलें"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Replace dark mode variant"
-msgstr ""
+msgstr "डार्क मोड वेरिएंट बदलें"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
@@ -13367,7 +13367,7 @@ msgstr "पुन: प्रयास करें"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:270
 msgid "Retry \"all\" tag"
-msgstr ""
+msgstr "\"all\" टैग दोबारा आज़माएँ"
 
 #. placeholder {0}: job.file.name
 #. placeholder {0}: row.file.name
@@ -13557,7 +13557,7 @@ msgstr "रूट करने योग्य (Routable)"
 #: packages/admin/src/components/settings/CacheSettings.tsx:147
 #: packages/admin/src/components/settings/CacheSettings.tsx:186
 msgid "Route caching is not configured on this site"
-msgstr ""
+msgstr "इस साइट पर राउट कैशिंग कॉन्फ़िगर नहीं है"
 
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
@@ -13716,7 +13716,7 @@ msgstr "यहाँ कलेक्शन सहेजने से यह फ�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:261
 msgid "Saving content in EmDash already refreshes affected pages automatically. Use this after external database updates, migrations, or failed purges."
-msgstr ""
+msgstr "EmDash में कंटेंट सहेजने पर प्रभावित पेज पहले से ही अपने-आप रिफ़्रेश हो जाते हैं। इसे बाहरी डेटाबेस अपडेट, माइग्रेशन या विफल पर्ज के बाद इस्तेमाल करें।"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
@@ -14071,7 +14071,7 @@ msgstr "कुछ कलेक्शन के लिए खोज बंद क
 
 #: packages/admin/src/components/menus/LinkField.tsx:272
 msgid "Search your site, or enter a URL"
-msgstr ""
+msgstr "अपनी साइट में खोजें या URL दर्ज करें"
 
 #: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
@@ -14201,7 +14201,7 @@ msgstr "सेलेक्ट"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
 msgid "Select {darkLabel}"
-msgstr ""
+msgstr "{darkLabel} चुनें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5451
@@ -14274,7 +14274,7 @@ msgstr "कंटेंट चुनें"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 msgid "Select dark mode variant"
-msgstr ""
+msgstr "डार्क मोड वेरिएंट चुनें"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
@@ -14647,7 +14647,7 @@ msgstr "पुराने संस्करण दिखाएँ"
 
 #: packages/admin/src/components/menus/LinkField.tsx:274
 msgid "Show pages"
-msgstr ""
+msgstr "पेज दिखाएँ"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
@@ -15574,11 +15574,11 @@ msgstr "बिल्ड प्रोवेनंस इस रिलीज़ �
 #: packages/admin/src/components/settings/CacheSettings.tsx:93
 #: packages/admin/src/components/settings/CacheSettings.tsx:96
 msgid "The cache invalidation request failed."
-msgstr ""
+msgstr "कैश इनवैलिडेशन रिक्वेस्ट विफल रही।"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:80
 msgid "The cache invalidation request was rejected. Check the target and purge limits."
-msgstr ""
+msgstr "कैश इनवैलिडेशन रिक्वेस्ट अस्वीकार कर दी गई। लक्ष्य और पर्ज सीमाएँ जाँचें।"
 
 #: packages/admin/src/routes/calendar.tsx:330
 msgid "The calendar shows the first {maxEntries}, which end on {cutOffDay}."
@@ -16010,7 +16010,7 @@ msgstr "विषय-वस्तु"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:90
 msgid "Themes load this menu with getMenu(\"{0}\")"
-msgstr ""
+msgstr "थीम इस मेनू को getMenu(\"{0}\") से लोड करती हैं"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
@@ -16094,7 +16094,7 @@ msgstr "इसे वापस नहीं किया जा सकता"
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:269
 msgid "This clears EmDash content and chrome caches across the site and counts against your cache provider's purge rate limit."
-msgstr ""
+msgstr "इससे पूरी साइट में EmDash कंटेंट और क्रोम कैश साफ़ हो जाते हैं, और यह आपके कैश प्रोवाइडर की पर्ज रेट लिमिट में गिना जाता है।"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:441
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -16269,7 +16269,7 @@ msgstr "यह एक कस्टम अनुभाग है."
 
 #: packages/admin/src/components/menus/LinkField.tsx:320
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
-msgstr ""
+msgstr "यह {matchName} पेज के लिए टाइप किया गया URL है। पेज का URL बदलने पर यह काम करना बंद कर देगा।"
 
 #: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
@@ -16586,7 +16586,7 @@ msgstr "किसी आइटम को उठाने के लिए Space 
 
 #: packages/admin/src/components/menus/MenuTree.tsx:284
 msgid "To pick up an item, press Space. Use the up and down arrow keys to move it and the left and right arrow keys to change how deeply it is nested. Press Space again to drop it, or Escape to cancel."
-msgstr ""
+msgstr "किसी आइटम को उठाने के लिए Space दबाएँ। उसे ले जाने के लिए Up और Down Arrow कीज़ का, और वह कितना नेस्टेड है यह बदलने के लिए Left और Right Arrow कीज़ का उपयोग करें। उसे छोड़ने के लिए फिर से Space दबाएँ, या रद्द करने के लिए Escape दबाएँ।"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:498
 msgid "to select"
@@ -16647,7 +16647,7 @@ msgstr "शीर्ष"
 
 #: packages/admin/src/components/menus/AddMenuItemsDialog.tsx:431
 msgid "Top level"
-msgstr ""
+msgstr "शीर्ष स्तर"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:99
 msgid "Track content history"
@@ -17159,7 +17159,7 @@ msgstr "कंटेंट URL अपडेट किया जा रहा ह
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:112
 msgid "Updating guide"
-msgstr ""
+msgstr "अपडेट गाइड"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:489
 msgid "Updating the plan…"
@@ -17435,7 +17435,7 @@ msgstr "छोटे अक्षरों, संख्याओं और अ�
 
 #: packages/admin/src/components/menus/LinkField.tsx:329
 msgid "Use the page"
-msgstr ""
+msgstr "पेज का उपयोग करें"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1209
 msgid "Use URL"
@@ -18124,7 +18124,7 @@ msgstr "आपको इस एसेट को संपादित करन�
 
 #: packages/admin/src/components/settings/CacheSettings.tsx:78
 msgid "You do not have permission to invalidate the cache."
-msgstr ""
+msgstr "आपको कैश इनवैलिडेट करने की अनुमति नहीं है।"
 
 #: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
@@ -18198,7 +18198,7 @@ msgstr "आप ऑफ़लाइन हैं"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:138
 msgid "You're on <0>{current}</0>"
-msgstr ""
+msgstr "आप <0>{current}</0> पर हैं"
 
 #. placeholder {0}: window.location.host
 #: packages/admin/src/components/settings/GeneralSettings.tsx:399
