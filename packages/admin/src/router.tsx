@@ -182,6 +182,7 @@ import {
 } from "./lib/co-editing/types.js";
 import { canDuplicateEntry, canPublishEntry, entryEditAccess } from "./lib/content-permissions";
 import { describeContentValidationError } from "./lib/content-validation-errors";
+import { newEntryTaxonomies, settleNewEntryTerms, type NewEntryTerms } from "./lib/entry-terms.js";
 import { invalidateContentViews } from "./lib/invalidate-content-views.js";
 import { usePluginPage } from "./lib/plugin-context";
 import { getPluginBlocks } from "./lib/pluginBlocks";
@@ -982,12 +983,32 @@ function ContentNewPage() {
 	// Send the resolved picker locale so the new entry's locale matches
 	// the locale the byline picker was scoped to.
 	const createMutation = useMutation({
-		mutationFn: (data: {
+		mutationFn: async ({
+			terms = {},
+			...data
+		}: {
 			data: Record<string, unknown>;
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
-		}) => createContent(collection, { ...data, locale: pickerLocale }),
+			terms?: NewEntryTerms;
+		}) => {
+			const entry = await createContent(collection, {
+				...data,
+				locale: pickerLocale,
+				taxonomies: newEntryTaxonomies(terms, pickerLocale),
+			});
+			try {
+				await settleNewEntryTerms(queryClient, collection, entry, terms, pickerLocale);
+			} catch (error) {
+				toastManager.add({
+					title: t`Failed to set entry terms`,
+					description: error instanceof Error ? error.message : t`An error occurred`,
+					variant: "error",
+				});
+			}
+			return entry;
+		},
 		onSuccess: (result) => {
 			void invalidateContentViews(queryClient);
 			void navigate({
@@ -1047,6 +1068,7 @@ function ContentNewPage() {
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
+			terms?: NewEntryTerms;
 		}) => {
 			createMutation.mutate(payload);
 		},
