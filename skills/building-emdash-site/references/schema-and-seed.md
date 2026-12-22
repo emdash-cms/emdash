@@ -54,28 +54,68 @@ Collections define content types. Each collection becomes a database table (`ec_
 
 ### Editor Layout
 
-`editorLayout` arranges a collection's content editor. Every field shows in one place: the **header** (the title and what the entry's page shows above the body), the **page** (the body and the rest of the content), or the **settings panel** (what the entry's page doesn't show).
+`editorLayout` arranges a collection's content editor to match the page that renders one entry. Every field shows in one place: the **header** (the title and what the page shows above the body), the **page** (the body and the rest of the content), or the **settings panel** (what the page doesn't show).
+
+Read the template that renders one entry, such as `src/pages/posts/[slug].astro`, and write the layout from it:
+
+1. **`header`**: list what the template shows above the body, top to bottom. Use a field's slug for a field, and these parts for the rest:
+
+   | The template shows                     | Part          | Needs                                                                  |
+   | -------------------------------------- | ------------- | ---------------------------------------------------------------------- |
+   | One taxonomy, such as `data.terms.tag` | `terms:tag`   | The taxonomy's exact `name`, with this collection in its `collections` |
+   | Every taxonomy the collection has      | `terms`       | At least one taxonomy with this collection in its `collections`        |
+   | `data.bylines`                         | `bylines`     |                                                                        |
+   | `data.publishedAt`                     | `publishedAt` |                                                                        |
+   | A reading time computed from the body  | `readingTime` | A body                                                                 |
+
+2. **`body`**: the main Portable Text field. Leave the key out when that field is named `content` or `body`. Otherwise set it to the field's slug.
+3. **`page`**: leave the key out when the remaining fields already follow the page's order. Fields that no list places show on the page in field order.
+4. **`panel`**: list what the template doesn't show, such as flags, IDs, internal notes, and fields used only in listings or metadata. Put related fields in a group: `{ "id": "inventory", "label": "Inventory", "fields": ["sku", "stock"] }`.
+
+When you change the template, update the layout in the same change.
+
+**Article.** The template shows a hero image, categories, title, standfirst, bylines and date, then the body, then tags. `excerpt` appears only in listings and the meta description.
 
 ```json
-{
-	"slug": "projects",
-	"label": "Projects",
-	"editorLayout": {
-		"header": ["title", "summary", "client", "year", "terms:tag", "url", "featured_image"],
-		"panel": ["featured", { "id": "inventory", "label": "Inventory", "fields": ["sku", "stock"] }]
-	},
-	"fields": [ ... ]
+"editorLayout": {
+	"header": ["featured_image", "terms:category", "title", "subtitle", "bylines", "publishedAt"],
+	"panel": ["excerpt"]
 }
 ```
 
-Follow one rule when you write a layout. List in `header` what the entry's own page shows above the body, in the same order, using field slugs and the header parts `terms`, `terms:<taxonomy>`, `bylines`, `publishedAt` and `readingTime`. Keep the body and the rest of that page's content on the page. Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. When you change the template, update the layout in the same change.
+The tags come after the body, so they stay out of `header`. Editors assign them in the settings panel, which always holds the entry's terms, bylines, and publication date.
 
-- Read the template that renders one entry (such as `src/pages/posts/[slug].astro`) to find what shows above the body.
-- `header`, `page` and `panel` are lists. `page` and `panel` can hold groups: `{ "id", "label", "fields" }`, with an `id` in the field slug format. `body` names the Portable Text body field, or is `false`.
-- Every key is optional. Without `header`, the editor uses `terms`, the title, an `excerpt` text field, `bylines`, `publishedAt`, `readingTime` and a `featured_image` image field. Fields no list places show on the page.
-- The title always shows in the header. The header and panel don't accept `portableText`, `blocks` or `repeater` fields, and a field can't be in two places.
-- `npx emdash seed seed/seed.json --validate` reports a layout that names an undeclared field. `terms:<taxonomy>` is accepted before the taxonomy exists.
-- On a running site, set the layout with `schema_update_collection` (MCP) or `emdash schema update <collection> --editor-layout '<json>'`. Confirm the write by checking that the response includes `resolvedEditorLayout`; a site on an older version accepts the call and ignores the setting.
+**Landing page.** The template shows a stack of blocks from `sections` and uses `title` only in the browser tab. `campaign_code` is internal.
+
+```json
+"editorLayout": {
+	"panel": ["campaign_code"]
+}
+```
+
+The title always shows in the header, even when the page doesn't show it. Without an `excerpt` or `featured_image` field, the default header adds only the entry's terms. When the collection has a taxonomy that the page doesn't show, set `"header": ["title"]` too.
+
+**Product or project.** The template shows a photo, name and price, then a rich text `description`, then a `specs` repeater. `sku` and `stock` are internal.
+
+```json
+"editorLayout": {
+	"header": ["photo", "title", "price"],
+	"body": "description",
+	"panel": [{ "id": "inventory", "label": "Inventory", "fields": ["sku", "stock"] }]
+}
+```
+
+These rules apply to every layout:
+
+- Every key is optional. Without `header`, a collection with a `text` field named `excerpt` or an `image` field named `featured_image` gets `terms`, the title, `excerpt`, `bylines`, `publishedAt`, `readingTime` and `featured_image`. Any other collection gets `terms` and the title.
+- Listing a field in `page` or `panel` takes it out of the default header, so `{ "page": ["content", "excerpt"] }` is enough to move `excerpt` below the body. When `header` is set, change both keys to move a field.
+- A field can't be in two places. The header and panel don't accept `portableText`, `blocks` or `repeater` fields. Only `header` accepts header parts.
+
+Check the layout before you report it done:
+
+- **In a seed**, run `npx emdash seed seed/seed.json --validate`. It rejects a layout that names an undeclared field, and warns about a header part that won't show.
+- **On a running site**, set the layout with `schema_update_collection` (MCP) or `npx emdash schema update <collection> --editor-layout '<json>'`, then read `resolvedEditorLayout` in the response. It lists where every field shows. `notShown` lists each header part that doesn't show, with the reason: `terms:tags` when the taxonomy is named `tag`, a taxonomy that isn't assigned to the collection, or `readingTime` without a body. To assign a taxonomy to the collection, add the collection to the taxonomy's `collections` in the seed. On a running site, send the full list with `taxonomy_update` (MCP) or `PUT /_emdash/api/taxonomies/<name>`. A site on an older version returns no `resolvedEditorLayout` and ignores the setting.
+- To undo a layout, set `editorLayout` to `null`. The collection returns to the default layout.
 
 ### Slug Rules
 

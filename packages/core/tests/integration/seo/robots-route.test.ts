@@ -86,6 +86,49 @@ describe("robots.txt route", () => {
 		expect(body).toContain("Sitemap: https://example.com/sitemap.xml");
 	});
 
+	it.each([false, true])(
+		"allows search engines to fetch public media with disallowAiTraining=%s",
+		async (disallowAiTraining) => {
+			await setSiteSettings({ seo: { disallowAiTraining } }, db);
+			const body = await robots(db);
+
+			for (const agent of ["Googlebot", "Googlebot-Image", "Bingbot"]) {
+				for (const path of [
+					"/blog/a-post",
+					"/_emdash/api/media/file/01ABCDEF.png",
+					"/_emdash/api/media/file/imported/hero.jpg?w=640",
+				]) {
+					expect(isAllowed(body, agent, path), `${agent}: ${path}`).toBe(true);
+				}
+				for (const path of [
+					"/_emdash/admin",
+					"/_emdash/api/content/posts",
+					"/_emdash/api/media",
+					"/_emdash/api/media/upload",
+					"/_emdash/api/media/file-private/photo.png",
+				]) {
+					expect(isAllowed(body, agent, path), `${agent}: ${path}`).toBe(false);
+				}
+			}
+			expect(isAllowed(body, "GPTBot", "/_emdash/api/media/file/photo.png")).toBe(
+				!disallowAiTraining,
+			);
+		},
+	);
+
+	it.each([false, true])(
+		"preserves custom media restrictions with disallowAiTraining=%s",
+		async (disallowAiTraining) => {
+			await setSiteSettings(
+				{ seo: { robotsTxt: "User-agent: *\nDisallow: /_emdash/\n", disallowAiTraining } },
+				db,
+			);
+			const body = await robots(db);
+
+			expect(isAllowed(body, "Googlebot-Image", "/_emdash/api/media/file/photo.png")).toBe(false);
+		},
+	);
+
 	it("prefixes the default sitemap directive with the Astro base", async () => {
 		vi.stubEnv("BASE_URL", "/field-notes");
 		const body = await robots(db);

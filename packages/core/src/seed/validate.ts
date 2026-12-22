@@ -8,7 +8,11 @@ import { getI18nConfig, resolveConfiguredLocale } from "../i18n/config.js";
 import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
-import { applyEditorLayoutUpdate, type EditorLayoutField } from "../schema/editor-layout.js";
+import {
+	applyEditorLayoutUpdate,
+	resolveEditorLayout,
+	type EditorLayoutField,
+} from "../schema/editor-layout.js";
 import {
 	FIELD_TYPES,
 	isIndexableFieldType,
@@ -29,6 +33,23 @@ const MAX_SLUG_LENGTH = 63;
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 const REDIRECT_TYPES = new Set([301, 302, 307, 308]);
 const CRLF_PATTERN = /[\r\n]/;
+
+/** The names of the taxonomies a seed declares, split by whether they apply to a collection. */
+function seedTaxonomyNames(
+	seed: Partial<SeedFile>,
+	collection: string,
+): { taxonomies: string[]; otherTaxonomies: string[] } {
+	const declared: readonly unknown[] = Array.isArray(seed.taxonomies) ? seed.taxonomies : [];
+	const taxonomies: string[] = [];
+	const otherTaxonomies: string[] = [];
+	for (const taxonomy of declared) {
+		if (!isRecord(taxonomy) || typeof taxonomy.name !== "string") continue;
+		const applies =
+			Array.isArray(taxonomy.collections) && taxonomy.collections.includes(collection);
+		(applies ? taxonomies : otherTaxonomies).push(taxonomy.name);
+	}
+	return { taxonomies, otherTaxonomies };
+}
 
 /** Type guard for Record<string, unknown> */
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -300,15 +321,32 @@ export function validateSeed(
 									: [],
 							)
 						: [];
+					const titleField =
+						typeof collection.titleField === "string" ? collection.titleField : undefined;
 					const layout = applyEditorLayoutUpdate({
 						collection: collection.slug,
 						stored: undefined,
 						update: collection.editorLayout,
-						titleField:
-							typeof collection.titleField === "string" ? collection.titleField : undefined,
+						titleField,
 						fields: layoutFields,
 					});
-					if (!layout.ok) errors.push(`${prefix}: ${layout.message}`);
+					if (layout.ok) {
+						const { notShown = [] } = resolveEditorLayout({
+							titleField,
+							editorLayout: layout.value ?? undefined,
+							fields: layoutFields,
+							...seedTaxonomyNames(seed, collection.slug),
+						});
+						for (const { item, reason } of notShown) {
+							// Without declared taxonomies, the site's own can still make a terms part show.
+							if (item.startsWith("terms") && !Array.isArray(seed.taxonomies)) continue;
+							warnings.push(
+								`${prefix}.editorLayout.header: "${item}" won't show, going by this seed alone. ${reason}`,
+							);
+						}
+					} else {
+						errors.push(`${prefix}: ${layout.message}`);
+					}
 				}
 
 				// Validate fields

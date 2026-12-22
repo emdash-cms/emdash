@@ -571,7 +571,7 @@ export function PublishActions({
 					}
 					className={
 						compact
-							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-0 max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
+							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-max max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
 							: undefined
 					}
 					loading={isPending}
@@ -582,7 +582,7 @@ export function PublishActions({
 					{compact ? (
 						<>
 							<span className="@max-2xl/editor-bar:hidden">{publishLabel}</span>
-							<span className="hidden min-w-0 truncate @max-2xl/editor-bar:inline">{t`Publish`}</span>
+							<span className="hidden min-w-0 truncate max-sm:max-w-32 @max-2xl/editor-bar:inline">{t`Publish`}</span>
 							<CaretDown aria-hidden="true" className="absolute end-2 size-4 sm:hidden" />
 						</>
 					) : (
@@ -1032,17 +1032,6 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 		);
 	}
 
-	const slugInput = (
-		<Input
-			dir="ltr"
-			label={t`Slug`}
-			data-settings-field="slug"
-			value={slug}
-			onChange={(event) => onSlugChange(event.target.value)}
-			placeholder="my-post-slug"
-		/>
-	);
-
 	return (
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
@@ -1085,6 +1074,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 														<div
 															data-emdash-outside="publishedAt"
 															data-settings-field="publishedAt"
+															data-reveal-field=""
 														>
 															<dt className="sr-only">{t`Publication date`}</dt>
 															<dd>
@@ -1205,14 +1195,21 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 							{t`URL & language`}
 						</Text>
 						<div className="grid gap-4">
-							{room ? (
-								<div data-co-editing-field="slug" className="relative">
-									{slugInput}
-									<FieldPresence room={room} field="slug" />
-								</div>
-							) : (
-								slugInput
-							)}
+							<div
+								data-reveal-field=""
+								data-co-editing-field={room ? "slug" : undefined}
+								className="relative"
+							>
+								<Input
+									dir="ltr"
+									label={t`Slug`}
+									data-settings-field="slug"
+									value={slug}
+									onChange={(event) => onSlugChange(event.target.value)}
+									placeholder="my-post-slug"
+								/>
+								{room && <FieldPresence room={room} field="slug" />}
+							</div>
 							{contentLocale ? (
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-1.5">

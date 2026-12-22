@@ -664,9 +664,33 @@ describe("collection editor layout tools", () => {
 		const collection = extractJson<Record<string, unknown>>(read);
 		expect(collection.editorLayout).toBeUndefined();
 		expect(collection.resolvedEditorLayout).toMatchObject({
-			header: ["title", "bylines", "publishedAt", "readingTime"],
+			header: ["title"],
 			page: ["summary", "client", "featured", "content"],
 		});
+	});
+
+	it("names a header part that doesn't show, with the reason, in the write and a later read", async () => {
+		const resolvedEditorLayout = {
+			header: ["title"],
+			notShown: [
+				{
+					item: "terms:tags",
+					reason: 'There is no taxonomy named "tags", and this collection has none.',
+				},
+			],
+		};
+		const updated = await harness.client.callTool({
+			name: "schema_update_collection",
+			arguments: { slug: "projects", editorLayout: { header: ["terms:tags", "title"] } },
+		});
+		expect(updated.isError, extractText(updated)).toBeFalsy();
+		expect(extractJson<{ item: unknown }>(updated).item).toMatchObject({ resolvedEditorLayout });
+
+		const read = await harness.client.callTool({
+			name: "schema_get_collection",
+			arguments: { slug: "projects" },
+		});
+		expect(extractJson(read)).toMatchObject({ resolvedEditorLayout });
 	});
 
 	it("returns the full validation message when a write fails", async () => {

@@ -3,7 +3,7 @@ import * as React from "react";
 import type { EditorialThread } from "../../lib/api/editorial-threads.js";
 import type { RoomEditing } from "../../lib/co-editing/types.js";
 import { cn } from "../../lib/utils.js";
-import { FieldCommentsButton } from "../editorial/FieldCommentsButton.js";
+import { FieldCommentsButton, type FieldCommentsPlace } from "../editorial/FieldCommentsButton.js";
 import { FieldPresence } from "../presence/FieldPresence.js";
 import { RequiredFieldMessage } from "../RequiredFieldError.js";
 
@@ -13,6 +13,8 @@ export interface FieldFrameComments {
 	activeThreadId: string | null;
 	onOpen: (threadId: string) => void;
 	onStart: () => void;
+	/** Where the frame draws the control. `field` leaves it to the field, which draws it inside. */
+	place: FieldCommentsPlace | "field";
 }
 
 /**
@@ -21,12 +23,22 @@ export interface FieldFrameComments {
  */
 export type FieldLabelMode = "control" | "hidden" | "row";
 
-/** A row label's grid: label and control side by side in a wide header, stacked in a narrow one. */
-export const PROPERTY_ROW =
-	"grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-1 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
+/** Property rows, closer together where each keeps to one line. */
+export const PROPERTY_LIST = "grid gap-3 @md/header:gap-0.5";
 
-/** A row label: up to two lines, level with the first line of its control. */
-export const PROPERTY_LABEL = "line-clamp-2 py-1 text-kumo-subtle [overflow-wrap:anywhere]";
+/** A row's grid: label and control side by side in a wide header, stacked in a narrow one. */
+export const PROPERTY_ROW =
+	"grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-0.5 text-base leading-5 @md/header:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]";
+
+/** A row label's cell, whose first line is level with the control's. */
+export const PROPERTY_LABEL_CELL =
+	"relative flex min-w-0 items-start @md/header:min-h-8 @md/header:py-1.5";
+
+/** A row label: up to two lines. */
+export const PROPERTY_LABEL = "line-clamp-2 text-kumo-subtle [overflow-wrap:anywhere]";
+
+/** A row control's cell. Stacked, it reaches out by the control's own inset, so its text starts under the label. */
+export const PROPERTY_CONTROL_CELL = "-mx-2 min-w-0 @md/header:mx-0";
 
 const FieldScopeContext = React.createContext<React.RefObject<HTMLDivElement | null> | null>(null);
 
@@ -81,13 +93,14 @@ export function FieldFrame({
 	const errorMessage = error ? (
 		<RequiredFieldMessage id={fieldFrameErrorId(name)}>{error}</RequiredFieldMessage>
 	) : null;
-	const commentsButton = comments && (
+	const commentsButton = comments && comments.place !== "field" && (
 		<FieldCommentsButton
 			label={comments.label}
 			threads={comments.threads}
 			activeThreadId={comments.activeThreadId}
 			onOpen={comments.onOpen}
 			onStart={comments.onStart}
+			place={comments.place}
 		/>
 	);
 	const presence = room ? <FieldPresence room={room} field={name} /> : null;
@@ -95,7 +108,7 @@ export function FieldFrame({
 	if (labelMode === "row") {
 		const row = (
 			<div className={PROPERTY_ROW}>
-				<div className="relative flex min-h-8 min-w-0 items-start pe-7">
+				<div className={PROPERTY_LABEL_CELL}>
 					<span
 						id={fieldFrameLabelId(name)}
 						dir="auto"
@@ -105,18 +118,17 @@ export function FieldFrame({
 						{label}
 					</span>
 					{required && (
-						<span aria-hidden="true" className="shrink-0 py-1 text-kumo-subtle">
+						<span aria-hidden="true" className="shrink-0 text-kumo-subtle">
 							*
 						</span>
 					)}
-					{commentsButton}
 					{presence}
 				</div>
-				<div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
+				<div className={cn(PROPERTY_CONTROL_CELL, "grid grid-cols-[minmax(0,1fr)] gap-2")}>
 					<fieldset disabled={disabled} className="contents">
 						{children}
 					</fieldset>
-					{errorMessage}
+					{errorMessage && <div className="px-2">{errorMessage}</div>}
 				</div>
 			</div>
 		);
@@ -132,6 +144,7 @@ export function FieldFrame({
 				) : (
 					row
 				)}
+				{commentsButton}
 			</div>
 		);
 	}
@@ -152,20 +165,37 @@ export function FieldFrame({
 	return (
 		<div
 			data-editorial-field={name}
-			data-field-comments={comments ? "" : undefined}
-			className={cn(comments && "group/field relative", !room && spaced, className)}
+			className={cn(
+				comments && "group/field relative",
+				// Holds the text area's margins, so the field's box is its lines.
+				labelMode === "hidden" && "flow-root",
+				!room && spaced,
+				className,
+			)}
 		>
-			{commentsButton}
+			{comments?.place === "label" && commentsButton}
 			<fieldset disabled={disabled} className="contents">
 				{room ? (
-					<div ref={scope} data-co-editing-field={name} className={cn("relative", spaced)}>
+					<div
+						ref={scope}
+						data-co-editing-field={name}
+						className={cn("relative", labelMode === "hidden" && "flow-root", spaced)}
+					>
 						<FieldScopeContext.Provider value={scope}>{content}</FieldScopeContext.Provider>
-						{presence}
+						{/* A field with no label row has its first line there, so the names sit above it. */}
+						{labelMode === "hidden" ? (
+							<div className="pointer-events-none absolute inset-x-0 bottom-full h-lh">
+								{presence}
+							</div>
+						) : (
+							presence
+						)}
 					</div>
 				) : (
 					content
 				)}
 			</fieldset>
+			{comments?.place !== "label" && commentsButton}
 		</div>
 	);
 }

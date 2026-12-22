@@ -4,11 +4,23 @@ import { useLingui } from "@lingui/react/macro";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 
-import type { HeaderBlock, HeaderMetaPart } from "../../lib/editor-layout.js";
+import {
+	headerGap,
+	type HeaderBlock,
+	type HeaderGap,
+	type HeaderMetaPart,
+	headerRuleIndex,
+} from "../../lib/editor-layout.js";
 import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
 import { cn } from "../../lib/utils.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
-import { PROPERTY_LABEL, PROPERTY_ROW } from "./FieldFrame.js";
+import {
+	PROPERTY_CONTROL_CELL,
+	PROPERTY_LABEL,
+	PROPERTY_LABEL_CELL,
+	PROPERTY_LIST,
+	PROPERTY_ROW,
+} from "./FieldFrame.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
 
@@ -20,6 +32,8 @@ export interface HeaderByline {
 export interface EditorLayoutHeaderProps {
 	blocks: readonly HeaderBlock[];
 	renderField: (field: string, role: HeaderFieldRole) => React.ReactNode;
+	/** The content's direction, which the header reads in whatever the admin's is. */
+	dir: "ltr" | "rtl";
 	collection: string;
 	entryId?: string;
 	entryLocale?: string;
@@ -36,6 +50,54 @@ export interface EditorLayoutHeaderProps {
 
 const CHIP = "h-6 w-auto max-w-full px-2 text-[13px] font-normal";
 
+const GAP: Record<HeaderGap, string> = { 8: "mt-2", 12: "mt-3", 16: "mt-4", 24: "mt-6" };
+
+function blockKey(block: HeaderBlock, index: number): string {
+	switch (block.kind) {
+		case "title":
+		case "lead":
+		case "image":
+			return `${block.kind}:${block.field}`;
+		case "terms":
+			return `terms:${block.taxonomy ?? ""}:${index}`;
+		default:
+			return `${block.kind}:${index}`;
+	}
+}
+
+const NONE_EMPTY: ReadonlySet<string> = new Set();
+
+/**
+ * The keys of the blocks that draw nothing, such as a terms line without terms. Only a block's
+ * own component knows, so this reads what it rendered.
+ */
+function useEmptyBlocks(
+	headerRef: React.RefObject<HTMLDivElement | null>,
+	blocks: readonly HeaderBlock[],
+): ReadonlySet<string> {
+	const [empty, setEmpty] = React.useState(NONE_EMPTY);
+	React.useLayoutEffect(() => {
+		const elements = [
+			...(headerRef.current?.querySelectorAll<HTMLElement>(":scope > [data-header-block]") ?? []),
+		];
+		const read = () => {
+			const next = elements.flatMap((element) =>
+				element.hasChildNodes() ? [] : [element.dataset.headerBlock ?? ""],
+			);
+			setEmpty((current) =>
+				current.size === next.length && next.every((key) => current.has(key))
+					? current
+					: new Set(next),
+			);
+		};
+		read();
+		const observer = new MutationObserver(read);
+		for (const element of elements) observer.observe(element, { childList: true });
+		return () => observer.disconnect();
+	}, [headerRef, blocks]);
+	return empty;
+}
+
 /**
  * The header: the title and what the template's page shows above the body, in that order. A
  * field always shows because the header is its only place; a part shows only when it has a
@@ -44,6 +106,7 @@ const CHIP = "h-6 w-auto max-w-full px-2 text-[13px] font-normal";
 export function EditorLayoutHeader({
 	blocks,
 	renderField,
+	dir,
 	collection,
 	entryId,
 	entryLocale,
@@ -55,62 +118,82 @@ export function EditorLayoutHeader({
 	onReveal,
 }: EditorLayoutHeaderProps) {
 	const terms = { collection, entryId, entryLocale, defaultLocale, onReveal };
+	const headerRef = React.useRef<HTMLDivElement>(null);
+	const empty = useEmptyBlocks(headerRef, blocks);
+	const drawn = blocks.filter((block, index) => !empty.has(blockKey(block, index)));
+	const ruleIndex = headerRuleIndex(drawn.map((block) => block.kind));
+
+	const renderBlock = (block: HeaderBlock) => {
+		switch (block.kind) {
+			case "title":
+			case "lead":
+			case "image":
+				return renderField(block.field, block.kind);
+			case "properties":
+				return (
+					<div className={PROPERTY_LIST}>
+						{block.rows.map((row) =>
+							row.kind === "field" ? (
+								<React.Fragment key={row.field}>
+									{renderField(row.field, "property")}
+								</React.Fragment>
+							) : (
+								<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} {...terms} />
+							),
+						)}
+					</div>
+				);
+			case "terms":
+				return <TermsLine taxonomy={block.taxonomy} {...terms} />;
+			case "meta":
+				return (
+					<MetaLine
+						parts={block.parts}
+						bylines={bylines}
+						bylinesLinked={bylinesLinked}
+						date={date}
+						bodyEditor={bodyEditor}
+						onReveal={onReveal}
+					/>
+				);
+		}
+	};
+
 	return (
 		<div
+			ref={headerRef}
+			dir={dir}
 			data-emdash-editor-header=""
-			className="@container/header grid grid-cols-[minmax(0,1fr)] gap-4"
+			className="@container/header grid grid-cols-[minmax(0,1fr)]"
 		>
 			{blocks.map((block, index) => {
-				switch (block.kind) {
-					case "title":
-					case "lead":
-					case "image":
-						return (
-							<React.Fragment key={block.field}>
-								{renderField(block.field, block.kind)}
-							</React.Fragment>
-						);
-					case "properties":
-						return (
-							<div key={`properties:${index}`} className="grid gap-0.5">
-								{block.rows.map((row) => {
-									if (row.kind === "field") {
-										return (
-											<React.Fragment key={row.field}>
-												{renderField(row.field, "property")}
-											</React.Fragment>
-										);
-									}
-									return (
-										<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} {...terms} />
-									);
-								})}
-							</div>
-						);
-					case "terms":
-						return (
-							<TermsLine
-								key={`terms:${block.taxonomy ?? ""}:${index}`}
-								taxonomy={block.taxonomy}
-								{...terms}
-							/>
-						);
-					case "meta":
-						return (
-							<MetaLine
-								key={`meta:${index}`}
-								parts={block.parts}
-								bylines={bylines}
-								bylinesLinked={bylinesLinked}
-								date={date}
-								bodyEditor={bodyEditor}
-								onReveal={onReveal}
-							/>
-						);
-				}
+				const key = blockKey(block, index);
+				const place = drawn.indexOf(block);
+				const above = drawn[place - 1];
+				return (
+					<React.Fragment key={key}>
+						{place > 0 && place === ruleIndex && <HeaderRule />}
+						<div
+							data-header-block={key}
+							className={cn(
+								"empty:hidden",
+								block.kind === "terms" && "flex flex-wrap items-center gap-1.5",
+								above && GAP[headerGap(above.kind, block.kind)],
+							)}
+						>
+							{renderBlock(block)}
+						</div>
+					</React.Fragment>
+				);
 			})}
+			{ruleIndex === drawn.length && <HeaderRule />}
 		</div>
 	);
+}
+
+/** Closes the header's text, above the image that ends it or the page. */
+function HeaderRule() {
+	return <hr className="mt-6 border-kumo-line" />;
 }
 
 interface TermsSource {
@@ -169,12 +252,17 @@ function TermsRow({
 	if (label === undefined) return null;
 	return (
 		<div className={PROPERTY_ROW} role="group" aria-labelledby={labelId}>
-			<div className="flex min-h-8 min-w-0 items-start">
+			<div className={PROPERTY_LABEL_CELL}>
 				<span id={labelId} dir="auto" title={label} className={PROPERTY_LABEL}>
 					{label}
 				</span>
 			</div>
-			<div className="flex min-h-8 min-w-0 flex-wrap items-center gap-1.5 px-2 py-1">
+			<div
+				className={cn(
+					PROPERTY_CONTROL_CELL,
+					"flex min-h-8 flex-wrap items-center gap-1.5 px-2 py-1",
+				)}
+			>
 				{entryTerms.length > 0 ? (
 					<TermChips terms={entryTerms} onReveal={onReveal} />
 				) : entryId === undefined ? (
@@ -195,27 +283,11 @@ function TermsRow({
 	);
 }
 
-/** One line of chips for the entry's terms in `taxonomy`, or in every taxonomy when null, shown only when it has any. */
+/** The chips of the entry's terms in `taxonomy`, or in every taxonomy when null. */
 function TermsLine({ taxonomy, ...source }: TermsSource & { taxonomy: string | null }) {
-	const taxonomies = useApplicableTaxonomies(
-		source.collection,
-		source.entryLocale,
-		source.defaultLocale,
-	)
-		.map((candidate) => candidate.name)
-		.filter((name) => taxonomy === null || name === taxonomy);
-	const [counts, setCounts] = React.useState<Record<string, number>>({});
-	const report = React.useCallback((name: string, count: number) => {
-		setCounts((current) => (current[name] === count ? current : { ...current, [name]: count }));
-	}, []);
-	const shown = taxonomies.some((name) => (counts[name] ?? 0) > 0);
-	return (
-		<div className={cn("flex flex-wrap items-center gap-1.5", !shown && "hidden")}>
-			{taxonomies.map((name) => (
-				<TaxonomyChips key={name} taxonomy={name} onCount={report} {...source} />
-			))}
-		</div>
-	);
+	return useApplicableTaxonomies(source.collection, source.entryLocale, source.defaultLocale)
+		.filter(({ name }) => taxonomy === null || name === taxonomy)
+		.map(({ name }) => <TaxonomyChips key={name} taxonomy={name} {...source} />);
 }
 
 function TaxonomyChips({
@@ -224,17 +296,16 @@ function TaxonomyChips({
 	entryId,
 	entryLocale,
 	onReveal,
-	onCount,
-}: TermsSource & { taxonomy: string; onCount: (taxonomy: string, count: number) => void }) {
+}: TermsSource & { taxonomy: string }) {
 	const entryTerms = useEntryTerms(collection, entryId, taxonomy, entryLocale);
-	React.useEffect(
-		() => onCount(taxonomy, entryTerms.length),
-		[entryTerms.length, onCount, taxonomy],
-	);
 	return <TermChips terms={entryTerms} onReveal={onReveal} />;
 }
 
-/** Consecutive bylines, date and reading time on one line, each shown only when it has a value. */
+/**
+ * Consecutive bylines, date and reading time on one line, each shown only when it has a value.
+ * Reading time turns up with the first word typed, so on its own it never starts the line, which
+ * would push the page down. A line made only of reading time keeps its height instead.
+ */
 function MetaLine({
 	parts,
 	bylines,
@@ -252,6 +323,10 @@ function MetaLine({
 }) {
 	const { t, i18n } = useLingui();
 	const minutes = useEditorMetrics(parts.includes("readingTime") ? bodyEditor : null).readingTime;
+	const starts = parts.some(
+		(part) => (part === "bylines" && bylines.length > 0) || (part === "publishedAt" && date),
+	);
+	if (!starts && parts.some((part) => part !== "readingTime")) return null;
 	const items: { key: string; node: React.ReactNode }[] = [];
 	for (const part of parts) {
 		if (part === "bylines" && bylines.length > 0) {
@@ -274,7 +349,7 @@ function MetaLine({
 							type="button"
 							variant="ghost"
 							size="xs"
-							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-sm font-normal text-kumo-default"
+							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-base leading-5 font-normal text-kumo-default"
 							onClick={() => onReveal("bylines")}
 						>
 							<span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">
@@ -300,10 +375,10 @@ function MetaLine({
 						type="button"
 						variant="ghost"
 						size="xs"
-						className="h-7 px-1 text-sm font-normal text-kumo-subtle"
+						className="h-7 px-1 text-base leading-5 font-normal text-kumo-subtle"
 						onClick={() => onReveal("publishedAt")}
 					>
-						{date.scheduled ? t`Scheduled for ${formatted}` : formatted}
+						<bdi>{date.scheduled ? t`Scheduled for ${formatted}` : formatted}</bdi>
 					</Button>
 				),
 			});
@@ -311,18 +386,18 @@ function MetaLine({
 			items.push({
 				key: part,
 				node: (
-					<span className="px-1 tabular-nums">
+					<bdi className="px-1 tabular-nums">
 						{plural(minutes, { one: "# min read", other: "# min read" })}
-					</span>
+					</bdi>
 				),
 			});
 		}
 	}
-	if (items.length === 0) return null;
 	return (
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.
-		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip text-sm text-kumo-subtle [overflow-clip-margin:2px]">
+		// The padding leaves room for a focus ring at either edge.
+		<div className="-ms-1.5 -me-0.5 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip px-0.5 text-base leading-5 text-kumo-subtle">
 			{items.map((item, index) => (
 				<span key={item.key} className="relative flex min-w-0 items-center">
 					{index > 0 && (

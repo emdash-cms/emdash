@@ -456,6 +456,13 @@ export const resolvedEditorLayoutSchema = z
 			panel: editorLayoutSourceSchema,
 			body: editorLayoutSourceSchema,
 		}),
+		notShown: z
+			.array(z.object({ item: z.string(), reason: z.string() }))
+			.optional()
+			.meta({
+				description:
+					"Header parts that editorLayout lists but that don't show, with the reason. Absent when they all show.",
+			}),
 	})
 	.meta({ id: "ResolvedEditorLayout" });
 

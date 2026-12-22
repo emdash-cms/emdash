@@ -24,6 +24,7 @@ describe("emdash schema update", () => {
 	let db: Kysely<Database>;
 	let stdout: string;
 	let errors: string[];
+	let warnings: string[];
 
 	beforeEach(async () => {
 		db = await setupTestDatabase();
@@ -41,6 +42,7 @@ describe("emdash schema update", () => {
 
 		stdout = "";
 		errors = [];
+		warnings = [];
 		vi.stubEnv("EMDASH_TOKEN", "");
 		vi.stubEnv("EMDASH_HEADERS", "");
 		vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
@@ -49,6 +51,9 @@ describe("emdash schema update", () => {
 		});
 		vi.spyOn(consola, "error").mockImplementation((message: unknown) => {
 			errors.push(String(message));
+		});
+		vi.spyOn(consola, "warn").mockImplementation((message: unknown) => {
+			warnings.push(String(message));
 		});
 		vi.spyOn(consola, "success").mockImplementation(() => {});
 		vi.spyOn(process, "exit").mockImplementation((code) => {
@@ -119,6 +124,23 @@ describe("emdash schema update", () => {
 		stdout = "";
 		expect(await cli("get", "projects")).toBeUndefined();
 		expect(JSON.parse(stdout)).toMatchObject({ editorLayout, resolvedEditorLayout });
+	});
+
+	it("warns about a header part that doesn't show, after an update and in schema get", async () => {
+		const warning =
+			"\"readingTime\" doesn't show in the editor's header. This collection has no body, because editorLayout.body is false.";
+		const layout = JSON.stringify({ header: ["title", "readingTime"], body: false });
+
+		expect(await cli("update", "projects", "--editor-layout", layout)).toBeUndefined();
+		expect(warnings).toEqual([warning]);
+
+		warnings = [];
+		expect(await cli("get", "projects")).toBeUndefined();
+		expect(warnings).toEqual([warning]);
+
+		warnings = [];
+		expect(await cli("update", "projects", "--editor-layout", '{"body":null}')).toBeUndefined();
+		expect(warnings).toEqual([]);
 	});
 
 	it("clears the setting with null", async () => {

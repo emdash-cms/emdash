@@ -511,6 +511,26 @@ describe("ContentEditor fields in a room", () => {
 	});
 });
 
+describe("ContentEditor's direction in a room", () => {
+	it("follows the room's title where the site configures no content language", async () => {
+		const fake = createRoom({ title: "My Post", summary: "", slug: "my-post" });
+		await renderEditor(fake.room, {
+			item: makeItem({ locale: "en" }),
+			manifest: {
+				...layoutManifest(resolvedLayout({ title: "title", header: ["title", "summary"] })),
+				contentLocale: { defaultLocale: "en", implicit: true },
+			},
+		});
+		const direction = () =>
+			getComputedStyle(document.querySelector("[data-emdash-editor-header]")!).direction;
+		await expect.poll(direction).toBe("ltr");
+
+		fake.remote({ title: "مرحبا" });
+
+		await expect.poll(direction).toBe("rtl");
+	});
+});
+
 describe("ContentEditor auto-slug in a room", () => {
 	it("derives the slug while it is empty or still the title's own", async () => {
 		const fake = createRoom({ title: "", summary: "", slug: null });

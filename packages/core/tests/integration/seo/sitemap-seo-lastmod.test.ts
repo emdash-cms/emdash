@@ -186,6 +186,18 @@ describeEachDialect("sitemap SEO lastmod", (dialect) => {
 		});
 	});
 
+	it("normalizes a timestamp with an hour-only UTC offset", async () => {
+		const post = await publishedPost();
+		await sql`UPDATE ec_post SET updated_at = ${"2024-01-01 03:00:00.123456-07"} WHERE id = ${post.id}`.execute(
+			ctx.db,
+		);
+
+		expect(await sitemapDates()).toEqual({
+			entryUpdatedAt: "2024-01-01T10:00:00.123Z",
+			indexLastmod: "2024-01-01T10:00:00.123Z",
+		});
+	});
+
 	it("does not advance the lastmod for unchanged or empty SEO input", async () => {
 		const post = await publishedPost();
 		vi.useFakeTimers({ toFake: ["Date"] });

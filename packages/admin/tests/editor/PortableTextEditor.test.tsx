@@ -6,6 +6,7 @@
  * toolbar behaviour, focus modes, and editor lifecycle.
  */
 
+import { screen as domScreen } from "@testing-library/react";
 import { TableMap } from "@tiptap/pm/tables";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
@@ -1453,6 +1454,34 @@ describe("Portable Text ↔ ProseMirror conversion", () => {
 		expect(textContent.trim()).toBe("");
 	});
 
+	it("reads in the given direction until the text has a letter, then in the text's own", async () => {
+		const direction = (element: Element) => getComputedStyle(element).direction;
+		await render(<PortableTextEditor value={[]} emptyDir="rtl" />);
+		const pm = await waitForEditor();
+		expect(direction(pm)).toBe("rtl");
+
+		await userEvent.click(pm);
+		await userEvent.keyboard("2026 ");
+		await expect.poll(() => pm.textContent).toContain("2026");
+		expect(direction(pm)).toBe("rtl");
+
+		await userEvent.keyboard("Hello");
+		await expect.poll(() => direction(pm)).toBe("ltr");
+
+		await userEvent.keyboard("{Backspace>5/}");
+		await expect.poll(() => direction(pm)).toBe("rtl");
+	});
+
+	it("reads in its surroundings' direction while empty, when not given one", async () => {
+		await render(
+			<div dir="rtl">
+				<PortableTextEditor value={[]} />
+			</div>,
+		);
+		const pm = await waitForEditor();
+		expect(getComputedStyle(pm).direction).toBe("rtl");
+	});
+
 	it("teaches writing and slash commands in the default placeholder", async () => {
 		await render(<PortableTextEditor value={[]} />);
 		const pm = await waitForEditor();
@@ -2275,10 +2304,6 @@ describe("Code block copy action", () => {
 				.element(screen.getByRole("button", { name: "Set language (current: JavaScript)" }))
 				.toBeInTheDocument();
 			const copyButton = screen.getByRole("button", { name: "Copy code" });
-			const status = copyButton
-				.element()
-				.closest(".emdash-code-block-node")!
-				.querySelector('[role="status"]')!;
 			await expect.element(copyButton).toBeInTheDocument();
 			vi.useFakeTimers();
 			await copyButton.click();
@@ -2286,6 +2311,9 @@ describe("Code block copy action", () => {
 				expect(clipboardWrite).toHaveBeenCalledWith("const greeting = 'hello';");
 			});
 			await expect.element(screen.getByRole("button", { name: "Copy code" })).toBeInTheDocument();
+			const status = await vi.waitFor(() =>
+				domScreen.getByText("Copied", { selector: '[role="status"]' }),
+			);
 			await expect.element(status).toHaveTextContent("Copied");
 			await vi.advanceTimersByTimeAsync(1500);
 			await expect.element(status).toHaveTextContent("");
@@ -2322,15 +2350,15 @@ describe("Code block copy action", () => {
 				],
 			});
 			const copyButton = screen.getByRole("button", { name: "Copy code" }).element();
-			const status = copyButton
-				.closest(".emdash-code-block-node")!
-				.querySelector('[role="status"]')!;
 			copyButton.click();
 			await vi.waitFor(() => expect(clipboardWrite).toHaveBeenCalledTimes(1));
 			copyButton.click();
 			await vi.waitFor(() => expect(clipboardWrite).toHaveBeenCalledTimes(2));
 
 			resolveSecond();
+			const status = await vi.waitFor(() =>
+				domScreen.getByText("Copied", { selector: '[role="status"]' }),
+			);
 			await expect.element(status).toHaveTextContent("Copied");
 			rejectFirst(new DOMException("Denied", "NotAllowedError"));
 			await vi.waitFor(() => expect(status.textContent).toBe("Copied"));

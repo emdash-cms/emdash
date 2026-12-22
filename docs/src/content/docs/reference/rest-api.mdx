@@ -170,7 +170,7 @@ The operation ID is stable within the generated contract and is commonly used as
 | A key set to `null` | That key is removed, and its default applies again |
 | `editorLayout: null` | The whole setting is removed |
 
-The server validates only the keys sent, against the collection's fields and the stored values of the other keys. To move a field between places, send both keys in one request. The following request moves `excerpt` from the header to the settings panel:
+The server validates only the keys sent, against the collection's fields and the stored values of the other keys. Listing a field in `page` or `panel` takes it out of the default header. When `header` is set, send both keys to move a field between places. The following request sets the header and moves `excerpt` from it to the settings panel:
 
 ```json
 { "editorLayout": { "header": ["title", "featured_image"], "panel": ["excerpt"] } }
@@ -193,7 +193,23 @@ Every response that returns a collection includes `editorLayout` when it is set.
 }
 ```
 
-`title` and `body` are `null` when the collection has none. `source` says whether each key comes from the setting (`explicit`) or its default. `resolvedEditorLayout` is read-only; sending it fails with `INVALID_EDITOR_LAYOUT`. A site on a version without editor layouts ignores `editorLayout` and returns no `resolvedEditorLayout`, so check for it to confirm a write.
+`title` and `body` are `null` when the collection has none. `source` says whether each key comes from the setting (`explicit`) or its default. `resolvedEditorLayout` is read-only; sending it fails with `INVALID_EDITOR_LAYOUT`.
+
+A header part that the collection can't show yet is saved, because a taxonomy or a body can be added later. `resolvedEditorLayout` then leaves the part out of `header` and lists it in `notShown` with the reason. The following response is for a header with `terms:tags` on a site whose taxonomy is named `tag`:
+
+```json
+{
+  "header": ["title"],
+  "notShown": [
+    {
+      "item": "terms:tags",
+      "reason": "There is no taxonomy named \"tags\". This collection has: category, tag."
+    }
+  ]
+}
+```
+
+`notShown` is absent when everything in `editorLayout.header` shows. A site on a version without editor layouts ignores `editorLayout` and returns no `resolvedEditorLayout`.
 
 ### Editorial comments
 

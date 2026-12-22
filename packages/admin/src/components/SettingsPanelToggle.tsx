@@ -32,7 +32,7 @@ function writeSettingsPanelChoice(choice: PanelChoice): void {
 	} catch {}
 }
 
-type ConstraintControl = Element & {
+export type ConstraintControl = Element & {
 	readonly willValidate: boolean;
 	readonly validity: ValidityState;
 	reportValidity(): boolean;
@@ -43,7 +43,7 @@ function isConstraintControl(element: Element): element is ConstraintControl {
 }
 
 /** The control the browser reports first on submit. Reads `validity` only, so it fires no `invalid` event. */
-function firstInvalidControl(form: HTMLFormElement): ConstraintControl | null {
+export function firstInvalidControl(form: HTMLFormElement): ConstraintControl | null {
 	for (const element of form.elements) {
 		if (isConstraintControl(element) && element.willValidate && !element.validity.valid) {
 			return element;

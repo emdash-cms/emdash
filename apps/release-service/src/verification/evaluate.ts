@@ -19,6 +19,7 @@ import {
 	type ProvenanceVerifier,
 	type VerifiedRecordContext,
 } from "@emdash-cms/registry-verification/records";
+import { repositoryUrlsMatch } from "@emdash-cms/registry-verification/repository";
 import { base64url } from "jose";
 
 import type { VerifyReleaseInput } from "../../../release-verifier/src/verify.js";
@@ -348,9 +349,12 @@ function reportBackedVerifier(
 				input.reference.checksum !== report.provenance.checksum ||
 				input.reference.predicateType !== report.provenance.predicateType ||
 				report.provenance.predicateType !== SLSA_PROVENANCE_V1 ||
-				input.reference.sourceRepository !== report.provenance.sourceRepository ||
+				!repositoryUrlsMatch(
+					input.reference.sourceRepository,
+					report.provenance.sourceRepository,
+				) ||
 				input.reference.builderId !== report.provenance.builderId ||
-				input.profileRepository !== report.provenance.sourceRepository
+				!repositoryUrlsMatch(input.profileRepository, report.provenance.sourceRepository)
 			) {
 				return {
 					success: false,

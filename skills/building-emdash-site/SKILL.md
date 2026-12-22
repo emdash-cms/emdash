@@ -15,7 +15,7 @@ These are the things that silently break sites. Know them before you start.
 
 2. **`entry.id` vs `entry.data.id` are different things.** `entry.id` is the slug, prefixed with the locale (`en/my-post`) for locales whose URLs are prefixed (use in URLs; `entry.data.slug` is the bare slug). `entry.data.id` is the database ULID (use for `getEntryTerms`, `Comments`, and other API calls that need the real ID). Mixing them up causes silent empty results.
 
-3. **Taxonomy names must match the seed exactly.** If your seed defines `"name": "category"`, you must query `getTerm("category", slug)` -- not `"categories"`. Wrong name = empty results, no error.
+3. **Taxonomy names must match the seed exactly.** If your seed defines `"name": "category"`, you must query `getTerm("category", slug)` -- not `"categories"`. Wrong name = empty results, no error. The same goes for `terms:category` in an `editorLayout`.
 
 4. **Register cache hints when Astro's cache is enabled.** Content queries return a `cacheHint`; pass it to `Astro.cache.set(cacheHint)`. Use `getSiteSettingsWithCacheHint()`, `getMenuWithCacheHint()`, `getTaxonomyTermsWithCacheHint()`, and `getWidgetAreaWithCacheHint()` when a cached route renders those values.
 
@@ -53,13 +53,15 @@ Read **[references/schema-and-seed.md](references/schema-and-seed.md)** for coll
 
 Read **[references/querying-and-rendering.md](references/querying-and-rendering.md)** for content queries, Portable Text rendering, the Image component, visual editing attributes, caching, and common page patterns (list, detail, taxonomy archive, RSS, search, 404).
 
+When you add or change the page that renders one entry, set the collection's `editorLayout` to match it, so editors see the same fields in the same order. Follow [Editor Layout](references/schema-and-seed.md#editor-layout), which has a worked example for an article, a landing page and a product.
+
 ### 4. Wire up site features
 
 Read **[references/site-features.md](references/site-features.md)** for site settings, navigation menus, taxonomies, widget areas, search, SEO meta, comments, and page contributions.
 
 ### 5. Create the seed file
 
-Write `seed/seed.json` with collections, fields, taxonomies, menus, widgets, and sample content. Give each collection an `editorLayout` whose `header` lists what its entry page shows above the body, in the same order; see [Editor Layout](references/schema-and-seed.md#editor-layout).
+Write `seed/seed.json` with collections, fields, taxonomies, menus, widgets, and sample content. Give each collection whose entry page differs from the default layout an [`editorLayout`](references/schema-and-seed.md#editor-layout), then run `npx emdash seed seed/seed.json --validate`.
 
 ### 6. Run and verify
 

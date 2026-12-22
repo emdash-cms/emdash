@@ -58,12 +58,14 @@ import {
 import { copyEditsText } from "../lib/co-editing/copy-edits.js";
 import {
 	useRemountKey,
+	useRoomFieldSelection,
 	useRoomFieldValue,
 	useRoomSaveState,
 	useRoomSelf,
 } from "../lib/co-editing/hooks.js";
 import { ListSaver } from "../lib/co-editing/outside-lists.js";
 import type { DraftCapture, RichTextBinding, RoomEditing } from "../lib/co-editing/types.js";
+import { contentDirection } from "../lib/content-direction.js";
 import {
 	boundReference,
 	checkSandboxedPatch,
@@ -152,6 +154,7 @@ import {
 	fieldFrameErrorId,
 	fieldFrameLabelId,
 	useFieldScope,
+	type FieldFrameComments,
 } from "./editor-layout/FieldFrame.js";
 import { HeaderLead, HeaderTitle } from "./editor-layout/HeaderControls.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
@@ -168,6 +171,7 @@ import {
 	SaveAttemptedContext,
 	useShowRequiredError,
 } from "./RequiredFieldError.js";
+import { bringIntoView, tintRevealed } from "./reveal.js";
 import { RevisionViewProvider } from "./revisions/revision-view-context.js";
 import { RevisionViewBar } from "./revisions/RevisionViewBar.js";
 import { RevisionViewCanvas } from "./revisions/RevisionViewCanvas.js";
@@ -183,7 +187,12 @@ import type {
 	EditorDraftResponse,
 } from "./SandboxedContentEditorPanel.js";
 import { adoptSavedSeoText, createSeoTextBridge, seoTextInput } from "./SeoPanel.js";
-import { SettingsPanelToggle, useSettingsPanel } from "./SettingsPanelToggle.js";
+import {
+	type ConstraintControl,
+	firstInvalidControl,
+	SettingsPanelToggle,
+	useSettingsPanel,
+} from "./SettingsPanelToggle.js";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard.js";
 
 /** Autosave debounce delay in milliseconds */
@@ -225,8 +234,16 @@ function RoomFieldValue({
 	return children(useRoomFieldValue(room, name));
 }
 
+/** A control whose value the browser stopped a save for, which reports the problem once shown. */
+interface InvalidControlTarget {
+	readonly kind: "invalid";
+	readonly control: ConstraintControl;
+}
+
 interface RevealRequest {
-	target: RevealTarget;
+	target: RevealTarget | InvalidControlTarget;
+	/** The settings panel section that holds the target, if any. */
+	section: string | null;
 	/** Advances with each reveal, so revealing the same field again focuses it again. */
 	token: number;
 	/** False to bring the field into view without focusing it. */
@@ -529,7 +546,7 @@ function resolveEditorBylines(item?: ContentItem | null): {
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
-import { fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
+import { FieldCommentsButton, fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
 import { MarginComments } from "./editorial/MarginComments.js";
 import { useEditorialComments } from "./editorial/useEditorialComments.js";
 import { MediaPickerModal } from "./MediaPickerModal";
@@ -1366,16 +1383,12 @@ export function ContentEditor({
 		return shown;
 	}, [revealedSections, editorIdentity, layoutSections, fields]);
 	const [revealRequest, setRevealRequest] = React.useState<RevealRequest | null>(null);
-	/**
-	 * Shows a field wherever the layout puts it, or a settings panel control by its alias, and
-	 * focuses it. A field in the settings panel opens the panel, or the sheet below lg, and its
-	 * section even if the user hid it. False when nothing has that name.
-	 */
-	const revealField = useStableCallback(
-		(name: string, options: { focus?: boolean; onFocused?: () => void } = {}): boolean => {
-			const target = resolveRevealTarget(name, layout, fields);
-			if (!target) return false;
-			const section = revealSection(target);
+	const requestReveal = useStableCallback(
+		(
+			target: RevealRequest["target"],
+			section: string | null,
+			options: { focus?: boolean; onFocused?: () => void } = {},
+		) => {
 			if (section) {
 				setRevealedSections((current) => {
 					const ids = current.entry === editorIdentity ? current.ids : new Set<string>();
@@ -1386,10 +1399,23 @@ export function ContentEditor({
 			}
 			setRevealRequest((current) => ({
 				target,
+				section,
 				token: (current?.token ?? 0) + 1,
 				focus: options.focus ?? true,
 				onFocused: options.onFocused,
 			}));
+		},
+	);
+	/**
+	 * Shows a field wherever the layout puts it, or a settings panel control by its alias, and
+	 * focuses it. A field in the settings panel opens the panel, or the sheet below lg, and its
+	 * section even if the user hid it. False when nothing has that name.
+	 */
+	const revealField = useStableCallback(
+		(name: string, options: { focus?: boolean; onFocused?: () => void } = {}): boolean => {
+			const target = resolveRevealTarget(name, layout, fields);
+			if (!target) return false;
+			requestReveal(target, revealSection(target), options);
 			return true;
 		},
 	);
@@ -2603,6 +2629,19 @@ export function ContentEditor({
 		if (isContentSaveBlocked || isPublishingRef.current) return;
 		if (stopForInvalidFields(readFieldValues())) event.preventDefault();
 	};
+	/**
+	 * The browser can't focus the first invalid control, or say what's wrong with it, while the
+	 * phone sheet that holds it is closed. Opens the sheet on it and has the browser report it there.
+	 */
+	const revealInvalidInSheet = (event: React.FormEvent<HTMLFormElement>) => {
+		const first = firstInvalidControl(event.currentTarget);
+		if (!first?.closest("[inert]")) return;
+		const section = first.closest<HTMLElement>("[data-settings-section]")?.dataset.settingsSection;
+		if (!section) return;
+		event.preventDefault();
+		if (event.target !== first) return;
+		requestReveal({ kind: "invalid", control: first }, section);
+	};
 	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
 		if (
 			event.defaultPrevented ||
@@ -3238,7 +3277,7 @@ export function ContentEditor({
 				    explains a co-editing problem such as joining the room. */}
 				<div
 					data-emdash-editor-actions=""
-					className="grid w-full grid-cols-4 items-center gap-1.5 sm:ms-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-end"
+					className="grid w-full auto-cols-[1fr] grid-flow-col items-center gap-1.5 sm:ms-1.5 sm:flex sm:w-auto sm:flex-wrap sm:justify-end"
 				>
 					{item && sandboxedEditorActions.length > 0 ? (
 						<fieldset disabled={readOnly} className="contents">
@@ -3314,7 +3353,7 @@ export function ContentEditor({
 							onClick={() => setCommentsOpen(!showComments)}
 							aria-label={showComments ? t`Hide comments` : t`Show comments`}
 							title={showComments ? t`Hide comments` : t`Show comments`}
-							className="gap-1 px-2"
+							className="gap-1 px-2 max-sm:w-full max-sm:justify-center max-sm:px-0"
 						>
 							<ChatCircleText className="h-4 w-4" aria-hidden="true" />
 							{editorial.openCount > 0 && (
@@ -3361,6 +3400,15 @@ export function ContentEditor({
 		: item?.scheduledAt
 			? { value: item.scheduledAt, scheduled: true }
 			: null;
+	// A room keeps its title out of `formData`, and only a change of direction re-renders the editor.
+	const contentDir = useRoomFieldSelection(room, documentTitleField ?? null, (roomTitle) =>
+		contentDirection({
+			locale: item?.locale ?? entryLocale ?? manifest?.contentLocale?.defaultLocale,
+			implicit: manifest?.contentLocale?.implicit ?? false,
+			title: !room ? liveTitle : typeof roomTitle === "string" ? roomTitle : "",
+			adminLocale: uiLocale,
+		}),
+	);
 	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
 		const field = fields[name];
 		if (!field) return null;
@@ -3377,7 +3425,29 @@ export function ContentEditor({
 			role === "property" ? "row" : role === "page" || role === "panel" ? "control" : "hidden";
 		const labelledBy = labelMode === "control" ? undefined : fieldFrameLabelId(name);
 		const label = getFieldLabel(name, field);
-		const showFieldComments = canComment && !isViewing && !isDocumentBody;
+		// A cover draws the control in its photo's row of actions.
+		const coverComments = role === "image" && !rendersWidget(field);
+		const comments: FieldFrameComments | null =
+			canComment && !isViewing && !isDocumentBody
+				? {
+						label: fieldLabels[name] ?? name,
+						threads: fieldThreads.get(name) ?? [],
+						activeThreadId: editorial.activeThreadId,
+						onOpen: openEditorialThread,
+						onStart: () => startFieldComment(name),
+						place: coverComments
+							? "field"
+							: role === "panel"
+								? "label"
+								: role === "image"
+									? "prompt"
+									: role === "title" && !bodyField
+										? "compactTitle"
+										: role === "page" && field.kind === "blocks"
+											? "blocks"
+											: role,
+					}
+				: null;
 		const drawField = (value: unknown, valueRead = true) => {
 			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
 			// A boxed control shows a length or range limit as its own error, a URL field checks
@@ -3403,15 +3473,30 @@ export function ContentEditor({
 					field.kind === "portableText" ? editorReadyFor(name, isDocumentBody) : undefined,
 				editorialComments: editorialBridges.get(name),
 				isDocumentTitle: role === "title",
+				compactTitle: role === "title" && !bodyField,
 				titleInputRef: role === "title" ? documentTitleRef : undefined,
 				onDocumentTitleExit: role === "title" ? focusAfterTitle : undefined,
 				isLead: role === "lead",
 				coverImage: role === "image",
+				renderCoverComments:
+					comments && coverComments
+						? (place) => (
+								<FieldCommentsButton
+									label={comments.label}
+									threads={comments.threads}
+									activeThreadId={comments.activeThreadId}
+									onOpen={comments.onOpen}
+									onStart={comments.onStart}
+									place={place}
+								/>
+							)
+						: undefined,
 				labelledBy,
 				errorId,
 				place: role === "panel" ? "panel" : undefined,
 				isDocumentBody,
 				toolbarSlot: isDocumentBody ? toolbarSlot : undefined,
+				contentDir,
 				onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 				minimal: role === "property" || undefined,
 				chrome:
@@ -3449,22 +3534,13 @@ export function ContentEditor({
 					labelMode={labelMode}
 					required={field.required}
 					error={error}
-					comments={
-						showFieldComments
-							? {
-									label: fieldLabels[name] ?? name,
-									threads: fieldThreads.get(name) ?? [],
-									activeThreadId: editorial.activeThreadId,
-									onOpen: openEditorialThread,
-									onStart: () => startFieldComment(name),
-								}
-							: null
-					}
+					comments={comments}
 					room={room}
-					disabled={readOnly}
-					className={
-						(role === "title" || role === "lead") && showFieldComments ? "pe-8" : undefined
-					}
+					// A cover turns its own controls off, so its comment control stays on.
+					disabled={readOnly && !coverComments}
+					// The document pads its first line by 0.25rem, and the empty space it ends with
+					// is all the gap the next field needs.
+					className={isDocumentBody ? "-mt-1 mb-0" : undefined}
 				>
 					{room ? (
 						<RoomFieldRenderer
@@ -3489,6 +3565,8 @@ export function ContentEditor({
 		);
 	};
 	const renderPanelField = (name: string) => renderField(name, "panel");
+	const isBodyItem = (pageItem: (typeof pageItems)[number] | undefined) =>
+		pageItem?.kind === "field" && pageItem.field === bodyField;
 	const revisionImageFields = headerImageFields(layout, fields);
 
 	const form = (
@@ -3501,6 +3579,7 @@ export function ContentEditor({
 			onInvalidCapture={(event) => {
 				setSaveAttempted(true);
 				settingsPanel.onInvalidCapture(event);
+				if (isBelowLg) revealInvalidInSheet(event);
 			}}
 			className="flex h-full flex-col bg-kumo-elevated"
 		>
@@ -3594,6 +3673,7 @@ export function ContentEditor({
 										<fieldset hidden={isViewing} className="contents">
 											{unsupportedFields.length > 0 && (
 												<Banner
+													className="mb-6"
 													variant="error"
 													role="alert"
 													title={t`This entry is read-only because its schema uses field types this version of EmDash does not support.`}
@@ -3607,6 +3687,7 @@ export function ContentEditor({
 											)}
 											{hasSaveConflict && (
 												<Banner
+													className="mb-6"
 													variant="error"
 													role="alert"
 													title={t`This entry changed somewhere else after you opened it.`}
@@ -3626,7 +3707,11 @@ export function ContentEditor({
 											)}
 											<div
 												ref={fieldsRef}
-												className="space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base"
+												className={cn(
+													"space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base",
+													// The pinned toolbar holds 1rem below itself, half of what the page needs there.
+													bodyField && "pt-4",
+												)}
 												style={
 													fieldsLoading && roomFieldsHeightRef.current !== null
 														? { minHeight: roomFieldsHeightRef.current }
@@ -3642,6 +3727,7 @@ export function ContentEditor({
 													<EditorLayoutHeader
 														blocks={headerBlocks}
 														renderField={renderField}
+														dir={contentDir}
 														collection={collection}
 														entryId={item?.id}
 														entryLocale={item?.locale ?? entryLocale ?? undefined}
@@ -3654,7 +3740,7 @@ export function ContentEditor({
 													/>
 												)}
 												{!fieldsLoading &&
-													pageItems.map((pageItem) =>
+													pageItems.map((pageItem, index) =>
 														pageItem.kind === "field" ? (
 															<React.Fragment key={pageItem.field}>
 																{renderField(pageItem.field, "page")}
@@ -3663,12 +3749,15 @@ export function ContentEditor({
 															<section
 																key={`group:${pageItem.id}`}
 																aria-labelledby={`${settingsPanelId}-group-${pageItem.id}`}
-																className="grid gap-6"
+																className={cn(
+																	"grid gap-6",
+																	index > 0 && !isBodyItem(pageItems[index - 1]) && "pt-4",
+																)}
 															>
 																<h2
 																	id={`${settingsPanelId}-group-${pageItem.id}`}
 																	dir="auto"
-																	className="text-lg font-semibold text-kumo-default"
+																	className="-mb-2 text-lg leading-6 font-semibold text-kumo-default"
 																>
 																	{pageItem.label}
 																</h2>
@@ -4135,10 +4224,14 @@ function MobileSidebarPortalGuard() {
 	return null;
 }
 
+/** How long a reveal waits for a section that joins the panel once it loads, as Taxonomies does. */
+const REVEAL_WAIT_FRAMES = 120;
+
 /**
  * Carries out a reveal from inside the sidebar's context: opens the settings panel, or the sheet
- * below lg, for a target in it, waits for it to finish opening, then scrolls to the target and
- * focuses it. Each request is tried once.
+ * below lg, for a target in it, waits for it to finish opening, then scrolls to the target, tints
+ * it and focuses it. For a setting that is the field marked `data-reveal-field` around its
+ * control, or its whole section. Each request is tried once.
  */
 function FieldRevealer({
 	request,
@@ -4162,8 +4255,7 @@ function FieldRevealer({
 
 	React.useEffect(() => {
 		if (!request || triedRef.current === request.token) return;
-		const { target } = request;
-		const section = revealSection(target);
+		const { target, section } = request;
 		const started = startedRef.current;
 		if (started?.token !== request.token || started.mobile !== isMobile) {
 			startedRef.current = { token: request.token, mobile: isMobile };
@@ -4178,42 +4270,55 @@ function FieldRevealer({
 		if (section && (!(isMobile ? openMobile : open) || waitingTokenRef.current === openToken)) {
 			return;
 		}
-		const frame = requestAnimationFrame(() => {
+		let frame = 0;
+		let framesLeft = REVEAL_WAIT_FRAMES;
+		const show = () => {
 			if (triedRef.current === request.token) return;
-			triedRef.current = request.token;
 			if (target.kind === "setting") {
 				const panel = document.getElementById(panelId);
-				const marker = panel?.querySelector(`[data-settings-field="${target.alias}"]`);
+				const marker = panel?.querySelector<HTMLElement>(`[data-settings-field="${target.alias}"]`);
+				const field = marker?.closest<HTMLElement>("[data-reveal-field]");
+				const area =
+					field ?? panel?.querySelector<HTMLElement>(`[data-settings-section="${target.section}"]`);
+				if (!area && --framesLeft > 0) {
+					frame = requestAnimationFrame(show);
+					return;
+				}
+				triedRef.current = request.token;
+				if (!area) return;
+				tintRevealed(area, field ? "field" : "section");
+				bringIntoView(area);
 				const control = focusableIn(marker);
-				if (!control || control.closest("[inert]")) {
-					panel
-						?.querySelector(`[data-settings-section="${target.section}"]`)
-						?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-					return;
+				if (!control || control.closest("[inert]")) return;
+				if (request.focus) {
+					control.focus({ preventScroll: true });
+					if (document.activeElement !== control) return;
 				}
-				if (!request.focus) {
-					control.scrollIntoView({ block: "center", behavior: "smooth" });
-					focused();
-					return;
-				}
-				control.focus({ preventScroll: true });
-				if (document.activeElement !== control) return;
-				control.scrollIntoView({ block: "center", behavior: "smooth" });
 				focused();
+				return;
+			}
+			triedRef.current = request.token;
+			if (target.kind === "invalid") {
+				const field = target.control.closest<HTMLElement>("[data-editorial-field]");
+				if (field) tintRevealed(field, "field");
+				target.control.reportValidity();
 				return;
 			}
 			const element =
 				document.getElementById(`field-${target.path}`) ??
-				document.querySelector(`[data-editorial-field="${CSS.escape(target.field)}"]`);
+				document.querySelector<HTMLElement>(`[data-editorial-field="${CSS.escape(target.field)}"]`);
 			if (!element) return;
-			const control =
-				target.path === target.field ? fieldControl(target.field, element) : focusableIn(element);
-			element.scrollIntoView({ block: "center", behavior: "smooth" });
+			const wholeField = target.path === target.field;
+			const control = wholeField ? fieldControl(target.field, element) : focusableIn(element);
+			const fieldFrame = element.closest<HTMLElement>("[data-editorial-field]") ?? element;
+			tintRevealed(wholeField ? fieldFrame : (element.parentElement ?? element), "field");
+			bringIntoView(element);
 			if (request.focus && control && !control.closest("[inert]")) {
 				control.focus({ preventScroll: true });
 			}
 			focused();
-		});
+		};
+		frame = requestAnimationFrame(show);
 		return () => cancelAnimationFrame(frame);
 	}, [
 		request,
@@ -4352,6 +4457,8 @@ interface FieldRendererProps {
 	timezone: string;
 	/** Render this string field as the page's large title. */
 	isDocumentTitle?: boolean;
+	/** The title of a page with no body, which is set smaller. */
+	compactTitle?: boolean;
 	titleInputRef?: React.Ref<HTMLTextAreaElement>;
 	/** Enter, or ArrowDown at the end of the page title, moves on. */
 	onDocumentTitleExit?: () => boolean;
@@ -4359,6 +4466,8 @@ interface FieldRendererProps {
 	isLead?: boolean;
 	/** Render this image field at the header column's width. */
 	coverImage?: boolean;
+	/** Draws a cover image's comment control among its actions. */
+	renderCoverComments?: (place: "photo" | "prompt") => React.ReactNode;
 	/** The id of the label the field's frame draws, for a control that draws none. */
 	labelledBy?: string;
 	/** The id of the frame's message about the field's value, which marks the control invalid. */
@@ -4369,6 +4478,8 @@ interface FieldRendererProps {
 	isDocumentBody?: boolean;
 	/** Where the body's toolbar renders, pinned to the top of the page. */
 	toolbarSlot?: HTMLElement | null;
+	/** The direction the entry reads in. */
+	contentDir?: "ltr" | "rtl";
 	/** ArrowUp from the body's first line, to move back to the title. */
 	onArrowUpAtStart?: () => void;
 	/** Binds a rich-text field's editor to the room, which then owns its content. */
@@ -4511,15 +4622,18 @@ function FieldRenderer({
 	readOnly = false,
 	timezone,
 	isDocumentTitle = false,
+	compactTitle = false,
 	titleInputRef,
 	onDocumentTitleExit,
 	isLead = false,
 	coverImage = false,
+	renderCoverComments,
 	labelledBy,
 	errorId,
 	place,
 	isDocumentBody = false,
 	toolbarSlot,
+	contentDir,
 	onArrowUpAtStart,
 	collaboration,
 	chrome,
@@ -4635,6 +4749,7 @@ function FieldRenderer({
 						value={text}
 						onChange={handleChange}
 						onExit={onDocumentTitleExit}
+						compact={compactTitle}
 						required={field.required}
 						maxLength={length.max}
 						invalid={tooLong || Boolean(errorId)}
@@ -4789,6 +4904,7 @@ function FieldRenderer({
 						collaboration={collaboration}
 						imageDarkVariant={imageDarkVariant}
 						toolbarSlot={isDocumentBody ? toolbarSlot : undefined}
+						emptyDir={isDocumentBody ? contentDir : undefined}
 					/>
 				</div>
 			);
@@ -4998,6 +5114,8 @@ function FieldRenderer({
 					variant={coverImage ? "cover" : "default"}
 					darkVariant={!Array.isArray(field.options) && field.options?.darkVariant === true}
 					labelledBy={chrome?.labelledBy ?? (coverImage ? labelledBy : undefined)}
+					renderComments={renderCoverComments}
+					disabled={coverImage && readOnly}
 					describedBy={chrome?.describedBy}
 					invalid={chrome?.emptyIssue}
 					thumbnail={chrome?.thumbnail}

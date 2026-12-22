@@ -2,6 +2,7 @@ import { Role } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { handleTaxonomyUpdate } from "../../../src/api/handlers/taxonomies.js";
 import { GET, PUT } from "../../../src/astro/routes/api/schema/collections/[slug]/index.js";
 import { GET as LIST, POST } from "../../../src/astro/routes/api/schema/collections/index.js";
 import type { Database } from "../../../src/database/types.js";
@@ -163,6 +164,38 @@ describeEachDialect("schema API editor layout", (dialect) => {
 		);
 	});
 
+	it("says why a header part doesn't show, on the write and on later reads, until it applies", async () => {
+		const editorLayout = { header: ["title", "terms:tag", "terms:tags", "summary"] };
+		const noTags = 'There is no taxonomy named "tags"';
+		const updated = await put("projects", { editorLayout });
+		expect(updated.status).toBe(200);
+		const resolvedEditorLayout = {
+			header: ["title", "summary"],
+			notShown: [
+				{
+					item: "terms:tag",
+					reason: expect.stringContaining(`The taxonomy "tag" isn't assigned to this collection.`),
+				},
+				{ item: "terms:tags", reason: `${noTags}, and this collection has none.` },
+			],
+		};
+		expect(updated.body.data?.item).toMatchObject({ editorLayout, resolvedEditorLayout });
+		expect(await get("projects")).toMatchObject({ editorLayout, resolvedEditorLayout });
+		expect(await get("projects", "?includeFields=true")).toMatchObject({ resolvedEditorLayout });
+
+		const assigned = await handleTaxonomyUpdate(ctx.db, "tag", {
+			collections: ["posts", "projects"],
+		});
+		expect(assigned.success).toBe(true);
+		expect((await get("projects")).resolvedEditorLayout).toMatchObject({
+			header: ["title", "terms:tag", "summary"],
+			notShown: [{ item: "terms:tags", reason: `${noTags}. This collection has: tag.` }],
+		});
+
+		await put("projects", { editorLayout: { header: ["title", "terms:tag"] } });
+		expect((await get("projects")).resolvedEditorLayout).not.toHaveProperty("notShown");
+	});
+
 	it("merges each key, resets a key sent as null, and clears the setting with null", async () => {
 		await put("projects", { editorLayout: { header: ["title", "summary"] } });
 		await put("projects", { editorLayout: { panel: ["featured"] } });
@@ -298,7 +331,15 @@ describeEachDialect("schema API editor layout", (dialect) => {
 				cause: "an unknown item",
 				slug: "projects",
 				editorLayout: { panel: ["featured", { field: "sku", width: "half" }] },
-				message: "editorLayout.panel item 1 is not a field slug or a group",
+				message:
+					'editorLayout.panel item 1 is not a field slug or a group like {"id":"inventory","label":"Inventory","fields":["sku","stock"]}',
+			},
+			{
+				cause: "a header part on the page",
+				slug: "posts",
+				editorLayout: { page: ["content", "terms:tag"] },
+				message:
+					'editorLayout.page cannot include "terms:tag": header parts show only in the header, and the settings panel already has the entry\'s terms, bylines and date',
 			},
 			{
 				cause: "overlapping terms",

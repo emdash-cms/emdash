@@ -315,9 +315,11 @@ const schemaUpdateCollectionToolSchema = z.object({
 	),
 	editorLayout: updateCollectionBody.shape.editorLayout.describe(
 		"Where each field shows in the content editor: { header?: string[], page?: (string | { id, label, fields })[], panel?: (string | { id, label, fields })[], body?: string | false }. " +
-			"header holds field slugs and the header parts terms, terms:<taxonomy>, bylines, publishedAt and readingTime; page and panel hold field slugs and groups. " +
+			"header holds field slugs and the header parts terms, terms:<taxonomy> (the taxonomy's name from taxonomy_list, such as terms:tag), bylines, publishedAt and readingTime, which no other key accepts. " +
+			"page and panel (the settings panel) hold field slugs and groups; a group's id uses lowercase letters, digits and underscores. " +
+			"body is the slug of the main Portable Text field when it isn't named content or body, or false for none; readingTime needs a body. " +
 			"Each key sent replaces that key, a key set to null returns to its default, and null removes the whole setting. " +
-			"To move a field between places, send both keys in one call.",
+			"Listing a field in page or panel takes it out of the default header; when header is set, send both keys to move a field.",
 	),
 });
 
@@ -325,8 +327,10 @@ const EDITOR_LAYOUT_GUIDANCE =
 	"Editor layout: list in header what the entry's own page shows above the body, in the same order, using field slugs and the header parts terms, terms:<taxonomy>, bylines, publishedAt and readingTime. " +
 	"Keep the body and the rest of that page's content on the page. " +
 	"Put what that page doesn't show (such as flags, IDs, internal notes and fields used only in listings) in the settings panel, and group related fields. " +
+	"The settings panel always has the entry's terms, bylines and publication date, so leave out of header the ones that page doesn't show above the body. " +
 	"When you change the template, update the layout in the same change. " +
-	"Confirm a layout write by checking that the response includes resolvedEditorLayout; a site on an older version accepts the call and ignores the setting.";
+	"Then read resolvedEditorLayout in the response: it lists where everything shows, and its notShown lists each header part that doesn't show, with the reason. " +
+	"A site on an older version ignores the setting and returns no resolvedEditorLayout.";
 
 const schemaCreateFieldToolSchema = z.object({
 	...createFieldBody.shape,
@@ -1335,7 +1339,7 @@ export function createMcpServer(
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.CONTRIBUTOR);
 			const { emdash, userId, userRole } = getExtra(extra);
-			const actor = { id: userId, role: userRole };
+			const actor = { id: userId, role: userRole, source: "mcp" as const };
 
 			// Writing publishedAt directly (including clearing to null) overwrites
 			// historical record — gate behind publish_any, mirroring the REST POST
@@ -1504,7 +1508,7 @@ export function createMcpServer(
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.CONTRIBUTOR);
 			const { emdash, userId, userRole } = getExtra(extra);
-			const actor = { id: userId, role: userRole };
+			const actor = { id: userId, role: userRole, source: "mcp" as const };
 
 			// Fetch item to check ownership
 			const existing = await emdash.handleContentGetForWrite(args.collection, args.id, args.locale);
@@ -2399,7 +2403,8 @@ export function createMcpServer(
 				"multiSelect, slug, blocks), constraints, and validation rules. Blocks fields " +
 				"include every allowed and retired block type version. Use this to " +
 				"understand what data content_create and content_update expect. " +
-				"resolvedEditorLayout says where each field shows in the content editor; " +
+				"resolvedEditorLayout says where each field shows in the content editor, " +
+				"and its notShown says why a header part doesn't show; " +
 				"editorLayout is the stored setting, present only when set.",
 			inputSchema: z.object({
 				slug: z
@@ -2733,7 +2738,9 @@ export function createMcpServer(
 		{
 			title: "Reorder Fields",
 			description:
-				"Set the field order in a collection's content editor using ordered field slugs.",
+				"Set a collection's field order using ordered field slugs. The content editor follows it " +
+				"for fields the collection's editorLayout doesn't place; to arrange the editor, set " +
+				"editorLayout with schema_update_collection.",
 			inputSchema: z.object({
 				...fieldReorderBody.shape,
 				collection: z.string().describe("Collection slug"),
@@ -3046,6 +3053,7 @@ export function createMcpServer(
 			const ec = getEmDash(extra);
 			try {
 				const { searchWithDb } = await import("../search/index.js");
+				await ec.ensureSearchHealthy?.();
 				const results = await searchWithDb(ec.db, args.query, {
 					collections: args.collections,
 					locale: args.locale,
@@ -3099,7 +3107,7 @@ export function createMcpServer(
 				"it applies to, and whether it is hierarchical. Pass `locale` to resolve " +
 				"a specific translation; otherwise the lowest matching locale is returned.",
 			inputSchema: z.object({
-				name: z.string().describe("Taxonomy name (e.g. 'categories', 'tags')"),
+				name: z.string().describe("Taxonomy name (e.g. 'category', 'tag')"),
 				locale: z.string().optional().describe("Locale to resolve the definition for"),
 			}),
 			annotations: { readOnlyHint: true },
@@ -3194,7 +3202,7 @@ export function createMcpServer(
 					"Whether the taxonomy supports parent/child terms, in every locale",
 				),
 				collections: updateTaxonomyDefBody.shape.collections.describe(
-					"Collection slugs this taxonomy applies to, in every locale",
+					"Every collection slug this taxonomy applies to, in every locale; replaces the current list",
 				),
 				locale: z.string().optional().describe("Locale of the definition to update"),
 			}),
@@ -3258,7 +3266,7 @@ export function createMcpServer(
 				"(e.g. specific categories or tags). Hierarchical taxonomies can have " +
 				"parent-child relationships.",
 			inputSchema: z.object({
-				taxonomy: z.string().describe("Taxonomy name (e.g. 'categories', 'tags')"),
+				taxonomy: z.string().describe("Taxonomy name (e.g. 'category', 'tag')"),
 				limit: z.number().int().min(1).max(100).optional().describe("Max items (default 50)"),
 				cursor: z
 					.string()
@@ -3354,7 +3362,7 @@ export function createMcpServer(
 				"ancestor chain must not exceed 100 levels — attempts to attach a " +
 				"new term beneath a chain of 100+ existing ancestors are rejected.",
 			inputSchema: z.object({
-				taxonomy: z.string().describe("Taxonomy name (e.g. 'categories', 'tags')"),
+				taxonomy: z.string().describe("Taxonomy name (e.g. 'category', 'tag')"),
 				slug: z
 					.string()
 					.min(1)
@@ -3411,7 +3419,7 @@ export function createMcpServer(
 				"update a specific translation; otherwise the lowest matching locale is " +
 				"updated.",
 			inputSchema: z.object({
-				taxonomy: z.string().describe("Taxonomy name (e.g. 'categories', 'tags')"),
+				taxonomy: z.string().describe("Taxonomy name (e.g. 'category', 'tag')"),
 				termSlug: z.string().describe("Current slug of the term to update"),
 				slug: z.string().optional().describe("New slug (must be unique in the taxonomy)"),
 				label: z.string().optional().describe("New display name"),

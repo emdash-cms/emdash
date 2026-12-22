@@ -243,6 +243,43 @@ describe("ContentEditPage opened from a field link on the site", () => {
 		expect(panel).not.toHaveAttribute("inert");
 	});
 
+	it("waits for the Taxonomies section, which joins the panel once its taxonomies load", async () => {
+		const taxonomies = [
+			{ id: "t1", name: "tag", label: "Tags", hierarchical: false, collections: ["pages"] },
+		];
+		mockFetch
+			.on("GET", "/_emdash/api/manifest", { data: { ...MANIFEST, taxonomies } })
+			.on("GET", "/_emdash/api/taxonomies/tag/terms", { data: { terms: [] } })
+			.on("GET", "/_emdash/api/content/pages/page_1/terms/tag", {
+				data: {
+					terms: [],
+					unresolved: [],
+					entryLocale: "en",
+					defaultLocale: "en",
+					implicitDefaultLocale: true,
+				},
+			});
+		const mockedFetch = globalThis.fetch;
+		const held = Promise.withResolvers<void>();
+		globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+			const url = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
+			if (new URL(url, location.href).pathname === "/_emdash/api/taxonomies") {
+				await held.promise;
+				return Response.json({ data: { taxonomies } });
+			}
+			return mockedFetch(input, init);
+		}) as typeof fetch;
+
+		const { screen } = await openField("taxonomies");
+		await expect.element(screen.getByLabelText("Slug")).toBeInTheDocument();
+		const section = () => document.querySelector('[data-settings-section="taxonomies"]');
+		await new Promise((resolve) => requestIdleCallback(resolve));
+		expect(section()).toBeNull();
+		held.resolve();
+
+		await expect.poll(() => section()?.contains(document.activeElement)).toBe(true);
+	});
+
 	it("focuses the SEO settings alias and preserves locale", async () => {
 		mockFetch.on("GET", "/_emdash/api/manifest", {
 			data: {
