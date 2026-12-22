@@ -1222,7 +1222,7 @@ msgstr "/halaman-lama atau /blog/[slug]"
 
 #: packages/admin/src/components/WordPressImport.tsx:2252
 msgid "• Existing content will not be changed"
-msgstr ""
+msgstr "• Konten yang ada tidak akan berubah"
 
 #: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
@@ -1230,7 +1230,7 @@ msgstr "• Berkas diunduh dari situs WordPress Anda"
 
 #: packages/admin/src/components/WordPressImport.tsx:2254
 msgid "• Only unchanged entries created in this split import will be updated"
-msgstr ""
+msgstr "• Hanya entri yang belum berubah dibuat di impor pemisahan ini akan diperbarui"
 
 #: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
@@ -4222,7 +4222,7 @@ msgstr "Lanjutkan di {handoverHost}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2630
 msgid "Continue This Split Import"
-msgstr ""
+msgstr "Lanjutkan Impor Pemisahan Ini"
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -7793,7 +7793,7 @@ msgstr "Gagal memperbarui kolom"
 #: packages/admin/src/lib/api/import.ts:777
 #: packages/admin/src/lib/api/import.ts:783
 msgid "Failed to update imported media metadata"
-msgstr ""
+msgstr "Gagal memperbarui metadata media terimpor"
 
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
@@ -11380,7 +11380,7 @@ msgstr "Hanya gambar dan video dapat diunggah di sini."
 
 #: packages/admin/src/components/WordPressImport.tsx:2015
 msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
-msgstr ""
+msgstr "Hanya media akan diimpor. Konten, menu, kategori, dan tag di berkas ini tidak akan diimpor."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
@@ -15140,7 +15140,7 @@ msgstr "Mulai impor baru"
 
 #: packages/admin/src/components/WordPressImport.tsx:2621
 msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
-msgstr ""
+msgstr "Mulai impor independen, atau lanjutkan hanya batch ini dengan bagian ekspor terpercaya yang sama yang lain."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
