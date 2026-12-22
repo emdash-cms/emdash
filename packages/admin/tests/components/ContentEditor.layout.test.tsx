@@ -1611,3 +1611,95 @@ describe("the date in the header", () => {
 		expect(screen.getByRole("button", { name: "Not published yet" }).query()).toBeNull();
 	});
 });
+
+describe("moving through the page with the keyboard", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "summary", "cover", "client", "publishedAt"],
+	});
+	const item = () =>
+		makeItem({
+			data: {
+				title: "My Post",
+				summary: "One\nTwo",
+				client: "Acme",
+				content: [paragraph("p1", "Hello world")],
+			},
+		});
+	const caret = () => {
+		const active = document.activeElement;
+		return active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement
+			? [active.id, active.selectionStart]
+			: [active?.closest(".ProseMirror") ? "body" : null];
+	};
+	const placeCaret = (id: string, at: number) => {
+		const control = document.querySelector<HTMLTextAreaElement>(`#${id}`)!;
+		control.focus();
+		control.setSelectionRange(at, at);
+	};
+
+	it("goes down through the header's text to the body, and back up", async () => {
+		const screen = await renderEditor(layout, { item: item() });
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		placeCaret("field-title", "My Post".length);
+
+		await userEvent.keyboard("{ArrowDown}");
+		expect(caret()).toEqual(["field-summary", 0]);
+
+		placeCaret("field-summary", "One\nTwo".length);
+		await userEvent.keyboard("{ArrowDown}");
+		expect(caret()).toEqual(["field-client", 0]);
+
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.poll(caret).toEqual(["body"]);
+
+		await userEvent.keyboard("{ArrowUp}");
+		expect(caret()).toEqual(["field-client", "Acme".length]);
+
+		await userEvent.keyboard("{ArrowUp}");
+		expect(caret()).toEqual(["field-summary", "One\nTwo".length]);
+
+		placeCaret("field-summary", 0);
+		await userEvent.keyboard("{ArrowUp}");
+		expect(caret()).toEqual(["field-title", "My Post".length]);
+	});
+
+	it("moves by line inside a lead of several lines", async () => {
+		const screen = await renderEditor(layout, { item: item() });
+		await expect.element(screen.getByRole("textbox", { name: "Summary" })).toBeVisible();
+
+		placeCaret("field-summary", 1);
+		await userEvent.keyboard("{ArrowDown}");
+		expect(caret()).toEqual(["field-summary", "One\nT".length]);
+
+		await userEvent.keyboard("{ArrowUp}");
+		expect(caret()).toEqual(["field-summary", 1]);
+	});
+
+	it("leaves selections, modifier keys and an input method's own arrows alone", async () => {
+		const screen = await renderEditor(layout, { item: item() });
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await expect.element(title).toBeVisible();
+		placeCaret("field-title", 0);
+
+		await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}");
+		const input = title.element() as HTMLTextAreaElement;
+		expect(input.selectionStart).toBe(0);
+		expect(input.selectionEnd).toBe("My Post".length);
+		await expect.element(title).toHaveFocus();
+
+		placeCaret("field-title", "My Post".length);
+		for (const init of [{ isComposing: true }, { keyCode: 229 }, { altKey: true }]) {
+			input.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "ArrowDown",
+					bubbles: true,
+					cancelable: true,
+					...init,
+				}),
+			);
+			expect(caret()[0]).toBe("field-title");
+		}
+	});
+});

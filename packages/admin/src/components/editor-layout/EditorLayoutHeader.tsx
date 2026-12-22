@@ -11,6 +11,7 @@ import {
 } from "../../lib/editor-layout.js";
 import { useEntryTaxonomies } from "../../lib/entry-terms.js";
 import { cn } from "../../lib/utils.js";
+import { focusDocumentStart } from "../editor/BlockCommands.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
 import {
 	PROPERTY_CONTROL_CELL,
@@ -19,6 +20,7 @@ import {
 	PROPERTY_LIST,
 	PROPERTY_ROW,
 } from "./FieldFrame.js";
+import { moveThroughHeader } from "./header-keyboard.js";
 import { HeaderBylines, type HeaderBylinesProps } from "./HeaderBylines.js";
 import { HeaderDate, type HeaderDateProps } from "./HeaderDate.js";
 import { HeaderTerms } from "./HeaderTerms.js";
@@ -135,6 +137,13 @@ export function EditorLayoutHeader({
 			dir={dir}
 			data-emdash-editor-header=""
 			className="@container/header grid grid-cols-[minmax(0,1fr)]"
+			onKeyDown={(event) =>
+				moveThroughHeader(event, () => {
+					if (!bodyEditor) return false;
+					focusDocumentStart(bodyEditor);
+					return true;
+				})
+			}
 		>
 			{blocks.map((block, index) => {
 				const key = blockKey(block, index);

@@ -159,6 +159,7 @@ import {
 	useFieldScope,
 	type FieldFrameComments,
 } from "./editor-layout/FieldFrame.js";
+import { focusHeaderEnd, focusNextInHeader } from "./editor-layout/header-keyboard.js";
 import { HeaderLead, HeaderTitle } from "./editor-layout/HeaderControls.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
@@ -2928,30 +2929,20 @@ export function ContentEditor({
 	const focusEditorHeading = React.useCallback(() => {
 		editorHeadingRef.current?.focus({ preventScroll: true });
 	}, []);
-	/** Moves focus from the title to the next header field, or to the body. False when neither is there. */
+	/** Moves on from the title to the header's next text, or to the body. False when neither is there. */
 	const focusAfterTitle = React.useCallback(() => {
-		const header = fieldsRef.current?.querySelector("[data-emdash-editor-header]");
-		const frames = header
-			? [...header.querySelectorAll<HTMLElement>("[data-editorial-field]")]
-			: [];
-		const title = frames.findIndex((frame) => frame.dataset.editorialField === layout.title);
-		for (const frame of frames.slice(title + 1)) {
-			const control = fieldControl(frame.dataset.editorialField ?? "", frame);
-			if (control) {
-				control.focus();
-				return true;
-			}
-		}
+		const title = documentTitleRef.current;
+		const header = title?.closest<HTMLElement>("[data-emdash-editor-header]");
+		if (header && focusNextInHeader(header, title)) return true;
 		if (!portableTextEditor) return false;
 		focusDocumentStart(portableTextEditor);
 		return true;
-	}, [layout.title, portableTextEditor]);
-	const focusDocumentTitle = React.useCallback(() => {
-		const input = documentTitleRef.current;
-		if (!input) return;
-		input.focus();
-		input.setSelectionRange(input.value.length, input.value.length);
-	}, []);
+	}, [portableTextEditor]);
+	/** Moves back from the start of the body to the end of the header's text. */
+	const focusBeforeBody = React.useCallback(
+		() => focusHeaderEnd(fieldsRef.current?.querySelector("[data-emdash-editor-header]")),
+		[],
+	);
 
 	const copyEdits = React.useCallback(
 		() =>
@@ -3086,7 +3077,7 @@ export function ContentEditor({
 			}),
 		[layout, fields, collectionTaxonomies, rendersWidget],
 	);
-	const hasDocumentTitle = headerBlocks.some((block) => block.kind === "title");
+	const hasHeaderText = headerBlocks.some(({ kind }) => kind === "title" || kind === "lead");
 	const pageItems = React.useMemo(() => buildPlaceItems(layout.page), [layout.page]);
 
 	/**
@@ -3547,7 +3538,7 @@ export function ContentEditor({
 				isDocumentBody,
 				toolbarSlot: isDocumentBody ? toolbarSlot : undefined,
 				contentDir,
-				onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
+				onArrowUpAtStart: isDocumentBody && hasHeaderText ? focusBeforeBody : undefined,
 				minimal: role === "property" || undefined,
 				chrome:
 					role === "property" && labelledBy
