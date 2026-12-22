@@ -3403,6 +3403,7 @@ export function ContentEditor({
 					field.kind === "portableText" ? editorReadyFor(name, isDocumentBody) : undefined,
 				editorialComments: editorialBridges.get(name),
 				isDocumentTitle: role === "title",
+				compactTitle: role === "title" && !bodyField,
 				titleInputRef: role === "title" ? documentTitleRef : undefined,
 				onDocumentTitleExit: role === "title" ? focusAfterTitle : undefined,
 				isLead: role === "lead",
@@ -4356,6 +4357,8 @@ interface FieldRendererProps {
 	timezone: string;
 	/** Render this string field as the page's large title. */
 	isDocumentTitle?: boolean;
+	/** The title of a page with no body, which is set smaller. */
+	compactTitle?: boolean;
 	titleInputRef?: React.Ref<HTMLTextAreaElement>;
 	/** Enter, or ArrowDown at the end of the page title, moves on. */
 	onDocumentTitleExit?: () => boolean;
@@ -4515,6 +4518,7 @@ function FieldRenderer({
 	readOnly = false,
 	timezone,
 	isDocumentTitle = false,
+	compactTitle = false,
 	titleInputRef,
 	onDocumentTitleExit,
 	isLead = false,
@@ -4639,6 +4643,7 @@ function FieldRenderer({
 						value={text}
 						onChange={handleChange}
 						onExit={onDocumentTitleExit}
+						compact={compactTitle}
 						required={field.required}
 						maxLength={length.max}
 						invalid={tooLong || Boolean(errorId)}

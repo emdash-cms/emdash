@@ -38,8 +38,10 @@ function setRefs<T>(value: T, ...refs: Array<React.Ref<T> | undefined>) {
 	}
 }
 
+// A glyph can reach past its line, where a text area clips it and counts it as height. Padding
+// gives it the room, and a margin takes the padding back, so the box stands as tall as its lines.
 const BARE =
-	"w-full min-h-0 resize-none overflow-hidden rounded-none border-0 bg-transparent px-0 py-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0 placeholder:text-kumo-placeholder";
+	"block w-full min-h-0 resize-none overflow-hidden rounded-none border-0 bg-transparent px-0 shadow-none ring-0 focus:ring-0 focus-visible:ring-0 placeholder:text-kumo-placeholder";
 
 interface HeaderTextProps {
 	id: string;
@@ -73,7 +75,11 @@ function submitImplicitly(form: HTMLFormElement) {
  */
 export const HeaderTitle = React.forwardRef<
 	HTMLTextAreaElement,
-	HeaderTextProps & { onExit?: () => boolean }
+	HeaderTextProps & {
+		onExit?: () => boolean;
+		/** A smaller heading, for a page with no body, such as one made of blocks. */
+		compact?: boolean;
+	}
 >(function HeaderTitle(
 	{
 		id,
@@ -87,6 +93,7 @@ export const HeaderTitle = React.forwardRef<
 		description,
 		error,
 		onExit,
+		compact,
 	},
 	forwardedRef,
 ) {
@@ -126,7 +133,10 @@ export const HeaderTitle = React.forwardRef<
 			// The editor's field column sets text-base and font-normal on its text areas, which only `!` outranks.
 			className={cn(
 				BARE,
-				"text-[2.5rem]! leading-[3rem] font-semibold! tracking-[-0.025em] text-kumo-default",
+				"font-semibold! text-kumo-default",
+				compact
+					? "-my-1 py-1 text-2xl! leading-8 tracking-[-0.015em]"
+					: "-my-2 py-2 text-[2.5rem]! leading-12 tracking-[-0.025em]",
 			)}
 		/>
 	);
@@ -156,7 +166,7 @@ export function HeaderLead({
 			description={props.description}
 			error={props.error}
 			onChange={(event) => props.onChange(event.target.value)}
-			className={cn(BARE, "text-xl! leading-7 text-kumo-subtle")}
+			className={cn(BARE, "-my-1 py-1 text-xl! leading-7 text-kumo-subtle")}
 		/>
 	);
 }
