@@ -1000,8 +1000,14 @@ class CloudflareProvider implements FleetProvider {
 		// A Wrangler config is data. A Cloudflare config is code the build runs,
 		// and the tool edited it without running it.
 		if (this.#repositoryFiles.get(site.key) !== CLOUDFLARE_CONFIG_FILE) return;
-		const output = await readBuildOutput(build.projectDir);
-		const input = await this.#siteInput(site, { format: "build-output", output });
+		const project: ProjectBuild = {
+			format: "build-output",
+			output: await readBuildOutput(build.projectDir),
+		};
+		// The file as `writeRepositoryConfig` read it shows no Workflow, queue consumer or jurisdiction.
+		this.#requireCopyable(site, project);
+		const { output } = project;
+		const input = await this.#siteInput(site, project);
 		const difference = workerConfigDifference(
 			output.worker,
 			siteWorkerConfig(output.worker, input),

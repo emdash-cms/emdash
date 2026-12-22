@@ -149,8 +149,9 @@ export interface FleetProvider {
 	/**
 	 * Called after a `repo` site's checkout is built and before anything is
 	 * pushed. A provider whose deployment config is code that the build runs
-	 * checks here that the build deploys what `writeRepositoryConfig` wrote,
-	 * and throws `BUILD_INVALID` when it doesn't.
+	 * checks here that the build deploys what `writeRepositoryConfig` wrote
+	 * and holds nothing the provider can't set up for each site, and throws
+	 * `BUILD_INVALID` otherwise.
 	 */
 	checkRepositoryBuild?(site: SiteSpec, build: BuildInfo): Promise<void>;
 	/**

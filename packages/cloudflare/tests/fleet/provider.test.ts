@@ -1547,6 +1547,42 @@ describe("the Cloudflare fleet provider", () => {
 			expect(error.message).toContain("`env.SESSION.id` is not set in the build");
 		});
 
+		it.each([
+			[
+				"a Workflow",
+				"exports: {",
+				'exports: {\nPublish: exports.workflow({ name: "publish" }),',
+				"defines the Workflow publish",
+			],
+			[
+				"a queue consumer",
+				"triggers: [",
+				'triggers: [\ntriggers.queue({ name: "jobs" }),',
+				"consumes the queue jobs",
+			],
+			[
+				"its database in a jurisdiction",
+				"DB: bindings.d1({",
+				'DB: bindings.d1({\njurisdiction: "eu",',
+				"binds DB to a D1 database in the jurisdiction eu",
+			],
+		])(
+			"stops at a build with %s, which the file doesn't show before it is built",
+			async (_, before, after, message) => {
+				expect(STARTER).toContain(before);
+				const { site, cloudflare } = await repository(STARTER.replace(before, after));
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				await buildCheckout();
+
+				await expect(cloudflare.checkRepositoryBuild!(site, checkoutBuild())).rejects.toMatchObject(
+					{
+						code: "BUILD_INVALID",
+						message: expect.stringContaining(message),
+					},
+				);
+			},
+		);
+
 		it("names the Cloudflare CLI as the pipeline's deploy command once it wrote a Cloudflare config", async () => {
 			const { site, cloudflare } = await repository();
 			await cloudflare.writeRepositoryConfig!(site, checkout());
