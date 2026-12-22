@@ -80,7 +80,11 @@ export class CloudflareApi {
 	}
 
 	redact(text: string, maxLength = MAX_ERROR_LENGTH): string {
-		return text.replaceAll(this.#token, "[redacted]").slice(0, maxLength);
+		let redacted = text.replaceAll(this.#token, "[redacted]");
+		// `fetch` quotes a header value it refuses without the whitespace at its ends.
+		const trimmed = this.#token.trim();
+		if (trimmed) redacted = redacted.replaceAll(trimmed, "[redacted]");
+		return redacted.slice(0, maxLength);
 	}
 
 	/**

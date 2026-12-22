@@ -153,7 +153,9 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 			...(command.gitDir ? [`--git-dir=${command.gitDir}`] : []),
 			...(command.workTree ? [`--work-tree=${command.workTree}`] : []),
 		];
-		const ownDir = makeTemporaryDirectory("git");
+		// Git reads nothing above this directory: it gets its repository through
+		// `--git-dir`, or the ceiling ends its search here.
+		const ownDir = makeTemporaryDirectory("git", { private: false });
 		if (!command.gitDir) env.GIT_CEILING_DIRECTORIES = dirname(ownDir);
 		let output: ProcessOutput;
 		try {

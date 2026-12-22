@@ -56,7 +56,8 @@ async function appliedMigrations(db: Kysely<Database>): Promise<Set<string>> {
  * removed and how many of its build's core migrations its database lacks.
  * `undefined` when the config names no provider or one of the provider's
  * credentials isn't set. Throws for a credential variable that is set but
- * empty. It writes nothing and starts no process.
+ * empty, and passes on what the provider's `withContext()` throws for a
+ * credential it refuses. It writes nothing and starts no process.
  */
 export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReader | undefined {
 	const unbound = fleet.provider;

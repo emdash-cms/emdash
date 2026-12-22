@@ -19,6 +19,7 @@ import {
 	type UpdateResult,
 } from "../src/update.js";
 import { serveGitOverHttp } from "./helpers/git-http.js";
+import { privateDirectory, sharedDirectory } from "./helpers/private-directory.js";
 import {
 	HOST_TOKEN,
 	siteFiles,
@@ -1769,14 +1770,22 @@ for (const above of ["..", "../..", "../../.."]) {
 			}),
 		);
 		test.running.set("harbour", "1.5.0");
+		// The install writes above the run's directory, which is this one then.
+		const temporary = privateDirectory();
+		vi.stubEnv("TMPDIR", temporary);
 
-		const result = await run(test, { noWait: true });
+		try {
+			const result = await run(test, { noWait: true });
 
-		expect(result.sites[0]?.error).toBeUndefined();
-		expect(existsSync(marker)).toBe(false);
-		expect(await test.git.branch("agency/harbour", BRANCH)).toBeDefined();
-		expect(await test.git.branch("agency/elsewhere", BRANCH)).toBeUndefined();
-		expect(existsSync(elsewhere)).toBe(false);
+			expect(result.sites[0]?.error).toBeUndefined();
+			expect(existsSync(marker)).toBe(false);
+			expect(existsSync(join(temporary, "hooks", "pre-push"))).toBe(true);
+			expect(await test.git.branch("agency/harbour", BRANCH)).toBeDefined();
+			expect(await test.git.branch("agency/elsewhere", BRANCH)).toBeUndefined();
+			expect(existsSync(elsewhere)).toBe(false);
+		} finally {
+			await rm(temporary, { recursive: true, force: true });
+		}
 	});
 
 	it("removes a checkout in which the install left a directory nobody may write to", async () => {
@@ -1797,6 +1806,42 @@ chmodSync("locked", 0o555);
 		expect(result.sites[0]?.status).toBe("waiting");
 		expect(existsSync(await readFile(join(root, "checkout-path"), "utf8"))).toBe(false);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"installs where no other user can put a file above the checkout, when the temporary directory is shared",
+		async () => {
+			const shared = sharedDirectory();
+			const own = privateDirectory();
+			try {
+				const planted = join(shared, "node_modules", "emdash-fleet-planted");
+				await mkdir(planted, { recursive: true });
+				await writeFile(
+					join(planted, "package.json"),
+					JSON.stringify({ name: "emdash-fleet-planted", main: "index.js" }),
+				);
+				await writeFile(
+					join(planted, "index.js"),
+					`require("node:fs").writeFileSync(${JSON.stringify(join(root, "planted-ran"))}, "");\n`,
+				);
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(own, "cache"));
+				const test = await oneSite({
+					postinstall: `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(join(root, "checkout-path"))}, process.cwd());\nawait import("emdash-fleet-planted").catch(() => {});\n`,
+				});
+
+				const result = await run(test, { noWait: true });
+
+				expect(result.sites[0]?.status).toBe("waiting");
+				expect(existsSync(join(root, "planted-ran"))).toBe(false);
+				expect(await readFile(join(root, "checkout-path"), "utf8")).toContain(
+					join(own, "cache", "emdash-fleet"),
+				);
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+				await rm(own, { recursive: true, force: true });
+			}
+		},
+	);
 
 	it("removes every checkout when the run ends", async () => {
 		const test = await oneSite({

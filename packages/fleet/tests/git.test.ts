@@ -9,6 +9,7 @@ import { cloneForUpdate, commitChanges, pushUpdate, snapshotTree } from "../src/
 import { LocalGitHost, localGit } from "../src/conformance/local-repository-host.js";
 import { createGitRunner, GitError, type GitRunner } from "../src/git.js";
 import { serveGitOverHttp, type GitHttpServer } from "./helpers/git-http.js";
+import { sharedDirectory } from "./helpers/private-directory.js";
 
 const TOKEN = "git-host-token-5c9e1a7b33";
 const CREDENTIALS = { username: "x-access-token", password: TOKEN };
@@ -197,6 +198,26 @@ describe("the Git runner's credentials", () => {
 			[],
 		);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"runs where other users can write above the temporary and the cache directory",
+		async () => {
+			const shared = sharedDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(shared, "cache"));
+				const url = `${server.origin}/harbour.git`;
+
+				const listed = await git.read(["ls-remote", "--", url], {
+					remote: { url, credentials: CREDENTIALS },
+				});
+
+				expect(listed).toContain("refs/heads/main");
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+			}
+		},
+	);
 
 	it("works in its own repositories when the environment names another one", async () => {
 		const other = join(root, "other.git");
