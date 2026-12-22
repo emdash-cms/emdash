@@ -6,6 +6,7 @@ import type { Kysely } from "kysely";
 import type { FleetSite, LoadedFleet, SiteEntry, SiteLayout, SiteResources } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
+import { trimHttpWhitespace } from "./site-http.js";
 
 export type ResourceKind =
 	| "deployment"
@@ -282,7 +283,8 @@ export function siteSpec(fleet: LoadedFleet, site: FleetSite): SiteSpec {
 
 /**
  * The environment for a process the tool starts: the tool's own, without any
- * site's token or encryption key, plus the variables that process needs.
+ * site's token or encryption key, plus the variables that process needs, each
+ * as a request would send it.
  */
 export function childEnvironment(
 	fleet: LoadedFleet,
@@ -300,7 +302,7 @@ export function childEnvironment(
 	}
 	for (const name of needs) {
 		const value = env[name];
-		if (value !== undefined) child[name] = value;
+		if (value !== undefined) child[name] = trimHttpWhitespace(value);
 	}
 	return child;
 }
@@ -313,7 +315,8 @@ export interface ProviderRun {
 
 /**
  * The config's provider, bound to this run. Stops when the config names no
- * provider or one of its credentials isn't set.
+ * provider or one of its credentials isn't set. A credential of only
+ * whitespace counts as not set.
  */
 export function requireProvider(
 	fleet: LoadedFleet,
@@ -329,8 +332,8 @@ export function requireProvider(
 	}
 	const credentials: string[] = [];
 	for (const name of provider.credentialEnv) {
-		const value = context.env[name];
-		if (!value) {
+		const value = context.env[name] ?? "";
+		if (!trimHttpWhitespace(value)) {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
 				`${name} isn't set. \`${command}\` needs it for the ${provider.name} provider: set it in the environment or in .env beside ${fleet.configPath}.`,
