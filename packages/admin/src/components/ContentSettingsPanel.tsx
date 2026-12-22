@@ -1058,6 +1058,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 		);
 	}
 
+	const singular = manifest?.collections[collection]?.labelSingular;
 	const canTrash = !isNew && Boolean(onDelete);
 	return (
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
@@ -1257,7 +1258,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 								id={`${sectionHeadingId}-${section.id}`}
 								DANGEROUS_className="mb-4 font-semibold"
 							>
-								<bdi>{section.label ?? t`Details`}</bdi>
+								<bdi>{section.label ?? (singular ? t`${singular} details` : t`Details`)}</bdi>
 							</Text>
 							<LayoutPanelFields fields={section.fields} />
 						</div>

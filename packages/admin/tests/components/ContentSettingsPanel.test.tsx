@@ -291,6 +291,30 @@ describe("ContentSettingsPanel", () => {
 		await expect.element(screen.getByLabelText("SEO Title")).toBeVisible();
 	});
 
+	it("names the fields that have no group after the collection", async () => {
+		const screen = await render(
+			<ContentSettingsPanel
+				{...makePanelProps({
+					layoutSections: [{ id: "details", fields: [] }],
+					manifest: {
+						...TEST_MANIFEST,
+						collections: {
+							posts: {
+								label: "Posts",
+								labelSingular: "Post",
+								supports: [],
+								hasSeo: true,
+								fields: {},
+							},
+						},
+					},
+				})}
+			/>,
+		);
+
+		await expect.element(screen.getByRole("heading", { name: "Post details" })).toBeVisible();
+	});
+
 	it("shows the collection's titleField value as the SEO Title placeholder", async () => {
 		const manifest: AdminManifest = {
 			...TEST_MANIFEST,
