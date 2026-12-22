@@ -238,15 +238,16 @@ For each key, `source` is `"explicit"` when the setting provides that key and `"
 
 `notShown` lists each header part that `editorLayout.header` names and the header leaves out, as `{ item, reason }`. It is absent when there is nothing to report, so it adds nothing to most responses or to the manifest. The reason says what is missing and what would work:
 
-| Part                                                                | Reason                                                                                                                       |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `terms:tags`, when no taxonomy has that name                        | `There is no taxonomy named "tags". This collection has: category, tag.`                                                     |
-| `terms:tag`, when that taxonomy doesn't apply to the collection     | `The taxonomy "tag" isn't assigned to this collection. Add the collection to that taxonomy's collections to show its terms.` |
-| `terms`, when no taxonomy applies to the collection                 | `This collection has no taxonomies. Add it to a taxonomy's collections to show its terms.`                                   |
-| `terms:tag`, stored next to `terms`                                 | `"terms" already shows every taxonomy.`                                                                                      |
-| `readingTime`, when a Portable Text field exists but isn't the body | `This collection has no body to measure. Set editorLayout.body to its Portable Text field: description.`                     |
-| `readingTime`, when there is no Portable Text field                 | `This collection has no body to measure. Add a Portable Text field named "content".`                                         |
-| `readingTime`, when `body` is `false`                               | `This collection has no body, because editorLayout.body is false.`                                                           |
+| Part                                                                 | Reason                                                                                                                       |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `terms:tags`, when no taxonomy has that name                         | `There is no taxonomy named "tags". This collection has: category, tag.`                                                     |
+| `terms:tag`, when that taxonomy doesn't apply to the collection      | `The taxonomy "tag" isn't assigned to this collection. Add the collection to that taxonomy's collections to show its terms.` |
+| `terms`, when no taxonomy applies to the collection                  | `This collection has no taxonomies. Add it to a taxonomy's collections to show its terms.`                                   |
+| `terms:tag`, stored next to `terms`                                  | `"terms" already shows every taxonomy.`                                                                                      |
+| `readingTime`, when a Portable Text field exists but isn't the body  | `This collection has no body to measure. Set editorLayout.body to its Portable Text field: description.`                     |
+| `readingTime`, when there is no Portable Text field                  | `This collection has no body to measure. Add a Portable Text field named "content".`                                         |
+| `readingTime`, when `content` is also taken by another kind of field | `This collection has no body to measure. Add a Portable Text field and set editorLayout.body to it.`                         |
+| `readingTime`, when `body` is `false`                                | `This collection has no body, because editorLayout.body is false.`                                                           |
 
 The resolver ignores anything it can't use: a name that fails a check, an unknown key, a repeated group ID, or an unknown item shape. A field inside an unknown item shows on the page. This keeps the editor working when an older Worker deletes a field during a deploy, when a write fails partway on D1 (where the registry has no real transaction), or when a later version stored an item shape this version doesn't support.
 
@@ -317,7 +318,7 @@ The header reads in the direction of the entry's language, not the admin's, and 
 - **Image field.** The image at the column's width and its own aspect ratio, up to 28rem tall. Replace, Edit and Remove appear over the image on hover and on keyboard focus, and stay visible on touch screens. When empty, it renders as a faint one-line control with an add icon and the field's label. It keeps its `required` flag and error message.
 - **Property row.** The field's label on the start side and its control on the end side, as compact as the control allows. The required mark and errors show in the row. A trusted plugin field widget gets `minimal`, which today's widgets use to leave out their own label. For a sandboxed widget, the row's label replaces the label the host draws today. An empty control shows a faint "Empty" placeholder when the control supports placeholder text.
 - **Terms.** A line of chips, each linking to the Taxonomies section of the settings panel. Inside a property block, a row with the taxonomy's label holds the chips, and an empty row shows a faint "Empty" link to the Taxonomies section.
-- **Bylines, date and reading time.** One line. Each byline and the date link to their settings panel controls. A user whose role has no Bylines section sees the bylines as text.
+- **Bylines, date and reading time.** One line. Each byline and the date link to their settings panel controls. A user whose role has no Bylines section sees the bylines as text. Reading time shows next to a byline or the date. It appears with the first word typed, so on its own it would start the line then and push the page down. When reading time is the only part between two other header items, the line keeps its height from the start instead.
 
 Two rules govern empty header items. A header field always shows because the header is its only place. A header part shows only when it has a value because the settings panel also holds it. The one exception is a terms row inside a property block, which always shows.
 
@@ -344,7 +345,7 @@ One field frame wraps every field in every place, including property rows. It ow
 - the comment control and the co-editing presence marker; and
 - the `data-editorial-field` and `data-co-editing-field` attributes.
 
-On a field with a hidden label, the comment control and the presence marker sit at the frame's top end corner. The comment control shows on hover, on keyboard focus, and whenever the field has an open thread. The body keeps today's behavior and has no field comment control.
+In the settings panel, a field's comment control sits at the end of its label. In the header and on the page, it sits in the margin beside the field's first line, where it takes no width from the text. On a header image, it joins the actions over the image. The control shows on hover, on keyboard focus, on touch screens, and whenever the field has an open thread. The names of other people in a field show at the end of its label, or above its first line when the label is hidden. The body keeps today's behavior and has no field comment control.
 
 One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), shows the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
 
