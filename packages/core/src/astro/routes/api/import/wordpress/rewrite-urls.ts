@@ -28,6 +28,7 @@ import { chunks, SQL_BATCH_SIZE } from "#utils/chunks.js";
 
 import {
 	buildBaseUrlMap,
+	withWordPressImageAliases,
 	extractMediaUrl,
 	findMatchingUrl,
 	rewritePortableTextUrls,
@@ -151,8 +152,8 @@ export async function rewriteUrls(
 		}
 	};
 
-	// Build base URL map for flexible matching
-	const baseMap = buildBaseUrlMap(urlMap);
+	const legacyMap = buildBaseUrlMap(urlMap);
+	let grantedMap: Map<string, string> | undefined;
 	// Older clients send no import tokens. Keep their URL-only rewrite without inferring ownership from a matching source.
 	const importedMedia = importedEntries?.size
 		? await loadImportedMedia(db, urlMap)
@@ -207,6 +208,10 @@ export async function rewriteUrls(
 						importedEntries?.delete(scopeKey);
 						if (metadataOnly) continue;
 					}
+					// A filename inferred from an attachment cannot identify an unrelated entry’s image.
+					const baseMap = mayHydrate
+						? (grantedMap ??= withWordPressImageAliases(legacyMap))
+						: legacyMap;
 					const media = mayHydrate ? importedMedia : undefined;
 					let rowUpdated = false;
 					const updates: Record<string, unknown> = {};

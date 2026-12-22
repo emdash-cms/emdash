@@ -37,11 +37,19 @@ export function carriesQuery(url: string): boolean {
  */
 export function buildBaseUrlMap(urlMap: Record<string, string>): Map<string, string> {
 	const baseMap = new Map<string, string>();
-	const aliases = new Map<string, string | null>();
+
 	for (const [oldUrl, newUrl] of Object.entries(urlMap)) {
 		if (carriesQuery(oldUrl)) continue;
-		const baseUrl = getBaseUrl(oldUrl);
-		baseMap.set(baseUrl, newUrl);
+		baseMap.set(getBaseUrl(oldUrl), newUrl);
+	}
+	return baseMap;
+}
+
+export function withWordPressImageAliases(
+	baseMap: ReadonlyMap<string, string>,
+): Map<string, string> {
+	const aliases = new Map<string, string | null>();
+	for (const [baseUrl, newUrl] of baseMap) {
 		const original = baseUrl.replace(WORDPRESS_IMAGE_EDIT, "");
 		if (original !== baseUrl) {
 			const previous = aliases.get(original);
@@ -49,10 +57,11 @@ export function buildBaseUrlMap(urlMap: Record<string, string>): Map<string, str
 		}
 	}
 	// A real original always wins. Different edits of the same file are ambiguous.
+	const expanded = new Map(baseMap);
 	for (const [original, target] of aliases) {
-		if (target && !baseMap.has(original)) baseMap.set(original, target);
+		if (target && !baseMap.has(original)) expanded.set(original, target);
 	}
-	return baseMap;
+	return expanded;
 }
 
 /**

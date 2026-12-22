@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
 	buildBaseUrlMap,
+	withWordPressImageAliases,
 	findMatchingUrl,
 	getBaseUrl,
 	rewritePortableTextUrls,
@@ -23,7 +24,7 @@ describe("WordPress import URL rewriting", () => {
 	])("matches %s to its inline source %s", (attachment, inline) => {
 		const dir = "https://example.com/wp-content/uploads/2026/01/";
 		const exact = { [dir + attachment]: newUrl };
-		const bases = buildBaseUrlMap(exact);
+		const bases = withWordPressImageAliases(buildBaseUrlMap(exact));
 		const src = dir + inline + "?w=300";
 		const blocks = [{ _type: "image", asset: { url: src }, link: { href: dir + attachment } }];
 		rewritePortableTextUrls(blocks, exact, bases);
@@ -39,11 +40,17 @@ describe("WordPress import URL rewriting", () => {
 		const edited = oldOriginalUrl.replace(".jpg", "-e1505746021385.jpg");
 		const variants = { [scaled]: "/a", [edited]: "/b" };
 		for (const exact of [variants, { [edited]: "/b", [scaled]: "/a" }]) {
-			const bases = buildBaseUrlMap(exact);
+			const bases = withWordPressImageAliases(buildBaseUrlMap(exact));
 			expect(findMatchingUrl(oldVariantUrl, exact, bases)).toBeNull();
 			expect(findMatchingUrl(edited, exact, bases)).toBe("/b");
 			const original = { ...exact, ...urlMap };
-			expect(findMatchingUrl(oldVariantUrl, original, buildBaseUrlMap(original))).toBe(newUrl);
+			expect(
+				findMatchingUrl(
+					oldVariantUrl,
+					original,
+					withWordPressImageAliases(buildBaseUrlMap(original)),
+				),
+			).toBe(newUrl);
 		}
 		for (const source of [
 			scaled + "?v=1",
@@ -55,7 +62,7 @@ describe("WordPress import URL rewriting", () => {
 				findMatchingUrl(
 					source.endsWith(".pdf") ? oldOriginalUrl.replace(".jpg", ".pdf") : oldOriginalUrl,
 					exact,
-					buildBaseUrlMap(exact),
+					withWordPressImageAliases(buildBaseUrlMap(exact)),
 				),
 			).toBeNull();
 		}
