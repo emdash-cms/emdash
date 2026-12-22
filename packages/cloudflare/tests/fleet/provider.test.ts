@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 import {
 	FleetProviderError,
+	FleetUsageError,
 	resolveFleetConfig,
 	siteSpec,
 	type FleetProvider,
@@ -25,6 +26,7 @@ import { FIXTURE_VERSION, writeProjectFixture } from "@emdash-cms/fleet/conforma
 import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CloudflareApi, DEFAULT_REQUEST_BUDGET } from "../../src/fleet/api.js";
 import {
 	createCloudflareProvider,
 	defaultDependencies,
@@ -34,6 +36,8 @@ import { writeBuildOutput } from "./build-output-fixture.js";
 import { FakeCloudflare, type RecordedCall } from "./fake-cloudflare.js";
 
 const SESSION_NAMESPACE = "0f2ac74b498b48028cb68387c421e279";
+/** A made-up token as a two-line CI secret or a misquoted env file would give it. */
+const TWO_LINE_TOKEN = "abc123SECRET\nline2part  ";
 
 async function failureOf(work: Promise<unknown>): Promise<Error & { code?: string }> {
 	try {
@@ -646,6 +650,49 @@ describe("the Cloudflare fleet provider", () => {
 				code: "CREDENTIAL_MISSING",
 			});
 			expect(account.calls).toEqual([]);
+		});
+	});
+
+	describe("the token", () => {
+		it("refuses a token that no header can carry before it sends a request, and doesn't print it", () => {
+			let refusal: unknown;
+			try {
+				provider({}, { env: { CLOUDFLARE_API_TOKEN: TWO_LINE_TOKEN } });
+			} catch (error) {
+				refusal = error;
+			}
+
+			expect(refusal).toBeInstanceOf(FleetUsageError);
+			expect(refusal).toMatchObject({
+				code: "CREDENTIAL_UNSENDABLE",
+				message: expect.stringContaining("CLOUDFLARE_API_TOKEN holds a line break"),
+			});
+			expect((refusal as Error).message).not.toContain("abc123SECRET");
+			expect((refusal as Error).message).not.toContain("line2part");
+			expect(account.calls).toEqual([]);
+		});
+
+		it("hides the token where fetch quotes it without the whitespace at its ends", () => {
+			let quoted = "";
+			try {
+				new Headers().append("authorization", `Bearer ${TWO_LINE_TOKEN}`);
+			} catch (error) {
+				quoted = (error as Error).message;
+			}
+			expect(quoted).toContain("abc123SECRET\nline2part");
+			const api = new CloudflareApi(TWO_LINE_TOKEN, DEFAULT_REQUEST_BUDGET, defaultDependencies);
+
+			const redacted = api.redact(quoted);
+
+			expect(redacted).toContain("[redacted]");
+			expect(redacted).not.toContain("abc123SECRET");
+			expect(redacted).not.toContain("line2part");
+		});
+
+		it("leaves the text as it is for a token that is only whitespace", () => {
+			const api = new CloudflareApi(" \t", DEFAULT_REQUEST_BUDGET, defaultDependencies);
+
+			expect(api.redact("Authentication error")).toBe("Authentication error");
 		});
 	});
 
