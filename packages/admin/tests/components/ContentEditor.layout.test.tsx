@@ -1703,3 +1703,33 @@ describe("moving through the page with the keyboard", () => {
 		}
 	});
 });
+
+describe("a new entry", () => {
+	const layout = resolvedLayout({ title: "title", body: "content", header: ["title", "summary"] });
+	const isNew = { isNew: true, item: undefined };
+
+	afterEach(() => page.viewport(1280, 800));
+
+	it("starts with the cursor in its title", async () => {
+		const screen = await renderEditor(layout, isNew);
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toHaveFocus();
+	});
+
+	it("leaves the title alone on a small screen, where the keyboard would cover the page", async () => {
+		await page.viewport(390, 800);
+		const screen = await renderEditor(layout, isNew);
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).not.toHaveFocus();
+	});
+
+	it("goes to the field a link names instead", async () => {
+		const screen = await renderEditor(layout, { ...isNew, focusField: "summary" });
+		await expect.element(screen.getByRole("textbox", { name: "Summary" })).toHaveFocus();
+	});
+
+	it("doesn't take the focus from an entry that exists", async () => {
+		const screen = await renderEditor(layout);
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).not.toHaveFocus();
+	});
+});

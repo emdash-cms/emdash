@@ -736,6 +736,8 @@ function buildReferencesPayload(
 const EDITORIAL_COMMENT_MIN_ROLE = 20;
 const NO_BYLINES: BylineSummary[] = [];
 const NO_NEW_TERMS: NewEntryTerms = {};
+/** A screen where giving a text field focus opens no keyboard over the page. */
+const FOCUS_WITHOUT_KEYBOARD_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
 const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
 
@@ -2938,6 +2940,19 @@ export function ContentEditor({
 		focusDocumentStart(portableTextEditor);
 		return true;
 	}, [portableTextEditor]);
+	// A new entry starts in its title, unless something else already has the focus.
+	const startsInTitle = Boolean(isNew) && !readOnly && !fieldsLoading && !focusField;
+	const startedEntryRef = React.useRef<string | null>(null);
+	React.useEffect(() => {
+		const title = documentTitleRef.current;
+		if (!startsInTitle || !title || startedEntryRef.current === editorIdentity) return;
+		startedEntryRef.current = editorIdentity;
+		const active = document.activeElement;
+		if (active?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]'))
+			return;
+		if (!window.matchMedia(FOCUS_WITHOUT_KEYBOARD_QUERY).matches) return;
+		title.focus({ preventScroll: true });
+	}, [editorIdentity, startsInTitle]);
 	/** Moves back from the start of the body to the end of the header's text. */
 	const focusBeforeBody = React.useCallback(
 		() => focusHeaderEnd(fieldsRef.current?.querySelector("[data-emdash-editor-header]")),
