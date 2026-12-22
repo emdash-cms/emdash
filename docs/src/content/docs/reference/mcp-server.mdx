@@ -155,8 +155,9 @@ For reference fields, set `validation.targetCollection` to create a relation, or
 `validation.relation` to bind an existing relation. The older
 `options.collection` target setting is also accepted.
 
-Call `schema_reorder_fields` with a `collection` slug and a `fieldSlugs` array in
-the desired editor order to reorder fields in one call.
+Call `schema_reorder_fields` with a `collection` slug and a `fieldSlugs` array to set
+the field order in one call. The content editor follows it for fields that the
+collection's `editorLayout` doesn't place.
 
 `schema_update_collection` accepts `admin`, `hidden`, and `sortOrder` along with
 the other collection settings. Pass `admin: { "quickCreate": false, "listColumns":
@@ -169,9 +170,11 @@ ordering. Field `sortOrder` must be a non-negative integer.
 shows in the content editor, with the same rules as the
 [REST endpoint](/reference/rest-api/#editor-layout). `schema_get_collection` and
 `schema_update_collection` return `resolvedEditorLayout`, and include `editorLayout`
-when it is set. A failed write returns `INVALID_EDITOR_LAYOUT` with a message that
-names the field and the fix. See [Editor layout](/themes/seed-files/#editor-layout)
-for the keys and how to choose a layout.
+when it is set. A header part that can't show, such as `terms:tags` on a site whose
+taxonomy is named `tag`, appears in `resolvedEditorLayout.notShown` with the reason.
+A failed write returns `INVALID_EDITOR_LAYOUT` with a message that names the field
+and the fix. See [Editor layout](/themes/seed-files/#editor-layout) for the keys and
+how to choose a layout.
 
 ### Media tools
 

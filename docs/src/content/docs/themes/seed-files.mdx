@@ -253,20 +253,31 @@ Every key is optional. A missing key uses its default.
 
 | Key | Type | Default |
 | --- | --- | --- |
-| `header` | `string[]` | `terms`, the title, a `text` field named `excerpt`, `bylines`, `publishedAt`, `readingTime`, and an `image` field named `featured_image`, without any field listed in `page` or `panel` |
+| `header` | `string[]` | Depends on the collection's fields, as described below the table |
 | `page` | Array of field slugs and groups | Every field not in the header or the settings panel, in field order |
 | `panel` | Array of field slugs and groups | Empty |
-| `body` | `string` or `false` | A Portable Text field named `content`, otherwise one named `body`. `false` means the collection has no body |
+| `body` | `string` or `false` | A Portable Text field named `content`, otherwise one named `body`. Set `body` when the entry's main text has another name, such as `description`. `false` means the collection has no body |
+
+The body is the field that the pinned formatting toolbar, the outline, and the reading time work on.
+
+The default `header` is one of these lists, without any field that `page` or `panel` lists:
+
+- When the collection has a `text` field named `excerpt` or an `image` field named `featured_image`, as posts do: `terms`, the title, `excerpt`, `bylines`, `publishedAt`, `readingTime`, and `featured_image`.
+- In any other collection, such as pages: `terms` and the title.
 
 The header holds field slugs and these header parts:
 
-| Part | Shows |
-| --- | --- |
-| `terms` | The entry's terms in every taxonomy the collection has |
-| `terms:<taxonomy>` | The entry's terms in one taxonomy, such as `terms:tag` |
-| `bylines` | The entry's bylines |
-| `publishedAt` | The entry's publication date, or its scheduled date |
-| `readingTime` | The body's reading time |
+| Part | Shows | Needs |
+| --- | --- | --- |
+| `terms` | The entry's terms in every taxonomy the collection has | A taxonomy whose `collections` includes this collection |
+| `terms:<taxonomy>` | The entry's terms in one taxonomy, by the taxonomy's `name`, such as `terms:tag` | That taxonomy's `collections` includes this collection |
+| `bylines` | The entry's bylines | |
+| `publishedAt` | The entry's publication date, or its scheduled date | |
+| `readingTime` | The body's reading time | A body |
+
+The editor skips a header part until the collection has what the part needs. [`resolvedEditorLayout`](/reference/rest-api/#editor-layout) lists each skipped part in `notShown`, with the reason.
+
+Header parts go only in `header`. The settings panel always holds the entry's terms, bylines, and publication date, so leave out of `header` the ones your page shows below the body or not at all.
 
 A group is a named section of fields on the page or in the settings panel. Its `id` uses the field slug format and is unique within the layout, its `label` is plain text of 1 to 100 characters, and it lists at least one field:
 
@@ -285,11 +296,11 @@ These rules decide where a field can show:
 
 Choose a layout by reading the template page that renders one entry. List in `header` what that page shows above the body, in the same order. Keep the body and the rest of that page's content on the page. Put what that page doesn't show in the settings panel, and group related fields. When you change the template, update the layout in the same change.
 
-Seed validation checks `editorLayout` against the collection's declared fields and reports the field and the fix. It accepts `terms:<taxonomy>` before the seed creates that taxonomy. The editor skips a header part that doesn't apply, such as `readingTime` in a collection without a body.
+Seed validation checks `editorLayout` against the collection's declared fields and reports the field and the fix. A header part that won't show, such as `terms:tags` when the seed declares a taxonomy named `tag`, gives a warning instead of an error.
 
 Applying a seed sets `editorLayout` after the collection's fields exist. A declared `editorLayout` replaces the collection's whole layout setting, including when `onConflict: "update"` updates an existing collection. In that case, applying the seed also checks the layout against the collection's stored `titleField` and fields, and stops before changing the collection if the check fails. A seed that omits `editorLayout` leaves the setting unchanged. [`emdash export-seed`](/reference/cli/#emdash-export-seed) writes the setting without names that no longer match a field.
 
-To change the layout of a running site, send `editorLayout` to the [collection update endpoint](/reference/rest-api/#editor-layout), the `schema_update_collection` MCP tool, or [`emdash schema update`](/reference/cli/#schema-update-collection).
+To change the layout of a running site, send `editorLayout` to the [collection update endpoint](/reference/rest-api/#editor-layout), the `schema_update_collection` MCP tool, or [`emdash schema update`](/reference/cli/#schema-update-collection). Sending `null` as `editorLayout` returns the collection to its default layout.
 
 ### Field properties
 
