@@ -79,7 +79,7 @@ Linear ([Personalized sidebar](https://linear.app/changelog/2024-12-18-personali
 
 - **Editor sidebar.** `SortableContentSettingsSections` drops its drag handles and its local-storage order, and new entries follow the saved order. Orders already saved in browsers (`emdash:content-settings-layout:v1:*`) don't carry over, so everyone starts from the default order. The old keys stay in browser storage unused.
 
-- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after SEO and before Outline. Layout sections come directly after Publish in the default order.
+- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after Taxonomies and before Outline, SEO and Revisions. Layout sections come directly after Publish in the default order.
 
 ## Errors and edge cases
 
