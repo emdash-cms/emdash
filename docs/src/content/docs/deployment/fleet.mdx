@@ -458,6 +458,8 @@ When `update` sets a pull request's text again, a description that someone edite
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
 
+Where other users of the machine can write to the temporary directory or above it, as with `/tmp` on Linux, the checkouts go to `emdash-fleet` in your cache directory instead, which is `$XDG_CACHE_HOME` or `~/.cache`. A package manager reads the directories above a checkout, and a file another user puts there would run as you.
+
 <Aside type="caution">
 	Run `update` only for repositories whose code you would run in your own CI. The install and
 	`upgrade-emdash` get a reduced environment, without the fleet's tokens. That isn't isolation: the code

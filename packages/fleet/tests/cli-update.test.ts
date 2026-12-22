@@ -1,15 +1,16 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { HOST_TOKEN, UPDATE_BRANCH, useRepoCliFleet } from "./helpers/cli-repo-fleet.js";
 import { STRIP_TYPES } from "./helpers/cli.js";
+import { privateDirectory, sharedDirectory } from "./helpers/private-directory.js";
 import { siteFiles } from "./helpers/repositories.js";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -168,12 +169,34 @@ export default defineFleet({
 		expect(result.stdout).toBe("");
 	});
 
+	it.skipIf(process.platform === "win32")(
+		"stops with exit code 2 and one line when other users can write above every directory for the run's files",
+		async () => {
+			const shared = sharedDirectory();
+			try {
+				const result = await repo.run(["update", "--site", "harbour"], {
+					TMPDIR: shared,
+					XDG_CACHE_HOME: join(shared, "cache"),
+				});
+
+				expect(result.code).toBe(2);
+				expect(result.stderr).toMatch(/^emdash-fleet: .*Set TMPDIR.*\n$/);
+				expect(result.stdout).toBe("");
+			} finally {
+				rmSync(shared, { recursive: true, force: true });
+			}
+		},
+	);
+
 	describe("the run's temporary directories", () => {
 		let temporary: string;
 
-		beforeEach(async () => {
-			temporary = join(repo.fleet.dir, "tmp");
-			await mkdir(temporary);
+		beforeEach(() => {
+			temporary = privateDirectory();
+		});
+
+		afterEach(() => {
+			rmSync(temporary, { recursive: true, force: true });
 		});
 
 		function startUpdate() {
