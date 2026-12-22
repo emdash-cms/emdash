@@ -163,7 +163,7 @@ describe("TokenField", () => {
 		await openMenu(screen);
 		expect(optionLabels()).toEqual(["France", "Vieux Lyon", "Lyon"]);
 		await userEvent.keyboard("lyon");
-		await expect.poll(optionLabels).toEqual(["Lyon", "Vieux Lyon·France"]);
+		await expect.poll(optionLabels).toEqual(["Lyon", "Vieux Lyon · France"]);
 		await expect
 			.element(screen.getByRole("group", { name: "Places" }).getByRole("option"))
 			.toHaveTextContent("Vieux Lyon");

@@ -689,23 +689,21 @@ function EditableTokens({
 															value={id}
 															title={[option.label, option.hint].filter(Boolean).join(" · ")}
 															className={cn(
-																"mx-0 h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-0 text-[13px] leading-5 pointer-coarse:h-10",
+																"mx-0 min-h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-1.5 text-[13px] leading-5 pointer-coarse:min-h-10",
 																// It never has a check mark, so its text takes that column too.
 																createRow && "grid-cols-[minmax(0,1fr)]",
 																spent && "data-highlighted:bg-transparent",
 															)}
 														>
-															<OptionRow
-																option={option}
-																lead={
-																	createRow ? (
-																		<Plus className="size-3.5" aria-hidden="true" />
-																	) : (
-																		leadOf(option)
-																	)
-																}
-																filtered={needle !== ""}
-															/>
+															{createRow ? (
+																<CreateRow option={option} />
+															) : (
+																<OptionRow
+																	option={option}
+																	lead={leadOf(option)}
+																	filtered={needle !== ""}
+																/>
+															)}
 														</Combobox.Item>
 													);
 												}}
@@ -758,14 +756,32 @@ function OptionRow({
 }) {
 	return (
 		<span
-			className="flex min-w-0 items-center gap-2"
+			className="flex min-w-0 items-start gap-2"
 			style={filtered || !option.depth ? undefined : { paddingInlineStart: `${option.depth}rem` }}
 		>
-			{lead != null && <span className="inline-flex shrink-0">{lead}</span>}
+			{lead != null && <span className="flex h-5 shrink-0 items-center">{lead}</span>}
+			<span className="line-clamp-2 min-w-0 wrap-anywhere">
+				<bdi>{option.label}</bdi>
+				{filtered && option.hint && (
+					<span className="text-kumo-subtle">
+						<span aria-hidden="true"> · </span>
+						<bdi>{option.hint}</bdi>
+					</span>
+				)}
+			</span>
+		</span>
+	);
+}
+
+/** One line, where the typed name gives way before the place it goes: the search shows the name. */
+function CreateRow({ option }: { option: TokenOption }) {
+	return (
+		<span className="flex min-w-0 items-center gap-2">
+			<Plus className="size-3.5 shrink-0" aria-hidden="true" />
 			<span dir="auto" className="min-w-0 truncate">
 				{option.label}
 			</span>
-			{filtered && option.hint && (
+			{option.hint && (
 				<span className="-ms-1 flex max-w-[45%] shrink-0 gap-1 text-kumo-subtle">
 					<span aria-hidden="true">·</span>
 					<span dir="auto" className="min-w-0 truncate">
