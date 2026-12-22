@@ -164,7 +164,7 @@ msgstr "「{0}」をこのウィジェットエリアから削除します。こ
 
 #: packages/admin/src/components/ContentBylines.tsx:115
 msgid "(automatic)"
-msgstr ""
+msgstr "（自動）"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
@@ -984,7 +984,7 @@ msgstr "{name}：このサイトにすでに存在します"
 
 #: packages/admin/src/components/ContentBylines.tsx:106
 msgid "{names} (automatic)"
-msgstr ""
+msgstr "{names}（自動）"
 
 #: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
@@ -1222,7 +1222,7 @@ msgstr "/old-page または /blog/[slug]"
 
 #: packages/admin/src/components/WordPressImport.tsx:2252
 msgid "• Existing content will not be changed"
-msgstr ""
+msgstr "• 既存のコンテンツは変更されません"
 
 #: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
@@ -1230,7 +1230,7 @@ msgstr "• WordPressサイトからファイルをダウンロード"
 
 #: packages/admin/src/components/WordPressImport.tsx:2254
 msgid "• Only unchanged entries created in this split import will be updated"
-msgstr ""
+msgstr "• この分割インポートで作成された未変更のコンテンツのみ更新されます"
 
 #: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
@@ -1254,7 +1254,7 @@ msgstr "+{more}"
 
 #: packages/admin/src/components/ContentBylines.tsx:64
 msgid "<0>{displayName}</0> (automatic)"
-msgstr ""
+msgstr "<0>{displayName}</0>（自動）"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
 msgid "<0>{from}</0> becomes <1>{to}</1>"
@@ -4222,7 +4222,7 @@ msgstr "{handoverHost}で続行"
 
 #: packages/admin/src/components/WordPressImport.tsx:2630
 msgid "Continue This Split Import"
-msgstr ""
+msgstr "この分割インポートを続行"
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
 msgid "Continue to finish signing in. The link works only once."
@@ -7793,7 +7793,7 @@ msgstr "フィールドの更新に失敗しました"
 #: packages/admin/src/lib/api/import.ts:777
 #: packages/admin/src/lib/api/import.ts:783
 msgid "Failed to update imported media metadata"
-msgstr ""
+msgstr "インポートしたメディアのメタデータの更新に失敗しました"
 
 #: packages/admin/src/lib/api/media.ts:755
 msgid "Failed to update media"
@@ -11380,7 +11380,7 @@ msgstr "ここには画像と動画だけをアップロードできます。"
 
 #: packages/admin/src/components/WordPressImport.tsx:2015
 msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
-msgstr ""
+msgstr "メディアのみがインポートされます。このファイル内のコンテンツ、メニュー、カテゴリー、タグはインポートされません。"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
@@ -15140,7 +15140,7 @@ msgstr "新しいインポートを開始"
 
 #: packages/admin/src/components/WordPressImport.tsx:2621
 msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
-msgstr ""
+msgstr "独立したインポートを開始するか、同じ信頼できるエクスポートの別パートを使う場合にのみ、このバッチを続行してください。"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
