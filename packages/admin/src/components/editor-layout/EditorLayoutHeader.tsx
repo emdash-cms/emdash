@@ -389,7 +389,8 @@ function MetaLine({
 	return (
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.
-		<div className="-ms-1 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip text-base leading-5 text-kumo-subtle [overflow-clip-margin:2px]">
+		// The padding leaves room for a focus ring at either edge.
+		<div className="-ms-1.5 -me-0.5 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip px-0.5 text-base leading-5 text-kumo-subtle">
 			{items.map((item, index) => (
 				<span key={item.key} className="relative flex min-w-0 items-center">
 					{index > 0 && (
