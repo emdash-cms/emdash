@@ -244,7 +244,7 @@ A `shared` site's steps are **limits**, **database**, **media**, **sessions**, *
 | `--template <template>` | `repo` layout: the template for an empty repository, in place of the entry's `template`.                               |
 | `--pass-env <name>`     | `repo` layout: passes this variable on to the install and the build of the new checkout. Repeatable.                   |
 
-For a `shared` site, `--template` and `--pass-env` stop the command with exit code 2.
+For a `shared` site, `--template` and `--pass-env` stop the command with exit code 2. A passed value is one line, and it is passed on without the whitespace at its ends. The command stops with exit code 2 before it creates anything when the variable isn't set, when its value holds a line break or another control character, or when it's a variable the fleet reads one of its own credentials from.
 
 The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the **sign-in-link** step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link. For a site whose `url` uses plain `http`, other than on `localhost` or a loopback address, the command issues no link and the step reports `waiting`: the link's token would travel unencrypted, and a browser adds no passkey on such a site.
 
