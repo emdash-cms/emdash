@@ -1489,7 +1489,7 @@ export function ContentEditor({
 	}, [room]);
 	const settingsButtonRef = React.useRef<HTMLButtonElement>(null);
 	// Kept here because the panel mounts again when the screen gets narrow enough for the sheet.
-	const [settingsTab, setSettingsTab] = useSettingsTab(panelReveal);
+	const [settingsTab, setSettingsTab] = useSettingsTab(editorIdentity, panelReveal);
 	const [shownSettingsTab, setShownSettingsTab] = React.useState<EditorTabId>("details");
 	const listVisible =
 		settingsPanel.listVisible && shownSettingsTab === "revisions" && blockSidebarPanel === null;

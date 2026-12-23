@@ -899,6 +899,28 @@ describe("settings panel tabs", () => {
 			.toHaveAttribute("aria-selected", "true");
 	});
 
+	it("opens the next entry on its first tab", async () => {
+		const editor = (id: string) => (
+			<PluginAdminProvider pluginAdmins={{}}>
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={fields}
+					item={makeItem({ id })}
+					onSave={vi.fn()}
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(layout, { extra: { supports: ["drafts"] } })}
+				/>
+			</PluginAdminProvider>
+		);
+		const screen = await render(editor("item-1"), { wrapper: Toasty });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		await expect.element(screen.getByRole("tabpanel", { name: "Outline" })).toBeVisible();
+
+		await screen.rerender(editor("item-2"));
+		await expect.element(screen.getByRole("tabpanel", { name: "Details" })).toBeVisible();
+	});
+
 	it("opens the phone sheet on its tabs, not on Save draft", async () => {
 		await page.viewport(390, 844);
 		onTestFinished(() => page.viewport(1280, 800));

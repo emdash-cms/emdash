@@ -20,6 +20,7 @@ import { render } from "../utils/render.tsx";
 type Screen = Awaited<ReturnType<typeof render>>;
 
 function Panel({
+	entry = "posts:1",
 	layout = EMPTY_LIST_LAYOUT,
 	shown,
 	reveal = null,
@@ -27,6 +28,7 @@ function Panel({
 	headerEnd,
 	children,
 }: {
+	entry?: string;
 	layout?: ListLayout;
 	shown?: ReadonlySet<string>;
 	reveal?: SettingsReveal | null;
@@ -34,7 +36,7 @@ function Panel({
 	headerEnd?: React.ReactNode;
 	children: React.ReactNode;
 }) {
-	const [tab, setTab] = useSettingsTab(reveal);
+	const [tab, setTab] = useSettingsTab(entry, reveal);
 	return (
 		<ContentSettingsSections
 			layout={layout}
@@ -200,6 +202,23 @@ describe("ContentSettingsSections", () => {
 		await screen.getByRole("tab", { name: "SEO" }).click();
 		await expect.element(title).toHaveValue("Typed");
 		await expect.element(title).toHaveAttribute("data-shown", "true");
+	});
+
+	it("opens the next entry on its first tab, unless a reveal asks for another", async () => {
+		const panel = (entry: string, reveal: SettingsReveal | null = null) => (
+			<Panel entry={entry} reveal={reveal}>
+				{EVERY_TAB}
+			</Panel>
+		);
+		const screen = await render(panel("posts:1"));
+		await screen.getByRole("tab", { name: "Revisions" }).click();
+		await expect.element(screen.getByRole("tabpanel", { name: "Revisions" })).toBeVisible();
+
+		await screen.rerender(panel("posts:2"));
+		await expect.element(screen.getByRole("tabpanel", { name: "Details" })).toBeVisible();
+
+		await screen.rerender(panel("posts:3", { section: "seo", token: 1 }));
+		await expect.element(screen.getByRole("tabpanel", { name: "SEO" })).toBeVisible();
 	});
 
 	it("opens a revealed section's tab once per request, even a tab the user hid", async () => {
