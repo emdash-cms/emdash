@@ -5,6 +5,7 @@ import {
 	createRecord,
 	ensureSession,
 	normalizePdsHost,
+	uploadBlob,
 	rkeyFromUri,
 } from "../src/atproto.js";
 
@@ -108,6 +109,171 @@ describe("createRecord", () => {
 		expect(fetch).toHaveBeenCalledTimes(3);
 		expect(kv.get("state:accessJwt")).toBe("fresh-access");
 		expect(kv.get("state:refreshJwt")).toBe("fresh-refresh");
+	});
+});
+
+describe("uploadBlob", () => {
+	afterEach(() => {
+		__resetRefreshSingleFlightForTests();
+	});
+
+	const imageBytes = Uint8Array.from([1, 2, 3, 4]).buffer;
+	const mimeType = "image/jpeg";
+
+	function makeCtx(fetch: ReturnType<typeof vi.fn>) {
+		const kv = new Map<string, unknown>([
+			["settings:pdsHost", "bsky.social"],
+			["settings:handle", "example.com"],
+			["settings:appPassword", "app-password"],
+			["state:accessJwt", "stale-access"],
+			["state:refreshJwt", "refresh-token"],
+			["state:did", "did:plc:test"],
+		]);
+		return {
+			ctx: {
+				http: { fetch },
+				kv: {
+					get: vi.fn(async (key: string) => kv.get(key)),
+					set: vi.fn(async (key: string, value: unknown) => {
+						kv.set(key, value);
+					}),
+				},
+			} as any,
+			kv,
+		};
+	}
+
+	function blobResponse(): Response {
+		return new Response(
+			JSON.stringify({
+				blob: {
+					$type: "blob",
+					ref: { $link: "bafyblob" },
+					mimeType,
+					size: imageBytes.byteLength,
+				},
+			}),
+			{ status: 200 },
+		);
+	}
+
+	it("uploads successfully without refreshing", async () => {
+		const fetch = vi.fn().mockResolvedValueOnce(blobResponse());
+		const { ctx } = makeCtx(fetch);
+
+		await expect(
+			uploadBlob(ctx, "bsky.social", "stale-access", imageBytes, mimeType),
+		).resolves.toEqual({
+			$type: "blob",
+			ref: { $link: "bafyblob" },
+			mimeType,
+			size: imageBytes.byteLength,
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it.each([
+		[400, { error: "ExpiredToken", message: "Token has expired" }],
+		[401, { error: "ExpiredToken", message: "Token has expired" }],
+	])("refreshes and retries after %s", async (status, errorBody) => {
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(new Response(JSON.stringify(errorBody), { status }))
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						accessJwt: "fresh-access",
+						refreshJwt: "fresh-refresh",
+						did: "did:plc:test",
+						handle: "example.com",
+					}),
+					{ status: 200 },
+				),
+			)
+			.mockResolvedValueOnce(blobResponse());
+		const { ctx, kv } = makeCtx(fetch);
+
+		await expect(
+			uploadBlob(ctx, "bsky.social", "stale-access", imageBytes, mimeType),
+		).resolves.toEqual(expect.objectContaining({ ref: { $link: "bafyblob" } }));
+		expect(fetch).toHaveBeenCalledTimes(3);
+		expect(fetch.mock.calls[2][1]).toEqual(
+			expect.objectContaining({
+				headers: expect.objectContaining({ Authorization: "Bearer fresh-access" }),
+				body: imageBytes,
+			}),
+		);
+		expect(fetch.mock.calls[2][1].body).toBe(imageBytes);
+		expect(fetch.mock.calls[2][1].headers["Content-Type"]).toBe(mimeType);
+		expect(kv.get("state:accessJwt")).toBe("fresh-access");
+		expect(kv.get("state:refreshJwt")).toBe("fresh-refresh");
+	});
+
+	it.each([
+		[400, "not-json"],
+		[400, JSON.stringify({ error: "InvalidRequest", message: "Bad image" })],
+	])("does not refresh for a non-auth 400 response (%s)", async (status, body) => {
+		const fetch = vi.fn().mockResolvedValueOnce(new Response(body, { status }));
+		const { ctx } = makeCtx(fetch);
+
+		await expect(
+			uploadBlob(ctx, "bsky.social", "stale-access", imageBytes, mimeType),
+		).rejects.toThrow(`uploadBlob failed (${status}): ${body}`);
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it.each(["network", "expired-token"])(
+		"does not retry again after a %s retry failure",
+		async (failure) => {
+			const fetch = vi
+				.fn()
+				.mockResolvedValueOnce(
+					new Response(JSON.stringify({ error: "ExpiredToken" }), { status: 401 }),
+				)
+				.mockResolvedValueOnce(
+					new Response(
+						JSON.stringify({
+							accessJwt: "fresh-access",
+							refreshJwt: "fresh-refresh",
+							did: "did:plc:test",
+							handle: "example.com",
+						}),
+						{ status: 200 },
+					),
+				)
+				.mockImplementationOnce(async () => {
+					if (failure === "network") throw new Error("network failed");
+					return new Response(JSON.stringify({ error: "ExpiredToken" }), { status: 400 });
+				});
+			const { ctx } = makeCtx(fetch);
+
+			await expect(
+				uploadBlob(ctx, "bsky.social", "stale-access", imageBytes, mimeType),
+			).rejects.toThrow(
+				failure === "network"
+					? "network failed"
+					: 'uploadBlob failed (400): {"error":"ExpiredToken"}',
+			);
+			expect(fetch).toHaveBeenCalledTimes(3);
+			expect(fetch.mock.calls.filter(([url]) => url.includes("repo.uploadBlob"))).toHaveLength(2);
+		},
+	);
+
+	it("keeps the original upload error when refresh and full login fail", async () => {
+		const uploadError = JSON.stringify({ error: "ExpiredToken", message: "Token has expired" });
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(new Response(uploadError, { status: 400 }))
+			.mockResolvedValueOnce(new Response("refresh rejected", { status: 401 }))
+			.mockResolvedValueOnce(new Response("login rejected", { status: 401 }));
+		const { ctx } = makeCtx(fetch);
+
+		await expect(
+			uploadBlob(ctx, "bsky.social", "stale-access", imageBytes, mimeType),
+		).rejects.toThrow(`uploadBlob failed (400): ${uploadError}`);
+		expect(fetch).toHaveBeenCalledTimes(3);
+		expect(fetch.mock.calls.filter(([url]) => url.includes("repo.uploadBlob"))).toHaveLength(1);
+		expect(fetch.mock.calls[2][0]).toContain("createSession");
 	});
 });
 

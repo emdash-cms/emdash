@@ -37,18 +37,38 @@ function makeContext(
 		fetch?: Fetch;
 		readBytes?: ReturnType<typeof vi.fn>;
 	} = {},
-): { ctx: PluginContext; fetch: Fetch; readBytes: ReturnType<typeof vi.fn>; warn: Fetch } {
+): {
+	ctx: PluginContext;
+	fetch: Fetch;
+	readBytes: ReturnType<typeof vi.fn>;
+	warn: Fetch;
+	kv: Map<string, unknown>;
+} {
 	const fetch =
 		options.fetch ??
 		vi.fn().mockResolvedValueOnce(imageResponse()).mockResolvedValueOnce(blobResponse());
 	const readBytes = options.readBytes ?? vi.fn();
 	const warn = vi.fn();
+	const kv = new Map<string, unknown>([
+		["settings:pdsHost", pdsHost],
+		["settings:handle", "example.com"],
+		["settings:appPassword", "app-password"],
+		["state:accessJwt", accessJwt],
+		["state:refreshJwt", "refresh-token"],
+		["state:did", "did:plc:test"],
+	]);
 	const ctx = {
 		http: { fetch },
+		kv: {
+			get: vi.fn(async (key: string) => kv.get(key)),
+			set: vi.fn(async (key: string, value: unknown) => {
+				kv.set(key, value);
+			}),
+		},
 		media: { readBytes },
 		log: { warn },
 	} as unknown as PluginContext;
-	return { ctx, fetch, readBytes, warn };
+	return { ctx, fetch, readBytes, warn, kv };
 }
 
 async function uploadResult(
@@ -115,6 +135,45 @@ describe("uploadCoverImage", () => {
 		expect(result.blob).toBeDefined();
 		expect(readBytes).not.toHaveBeenCalled();
 		expect(fetch.mock.calls[0]?.[0]).toBe("https://cdn.example/image.jpg");
+	});
+
+	it("refreshes an expired session before retrying a featured image upload", async () => {
+		const fetch = vi
+			.fn()
+			.mockResolvedValueOnce(imageResponse())
+			.mockResolvedValueOnce(
+				new Response(JSON.stringify({ error: "ExpiredToken", message: "Token has expired" }), {
+					status: 400,
+				}),
+			)
+			.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						accessJwt: "fresh-access",
+						refreshJwt: "fresh-refresh",
+						did: "did:plc:test",
+						handle: "example.com",
+					}),
+					{ status: 200 },
+				),
+			)
+			.mockResolvedValueOnce(blobResponse());
+		const { result, warn, kv } = await uploadResult(
+			{ data: { featured_image: "https://cdn.example/featured.png" } },
+			{ fetch },
+		);
+
+		expect(result.blob?.ref.$link).toBe("bafy-uploaded");
+		expect(result.warning).toBeUndefined();
+		expect(warn).not.toHaveBeenCalled();
+		expect(fetch).toHaveBeenCalledTimes(4);
+		expect(fetch.mock.calls[0]?.[0]).toBe("https://cdn.example/featured.png");
+		expect(fetch.mock.calls.filter(([url]) => url.includes("repo.uploadBlob"))).toHaveLength(2);
+		expect(fetch.mock.calls[3]?.[1]?.headers).toMatchObject({
+			Authorization: "Bearer fresh-access",
+		});
+		expect(kv.get("state:accessJwt")).toBe("fresh-access");
+		expect(kv.get("state:refreshJwt")).toBe("fresh-refresh");
 	});
 
 	it.each([
