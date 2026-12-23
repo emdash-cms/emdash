@@ -34,6 +34,7 @@ import {
 } from "../format/columns.js";
 import {
 	compareStreamOrder,
+	profileLinkRecordSchema,
 	syntheticId,
 	isRecordOfKind,
 	validateRecord,
@@ -1052,7 +1053,7 @@ interface PrincipalSource {
 
 /**
  * Principals are the origin users referenced by exported rows. Nothing but
- * the id, name, and email of a user ever leaves the `users` table.
+ * the id, name, email, and profile links of a user ever leaves the `users` table.
  */
 class PrincipalReader implements KindReader<"principal"> {
 	readonly kind = "principal";
@@ -1136,10 +1137,22 @@ class PrincipalReader implements KindReader<"principal"> {
 		for (const batch of chunks([...new Set(ids)], SQL_BATCH_SIZE)) {
 			const rows = await this.#db
 				.selectFrom("users")
-				.select(["id", "name", "email"])
+				.select(["id", "name", "email", "profile_links"])
 				.where("id", "in", batch)
 				.execute();
 			for (const row of rows) {
+				let profileLinks: RecordOfKind<"principal">["profileLinks"];
+				if (row.profile_links) {
+					try {
+						const parsed = profileLinkRecordSchema
+							.array()
+							.max(50)
+							.safeParse(JSON.parse(row.profile_links));
+						if (parsed.success && parsed.data.length > 0) profileLinks = parsed.data;
+					} catch {
+						// Malformed JSON means no portable profile links.
+					}
+				}
 				result.set(
 					row.id,
 					toRecord("principal", {
@@ -1147,6 +1160,7 @@ class PrincipalReader implements KindReader<"principal"> {
 						id: row.id,
 						displayName: row.name || row.email,
 						email: row.email,
+						...(profileLinks ? { profileLinks } : {}),
 					}),
 				);
 			}

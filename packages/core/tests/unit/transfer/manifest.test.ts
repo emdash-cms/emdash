@@ -3,6 +3,10 @@ import { describe, expect, it } from "vitest";
 import { TransferError } from "../../../src/transfer/errors.js";
 import { canonicalJson } from "../../../src/transfer/format/canonical.js";
 import {
+	requiredFeaturesFor,
+	usesSiteIdentityFeature,
+} from "../../../src/transfer/format/features.js";
+import {
 	packageFileEntrySchema,
 	parseIndexLine,
 	parseManifest,
@@ -216,5 +220,61 @@ describe("index entries", () => {
 		expect(
 			codeOf(() => parseIndexLine(JSON.stringify({ path: entry.path, bytes: 1, sha256: SHA }))),
 		).toBe("TRANSFER_MANIFEST_INVALID");
+	});
+});
+
+describe("site_identity feature detection", () => {
+	it("treats site_identity as required when present and detects identity records", () => {
+		expect(requiredFeaturesFor(["settings", "site_identity"])).toEqual([
+			"settings",
+			"site_identity",
+		]);
+		expect(
+			usesSiteIdentityFeature({
+				kind: "setting",
+				id: "site:identity",
+				value: { type: "Organization", links: [] },
+			}),
+		).toBe(true);
+		expect(
+			usesSiteIdentityFeature({
+				kind: "setting",
+				id: "site:title",
+				value: "Example",
+			}),
+		).toBe(false);
+		expect(
+			usesSiteIdentityFeature({
+				kind: "byline",
+				id: "01J00000000000000000000001",
+				slug: "alice",
+				displayName: "Alice",
+				isGuest: true,
+				jobTitle: "Editor",
+				locale: "en",
+			}),
+		).toBe(true);
+		expect(
+			usesSiteIdentityFeature({
+				kind: "byline",
+				id: "01J00000000000000000000001",
+				slug: "alice",
+				displayName: "Alice",
+				isGuest: true,
+				jobTitle: "",
+				profileLinks: [],
+				locale: "en",
+			}),
+		).toBe(false);
+		expect(
+			usesSiteIdentityFeature({
+				kind: "principal",
+				id: "01J00000000000000000000002",
+				displayName: "Alice",
+				profileLinks: [
+					{ id: "l1", platform: "github", value: "alice", sameAs: true, relMe: false },
+				],
+			}),
+		).toBe(true);
 	});
 });

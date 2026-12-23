@@ -28,6 +28,15 @@ interface RenderPageMetadataOptions {
 
 /** Schemes safe for use in link href attributes */
 const SAFE_HREF_RE = /^(https?|at):\/\//i;
+/** Rel values allowed from contributions; `me` is emitted only by site identity output. */
+const ALLOWED_LINK_RELS: ReadonlySet<string> = new Set<PageMetadataLinkRel>([
+	"canonical",
+	"alternate",
+	"author",
+	"license",
+	"nlweb",
+	"site.standard.document",
+]);
 const HTML_ESCAPE_MAP: Record<string, string> = {
 	"&": "&amp;",
 	"<": "&lt;",
@@ -148,6 +157,14 @@ export function resolvePageMetadata(
 				break;
 			}
 			case "link": {
+				if (!ALLOWED_LINK_RELS.has(c.rel)) {
+					if (import.meta.env?.DEV) {
+						console.warn(
+							`[page:metadata] Rejected link contribution with disallowed rel: ${c.rel}`,
+						);
+					}
+					continue;
+				}
 				if (!isSafeHref(c.href)) {
 					if (import.meta.env?.DEV) {
 						console.warn(
@@ -156,18 +173,19 @@ export function resolvePageMetadata(
 					}
 					continue;
 				}
+				const hreflang = "hreflang" in c ? c.hreflang : undefined;
 				if (c.rel === "canonical") {
 					if (seenLinks.has("canonical")) continue;
 					seenLinks.add("canonical");
 				} else {
-					const dedupeKey = c.key ?? c.hreflang ?? c.href;
+					const dedupeKey = c.key ?? hreflang ?? c.href;
 					if (seenLinks.has(dedupeKey)) continue;
 					seenLinks.add(dedupeKey);
 				}
 				result.links.push({
 					rel: c.rel,
 					href: c.href,
-					...(c.hreflang && { hreflang: c.hreflang }),
+					...(hreflang && { hreflang }),
 				});
 				break;
 			}

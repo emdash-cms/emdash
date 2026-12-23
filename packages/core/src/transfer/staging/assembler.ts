@@ -8,7 +8,12 @@
 import { TransferError } from "../errors.js";
 import { compareUtf16 } from "../format/canonical.js";
 import { sha256Hex, type Sha256Digest } from "../format/digest.js";
-import { KIND_FEATURE, requiredFeaturesFor, type SitePackageFeature } from "../format/features.js";
+import {
+	KIND_FEATURE,
+	requiredFeaturesFor,
+	usesSiteIdentityFeature,
+	type SitePackageFeature,
+} from "../format/features.js";
 import {
 	compareStreamOrder,
 	recordKindIndex,
@@ -59,6 +64,7 @@ export class PackageAssembler {
 	readonly #blobs = new Map<string, number>();
 	readonly #locales = new Set<string>();
 	#hasTrash = false;
+	#hasSiteIdentity = false;
 	#pending: PendingChunk | null = null;
 	#lastKind: RecordKind | null = null;
 	#lastKey: { id: string; depth?: number } | null = null;
@@ -96,6 +102,7 @@ export class PackageAssembler {
 
 		if ("locale" in record && typeof record.locale === "string") this.#locales.add(record.locale);
 		if (record.kind === "entry" && record.deletedAt !== undefined) this.#hasTrash = true;
+		if (usesSiteIdentityFeature(record)) this.#hasSiteIdentity = true;
 
 		const line = encodeRecordLine(record);
 		const lineBytes = encoder.encode(line).byteLength + 1;
@@ -134,6 +141,7 @@ export class PackageAssembler {
 		if (this.#blobs.size > 0) features.add("media");
 		if (this.#locales.size > 1) features.add("i18n");
 		if (this.#hasTrash) features.add("trash");
+		if (this.#hasSiteIdentity) features.add("site_identity");
 		const featureList = [...features].toSorted(compareUtf16);
 
 		const files = this.#files.toSorted((a, b) => compareUtf16(a.path, b.path));

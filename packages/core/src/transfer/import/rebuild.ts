@@ -111,6 +111,17 @@ async function runUnit(
 				.deleteFrom("options")
 				.where("name", "in", [...POST_IMPORT_OPTION_RESETS.delete])
 				.execute();
+			for (const principal of await context.allRecords("principal")) {
+				if (!principal.profileLinks?.length) continue;
+				const targetUserId = context.principalTarget(principal.id);
+				if (!targetUserId) continue;
+				await context.db
+					.updateTable("users")
+					.set({ profile_links: JSON.stringify(principal.profileLinks) })
+					.where("id", "=", targetUserId)
+					.where("profile_links", "is", null)
+					.execute();
+			}
 			return nextStep("options");
 		}
 		case "taxonomies":

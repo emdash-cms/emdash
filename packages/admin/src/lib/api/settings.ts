@@ -8,12 +8,182 @@ import { msg } from "@lingui/core/macro";
 import { apiPath } from "../../api-path.js";
 import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
 
+export interface ProfileLink {
+	id?: string;
+	platform: string;
+	value: string;
+	label?: string;
+	sameAs?: boolean;
+	relMe?: boolean;
+}
+
+export const PLATFORM_URL_DOMAINS: Record<string, string[]> = {
+	github: ["github.com"],
+	twitter: ["x.com", "twitter.com"],
+	telegram: ["t.me", "telegram.me"],
+	bluesky: ["bsky.app"],
+	threads: ["threads.net"],
+	instagram: ["instagram.com"],
+	tiktok: ["tiktok.com"],
+	youtube: ["youtube.com", "youtu.be"],
+	linkedin: ["linkedin.com"],
+	facebook: ["facebook.com", "fb.com"],
+	reddit: ["reddit.com"],
+};
+
+const LEADING_WWW_RE = /^www\./;
+const WHITESPACE_RE = /\s/;
+const WECHAT_ID_RE = /^[a-zA-Z0-9_-]{3,32}$/;
+const GITHUB_HANDLE_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
+const TWITTER_HANDLE_RE = /^[a-zA-Z0-9_]{1,15}$/;
+const TELEGRAM_HANDLE_RE = /^[a-zA-Z0-9_]{5,32}$/;
+const BLUESKY_HOST_RE = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const BLUESKY_HANDLE_RE = /^[a-zA-Z0-9_]{1,64}$/;
+const MASTODON_HANDLE_RE = /^([^@\s]+)@([^@\s]+\.[a-zA-Z]{2,})$/;
+const LEADING_AT_RE = /^@/;
+
+export function validateProfileLinkValue(
+	platform: string,
+	value: string,
+	t: (msg: string) => string = (m) => m,
+): string | null {
+	const trimmed = value.trim();
+	if (!trimmed) return t("Value cannot be empty");
+	if (trimmed.length > 2048) return t("Value exceeds maximum 2048 characters");
+
+	let parsed: URL | null = null;
+	try {
+		parsed = new URL(trimmed);
+	} catch {
+		parsed = null;
+	}
+
+	if (parsed) {
+		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+			return t("URL must use http or https scheme");
+		}
+		if (platform === "wechat") {
+			return t("WeChat ID must be a handle only, not a URL");
+		}
+		if (platform === "custom") return null;
+		const host = parsed.hostname.toLowerCase().replace(LEADING_WWW_RE, "");
+		const allowedHosts = PLATFORM_URL_DOMAINS[platform];
+		if (allowedHosts && !allowedHosts.some((h) => host === h || host.endsWith(`.${h}`))) {
+			return t(`URL must be a ${allowedHosts[0]} URL for ${platform}`);
+		}
+		return null;
+	}
+
+	if (trimmed.includes("://")) {
+		return t("Invalid URL format");
+	}
+
+	if (platform === "custom") return null;
+
+	if (platform === "wechat") {
+		if (WHITESPACE_RE.test(trimmed)) {
+			return t("WeChat ID cannot contain spaces");
+		}
+		if (!WECHAT_ID_RE.test(trimmed)) {
+			return t("WeChat ID must be 3-32 letters, numbers, hyphens, or underscores");
+		}
+		return null;
+	}
+
+	if (WHITESPACE_RE.test(trimmed)) {
+		return t("Handle cannot contain spaces");
+	}
+
+	const cleanHandle = trimmed.replace(LEADING_AT_RE, "");
+
+	if (platform === "github") {
+		if (!GITHUB_HANDLE_RE.test(cleanHandle)) {
+			return t("GitHub handle must be 1-39 letters, numbers, or hyphens");
+		}
+	} else if (platform === "twitter") {
+		if (!TWITTER_HANDLE_RE.test(cleanHandle)) {
+			return t("X/Twitter handle must be 1-15 letters, numbers, or underscores");
+		}
+	} else if (platform === "telegram") {
+		if (!TELEGRAM_HANDLE_RE.test(cleanHandle)) {
+			return t("Telegram handle must be 5-32 letters, numbers, or underscores");
+		}
+	} else if (platform === "bluesky") {
+		if (!BLUESKY_HOST_RE.test(cleanHandle) && !BLUESKY_HANDLE_RE.test(cleanHandle)) {
+			return t("Bluesky handle must be e.g. user.bsky.social");
+		}
+	} else if (platform === "mastodon") {
+		const match = cleanHandle.match(MASTODON_HANDLE_RE);
+		if (!match) {
+			return t(
+				"Mastodon handle must be @user@instance (e.g. @user@mastodon.social) or a full profile URL",
+			);
+		}
+	}
+
+	return null;
+}
+
+export interface PostalAddress {
+	streetAddress?: string;
+	postalCode?: string;
+	addressLocality?: string;
+	addressRegion?: string;
+	addressCountry?: string;
+}
+
+export interface OrganizationIdentifier {
+	propertyID: string;
+	value: string;
+}
+
+export interface OrganizationPolicies {
+	publishingPrinciples?: string;
+	correctionsPolicy?: string;
+	ethicsPolicy?: string;
+	diversityPolicy?: string;
+	ownershipFundingInfo?: string;
+	actionableFeedbackPolicy?: string;
+}
+
+export interface SiteIdentity {
+	type: "Organization" | "Person";
+	name?: string;
+	alternateName?: string;
+	url?: string;
+	description?: string;
+	email?: string;
+	telephone?: string;
+	logo?: {
+		mediaId: string;
+		url?: string;
+		alt?: string;
+		contentType?: string;
+		width?: number;
+		height?: number;
+	};
+	image?: { mediaId: string; url?: string; alt?: string };
+	links?: ProfileLink[];
+	address?: PostalAddress;
+	areaServed?: string[];
+	foundingDate?: string;
+	identifiers?: OrganizationIdentifier[];
+	policies?: OrganizationPolicies;
+	parentOrganization?: {
+		name: string;
+		url?: string;
+	};
+	jobTitle?: string;
+	bylineId?: string;
+}
+
 export interface SiteSettings {
 	// Identity
 	title: string;
 	tagline?: string;
 	logo?: { mediaId: string; alt?: string; url?: string };
 	favicon?: { mediaId: string; url?: string };
+	identity?: SiteIdentity;
 
 	// URLs
 	url?: string;
@@ -31,6 +201,7 @@ export interface SiteSettings {
 		instagram?: string;
 		linkedin?: string;
 		youtube?: string;
+		[platform: string]: string | undefined;
 	};
 
 	// SEO
@@ -45,10 +216,11 @@ export interface SiteSettings {
 }
 export interface SiteSettingsUpdate extends Omit<
 	Partial<SiteSettings>,
-	"logo" | "favicon" | "seo"
+	"logo" | "favicon" | "seo" | "identity"
 > {
 	logo?: SiteSettings["logo"] | null;
 	favicon?: SiteSettings["favicon"] | null;
+	identity?: SiteIdentity | null;
 	seo?: Omit<NonNullable<SiteSettings["seo"]>, "defaultOgImage"> & {
 		defaultOgImage?: NonNullable<SiteSettings["seo"]>["defaultOgImage"] | null;
 	};
@@ -184,4 +356,22 @@ export async function invalidateCache(
 		body: JSON.stringify(input),
 	});
 	return parseApiResponse<CacheInvalidateResult>(response, i18n._(msg`Failed to invalidate cache`));
+}
+
+/**
+ * Update the signed-in user's public profile links.
+ */
+export async function updateCurrentUserProfileLinks(
+	profileLinks: ProfileLink[],
+): Promise<ProfileLink[]> {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/me`, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ action: "setProfileLinks", profileLinks }),
+	});
+	const result = await parseApiResponse<{ profileLinks?: ProfileLink[] | null }>(
+		response,
+		i18n._(msg`Failed to update profile links`),
+	);
+	return result.profileLinks ?? [];
 }

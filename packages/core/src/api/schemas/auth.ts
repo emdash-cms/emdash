@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { profileLinkListSchema } from "../../identity/schemas.js";
 import { roleLevel } from "./common.js";
 
 // ---------------------------------------------------------------------------
@@ -187,6 +188,7 @@ export type AdminLayout = z.infer<typeof adminLayoutSchema>;
 export const authMeActionBody = z
 	.looseObject({
 		action: z.string().min(1),
+		profileLinks: profileLinkListSchema.optional(),
 	})
 	.meta({ id: "AuthMeActionBody" });
 

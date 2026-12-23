@@ -45,11 +45,12 @@ import {
 } from "@emdash-cms/plugin-types";
 import type { JSX } from "astro/jsx-runtime";
 import type { z } from "astro/zod";
+
+import type { ContentFieldFilters } from "../content-list-query.js";
 // =============================================================================
 // Core Types
 // =============================================================================
-
-import type { ContentFieldFilters } from "../content-list-query.js";
+import type { ProfileLink } from "../identity/types.js";
 import type { FieldType, FieldValidation, FieldWidgetOptions } from "../schema/types.js";
 import type { HookEvent } from "./hook-declarations.js";
 
@@ -721,7 +722,18 @@ export interface BylineInfo {
 	locale: string;
 	/** Locale-agnostic identity shared by every translation of the byline. */
 	translationGroup: string;
+	jobTitle?: string | null;
+	profileLinks?: ProfileLink[];
 }
+
+export type PublicBylineInput =
+	| Partial<BylineInfo>
+	| {
+			byline: Partial<BylineInfo>;
+			sortOrder?: number;
+			roleLabel?: string | null;
+			source?: "explicit" | "inferred";
+	  };
 
 /** A byline credited on a content entry. */
 export interface BylineCreditInfo {
@@ -1583,6 +1595,14 @@ export interface PublicPageContext {
 		modifiedTime?: string | null;
 		author?: string | null;
 	};
+	/**
+	 * Author or byline for author archive pages.
+	 */
+	author?: PublicBylineInput | PublicBylineInput[] | null;
+	/**
+	 * Byline information for author archive pages.
+	 */
+	byline?: PublicBylineInput | PublicBylineInput[] | null;
 	/** Site name for structured data and og:site_name */
 	siteName?: string;
 	/**

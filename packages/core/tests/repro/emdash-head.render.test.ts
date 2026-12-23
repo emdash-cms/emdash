@@ -56,12 +56,12 @@ let executedSql: string[];
 async function render(
 	settings: Partial<SiteSettings>,
 	emdash?: unknown,
-	pageContext: PublicPageContext = page,
+	pageOverride?: Partial<PublicPageContext>,
 ) {
 	vi.mocked(getSiteSettings).mockResolvedValue(settings);
 	const container = await AstroContainer.create();
 	return container.renderToString(EmDashHead, {
-		props: { page: pageContext },
+		props: { page: pageOverride ? { ...page, ...pageOverride } : page },
 		locals: emdash ? { emdash } : {},
 	});
 }
@@ -305,5 +305,157 @@ describe("EmDashHead", () => {
 		executedSql = [];
 		await render({ url: "https://example.com" }, runtimeWithPluginMetadata([]));
 		expect(executedSql).toHaveLength(0);
+	});
+
+	it('renders verified rel="me" links without changing JSON-LD output', async () => {
+		const html = await render(
+			{
+				identity: {
+					type: "Organization",
+					links: [
+						{
+							id: "mastodon",
+							platform: "mastodon",
+							label: "Mastodon",
+							value: "https://mastodon.social/@alice",
+							sameAs: true,
+							relMe: true,
+						},
+						{
+							id: "github",
+							platform: "github",
+							label: "GitHub",
+							value: "https://github.com/alice",
+							sameAs: true,
+							relMe: true,
+						},
+						{
+							id: "internal",
+							platform: "custom",
+							label: "Internal",
+							value: "https://example.com/alice",
+							sameAs: false,
+							relMe: false,
+						},
+					],
+				},
+			},
+			runtimeWithPluginMetadata([]),
+			{
+				pageType: "article",
+			},
+		);
+
+		expect(html).toContain('<link rel="me" href="https://mastodon.social/@alice">');
+		expect(html).toContain('<link rel="me" href="https://github.com/alice">');
+		expect(html).not.toContain('<link rel="me" href="https://example.com/alice">');
+		expect(html).not.toContain('"sameAs"');
+		expect(html).not.toContain('"https://example.com/alice"');
+	});
+
+	it('never emits rel="me" or sameAs for non-http values or unverified links', async () => {
+		const html = await render(
+			{
+				identity: {
+					type: "Organization",
+					links: [
+						{
+							id: "bad-url",
+							platform: "custom",
+							label: "Bad URL",
+							value: "javascript:alert(1)",
+							sameAs: true,
+							relMe: true,
+						},
+						{
+							id: "unverified",
+							platform: "custom",
+							label: "Unverified Profile",
+							value: "https://example.com/unverified",
+							sameAs: true,
+							relMe: false,
+						},
+					],
+				},
+			},
+			runtimeWithPluginMetadata([]),
+		);
+
+		expect(html).not.toContain('rel="me"');
+		expect(html).not.toContain('"sameAs"');
+	});
+
+	it('renders rel="me" links from site:identity.links for verified links', async () => {
+		const html = await render(
+			{
+				identity: {
+					type: "Organization",
+					name: "Acme Corp",
+					links: [
+						{
+							id: "gh",
+							platform: "github",
+							value: "acme",
+							relMe: true,
+							sameAs: true,
+						},
+						{
+							id: "bsky",
+							platform: "bluesky",
+							value: "acme.bsky.social",
+							relMe: true,
+							sameAs: true,
+						},
+						{
+							id: "unverified",
+							platform: "twitter",
+							value: "acme",
+							relMe: false,
+							sameAs: true,
+						},
+					],
+				},
+			},
+			runtimeWithPluginMetadata([]),
+		);
+
+		expect(html).toContain('<link rel="me" href="https://github.com/acme">');
+		expect(html).toContain('<link rel="me" href="https://bsky.app/profile/acme.bsky.social">');
+		expect(html).not.toContain("https://x.com/acme");
+	});
+
+	it('renders author archive rel="me" links from author and byline contexts', async () => {
+		const html = await render({}, runtimeWithPluginMetadata([]), {
+			pageType: "author",
+			author: {
+				profileLinks: [{ id: "author-gh", platform: "github", value: "alice-dev", relMe: true }],
+			},
+			byline: {
+				profileLinks: [
+					{
+						id: "author-masto",
+						platform: "mastodon",
+						value: "https://mastodon.social/@alice",
+						relMe: true,
+					},
+					{ id: "not-me", platform: "twitter", value: "alice", relMe: false },
+				],
+			},
+		});
+
+		expect(html).toContain('<link rel="me" href="https://github.com/alice-dev">');
+		expect(html).toContain('<link rel="me" href="https://mastodon.social/@alice">');
+		expect(html).not.toContain("https://x.com/alice");
+	});
+
+	it('cannot inject rel="me" through plugin page metadata contributions', async () => {
+		const html = await render(
+			{},
+			runtimeWithPluginMetadata([
+				{ kind: "link", rel: "me", href: "https://mastodon.social/@attacker" },
+			] as unknown as PageMetadataContribution[]),
+		);
+
+		expect(html).not.toContain('rel="me"');
 	});
 });
