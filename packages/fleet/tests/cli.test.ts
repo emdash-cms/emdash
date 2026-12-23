@@ -337,7 +337,7 @@ describe("emdash-fleet status", () => {
 		);
 	});
 
-	it("keeps control characters out of the NOTE column", async () => {
+	it("keeps a damaged header name out of the NOTE column", async () => {
 		const store = join(dir, "store", "emdash");
 		await mkdir(store);
 		await writeFile(
@@ -356,7 +356,8 @@ describe("emdash-fleet status", () => {
 		const result = await runStatus();
 
 		expect(result.code).toBe(1);
-		expect(result.stdout).toContain("the stored header X-Odd?[2J holds a line break");
+		expect(result.stdout).toContain("the name of a stored header holds a character");
+		expect(result.stdout).not.toContain("X-Odd");
 		expect(result.stdout).not.toContain("\u001b");
 	});
 
