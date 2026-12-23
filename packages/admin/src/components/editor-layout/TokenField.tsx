@@ -371,19 +371,28 @@ function EditableTokens({
 
 	const list = (names: readonly string[]) =>
 		new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(names);
+	/** Stops saying that `names` couldn't be added, now that they're asked for again or here. */
+	const forgetFailures = (names: readonly string[]) =>
+		setFailures((shown) => {
+			const left = shown.filter(
+				({ name }) => !names.some((again) => termExactMatches({ label: name }, again)),
+			);
+			return left.length === shown.length ? shown : left;
+		});
 	const { ids, pending, change, add, undo, redo } = useTokenChanges({
 		tokens,
 		automatic: automatic.map(({ id }) => id),
 		onChange,
-		lookUp: async (name) => {
+		lookUp: async (name, wanted) => {
 			const found = (await find?.(name)) ?? options;
 			// What was typed for one entry must not land on the next.
 			if (!presentRef.current) throw new Error();
-			return additionFor(name, found);
+			return wanted() ? additionFor(name, found) : {};
 		},
 		onChanged: ({ added, removed }) => {
 			const names = list(added.length > 0 ? added : removed);
 			setMessage(added.length > 0 ? t`Added ${names}` : t`Removed ${names}`);
+			forgetFailures(added);
 		},
 		onChangedElsewhere: () => setMessage(""),
 		onMoved: (id, order) => {
@@ -395,6 +404,7 @@ function EditableTokens({
 		onAdding: (added) => {
 			const names = list(added);
 			setMessage(t`Adding ${names}`);
+			forgetFailures(added);
 		},
 		onAddFailed: ({ key, name, place }, error) => {
 			let detail = error instanceof Error ? error.message : "";
@@ -545,11 +555,6 @@ function EditableTokens({
 			return;
 		}
 		clearSearch();
-		setFailures((shown) =>
-			shown.filter(
-				({ name }) => !plan.names.some((again) => termExactMatches({ label: name }, again)),
-			),
-		);
 		add({ ids: plan.ids, names: plan.names, place });
 	};
 

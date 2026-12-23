@@ -613,6 +613,24 @@ describe("HeaderTerms", () => {
 			await expect.element(screen.getByRole("option", { name: "Beta" })).toBeVisible();
 		});
 
+		it("asks before the tab closes, until the name is in or taken back", async () => {
+			const asks = () => {
+				const event = new Event("beforeunload", { cancelable: true });
+				window.dispatchEvent(event);
+				return event.defaultPrevented;
+			};
+			const { screen, release, server } = await typeAhead("Beta{Enter}");
+			await vi.waitFor(() => expect(asks()).toBe(true));
+			await userEvent.keyboard(UNDO);
+			await vi.waitFor(() => expect(asks()).toBe(false));
+			await userEvent.keyboard(REDO);
+			await vi.waitFor(() => expect(asks()).toBe(true));
+			release();
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Beta"]));
+			await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(1));
+			await vi.waitFor(() => expect(asks()).toBe(false));
+		});
+
 		it("doesn't add it to another entry", async () => {
 			const { screen, release, server } = await typeAhead("Beta{Enter}");
 			await screen.rerender(<Editor panel={false} taxonomy="none" />);

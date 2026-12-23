@@ -74,10 +74,10 @@ export interface TokenChangesOptions {
 	automatic: readonly string[];
 	onChange: (ids: string[]) => void;
 	/**
-	 * What a name turns out to add. It rejects with why it can't be told, which counts as a failure
-	 * to add it.
+	 * What a name turns out to add, which only counts while `wanted` still says so: Undo can take it
+	 * back meanwhile. It rejects with why it can't be told, as a failure to add it.
 	 */
-	lookUp: (name: string) => Promise<TokenAddition>;
+	lookUp: (name: string, wanted: () => boolean) => Promise<TokenAddition>;
 	/** After a change made here shows. */
 	onChanged: (change: { added: string[]; removed: string[] }) => void;
 	/** After a change made elsewhere shows, such as a failed save that took one back. */
@@ -110,6 +110,15 @@ export function useTokenChanges({
 	const localRef = React.useRef<{ dropped: string[] } | null>(null);
 	const failed = useStableCallback(onAddFailed);
 	const answerTo = useStableCallback(lookUp);
+
+	// Closing or reloading the tab would lose these names without a word, so it asks first.
+	const adding = pending.length > 0;
+	React.useEffect(() => {
+		if (!adding) return;
+		const ask = (event: BeforeUnloadEvent) => event.preventDefault();
+		window.addEventListener("beforeunload", ask);
+		return () => window.removeEventListener("beforeunload", ask);
+	}, [adding]);
 
 	const hide = (entry: Pending) =>
 		setPending((shown) =>
@@ -238,7 +247,7 @@ export function useTokenChanges({
 					});
 				} else {
 					// oxlint-disable-next-line no-await-in-loop -- one at a time
-					const addition = await answerTo(entry.name);
+					const addition = await answerTo(entry.name, () => !entry.dropped);
 					// The next name adds to what this one leaves, so that has to show first.
 					if (!entry.dropped)
 						settle(

@@ -247,6 +247,37 @@ describe("HeaderBylines", () => {
 			expect(screen.getByRole("dialog", { name: "New byline" }).query()).toBeNull();
 		});
 
+		it("doesn't open the form for a name taken back with Undo", async () => {
+			const answer = Promise.withResolvers<{ items: BylineSummary[] }>();
+			vi.mocked(fetchBylines).mockImplementation(() => answer.promise);
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "Rebekah{Enter}");
+			await expect.poll(names).toEqual(["Rebekah"]);
+			await userEvent.keyboard("{Control>}z{/Control}");
+			await expect.poll(names).toEqual([]);
+			answer.resolve({ items: [] });
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			expect(screen.getByRole("dialog", { name: "New byline" }).query()).toBeNull();
+			await expect
+				.element(screen.getByRole("dialog", { name: "Bylines" }).getByRole("combobox"))
+				.toHaveFocus();
+		});
+
+		it("stops saying a name couldn't be added once it is", async () => {
+			const answer = Promise.withResolvers<{ items: BylineSummary[] }>();
+			vi.mocked(fetchBylines).mockImplementation(() => answer.promise);
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "zoe lindqvist{Enter}Om");
+			answer.reject(new Error("Offline"));
+			const alert = screen.getByText("Couldn’t add “zoe lindqvist”");
+			await expect.element(alert).toBeVisible();
+			vi.mocked(fetchBylines).mockResolvedValue({ items: [ZOE] });
+			await userEvent.keyboard("{Backspace}{Backspace}Zoë Lindqvist");
+			await screen.getByRole("option", { name: "Zoë Lindqvist", exact: true }).click();
+			await expect.poll(names).toEqual(["Zoë Lindqvist"]);
+			await expect.element(alert).not.toBeInTheDocument();
+		});
+
 		it("only highlights someone else", async () => {
 			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
 			await search(screen, "zoe{Enter}");
