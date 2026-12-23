@@ -76,9 +76,9 @@ export interface BylineSummary {
 	 * `media` table. Populated by the content-credit hydration path
 	 * (`getContentBylines` / `getContentBylinesMany`, i.e. the
 	 * `entry.data.bylines` populated by `getEmDashCollection` /
-	 * `getEmDashEntry`) and by the single-row finders (`findById`,
-	 * `findBySlug`, `findByUserId`, `findByUserIds`). `findMany` doesn't
-	 * join media, so it leaves this null.
+	 * `getEmDashEntry`), by the single-row finders (`findById`,
+	 * `findBySlug`, `findByUserId`, `findByUserIds`) and by `findMany`.
+	 * `findByTranslationGroup` doesn't join media, so it leaves this null.
 	 *
 	 * Lets a page build a direct storage URL for an author avatar without a
 	 * per-byline `MediaRepository.findById`, avoiding an N+1 when many distinct
@@ -96,7 +96,7 @@ export interface BylineSummary {
 	 * same media join as `avatarStorageKey`. Lets a renderer paint a blurred
 	 * placeholder while the full avatar loads, with no extra media lookup.
 	 * Null when the byline has no avatar, the media row has no blurhash, or the
-	 * byline came from `findMany`, which doesn't join media.
+	 * byline came from `findByTranslationGroup`, which doesn't join media.
 	 */
 	avatarBlurhash?: string | null;
 	/**

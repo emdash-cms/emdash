@@ -309,11 +309,13 @@ describe("BylineRepository", () => {
 		expect(foundBare?.avatarBlurhash).toBeNull();
 		expect(foundBare?.avatarDominantColor).toBeNull();
 
-		// findMany stays a single-table scan — list pages pay no media join.
+		// A list shows the same picture as the entries that credit the byline.
 		const listed = await bylineRepo.findMany();
 		const fromList = listed.items.find((b) => b.id === created.id);
-		expect(fromList?.avatarMediaId).toBe("media-avatar-2");
-		expect(fromList?.avatarStorageKey).toBeNull();
+		expect(fromList?.avatarStorageKey).toBe("media-avatar-2.png");
+		expect(fromList?.avatarAlt).toBe("Finder avatar");
+		const bareFromList = listed.items.find((b) => b.id === bare.id);
+		expect(bareFromList?.avatarStorageKey).toBeNull();
 	});
 
 	it("getContentBylinesMany handles more IDs than SQL_BATCH_SIZE", async () => {
