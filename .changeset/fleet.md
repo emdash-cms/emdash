@@ -61,7 +61,7 @@ The provider's and the repository host's tokens come from environment variables.
 
 #### Code that runs on your machine
 
-`update`, and `provision` for a `repo` site, install and run code from the site's repository or template on the machine that runs the command. That code gets a reduced environment without the fleet's tokens. `--pass-env <name>` passes one variable on, such as a private registry's token. That isn't isolation: the code runs as the operator's user, so use these commands only with repositories and templates whose code you would run in your own CI.
+`update`, and `provision` for a `repo` site, install and run code from the site's repository or template on the machine that runs the command. `update` runs that code in a reduced environment without the fleet's tokens, and so do the install and the build of `provision`. `--pass-env <name>` passes one variable on to them, such as a private registry's token. `provision` then runs `emdash migrate` and the deploy tool from the same checkout with the provider's token. The reduced environment isn't isolation: the code runs as the operator's user, so use these commands only with repositories and templates whose code you would run in your own CI.
 
 #### Exit codes
 
