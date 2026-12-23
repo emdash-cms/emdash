@@ -287,9 +287,13 @@ webhook: pluginRoute({
 
 Use `body: "bytes"` when the provider signs the raw octets.
 
-Undeclared routes still default to JSON parsing into `ctx.input`; the raw stream is then consumed, so
-`ctx.request.text()` and similar reads fail. **Do not rely on undeclared JSON for new webhook HMAC
-checks** — declare `text` or `bytes` and verify on `ctx.input`.
+Undeclared routes still default to JSON parsing into `ctx.input`. In a native plugin's legacy
+handler, `await ctx.request.clone().text()` can read the original body after JSON parsing; the
+100 MiB body limit still applies. Preserving that body adds raw-body buffering during parsing, so
+large legacy requests use more memory. Direct body reads on `ctx.request` remain blocked, and
+sandboxed handlers do not receive the raw request body. For new webhook routes, declare `text` or
+`bytes` and verify on `ctx.input` to avoid the extra copy. Declared modes consume the original request,
+so use their input rather than trying to clone the request.
 
 `form-data` accepts `multipart/form-data` and `application/x-www-form-urlencoded`. It produces an
 ordered `entries` array. Text entries contain `{ name, kind: "text", value }`; file entries contain
