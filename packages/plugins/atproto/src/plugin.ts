@@ -71,6 +71,15 @@ async function syndicateContent(
 	const siteUrl = await ctx.kv.get<string>("settings:siteUrl");
 	if (!siteUrl) throw new Error("Site URL not configured");
 
+	// The host knows the entry's real URL (collection urlPattern); the plugin's
+	// own heuristic is only a fallback.
+	let publicUrl: string | null = null;
+	try {
+		publicUrl = (await ctx.content?.getPublicUrl?.(collection, contentId)) ?? null;
+	} catch {
+		publicUrl = null;
+	}
+
 	const publicationUri = await ctx.kv.get<string>("state:publicationUri");
 	if (!publicationUri)
 		throw new Error("Publication record not created yet. Use Sync Publication first.");
@@ -100,6 +109,8 @@ async function syndicateContent(
 			content,
 			coverImageBlob,
 			bskyPostRef,
+			siteUrl,
+			publicUrl,
 		});
 
 		let result = await putRecord(ctx, pdsHost, accessJwt, did, "site.standard.document", rkey, doc);
@@ -120,6 +131,7 @@ async function syndicateContent(
 					collection,
 					content,
 					siteUrl,
+					publicUrl,
 					thumbBlob: coverImageBlob,
 					langs,
 				});
@@ -162,7 +174,14 @@ async function syndicateContent(
 
 		ctx.log.info(`Updated AT Protocol document for ${collection}/${contentId}`);
 	} else {
-		const doc = buildDocument({ publicationUri, collection, content, coverImageBlob });
+		const doc = buildDocument({
+			publicationUri,
+			collection,
+			content,
+			coverImageBlob,
+			siteUrl,
+			publicUrl,
+		});
 		const result = await createRecord(ctx, pdsHost, accessJwt, did, "site.standard.document", doc);
 
 		const enableCrosspost = (await ctx.kv.get<boolean>("settings:enableBskyCrosspost")) ?? true;
@@ -181,6 +200,7 @@ async function syndicateContent(
 					collection,
 					content,
 					siteUrl,
+					publicUrl,
 					thumbBlob: coverImageBlob,
 					langs,
 				});
@@ -202,6 +222,8 @@ async function syndicateContent(
 					content,
 					coverImageBlob,
 					bskyPostRef,
+					siteUrl,
+					publicUrl,
 				});
 				await putRecord(ctx, pdsHost, accessJwt, did, "site.standard.document", rkey, updatedDoc);
 
