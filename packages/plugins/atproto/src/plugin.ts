@@ -351,6 +351,10 @@ async function deleteSyndicatedRecords(
 export default {
 	hooks: {
 		"plugin:install": async (_event: unknown, ctx: PluginContext) => {
+			// `appPassword` is a secret setting now, so writing it back replaces a
+			// value stored before that declaration with the encrypted envelope.
+			const appPassword = await ctx.kv.get<string>("settings:appPassword");
+			if (appPassword) await ctx.kv.set("settings:appPassword", appPassword);
 			ctx.log.info("AT Protocol plugin installed");
 		},
 
