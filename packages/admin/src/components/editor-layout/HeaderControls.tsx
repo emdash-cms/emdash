@@ -7,6 +7,7 @@ import { cn } from "../../lib/utils.js";
 import { describedByProps } from "./FieldFrame.js";
 
 const LINE_BREAKS = /[\r\n]+/g;
+const OUTER_LINE_BREAKS = /^[\r\n]+|[\r\n]+$/g;
 
 /** Grows a text area to fit its text, and again when its width or its font changes. */
 function useFitHeight(value: string) {
@@ -85,6 +86,17 @@ function withoutLineBreaks(input: HTMLTextAreaElement): string {
 	return text;
 }
 
+/**
+ * Pastes text that has line breaks as one line. It is inserted as typing is, so one undo takes it
+ * back, where putting it in the control would drop the undo history.
+ */
+function pasteOnOneLine(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+	const text = event.clipboardData.getData("text/plain");
+	const line = text.replace(OUTER_LINE_BREAKS, "").replace(LINE_BREAKS, " ");
+	if (line === text) return;
+	if (document.execCommand("insertText", false, line)) event.preventDefault();
+}
+
 /** Submits `form` the way Enter in a text input does: with its default button, unless that is disabled. */
 function submitImplicitly(form: HTMLFormElement) {
 	const submitter = [...form.elements].find(
@@ -142,6 +154,7 @@ export const HeaderTitle = React.forwardRef<
 			placeholder={t`Untitled`}
 			description={description}
 			error={error}
+			onPaste={pasteOnOneLine}
 			onChange={(event) => onChange(withoutLineBreaks(event.currentTarget))}
 			onKeyDown={(event) => {
 				if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {

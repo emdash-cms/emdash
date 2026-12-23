@@ -399,7 +399,30 @@ describe("editor header", () => {
 		expect(header().querySelectorAll("[data-header-block]:not(:empty)")).toHaveLength(1);
 	});
 
-	it("keeps the caret after text pasted into the title with a line break", async () => {
+	it("pastes text with line breaks into the title on one line, in one undo step", async () => {
+		const screen = await renderEditor(resolvedLayout({ title: "title", header: ["title"] }));
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.click();
+		await userEvent.keyboard("{End} now");
+		const source = document.createElement("textarea");
+		source.value = " first\nnew\n";
+		document.body.append(source);
+		onTestFinished(() => source.remove());
+		source.select();
+		await userEvent.copy();
+		await title.click();
+		const input = title.element() as HTMLTextAreaElement;
+		input.setSelectionRange(2, 2);
+
+		await userEvent.paste();
+
+		await expect.element(title).toHaveValue("My first new Post now");
+		expect([input.selectionStart, input.selectionEnd]).toEqual([12, 12]);
+		document.execCommand("undo");
+		await expect.element(title).toHaveValue("My Post now");
+	});
+
+	it("keeps the caret after a line break that reaches the title another way", async () => {
 		const screen = await renderEditor(resolvedLayout({ title: "title", header: ["title"] }));
 		const title = screen.getByRole("textbox", { name: "Title" });
 		await title.click();
