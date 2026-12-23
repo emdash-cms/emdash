@@ -5,12 +5,8 @@ import { dirname, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-	FIXTURE_VERSION,
-	localGit,
-	localProvider,
-	templateFixtureFiles,
-} from "../src/conformance/index.js";
+import { FIXTURE_VERSION, localProvider, templateFixtureFiles } from "../src/conformance/index.js";
+import { localGit } from "../src/conformance/local-repository-host.js";
 import { EXPORT_TOKEN } from "../src/conformance/remove.js";
 import { FleetUsageError } from "../src/errors.js";
 import { github } from "../src/hosts/github.js";

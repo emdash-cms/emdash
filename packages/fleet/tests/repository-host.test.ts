@@ -5,7 +5,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { resolveFleetConfig } from "../src/config.js";
-import { LocalGitHost, localGit, localRepositoryHost } from "../src/conformance/index.js";
+import {
+	LocalGitHost,
+	localGit,
+	localRepositoryHost,
+} from "../src/conformance/local-repository-host.js";
 import { FleetUsageError } from "../src/errors.js";
 import { git } from "../src/hosts/git.js";
 import { siteSpec } from "../src/provider.js";

@@ -6,7 +6,6 @@ import {
 	connectionMigrator,
 	localProvider,
 	localSiteFetch,
-	TEMPLATE_FIXTURE_COMMIT,
 	templateFixtureFiles,
 } from "../../src/conformance/index.js";
 import {
@@ -14,6 +13,7 @@ import {
 	localRepositoryHost,
 	type LocalRepositoryHostOptions,
 } from "../../src/conformance/local-repository-host.js";
+import { TEMPLATE_FIXTURE_COMMIT } from "../../src/conformance/project.js";
 import type { FleetProvider } from "../../src/provider.js";
 import type { CommandDependencies, ProvisionOptions } from "../../src/provision.js";
 import type { GitCredentials, RepositoryHost } from "../../src/repository-host.js";
