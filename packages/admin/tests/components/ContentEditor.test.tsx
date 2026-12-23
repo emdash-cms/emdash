@@ -3591,6 +3591,22 @@ describe("ContentEditor", () => {
 			expect(onUnschedule).toHaveBeenCalledOnce();
 		});
 
+		it("keeps the dialog open with the reason when removing the schedule fails", async () => {
+			const screen = await renderEditor({
+				isNew: false,
+				item: makeItem({ status: "scheduled", scheduledAt: "2027-06-01T12:00:00.000Z" }),
+				onSchedule: vi.fn(),
+				onUnschedule: vi.fn().mockRejectedValue(new Error("The database is locked")),
+			});
+
+			await screen.getByRole("button", { name: "Change schedule" }).click();
+			const dialog = screen.getByRole("dialog", { name: "Change schedule" });
+			const remove = dialog.getByRole("button", { name: "Remove schedule" });
+			await remove.click();
+			await expect.element(dialog.getByText("The database is locked")).toBeVisible();
+			await expect.element(remove).toHaveFocus();
+		});
+
 		it("says in the dialog why it can't remove the schedule yet", async () => {
 			const onUnschedule = vi.fn();
 			const screen = await renderEditor({
