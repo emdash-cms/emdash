@@ -451,7 +451,7 @@ msgstr "{0, plural, one {Медиумска датотека} other {Медиу�
 #. placeholder {0}: policyRejected - policyRejections.length
 #: packages/admin/src/components/Dashboard.tsx:305
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
-msgstr "{0, plural, one {Уште еден запис не е прикажан.} other {Уште # записи не се прикажани.}}"
+msgstr "{0, plural, one {Уште # запис не е прикажан.} other {Уште # записи не се прикажани.}}"
 
 #. placeholder {0}: bulkDeleteIds.length
 #: packages/admin/src/components/comments/CommentInbox.tsx:485
@@ -1008,11 +1008,11 @@ msgstr "{others, plural, one {# друго лице} other {# други лиц�
 
 #: packages/admin/src/components/Dashboard.tsx:226
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
-msgstr "{overdueCount, plural, one {Доцни една закажана ставка, а распоредувачот одамна не испратил сигнал. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.} other {Доцнат # закажани ставки, а распоредувачот одамна не испратил сигнал. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.}}"
+msgstr "{overdueCount, plural, one {Доцни # закажана ставка, а распоредувачот одамна не испратил сигнал. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.} other {Доцнат # закажани ставки, а распоредувачот одамна не испратил сигнал. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.}}"
 
 #: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
-msgstr "{overdueCount, plural, one {Доцни една закажана ставка, а распоредувачот сè уште не завршил ниту едно извршување. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.} other {Доцнат # закажани ставки, а распоредувачот сè уште не завршил ниту едно извршување. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.}}"
+msgstr "{overdueCount, plural, one {Доцни # закажана ставка, а распоредувачот сè уште не завршил ниту едно извршување. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.} other {Доцнат # закажани ставки, а распоредувачот сè уште не завршил ниту едно извршување. Извршете `npx emdash doctor` и проверете го поставениот Cron Trigger.}}"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:290
 msgid "{overflowCount, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"

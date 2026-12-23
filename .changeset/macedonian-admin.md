@@ -2,4 +2,4 @@
 "@emdash-cms/admin": patch
 ---
 
-Adds Macedonian (македонски) translations for the admin interface and emails. The language remains hidden in the language picker pending review.
+Adds a complete Macedonian (`mk`, Македонски) translation catalog for the admin UI, server messages and emails, plus Macedonian calendar labels and date formatting. Macedonian is not yet available in the admin language picker.
