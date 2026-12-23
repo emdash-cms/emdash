@@ -68,7 +68,7 @@ import {
 	useRoomSaveState,
 	useRoomSelf,
 } from "../lib/co-editing/hooks.js";
-import { ListSaver } from "../lib/co-editing/outside-lists.js";
+import { type ListOptions, ListSaver, rebaseList } from "../lib/co-editing/outside-lists.js";
 import type { DraftCapture, RichTextBinding, RoomEditing } from "../lib/co-editing/types.js";
 import { contentDirection } from "../lib/content-direction.js";
 import {
@@ -632,6 +632,11 @@ interface OutsideListChanges {
 	expected?: { bylines?: BylineCreditInput[]; references?: Record<string, string[]> };
 }
 
+const BYLINE_LIST: ListOptions<BylineCreditInput> = {
+	key: (credit) => credit.bylineId,
+	same: (a, b) => a.roleLabel === b.roleLabel,
+};
+
 interface OutsideListSavers {
 	/** The `editorIdentity` the savers belong to. */
 	identity: string;
@@ -1170,6 +1175,8 @@ export function ContentEditor({
 	// In a room, bylines and each reference field save at once, one save at a time per list.
 	const internalBylinesRef = React.useRef(internalBylines);
 	internalBylinesRef.current = internalBylines;
+	const bylinesTouchedRef = React.useRef(bylinesTouched);
+	bylinesTouchedRef.current = bylinesTouched;
 	const onSaveOutsideValuesRef = React.useRef(onSaveOutsideValues);
 	onSaveOutsideValuesRef.current = onSaveOutsideValues;
 	const editorIdentityRef = React.useRef(editorIdentity);
@@ -1213,21 +1220,25 @@ export function ContentEditor({
 		const savers: OutsideListSavers = {
 			identity,
 			bylines: new ListSaver<BylineCreditInput>({
+				...BYLINE_LIST,
 				changed: listsChanged,
-				key: (credit) => credit.bylineId,
-				same: (a, b) => a.roleLabel === b.roleLabel,
 				shown: () => internalBylinesRef.current,
 				save: (build) =>
 					save(async (latest) => {
 						const credits = resolveEditorBylines(latest).explicitCredits;
 						return { bylines: build(credits, true), expected: { bylines: credits } };
 					}),
-				settled: (saved) => {
+				settled: (saved, sent) => {
 					if (!saved || !current()) return;
-					internalBylinesRef.current = saved;
-					setInternalBylines(saved);
-					setBylinesTouched(false);
-					// The room can have ended meanwhile, and the form compares its bylines with these.
+					// The room can have ended meanwhile. The form then saves what changed in it since, and
+					// compares its bylines with the ones saved here.
+					const shown = internalBylinesRef.current;
+					const edited =
+						bylinesTouchedRef.current && JSON.stringify(shown) !== JSON.stringify(sent);
+					const next = edited ? rebaseList(sent, shown, saved, BYLINE_LIST) : saved;
+					internalBylinesRef.current = next;
+					setInternalBylines(next);
+					setBylinesTouched(edited);
 					setLastSavedData((state) => JSON.stringify({ ...JSON.parse(state), bylines: saved }));
 				},
 			}),
@@ -1672,8 +1683,6 @@ export function ContentEditor({
 	// on top of the entry's lists. Runs before the item effect below, which would adopt those lists.
 	const lastSavedDataRef = React.useRef(lastSavedData);
 	lastSavedDataRef.current = lastSavedData;
-	const bylinesTouchedRef = React.useRef(bylinesTouched);
-	bylinesTouchedRef.current = bylinesTouched;
 	const formHeldFieldsRef = React.useRef(!room && !fieldsLoading);
 	React.useEffect(() => {
 		const fromForm = formHeldFieldsRef.current;

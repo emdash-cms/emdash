@@ -715,6 +715,32 @@ describe("the header's terms and bylines in a room", () => {
 		expect(puts()).toHaveLength(1);
 	});
 
+	it("keeps a byline change made after the room, when an earlier one is answered later", async () => {
+		const { server, puts, remove, expectBylines, othersSave, endRoom } = await openHeader(
+			headerRoom(),
+			"Sam",
+			"Kim",
+			"Lee",
+		);
+		othersSave(2, "Sam", "Kim", "Lee", "Pat");
+		let answer = () => {};
+		server.beforeBylineWrite = new Promise((resolve) => {
+			answer = resolve;
+		});
+		await remove("Kim");
+		await vi.waitFor(() => expect(puts()).toHaveLength(1));
+		endRoom();
+		await expectBylines(["Sam", "Lee"]);
+		await remove("Sam");
+		await expectBylines(["Lee"]);
+
+		answer();
+		await expectBylines(["Lee", "Pat"]);
+		await vi.waitFor(() => expect(puts()).toHaveLength(2), { timeout: 4000 });
+		await vi.waitFor(() => expect(server.item.bylines).toHaveLength(2));
+		await expectBylines(["Lee", "Pat"]);
+	});
+
 	it("holds still, with its menu open, while the room takes no edits for a moment", async () => {
 		const view = headerRoom();
 		const { screen, title } = await openHeader(view);

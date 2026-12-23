@@ -61,8 +61,11 @@ export interface ListSaverOptions<T> extends ListOptions<T> {
 	 * it. Rejects, with the failure already shown, if the save fails.
 	 */
 	save: (build: (latest: readonly T[], complete: boolean) => T[]) => Promise<unknown>;
-	/** Once nothing is left to send: the list the server now has, or null after a failed save. */
-	settled: (saved: T[] | null) => void;
+	/**
+	 * Once nothing is left to send: the list the server now has, or null after a failed save, and the
+	 * one this tab showed when it sent its last change.
+	 */
+	settled: (saved: T[] | null, sent: readonly T[]) => void;
 	/** Whenever `unsent` may have changed. */
 	changed?: () => void;
 }
@@ -141,16 +144,16 @@ export class ListSaver<T> {
 			this.#base = base;
 			this.#sending = false;
 			if (later) void this.#send();
-			else this.#settle(null);
+			else this.#settle(null, mine);
 			return;
 		}
 		this.#sending = false;
 		if (this.#base !== null) void this.#send();
-		else this.#settle(saved);
+		else this.#settle(saved, mine);
 	}
 
-	#settle(saved: T[] | null): void {
-		this.#options.settled(saved);
+	#settle(saved: T[] | null, sent: readonly T[]): void {
+		this.#options.settled(saved, sent);
 		for (const resolve of this.#waiting.splice(0)) resolve(saved !== null);
 		this.#options.changed?.();
 	}
