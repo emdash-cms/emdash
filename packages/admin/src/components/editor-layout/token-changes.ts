@@ -13,6 +13,8 @@ interface Change {
 	from: readonly string[];
 	to: readonly string[];
 	moved?: string;
+	/** The automatic values that the first one chosen joined. */
+	joined?: readonly string[];
 }
 
 /** A name on its way to being a value, shown as a chip until then. */
@@ -170,7 +172,7 @@ export function useTokenChanges({
 		const to = [...kept, ...next];
 		if (sameIds(to, ids)) return null;
 		commit(to, moved);
-		return { from: ids, to, moved };
+		return { from: ids, to, moved, joined: kept };
 	};
 
 	const record = (step: Step) => {
@@ -310,12 +312,19 @@ export function useTokenChanges({
 					changes.push(part.change);
 				}
 			}
-			const next = undo
+			let next = undo
 				? changes.reduceRight(
 						(shown, { from, to, moved }) => applyChange({ from: to, to: from, moved }, shown),
 						ids,
 					)
 				: changes.reduce((shown, made) => applyChange(made, shown), ids);
+			// Automatic values come and go with the first one chosen, not with one beside others.
+			if ((undo ? next : ids).length > 0) {
+				for (const id of changes.flatMap(({ joined = [] }) => joined)) {
+					if (ids.includes(id) === next.includes(id)) continue;
+					next = ids.includes(id) ? placeLike(next, id, ids) : next.filter((other) => other !== id);
+				}
+			}
 			const changed = !sameIds(next, ids);
 			if (!changed && entries.length === 0) continue;
 			target.push(parts);

@@ -1090,6 +1090,52 @@ describe("TokenField", () => {
 		expect(onChange).toHaveBeenLastCalledWith(["cherry", "apple", "banana", "acai"]);
 	});
 
+	it("leaves an automatic value as it is when others were chosen elsewhere", async () => {
+		let setIds!: (ids: string[]) => void;
+		function Owned() {
+			const [ids, set] = React.useState<string[]>([]);
+			setIds = set;
+			const apple = { ...FRUIT[0]!, note: "Automatic" };
+			return (
+				<Field
+					tokens={ids.map((id) => FRUIT.find((option) => option.id === id)!)}
+					automatic={ids.length === 0 ? [apple] : []}
+					onChange={set}
+				/>
+			);
+		}
+		const screen = await render(<Owned />);
+		await openMenu(screen);
+		await screen.getByRole("option", { name: "Banana" }).click();
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+		await userEvent.keyboard("{Escape}");
+		await expect.element(trigger(screen)).toHaveFocus();
+
+		setIds(["apple", "banana", "cherry"]);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Cherry"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+
+		// With nobody else left, the first one chosen takes it along again.
+		setIds(["apple", "banana"]);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+		await userEvent.keyboard(UNDO);
+		await expect.element(screen.getByText("Automatic")).toBeInTheDocument();
+		expect(chipLabels()).toEqual(["Apple"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+
+		// Chosen elsewhere, it replaced the automatic one, which stays away.
+		await userEvent.keyboard(UNDO);
+		await expect.element(screen.getByText("Automatic")).toBeInTheDocument();
+		setIds(["cherry"]);
+		await expect.poll(chipLabels).toEqual(["Cherry"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Cherry", "Banana"]);
+	});
+
 	it("has nothing to take back after a change that didn't last", async () => {
 		const onChange = vi.fn();
 		const tokens = FRUIT.slice(0, 2);
