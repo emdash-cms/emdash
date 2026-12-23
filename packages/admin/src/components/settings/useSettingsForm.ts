@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import type { SiteSettingsUpdate } from "../../lib/api";
+import type { SiteSettingsUpdate } from "../../lib/api/index.js";
 
 /**
  * A settings form's values, and the saved ones they're compared with. Reading the settings again,

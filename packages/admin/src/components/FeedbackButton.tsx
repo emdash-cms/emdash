@@ -1,15 +1,14 @@
 import { Button, Loader } from "@cloudflare/kumo";
-import { Check } from "@phosphor-icons/react";
 import * as React from "react";
 
-import { cn } from "../lib/utils";
+import { cn } from "../lib/utils.js";
 
 /** An action that ends sooner than this never shows the spinner. */
 const SPINNER_DELAY_MS = 200;
 /** A spinner that shows stays this long, so it never flashes. */
-const SPINNER_MIN_MS = 400;
+const SPINNER_MIN_MS = 500;
 const DONE_HOLD_MS = 1000;
-const SPINNER_EXIT_MS = 150;
+const LABEL_EXIT_MS = 180;
 
 /** `waiting` is a running action whose spinner hasn't shown yet. */
 export type ActionPhase = "idle" | "waiting" | "busy" | "done";
@@ -62,13 +61,13 @@ export function useActionPhase(busy: boolean, succeeded: boolean): ActionPhase {
 	return busy && phase !== "busy" ? "waiting" : phase;
 }
 
-/** Stays true for the length of the spinner's exit after `wanted` turns false. */
+/** Stays true while the busy label leaves after `wanted` turns false. */
 function useSpinnerPresence(wanted: boolean): boolean {
 	const [present, setPresent] = React.useState(wanted);
 	if (wanted && !present) setPresent(true);
 	React.useEffect(() => {
 		if (wanted) return;
-		const timer = setTimeout(setPresent, SPINNER_EXIT_MS, false);
+		const timer = setTimeout(setPresent, LABEL_EXIT_MS, false);
 		return () => clearTimeout(timer);
 	}, [wanted]);
 	return present;
@@ -76,9 +75,12 @@ function useSpinnerPresence(wanted: boolean): boolean {
 
 export interface FeedbackLabel {
 	id: string;
-	icon: React.ReactNode;
+	/** Leave it out for the busy label, which gets the spinner. */
+	icon?: React.ReactNode;
 	text: React.ReactNode;
 	className?: string;
+	/** Belongs to another action, so it's only there on its way out and takes no width. */
+	aside?: boolean;
 }
 
 export interface FeedbackButtonProps extends Omit<
@@ -87,10 +89,16 @@ export interface FeedbackButtonProps extends Omit<
 > {
 	size?: "sm" | "base";
 	phase: ActionPhase;
-	/** Every label the button can show. The widest sets its width, so it never resizes. */
+	/**
+	 * Every label the button can show, in the order they follow each other: a later one rises into
+	 * place and an earlier one comes back down. The widest sets the width, so an action never resizes
+	 * its button.
+	 */
 	labels: FeedbackLabel[];
-	/** The id of the label to show while idle. */
+	/** The ids of the labels to show while idle, while busy, and once done. */
 	label: string;
+	busyLabel: string;
+	doneLabel: string;
 	/** Fades the button in when it mounts. */
 	enters?: boolean;
 	/** The button leaves once it's done, so it fades out at the end of its confirmation. */
@@ -100,9 +108,9 @@ export interface FeedbackButtonProps extends Omit<
 }
 
 /**
- * A Kumo button that shows its action in place: its label gives way to a spinner, then to a check.
- * Until the phase is idle again it ignores presses without being disabled, so it keeps its focus and
- * its full strength.
+ * A Kumo button that says what its action is doing: each label rolls into the next, so there are
+ * always words on it. Until the phase is idle again it ignores presses without being disabled, so it
+ * keeps its focus and its full strength.
  */
 export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButtonProps>(
 	function FeedbackButton(
@@ -110,6 +118,8 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
 			phase,
 			labels,
 			label,
+			busyLabel,
+			doneLabel,
 			enters = false,
 			leavesWhenDone = false,
 			size,
@@ -130,19 +140,20 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
 		};
 		const running = phase === "waiting" || phase === "busy";
 		const spinnerPresent = useSpinnerPresence(running);
-		const part = phase === "busy" ? "spinner" : phase === "done" ? "check" : label;
+		const current = phase === "busy" ? busyLabel : phase === "done" ? doneLabel : label;
 		const swapRef = React.useRef<HTMLSpanElement>(null);
-		const [shownPart, setShownPart] = React.useState(part);
+		const [shown, setShown] = React.useState(current);
+		const [settled, setSettled] = React.useState(current);
 		// Kumo mounts a button's content again when its variant changes, and new elements don't
-		// transition. Styling them as the old part first lets the swap run from there.
+		// transition. Styling them as the old label first lets the swap run from there.
 		React.useLayoutEffect(() => {
 			swapRef.current?.getBoundingClientRect();
-			setShownPart(part);
-		}, [part]);
-		const partProps = (id: string) => ({
-			"data-part": id,
-			"data-shown": id === shownPart ? "" : undefined,
-		});
+			setShown(current);
+			const timer = setTimeout(setSettled, LABEL_EXIT_MS, current);
+			return () => clearTimeout(timer);
+		}, [current]);
+		const present = labels.filter(({ id, aside }) => !aside || id === shown || id === settled);
+		const shownIndex = present.findIndex(({ id }) => id === shown);
 
 		return (
 			<Button
@@ -172,26 +183,29 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
 				}}
 			>
 				<span ref={swapRef} className="emdash-swap" aria-hidden="true">
-					{labels.map(({ id, icon, text, className: labelClassName }) => (
+					{present.map(({ id, icon, text, className: labelClassName, aside }, index) => (
 						<span
 							key={id}
-							{...partProps(id)}
+							data-label={id}
+							data-shown={id === shown ? "" : undefined}
+							data-past={index < shownIndex ? "" : undefined}
+							data-aside={aside ? "" : undefined}
 							className={cn(
 								"flex min-w-0 max-w-full items-center justify-center",
 								size === "sm" && variant !== "primary" ? "gap-1" : "gap-1.5",
 								labelClassName,
 							)}
 						>
-							{icon}
+							{id === busyLabel ? (
+								<span className="size-[1em] shrink-0">
+									{spinnerPresent && <Loader className="size-full" />}
+								</span>
+							) : (
+								icon
+							)}
 							{text}
 						</span>
 					))}
-					<span {...partProps("spinner")} data-icon="">
-						{spinnerPresent && <Loader size="sm" />}
-					</span>
-					<span {...partProps("check")} data-icon="">
-						<Check size={16} weight="bold" />
-					</span>
 				</span>
 				{children}
 			</Button>

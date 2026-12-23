@@ -467,17 +467,28 @@ div:has(> [data-emdash-confirm-body]:empty) {
  * A button that shows its action in place. Its label, spinner, and check share one grid cell, so
  * the widest label sets the width and nothing beside the button moves.
  */
+/* The color changes faster than the background, or the words match it on the way and fade out. */
 .emdash-feedback-button {
 	transition:
 		background-color 150ms var(--ease-emdash),
 		box-shadow 150ms var(--ease-emdash),
-		color 150ms var(--ease-emdash),
+		color 60ms var(--ease-emdash),
 		opacity 150ms var(--ease-emdash),
 		scale 120ms var(--ease-emdash);
 }
 
 .emdash-feedback-button[aria-disabled="true"] {
 	cursor: progress;
+}
+
+/* Kumo paints an emphasized button's gradient on an element of its own, which would otherwise be
+   there at once when the variant changes, ahead of the label's color. */
+.emdash-feedback-button > span[aria-hidden="true"]:first-child {
+	transition: opacity 150ms var(--ease-emdash);
+
+	@starting-style {
+		opacity: 0;
+	}
 }
 
 .emdash-swap {
@@ -489,27 +500,39 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	min-width: 0;
 }
 
+/* The outgoing label leaves as the incoming one arrives, a line apart, so there are always words
+   and they never overlap. */
 .emdash-swap > * {
+	--roll: 1em;
 	grid-area: 1 / 1;
+	white-space: nowrap;
 	visibility: hidden;
 	opacity: 0;
-	scale: 0.94;
-	filter: blur(2px);
-	transition-property: opacity, scale, filter, visibility;
-	transition-duration: 120ms;
-	transition-timing-function: var(--ease-emdash);
+	translate: 0 var(--roll);
+	filter: blur(1px);
+	transition-property: opacity, translate, filter, visibility;
+	transition-duration: 180ms;
+	transition-timing-function: var(--ease-emdash-disclosure);
 }
 
-.emdash-swap > [data-icon] {
-	scale: 0.6;
+.emdash-swap > [data-past] {
+	--roll: -1em;
 }
 
 .emdash-swap > [data-shown] {
 	visibility: visible;
 	opacity: 1;
-	scale: 1;
+	translate: none;
 	filter: none;
-	transition-duration: 200ms;
+	transition-duration: 260ms;
+}
+
+.emdash-swap > [data-aside] {
+	width: 0;
+}
+
+.emdash-swap > [data-aside] > * {
+	flex-shrink: 0;
 }
 
 .emdash-feedback-button[data-enters] {
@@ -537,6 +560,7 @@ div:has(> [data-emdash-confirm-body]:empty) {
 
 @media (prefers-reduced-motion: reduce) {
 	.emdash-feedback-button,
+	.emdash-feedback-button > span,
 	.emdash-swap > * {
 		transition: none;
 	}

@@ -5,18 +5,27 @@ import * as React from "react";
 
 import { cn } from "../lib/utils";
 import type { SyncProblem } from "./co-editing/SyncStatus";
-import { FeedbackButton, useActionPhase } from "./FeedbackButton";
-import type { FeedbackButtonProps, FeedbackLabel } from "./FeedbackButton";
+import { FeedbackButton, useActionPhase } from "./FeedbackButton.js";
+import type { ActionPhase, FeedbackButtonProps, FeedbackLabel } from "./FeedbackButton.js";
 
 type SyncKind = SyncProblem["kind"];
-type RestingState = "save" | "saved" | SyncKind;
+type SaveState = "save" | "saving" | "saved" | SyncKind;
 
 export interface SaveButtonProps extends Omit<
 	FeedbackButtonProps,
-	"children" | "enters" | "label" | "labels" | "leavesWhenDone" | "phase"
+	| "busyLabel"
+	| "children"
+	| "doneLabel"
+	| "enters"
+	| "label"
+	| "labels"
+	| "leavesWhenDone"
+	| "phase"
 > {
 	isDirty: boolean;
 	isSaving: boolean;
+	/** The save's `useActionPhase`, for a caller that paces something else with it. */
+	phase?: ActionPhase;
 	/** The variant once everything is saved, or while `sync` shows a problem. */
 	restingVariant?: FeedbackButtonProps["variant"];
 	announce?: boolean;
@@ -42,6 +51,7 @@ export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(f
 	{
 		isDirty,
 		isSaving,
+		phase: phaseProp,
 		announce = true,
 		labelClassName,
 		saveLabel,
@@ -58,7 +68,8 @@ export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(f
 	ref,
 ) {
 	const { t } = useLingui();
-	const phase = useActionPhase(isSaving && !sync, !isDirty);
+	const ownPhase = useActionPhase(isSaving && !sync, !isDirty);
+	const phase = phaseProp ?? ownPhase;
 	const present = !transient || isDirty || isSaving || phase !== "idle";
 	const wasPresent = React.useRef(present);
 	React.useLayoutEffect(() => {
@@ -67,27 +78,26 @@ export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(f
 	}, [present, onLeave]);
 	if (!present) return null;
 
-	const names: Record<RestingState, string> = {
+	const names: Record<SaveState, string> = {
 		save: saveLabel ?? t`Save`,
+		saving: t`Saving...`,
 		saved: t`Saved`,
 		joining: t`Joining…`,
 		offline: t`Offline`,
 		"not-saved": t`Not saved`,
 		"not-kept": t`Not saved`,
 	};
-	const icons: Record<RestingState, React.ReactNode> = {
+	const icons: Record<SaveState, React.ReactNode> = {
 		save: <FloppyDisk />,
+		saving: null,
 		saved: <Check />,
 		joining: sync === "joining" ? <Loader size="sm" /> : null,
 		offline: <CloudSlash />,
 		"not-saved": <CloudWarning />,
 		"not-kept": <CloudWarning />,
 	};
-	const states: RestingState[] = transient
-		? ["save"]
-		: sync === undefined
-			? ["save", "saved"]
-			: ["save", "saved", "joining", "offline", "not-saved", "not-kept"];
+	const states: SaveState[] = ["save", "saving", "saved"];
+	if (sync !== undefined) states.push("joining", "offline", "not-saved", "not-kept");
 	const labels = states.map((state): FeedbackLabel => ({
 		id: state,
 		icon: icons[state],
@@ -97,7 +107,7 @@ export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(f
 	const accessibleName = sync
 		? names[sync]
 		: isSaving
-			? t`Saving...`
+			? names.saving
 			: isDirty
 				? names.save
 				: names.saved;
@@ -110,6 +120,8 @@ export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(f
 			phase={phase}
 			labels={labels}
 			label={sync ?? (isDirty || transient ? "save" : "saved")}
+			busyLabel="saving"
+			doneLabel="saved"
 			enters={transient}
 			leavesWhenDone={transient}
 			className={cn("min-w-[100px]", className)}

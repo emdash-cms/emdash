@@ -140,7 +140,7 @@ async function renderEditor(room: RoomEditing | null, props: Partial<ContentEdit
 
 function saveButton(): HTMLButtonElement {
 	return document.querySelector<HTMLButtonElement>(
-		"[data-emdash-editor-bar] button:has([data-part='save'])",
+		"[data-emdash-editor-bar] button:has([data-label='save'])",
 	)!;
 }
 

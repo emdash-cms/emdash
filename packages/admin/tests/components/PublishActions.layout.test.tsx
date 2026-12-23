@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
-import { PublishActions } from "../../src/components/ContentSettingsPanel";
+import { EditorActions, PublishActions } from "../../src/components/ContentSettingsPanel";
 import { fetchRevisionEditors, type RevisionAuthor } from "../../src/lib/api";
 import { render } from "../utils/render.tsx";
 
@@ -61,4 +61,37 @@ describe("PublishActions layout", () => {
 			expect(names.element().scrollWidth).toBeGreaterThan(names.element().clientWidth);
 		},
 	);
+});
+
+describe("EditorActions layout", () => {
+	const actions = (hasPendingChanges: boolean) => (
+		<div style={{ width: 700 }}>
+			<EditorActions
+				collectionLabel="Post"
+				isDirty={false}
+				isSaving={false}
+				isLive
+				hasPendingChanges={hasPendingChanges}
+				liveViewUrl="https://example.com/my-post"
+				supportsPreview
+				onPublish={vi.fn()}
+				onUnpublish={vi.fn()}
+			/>
+		</div>
+	);
+
+	it("slides an action from where it was when the labels after it get longer", async () => {
+		const screen = await render(actions(false));
+		const link = screen.getByRole("link", { name: /Live View/ }).element();
+		const before = link.getBoundingClientRect().left;
+
+		await screen.rerender(actions(true));
+		const slides = link.getAnimations();
+		expect(slides).toHaveLength(1);
+		slides[0]!.pause();
+		slides[0]!.currentTime = 0;
+		expect(link.getBoundingClientRect().left).toBeCloseTo(before, 0);
+		slides[0]!.finish();
+		expect(link.getBoundingClientRect().left).toBeLessThan(before - 10);
+	});
 });

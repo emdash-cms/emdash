@@ -211,6 +211,17 @@ describe("SectionEditor", () => {
 		expect(document.activeElement).toBe(description.element());
 	});
 
+	it("saves a description that was cleared", async () => {
+		mockUpdateSection.mockResolvedValue(makeSection({ description: "" }));
+		const screen = await render(<SectionEditor />, { wrapper: Wrapper });
+		await screen.getByRole("textbox", { name: "Description" }).fill("");
+		await screen.getByRole("button", { name: "Save", exact: true }).first().click();
+		await vi.waitFor(() => expect(mockUpdateSection).toHaveBeenCalledOnce());
+
+		const body = JSON.stringify(mockUpdateSection.mock.calls[0]![1]);
+		expect(JSON.parse(body)).toMatchObject({ description: "" });
+	});
+
 	it("starts over from a section that was changed somewhere else", async () => {
 		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 		const screen = await render(

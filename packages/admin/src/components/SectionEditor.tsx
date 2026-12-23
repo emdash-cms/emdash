@@ -63,12 +63,17 @@ export function SectionEditor() {
 	const updateMutation = useMutation({
 		mutationFn: (input: UpdateSectionInput) => updateSection(slug, input),
 		onSuccess: (updated) => {
-			void queryClient.invalidateQueries({ queryKey: ["sections"] });
-			void queryClient.invalidateQueries({ queryKey: ["sections", slug] });
-			// If slug changed, navigate to new URL
-			if (updated.slug !== slug) {
-				void navigate({ to: "/sections/$slug", params: { slug: updated.slug } });
+			if (updated.slug === slug) {
+				void queryClient.invalidateQueries({ queryKey: ["sections"] });
+				return;
 			}
+			// The section is there under its new slug before the URL changes, so the form stays mounted
+			// with anything typed since. The old slug is gone, so it's dropped rather than read again.
+			queryClient.setQueryData(["sections", updated.slug], updated);
+			void navigate({ to: "/sections/$slug", params: { slug: updated.slug } }).then(() => {
+				queryClient.removeQueries({ queryKey: ["sections", slug], exact: true });
+				return queryClient.invalidateQueries({ queryKey: ["sections"] });
+			});
 		},
 		onError: (mutationError: Error) => {
 			toastManager.add({
@@ -193,7 +198,7 @@ function SectionEditorForm({
 		void onSave({
 			title,
 			slug: sectionSlug,
-			description: description || undefined,
+			description,
 			keywords: keywordsArray,
 			content,
 		}).then(

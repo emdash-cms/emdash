@@ -5312,6 +5312,45 @@ describe("ContentEditor revision view", () => {
 		}
 	});
 
+	it("doesn't say Saved when the phone sheet's save fails with nothing unsaved", async () => {
+		await page.viewport(390, 844);
+		const media = installMatchMedia(true);
+		try {
+			let failSave!: () => void;
+			const props: ContentEditorProps = {
+				collection: "posts",
+				collectionLabel: "Post",
+				fields: defaultFields,
+				isNew: false,
+				item: makeItem(),
+				supportsDrafts: true,
+				supportsRevisions: true,
+				onAutosave: vi.fn(),
+				onSave: () =>
+					new Promise((_resolve, reject) => {
+						failSave = () => reject(new Error("Offline"));
+					}),
+			};
+			const screen = await render(<ContentEditor {...props} />, { wrapper: Toasty });
+			await screen.getByRole("button", { name: "Settings" }).click();
+			await screen.getByRole("button", { name: "Save draft", exact: true }).click();
+			await screen.rerender(<ContentEditor {...props} isSaving />);
+			await expect
+				.element(screen.getByRole("button", { name: "Saving...", exact: true }))
+				.toBeVisible();
+
+			failSave();
+			await screen.rerender(<ContentEditor {...props} />);
+			const settled = screen.getByRole("button", { name: /^(Save draft|Saved)$/ });
+			await vi.waitFor(() => expect(settled.query()).not.toBeNull());
+			expect(settled.element().getAttribute("aria-label")).toBe("Save draft");
+			await expect.element(settled).toBeEnabled();
+		} finally {
+			media.restore();
+			await page.viewport(1280, 800);
+		}
+	});
+
 	it("goes back to where the editor was scrolled on a phone", async () => {
 		await page.viewport(390, 844);
 		const media = installMatchMedia(true);

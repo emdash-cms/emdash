@@ -6,20 +6,21 @@ import "../../dist/styles.css";
 import { SaveButton } from "../../src/components/SaveButton";
 import { render } from "../utils/render.tsx";
 
-function shownPart(): string | undefined {
-	return document.querySelector<HTMLElement>("[data-shown]")?.dataset.part;
+/** The words the button shows, which its `aria-label` doesn't cover. */
+function shownText(): string | undefined {
+	return document.querySelector<HTMLElement>("[data-shown]")?.textContent.trim();
 }
 
-/** Collects each part the button shows, in order. */
-function recordShownParts(): () => Array<string | undefined> {
-	const parts = [shownPart()];
+/** Collects what the button says, in order. */
+function recordShownText(): () => Array<string | undefined> {
+	const texts = [shownText()];
 	const observer = new MutationObserver(() => {
-		if (shownPart() !== parts.at(-1)) parts.push(shownPart());
+		if (shownText() !== texts.at(-1)) texts.push(shownText());
 	});
 	observer.observe(document.body, { subtree: true, childList: true, attributes: true });
 	return () => {
 		observer.disconnect();
-		return parts;
+		return texts;
 	};
 }
 
@@ -60,52 +61,55 @@ describe("SaveButton", () => {
 		expect(screen.container.querySelector('span[role="status"][aria-live="polite"]')).toBeNull();
 	});
 
-	it("keeps one width from Save through the spinner and the check to Saved", async () => {
+	it("says what it's doing at every step, at one width", async () => {
 		const screen = await render(<SaveButton isDirty={true} isSaving={false} />);
 		const button = screen.getByRole("button").element();
 		const width = () => button.getBoundingClientRect().width;
+		const texts = recordShownText();
 		const dirtyWidth = width();
 		expect(dirtyWidth).toBeGreaterThan(0);
 
 		await screen.rerender(<SaveButton isDirty={true} isSaving={true} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("spinner"));
+		await vi.waitFor(() => expect(shownText()).toBe("Saving..."));
 		expect(width()).toBe(dirtyWidth);
 
 		await screen.rerender(<SaveButton isDirty={false} isSaving={false} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("check"));
+		await vi.waitFor(() => expect(shownText()).toBe("Saved"));
 		expect(width()).toBe(dirtyWidth);
 
-		await vi.waitFor(() => expect(shownPart()).toBe("saved"), { timeout: 3000 });
+		const saved = screen.getByRole("button", { name: "Saved" });
+		await expect.element(saved, { timeout: 3000 }).toHaveAttribute("data-phase", "idle");
+		await expect.element(saved).toBeDisabled();
 		expect(width()).toBe(dirtyWidth);
-		await expect.element(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
+		expect(texts()).toEqual(["Save", "Saving...", "Saved"]);
 	});
 
-	it("goes straight to the check when the save is quick", async () => {
+	it("goes straight to Saved when the save is quick", async () => {
 		const screen = await render(<SaveButton isDirty={true} isSaving={false} />);
-		const parts = recordShownParts();
+		const texts = recordShownText();
 		await screen.rerender(<SaveButton isDirty={true} isSaving={true} />);
 		await screen.rerender(<SaveButton isDirty={false} isSaving={false} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("saved"), { timeout: 3000 });
-		expect(parts()).toEqual(["save", "check", "saved"]);
+		await vi.waitFor(() => expect(shownText()).toBe("Saved"));
+		expect(texts()).toEqual(["Save", "Saved"]);
 	});
 
-	it("goes back to Save without a check when the save fails", async () => {
+	it("goes back to Save, without saying Saved, when the save fails", async () => {
 		const screen = await render(<SaveButton isDirty={true} isSaving={false} />);
-		const parts = recordShownParts();
+		const texts = recordShownText();
 		await screen.rerender(<SaveButton isDirty={true} isSaving={true} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("spinner"));
+		await vi.waitFor(() => expect(shownText()).toBe("Saving..."));
 		await screen.rerender(<SaveButton isDirty={true} isSaving={false} />);
 		await expect.element(screen.getByRole("button", { name: "Save" })).toBeEnabled();
-		expect(parts()).toEqual(["save", "spinner", "save"]);
+		expect(texts()).toEqual(["Save", "Saving...", "Save"]);
 	});
 
-	it("drops the check as soon as there's something new to save", async () => {
+	it("drops Saved as soon as there's something new to save", async () => {
 		const screen = await render(<SaveButton isDirty={true} isSaving={false} />);
 		await screen.rerender(<SaveButton isDirty={true} isSaving={true} />);
 		await screen.rerender(<SaveButton isDirty={false} isSaving={false} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("check"));
+		await vi.waitFor(() => expect(shownText()).toBe("Saved"));
 		await screen.rerender(<SaveButton isDirty={true} isSaving={false} />);
-		expect(shownPart()).toBe("save");
+		expect(shownText()).toBe("Save");
 		await expect.element(screen.getByRole("button", { name: "Save" })).toBeEnabled();
 	});
 
@@ -140,7 +144,7 @@ describe("SaveButton", () => {
 		await screen.rerender(<SaveButton {...props} isDirty={true} isSaving={false} />);
 		await screen.rerender(<SaveButton {...props} isDirty={true} isSaving={true} />);
 		await screen.rerender(<SaveButton {...props} isDirty={false} isSaving={false} />);
-		await vi.waitFor(() => expect(shownPart()).toBe("check"));
+		await vi.waitFor(() => expect(shownText()).toBe("Saved"));
 		expect(onLeave).not.toHaveBeenCalled();
 
 		await vi.waitFor(() => expect(screen.getByRole("button").query()).toBeNull(), {

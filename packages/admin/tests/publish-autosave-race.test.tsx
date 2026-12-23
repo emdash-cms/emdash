@@ -638,7 +638,7 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		await vi.waitFor(() => expect(contentMutations(server!.requests)).toHaveLength(1));
 		await title.fill("Second edit");
 		await expect
-			.element(screen.getByRole("button", { name: "Publish changes", exact: true }))
+			.element(screen.getByRole("button", { name: "Publishing…", exact: true }))
 			.toBeDisabled();
 
 		save.resolve(
