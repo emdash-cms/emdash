@@ -10,7 +10,7 @@
  * we know setup is complete and users exist.
  */
 
-import { toRoleLevel, type User, type RoleLevel } from "@emdash-cms/auth";
+import { hasPermission, toRoleLevel, type User, type RoleLevel } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { defineMiddleware } from "astro:middleware";
 import { ulid } from "ulidx";
@@ -42,6 +42,7 @@ import { DEFAULT_SESSION_COOKIE, deleteUnprefixedSessionCookie } from "../../aut
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
 import { startUserSession } from "../../auth/start-user-session.js";
 import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
+import { PreviewLinkRepository } from "../../database/repositories/preview-links.js";
 import { getRegistryConfigInput } from "../../registry/config.js";
 import { resolveSessionUser } from "../session-user.js";
 import type { EmDashHandlers } from "../types.js";
@@ -678,6 +679,17 @@ async function handleExternalAuth(
 			if (Object.keys(updates).length > 0) {
 				updates.updated_at = new Date().toISOString();
 				await emdash.db.updateTable("users").set(updates).where("id", "=", user.id).execute();
+				if (newRole !== undefined && !hasPermission({ role: newRole }, "content:read_drafts")) {
+					try {
+						await new PreviewLinkRepository(emdash.db).revokeForCreator(
+							user.id,
+							user.id,
+							new Date(),
+						);
+					} catch (error) {
+						console.error("[external-auth] Failed to turn off preview links:", error);
+					}
+				}
 
 				user = {
 					...user,
@@ -862,6 +874,12 @@ const SCOPE_RULES: Array<[prefix: string, method: string, scope: string | readon
 	// Content routes
 	["/_emdash/api/content", "GET", "content:read"],
 	["/_emdash/api/content", "WRITE", "content:write"],
+
+	// Preview links. Turning off every link on the site must precede the
+	// per-link rule, which a content-write token passes.
+	["/_emdash/api/preview-links/revoke", "WRITE", "settings:manage"],
+	["/_emdash/api/preview-links", "GET", "settings:read"],
+	["/_emdash/api/preview-links", "WRITE", "content:write"],
 
 	// Media routes (excluding /file/ which is public)
 	["/_emdash/api/media/file", "*", "media:read"], // public anyway, but scope if token-authed

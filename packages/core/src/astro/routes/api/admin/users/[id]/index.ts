@@ -5,13 +5,14 @@
  * PUT /_emdash/api/admin/users/:id - Update user
  */
 
-import { Role } from "@emdash-cms/auth";
+import { hasPermission, Role } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import type { APIRoute } from "astro";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { userUpdateBody } from "#api/schemas.js";
+import { PreviewLinkRepository } from "#db/repositories/preview-links.js";
 import { withTransaction } from "#db/transaction.js";
 
 export const prerender = false;
@@ -134,6 +135,9 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 				email: body.email,
 				role,
 			});
+			if (role !== undefined && !hasPermission({ role }, "content:read_drafts")) {
+				await new PreviewLinkRepository(trx).revokeForCreator(id, currentUser.id, new Date());
+			}
 			return false;
 		});
 
