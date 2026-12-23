@@ -2,12 +2,17 @@ import { Role } from "@emdash-cms/auth";
 import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import { handleContentCreate, handleContentUpdate } from "../../../src/api/handlers/content.js";
+import {
+	handleContentCreate,
+	handleContentRestore,
+	handleContentUpdate,
+} from "../../../src/api/handlers/content.js";
 import { handleRevisionRestore } from "../../../src/api/handlers/revision.js";
 import { handleRecoveryRevisionCreate } from "../../../src/api/handlers/rooms.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
+import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import {
@@ -99,6 +104,27 @@ describeEachDialect("slugs that have the form of an entry ID", (dialect) => {
 		expect(await stagedSlugOf(note.id)).not.toBe(ID_SHAPED);
 	});
 
+	it("refuses one that a save hook returns, before staging it in a draft", async () => {
+		const note = await publishedNote();
+		const hooked = createTestRuntime(ctx.db, {
+			plugins: [
+				definePlugin({
+					id: "slug-setter",
+					version: "1.0.0",
+					capabilities: ["content:write"],
+					hooks: {
+						"content:beforeSave": async ({ content }) => ({ ...content, slug: ID_SHAPED }),
+					},
+				}),
+			],
+		});
+
+		const result = await hooked.handleContentUpdate("note", note.id, { data: { title: "Edited" } });
+
+		expect(result).toMatchObject(refused);
+		expect(await stagedSlugOf(note.id)).not.toBe(ID_SHAPED);
+	});
+
 	it("refuses one restored from a revision, onto the entry or into its draft", async () => {
 		const post = await create("post");
 		const postRevision = await new RevisionRepository(ctx.db).create({
@@ -133,6 +159,19 @@ describeEachDialect("slugs that have the form of an entry ID", (dialect) => {
 		});
 
 		expect(result).toMatchObject(refused);
+	});
+
+	it("does not restore an entry by a slug that has the form of an entry ID", async () => {
+		const post = await create("post");
+		await sql`UPDATE ec_post SET slug = ${ID_SHAPED}, deleted_at = ${new Date().toISOString()} WHERE id = ${post.id}`.execute(
+			ctx.db,
+		);
+
+		expect(await handleContentRestore(ctx.db, "post", ID_SHAPED)).toMatchObject({
+			success: false,
+			error: { code: "NOT_FOUND" },
+		});
+		expect(await repo.isTrashed("post", post.id)).toBe(true);
 	});
 
 	it("lets an entry that already holds one keep it", async () => {

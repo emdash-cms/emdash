@@ -1184,6 +1184,8 @@ export interface ContentGetOptions {
 	access?: EntryAccess;
 	/** @deprecated Use `access: "write"`. */
 	refuseAmbiguousSlug?: boolean;
+	/** With `handleContentGetIncludingTrashed`, match trashed entries only. */
+	onlyTrashed?: boolean;
 }
 
 function accessOf(options: ContentGetOptions): EntryAccess {
@@ -1298,6 +1300,7 @@ export async function handleContentGetIncludingTrashed(
 			locale,
 			access: accessOf(options),
 			includeTrashed: true,
+			onlyTrashed: options.onlyTrashed === true,
 		});
 
 		if (!item) {
@@ -2132,8 +2135,8 @@ export async function handleContentRestore(
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveIdIncludingTrashed(repo, collection, id)) ?? id;
-			return repo.restore(collection, resolvedId, expectedRevision);
+			const resolvedId = await resolveIdIncludingTrashed(repo, collection, id);
+			return resolvedId === null ? null : repo.restore(collection, resolvedId, expectedRevision);
 		});
 
 		if (!item) {

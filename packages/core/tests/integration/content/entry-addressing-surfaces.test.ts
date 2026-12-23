@@ -301,3 +301,26 @@ describe("entry addressing is the same on every write surface", () => {
 		}
 	}
 });
+
+describe("plugin trash actions", () => {
+	let db: Kysely<Database>;
+
+	afterEach(async () => {
+		if (db) await teardownTestDatabase(db);
+	});
+
+	it("treat a slug that only live entries hold as missing", async () => {
+		db = await setupTestDatabaseWithCollections();
+		await seed(db, [
+			{ label: "en", slug: "vivant", locale: "en" },
+			{ label: "fr", slug: "vivant", locale: "fr" },
+		]);
+		const runtime = createTestRuntime(db);
+		const { contentActions } = EmDashRuntime.sandboxContentCallbacks(() => runtime);
+
+		expect(await contentActions.getTrashedVersioned!("entry-test", "post", "vivant")).toBeNull();
+		await expect(
+			contentActions.restore!("entry-test", "post", "vivant", { _rev: "unused" }),
+		).rejects.toMatchObject({ code: NOT_FOUND });
+	});
+});

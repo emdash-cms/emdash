@@ -442,6 +442,34 @@ describe("OpenAPI document generation", () => {
 		);
 	});
 
+	it.each([
+		["/_emdash/api/content/{collection}/{id}/compare", "get"],
+		["/_emdash/api/content/{collection}/{id}/translations", "get"],
+		["/_emdash/api/content/{collection}/{id}/duplicate", "post"],
+		["/_emdash/api/content/{collection}/{id}/terms/{taxonomy}", "get"],
+		["/_emdash/api/content/{collection}/{id}/terms/{taxonomy}", "post"],
+	] as const)("documents the locale query parameter on %s %s", (path, method) => {
+		const doc = generateOpenApiDocument();
+		const op = doc.paths?.[path]?.[method] as {
+			parameters?: Array<{ name?: string; in?: string }>;
+		};
+
+		expect(op.parameters).toEqual(
+			expect.arrayContaining([expect.objectContaining({ name: "locale", in: "query" })]),
+		);
+	});
+
+	it("documents the entry ID in the content translations response", () => {
+		const doc = generateOpenApiDocument();
+		const schema = doc.components?.schemas?.ContentTranslationsResponse as {
+			properties?: Record<string, unknown>;
+			required?: string[];
+		};
+
+		expect(schema.required).toEqual(expect.arrayContaining(["entryId"]));
+		expect(schema.properties?.entryId).toMatchObject({ type: "string" });
+	});
+
 	it("documents the 422 a rejected save returns on content create and update", () => {
 		const doc = generateOpenApiDocument();
 		const createResponses = doc.paths?.["/_emdash/api/content/{collection}"]?.post?.responses as

@@ -61,9 +61,6 @@ const MAX_INDEXED_FIELD_FILTERS = 20;
 const MAX_IN_FILTER_VALUES = SQL_BATCH_SIZE;
 const MAX_FILTER_STRING_LENGTH = 2048;
 
-const TRASHED_LOCALES = "__emdash_trashed_locales";
-const LIVE_LOCALES = "__emdash_live_locales";
-
 function entrySlugKey(locale: string | null, slug: string): string {
 	return JSON.stringify([locale, slug]);
 }
@@ -902,6 +899,7 @@ export class ContentRepository {
 	 * An ID match always wins. A slug match is limited to `ref.locale`; a `null`
 	 * locale falls back to the default locale, then locale code, then ID. With
 	 * `includeTrashed`, trashed slug matches come before live ones.
+	 * `onlyTrashed` limits every match to trashed rows.
 	 *
 	 * With `refuseAmbiguousLocale`, a `null` locale must match one locale's row:
 	 * the trashed rows when `includeTrashed` is set and any are trashed, else the
@@ -912,15 +910,24 @@ export class ContentRepository {
 	async findByEntryRef(
 		type: string,
 		ref: EntryRef,
-		options: { includeTrashed?: boolean; refuseAmbiguousLocale?: boolean } = {},
+		options: {
+			includeTrashed?: boolean;
+			onlyTrashed?: boolean;
+			refuseAmbiguousLocale?: boolean;
+		} = {},
 	): Promise<ContentItem | null> {
 		const tableName = getTableName(type);
-		const live = options.includeTrashed ? sql`` : sql`AND deleted_at IS NULL`;
+		const includeTrashed = options.includeTrashed === true || options.onlyTrashed === true;
+		const scope = options.onlyTrashed
+			? sql`AND deleted_at IS NOT NULL`
+			: includeTrashed
+				? sql``
+				: sql`AND deleted_at IS NULL`;
 		try {
 			if ("id" in ref) {
 				const result = await sql<Record<string, unknown>>`
 					SELECT * FROM ${sql.ref(tableName)}
-					WHERE id = ${ref.id} ${live}
+					WHERE id = ${ref.id} ${scope}
 				`.execute(this.db);
 				const row = result.rows[0];
 				return row ? this.mapRow(type, row) : null;
@@ -929,36 +936,30 @@ export class ContentRepository {
 			const { slug, locale } = ref;
 			const checkLocales = locale === null && options.refuseAmbiguousLocale === true;
 			const result = await sql<Record<string, unknown>>`
-				SELECT *${checkLocales ? sql`, ${this.slugLocalesOver(slug, true)} AS ${sql.ref(TRASHED_LOCALES)}, ${this.slugLocalesOver(slug, false)} AS ${sql.ref(LIVE_LOCALES)}` : sql``}
-				FROM ${sql.ref(tableName)}
-				WHERE (id = ${slug} OR (slug = ${slug} ${locale === null ? sql`` : sql`AND ${localeMatches("locale", locale)}`})) ${live}
+				SELECT * FROM ${sql.ref(tableName)}
+				WHERE (id = ${slug} OR (slug = ${slug} ${locale === null ? sql`` : sql`AND ${localeMatches("locale", locale)}`})) ${scope}
 				ORDER BY CASE WHEN id = ${slug} THEN 0 ELSE 1 END,
-					${options.includeTrashed ? sql`CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,` : sql``}
+					${includeTrashed ? sql`CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,` : sql``}
 					${locale === null ? sql`${defaultLocaleFirst("locale")}, locale ASC` : localeOrder("locale", locale)},
 					id ASC
-				LIMIT 1
+				${checkLocales ? sql`` : sql`LIMIT 1`}
 			`.execute(this.db);
 			const row = result.rows[0];
 			if (!row) return null;
-			if (!checkLocales) return this.mapRow(type, row);
-
-			const { [TRASHED_LOCALES]: trashed, [LIVE_LOCALES]: liveLocales, ...entry } = row;
-			if (entry.id !== slug) {
-				const candidates =
-					options.includeTrashed && typeof trashed === "string" && trashed !== ""
-						? trashed
-						: liveLocales;
+			if (checkLocales && row.id !== slug) {
+				const slugRows = result.rows.filter((candidate) => candidate.slug === slug);
+				const trashed = slugRows.filter((candidate) => candidate.deleted_at != null);
+				const candidates = trashed.length > 0 ? trashed : slugRows;
 				const locales = [
 					...new Set(
-						(typeof candidates === "string" ? candidates : "")
-							.split(",")
-							.filter(Boolean)
-							.map((code) => resolveConfiguredLocale(code)),
+						candidates.map((candidate) =>
+							resolveConfiguredLocale(typeof candidate.locale === "string" ? candidate.locale : ""),
+						),
 					),
 				].toSorted();
 				if (locales.length > 1) throw new ContentAmbiguousLocaleError(slug, locales);
 			}
-			return this.mapRow(type, entry);
+			return this.mapRow(type, row);
 		} catch (error) {
 			// A collection dropped out from under a still-referencing caller (e.g. a
 			// relation whose collection was deleted without cascading) leaves the
@@ -967,14 +968,6 @@ export class ContentRepository {
 			if (isMissingTableError(error)) return null;
 			throw error;
 		}
-	}
-
-	/** The comma-joined locales of the trashed or live rows with `slug`, over the whole result. */
-	private slugLocalesOver(slug: string, trashed: boolean) {
-		const value = sql`CASE WHEN slug = ${slug} AND deleted_at IS ${trashed ? sql`NOT NULL` : sql`NULL`} THEN locale END`;
-		return isPostgres(this.db)
-			? sql`string_agg(${value}, ',') OVER ()`
-			: sql`group_concat(${value}, ',') OVER ()`;
 	}
 
 	/**

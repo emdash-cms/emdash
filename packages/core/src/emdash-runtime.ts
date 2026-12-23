@@ -4434,13 +4434,15 @@ export class EmDashRuntime {
 		collection: string,
 		id: string,
 		locale?: string,
-		options: { includeTrashed?: boolean } = {},
+		options: { includeTrashed?: boolean; onlyTrashed?: boolean } = {},
 	) {
-		const result = options.includeTrashed
-			? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
-					access: "write",
-				})
-			: await handleContentGet(this.db, collection, id, locale, undefined, { access: "write" });
+		const result =
+			options.includeTrashed || options.onlyTrashed
+				? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
+						access: "write",
+						onlyTrashed: options.onlyTrashed === true,
+					})
+				: await handleContentGet(this.db, collection, id, locale, undefined, { access: "write" });
 		return this.hydrateDraftData(result);
 	}
 
@@ -4784,9 +4786,11 @@ export class EmDashRuntime {
 			};
 		}
 		const resolvedId = resolvedItem?.id ?? id;
-		if (resolvedItem) {
+		const slugRefusal = async (slug: string | null | undefined) => {
+			if (!resolvedItem) return null;
 			try {
-				await assertEntrySlugAllowed(this.db, collection, body.slug, resolvedItem.id);
+				await assertEntrySlugAllowed(this.db, collection, slug, resolvedItem.id);
+				return null;
 			} catch (error) {
 				if (!(error instanceof EmDashValidationError)) throw error;
 				return {
@@ -4794,7 +4798,9 @@ export class EmDashRuntime {
 					error: { code: "VALIDATION_ERROR", message: error.message },
 				};
 			}
-		}
+		};
+		const submittedSlugRefusal = await slugRefusal(body.slug);
+		if (submittedSlugRefusal) return submittedSlugRefusal;
 		// The entry's draft revision as read before any write here, shared by the steps that read it.
 		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
 		const loadFirstDraftBase = (revisionId: string) => {
@@ -4939,6 +4945,8 @@ export class EmDashRuntime {
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
+				const hookSlugRefusal = await slugRefusal(bodyWithoutRev.slug);
+				if (hookSlugRefusal) return hookSlugRefusal;
 			}
 
 			processedData = await this.normalizeFieldValues(
@@ -5713,7 +5721,7 @@ export class EmDashRuntime {
 		const repo = new ContentRepository(this.db);
 		const item =
 			action === "restore"
-				? await resolveEntry(repo, collection, id, { access: "write", includeTrashed: true })
+				? await resolveEntry(repo, collection, id, { access: "write", onlyTrashed: true })
 				: await resolveEntry(repo, collection, id, { access: "write" });
 		// Must run before the re-entrancy guard, whose error would also tell a live entry from a missing one.
 		if (action === "restore" && !(item && (await repo.isTrashed(collection, item.id)))) {
@@ -5784,7 +5792,7 @@ export class EmDashRuntime {
 		id: string,
 	): Promise<VersionedContentItem | null> {
 		const result = await this.handleContentGetForWrite(collection, id, undefined, {
-			includeTrashed: true,
+			onlyTrashed: true,
 		});
 		if (!result.success) {
 			if (result.error.code === "NOT_FOUND") return null;

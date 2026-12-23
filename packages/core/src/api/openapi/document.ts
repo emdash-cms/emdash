@@ -582,6 +582,7 @@ const contentPaths = {
 					collection: z.string().meta({ description: "Collection slug" }),
 					id: z.string().meta({ description: "Content ID or slug" }),
 				}),
+				query: localeQuery,
 			},
 			responses: {
 				"201": {
@@ -661,6 +662,7 @@ const contentPaths = {
 					collection: z.string().meta({ description: "Collection slug" }),
 					id: z.string().meta({ description: "Content ID or slug" }),
 				}),
+				query: localeQuery,
 			},
 			responses: {
 				"200": {
@@ -983,6 +985,7 @@ const contentPaths = {
 					collection: z.string().meta({ description: "Collection slug" }),
 					id: z.string().meta({ description: "Content ID or slug" }),
 				}),
+				query: localeQuery,
 			},
 			responses: {
 				"200": {
@@ -1012,6 +1015,7 @@ const contentPaths = {
 					id: z.string().meta({ description: "Content ID or slug" }),
 					taxonomy: z.string().meta({ description: "Taxonomy name" }),
 				}),
+				query: localeQuery,
 			},
 			responses: {
 				"200": {
@@ -1038,6 +1042,7 @@ const contentPaths = {
 					id: z.string().meta({ description: "Content ID or slug" }),
 					taxonomy: z.string().meta({ description: "Taxonomy name" }),
 				}),
+				query: localeQuery,
 			},
 			requestBody: {
 				content: { [JSON_CONTENT]: { schema: contentTermsBody } },

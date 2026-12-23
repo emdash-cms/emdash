@@ -58,6 +58,8 @@ export interface ResolveEntryOptions {
 	locale?: string | null;
 	access: EntryAccess;
 	includeTrashed?: boolean;
+	/** Match trashed entries only. */
+	onlyTrashed?: boolean;
 }
 
 /**
@@ -75,6 +77,7 @@ export function resolveEntry(
 ): Promise<ContentItem | null> {
 	return repo.findByEntryRef(collection, parseEntryRef(identifier, options), {
 		includeTrashed: options.includeTrashed === true,
+		onlyTrashed: options.onlyTrashed === true,
 		refuseAmbiguousLocale: options.access === "write",
 	});
 }
