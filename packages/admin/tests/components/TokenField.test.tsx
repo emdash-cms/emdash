@@ -694,6 +694,22 @@ describe("TokenField", () => {
 		await expect.element(screen.getByText("Couldn’t add “Durian”")).toBeVisible();
 	});
 
+	it("adds a name typed ahead of the options after the control is gone, and asks before the tab closes until then", async () => {
+		const tabAsks = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+		const answer = Promise.withResolvers<readonly TokenOption[]>();
+		const find = () => answer.promise;
+		const screen = await render(<Field options={[]} loading find={find} />);
+		await openMenu(screen);
+		await userEvent.keyboard("banana{Enter}");
+		await expect.poll(chipLabels).toEqual(["banana"]);
+		await screen.rerender(<Field readOnly />);
+		expect(chipLabels()).toEqual([]);
+		expect(tabAsks()).toBe(true);
+		answer.resolve(FRUIT);
+		await expect.poll(chipLabels).toEqual(["Banana"]);
+		await expect.poll(tabAsks).toBe(false);
+	});
+
 	it("ignores the second click of a double click on a create row", async () => {
 		const create = vi.fn(async () => {});
 		const screen = await render(<Field create={creating(create)} />);
