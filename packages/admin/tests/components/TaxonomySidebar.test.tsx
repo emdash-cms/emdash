@@ -1070,6 +1070,29 @@ describe("TaxonomySidebar", () => {
 		).toBeNull();
 	});
 
+	it("puts terms that start with the text first, and names a match's parent", async () => {
+		const onChange = vi.fn();
+		const opera = { ...makeTerm("term_opera", "Opera"), parentId: "term_music" };
+		const terms = [
+			makeTerm("term_web", "Web Development"),
+			{ ...makeTerm("term_music", "Music"), children: [opera] },
+			makeTerm("term_opinion", "Opinion"),
+		];
+		mockApiFetch({ taxonomies: [categoriesTaxonomy], terms });
+		const screen = await render(<TaxonomySidebar collection="products" onChange={onChange} />, {
+			wrapper: Wrapper,
+		});
+		await openPicker(screen, "Categories", false);
+		const rows = () =>
+			Array.from(document.querySelectorAll("[role=checkbox]"), (row) => row.textContent);
+		expect(rows()).toEqual(["Web Development", "Music", "Opera", "Opinion"]);
+
+		await userEvent.keyboard("op");
+		await expect.poll(rows).toEqual(["Opera · Music", "Opinion", "Web Development"]);
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_opera"]);
+	});
+
 	it("picks what's highlighted, wherever the pointer rests", async () => {
 		const onChange = vi.fn();
 		const terms = ["Alps", "Beta", "Etna", "Zeta"].map((label) => makeTerm(`term_${label}`, label));
@@ -1083,9 +1106,9 @@ describe("TaxonomySidebar", () => {
 		await expect.element(search).toHaveFocus();
 		const row = (name: string) => screen.getByRole("checkbox", { name });
 
-		// Etna takes the place of Beta, under the pointer, while the first match is Beta.
+		// Zeta takes the place of Beta, under the pointer, while the first match is Beta.
 		await row("Beta").hover();
-		await userEvent.keyboard("et");
+		await userEvent.keyboard("ta");
 		await expect.element(row("Alps")).not.toBeInTheDocument();
 		await new Promise((resolve) => setTimeout(resolve, 100));
 		await userEvent.keyboard("{Enter}");

@@ -28,9 +28,9 @@ import {
 } from "../lib/entry-terms.js";
 import {
 	matchTermNames,
+	rankTermMatches,
 	splitTermNames,
 	termExactMatches,
-	termMatches,
 } from "../lib/taxonomy-match.js";
 import {
 	flattenTerms,
@@ -55,6 +55,7 @@ import {
 	LAYER_MENU_SEARCH_ALONE,
 	LAYER_MENU_WORDS,
 	LayerMenuNote,
+	LayerMenuValue,
 	keepMenuHeight,
 	onRowMouseMove,
 } from "./LayerMenu.js";
@@ -136,18 +137,13 @@ function TaxonomyTermPicker({
 	const trimmedInput = input.trim();
 	const flatTerms = React.useMemo(() => flattenTerms(terms), [terms]);
 	const visibleOptions = React.useMemo(() => {
-		const matches = trimmedInput
-			? flatTerms.filter((option) => termMatches(option.term, trimmedInput))
+		const options = trimmedInput
+			? rankTermMatches(
+					flatTerms.map((option) => ({ ...option, label: option.term.label })),
+					trimmedInput,
+				)
 			: flatTerms;
-		const ordered = trimmedInput
-			? matches.toSorted((a, b) => {
-					return (
-						Number(termExactMatches(b.term, trimmedInput)) -
-						Number(termExactMatches(a.term, trimmedInput))
-					);
-				})
-			: matches;
-		return ordered.slice(0, MAX_VISIBLE_TERM_OPTIONS);
+		return options.slice(0, MAX_VISIBLE_TERM_OPTIONS);
 	}, [flatTerms, trimmedInput]);
 	const hasExactMatch = flatTerms.some(({ term }) => termExactMatches(term, trimmedInput));
 	const canCreateInput = canCreate && Boolean(trimmedInput) && !hasExactMatch;
@@ -416,7 +412,6 @@ function TaxonomyTermPicker({
 										}}
 										checked={selectedIds.has(option.term.id)}
 										onCheckedChange={() => toggleTerm(option.term)}
-										title={option.term.label}
 										className={cn(
 											LAYER_MENU_ITEM,
 											"cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
@@ -426,13 +421,12 @@ function TaxonomyTermPicker({
 										onFocus={() => setActiveIndex(index)}
 										onKeyDown={(event) => handleOptionKeyDown(event, index, option.term)}
 									>
-										<span
-											className="flex min-w-0 items-center gap-2"
-											style={{ paddingInlineStart: `${option.depth}rem` }}
-										>
-											<span className="line-clamp-2 min-w-0 wrap-anywhere">
-												<bdi>{option.term.label}</bdi>
-											</span>
+										<span className="flex min-w-0 items-center gap-2">
+											<LayerMenuValue
+												label={option.term.label}
+												hint={trimmedInput ? option.parent?.label : undefined}
+												depth={trimmedInput ? 0 : option.depth}
+											/>
 											<TermLocaleBadge term={option.term} entryLocale={entryLocale} />
 										</span>
 										<CheckboxPrimitive.Indicator>
