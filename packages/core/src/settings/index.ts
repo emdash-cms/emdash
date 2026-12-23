@@ -38,6 +38,7 @@ import {
 	profileLinksToLegacySocial,
 	type SiteIdentity,
 	type SiteIdentityInput,
+	validateLegacySocialPatch,
 } from "../identity/index.js";
 import type { Storage } from "../storage/types.js";
 import {
@@ -704,6 +705,7 @@ export async function setSiteSettings(
 						continue;
 					}
 
+					validateLegacySocialPatch(patch);
 					const next = {
 						...(await transactionOptions.get<Record<string, unknown>>(optionName)),
 					};

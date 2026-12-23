@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { siteIdentityInputSchema, siteIdentityResponseSchema } from "../../identity/schemas.js";
+import {
+	siteIdentityInputSchema,
+	siteIdentityResponseSchema,
+	validateProfileLinkValue,
+} from "../../identity/schemas.js";
 import { httpUrl } from "./common.js";
 
 // ---------------------------------------------------------------------------
@@ -26,7 +30,14 @@ const socialSettings = z
 		linkedin: z.string().optional(),
 		youtube: z.string().optional(),
 	})
-	.catchall(z.string().optional());
+	.strict()
+	.superRefine((social, context) => {
+		for (const [platform, value] of Object.entries(social)) {
+			if (typeof value !== "string" || !value.trim()) continue;
+			const error = validateProfileLinkValue(platform, value);
+			if (error) context.addIssue({ code: "custom", path: [platform], message: error });
+		}
+	});
 
 export const socialLinkInput = z.object({
 	id: z.string().max(64).optional(),

@@ -121,6 +121,22 @@ export function profileLinksToLegacySocial(
 	return result;
 }
 
+export function validateLegacySocialPatch(patch: Record<string, unknown>): void {
+	for (const [platform, rawValue] of Object.entries(patch)) {
+		if (!KNOWN_LEGACY_PLATFORMS.has(platform)) {
+			throw new Error(`Unsupported legacy social platform "${platform}"`);
+		}
+		if (rawValue === null || rawValue === undefined) continue;
+		if (typeof rawValue !== "string") {
+			throw new Error(`Invalid ${platform} profile value: expected a string`);
+		}
+		const value = rawValue.trim();
+		if (!value) continue;
+		const error = validateProfileLinkValue(platform, value);
+		if (error) throw new Error(`Invalid ${platform} profile value: ${error}`);
+	}
+}
+
 /**
  * Non-destructively merges updates from a legacy site:social patch into ProfileLinks.
  * Leaves custom links and switches untouched.
@@ -129,6 +145,7 @@ export function mergeLegacySocialPatchIntoIdentityLinks(
 	existingLinks: ProfileLink[],
 	patch: Record<string, unknown>,
 ): ProfileLink[] {
+	validateLegacySocialPatch(patch);
 	const links = [...existingLinks];
 
 	for (const [platform, rawValue] of Object.entries(patch)) {

@@ -163,6 +163,36 @@ describe("Site Settings", () => {
 			expect(settings.social?.github).toBe("alice-work");
 		});
 
+		it("rejects invalid legacy social values when no identity exists", async () => {
+			await expect(
+				setSiteSettings({ social: { twitter: "javascript:alert(1)" } }, db),
+			).rejects.toThrow(/twitter.*URL must use http or https scheme/);
+
+			expect((await getSiteSettingsWithDb(db)).social).toBeUndefined();
+		});
+
+		it("rejects invalid legacy social values when merging into identity", async () => {
+			await setSiteSettings(
+				{
+					identity: {
+						type: "Organization",
+						links: [
+							{ id: "github", platform: "github", value: "alice", sameAs: true, relMe: false },
+						],
+					},
+				},
+				db,
+			);
+			const before = await getSiteSettingsWithDb(db);
+
+			await expect(
+				setSiteSettings({ social: { twitter: "javascript:alert(1)" } }, db),
+			).rejects.toThrow(/twitter.*URL must use http or https scheme/);
+
+			expect((await getSiteSettingsWithDb(db)).identity?.links).toEqual(before.identity?.links);
+			expect((await getSiteSettingsWithDb(db)).social).toEqual(before.social);
+		});
+
 		it("synthesizes identity from legacy social map when identity is absent", async () => {
 			await setSiteSettings({ social: { twitter: "@alice", github: "alice" } }, db);
 
