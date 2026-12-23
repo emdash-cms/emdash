@@ -2,6 +2,7 @@ import { Button } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 
 import { useRoomOperations } from "../../lib/co-editing/operations.js";
+import { isolate } from "../../lib/utils.js";
 import { PublicationDateDialog } from "../PublishingDateTimeEditor.js";
 
 export interface HeaderDateProps {
@@ -39,21 +40,23 @@ export function HeaderDate({
 	if (publishedAt) {
 		const date = format(publishedAt);
 		return onPublishedAtChange ? (
-			<PublicationDateDialog
-				entryKey={entryKey}
-				publishedAt={publishedAt}
-				formattedValue={date}
-				isPending={isUpdatingPublishedAt}
-				onPublishedAtChange={onPublishedAtChange}
-				trigger={
-					<Button
-						type="button"
-						variant="ghost"
-						className={DATE_BUTTON}
-						title={t`Change publication date`}
-					/>
-				}
-			/>
+			<div data-emdash-outside="publishedAt" className="contents">
+				<PublicationDateDialog
+					entryKey={entryKey}
+					publishedAt={publishedAt}
+					formattedValue={date}
+					isPending={isUpdatingPublishedAt}
+					onPublishedAtChange={onPublishedAtChange}
+					trigger={
+						<Button
+							type="button"
+							variant="ghost"
+							className={DATE_BUTTON}
+							title={t`Change publication date`}
+						/>
+					}
+				/>
+			</div>
 		) : (
 			<time dateTime={publishedAt}>
 				<bdi>{date}</bdi>
@@ -61,9 +64,8 @@ export function HeaderDate({
 		);
 	}
 
-	const text = (
-		<bdi>{scheduledAt ? t`Scheduled for ${format(scheduledAt)}` : t`Not published yet`}</bdi>
-	);
+	const state = scheduledAt ? t`Scheduled for ${format(scheduledAt)}` : t`Not published yet`;
+	const text = <bdi>{state}</bdi>;
 	if (!onOpenSchedule) return text;
 	// One button whether or not there's a schedule, so focus comes back to it once one is saved.
 	return (
@@ -72,6 +74,11 @@ export function HeaderDate({
 			variant="ghost"
 			className={DATE_BUTTON}
 			title={scheduledAt ? t`Change schedule` : t`Schedule publication`}
+			aria-label={
+				scheduledAt
+					? t`Change schedule: ${isolate(state)}`
+					: t`Schedule publication: ${isolate(state)}`
+			}
 			aria-haspopup="dialog"
 			disabled={blocked}
 			onClick={onOpenSchedule}
