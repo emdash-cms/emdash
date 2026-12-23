@@ -527,6 +527,43 @@ describe("the Cloudflare fleet provider", () => {
 			expect(waits).toEqual([30_000, 30_000]);
 		});
 
+		it("says once on stderr how long requests that wait together wait, and nothing about a short wait", async () => {
+			const written = vi.spyOn(process.stderr, "write").mockReturnValue(true);
+			let clock = 0;
+			const api = new CloudflareApi(
+				account.token,
+				{ requests: 10, windowSeconds: 300 },
+				{
+					...defaultDependencies,
+					now: () => clock,
+					sleep: async (milliseconds) => {
+						const until = clock + milliseconds;
+						await Promise.resolve();
+						clock = Math.max(clock, until);
+					},
+				},
+			);
+			try {
+				await api.reserve(10);
+				clock = 60_000;
+
+				await Promise.all([api.reserve(), api.reserve(), api.reserve()]);
+
+				expect(clock).toBe(300_000);
+				expect(written.mock.calls).toEqual([
+					["emdash-fleet: waiting 240 seconds to stay within Cloudflare's API rate limit\n"],
+				]);
+
+				clock = 596_000;
+				await api.reserve(10);
+
+				expect(clock).toBe(600_000);
+				expect(written).toHaveBeenCalledOnce();
+			} finally {
+				written.mockRestore();
+			}
+		});
+
 		it("gives a database query its full time after a wait for the budget", async () => {
 			vi.useFakeTimers();
 			try {

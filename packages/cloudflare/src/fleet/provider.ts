@@ -275,6 +275,7 @@ export const defaultDependencies: CloudflareDependencies = {
 	fetch: createGuardedFetch(configuredOrigin("https://api.cloudflare.com")),
 	now: () => Date.now(),
 	sleep: (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
+	notify: (line) => process.stderr.write(`emdash-fleet: ${line}\n`),
 	runWrangler: runProjectWrangler,
 	runCf: runProjectCf,
 };

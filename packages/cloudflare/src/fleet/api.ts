@@ -2,6 +2,8 @@ import { FleetProviderError } from "@emdash-cms/fleet";
 
 const API_BASE = "https://api.cloudflare.com/client/v4";
 export const MAX_ERROR_LENGTH = 500;
+/** A shorter wait goes unmentioned. */
+const ANNOUNCED_WAIT_MS = 5_000;
 const RATELIMIT_REMAINING_PATTERN = /;\s*r=(\d+)/;
 const RATELIMIT_RESET_PATTERN = /;\s*t=(\d+)/;
 
@@ -21,6 +23,8 @@ export interface ApiDependencies {
 	fetch: typeof globalThis.fetch;
 	now: () => number;
 	sleep: (milliseconds: number) => Promise<void>;
+	/** Tells the operator why nothing happens for a while. */
+	notify?: (line: string) => void;
 }
 
 export interface ApiCall {
@@ -71,6 +75,8 @@ export class CloudflareApi {
 	/** When each counted request was sent, oldest first. */
 	readonly #sent: number[] = [];
 	#blockedUntil = 0;
+	/** The end of the wait that was announced last. */
+	#announcedUntil = 0;
 	#refused: FleetProviderError | undefined;
 
 	constructor(token: string, budget: RequestBudget, dependencies: ApiDependencies) {
@@ -93,7 +99,7 @@ export class CloudflareApi {
 	 * as `emdash migrate`, is accounted for this way before it starts.
 	 */
 	async reserve(count = 1): Promise<void> {
-		const { now, sleep } = this.#dependencies;
+		const { now, sleep, notify } = this.#dependencies;
 		const windowMs = this.#budget.windowSeconds * 1000;
 		const wanted = Math.min(count, this.#budget.requests);
 		while (true) {
@@ -103,6 +109,13 @@ export class CloudflareApi {
 			const budgetFreeAt = overBy > 0 ? this.#sent[overBy - 1]! + windowMs : time;
 			const freeAt = Math.max(budgetFreeAt, this.#blockedUntil);
 			if (freeAt <= time) break;
+			// Sites that are worked on at once wait at once, and one line covers them.
+			if (freeAt - time >= ANNOUNCED_WAIT_MS && time >= this.#announcedUntil) {
+				this.#announcedUntil = freeAt;
+				notify?.(
+					`waiting ${Math.ceil((freeAt - time) / 1000)} seconds to stay within Cloudflare's API rate limit`,
+				);
+			}
 			// oxlint-disable-next-line no-await-in-loop -- waits for the budget, then checks it again
 			await sleep(freeAt - time);
 		}

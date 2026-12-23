@@ -211,7 +211,7 @@ A site needs a Cron Trigger for scheduled publishing, and Cloudflare limits them
 
 ### Cloudflare's API rate limit
 
-Cloudflare allows 1,200 API requests per five minutes per user. Creating one site takes about 620 requests before the seed, most of them for the core migrations. Within one run, the tool counts its requests and waits when the next ones wouldn't fit, so a `reconcile` that works on several sites can pause for a few minutes. Each run starts its count at zero, so Cloudflare can refuse a request of a `provision` that starts within five minutes of another. Wait five minutes between two `provision` runs.
+Cloudflare allows 1,200 API requests per five minutes per user. Creating one site takes about 620 requests before the seed, most of them for the core migrations. Within one run, the tool counts its requests and waits when the next ones wouldn't fit, so a `deploy` or a `reconcile` that works on several sites can pause for a few minutes. It then says on stderr how long it waits. Each run starts its count at zero, so Cloudflare can refuse a request of a `provision` that starts within five minutes of another. Wait five minutes between two `provision` runs.
 
 When Cloudflare still refuses a request, the command stops, names the wait, and continues from that step on the next run. `reconcile` starts no further site after a refused request.
 
