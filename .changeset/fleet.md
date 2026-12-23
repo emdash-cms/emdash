@@ -33,7 +33,7 @@ export default defineFleet({
 `defaults` sets `layout`, `groups`, `project`, `ref`, `template` and `sharedBindings` for every site that doesn't set them. The config doesn't load when `defaults` holds a field that belongs to one site, such as `url`.
 
 ```sh
-npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
+pnpm exec emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
 ```
 
 #### Commands

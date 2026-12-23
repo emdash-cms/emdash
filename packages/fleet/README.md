@@ -11,8 +11,10 @@ Node.js 22.18 or later. The command loads `fleet.config.ts` with Node.js's built
 ## Install
 
 ```sh
-npm install --save-dev @emdash-cms/fleet
+pnpm add -D @emdash-cms/fleet
 ```
+
+The examples use `pnpm exec`, which runs the version installed in the project.
 
 ## The site list
 
@@ -44,7 +46,7 @@ export default defineFleet({
 - `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `EMDASH_ENCRYPTION_KEY` and the credential variables of the provider and the repository hosts are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
 - `defaults` applies to every site that doesn't set that field itself. A site's own `groups` replace the default groups. It takes `layout`, `groups`, `project`, `ref` and `sharedBindings`. The default `project` applies to `shared` sites only.
 
-`provision`, `reconcile` and `adopt` read further fields. The following config adds a provider and the shared project:
+`provision`, `reconcile` and `adopt` read further fields. The following config adds the shared project and the provider from `@emdash-cms/cloudflare`, which you install beside `@emdash-cms/fleet`:
 
 ```ts title="fleet.config.ts"
 import { cloudflare } from "@emdash-cms/cloudflare/fleet";
@@ -107,7 +109,7 @@ The config is a TypeScript module, so it can compute sites, import a list from a
 
 A site's token comes from one of two places:
 
-- The store that `emdash login` fills. Run `npx emdash login --url https://bakery.example.com` once per site.
+- The store that `emdash login` fills. Run `pnpm --dir site exec emdash login --url https://bakery.example.com` once per site.
 - The environment variable that the site's `tokenEnv` names. A variable that is set wins over the store, so a CI job can hold one token per site. A variable that is set but empty fails the site, and the store isn't used in its place.
 
 `EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
@@ -139,7 +141,7 @@ Every command looks for `fleet.config.ts` in the working directory. `--config <p
 Prints the sites from the config in the order the config lists them. It makes no network call.
 
 ```sh
-npx emdash-fleet list
+pnpm exec emdash-fleet list
 ```
 
 ```txt
@@ -173,7 +175,7 @@ harbour  https://harbour.example.com  repo    clients, priority
 Shows what each site is running. It changes nothing, apart from renewing a stored token that has expired: `status` asks the site for a new access token and saves it to the store `emdash login` fills, as the `emdash` CLI does. When the new token can't be saved, `status` uses it for the run and says so on stderr. A token from a `tokenEnv` variable is used as it is.
 
 ```sh
-npx emdash-fleet status
+pnpm exec emdash-fleet status
 ```
 
 ```txt
@@ -227,7 +229,7 @@ Creates a new site from its entry, or finishes a run that stopped. Each step loo
 A `shared` site's project has to be built with the `emdash` release that `@emdash-cms/fleet` depends on, because setup runs with the tool's `emdash` and the migrations with the project's. The command stops with exit code 2 before it changes anything when the two versions differ.
 
 ```sh
-npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
+pnpm exec emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
 ```
 
 A `shared` site's steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address. As in the setup wizard, setup stores seed content that names no locale of its own in the default locale of the project's `i18n` config.
@@ -303,7 +305,7 @@ The install and the build run the template's code without any of the fleet's cre
 Deploys the shared project's existing build to the selected `shared` sites. It needs a selection, and it doesn't build: run the project's build first.
 
 ```sh
-npx emdash-fleet deploy --group clients --wave-size 2
+pnpm exec emdash-fleet deploy --group clients --wave-size 2
 ```
 
 For each site, the steps are **marker**, **database**, **config**, **migrate**, **deploy**, **check** and **health**:
@@ -351,7 +353,7 @@ bakery
 Opens an update pull request in the repository of each selected `repo` site, in [waves](#waves), and waits until each site reports the new EmDash version. It needs a selection, and it deploys nothing: merging the pull request starts the site's own pipeline.
 
 ```sh
-npx emdash-fleet update --group clients --wave-size 3
+pnpm exec emdash-fleet update --group clients --wave-size 3
 ```
 
 For each site, the steps are **health**, **repository**, **install**, **plan**, **upgrade**, **push**, **pull-request** and **wait**:
@@ -420,7 +422,7 @@ The pull request lists the changed files that are generated: the work order, the
 Compares the selected entries with the platform. It needs a selection.
 
 ```sh
-npx emdash-fleet reconcile --all
+pnpm exec emdash-fleet reconcile --all
 ```
 
 `reconcile` finishes the provisioning of a site that `provision` started, skips a site that was removed, reports a site whose schedule or custom domain is missing, and lists the resources under the fleet's name prefix that no entry names, each with the fleet in its marker, `no marker`, or the reason the marker couldn't be read. It creates nothing for a site that `provision` didn't create, and it leaves a site with nothing missing as it is. A site that stopped before it had its Admin reports `waiting`: finish it with `provision <key> --admin <email>`. It takes `--print-sign-in-link`, `--link-ttl` and `--external-auth` as `provision` does, for the sites it finishes.
@@ -436,7 +438,7 @@ When the database found by name isn't the one the site runs on, the site waits f
 Takes a site out of service and keeps its data. The site's database, media storage, session store, other storage and deployment stay on the platform.
 
 ```sh
-npx emdash-fleet remove bakery --out ./exports
+pnpm exec emdash-fleet remove bakery --out ./exports
 ```
 
 Before it changes anything, the command checks that the database found by name is the one the site runs on, that the URL answers as EmDash, and that the site accepts its token for an export. The token needs the `transfer:export` scope and comes from the variable the entry's `tokenEnv` names, or from `emdash login`. Without such a token the command exits with code 2. When the site reports a deployment ID and the provider knows which deployment is running, the command also stops if the two differ, before it sends the token: the URL then answers from something other than the site's deployment. The comparison catches a wrong URL in the entry. It doesn't prove who answers, because a site doesn't have to report an ID. The checks and the export send the custom headers that `emdash login --header` stored for the site. An `EMDASH_HEADERS` variable in your shell isn't passed to the export, because it can hold another site's headers. After the **database** step, which reports that check, the steps are:
@@ -461,7 +463,7 @@ When the **export** or **marker** step fails, the site is still in service. The 
 Checks the entry of a site that already exists, and changes nothing.
 
 ```sh
-npx emdash-fleet adopt bakery
+pnpm exec emdash-fleet adopt bakery
 ```
 
 The command reads the site's health route and stops unless the URL answers as EmDash. For a `shared` site it then checks that the site's deployment and database exist under the derived names or the names in `resources`, that the database it found is the one the running site is bound to, and that the database carries no other fleet's name. For a `repo` site whose entry names a `repository`, it checks through the repository host that the repository exists and has a commit, and says which branch update pull requests go to. That check needs the repository host's token and no provider.
