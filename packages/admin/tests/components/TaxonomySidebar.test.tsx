@@ -410,7 +410,7 @@ describe("TaxonomySidebar", () => {
 	});
 
 	it.each([tagsTaxonomy, categoriesTaxonomy])(
-		"guides empty-name creation for $label and enables creation after typing",
+		"says how to create in $label, and offers to once there's a new name",
 		async (taxonomy) => {
 			mockApiFetch({ taxonomies: [taxonomy] });
 			const onChange = vi.fn();
@@ -419,28 +419,27 @@ describe("TaxonomySidebar", () => {
 				{ wrapper: Wrapper },
 			);
 			const input = await openPicker(screen, taxonomy.label);
-			const create = screen.getByRole("button", { name: `Create a new ${taxonomy.labelSingular}` });
+			const create = screen.getByRole("button", { name: /^Create/ });
 			const hint = `Type a name above to create a new ${taxonomy.labelSingular}.`;
 
-			await expect.element(create).toBeDisabled();
 			await expect.element(screen.getByText(hint)).toBeVisible();
 			await expect.element(input).toHaveAccessibleDescription(hint);
 			await input.fill("   ");
-			await expect.element(create).toBeDisabled();
+			expect(create.query()).toBeNull();
 			expect(onChange).not.toHaveBeenCalled();
 			expect(vi.mocked(apiFetch).mock.calls.some(([, init]) => init?.method === "POST")).toBe(
 				false,
 			);
 
 			await input.fill("Alpha");
-			await expect.element(screen.getByRole("button", { name: 'Create "Alpha"' })).toBeDisabled();
+			await expect.element(screen.getByRole("checkbox", { name: "Beta" })).not.toBeInTheDocument();
+			expect(create.query()).toBeNull();
 			await input.fill("Gamma");
-			const createNamed = screen.getByRole("button", { name: 'Create "Gamma"' });
-			await expect.element(createNamed).toBeEnabled();
-			await createNamed.click();
+			await expect.element(create).toHaveAccessibleName("Create “Gamma”");
+			await create.click();
 			await expect.element(screen.getByLabelText("Remove Gamma")).toBeVisible();
 			expect(onChange).toHaveBeenCalledWith(taxonomy.name, ["term_created"]);
-			await expect.element(create).toBeDisabled();
+			await expect.element(create).not.toBeInTheDocument();
 		},
 	);
 
@@ -616,7 +615,7 @@ describe("TaxonomySidebar", () => {
 		await expect.element(input).toHaveAttribute("placeholder", "Search or create SEO Tags…");
 		await expect.element(screen.getByText("No SEO Tags found.")).toBeInTheDocument();
 		await expect
-			.element(screen.getByRole("button", { name: "Create a new SEO Tag" }))
+			.element(screen.getByText("Type a name above to create a new SEO Tag."))
 			.toBeInTheDocument();
 	});
 

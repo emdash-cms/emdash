@@ -386,6 +386,44 @@ describe("BylineCreditsEditor", () => {
 		await vi.waitFor(() => expect(document.activeElement).toBe(actions.element()));
 	});
 
+	it("adds the first match with Enter, or the one the arrow keys reach", async () => {
+		const mina = makeByline();
+		const minna = makeByline({ id: "minna", slug: "minna", displayName: "Minna Virtanen" });
+		vi.mocked(fetchBylines).mockResolvedValue({ items: [mina, minna], nextCursor: null });
+		const screen = await renderControlled({ onQuickCreate: quickCreateByline });
+
+		await screen.getByRole("button", { name: "Choose bylines" }).click();
+		await expect.element(screen.getByLabelText("Search bylines")).toHaveFocus();
+		await userEvent.keyboard("{Enter}min");
+		await expect.element(screen.getByRole("button", { name: "Add Minna Virtanen" })).toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		const added = (name: string) =>
+			screen.getByRole("button", { name: `More actions for ${name}` });
+		await expect.element(added("Mina Patel")).toHaveFocus();
+		expect(added("Minna Virtanen").query()).toBeNull();
+
+		await screen.getByRole("button", { name: "Add another byline" }).click();
+		await screen.getByLabelText("Search bylines").fill("min");
+		await expect.element(screen.getByRole("button", { name: "Create min" })).toBeVisible();
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+		await expect.element(screen.getByRole("button", { name: "Create min" })).toHaveFocus();
+		await userEvent.keyboard("{ArrowUp}{ArrowUp}");
+		await expect.element(screen.getByLabelText("Search bylines")).toHaveFocus();
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect.element(added("Minna Virtanen")).toHaveFocus();
+	});
+
+	it("opens the form with Enter when nobody has the name", async () => {
+		const screen = await renderControlled({ onQuickCreate: quickCreateByline });
+		await screen.getByRole("button", { name: "Choose bylines" }).click();
+		await screen.getByLabelText("Search bylines").fill("Rebekah Aultman");
+		await expect
+			.element(screen.getByRole("button", { name: "Create Rebekah Aultman" }))
+			.toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(screen.getByRole("dialog", { name: "New byline" })).toBeVisible();
+	});
+
 	it("shows the name and slug for every available byline", async () => {
 		const byline = makeByline({ displayName: "the", slug: "the" });
 		const customSlug = makeByline({ id: "custom", slug: "editorial-mina" });

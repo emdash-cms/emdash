@@ -7,14 +7,15 @@
 
 import { Badge } from "@cloudflare/kumo/components/badge";
 import { Button } from "@cloudflare/kumo/components/button";
-import { Checkbox } from "@cloudflare/kumo/components/checkbox";
-import { InputGroup } from "@cloudflare/kumo/components/input-group";
+import { Input } from "@cloudflare/kumo/components/input";
 import { LayerCard } from "@cloudflare/kumo/components/layer-card";
+import { Loader } from "@cloudflare/kumo/components/loader";
 import { Text } from "@cloudflare/kumo/components/text";
 import { useKumoToastManager } from "@cloudflare/kumo/components/toast";
+import { Checkbox as CheckboxPrimitive } from "@cloudflare/kumo/primitives/checkbox";
 import { Popover as PopoverPrimitive } from "@cloudflare/kumo/primitives/popover";
 import { useLingui } from "@lingui/react/macro";
-import { MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { Check, Plus, X } from "@phosphor-icons/react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
@@ -40,6 +41,22 @@ import {
 	type UnresolvedAssignment,
 } from "../lib/taxonomy-queries.js";
 import { cn } from "../lib/utils.js";
+import {
+	LAYER_MENU,
+	LAYER_MENU_ACTION,
+	LAYER_MENU_ACTION_ICON,
+	LAYER_MENU_BODY,
+	LAYER_MENU_BODY_SPARE,
+	LAYER_MENU_INPUT,
+	LAYER_MENU_ITEM,
+	LAYER_MENU_LIST,
+	LAYER_MENU_MOTION,
+	LAYER_MENU_SEARCH,
+	LAYER_MENU_SEARCH_ALONE,
+	LAYER_MENU_WORDS,
+	LayerMenuNote,
+	keepMenuHeight,
+} from "./LayerMenu.js";
 
 interface TaxonomySidebarProps {
 	collection: string;
@@ -109,7 +126,7 @@ function TaxonomyTermPicker({
 	const addTriggerRef = React.useRef<HTMLButtonElement>(null);
 	const lastTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 	const inputRef = React.useRef<HTMLInputElement>(null);
-	const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+	const optionRefs = React.useRef<Array<HTMLElement | null>>([]);
 	const pastedDelimitedInputRef = React.useRef<string | null>(null);
 	const listId = React.useId();
 	const triggerId = React.useId();
@@ -133,6 +150,8 @@ function TaxonomyTermPicker({
 	}, [flatTerms, trimmedInput]);
 	const hasExactMatch = flatTerms.some(({ term }) => termExactMatches(term, trimmedInput));
 	const canCreateInput = canCreate && Boolean(trimmedInput) && !hasExactMatch;
+	/** Enter creates what was typed, since it matches nothing. */
+	const createsOnEnter = canCreateInput && visibleOptions.length === 0;
 
 	React.useEffect(() => {
 		setActiveIndex((current) => Math.min(current, Math.max(visibleOptions.length - 1, 0)));
@@ -343,141 +362,122 @@ function TaxonomyTermPicker({
 					className="z-[100]"
 				>
 					<PopoverPrimitive.Popup
+						ref={keepMenuHeight}
 						initialFocus={false}
 						finalFocus={false}
 						data-emdash-outside="terms"
-						style={{ width: "var(--anchor-width)" }}
-						className="max-w-(--available-width) origin-(--transform-origin) outline-none transition-[transform,scale,opacity] duration-150 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
+						className={cn(LAYER_MENU, LAYER_MENU_MOTION, "w-(--anchor-width)")}
 					>
-						<LayerCard className="p-0 shadow-md">
-							<PopoverPrimitive.Title className="sr-only">
-								{t`Choose ${label}`}
-							</PopoverPrimitive.Title>
-							<div className="p-1.5 pb-0">
-								<InputGroup className="w-full" disabled={isCreating}>
-									<InputGroup.Addon>
-										<MagnifyingGlass size={16} aria-hidden="true" />
-									</InputGroup.Addon>
-									<InputGroup.Input
-										ref={inputRef}
-										id={inputId}
-										role="searchbox"
-										aria-label={canCreate ? t`Search or create ${label}` : t`Search ${label}`}
-										aria-describedby={canCreate && !trimmedInput ? createHintId : undefined}
-										aria-controls={listId}
-										value={input}
-										onChange={(event) => {
-											pastedDelimitedInputRef.current = null;
-											setInput(event.target.value);
-											setActiveIndex(0);
-										}}
-										onPaste={(event) => {
-											const pastedValue = event.clipboardData.getData("text");
-											if (!allowDelimitedValues || !PASTED_LINE_BREAK.test(pastedValue)) return;
-											event.preventDefault();
-											const start = event.currentTarget.selectionStart ?? input.length;
-											const end = event.currentTarget.selectionEnd ?? input.length;
-											const rawValue = `${input.slice(0, start)}${pastedValue}${input.slice(end)}`;
-											pastedDelimitedInputRef.current = rawValue;
-											setInput(rawValue.replace(TERM_VALUE_DISPLAY_SEPARATOR, ", "));
-											setActiveIndex(0);
-										}}
-										onKeyDown={handleInputKeyDown}
-										placeholder={canCreate ? t`Search or create ${label}…` : t`Search ${label}…`}
-										className="text-base font-normal"
-									/>
-								</InputGroup>
-							</div>
-							{createError ? (
-								<p role="alert" className="px-3 pt-1.5 text-xs leading-4 text-kumo-danger">
-									{createError.message}
-								</p>
-							) : null}
+						<PopoverPrimitive.Title className="sr-only">{t`Choose ${label}`}</PopoverPrimitive.Title>
+						<div className={cn(LAYER_MENU_SEARCH, createsOnEnter && LAYER_MENU_SEARCH_ALONE)}>
+							<Input
+								ref={inputRef}
+								id={inputId}
+								role="searchbox"
+								aria-label={canCreate ? t`Search or create ${label}` : t`Search ${label}`}
+								aria-describedby={canCreate && !trimmedInput ? createHintId : undefined}
+								aria-controls={listId}
+								disabled={isCreating}
+								value={input}
+								onChange={(event) => {
+									pastedDelimitedInputRef.current = null;
+									setInput(event.target.value);
+									setActiveIndex(0);
+								}}
+								onPaste={(event) => {
+									const pastedValue = event.clipboardData.getData("text");
+									if (!allowDelimitedValues || !PASTED_LINE_BREAK.test(pastedValue)) return;
+									event.preventDefault();
+									const start = event.currentTarget.selectionStart ?? input.length;
+									const end = event.currentTarget.selectionEnd ?? input.length;
+									const rawValue = `${input.slice(0, start)}${pastedValue}${input.slice(end)}`;
+									pastedDelimitedInputRef.current = rawValue;
+									setInput(rawValue.replace(TERM_VALUE_DISPLAY_SEPARATOR, ", "));
+									setActiveIndex(0);
+								}}
+								onKeyDown={handleInputKeyDown}
+								placeholder={canCreate ? t`Search or create ${label}…` : t`Search ${label}…`}
+								className={LAYER_MENU_INPUT}
+							/>
+						</div>
+						<div className={cn(LAYER_MENU_BODY, createsOnEnter && LAYER_MENU_BODY_SPARE)}>
 							<div
 								id={listId}
 								role="group"
 								aria-label={t`${label} options`}
-								className="emdash-auto-scrollbar max-h-56 overflow-y-auto overscroll-contain p-1.5"
+								className={LAYER_MENU_LIST}
 							>
-								{visibleOptions.length > 0 ? (
-									visibleOptions.map((option, index) => (
-										<div
-											key={option.term.id}
-											className={cn(
-												"rounded px-2 py-1.5 hover:bg-kumo-tint",
-												activeIndex === index && "bg-kumo-tint",
-											)}
-											onMouseEnter={() => setActiveIndex(index)}
-											onFocus={() => setActiveIndex(index)}
-											onKeyDown={(event) => handleOptionKeyDown(event, index, option.term)}
+								{visibleOptions.map((option, index) => (
+									<CheckboxPrimitive.Root
+										key={option.term.id}
+										ref={(node) => {
+											optionRefs.current[index] = node;
+										}}
+										checked={selectedIds.has(option.term.id)}
+										onCheckedChange={() => toggleTerm(option.term)}
+										title={option.term.label}
+										className={cn(
+											LAYER_MENU_ITEM,
+											"cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
+											activeIndex === index && "bg-kumo-tint",
+										)}
+										onMouseEnter={() => setActiveIndex(index)}
+										onFocus={() => setActiveIndex(index)}
+										onKeyDown={(event) => handleOptionKeyDown(event, index, option.term)}
+									>
+										<span
+											className="flex min-w-0 items-center gap-2"
+											style={{ paddingInlineStart: `${option.depth}rem` }}
 										>
-											<Checkbox
-												ref={(node) => {
-													optionRefs.current[index] = node;
-												}}
-												checked={selectedIds.has(option.term.id)}
-												onCheckedChange={() => toggleTerm(option.term)}
-												label={
-													<span
-														className="flex min-w-0 items-center gap-2"
-														style={{ paddingInlineStart: `${option.depth}rem` }}
-													>
-														<span className="min-w-0 truncate">{option.term.label}</span>
-														<TermLocaleBadge term={option.term} entryLocale={entryLocale} />
-													</span>
-												}
-											/>
-										</div>
-									))
-								) : (
-									<p className="px-2 py-2 text-xs leading-4 text-kumo-subtle">
-										{t`No ${label} found.`}
-									</p>
+											<span className="line-clamp-2 min-w-0 wrap-anywhere">
+												<bdi>{option.term.label}</bdi>
+											</span>
+											<TermLocaleBadge term={option.term} entryLocale={entryLocale} />
+										</span>
+										<CheckboxPrimitive.Indicator>
+											<Check size={16} aria-hidden="true" />
+										</CheckboxPrimitive.Indicator>
+									</CheckboxPrimitive.Root>
+								))}
+								{visibleOptions.length === 0 && (
+									<p className={cn(LAYER_MENU_WORDS, "-m-1")}>{t`No ${label} found.`}</p>
 								)}
 							</div>
-
-							{canCreate ? (
-								<div className="border-t border-kumo-hairline p-1.5">
-									<Button
-										type="button"
-										variant="ghost"
-										className="h-9 w-full justify-start px-2 text-kumo-subtle"
-										disabled={isCreating || !canCreateInput}
-										loading={isCreating}
-										onClick={handleCreate}
-										icon={<Plus size={16} aria-hidden="true" />}
-									>
-										{trimmedInput ? t`Create "${trimmedInput}"` : t`Create a new ${singularLabel}`}
-									</Button>
-									{!trimmedInput ? (
-										<p id={createHintId} className="px-2 pb-1.5 text-xs leading-4 text-kumo-subtle">
-											{t`Type a name above to create a new ${singularLabel}.`}
-										</p>
-									) : null}
-								</div>
-							) : null}
-
-							<div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-kumo-hairline bg-kumo-elevated px-3 py-2 text-xs leading-4 text-kumo-subtle">
-								<span className="flex items-center gap-1.5 whitespace-nowrap">
-									<kbd className="inline-flex min-w-5 items-center justify-center rounded border border-kumo-hairline bg-kumo-base px-1.5 py-0.5 text-xs leading-4 text-kumo-default">
-										↑ ↓
-									</kbd>
-									{t`Navigate`}
+						</div>
+						{canCreateInput && (
+							<Button
+								type="button"
+								variant="ghost"
+								className={cn(
+									LAYER_MENU_ACTION,
+									"hover:bg-kumo-fill/50",
+									createsOnEnter && "bg-kumo-fill/50",
+								)}
+								disabled={isCreating}
+								onClick={handleCreate}
+							>
+								<span className="line-clamp-2 min-w-0 wrap-anywhere">
+									<bdi>{t`Create “${trimmedInput}”`}</bdi>
 								</span>
-								<span className="flex items-center gap-1.5 whitespace-nowrap">
-									<kbd className="inline-flex min-w-5 items-center justify-center rounded border border-kumo-hairline bg-kumo-base px-1.5 py-0.5 text-xs leading-4 text-kumo-default">
-										↵
-									</kbd>
-									{t`Toggle`}
-								</span>
-								<span className="ms-auto flex items-center gap-1.5 whitespace-nowrap">
-									<kbd className="inline-flex min-w-5 items-center justify-center rounded border border-kumo-hairline bg-kumo-base px-1.5 py-0.5 text-xs leading-4 text-kumo-default">
-										{t`Esc`}
-									</kbd>
-									{t`Close`}
-								</span>
-							</div>
-						</LayerCard>
+								<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
+							</Button>
+						)}
+						{isCreating && (
+							<LayerMenuNote role="status">
+								<Loader size={14} aria-hidden="true" />
+								{t`Adding…`}
+							</LayerMenuNote>
+						)}
+						{canCreate && !trimmedInput && !isCreating && !createError && (
+							<LayerMenuNote id={createHintId}>
+								{t`Type a name above to create a new ${singularLabel}.`}
+							</LayerMenuNote>
+						)}
+						{createError && (
+							<LayerMenuNote role="alert" tone="error">
+								{createError.message}
+							</LayerMenuNote>
+						)}
 					</PopoverPrimitive.Popup>
 				</PopoverPrimitive.Positioner>
 			</PopoverPrimitive.Portal>
