@@ -5,13 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
+import { handleSettingsUpdate } from "../../../src/api/handlers/settings.js";
 import { _resetEnvCache } from "../../../src/api/public-url.js";
 import { runMigrations } from "../../../src/database/migrations/runner.js";
+import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database as EmDashDatabase } from "../../../src/database/types.js";
 import { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import { dispatchPluginApiRequest } from "../../../src/plugins/http-route-dispatch.js";
+import { SchemaRegistry } from "../../../src/schema/registry.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 
@@ -27,10 +30,7 @@ afterEach(async () => {
 	_resetEnvCache();
 });
 
-async function pluginSiteInfo(
-	options: Record<string, string>,
-	config: { siteUrl?: string } = {},
-): Promise<{ url: string; name?: string }> {
+async function startPlugin(options: Record<string, string>, config: { siteUrl?: string }) {
 	const sqlite = new Database(":memory:");
 	const setupDb = new Kysely<EmDashDatabase>({ dialect: new SqliteDialect({ database: sqlite }) });
 	await runMigrations(setupDb);
@@ -38,6 +38,7 @@ async function pluginSiteInfo(
 	await repo.set("emdash:setup_complete", true);
 	for (const [name, value] of Object.entries(options)) await repo.set(name, value);
 
+	let resolveUrl!: (id: string) => Promise<string | null>;
 	const runtime = await EmDashRuntime.create({
 		config: {
 			...config,
@@ -47,10 +48,14 @@ async function pluginSiteInfo(
 			definePlugin({
 				id: "site-info-probe",
 				version: "1.0.0",
+				capabilities: ["content:read"],
 				routes: {
 					site: {
 						public: true,
-						handler: async (ctx) => ({ url: ctx.site.url, name: ctx.site.name }),
+						handler: async (ctx) => {
+							resolveUrl = (id) => ctx.content!.getPublicUrl!("articles", id);
+							return { url: ctx.site.url, name: ctx.site.name };
+						},
 					},
 				},
 			}),
@@ -75,8 +80,49 @@ async function pluginSiteInfo(
 		}),
 	});
 	const body = (await response.json()) as { data: { url: string; name?: string } };
-	return body.data;
+	return { site: body.data, db: setupDb, resolveUrl };
 }
+
+async function pluginSiteInfo(options: Record<string, string>, config: { siteUrl?: string } = {}) {
+	return (await startPlugin(options, config)).site;
+}
+
+describe("plugin ctx.content.getPublicUrl", () => {
+	it.each([
+		{ setup: "https://setup.example", expected: "https://setup.example/read/hello" },
+		{ setup: undefined, expected: null },
+	])(
+		"follows Site URL changes and clearing in the same context with setup URL $setup",
+		async ({ setup, expected }) => {
+			const { db, resolveUrl, site } = await startPlugin(
+				{
+					"site:url": "https://public.example/old",
+					...(setup && { "emdash:site_url": setup }),
+				},
+				{},
+			);
+			await new SchemaRegistry(db).createCollection({
+				slug: "articles",
+				label: "Articles",
+				urlPattern: "/read/{slug}",
+			});
+			const article = await new ContentRepository(db).create({
+				type: "articles",
+				status: "published",
+				slug: "hello",
+				data: {},
+			});
+			expect(site.url).toBe("https://public.example");
+			expect(await resolveUrl(article.id)).toBe("https://public.example/old/read/hello");
+			expect(
+				(await handleSettingsUpdate(db, null, { url: "https://public.example/new" })).success,
+			).toBe(true);
+			expect.soft(await resolveUrl(article.id)).toBe("https://public.example/new/read/hello");
+			expect((await handleSettingsUpdate(db, null, { url: "" })).success).toBe(true);
+			expect(await resolveUrl(article.id)).toBe(expected);
+		},
+	);
+});
 
 async function pluginSiteUrl(
 	options: Record<string, string>,

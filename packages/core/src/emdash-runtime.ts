@@ -61,6 +61,7 @@ import type {
 import type { EmDashManifest } from "./astro/types.js";
 import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
+import { contentUpdateTags } from "./cache/route-cache.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
@@ -360,6 +361,7 @@ import { getRequestContext } from "./request-context.js";
 import { notifyRoom } from "./rooms/notifications.js";
 import { roomId, RoomSaveError, type EntryRef, type RuntimeRoomHost } from "./rooms/types.js";
 import {
+	scheduledCacheInvalidator,
 	sweepScheduledContent,
 	type PublishedRef,
 	type ScheduledSweepResult,
@@ -1248,12 +1250,7 @@ export class EmDashRuntime {
 					...options,
 					origin: { source: "scheduler" },
 				}),
-			onPublished:
-				onPublished ??
-				(invalidate
-					? (refs) =>
-							invalidate([...new Set(refs.flatMap(({ collection, id }) => [collection, id]))])
-					: undefined),
+			onPublished: onPublished ?? scheduledCacheInvalidator(invalidate),
 			currentTime,
 			upcomingUntil,
 		});
@@ -1348,7 +1345,11 @@ export class EmDashRuntime {
 		const [processed, { published }] = await Promise.all([
 			this.runCronTick(),
 			this.runScheduledMaintenanceTick(
-				{ onPublished: options.onPublished, upcomingUntil },
+				{
+					onPublished:
+						options.onPublished ?? scheduledCacheInvalidator(options.invalidateContentCache),
+					upcomingUntil,
+				},
 				currentTime,
 			),
 		]);
@@ -2707,17 +2708,15 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			const siteUrl = resolveSiteOrigin({
-				config: deps.config,
-				siteUrlSetting: siteOpts.get("site:url"),
-				setupUrl: siteOpts.get("emdash:site_url"),
-			});
+			const origins = { config: deps.config, setupUrl: siteOpts.get("emdash:site_url") };
+			const siteUrl = resolveSiteOrigin({ ...origins, siteUrlSetting: siteOpts.get("site:url") });
 			const locale = siteOpts.get("emdash:locale");
 			const repairVersion = siteOpts.get(LOCALE_CASING_REPAIR_OPTION);
 			return {
 				siteInfo: {
 					siteName: deps.siteInfo?.name ?? siteTitle,
 					siteUrl: deps.siteInfo?.url ?? siteUrl,
+					publicSiteUrl: deps.siteInfo?.url ?? resolveSiteOrigin(origins) ?? "",
 					locale: deps.siteInfo?.locale ?? (typeof locale === "string" ? locale : undefined),
 					// trailingSlash is a build-time Astro routing decision, not a
 					// user-editable setting, so it comes from the Astro config
@@ -5330,7 +5329,11 @@ export class EmDashRuntime {
 			if (stagedWrite && !liveMetaTouched) {
 				return { ...hydrated, liveContentChanged, saved: stagedWrite };
 			}
-			return { ...hydrated, liveContentChanged };
+			const liveSlugChanged =
+				!usesDraftRevisions &&
+				bodyWithoutRev.slug !== undefined &&
+				bodyWithoutRev.slug !== resolvedItem?.slug;
+			return { ...hydrated, liveContentChanged, liveSlugChanged };
 		}
 		return hydrated;
 	}
@@ -5393,6 +5396,11 @@ export class EmDashRuntime {
 		currentRuntime: () => EmDashRuntime | null = requireRuntime,
 	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
 		const contentActions: ContentActionCallbacks = {
+			invalidateContentCache: async (tags) =>
+				(
+					getRequestContext()?.invalidateContentCache ??
+					currentRuntime()?.pluginContentCacheInvalidator
+				)?.(tags),
 			begin: (pluginId, invocationId, invalidateContentCache, hookName) =>
 				requireRuntime().beginPluginInvocation(
 					pluginId,
@@ -5502,15 +5510,14 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Whether a sandboxed plugin's write target exists by ID. Plugin writes
-	 * address entries by ID only, never by slug. A missing collection counts
-	 * as present so the write reports it the way the REST API does.
+	 * Plugin writes address entries by ID only. Return null for a missing entry
+	 * and undefined for a missing collection so the REST handler reports it.
 	 */
-	private async pluginWriteTargetExists(collection: string, id: string): Promise<boolean> {
+	private async pluginWriteTarget(collection: string, id: string) {
 		try {
-			return (await new ContentRepository(this.db).findById(collection, id)) !== null;
+			return await new ContentRepository(this.db).findById(collection, id);
 		} catch (error) {
-			if (isMissingTableError(error)) return true;
+			if (isMissingTableError(error)) return undefined;
 			throw error;
 		}
 	}
@@ -5528,7 +5535,7 @@ export class EmDashRuntime {
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
 		refusePluginStatusWrite(input);
-		if (!(await this.pluginWriteTargetExists(collection, id))) {
+		if ((await this.pluginWriteTarget(collection, id)) === null) {
 			throw Object.assign(new Error(`Content item not found: ${id}`), {
 				name: "NOT_FOUND",
 				code: "NOT_FOUND",
@@ -5550,6 +5557,13 @@ export class EmDashRuntime {
 				code: result.error.code,
 			});
 		}
+		if (slug !== undefined && result.liveContentChanged) {
+			await this.invalidatePluginContent(
+				collection,
+				id,
+				contentUpdateTags(collection, id, result.data),
+			);
+		}
 		return result.data.item;
 	}
 
@@ -5567,12 +5581,24 @@ export class EmDashRuntime {
 		id: string,
 		invocationId?: string,
 	): Promise<boolean> {
-		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const item = await this.pluginWriteTarget(collection, id);
+		if (item === null) return false;
+		const invalidator = invocationId
+			? this.pluginInvocationCacheInvalidators.get(this.pluginInvocationKey(pluginId, invocationId))
+			: undefined;
 		const skipHooks = isContentDeleteHook(this.pluginInvocationHook(pluginId, invocationId));
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
 			this.trashEntry(collection, id, { skipHooks, skipAfterDelete: true, exactId: true }),
 		);
-		if (result.success) return true;
+		if (result.success) {
+			await this.invalidatePluginContent(
+				collection,
+				id,
+				contentUpdateTags(collection, id, { item }),
+				invalidator,
+			);
+			return true;
+		}
 		if (result.error.code === "NOT_FOUND") return false;
 		throw Object.assign(new Error(result.error.message), {
 			name: result.error.code,
@@ -5664,6 +5690,26 @@ export class EmDashRuntime {
 		return { item: toPluginContentItem(result.data.item), _rev: result.data._rev };
 	}
 
+	private async invalidatePluginContent(
+		collection: string,
+		id: string,
+		tags: string[],
+		invalidateContentCache?: PluginContentCacheInvalidator,
+	): Promise<void> {
+		const invalidator =
+			invalidateContentCache ??
+			getRequestContext()?.invalidateContentCache ??
+			this.pluginContentCacheInvalidator;
+		try {
+			await invalidator?.(tags);
+		} catch (error) {
+			console.error(
+				`[plugin-content-action] Cache invalidation failed for ${collection}/${id}:`,
+				error,
+			);
+		}
+	}
+
 	private async runPluginContentAction<T>(
 		pluginId: string,
 		action: string,
@@ -5709,18 +5755,14 @@ export class EmDashRuntime {
 		try {
 			const result = await fn(resolvedId);
 			await recordWrite();
-			const invalidator =
-				invalidateContentCache ?? invocationInvalidator ?? this.pluginContentCacheInvalidator;
-			if (invalidator) {
-				try {
-					await invalidator([collection, resolvedId]);
-				} catch (error) {
-					console.error(
-						`[plugin-content-action] Cache invalidation failed for ${collection}/${resolvedId}:`,
-						error,
-					);
-				}
-			}
+			await this.invalidatePluginContent(
+				collection,
+				resolvedId,
+				action === "schedule" || action === "unschedule"
+					? [collection, resolvedId]
+					: contentUpdateTags(collection, resolvedId, { item }),
+				invalidateContentCache ?? invocationInvalidator,
+			);
 			return result;
 		} finally {
 			this.releasePluginContentAction(key);
@@ -7449,6 +7491,7 @@ export class EmDashRuntime {
 		if (!actions || !invalidateContentCache) return actions;
 		return {
 			...actions,
+			invalidateContentCache,
 			begin: (pluginId, invocationId, invocationInvalidator, hookName) =>
 				actions.begin?.(
 					pluginId,

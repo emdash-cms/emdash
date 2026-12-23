@@ -1,12 +1,11 @@
 import type { Kysely } from "kysely";
 
-import { getBasePath, withBasePath } from "../api/public-url.js";
+import { getBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { normalizeRevisionLimit, RevisionRepository } from "../database/repositories/revision.js";
 import { SeoRepository } from "../database/repositories/seo.js";
 import type { Database } from "../database/types.js";
-import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
-import { SchemaRegistry } from "../schema/registry.js";
+import { resolveEntryPublicUrl } from "../seo/public-url.js";
 import type {
 	ContentAccess,
 	ContentItem,
@@ -14,6 +13,15 @@ import type {
 	PaginatedResult,
 	SiteInfo,
 } from "./types.js";
+
+const TRAILING_SLASH_RE = /\/$/;
+
+export function publicSiteRoot(value: unknown): string | undefined {
+	if (typeof value !== "string" || !URL.canParse(value)) return undefined;
+	const root = new URL(value);
+	if (root.protocol !== "https:" && root.protocol !== "http:") return undefined;
+	return `${root.origin}${root.pathname.replace(TRAILING_SLASH_RE, "")}`;
+}
 
 export function createContentAccess(
 	db: Kysely<Database>,
@@ -123,26 +131,37 @@ export function createContentAccess(
 
 		async getPublicUrl(collection, id) {
 			const site = accessOptions?.site;
-			if (!site?.url) return null;
+			if (!site) return null;
 			const [item, collectionInfo] = await Promise.all([
 				contentRepo.findById(collection, id),
-				new SchemaRegistry(db).getCollection(collection),
+				db
+					.selectFrom("_emdash_collections")
+					.where("slug", "=", collection)
+					.select(["url_pattern", "routable"])
+					.select((eb) =>
+						eb.selectFrom("options").select("value").where("name", "=", "site:url").as("siteUrl"),
+					)
+					.executeTakeFirst(),
 			]);
-			if (!item || item.status !== "published" || !item.slug || !collectionInfo?.routable) {
+			if (!item || !collectionInfo) {
 				return null;
 			}
-			const path = await resolveLocalizedContentRoutePath({
-				pattern: collectionInfo.urlPattern ?? null,
+			return resolveEntryPublicUrl({
 				collection,
-				slug: item.slug,
 				id: item.id,
-				date: item.publishedAt,
+				slug: item.slug,
+				status: item.status,
+				publishedAt: item.publishedAt,
 				locale: item.locale || site.locale,
+				urlPattern: collectionInfo.url_pattern,
+				routable: collectionInfo.routable !== 0,
+				siteUrl:
+					publicSiteRoot(JSON.parse(collectionInfo.siteUrl ?? "null")) ??
+					site.publicSiteUrl ??
+					site.url,
+				basePath: accessOptions?.basePath ?? getBasePath(),
 				trailingSlash: site.trailingSlash,
 			});
-			return path === null
-				? null
-				: `${withBasePath(site.url, accessOptions?.basePath ?? getBasePath())}${path}`;
 		},
 
 		...(accessOptions?.revisions

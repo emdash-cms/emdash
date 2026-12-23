@@ -11,8 +11,8 @@ import type {
 	PageFragmentContribution,
 } from "../plugins/types.js";
 
-export { createPublicPageContext } from "./context.js";
-export type { CreatePublicPageContextInput } from "./context.js";
+export { createPublicPageContext, sanitizePublicAuthor } from "./context.js";
+export type { CreatePublicPageContextInput, PublicPageAuthorInput } from "./context.js";
 
 export {
 	resolvePageMetadata,
@@ -20,12 +20,27 @@ export {
 	safeJsonLdSerialize,
 	escapeHtmlAttr,
 } from "./metadata.js";
-export type { ResolvedPageMetadata } from "./metadata.js";
+export type { ResolvedPageMetadata, ResolvePageMetadataOptions } from "./metadata.js";
 
 export { resolveFragments, renderFragments } from "./fragments.js";
 
 export { generateBaseSeoContributions, generateSiteSeoContributions } from "./seo-contributions.js";
+export type { GenerateBaseSeoOptions } from "./seo-contributions.js";
 export { cleanJsonLd, buildBlogPostingJsonLd, buildWebSiteJsonLd } from "./jsonld.js";
+export {
+	graphId,
+	buildCorePageGraph,
+	applyJsonLdNodeContributions,
+	resolveAuthorArchiveUrl,
+	formatIsoDateWithTimezone,
+} from "./jsonld-graph.js";
+export type {
+	CoreGraphNodeKey,
+	GraphIdContext,
+	PageGraphBuildOptions,
+	BuiltPageGraph,
+	JsonLdNodeContribution,
+} from "./jsonld-graph.js";
 
 /**
  * Shape of the EmDash runtime methods used by the render components.

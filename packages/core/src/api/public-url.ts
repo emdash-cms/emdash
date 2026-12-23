@@ -14,6 +14,7 @@ export {
 	type SiteUrlConfig,
 } from "./site-origin.js";
 
+const QUERY_OR_FRAGMENT_RE = /[?#]/;
 const TRAILING_SLASH_RE = /\/$/;
 
 /** @internal Reset cached env values — test-only. */
@@ -119,6 +120,11 @@ export function stripBasePath(pathname: string): string {
 	return `/${segments.slice(baseSegments.length).join("/")}`;
 }
 
+export function samePathSegment(a: string, b: string | undefined): boolean {
+	if (b === undefined) return false;
+	return a === b || (decodePathSegment(a) ?? a) === (decodePathSegment(b) ?? b);
+}
+
 function decodePathSegment(segment: string): string | undefined {
 	try {
 		return decodeURIComponent(segment);
@@ -132,11 +138,27 @@ export function withBase(path: string): string {
 	return `${getBasePath()}${path}`;
 }
 
+export function stripUrlFragment(value: string): string {
+	const fragment = value.indexOf("#");
+	return (fragment < 0 ? value : value.slice(0, fragment)).trim();
+}
+
+export function stripQueryAndFragment(value: string): string {
+	const end = value.search(QUERY_OR_FRAGMENT_RE);
+	return (end < 0 ? value : value.slice(0, end)).trim();
+}
+
 /** Append Astro's base to an absolute site URL unless its pathname already ends with it. */
 export function withBasePath(siteUrl: string, base: string): string {
-	const trimmed = siteUrl.replace(TRAILING_SLASH_RE, "");
+	const trimmed = stripQueryAndFragment(siteUrl).replace(TRAILING_SLASH_RE, "");
 	const basePath = base.replace(TRAILING_SLASH_RE, "");
 	if (!basePath) return trimmed;
 	const pathname = new URL(trimmed).pathname.replace(TRAILING_SLASH_RE, "");
-	return pathname.endsWith(basePath) ? trimmed : `${trimmed}${basePath}`;
+	if (pathname.endsWith(basePath)) return trimmed;
+	const segments = basePath.slice(1).split("/");
+	const suffix = pathname.slice(1).split("/").slice(-segments.length);
+	if (segments.every((segment, i) => samePathSegment(segment, suffix[i]))) {
+		return trimmed;
+	}
+	return `${trimmed}${basePath}`;
 }

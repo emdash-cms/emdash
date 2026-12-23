@@ -367,17 +367,13 @@ Contributes typed metadata to `<head>` — meta tags, OpenGraph properties, allo
 
 ```typescript
 "page:metadata": async (event, ctx) => {
-	if (event.page.kind !== "content") return null;
+	if (!event.page.graphIds?.article || event.page.content?.collection !== "news") return null;
 
 	return {
-		kind: "jsonld",
-		id: `schema:${event.page.content?.collection}:${event.page.content?.id}`,
-		graph: {
-			"@context": "https://schema.org",
-			"@type": "BlogPosting",
-			headline: event.page.pageTitle ?? event.page.title,
-			description: event.page.description,
-		},
+		kind: "jsonld-node",
+		id: "article",
+		mode: "merge",
+		node: { articleSection: "News" },
 	};
 },
 ```
@@ -412,9 +408,12 @@ Contributes typed metadata to `<head>` — meta tags, OpenGraph properties, allo
 		siteName?: string;
 		breadcrumbs?: Array<{ name: string; url: string }>;
 		siteUrl?: string;
+		graphIds?: Record<string, string>;
 	}
 }
 ```
+
+See the [page hook reference](/reference/hooks/#pagemetadata) for the graph node keys and contribution modes.
 
 **Returns:** `PageMetadataContribution | PageMetadataContribution[] | null`
 
@@ -426,6 +425,7 @@ Contributes typed metadata to `<head>` — meta tags, OpenGraph properties, allo
 | `property` | `<meta property="..." content="...">`              | `key` or `property`                                   |
 | `link`     | `<link rel="<allowed value>" href="...">`           | canonical: singleton; alternate: `key` or `hreflang`  |
 | `jsonld`   | `<script type="application/ld+json">`              | `id` (if present)                                     |
+| `jsonld-node` | A change to one node in the core graph | Node key (`id`) |
 
 First contribution wins for any dedupe key. `<EmDashHead>` composes contributions in the order plugins → site settings → template-provided base metadata, so plugin contributions override everything below them. The [generator tag](/reference/configuration/#generator) that `<EmDashHead>` renders is not a contribution, so a plugin's own `generator` meta tag renders alongside it. On content pages, the entry's SEO panel values are folded into the page context before the base metadata is generated — they replace the template-provided fields (and are what your hook sees on the page context), while plugin contributions still win via first-wins dedup. Link `rel` is restricted to a security-locked allowlist (`canonical`, `alternate`, `author`, `license`, `nlweb`, `site.standard.document`); `href` must be HTTP or HTTPS.
 

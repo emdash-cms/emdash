@@ -52,8 +52,10 @@ const filteredPosts = posts.map((post) => ({
 ---
 
 <Base
+	type="archive"
 	title={`Posts tagged "${term.label}"`}
 	description={`All posts tagged with ${term.label}`}
+	canonicalQueryParams={["cursor"]}
 >
 	<header class="band intro">
 		<div class="frame archive-intro">

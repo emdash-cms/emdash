@@ -1847,22 +1847,29 @@ export class ContentRepository {
 	 * Delete content (soft delete - moves to trash)
 	 */
 	async delete(type: string, id: string): Promise<boolean> {
+		return (await this.deleteReturningGroup(type, id)) !== null;
+	}
+
+	async deleteReturningGroup(
+		type: string,
+		id: string,
+	): Promise<{ translationGroup: string | null } | null> {
 		const tableName = getTableName(type);
 		const now = new Date().toISOString();
 
-		const result = await sql`
+		const result = await sql<{ translationGroup: string | null }>`
 			UPDATE ${sql.ref(tableName)}
 			SET deleted_at = ${now}
 			WHERE id = ${id}
 			AND deleted_at IS NULL
+			RETURNING translation_group AS "translationGroup"
 		`.execute(this.db);
 
-		const changed = (result.numAffectedRows ?? 0n) > 0n;
-		if (changed) {
-			invalidateCollectionCache(type);
-			notifyRoom({ collection: type, id });
-		}
-		return changed;
+		const deleted = result.rows[0];
+		if (!deleted) return null;
+		invalidateCollectionCache(type);
+		notifyRoom({ collection: type, id });
+		return deleted;
 	}
 
 	/**

@@ -116,12 +116,20 @@ function keptContributions<T extends z.ZodType>(
 	const entries: unknown[] = Array.isArray(value) ? value : [value];
 	const kept: Array<z.output<T>> = [];
 	const dropped: string[] = [];
-	for (const [index, entry] of entries.entries()) {
-		const parsed = item.safeParse(entry);
-		if (parsed.success) {
-			collectDroppedPaths(entry, parsed.data, `[${index}]`, dropped);
-			kept.push(parsed.data);
-		} else {
+	const length = entries.length;
+	for (let index = 0; index < length; index++) {
+		try {
+			const entry = entries[index];
+			const parsed = item.safeParse(entry);
+			if (parsed.success) {
+				const itemDropped: string[] = [];
+				collectDroppedPaths(entry, parsed.data, `[${index}]`, itemDropped, new Set());
+				dropped.push(...itemDropped);
+				kept.push(parsed.data);
+			} else {
+				dropped.push(`[${index}]`);
+			}
+		} catch {
 			dropped.push(`[${index}]`);
 		}
 	}
@@ -241,10 +249,20 @@ function warnedDroppedResultProperties(): Set<string> {
 	return (store[WARNED_DROPPED_RESULT_PROPERTIES] ??= new Set());
 }
 
-function collectDroppedPaths(input: unknown, output: unknown, prefix: string, out: string[]): void {
+function collectDroppedPaths(
+	input: unknown,
+	output: unknown,
+	prefix: string,
+	out: string[],
+	seen: Set<object> = new Set(),
+): void {
+	if (typeof input === "object" && input !== null) {
+		if (seen.has(input)) return;
+		seen.add(input);
+	}
 	if (Array.isArray(input) && Array.isArray(output) && input.length === output.length) {
 		for (let i = 0; i < input.length; i++) {
-			collectDroppedPaths(input[i], output[i], `${prefix}[${i}]`, out);
+			collectDroppedPaths(input[i], output[i], `${prefix}[${i}]`, out, seen);
 		}
 		return;
 	}
@@ -252,7 +270,7 @@ function collectDroppedPaths(input: unknown, output: unknown, prefix: string, ou
 	for (const key of Object.keys(input)) {
 		const path = prefix ? `${prefix}.${key}` : key;
 		if (!Object.hasOwn(output, key)) out.push(path);
-		else collectDroppedPaths(input[key], output[key], path, out);
+		else collectDroppedPaths(input[key], output[key], path, out, seen);
 	}
 }
 

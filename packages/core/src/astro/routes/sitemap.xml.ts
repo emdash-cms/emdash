@@ -10,9 +10,11 @@
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 import { handleSitemapIndexData } from "#api/handlers/seo.js";
-import { getPublicSiteUrl } from "#api/public-url.js";
+import { getPublicSiteUrl, withBasePath } from "#api/public-url.js";
 import { getSiteSettingsWithDb } from "#settings/index.js";
 
 export const prerender = false;
@@ -35,9 +37,14 @@ export const GET: APIRoute = async ({ locals, url }) => {
 
 	try {
 		const settings = await getSiteSettingsWithDb(emdash.db);
-		const siteUrl = getPublicSiteUrl(url, emdash.config, settings.url, import.meta.env.BASE_URL);
+		const root = getPublicSiteUrl(url, emdash.config, settings.url, "");
+		const siteUrl = withBasePath(root, import.meta.env.BASE_URL);
 
-		const result = await handleSitemapIndexData(emdash.db);
+		const result = await handleSitemapIndexData(emdash.db, undefined, {
+			siteUrl: root,
+			basePath: import.meta.env.BASE_URL,
+			trailingSlash: virtualConfig?.trailingSlash,
+		});
 
 		if (!result.success || !result.data) {
 			return new Response("<!-- Failed to generate sitemap -->", {
@@ -55,7 +62,9 @@ export const GET: APIRoute = async ({ locals, url }) => {
 
 		for (const sitemap of sitemaps) {
 			const suffix = sitemap.page === 1 ? "" : `-${sitemap.page}`;
-			const loc = `${siteUrl}/sitemap-${encodeURIComponent(sitemap.collection)}${suffix}.xml`;
+			const loc = new URL(
+				`${siteUrl}/sitemap-${encodeURIComponent(sitemap.collection)}${suffix}.xml`,
+			).href;
 			lines.push("  <sitemap>");
 			lines.push(`    <loc>${escapeXml(loc)}</loc>`);
 			lines.push(`    <lastmod>${escapeXml(sitemap.lastmod)}</lastmod>`);

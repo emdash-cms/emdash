@@ -20,6 +20,8 @@ import { handleBylineCreate, handleBylineTranslations } from "#api/handlers/byli
 import { isParseError, parseBody } from "#api/parse.js";
 import { bylineTranslationCreateBody } from "#api/schemas.js";
 import { invalidateBylineCache } from "#bylines/index.js";
+import { bylineSaveTags } from "#cache/chrome-tags.js";
+import { invalidateRouteCache } from "#cache/route-cache.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 
 import { after } from "../../../../../../after.js";
@@ -45,7 +47,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	}
 };
 
-export const POST: APIRoute = async ({ params, request, locals }) => {
+export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 	const { emdash, user } = locals;
 	const id = params.id!;
 
@@ -86,6 +88,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 		if (result.success) {
 			invalidateBylineCache();
 			const byline = result.data;
+			await invalidateRouteCache(cache, bylineSaveTags(byline));
 			after(() => emdash.hooks.runBylineAfterSave(byline, true));
 		}
 		return unwrapResult(result, 201);

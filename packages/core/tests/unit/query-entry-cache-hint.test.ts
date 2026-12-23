@@ -64,7 +64,7 @@ describeEachDialect("getEmDashEntry cache hint", (dialect) => {
 		const result = await read("found");
 
 		expect(result.entry).not.toBeNull();
-		expect(result.cacheHint.tags).toEqual([created.id]);
+		expect(result.cacheHint.tags).toEqual([created.id, "emdash:schema:post"]);
 		expect(result.cacheHint.tags).not.toContain("post");
 	});
 
@@ -106,7 +106,11 @@ describeEachDialect("getEmDashEntry cache hint", (dialect) => {
 		expect(fallback.fallbackLocale).toBe("en");
 		expect(fallback.cacheHint.tags).toEqual(expect.arrayContaining([created.id, "post"]));
 		expect(direct.fallbackLocale).toBeUndefined();
-		expect(direct.cacheHint.tags).toEqual([created.id]);
+		expect(direct.cacheHint.tags).toEqual([
+			created.id,
+			"emdash:schema:post",
+			`emdash:translations:post:${created.translationGroup}`,
+		]);
 	});
 
 	it("tags an entry stored under a locale alias with the collection", async () => {
@@ -144,7 +148,11 @@ describeEachDialect("getEmDashEntry cache hint", (dialect) => {
 		const direct = await read("hello", false, "en");
 
 		expect(direct.entry?.data.id).toBe(canonical.id);
-		expect(direct.cacheHint.tags).toEqual([canonical.id]);
+		expect(direct.cacheHint.tags).toEqual([
+			canonical.id,
+			"emdash:schema:post",
+			`emdash:translations:post:${canonical.translationGroup}`,
+		]);
 	});
 
 	it("tags an unscoped hit outside the default locale with the collection", async () => {
@@ -170,6 +178,6 @@ describeEachDialect("getEmDashEntry cache hint", (dialect) => {
 		const after = await read("page");
 
 		expect(after.entry?.data.id).toBe(english.id);
-		expect(after.cacheHint.tags).toEqual([english.id]);
+		expect(after.cacheHint.tags).toEqual([english.id, "emdash:schema:post"]);
 	});
 });

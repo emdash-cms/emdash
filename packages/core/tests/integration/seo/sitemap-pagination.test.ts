@@ -71,6 +71,24 @@ describeEachDialect("sitemap pagination", (dialect) => {
 			translationOf: en.id,
 		});
 		const [first, second] = [en.id, fr.id].toSorted();
+		const seo = new SeoRepository(ctx.db);
+		await seo.upsert("post", en.id, { image: "/en.png" });
+		await seo.upsert("post", fr.id, { image: "/fr.png" });
+		const images: string[] = [];
+		const measured = ctx.db.withPlugin({
+			transformQuery: ({ node }) => node,
+			async transformResult({ result }) {
+				for (const row of result.rows)
+					if (typeof row.seo_image === "string") images.push(row.seo_image);
+				return result;
+			},
+		});
+		const resolved = await handleSitemapData(measured, "post", {
+			pageSize: 1,
+			urls: { siteUrl: "https://example.com" },
+		});
+		expect(resolved.data?.collections[0]?.translations[0]?.id).toBe(second);
+		expect(images).toEqual([first === en.id ? "/en.png" : "/fr.png"]);
 
 		for (const [page, onPage, sibling] of [
 			[1, first, second],
@@ -81,6 +99,86 @@ describeEachDialect("sitemap pagination", (dialect) => {
 			expect(col.entries.map((e) => e.id)).toEqual([onPage]);
 			expect(col.translations.map((e) => e.id)).toEqual([sibling]);
 		}
+	});
+
+	it("keeps the page number and latest eligible timestamp across canonical overrides", async () => {
+		await sql`INSERT INTO ec_post (id, slug, status, locale, updated_at) VALUES
+			('a', 'one', 'published', 'en', '2025-01-01'),
+			('b', 'two', 'published', 'en', '2025-02-01'),
+			('c', 'three', 'published', 'en', '2025-03-01'),
+			('d', 'four', 'published', 'en', '2025-04-01')`.execute(ctx.db);
+		await sql`INSERT INTO _emdash_seo (collection, content_id, seo_canonical, updated_at) VALUES
+			('post', 'a', '/elsewhere', '2099-01-01'),
+			('post', 'b', '/elsewhere', '2099-01-01'),
+			('post', 'c', '/post/three', '2025-05-01')`.execute(ctx.db);
+		const result = await handleSitemapIndexData(ctx.db, 2, { siteUrl: "https://example.com" });
+		expect(result.data?.sitemaps).toEqual([
+			{ collection: "post", page: 2, lastmod: "2025-05-01T00:00:00.000Z" },
+		]);
+	});
+
+	it.each(["index", "child"])(
+		"keeps the next unread entry when a previous row becomes noindex during the %s scan",
+		async (surface) => {
+			await sql`INSERT INTO ec_post (id, slug, status, locale) VALUES
+			('a', 'one', 'published', 'en'), ('b', 'two', 'published', 'en'), ('c', 'three', 'published', 'en')`.execute(
+				ctx.db,
+			);
+			const foreign = `https://other.example/${"x".repeat(5_999_600)}`;
+			await sql`INSERT INTO _emdash_seo (collection, content_id, seo_canonical) VALUES
+			('post', 'a', ${foreign}), ('post', 'b', '/post/two'), ('post', 'c', '/elsewhere')`.execute(
+				ctx.db,
+			);
+			let changed = false;
+			const db = ctx.db.withPlugin({
+				transformQuery: ({ node }) => node,
+				async transformResult({ result }) {
+					if (!changed && result.rows.some((row) => row.id === "a")) {
+						changed = true;
+						await new SeoRepository(ctx.db).upsert("post", "a", { noIndex: true });
+					}
+					return result;
+				},
+			});
+			const urls = { siteUrl: "https://example.com" };
+			if (surface === "index") {
+				const result = await handleSitemapIndexData(db, 10, urls);
+				expect(result.data?.sitemaps.map((s) => s.page)).toEqual([1]);
+			} else {
+				const result = await handleSitemapData(db, "post", { urls });
+				expect(result.data?.collections[0]?.entries.map((e) => e.id)).toEqual(["b"]);
+			}
+			expect(changed).toBe(true);
+		},
+	);
+
+	it("keeps scanning past oversized images and canonical overrides", async () => {
+		await sql`INSERT INTO ec_post (id, slug, status, locale) VALUES
+			('a', 'one', 'published', 'en'),
+			('b', 'two', 'published', 'en'),
+			('c', 'three', 'published', 'en')`.execute(ctx.db);
+		const oversized = "x".repeat(6_000_001);
+		await sql`INSERT INTO _emdash_seo (collection, content_id, seo_image, seo_canonical) VALUES
+			('post', 'a', ${`/image/${oversized}`}, NULL),
+			('post', 'b', NULL, ${`https://other.example/${oversized}`}),
+			('post', 'c', NULL, ${`https://example.com/post/three#${oversized}`})`.execute(ctx.db);
+		const urls = { siteUrl: "https://example.com" };
+		const sizes: number[] = [];
+		const bounded = ctx.db.withPlugin({
+			transformQuery: ({ node }) => node,
+			async transformResult({ result }) {
+				sizes.push(JSON.stringify(result.rows).length);
+				return result;
+			},
+		});
+		const child = await handleSitemapData(bounded, "post", { urls });
+		const index = await handleSitemapIndexData(bounded, 1, urls);
+		expect(Math.max(...sizes)).toBeLessThan(2000);
+		expect.soft(child.data?.collections[0]?.entries.map(({ id, image }) => [id, image])).toEqual([
+			["a", null],
+			["c", null],
+		]);
+		expect(index.data?.sitemaps.map(({ page }) => page)).toEqual([1, 3]);
 	});
 
 	it("lists one index entry per page with that page's latest update", async () => {
