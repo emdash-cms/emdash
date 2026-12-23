@@ -133,7 +133,7 @@ Setup is complete before the site has a public address: the Worker gets its cust
 
 The link lets anyone who reads it sign in as the Admin until it is used or expires. `provision` prints it only on an interactive terminal. In a CI job, the step reports `waiting` and the command exits with code 3. Pass `--print-sign-in-link` to print the link there, or run `provision <key>` again on a terminal: while the Admin has no passkey, each run issues a new link.
 
-Right after the domain is attached, the computer that runs `provision` can get the answer that the hostname doesn't exist, from an earlier lookup or from the command's own first request, and keep it for up to the zone's negative caching time. `provision` then reaches the site through the zone's nameservers and says so in the health step. A browser on that computer opens the link once that answer has expired.
+Right after the domain is attached, the computer that runs `provision` can hold the answer that the hostname doesn't exist, for up to the zone's negative caching time. `provision`, and a `deploy` or an `update` that follows, then reach the site through the zone's nameservers and say so in the health step. A browser on that computer opens the link once that answer has expired.
 
 On a site that is set up, the link is for the site's first Admin. To issue it for another Admin, pass that Admin's address as `--admin`. The command stops when the site has no Admin with that address.
 
@@ -189,7 +189,7 @@ To delete the resources of a site nobody has used yet, run `reconcile --abandon`
 npx emdash-fleet reconcile --abandon bakery
 ```
 
-The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the media storage, session store and other storage that the site's entry names under `resources`, because something else can use them: another site's entry can name the same storage, and storage the entry names can be in use outside the fleet. It deletes the Worker and the database even when the entry names them. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, or when the provider refuses one of the site's storage names, it can't tell which other storage the site has and deletes nothing: build the project first, or run `provision <key> --dry-run` to see the name it refuses.
+The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the media storage, session store and other storage that the site's entry names under `resources`, because something else can use them, but it deletes the Worker and the database even when the entry names them. It refuses once the Admin has signed in or registered a passkey, or the site has another user, and when the database or the Worker under the site's name isn't the site's own. When it can't tell which other storage the site has, it deletes nothing: build the project first, or run `provision <key> --dry-run` to see the storage name that the provider refuses.
 
 ### A database that belongs to another site
 
@@ -260,8 +260,6 @@ Setup applies the seed once. When a media file of the seed can't be uploaded, th
 `deploy` skips a site in the `repo` layout, because that site's own pipeline deploys it. It also skips a site that was [taken out of service](#take-a-site-out-of-service) and a site that `provision` hasn't created. When it skipped every selected site, it exits with code 2.
 
 Like `provision`, `deploy` stops with exit code 2 when the shared project has another version of `@emdash-cms/cloudflare` installed than the one `fleet.config.ts` imports.
-
-The computer that ran `provision` can still hold the answer that a new site's hostname doesn't exist, for up to the zone's negative caching time. `deploy` then reaches the site through the zone's nameservers, as `provision` does, and says so in the health step.
 
 ### Deploy in waves
 
@@ -499,9 +497,7 @@ Two `provision` runs of one new site that start at the same time can also end he
 
 ### What provision runs on your machine
 
-`provision` installs the template's dependencies and runs its `build` script in a temporary directory. Both get a reduced environment, without the Cloudflare token and without the Git host's token. A template that installs from a private registry needs that registry's token, which `--pass-env NPM_TOKEN` passes on. A passed value is one line: `provision` stops before it creates anything when the variable isn't set, or when its value holds a line break or another control character.
-
-The temporary directory is made [where `update` makes its checkouts](#what-update-runs-on-your-machine): in your cache directory when other users of the machine can write to the temporary directory or above it, as with `/tmp` on Linux. The install, the build, `emdash migrate` and the deploy tool then get a temporary directory of their own inside it, as `TMPDIR`, `TMP` and `TEMP`. When other users can write to the cache directory or above it too, `provision` stops with exit code 2 before it creates anything.
+`provision` installs the template's dependencies and runs its `build` script in a temporary directory. Both get a reduced environment, without the Cloudflare token and without the Git host's token. A template that installs from a private registry needs that registry's token, which `--pass-env NPM_TOKEN` passes on by [the same rules as in `update`](#what-update-runs-on-your-machine). The temporary directory follows the rule there too.
 
 The command then runs `emdash migrate` and the checkout's deploy tool, `cf` or Wrangler, with the Cloudflare token, as the repository's pipeline does later.
 
@@ -623,8 +619,6 @@ A fine-grained personal access token can't read the check runs of GitHub Actions
 
 Each run updates every site to one version: the `emdash` release that the `latest` dist-tag names when the first site is planned. `--to <tag>` picks another dist-tag, and `--release 1.6.0` fails every site whose update would install another version.
 
-Right after a site's domain is attached, the computer that runs `update` can get the answer that the hostname doesn't exist and keep it for up to the zone's negative caching time. `update` then reaches the site through the zone's nameservers, as `provision` and `deploy` do, and says so in the health step.
-
 ### Open the pull requests without waiting
 
 When a person reviews every update, a run that waits for each wave would wait for the reviews. Pass `--no-wait` to open the pull requests and exit:
@@ -657,9 +651,7 @@ When `update` sets a pull request's text again, a description that someone edite
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
 
-Where other users of the machine can write to the temporary directory or above it, as with `/tmp` on Linux, the checkouts go to `emdash-fleet` in your cache directory instead, which is `$XDG_CACHE_HOME` or `~/.cache`. A package manager reads the directories above a checkout, and a file another user puts there would run as you. The install and `upgrade-emdash` then also get a temporary directory of their own inside the run's directory, because Node and package managers load cached code from the temporary directory.
-
-When other users can write to the cache directory or above it too, `update` stops with exit code 2 before the first site, and names the directory and who can write to it. When that is a directory of yours that its group can write, take the group's write permission away from it. Otherwise set `TMPDIR`, in the shell that starts the command, to a directory that only you can write and that is below no directory other users can write, so not to one in `/tmp`.
+A package manager reads the directories above a checkout, and a file another user of the machine puts there would run as you. Where other users can write to the temporary directory, as with `/tmp` on Linux, `update` and `provision` work in `emdash-fleet` in your cache directory instead, `$XDG_CACHE_HOME` or `~/.cache`. When others can write there too, the command stops with exit code 2 before it changes anything, and the message says which permission to change or how to set `TMPDIR`.
 
 <Aside type="caution">
 	Run `update` only for repositories whose code you would run in your own CI. The install and
@@ -675,9 +667,9 @@ A repository that installs from a private registry needs that registry's token. 
 npx emdash-fleet update --all --pass-env NPM_TOKEN
 ```
 
-The command stops before the first site when the variable isn't set, or when its value holds a line break or another control character. A passed value is one line, so a private key can't be passed this way.
+The command stops before it changes anything when the variable isn't set, or when its value holds a line break or another control character. A passed value is one line, so a private key can't be passed this way.
 
-Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone. Git runs with hooks turned off and outside the clone. `update` only starts a Git in a directory that `PATH` names by its absolute path. When only a relative `PATH` entry leads to Git, the command stops with exit code 2 before the first site.
+Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone. Git runs with hooks turned off and outside the clone, and only from a directory that `PATH` names by its absolute path.
 
 The pull request's description says which changed files are generated: the work order, the lockfile and the agent skills. It lists every other changed file by name. Review those like any other change.
 
