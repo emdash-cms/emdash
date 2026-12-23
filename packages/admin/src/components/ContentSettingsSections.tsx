@@ -58,8 +58,8 @@ export interface SettingsReveal {
 }
 
 /**
- * The tab chosen for `entry`, null until someone or a reveal picks one. A reveal's tab is open in
- * the same commit that brings the reveal, so what it holds can take focus right after.
+ * The tab chosen since `entry` opened, null until someone or a reveal picks one. A reveal's tab is
+ * open in the same commit that brings the reveal, so what it holds can take focus right after.
  */
 export function useSettingsTab(
 	entry: string,
@@ -70,9 +70,11 @@ export function useSettingsTab(
 	if (reveal && reveal.token !== openedToken) {
 		setOpenedToken(reveal.token);
 		setChoice({ entry, tab: editorTabOf(reveal.section) });
+	} else if (choice && choice.entry !== entry) {
+		setChoice(null);
 	}
 	const setTab = React.useCallback((tab: EditorTabId) => setChoice({ entry, tab }), [entry]);
-	return [choice?.entry === entry ? choice.tab : null, setTab];
+	return [choice?.tab ?? null, setTab];
 }
 
 /** These follow the body or fetch, so they wait for their first visit to mount. */
