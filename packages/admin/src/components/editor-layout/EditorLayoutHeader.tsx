@@ -101,6 +101,8 @@ export function EditorLayoutHeader({
 	const empty = useEmptyBlocks(headerRef, blocks);
 	const drawn = blocks.filter((block, index) => !empty.has(blockKey(block, index)));
 	const ruleIndex = headerRuleIndex(drawn.map((block) => block.kind));
+	// Undo and the roles people had belong to one entry, so its controls start over with another.
+	const { entryKey } = date;
 
 	const renderBlock = (block: HeaderBlock) => {
 		switch (block.kind) {
@@ -117,13 +119,17 @@ export function EditorLayoutHeader({
 									{renderField(row.field, "property")}
 								</React.Fragment>
 							) : (
-								<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} />
+								<TermsRow
+									key={`terms:${row.taxonomy}`}
+									taxonomy={row.taxonomy}
+									entryKey={entryKey}
+								/>
 							),
 						)}
 					</div>
 				);
 			case "terms":
-				return <HeaderTerms taxonomy={block.taxonomy} variant="line" />;
+				return <HeaderTerms key={entryKey} taxonomy={block.taxonomy} variant="line" />;
 			case "meta":
 				return (
 					<MetaLine parts={block.parts} bylines={bylines} date={date} bodyEditor={bodyEditor} />
@@ -172,7 +178,7 @@ function HeaderRule() {
 }
 
 /** A taxonomy among property rows: its label, then its terms. The row holds its place while they load. */
-function TermsRow({ taxonomy }: { taxonomy: string }) {
+function TermsRow({ taxonomy, entryKey }: { taxonomy: string; entryKey: string }) {
 	const { taxonomies, taxonomiesLoaded } = useEntryTaxonomies();
 	const label = taxonomies.find(({ name }) => name === taxonomy)?.label;
 	const labelId = React.useId();
@@ -185,7 +191,7 @@ function TermsRow({ taxonomy }: { taxonomy: string }) {
 				</span>
 			</div>
 			<div className={cn(PROPERTY_CONTROL_CELL, "flex min-h-8 items-center px-2 py-1")}>
-				<HeaderTerms taxonomy={taxonomy} variant="row" labelledBy={labelId} />
+				<HeaderTerms key={entryKey} taxonomy={taxonomy} variant="row" labelledBy={labelId} />
 			</div>
 		</div>
 	);
@@ -212,7 +218,7 @@ function MetaLine({
 	for (const part of parts) {
 		if (part === "bylines") {
 			if (bylines.canEdit || bylines.credits.length > 0 || bylines.inferred) {
-				items.push({ key: part, node: <HeaderBylines {...bylines} /> });
+				items.push({ key: part, node: <HeaderBylines key={date.entryKey} {...bylines} /> });
 			}
 		} else if (part === "publishedAt") {
 			items.push({ key: part, node: <HeaderDate {...date} /> });

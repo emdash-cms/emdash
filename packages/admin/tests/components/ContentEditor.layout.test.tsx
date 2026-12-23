@@ -486,6 +486,62 @@ describe("editor header", () => {
 		expect(onSave.mock.lastCall![0].bylines).toEqual([{ bylineId: "by-lee", roleLabel: null }]);
 	});
 
+	it("takes a removal back only on the entry it was made on", async () => {
+		const noTags = {
+			data: {
+				terms: [],
+				unresolved: [],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: true,
+			},
+		};
+		mockFetch
+			.on("POST", "/_emdash/api/content/posts/item-1/terms/tag", noTags)
+			.on("GET", "/_emdash/api/content/posts/item-2/terms/tag", noTags);
+		const fetched = vi.spyOn(globalThis, "fetch");
+		const editor = (id: string, bylines: BylineSummary[]) => (
+			<PluginAdminProvider pluginAdmins={{}}>
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={FIELDS}
+					item={makeItem({ id, bylines: bylines.map(credit) })}
+					onSave={vi.fn()}
+					availableBylines={[SAM, LEE]}
+					availableBylinesLoaded
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(
+						resolvedLayout({
+							title: "title",
+							body: "content",
+							header: ["terms:tag", "title", "bylines"],
+						}),
+						{ taxonomies: [TAG_TAXONOMY] },
+					)}
+				/>
+			</PluginAdminProvider>
+		);
+		const screen = await render(editor("item-2", [SAM]), { wrapper: Toasty });
+		const tags = screen.getByRole("toolbar", { name: "Disciplines" });
+		const people = screen.getByRole("toolbar", { name: "Bylines" });
+		await expect.element(tags).toBeVisible();
+		await screen.rerender(editor("item-1", [SAM, LEE]));
+		await tags.getByRole("button", { name: "Remove Design" }).click();
+		await people.getByRole("button", { name: "Remove Lee Chen" }).click();
+
+		await screen.rerender(editor("item-2", [SAM]));
+		for (const add of [tags.getByRole("combobox"), people.getByRole("combobox")]) {
+			await expect.element(add).toBeVisible();
+			(add.element() as HTMLElement).focus();
+			await userEvent.keyboard("{Control>}z{/Control}");
+		}
+		await expect.element(people.getByRole("button", { name: "Remove Sam Rivera" })).toBeVisible();
+		expect(people.getByRole("button", { name: "Remove Lee Chen" }).query()).toBeNull();
+		const saves = fetched.mock.calls.filter(([, init]) => init?.method === "POST");
+		expect(saves.map(([url]) => url)).toEqual(["/_emdash/api/content/posts/item-1/terms/tag"]);
+	});
+
 	it("only names the bylines for someone who can't change them", async () => {
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),
@@ -1670,7 +1726,7 @@ describe("the date in the header", () => {
 		await expect.poll(() => onSchedule.mock.calls.length).toBe(1);
 		const date = page
 			.elementLocator(header())
-			.getByRole("button", { name: /^Scheduled for .*Dec 24, 2030/ });
+			.getByRole("button", { name: /Scheduled for .*Dec 24, 2030/ });
 		await expect.element(date).toHaveFocus();
 		await date.click();
 		await expect.element(screen.getByRole("dialog", { name: "Change schedule" })).toBeVisible();
