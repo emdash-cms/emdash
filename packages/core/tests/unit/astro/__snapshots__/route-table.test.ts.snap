@@ -152,6 +152,9 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/admin/media-usage/work/retry  api/admin/media-usage/work/retry.ts
 /_emdash/api/admin/media-usage/activation  api/admin/media-usage/activation.ts
 /_emdash/api/admin/media-usage/progress  api/admin/media-usage/progress.ts
+/_emdash/api/admin/media-usage/status  api/admin/media-usage/status.ts
+/_emdash/api/admin/media-usage/collections/[slug]/reindex  api/admin/media-usage/collections/[slug]/reindex.ts
+/_emdash/api/admin/media-usage/collections/[slug]/retry  api/admin/media-usage/collections/[slug]/retry.ts
 /_emdash/api/admin/media-usage/collection-deletions  api/admin/media-usage/collection-deletions/index.ts
 /_emdash/api/admin/media-usage/collection-deletions/retry  api/admin/media-usage/collection-deletions/retry.ts
 /_emdash/api/import/probe  api/import/probe.ts
