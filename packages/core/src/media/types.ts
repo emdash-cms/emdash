@@ -292,7 +292,11 @@ export interface MediaValue {
 	/** Caption for display or attribution */
 	caption?: string;
 
-	/** Provider-specific data needed for embedding */
+	/**
+	 * Provider-specific data needed for embedding.
+	 * `preserveDescriptions: true` prevents provider filename/alt/caption backfill
+	 * during metadata refreshes, including the legacy `meta.caption` alias.
+	 */
 	meta?: Record<string, unknown>;
 }
 

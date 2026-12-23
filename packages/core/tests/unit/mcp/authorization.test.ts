@@ -1148,6 +1148,42 @@ describe("MCP Authorization", () => {
 			});
 		});
 
+		it("content_create and content_update pass the actor with source mcp", async () => {
+			const handlers = createMockHandlers(AUTHOR_USER_ID);
+			({ client, cleanup } = await setupMcpPair({
+				userId: AUTHOR_USER_ID,
+				userRole: Role.AUTHOR,
+				handlers,
+			}));
+			const actor = { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" };
+
+			const created = await client.callTool({
+				name: "content_create",
+				arguments: { collection: "post", data: { title: "New" } },
+			});
+			expect(created.isError).toBeFalsy();
+			expect(handlers.handleContentCreate).toHaveBeenCalledWith(
+				"post",
+				expect.objectContaining({ actor }),
+			);
+
+			const updated = await client.callTool({
+				name: "content_update",
+				arguments: {
+					collection: "post",
+					id: CONTENT_ID,
+					_rev: STUB_REV,
+					data: { title: "Edited" },
+				},
+			});
+			expect(updated.isError).toBeFalsy();
+			expect(handlers.handleContentUpdate).toHaveBeenCalledWith(
+				"post",
+				CONTENT_ID,
+				expect.objectContaining({ actor }),
+			);
+		});
+
 		it("content_update passes resolvedId (not slug) to handler", async () => {
 			const handlers = createMockHandlers(AUTHOR_USER_ID);
 			({ client, cleanup } = await setupMcpPair({

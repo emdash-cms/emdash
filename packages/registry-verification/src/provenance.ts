@@ -11,7 +11,7 @@ import { toSignedEntity, toTrustMaterial, Verifier } from "@sigstore/verify";
 import { compareDigestBytes, verifyMultihash } from "./checksum.js";
 import { verificationError } from "./errors.js";
 import type { VerificationResult } from "./errors.js";
-import { canonicalizeRepositoryUrl } from "./repository.js";
+import { canonicalizeRepositoryUrl, repositoryUrlsMatch } from "./repository.js";
 import trustedRootJson from "./trust-roots/sigstore-public-good-v1.json";
 
 const STATEMENT_TYPE = "https://in-toto.io/Statement/v1";
@@ -205,7 +205,10 @@ function validateStatement(
 	}
 	const workflow = requireObject(requireObject(buildDefinition.externalParameters).workflow);
 	const attestedRepository = requireRepository(requireString(workflow.repository));
-	if (attestedRepository !== referenceRepository || referenceRepository !== profileRepository) {
+	if (
+		!repositoryUrlsMatch(attestedRepository, referenceRepository) ||
+		!repositoryUrlsMatch(referenceRepository, profileRepository)
+	) {
 		throw new Error("Repository identity mismatch");
 	}
 
@@ -315,7 +318,7 @@ function validateSignerIdentity(
 		runnerEnvironment !== GITHUB_HOSTED_RUNNER ||
 		sourceDigest !== expected.commitSha ||
 		buildConfigDigest !== expected.commitSha ||
-		sourceRepository !== expected.repository ||
+		!repositoryUrlsMatch(sourceRepository, expected.repository) ||
 		sourceRef !== expected.workflowRef ||
 		repositoryId !== expected.repositoryId ||
 		invocationId !== expected.invocationId

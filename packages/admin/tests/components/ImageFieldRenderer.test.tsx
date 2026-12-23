@@ -133,6 +133,34 @@ vi.mock("../../src/components/MediaDetailPanel.js", () => ({
 				</button>
 				<button
 					type="button"
+					onClick={() =>
+						onItemRefreshed?.(
+							{
+								id: "featured-image",
+								filename: "library-original.jpg",
+								mimeType: "image/jpeg",
+								url: "/_emdash/api/media/file/featured-image.jpg",
+								storageKey: "featured-image.jpg",
+								size: 30_000,
+								width: 1200,
+								height: 800,
+								alt: "Library alt",
+								caption: "Library caption",
+								focalX: 0.6,
+								focalY: 0.4,
+								status: "ready",
+								authorId: "editor-1",
+								folderId: null,
+								createdAt: "2026-01-01T00:00:00.000Z",
+							},
+							{ focalX: 0.6, focalY: 0.4 },
+						)
+					}
+				>
+					Refresh focal point
+				</button>
+				<button
+					type="button"
 					onClick={() => {
 						onCroppedCopyCreated?.({
 							id: "cropped-image",
@@ -673,6 +701,134 @@ describe("ImageFieldRenderer", () => {
 			meta: { storageKey: "cropped.webp" },
 			darkVariant,
 		});
+	});
+
+	it.each([
+		{ name: "absent", descriptions: {} },
+		{ name: "explicit", descriptions: { alt: "Imported alt", caption: "Imported caption" } },
+		{ name: "empty", descriptions: { alt: "", caption: "" } },
+	])("preserves $name entry descriptions during a technical refresh", async ({ descriptions }) => {
+		const onChange = vi.fn();
+		const { alt: _libraryAlt, ...imageWithoutAlt } = selectedImage;
+		const screen = await render(
+			<ImageFieldRenderer
+				label="Image"
+				value={{
+					...imageWithoutAlt,
+					...descriptions,
+					filename: "imported-filename.jpg",
+					meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+				}}
+				onChange={onChange}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Edit asset" }).click();
+		await screen.getByRole("button", { name: "Refresh focal point" }).click();
+
+		const refreshed = onChange.mock.calls[0]?.[0];
+		expect(refreshed).toMatchObject({
+			id: selectedImage.id,
+			filename: "imported-filename.jpg",
+			focalX: 0.6,
+			focalY: 0.4,
+			meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+		});
+		expect(refreshed).not.toHaveProperty("meta.caption");
+		if (Object.hasOwn(descriptions, "alt"))
+			expect(refreshed).toHaveProperty("alt", descriptions.alt);
+		else expect(refreshed).not.toHaveProperty("alt");
+		if (Object.hasOwn(descriptions, "caption"))
+			expect(refreshed).toHaveProperty("caption", descriptions.caption);
+		else expect(refreshed).not.toHaveProperty("caption");
+	});
+
+	it("preserves marked entry descriptions and filename when using a cropped copy", async () => {
+		const onChange = vi.fn();
+		const screen = await render(
+			<ImageFieldRenderer
+				label="Image"
+				value={{
+					...selectedImage,
+					alt: "Imported alt",
+					caption: "Imported caption",
+					filename: "imported-filename.jpg",
+					meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+				}}
+				onChange={onChange}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Edit asset" }).click();
+		await screen.getByRole("button", { name: "Use cropped asset" }).click();
+
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({
+				id: "cropped-image",
+				alt: "Imported alt",
+				caption: "Imported caption",
+				filename: "imported-filename.jpg",
+				meta: { storageKey: "cropped.webp", preserveDescriptions: true },
+			}),
+		);
+		expect(onChange.mock.calls[0]?.[0]).not.toHaveProperty("meta.caption");
+	});
+
+	it("changes only the caption when a marked usage is edited explicitly", async () => {
+		const onChange = vi.fn();
+		const screen = await render(
+			<ImageFieldRenderer
+				label="Image"
+				value={{
+					...selectedImage,
+					alt: "Imported alt",
+					caption: "Old caption",
+					filename: "imported-filename.jpg",
+					meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+				}}
+				onChange={onChange}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Edit asset" }).click();
+		await screen.getByRole("button", { name: "Save caption" }).click();
+
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({
+				caption: "Saved caption",
+				alt: "Imported alt",
+				filename: "imported-filename.jpg",
+				meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+			}),
+		);
+		expect(onChange.mock.calls[0]?.[0]).not.toHaveProperty("meta.caption");
+	});
+
+	it("replaces a marked usage normally when a new image is picked", async () => {
+		const onChange = vi.fn();
+		const screen = await render(
+			<ImageFieldRenderer
+				label="Image"
+				value={{
+					...selectedImage,
+					alt: "Imported alt",
+					caption: "Imported caption",
+					filename: "imported-filename.jpg",
+					meta: { storageKey: "featured-image.jpg", preserveDescriptions: true },
+				}}
+				onChange={onChange}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Replace" }).click();
+		await screen.getByRole("button", { name: "Choose replacement" }).click();
+
+		expect(onChange).toHaveBeenCalledWith(
+			expect.objectContaining({
+				id: "replacement-image",
+				filename: "replacement.webp",
+				alt: "Replacement image",
+				caption: "Replacement caption",
+				meta: { storageKey: "replacement.webp" },
+			}),
+		);
+		expect(onChange.mock.calls[0]?.[0]).not.toHaveProperty("meta.preserveDescriptions");
 	});
 
 	it.each(["Per-use credit", ""])(
