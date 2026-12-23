@@ -11,16 +11,15 @@ export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.
 
 const LOOPBACK_IPV4_PATTERN = /^127(?:\.\d{1,3}){3}$/;
 
-/** Whether a browser treats the origin as secure: https, or http on this machine. */
+/**
+ * Whether nobody on the network can read a request to the origin: https, or http
+ * on this machine. A name that ends in `.localhost` doesn't count as this
+ * machine, because the system's resolver may ask DNS for it.
+ */
 export function isSecureOrigin(origin: URL): boolean {
 	if (origin.protocol === "https:") return true;
 	const host = origin.hostname;
-	return (
-		host === "localhost" ||
-		host.endsWith(".localhost") ||
-		host === "[::1]" ||
-		LOOPBACK_IPV4_PATTERN.test(host)
-	);
+	return host === "localhost" || host === "[::1]" || LOOPBACK_IPV4_PATTERN.test(host);
 }
 
 // A site chooses its own version and deployment ID. One that holds a control

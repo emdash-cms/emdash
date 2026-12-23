@@ -150,7 +150,7 @@ describe("withZoneFallback", () => {
 			},
 		);
 
-		await expect(fallback.fetch("http://bakery.localhost:4321/")).rejects.toBe(unknown);
+		await expect(fallback.fetch("http://localhost:4321/")).rejects.toBe(unknown);
 		expect(asked).toBe(0);
 	});
 });

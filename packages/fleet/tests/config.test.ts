@@ -799,7 +799,6 @@ describe("a site's url in the config", () => {
 	it.each([
 		"https://bakery.example.com",
 		"http://localhost:4321",
-		"http://bakery.localhost:4321",
 		"http://127.0.0.1:4321",
 		"http://127.0.0.2:4321",
 		"http://[::1]:4321",
@@ -810,6 +809,7 @@ describe("a site's url in the config", () => {
 	it.each([
 		"http://bakery.example.com",
 		"HTTP://bakery.example.com",
+		"http://bakery.localhost:4321",
 		"http://localhost.example.com",
 		"http://examplelocalhost",
 		"http://127.0.0.1.example.com",
