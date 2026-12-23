@@ -23,10 +23,8 @@ The guide covers creating a site, finishing a run that stopped, deploying a new 
 In the repository that holds the shared project, install `@emdash-cms/fleet` and `@emdash-cms/cloudflare`, which `fleet.config.ts` imports:
 
 ```sh
-pnpm add -D @emdash-cms/fleet @emdash-cms/cloudflare
+npm install --save-dev @emdash-cms/fleet @emdash-cms/cloudflare
 ```
-
-The commands on this page use `pnpm exec`, which runs the version installed in the repository.
 
 ## Write the site list
 
@@ -90,19 +88,19 @@ The link selects every account and zone you can manage. Limit **Account Resource
 1. Build the shared project. `provision` deploys the existing build and doesn't build it.
 
    ```sh
-   pnpm --dir site build
+   npm run build --prefix site
    ```
 
 2. Check what the command would do. `--dry-run` reads the account, changes nothing and prints each request it would send.
 
    ```sh
-   pnpm exec emdash-fleet provision bakery --admin owner@example.com --dry-run
+   npx emdash-fleet provision bakery --admin owner@example.com --dry-run
    ```
 
 3. Create the site.
 
    ```sh
-   pnpm exec emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
+   npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
    ```
 
    The command prints one line per step on stderr and ends with the site's status:
@@ -145,7 +143,7 @@ On a project that signs users in through [Cloudflare Access](/guides/authenticat
 
 `provision` generates the site's `EMDASH_ENCRYPTION_KEY` and uploads it with the first deploy. The key exists only as the Worker's secret, which can't be read back.
 
-To keep your own copy, generate the key with `pnpm --dir site exec emdash secrets generate`, store it in a variable of the site's own, and name that variable in the entry:
+To keep your own copy, generate the key with `npx emdash secrets generate`, store it in a variable of the site's own, and name that variable in the entry:
 
 ```ts title="fleet.config.ts"
 bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "BAKERY_ENCRYPTION_KEY" },
@@ -178,7 +176,7 @@ Run `provision <key>` again. The command finds what exists by name and continues
 `reconcile` does the same for several sites. It needs a selection: `--site <key>`, `--group <name>` or `--all`.
 
 ```sh
-pnpm exec emdash-fleet reconcile --all
+npx emdash-fleet reconcile --all
 ```
 
 `reconcile` finishes the sites that `provision` started, reports a site whose Cron Trigger or custom domain is missing, and lists resources under the fleet's name prefix that no entry names. It creates nothing for a site that `provision` didn't create.
@@ -188,7 +186,7 @@ A site with nothing missing stays as it is: `reconcile` applies no migrations an
 To delete the resources of a site nobody has used yet, run `reconcile --abandon`:
 
 ```sh
-pnpm exec emdash-fleet reconcile --abandon bakery
+npx emdash-fleet reconcile --abandon bakery
 ```
 
 The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the media storage, session store and other storage that the site's entry names under `resources`, because something else can use them, but it deletes the Worker and the database even when the entry names them. It refuses once the Admin has signed in or registered a passkey, or the site has another user, and when the database or the Worker under the site's name isn't the site's own. When it can't tell which other storage the site has, it deletes nothing: build the project first, or run `provision <key> --dry-run` to see the storage name that the provider refuses.
@@ -230,19 +228,19 @@ Setup applies the seed once. When a media file of the seed can't be uploaded, th
 1. Build the shared project. `deploy` deploys the existing build and doesn't build it.
 
    ```sh
-   pnpm --dir site build
+   npm run build --prefix site
    ```
 
 2. Check what the command would do. `--dry-run` changes nothing and names the migrations each site is missing.
 
    ```sh
-   pnpm exec emdash-fleet deploy --all --dry-run
+   npx emdash-fleet deploy --all --dry-run
    ```
 
 3. Deploy the build, two sites at a time.
 
    ```sh
-   pnpm exec emdash-fleet deploy --all --wave-size 2
+   npx emdash-fleet deploy --all --wave-size 2
    ```
 
    The command prints one line per step on stderr:
@@ -277,7 +275,7 @@ corner
 Pass the file with `--order`:
 
 ```sh
-pnpm exec emdash-fleet deploy --all --wave-size 2 --order deploy-order.txt
+npx emdash-fleet deploy --all --wave-size 2 --order deploy-order.txt
 ```
 
 The file changes the order only. It doesn't select sites, so a key outside the selection is ignored.
@@ -299,7 +297,7 @@ A site whose migration fails keeps its old deployment. So does a site whose data
 Check the database found by name, then run the command again with the ID from the message:
 
 ```sh
-pnpm exec emdash-fleet deploy --site bakery --accept-database 5f0c1f0e-0000-4000-8000-00000000000a
+npx emdash-fleet deploy --site bakery --accept-database 5f0c1f0e-0000-4000-8000-00000000000a
 ```
 
 The deploy binds the site to that database. `deploy` doesn't accept a database in which setup never finished, or one that has no user: the site would go public on its domain with setup open, and the first visitor could become its Admin.
@@ -309,7 +307,7 @@ The deploy binds the site to that database. `deploy` doesn't accept a database i
 Add the site's entry to `fleet.config.ts`, then check it:
 
 ```sh
-pnpm exec emdash-fleet adopt bakery
+npx emdash-fleet adopt bakery
 ```
 
 `adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
@@ -332,7 +330,7 @@ A site in the `repo` layout has its own repository. `provision` creates that rep
 ### Prerequisites for a `repo` site
 
 - Git and the template's package manager on the machine that runs `provision`.
-- A template for an EmDash site on Cloudflare. It needs one deployment config: a `cloudflare.config.ts`, or a `wrangler.jsonc` or `wrangler.json` without `env` sections. It also needs a `build` script, and either a lockfile or a `packageManager` field in its `package.json`. The templates that `pnpm create emdash` offers for Cloudflare fit. For a template of your own, see [The template's deployment config](#the-templates-deployment-config).
+- A template for an EmDash site on Cloudflare. It needs one deployment config: a `cloudflare.config.ts`, or a `wrangler.jsonc` or `wrangler.json` without `env` sections. It also needs a `build` script, and either a lockfile or a `packageManager` field in its `package.json`. The templates that `npm create emdash` offers for Cloudflare fit. For a template of your own, see [The template's deployment config](#the-templates-deployment-config).
 - A token for the Git host that can create the repository and push to it. See [Create the GitHub token](#create-the-github-token).
 
 ### Add the site to the site list
@@ -377,13 +375,13 @@ The template has to install the `emdash` release that `@emdash-cms/fleet` depend
 1. Check what the command would do. `--dry-run` changes nothing, and names the commit of the template it would download.
 
    ```sh
-   pnpm exec emdash-fleet provision harbour --admin owner@example.com --dry-run
+   npx emdash-fleet provision harbour --admin owner@example.com --dry-run
    ```
 
 2. Create the site.
 
    ```sh
-   pnpm exec emdash-fleet provision harbour --admin owner@example.com --title "Harbour Cafe"
+   npx emdash-fleet provision harbour --admin owner@example.com --title "Harbour Cafe"
    ```
 
    The command prints one line per step on stderr:
@@ -583,13 +581,13 @@ A fine-grained personal access token can't read the check runs of GitHub Actions
 1. Check that each site answers and that its repository is found:
 
    ```sh
-   pnpm exec emdash-fleet adopt harbour
+   npx emdash-fleet adopt harbour
    ```
 
 2. Update a first group of sites and wait for them:
 
    ```sh
-   pnpm exec emdash-fleet update --group early
+   npx emdash-fleet update --group early
    ```
 
    The command prints one line per step on stderr:
@@ -611,7 +609,7 @@ A fine-grained personal access token can't read the check runs of GitHub Actions
 4. Update the remaining sites, three at a time:
 
    ```sh
-   pnpm exec emdash-fleet update --all --wave-size 3
+   npx emdash-fleet update --all --wave-size 3
    ```
 
    A site that already runs the release is done without a pull request.
@@ -627,7 +625,7 @@ Each run updates every site to one version: the `emdash` release that the `lates
 When a person reviews every update, a run that waits for each wave would wait for the reviews. Pass `--no-wait` to open the pull requests and exit:
 
 ```sh
-pnpm exec emdash-fleet update --all --wave-size 5 --no-wait
+npx emdash-fleet update --all --wave-size 5 --no-wait
 ```
 
 The command reads each site and its pull request once. A site that doesn't run the release yet reports `waiting` with the reason: review, failing checks, or a merged pull request that isn't deployed yet. A waiting site doesn't hold back the next wave, and the command exits with code 0 unless a site failed.
@@ -667,7 +665,7 @@ A package manager reads the directories above a checkout, and a file another use
 A repository that installs from a private registry needs that registry's token. Name the variable to pass on:
 
 ```sh
-pnpm exec emdash-fleet update --all --pass-env NPM_TOKEN
+npx emdash-fleet update --all --pass-env NPM_TOKEN
 ```
 
 The command stops before it changes anything when the variable isn't set, or when its value holds a line break or another control character. A passed value is one line, so a private key can't be passed this way.
@@ -715,14 +713,14 @@ The site's line names the reason, and `--json` adds an error code:
 
 `remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
 
-The export needs an EmDash API token for the site with the `transfer:export` scope. Run `pnpm --dir site exec emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
+The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
 
 <Steps>
 
 1. Remove the site. `--out` names the directory for the export, which is written as `<key>.emdash`.
 
    ```sh
-   pnpm exec emdash-fleet remove bakery --out ./exports
+   npx emdash-fleet remove bakery --out ./exports
    ```
 
 2. Store the export where you keep backups.
@@ -759,7 +757,7 @@ The export holds what the running site serves, and the removal is recorded in th
 `reconcile --restore` puts a removed site back into service, as long as its Worker, database and entry still exist:
 
 ```sh
-pnpm exec emdash-fleet reconcile --site bakery --restore
+npx emdash-fleet reconcile --site bakery --restore
 ```
 
 The command sets the Cron Trigger, attaches the custom domain, and then takes the removal out of the site's database. It deploys nothing. To bring the site to the current build, run `deploy --site bakery` afterwards.
