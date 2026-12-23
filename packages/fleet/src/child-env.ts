@@ -2,6 +2,8 @@ import type { LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { absolutePath } from "./process.js";
+import { trimHttpWhitespace } from "./site-http.js";
+import { hasControlCharacters } from "./terminal.js";
 
 /**
  * What a process that runs a repository's code may see: where programs and
@@ -139,8 +141,10 @@ export function credentialVariables(fleet: LoadedFleet): Set<string> {
 
 /**
  * The variables an operator passes on to installs and `upgrade-emdash` by
- * name, such as a private registry's token. Stops at a variable that holds one
- * of the fleet's own credentials.
+ * name, such as a private registry's token, each without the whitespace at its
+ * ends. Stops at a variable that holds one of the fleet's own credentials, and
+ * at a value with a line break or another control character inside: a tool
+ * prints such a value in a form the redactor doesn't know.
  */
 export function passedVariables(
 	fleet: LoadedFleet,
@@ -163,7 +167,14 @@ export function passedVariables(
 				`--pass-env ${name}: ${name} isn't set in the environment or in an env file.`,
 			);
 		}
-		passed[name] = value;
+		const line = trimHttpWhitespace(value);
+		if (hasControlCharacters(line)) {
+			throw new FleetUsageError(
+				"OPTION_INVALID",
+				`--pass-env ${name}: ${name} holds a line break or another control character. A passed value is one line: check it, and its quotes if it comes from an env file.`,
+			);
+		}
+		passed[name] = line;
 	}
 	return passed;
 }

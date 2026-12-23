@@ -1708,6 +1708,51 @@ describe("update: the code of a site's repository", () => {
 		expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
 	});
 
+	it.each([
+		["a line break", "registry-token-1f4a\nSECOND=madeup-7c2e"],
+		[
+			"the markers of a paste",
+			`${String.fromCharCode(27)}[200~registry-token-1f4a7d9b88${String.fromCharCode(27)}[201~`,
+		],
+		["a bell", `registry-token-1f4a${String.fromCharCode(7)}7d9b88`],
+		["a zero byte", `registry-token-1f4a${String.fromCharCode(0)}7d9b88`],
+	])(
+		"stops before the first site when a variable named with passEnv holds %s, and doesn't quote it",
+		async (_case, value) => {
+			const test = await oneSite();
+
+			const error = await run(test, {
+				passEnv: ["NPM_TOKEN"],
+				env: { ...test.env, NPM_TOKEN: value },
+			}).then(
+				() => undefined,
+				(thrown: unknown) => thrown,
+			);
+
+			expect(error).toBeInstanceOf(FleetUsageError);
+			expect(error).toMatchObject({ code: "OPTION_INVALID" });
+			expect((error as Error).message).toContain("--pass-env NPM_TOKEN: NPM_TOKEN holds");
+			expect((error as Error).message).not.toContain("registry-token");
+			expect((error as Error).message).not.toContain("madeup");
+			expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
+		},
+	);
+
+	it("passes a variable on without the line break at the end of its value", async () => {
+		const test = await oneSite({ postinstall: dumpEnv(join(root, "install-env.json")) });
+
+		await run(test, {
+			noWait: true,
+			passEnv: ["NPM_TOKEN"],
+			env: { ...test.env, NPM_TOKEN: "registry-token-1f4a7d9b88\r\n" },
+		});
+
+		expect(JSON.parse(await readFile(join(root, "install-env.json"), "utf8")).NPM_TOKEN).toBe(
+			"registry-token-1f4a7d9b88",
+		);
+		expect((await registry.calls())[0]?.env.NPM_TOKEN).toBe("registry-token-1f4a7d9b88");
+	});
+
 	it("keeps a passed variable's value out of the output", async () => {
 		const test = await oneSite({
 			postinstall: `console.error("registry said no to " + process.env.NPM_TOKEN);\nprocess.exit(1);\n`,

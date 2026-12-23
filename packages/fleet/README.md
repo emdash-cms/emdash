@@ -355,7 +355,7 @@ Update pull requests can't go to a branch named `emdash-update`.
 
 #### Code that `update` runs
 
-The install and `upgrade-emdash` run each repository's install scripts and dependencies on the machine that runs the command. Those processes get the variables a package manager needs, such as `PATH`, `HOME` and the proxy settings, and none of the fleet's tokens or the rest of the environment. `--pass-env` adds one variable by name. The command stops with exit code 2 before the first site when that variable isn't set, or when it's a variable the fleet reads one of its own credentials from, such as `GITHUB_TOKEN`.
+The install and `upgrade-emdash` run each repository's install scripts and dependencies on the machine that runs the command. Those processes get the variables a package manager needs, such as `PATH`, `HOME` and the proxy settings, and none of the fleet's tokens or the rest of the environment. `--pass-env` adds one variable by name, without the whitespace at the ends of its value. The command stops with exit code 2 before the first site when that variable isn't set, when its value holds a line break or another control character, or when it's a variable the fleet reads one of its own credentials from, such as `GITHUB_TOKEN`. A passed value is one line, so a private key can't be passed this way.
 
 That isn't isolation. The code runs as your user and can read what your user can read, such as the `.env` file beside the config and the files in your home directory. Run `update` only for repositories whose code you would run in your own CI. Where someone else can push to a site's repository, run `update` for one site per CI job, with a token for that one repository.
 
