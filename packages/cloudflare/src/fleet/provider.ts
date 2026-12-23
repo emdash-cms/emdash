@@ -90,6 +90,7 @@ const WRANGLER_OUTPUT_TAIL = 12;
 const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
 const D1_QUERY_TIMEOUT_MS = 30_000;
 const SECRETS_FILE_PATTERN = /^\.secrets-.+\.json$/;
+const WRANGLER_ENV_FILE = "wrangler.env";
 const STOP_SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 
 export interface CloudflareFleetOptions {
@@ -905,13 +906,15 @@ class CloudflareProvider implements FleetProvider {
 		const hasSecrets = secrets !== undefined && Object.keys(secrets).length > 0;
 		const secretsDir = this.#siteDir(site);
 		const secretsPath = join(secretsDir, `.secrets-${randomUUID()}.json`);
+		const envFile = join(secretsDir, WRANGLER_ENV_FILE);
 		// Outside a terminal, cf stops when the Worker was last changed through the
 		// API, which the schedule and domain steps may count as, unless it gets --force.
-		// Wrangler takes CLOUDFLARE_ENV, also from the project's `.env`, as an environment
-		// that deploys another Worker, unless --env names the config's top level.
+		// Wrangler takes CLOUDFLARE_ENV as an environment that deploys another Worker,
+		// unless --env names the config's top level. --env-file replaces the project's
+		// `.env` files, which Wrangler reads for every variable left unset or empty.
 		const args = prebuilt
 			? ["deploy", "--prebuilt", "--no-provision", "--force"]
-			: ["deploy", "--config", configPath, "--env", ""];
+			: ["deploy", "--config", configPath, "--env", "", "--env-file", envFile];
 		if (hasSecrets) args.push("--secrets-file", secretsPath);
 		if (this.#run.dryRun) {
 			this.#run.log(
@@ -959,6 +962,10 @@ class CloudflareProvider implements FleetProvider {
 					signal: running.signal,
 				});
 			} else {
+				// Node, which runs Wrangler, exits when the file is missing, and a file
+				// that a killed run left behind may hold anything.
+				await rm(envFile, { force: true });
+				await writeFile(envFile, "", { flag: "wx" });
 				await this.#dependencies.runWrangler({
 					args,
 					cwd: projectDir,
@@ -989,6 +996,7 @@ class CloudflareProvider implements FleetProvider {
 			);
 		} finally {
 			await rm(secretsPath, { force: true });
+			await rm(envFile, { force: true });
 			for (const signal of STOP_SIGNALS) process.removeListener(signal, stopOnSignal);
 		}
 
