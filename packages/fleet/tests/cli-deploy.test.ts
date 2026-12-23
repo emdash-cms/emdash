@@ -160,6 +160,14 @@ describe("emdash-fleet deploy", { timeout: 30_000 }, () => {
 		[["deploy", "--all", "--timeout", "5x"], "--timeout takes seconds, minutes or hours"],
 		[["deploy", "--all", "--order", "missing.txt"], "Couldn't read "],
 		[["deploy", "--all", "--waves", "2"], "Unknown option '--waves'"],
+		[
+			["deploy", "--all", "--no-dry-run", "--dry-run"],
+			"Options '--no-dry-run' and '--dry-run' can't be combined",
+		],
+		[
+			["deploy", "--all", "--dry-run", "--no-dry-run"],
+			"Options '--dry-run' and '--no-dry-run' can't be combined",
+		],
 	])("stops with exit code 2 for %j", async (args, message) => {
 		const before = fleet.platformText();
 

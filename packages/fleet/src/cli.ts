@@ -808,6 +808,7 @@ const main = defineCommand({
 
 // citty ignores options a command doesn't declare, so a mistyped one would run
 // the command without it, and it keeps only the last value of a repeated option.
+// It also reads `--no-dry-run --dry-run` as no dry run, whatever the order.
 async function parseOptions(
 	command: CommandDef,
 	rawArgs: string[],
@@ -826,12 +827,22 @@ async function parseOptions(
 				: { type: "string", multiple: REPEATABLE_OPTIONS.has(name) };
 	}
 	try {
-		const { values, positionals } = parseArgs({
+		const { values, positionals, tokens } = parseArgs({
 			args: rawArgs,
 			options,
 			allowNegative: true,
 			allowPositionals: positional.length > 0,
+			tokens: true,
 		});
+		const given = new Map<string, string>();
+		for (const token of tokens) {
+			if (token.kind !== "option" || options[token.name]?.type !== "boolean") continue;
+			const earlier = given.get(token.name) ?? token.rawName;
+			if (earlier !== token.rawName) {
+				return { problem: `Options '${earlier}' and '${token.rawName}' can't be combined` };
+			}
+			given.set(token.name, token.rawName);
+		}
 		const empty = Object.keys(values).find((name) => [values[name]].flat().includes(""));
 		if (empty !== undefined) return { problem: `Option '--${empty}' needs a value` };
 		if (positionals.length < positional.length) {
