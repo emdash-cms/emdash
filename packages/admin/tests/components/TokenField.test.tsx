@@ -783,6 +783,22 @@ describe("TokenField", () => {
 		await expect.poll(chipLabels).toEqual(["Banana split"]);
 	});
 
+	it("picks nobody with Enter when the search fails under the row that creates", async () => {
+		const search = { query: "ban", onQueryChange: () => {}, onRetry: () => {} };
+		const create = creating(vi.fn());
+		const field = (status: "idle" | "error") => (
+			<Field create={create} search={{ ...search, status }} options={[FRUIT[2]!]} />
+		);
+		const screen = await render(field("idle"));
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowUp}");
+		await expect.poll(() => highlighted(screen)).toBe("Create “ban”");
+		await screen.rerender(field("error"));
+		await expect.poll(optionLabels).toEqual(["Banana"]);
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual([]);
+	});
+
 	it("shows a failed create in a toast once the menu is closed", async () => {
 		let fail = (_error: Error) => {};
 		const create = creating(

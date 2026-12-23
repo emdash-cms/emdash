@@ -150,6 +150,15 @@ describe("a chip dragged with the mouse", () => {
 		await expect.poll(order).toEqual(["Li Na", "Bartholomew Fitzgerald", "Noor Haddad", "Jo"]);
 	});
 
+	it("lands in the last line when it drops under it", async () => {
+		await render(<Row variant="person" sortable />, { wrapper: Toasty });
+		box().style.width = "260px";
+		const [from, to] = [chips()[1]!, chips()[2]!].map((chip) => chip.getBoundingClientRect());
+		expect(to!.top).toBeGreaterThan(from!.bottom);
+		await drag("Li Na", 0, to!.bottom + 30 - from!.top);
+		await expect.poll(order).toEqual(["Noor Haddad", "Bartholomew Fitzgerald", "Li Na", "Jo"]);
+	});
+
 	it("stays when it hardly moves above a wide one in the next line", async () => {
 		const names = [
 			"Bartholomew Fitzgerald",

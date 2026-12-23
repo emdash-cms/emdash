@@ -6,7 +6,6 @@ import {
 	KeyboardSensor,
 	type Modifier,
 	MouseSensor,
-	pointerWithin,
 	TouchSensor,
 	useSensor,
 	useSensors,
@@ -356,20 +355,29 @@ const restrictToRows: Modifier = ({ activeNodeRect, containerNodeRect, transform
 	};
 };
 
+/** How far `at` is outside the space between two edges. */
+const outside = (from: number, to: number, at: number) => Math.max(from - at, at - to, 0);
+
 /**
- * Finds the chip under the pointer. Chips differ in width, so the one with the nearest middle can be
- * in another line, or be the dragged chip's own old place. That one counts only between chips, and
- * within the pointer's line if it's on one. The arrow keys have no pointer and go by it alone.
+ * Finds the chip under the pointer, or the nearest one in the line nearest to it. Chips differ in
+ * width, so the one with the nearest middle can be in another line. On the dragged chip's own old
+ * place, the middles of its line decide, so a wide chip moves before the pointer has left it.
  */
 const underPointer: CollisionDetection = (args) => {
-	const others = pointerWithin(args).filter(({ id }) => id !== args.active.id);
-	if (others.length > 0) return others;
-	const y = args.pointerCoordinates?.y;
-	const line = args.droppableContainers.filter(({ id }) => {
-		const rect = args.droppableRects.get(id);
-		return y !== undefined && rect !== undefined && rect.top <= y && y <= rect.bottom;
+	const { active, droppableContainers, droppableRects, pointerCoordinates: pointer } = args;
+	// The arrow keys have none.
+	if (!pointer) return closestCenter(args);
+	const places = droppableContainers.flatMap((container) => {
+		const rect = droppableRects.get(container.id);
+		if (!rect) return [];
+		const x = outside(rect.left, rect.right, pointer.x);
+		return [{ container, top: rect.top, x, y: outside(rect.top, rect.bottom, pointer.y) }];
 	});
-	return closestCenter(line.length > 0 ? { ...args, droppableContainers: line } : args);
+	const nearest = places.toSorted((a, b) => a.y - b.y || a.x - b.x)[0];
+	if (!nearest) return [];
+	if (nearest.container.id !== active.id) return [{ id: nearest.container.id }];
+	const line = places.filter(({ top }) => top === nearest.top);
+	return closestCenter({ ...args, droppableContainers: line.map(({ container }) => container) });
 };
 
 /** A chip on the move. From pick-up to drop, the arrow keys move it instead of the focus. */

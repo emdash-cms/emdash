@@ -419,8 +419,8 @@ function EditableTokens({
 		const row = [...rows].find((element) => element.dataset.tokenRow === chosen);
 		if (!row) {
 			resetRows();
-			// What it would have created is among the matches by now.
-			if (chosen === CREATE) startRef.current = "first";
+			// What it would have created is among the matches by now, unless the search is out.
+			if (chosen === CREATE && settled) startRef.current = "first";
 			return;
 		}
 		const enter = enterRef.current;
@@ -1096,15 +1096,17 @@ function EditableTokens({
 										className={LAYER_MENU_WORDS}
 										style={waiting ? { minHeight: listHeight } : undefined}
 									>
-										{waiting
-											? t`Loading…`
-											: isBeingAdded
-												? t`Adding…`
-												: needle
-													? t`No matches`
-													: create?.length
-														? t`Type a name to create one`
-														: t`Nothing to choose from yet`}
+										<bdi>
+											{waiting
+												? t`Loading…`
+												: isBeingAdded
+													? t`Adding…`
+													: needle
+														? t`No matches`
+														: create?.length
+															? t`Type a name to create one`
+															: t`Nothing to choose from yet`}
+										</bdi>
 									</p>
 								)}
 							</ComboboxPrimitive.Empty>
@@ -1188,7 +1190,11 @@ function EditableTokens({
 										{failures.map(({ key, title, detail }) => (
 											<span key={key}>
 												<bdi>{title}</bdi>
-												{detail && <span className="block text-kumo-subtle">{detail}</span>}
+												{detail && (
+													<span className="block text-kumo-subtle">
+														<bdi>{detail}</bdi>
+													</span>
+												)}
 											</span>
 										))}
 									</span>
