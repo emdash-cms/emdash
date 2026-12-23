@@ -413,6 +413,20 @@ describe("BylineCreditsEditor", () => {
 		await expect.element(added("Minna Virtanen")).toHaveFocus();
 	});
 
+	it("shows each person's picture, or their initials without one", async () => {
+		const mina = makeByline({ avatarMediaId: "media-1", avatarStorageKey: "mina.png" });
+		const guest = makeByline({ id: "guest", slug: "guest", displayName: "Guest Contributor" });
+		const screen = await renderControlled({ bylines: [mina, guest] });
+		await screen.getByRole("button", { name: "Choose bylines" }).click();
+		const picture = (name: string) =>
+			screen
+				.getByRole("button", { name: `Add ${name}` })
+				.element()
+				.querySelector("img");
+		expect(picture("Mina Patel")?.src).toContain("mina.png");
+		expect(picture("Guest Contributor")).toBeNull();
+	});
+
 	it("adds the person the pointer moved to after the arrow keys", async () => {
 		const mina = makeByline();
 		const minna = makeByline({ id: "minna", slug: "minna", displayName: "Minna Virtanen" });
