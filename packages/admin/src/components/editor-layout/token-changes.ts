@@ -116,15 +116,6 @@ export function useTokenChanges({
 	const failed = useStableCallback(onAddFailed);
 	const answerTo = useStableCallback(lookUp);
 
-	// Closing or reloading the tab would lose these names without a word, so it asks first.
-	const adding = pending.length > 0;
-	React.useEffect(() => {
-		if (!adding) return;
-		const ask = (event: BeforeUnloadEvent) => event.preventDefault();
-		window.addEventListener("beforeunload", ask);
-		return () => window.removeEventListener("beforeunload", ask);
-	}, [adding]);
-
 	const hide = (entry: Pending) =>
 		setPending((shown) =>
 			shown.includes(entry) ? shown.filter((other) => other !== entry) : shown,
@@ -233,12 +224,19 @@ export function useTokenChanges({
 		}
 	};
 
+	/** Closing or reloading the tab would lose the names on their way without a word, so it asks first. */
+	const askBeforeUnload = (event: BeforeUnloadEvent) => {
+		const waiting = [runningRef.current, ...queueRef.current];
+		if (waiting.some((entry) => entry && !entry.dropped)) event.preventDefault();
+	};
+
 	/**
 	 * Looks up and creates what's waiting, one at a time so the chips keep the order they were typed
-	 * in. Creating goes on after the control unmounts.
+	 * in. It goes on after the control unmounts.
 	 */
 	const run = async () => {
 		if (runningRef.current) return;
+		window.addEventListener("beforeunload", askBeforeUnload);
 		for (let next = queueRef.current.shift(); next; next = queueRef.current.shift()) {
 			const entry = next;
 			runningRef.current = entry;
@@ -267,6 +265,7 @@ export function useTokenChanges({
 			runningRef.current = null;
 			hide(entry);
 		}
+		window.removeEventListener("beforeunload", askBeforeUnload);
 	};
 
 	/** Adds values as one step. */
