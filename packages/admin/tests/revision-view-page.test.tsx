@@ -336,6 +336,7 @@ async function renderEditPage(seed?: (queryClient: QueryClient) => void) {
 	await expect
 		.element(screen.getByRole("textbox", { name: "Title", exact: true }))
 		.toHaveValue("Draft title");
+	await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
 	return Object.assign(screen, { queryClient });
 }
 

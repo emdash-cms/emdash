@@ -142,17 +142,18 @@ export function RevisionList({ list, loadingOlder }: RevisionListProps) {
 		(view.listLimit !== REVISION_LIST_LIMIT_ALL || loadingOlder);
 
 	return (
-		<div ref={rootRef} className="pt-2">
+		// Rows reach past the text edge by their own padding, so what's in them lines up with it.
+		<div ref={rootRef} className="-mx-2">
 			{groups.map((group) => {
 				const headingId = `${headingIdPrefix}-${group.id}`;
 				return (
 					<React.Fragment key={group.id}>
-						<h4
+						<h3
 							id={headingId}
-							className="px-3 pt-3.5 pb-1 text-xs leading-4 font-medium text-kumo-subtle first:pt-0"
+							className="px-2 pt-3 pb-1 text-xs leading-5 font-medium text-kumo-subtle first:pt-0"
 						>
 							{group.label}
-						</h4>
+						</h3>
 						<ul aria-labelledby={headingId} className="grid grid-cols-1 gap-0.5">
 							{group.items.map((item, index) => (
 								<VersionRow
@@ -181,7 +182,7 @@ export function RevisionList({ list, loadingOlder }: RevisionListProps) {
 					type="button"
 					variant="ghost"
 					size="sm"
-					className="ms-0.5 mt-2"
+					className="mt-2"
 					loading={loadingOlder}
 					onClick={() => {
 						focusRowAfterLoad.current = visibleCount;

@@ -379,6 +379,12 @@ function patchCurrent(draft: ContentEditorDraft, operations: EditorDraftPatchOpe
 
 const RETIRED = { revision: "", readOnly: true, fields: {}, fieldDefinitions: [] };
 
+type TrustedScreen = Awaited<ReturnType<typeof renderTrusted>>["screen"];
+
+async function openSeo(screen: TrustedScreen) {
+	await screen.getByRole("tab", { name: "SEO", exact: true }).click();
+}
+
 function openBlockSidebar() {
 	const blockPanel = {
 		type: "image",
@@ -449,6 +455,7 @@ describe("trusted panel draft access", () => {
 			item: makeItem({ seo: seoOf("Saved SEO title") }),
 		});
 
+		await openSeo(screen);
 		await screen.getByLabelText("Meta Description").fill("Typed description");
 
 		expect(currentDraft().get().fields).toMatchObject({
@@ -488,6 +495,7 @@ describe("trusted panel draft access", () => {
 		vi.useFakeTimers();
 		const onSeoChange = vi.fn();
 		const { screen, props } = await renderTrusted({ hasSeo: true, onSeoChange });
+		await openSeo(screen);
 		const draft = currentDraft();
 
 		expect(
@@ -527,6 +535,7 @@ describe("trusted panel draft access", () => {
 		await expect.element(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
 
 		richText.props?.onBlockSidebarClose?.(blockPanel);
+		await openSeo(screen);
 		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		expect(onSeoChange).toHaveBeenCalledTimes(1);
@@ -548,6 +557,7 @@ describe("trusted panel draft access", () => {
 
 		expect(onSeoChange).toHaveBeenCalledExactlyOnceWith({ title: "Hola" });
 		await expect.element(screen.getByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+		await openSeo(screen);
 		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
 		expect(richTextContent("body")).toBe("Hola body");
 		await new Promise((resolve) => setTimeout(resolve, 700));
@@ -574,6 +584,7 @@ describe("trusted panel draft access", () => {
 		expect(currentDraft().get().fields["seo.title"]).toBe("Newer SEO title");
 
 		richText.props?.onBlockSidebarClose?.(blockPanel);
+		await openSeo(screen);
 		await expect
 			.element(screen.getByLabelText("SEO Title", { exact: true }))
 			.toHaveValue("Newer SEO title");
@@ -604,6 +615,7 @@ describe("trusted panel draft access", () => {
 		expect(currentDraft().get().fields["seo.title"]).toBe("Hola");
 
 		richText.props?.onBlockSidebarClose?.(blockPanel);
+		await openSeo(screen);
 		await expect.element(screen.getByLabelText("SEO Title", { exact: true })).toHaveValue("Hola");
 	});
 
@@ -611,12 +623,13 @@ describe("trusted panel draft access", () => {
 		const { screen } = await renderTrusted({ hasSeo: true, onSeoChange: vi.fn() });
 		const draft = currentDraft();
 
-		for (const [label, text] of [
-			["Slug", "edited-slug"],
-			["SEO Title", "Edited SEO title"],
-			["Meta Description", "Edited description"],
+		for (const [tab, label, text] of [
+			["Details", "Slug", "edited-slug"],
+			["SEO", "SEO Title", "Edited SEO title"],
+			["SEO", "Meta Description", "Edited description"],
 		] as const) {
 			const { revision } = draft.get();
+			await screen.getByRole("tab", { name: tab, exact: true }).click();
 			await screen.getByLabelText(label, { exact: true }).fill(text);
 			expect(
 				draft.patch([{ op: "set", field: "title", value: "Late" }], { expectedRevision: revision }),
@@ -833,6 +846,7 @@ describe("trusted panel draft access", () => {
 		const draft = currentDraft();
 		const operation: EditorDraftPatchOperation[] = [{ op: "set", field: "title", value: "Hola" }];
 
+		await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
 		await screen.getByRole("button", { name: "View rev-old" }).click();
 		await expect.element(screen.getByRole("button", { name: "Back to editing" })).toBeVisible();
 		expect(draft.get().readOnly).toBe(true);

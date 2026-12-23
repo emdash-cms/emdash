@@ -7,7 +7,6 @@ import type { Locator, Page } from "@playwright/test";
 
 import { test, expect, type AdminPage } from "../fixtures";
 
-const REVISIONS_TRIGGER = /^Revisions/;
 const VERSION_VIEW = /^Version from /;
 const RESTORED_CURRENT_ROW = /, Current version, Dev Admin, Restored from \u2068?.+\u2069?$/u;
 const PUBLISHED_ROW = /, Published, Dev Admin$/;
@@ -55,8 +54,8 @@ function changeList(page: Page): Locator {
 	return page.getByRole("list", { name: "Changes in this version" });
 }
 
-async function expandRevisions(scope: Page | Locator): Promise<Locator> {
-	await scope.getByRole("button", { name: REVISIONS_TRIGGER }).click();
+async function openRevisions(scope: Page | Locator): Promise<Locator> {
+	await scope.getByRole("tab", { name: "Revisions", exact: true }).click();
 	const rows = scope.locator("[data-revision-row]");
 	await expect(rows).toHaveCount(3);
 	return rows;
@@ -143,7 +142,7 @@ test.describe("Revisions", () => {
 		page,
 	}) => {
 		await openEditor(admin);
-		const rows = await expandRevisions(page);
+		const rows = await openRevisions(page);
 		await rows.nth(1).click();
 
 		const canvas = versionView(page);
@@ -175,7 +174,7 @@ test.describe("Revisions", () => {
 
 	test("clicking a change scrolls to it and focuses it", async ({ admin, page }) => {
 		await openEditor(admin);
-		const rows = await expandRevisions(page);
+		const rows = await openRevisions(page);
 		await rows.nth(1).click();
 
 		const canvas = versionView(page);
@@ -206,7 +205,7 @@ test.describe("Revisions", () => {
 		const titleInput = page.locator("#field-title");
 		await titleInput.fill("Unsaved title edit");
 
-		const rows = await expandRevisions(page);
+		const rows = await openRevisions(page);
 		await rows.nth(1).click();
 		const canvas = versionView(page);
 		await expect(canvas).toBeVisible();
@@ -220,7 +219,7 @@ test.describe("Revisions", () => {
 
 	test("restoring a version makes it the current draft", async ({ admin, page }) => {
 		await openEditor(admin);
-		const rows = await expandRevisions(page);
+		const rows = await openRevisions(page);
 		await rows.nth(1).click();
 		const canvas = versionView(page);
 		await expect(canvas).toBeVisible();
@@ -264,7 +263,7 @@ test.describe("Revisions", () => {
 		await page.getByRole("button", { name: "Show settings", exact: true }).click();
 		const sheet = page.getByRole("navigation", { name: "Settings" });
 		await expect(sheet).toBeVisible();
-		const rows = await expandRevisions(sheet);
+		const rows = await openRevisions(sheet);
 		await rows.nth(0).click();
 		await expect(sheet).toBeHidden();
 

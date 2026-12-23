@@ -592,6 +592,8 @@ describe("header rhythm", () => {
 				resolvedLayout({ title: "title", body: "content", header: items }),
 				{ item: makeItem({ data: { title: "My Post", content: [] } }) },
 			);
+			// The outline shows the same reading time, so it says when the first word was counted.
+			await screen.getByRole("tab", { name: "Outline", exact: true }).click();
 			await screen.getByRole("textbox", { name: "Title" }).click();
 			await userEvent.keyboard("{Enter}");
 			await expect.poll(() => document.activeElement?.closest(".ProseMirror")).not.toBeNull();
@@ -887,6 +889,99 @@ describe("personal sidebar layout", () => {
 
 		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
 		expect(sectionIds()).toContain("taxonomies");
+	});
+});
+
+describe("settings panel tabs", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title"],
+		panel: ["note"],
+	});
+	const fields: Record<string, FieldDescriptor> = {
+		title: FIELDS.title!,
+		content: FIELDS.content!,
+		note: { ...FIELDS.note!, required: true },
+	};
+
+	it("keeps the open tab when the screen gets too narrow for the panel", async () => {
+		onTestFinished(() => page.viewport(1280, 800));
+		const screen = await renderEditor(layout, { fields });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+
+		await page.viewport(800, 800);
+		await screen.getByRole("button", { name: "Show settings" }).click();
+
+		await expect
+			.element(screen.getByRole("tab", { name: "Outline" }))
+			.toHaveAttribute("aria-selected", "true");
+	});
+
+	it("opens the next entry on its first tab", async () => {
+		const editor = (id: string) => (
+			<PluginAdminProvider pluginAdmins={{}}>
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={fields}
+					item={makeItem({ id })}
+					onSave={vi.fn()}
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(layout, { extra: { supports: ["drafts"] } })}
+				/>
+			</PluginAdminProvider>
+		);
+		const screen = await render(editor("item-1"), { wrapper: Toasty });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		await expect.element(screen.getByRole("tabpanel", { name: "Outline" })).toBeVisible();
+
+		await screen.rerender(editor("item-2"));
+		await expect.element(screen.getByRole("tabpanel", { name: "Details" })).toBeVisible();
+	});
+
+	it("opens the phone sheet on its tabs, not on Save draft", async () => {
+		await page.viewport(390, 844);
+		onTestFinished(() => page.viewport(1280, 800));
+		const screen = await renderEditor(layout, {
+			fields,
+			onAutosave: vi.fn(),
+			supportsDrafts: true,
+			supportsRevisions: true,
+		});
+		await screen.getByRole("button", { name: "Show settings" }).click();
+
+		const sheet = screen.getByRole("navigation", { name: "Settings" });
+		await expect.element(sheet.getByRole("tab", { name: "Details" })).toHaveFocus();
+		await expect.element(sheet.getByRole("button", { name: "Save draft" })).toBeVisible();
+	});
+
+	it("opens the tab of a field that stops a save", async () => {
+		const screen = await renderEditor(layout, { fields });
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		const note = screen.getByLabelText("Internal note", { exact: true });
+		await expect.element(note).not.toBeVisible();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(note).toBeVisible();
+		await expect.element(note).toHaveFocus();
+	});
+
+	it("has no outline of a body that can't be edited", async () => {
+		const body = {
+			...paragraph("a", "Text"),
+			children: [{ _type: "span", _key: "a-s", text: "Text", marks: ["sparkle"] }],
+		};
+		const screen = await renderEditor(layout, {
+			fields,
+			item: makeItem({ data: { title: "My Post", note: "Kept", content: [body] } }),
+		});
+
+		await expect.element(screen.getByText("This content cannot be edited safely")).toBeVisible();
+		await expect.element(screen.getByRole("tab", { name: "Outline" })).not.toBeInTheDocument();
+		await expect.element(screen.getByRole("textbox", { name: "Internal note" })).toBeVisible();
 	});
 });
 

@@ -25,7 +25,6 @@ import {
 	ChatCircleText,
 	CaretUp,
 	CaretDown,
-	PencilSimple,
 	Plus,
 	Trash,
 } from "@phosphor-icons/react";
@@ -34,7 +33,12 @@ import type { Editor } from "@tiptap/react";
 import * as React from "react";
 import { createPortal, flushSync } from "react-dom";
 
-import { arrangeEditor, EMPTY_LIST_LAYOUT, type ListLayout } from "../lib/admin-layout.js";
+import {
+	arrangeEditor,
+	EMPTY_LIST_LAYOUT,
+	type EditorTabId,
+	type ListLayout,
+} from "../lib/admin-layout.js";
 import type {
 	BylineCreditInput,
 	BylineSummary,
@@ -143,6 +147,7 @@ import {
 	type ContentSettingsPanelProps,
 	EditorActions,
 } from "./ContentSettingsPanel.js";
+import { useSettingsTab } from "./ContentSettingsSections.js";
 import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
 import {
 	EditorLayoutHeader,
@@ -1271,6 +1276,7 @@ export function ContentEditor({
 
 	/** The body field's editor, which the outline, word count and reading time read. */
 	const [portableTextEditor, setPortableTextEditor] = React.useState<Editor | null>(null);
+	const [bodyUneditable, setBodyUneditable] = React.useState(false);
 	/** Every Portable Text field's editor, by field slug, for editorial comments. */
 	const [editorialEditors, setEditorialEditors] = React.useState<ReadonlyMap<string, Editor>>(
 		() => new Map(),
@@ -1383,6 +1389,13 @@ export function ContentEditor({
 		return shown;
 	}, [revealedSections, editorIdentity, layoutSections, fields]);
 	const [revealRequest, setRevealRequest] = React.useState<RevealRequest | null>(null);
+	const panelReveal = React.useMemo(
+		() =>
+			revealRequest?.section
+				? { section: revealRequest.section, token: revealRequest.token }
+				: null,
+		[revealRequest],
+	);
 	const requestReveal = useStableCallback(
 		(
 			target: RevealRequest["target"],
@@ -1475,7 +1488,11 @@ export function ContentEditor({
 		return () => observer.disconnect();
 	}, [room]);
 	const settingsButtonRef = React.useRef<HTMLButtonElement>(null);
-	const listVisible = settingsPanel.listVisible;
+	// Kept here because the panel mounts again when the screen gets narrow enough for the sheet.
+	const [settingsTab, setSettingsTab] = useSettingsTab(editorIdentity, panelReveal);
+	const [shownSettingsTab, setShownSettingsTab] = React.useState<EditorTabId>("details");
+	const listVisible =
+		settingsPanel.listVisible && shownSettingsTab === "revisions" && blockSidebarPanel === null;
 	const focusAfterRevisionView = React.useCallback(() => {
 		// Focusing a text field on a phone would open the keyboard. The Settings button may have
 		// scrolled away with the editor bar, and the page stays where the writer left it.
@@ -2006,6 +2023,30 @@ export function ContentEditor({
 		isViewing ||
 		roomBlocked ||
 		fieldsLoading;
+
+	// Phones have no room for Save draft in the editor bar.
+	const savesFromSheet = Boolean(
+		isBelowLg && !room && !isNew && supportsDrafts && supportsRevisions && onAutosave && onSave,
+	);
+	const sheetSaveButton = React.useMemo(
+		() =>
+			savesFromSheet && (
+				<div className="px-4 pb-3 sm:hidden">
+					<Button
+						type="submit"
+						variant="secondary"
+						className="w-full"
+						icon={<FloppyDisk />}
+						loading={Boolean(saveFeedbackActive)}
+						disabled={isContentSaveBlocked || autosaveFeedbackActive}
+						data-keep-mobile-sidebar-open=""
+					>
+						{t`Save draft`}
+					</Button>
+				</div>
+			),
+		[savesFromSheet, saveFeedbackActive, isContentSaveBlocked, autosaveFeedbackActive, t],
+	);
 
 	// Replace a reference field's staged current selection (add/remove/reorder).
 	// Upserts the field so one with no hydrated rows can take its first pick.
@@ -3471,6 +3512,7 @@ export function ContentEditor({
 				onChange: handleFieldChange,
 				onEditorReady:
 					field.kind === "portableText" ? editorReadyFor(name, isDocumentBody) : undefined,
+				onUneditableChange: isDocumentBody ? setBodyUneditable : undefined,
 				editorialComments: editorialBridges.get(name),
 				isDocumentTitle: role === "title",
 				compactTitle: role === "title" && !bodyField,
@@ -3564,6 +3606,9 @@ export function ContentEditor({
 			</RoomFieldValue>
 		);
 	};
+	// A plugin's widget draws a body without the editor the outline reads.
+	const bodyHasOutline =
+		bodyField !== null && !rendersWidget(fields[bodyField]!) && !bodyUneditable;
 	const renderPanelField = (name: string) => renderField(name, "panel");
 	const isBodyItem = (pageItem: (typeof pageItems)[number] | undefined) =>
 		pageItem?.kind === "field" && pageItem.field === bodyField;
@@ -3862,42 +3907,20 @@ export function ContentEditor({
 						{...settingsPanel.asideProps}
 					>
 						<div
-							className="flex-1 overflow-y-auto overflow-x-hidden bg-kumo-base"
+							className="flex min-h-0 flex-1 flex-col bg-kumo-base"
 							style={isBelowLg ? { paddingTop: ADMIN_HEADER_HEIGHT_PX } : undefined}
 						>
-							{isBelowLg && blockSidebarPanel?.type !== "image" && (
-								<div className="flex justify-end px-4 pt-3">
-									<MobileSettingsCloseButton />
-								</div>
-							)}
 							<RevisionViewProvider value={supportsRevisions ? revisionView.context : null}>
-								{isBelowLg &&
-									!room &&
-									!isNew &&
-									supportsDrafts &&
-									supportsRevisions &&
-									onAutosave &&
-									onSave &&
-									!blockSidebarPanel && (
-										<div className="border-b border-kumo-line p-4 sm:hidden">
-											<Button
-												type="submit"
-												variant="secondary"
-												className="w-full"
-												icon={<FloppyDisk />}
-												loading={Boolean(saveFeedbackActive)}
-												disabled={isContentSaveBlocked || autosaveFeedbackActive}
-												data-keep-mobile-sidebar-open=""
-											>
-												{t`Save draft`}
-											</Button>
-										</div>
-									)}
 								<EditorFieldRenderContext.Provider value={renderPanelField}>
 									<RoomContentSettingsPanel
 										room={room}
 										layoutSections={layoutSections}
 										shownSections={shownSections}
+										tab={settingsTab}
+										onTabSelect={setSettingsTab}
+										onTabShown={setShownSettingsTab}
+										closeButton={isBelowLg ? SHEET_CLOSE_BUTTON : undefined}
+										saveButton={sheetSaveButton}
 										readOnly={readOnly}
 										collection={collection}
 										item={item}
@@ -3943,6 +3966,7 @@ export function ContentEditor({
 										onSeoChange={onSeoChange ? handleSeoChange : undefined}
 										seoInRoom={room !== null || roomResetting}
 										portableTextEditor={portableTextEditor}
+										hasOutline={bodyHasOutline}
 										blockSidebarPanel={blockSidebarPanel}
 										onBlockSidebarClose={handleBlockSidebarClose}
 										onBlockSidebarDelete={handleBlockSidebarDelete}
@@ -3954,19 +3978,6 @@ export function ContentEditor({
 									/>
 								</EditorFieldRenderContext.Provider>
 							</RevisionViewProvider>
-							{!blockSidebarPanel && (
-								<div className={cn("px-4 pb-4", (isNew || !onDelete) && "border-t pt-4")}>
-									<RouterLinkButton
-										to="/settings/sidebars"
-										search={{ tab: "editor" }}
-										variant="ghost"
-										icon={<PencilSimple aria-hidden="true" />}
-										className="w-full min-w-0 justify-start ps-2.5 text-kumo-subtle hover:text-kumo-default"
-									>
-										<span className="truncate">{t`Customize sidebar`}</span>
-									</RouterLinkButton>
-								</div>
-							)}
 						</div>
 						{!isBelowLg && <ContentEditorSettingsResizeHandle panelId={settingsPanelId} />}
 					</Sidebar>
@@ -4421,6 +4432,9 @@ function MobileSettingsCloseButton() {
 	);
 }
 
+/** One element for every render, which keeps the memoized settings panel from rendering again. */
+const SHEET_CLOSE_BUTTON = <MobileSettingsCloseButton />;
+
 interface FieldRendererProps {
 	name: string;
 	field: FieldDescriptor;
@@ -4429,6 +4443,8 @@ interface FieldRendererProps {
 	/** Callback when a portableText editor is ready.
 	 * Called with the editor on mount, and with `null` on unmount. */
 	onEditorReady?: (editor: Editor | null) => void;
+	/** Called with true when a portableText value can't be edited, so no editor gets ready. */
+	onUneditableChange?: (uneditable: boolean) => void;
 	/** Editorial comment hooks for a Portable Text field's editor. */
 	editorialComments?: PortableTextEditorProps["editorialComments"];
 	/** Minimal chrome - hides toolbar, fades labels, removes borders */
@@ -4607,6 +4623,7 @@ function FieldRenderer({
 	value,
 	onChange,
 	onEditorReady,
+	onUneditableChange,
 	editorialComments,
 	minimal,
 	pluginBlocks,
@@ -4895,6 +4912,7 @@ function FieldRenderer({
 						)}
 						pluginBlocks={pluginBlocks}
 						onEditorReady={onEditorReady}
+						onUneditableChange={onUneditableChange}
 						editorialComments={editorialComments}
 						minimal={minimal}
 						onBlockSidebarOpen={onBlockSidebarOpen}

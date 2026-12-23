@@ -108,7 +108,7 @@ describe("navPathId", () => {
 });
 
 describe("arrangeEditor and resolveEditor", () => {
-	it("defaults built-ins to their own order, with plugin panels between SEO and Outline in input order", () => {
+	it("defaults built-ins to their own order, with plugin panels before the tabs in input order", () => {
 		const input = sections(
 			"revisions",
 			"sandbox-plugin:zeta:panel",
@@ -123,10 +123,10 @@ describe("arrangeEditor and resolveEditor", () => {
 			"publish",
 			"url-language",
 			"bylines",
-			"seo",
 			"sandbox-plugin:zeta:panel",
 			"plugin:alpha:panel",
 			"outline",
+			"seo",
 			"revisions",
 		]);
 	});
@@ -380,18 +380,18 @@ describe("moveEditorSection", () => {
 
 	it("writes every section the list shows, hidden ones included, and leaves hidden alone", () => {
 		const before = list(["plugin:gone:panel"], ["url-language"]);
-		const after = moveEditorSection(input, before, "outline", "seo");
+		const after = moveEditorSection(input, before, "seo", "outline");
 
 		expect(after.hidden).toBe(before.hidden);
 		expect([...after.order].toSorted()).toEqual(
 			["outline", "publish", "seo", "url-language"].toSorted(),
 		);
-		expect(ids(resolveEditor(input, after))).toEqual(["publish", "outline", "seo"]);
+		expect(ids(resolveEditor(input, after))).toEqual(["publish", "seo", "outline"]);
 		expect(ids(resolveEditor(input, setHidden("editor", after, "url-language", false)))).toEqual([
 			"publish",
 			"url-language",
-			"outline",
 			"seo",
+			"outline",
 		]);
 	});
 

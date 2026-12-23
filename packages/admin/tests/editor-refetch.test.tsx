@@ -495,7 +495,7 @@ describe("ContentEditPage background reads with the real editor", () => {
 				.element()
 				.click();
 		} else {
-			await screen.getByRole("button", { name: "Revisions", exact: true }).click();
+			await screen.getByRole("tab", { name: "Revisions", exact: true }).click();
 			await screen
 				.getByRole("button", { name: /Unknown author$/ })
 				.nth(1)
@@ -526,6 +526,7 @@ describe("ContentEditPage background reads with the real editor", () => {
 		await expect
 			.element(screen.getByRole("textbox", { name: "Title", exact: true }))
 			.toHaveValue("Newer server title");
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		await screen.getByRole("switch", { name: "Hide from search engines" }).click();
 		await vi.advanceTimersByTimeAsync(0);
 		expect(server.requests.find((r) => r.method === "PUT")?.body).toMatchObject({
@@ -605,6 +606,7 @@ describe("ContentEditPage background reads with the real editor", () => {
 	it("keeps the successful write token when a delayed stale read completes", async () => {
 		const { screen, queryClient } = await renderEditPage();
 		const stale = server.current;
+		await screen.getByRole("tab", { name: "SEO", exact: true }).click();
 		await screen.getByRole("switch", { name: "Hide from search engines" }).click();
 		await vi.advanceTimersByTimeAsync(0);
 		expect(server.current._rev).toBe(revision(2));

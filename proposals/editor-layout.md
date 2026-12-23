@@ -19,7 +19,7 @@ Each collection gets an editor layout setting that arranges the content editor i
 
 - The **header** shows the title, other fields, and the entry's terms, bylines, publication date and reading time. They appear in the order the template's page shows them above the body.
 - The **page** shows the body and the other content below the header.
-- The **settings panel** holds what the entry's own published page doesn't show, such as flags, IDs and internal notes.
+- The **settings panel** holds what the entry's own published page doesn't show, such as flags, IDs and internal notes. The outline, the SEO fields and the revisions each have a tab of their own there.
 
 Fields on the page and in the settings panel can be grouped into named sections. Every field keeps its own name and label.
 
@@ -53,7 +53,7 @@ Agents have little control over how a collection appears in the admin. No MCP to
 
 Other products solve the same problem with one layout per content type. Notion applies [one layout per database](https://www.notion.com/help/layouts), keeps the title in a heading that can't be removed, and shows chosen properties as rows under it. Craft stores [one field layout per entry type](https://craftcms.com/docs/5.x/system/fields.html) with tabs of fields. Contentful keeps an [editor interface](https://www.contentful.com/developers/docs/extensibility/app-framework/editor-interfaces/) per content type, which its Management API reads and writes. WordPress has no admin screen for layout, and custom fields land in a meta box area [below the content](https://github.com/WordPress/gutenberg/issues/84587) where writers miss them.
 
-The [prototype](https://emdash-editor-page-layout-prototype.gifted-market-6ca.workers.dev) demonstrates the editor with sample content. It predates groups, header property rows and the Content Types layout screen, and includes a hover row that this proposal drops. Its in-page pickers and panel tabs would be separate feature plans.
+The [prototype](https://emdash-editor-page-layout-prototype.gifted-market-6ca.workers.dev) demonstrates the editor with sample content. It predates groups, header property rows and the Content Types layout screen, and includes a hover row that this proposal drops. Its in-page pickers would be a separate feature plan.
 
 ## Example
 
@@ -90,7 +90,7 @@ An agent sets the same layout on a running site with `schema_update_collection`,
 }
 ```
 
-A writer who opens a project sees the pinned toolbar, the title as a heading, and the summary as lead text. Below them, four property rows show Client, Year, Disciplines and Website, each with its control. The cover image, the body and the gallery follow. Featured shows under **Details** in the settings panel, after Publish.
+A writer who opens a project sees the pinned toolbar, the title as a heading, and the summary as lead text. Below them, four property rows show Client, Year, Disciplines and Website, each with its control. The cover image, the body and the gallery follow. Featured shows under **Project details** on the settings panel's Details tab, after Publish.
 
 An admin sets up the same layout in Content Types. They drag Summary, Client, Year and Website into the Header area, add Disciplines with **Add to header**, and drag Featured into the Settings panel area.
 
@@ -116,7 +116,6 @@ Groups collect related fields. A shop's Products collection could keep the inter
 ## Non-goals
 
 - Editing terms and bylines from the header. This RFC displays terms and bylines and links them to their settings panel sections; in-page pickers would be a separate feature plan.
-- Tabs in the settings panel, which would be a separate feature plan.
 - Field widths, read-only or hidden fields, conditional fields and per-role visibility. [Room to grow](#room-to-grow) reserves their shape.
 - Header parts after the body, such as the starter template's tags.
 - Copying a theme's columns or exact positions. The editor shows one column in reading order, and Preview shows the exact page.
@@ -332,7 +331,14 @@ A collection with neither a title nor a body renders its fields as a form. No fi
 
 ### The settings panel
 
-Ungrouped panel fields appear together in a section with ID `details` and heading "Details", keeping their order from `panel` wherever they appear in the list. Each panel group gets its own section with ID `group:<id>` and the group's label as its heading. Details comes first, followed by the groups in the order `panel` lists them. By default, these sections sit directly after Publish.
+The panel has up to four tabs: **Details**, **Outline**, **SEO** and **Revisions**. A tab exists only when its section does, and a panel with one tab shows no tab strip.
+
+- **Details** holds everything an editor sets: Publish, the layout's sections, URL and language, ownership, bylines, translations, taxonomies and plugin panels. A plugin's panel is never behind a tab of its own. Move to Trash and the link that customizes the sidebar come last on this tab.
+- **Outline**, **SEO** and **Revisions** each show one section. The tab names the section, so it has no visible heading and no collapse control. Outline and Revisions mount when their tab is first opened, so Revisions fetches nothing before then. SEO mounts with the panel, because it gathers the edits a plugin makes to its text into one save. A tab keeps its state once it has mounted, and the open tab stays open when the screen gets narrow enough for the sheet. Another entry opens on its own first tab.
+
+The strip stays at the top of the panel as the panel scrolls and keeps one height. On phones it shares its row with the sheet's close button, and **Save draft** stays under them on every tab. The strip is a `tablist`, the arrow keys move between tabs, and each tab controls a labelled `tabpanel`.
+
+Ungrouped panel fields appear together in a section with ID `details`, keeping their order from `panel` wherever they appear in the list. The section's heading is the collection's singular label followed by "details", such as "Post details", so it doesn't repeat the tab's name. Each panel group gets its own section with ID `group:<id>` and the group's label as its heading. The `details` section comes first, followed by the groups in the order `panel` lists them. By default, these sections sit directly after Publish.
 
 These sections render their fields with the same field frame as the page. A `text` field starts at three rows unless it sets `rows`. A section shows only when it has fields.
 
@@ -347,7 +353,7 @@ One field frame wraps every field in every place, including property rows. It ow
 
 In the settings panel, a field's comment control sits at the end of its label. In the header and on the page, it sits in the margin beside the field's first line, where it takes no width from the text. On a header image, it joins the actions over the image. The control shows on hover, on keyboard focus, on touch screens, and whenever the field has an open thread. The names of other people in a field show at the end of its label, or above its first line when the label is hidden. The body keeps today's behavior and has no field comment control.
 
-One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), shows the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
+One operation reveals a field or a settings panel section. Given a field slug or settings alias, it looks up the field's place in the resolved layout. For a panel field, it opens the settings panel (or the sheet on small screens), selects the tab that holds the field's section, scrolls to the field and focuses it. A soft background tint marks what was revealed and fades after about a second, without moving anything. With reduced motion, the tint appears and disappears without fading. If the user has hidden that section, the reveal shows it until the entry is closed without changing the saved personal layout. The header's terms, bylines and date links reveal their sections the same way.
 
 `?field=` links, visual editing links, validation and the header all use this operation. The settings aliases `publishedAt`, `bylines`, `slug` and `seo` keep working, with `taxonomies` added. A field whose slug matches an alias still takes precedence over the alias.
 
@@ -357,7 +363,7 @@ Validation rules don't change, and every field is validated wherever it shows. T
 
 ### Personal sidebar layout
 
-[Customizable admin sidebars](customizable-admin-sidebars.md) lets each user order and hide settings panel sections. Details (`details`) and group sections (`group:<id>`) join them as layout sections and appear on **Settings → Personal → Sidebars**. When groups across collections share an ID, they share one row there, using the label from the first of those collections in default navigation order. This RFC amends three rules of that proposal in the same design pull request:
+[Customizable admin sidebars](customizable-admin-sidebars.md) lets each user order and hide settings panel sections. Details (`details`) and group sections (`group:<id>`) join them as layout sections and appear on **Settings → Personal → Sidebars**, where Details reads "Entry details" because its heading in the panel names the collection. When groups across collections share an ID, they share one row there, using the label from the first of those collections in default navigation order. Outline, SEO and Revisions keep their rows on that page, which says that they open as tabs. The user's order sets the order of the tabs, an entry opens on the first one, and hiding one of these sections removes its tab. This RFC amends three rules of that proposal in the same design pull request:
 
 - **Order.** When a saved order omits a layout section, that section goes directly after Publish: Details first, then groups in the order `panel` lists them. Under the current rule, an unlisted section sorts after every listed section, which would put Details below Revisions for any user who has moved a section. Other sections keep the existing rule.
 - **Hiding.** A hidden layout section still shows in a collection where it holds a required field.
@@ -391,7 +397,7 @@ The field editor dialog is unchanged. The [block type editor](block-type-editor.
 
 ### Localization and accessibility
 
-Every string goes through Lingui, and the layout uses logical Tailwind classes. In right-to-left locales, a property row's label sits on the right. Fields keep their IDs and accessible names, so tests and links that find a field by label or ID keep working. Group headings are real headings, and panel group sections are labelled by their headings. The implementation is checked in Arabic, in dark mode and at phone width.
+Every string goes through Lingui, and the layout uses logical Tailwind classes. In right-to-left locales, a property row's label sits on the right. Fields keep their IDs and accessible names, so tests and links that find a field by label or ID keep working. Group headings are real headings, and panel group sections are labelled by their headings. The Outline, SEO and Revisions sections have no visible heading and keep an accessible name. The implementation is checked in Arabic, in dark mode and at phone width.
 
 ### Plugins
 
@@ -435,6 +441,7 @@ On write, a server rejects unknown keys and item shapes; on read, it ignores the
 - In a collection with either of those fields, the entry's terms, bylines, publication date and reading time show in the header when the entry has them. In any other collection, the header shows the entry's terms and the title.
 - In a collection without a Portable Text `content` field, a Portable Text field named `body` gains the body treatment: the outline, word count and document styling.
 - The revision view lists the header's fields first.
+- Outline, SEO and Revisions are tabs in the settings panel instead of collapsible sections, in the user's order.
 - In Content Types, the field list shows the Header, Page and Settings panel areas, and dragging arranges the editor instead of changing field order.
 
 Every field stays visible and editable under its own label, and keeps its ID, accessible name and `?field=` link. An admin can return `excerpt` or `featured_image` to the page by dragging it into the Page area. The title heading, hidden body label and pinned toolbar have no setting. [Open questions](#open-questions) covers a site-wide way back.
@@ -495,8 +502,9 @@ In the editor, the header fetches the entry's terms using the same query keys as
 - **MCP and CLI tests.** `schema_update_collection` and `emdash schema update` set a layout, the read-back matches, and a failed write returns the full message. A header part that doesn't show is named with its reason in the write's response and in a later read, and assigning the missing taxonomy makes it show.
 - **Admin component tests.** Header items render in the listed order. The title, header text and header image render without visible labels while keeping their accessible names. Consecutive property rows form one block, a terms part next to them becomes a labelled row, and consecutive bylines, date and reading time share one line. Pressing Enter in the title focuses the next header field or the body. Empty header fields show their placeholders, and header parts follow the two emptiness rules. Groups render with headings on the page and as their own sections in the panel. Details is absent when the panel has no ungrouped fields.
 - **Content Types tests.** Dragging a field between areas sends one update with both keys. Adding and removing header parts works for each kind. A part in `notShown` shows its reason, and stays in the setting when another row moves in or out of the header. Creating and renaming a group work, removing a group keeps its fields in the area, a group with an Arabic label gets `group_1`, and renaming keeps the ID. Field order is unchanged after any arrangement.
+- **Panel tab tests.** A tab shows only when its section does, and one tab shows no strip. The arrow keys move between tabs. Revisions doesn't fetch until its tab opens, and a visited tab keeps its state. A plugin panel shows on Details. Tabs follow a saved personal order, and hiding a section removes its tab.
 - **Personal layout tests.** A saved order without the layout sections shows them after Publish without changing the position of any other section. A hidden layout section shows in a collection where it holds a required field and stays hidden where it doesn't. A hidden Taxonomies section shows when the header's terms link reveals it.
-- **Browser tests.** Publishing with an empty required panel field while the panel is closed opens the panel (or the sheet at phone width) and focuses the field. Publishing with an over-long value in a hidden group section shows that section. A `?field=` link to a panel field opens the panel. The pinned toolbar formats a body selection after focus has been in the title, and takes one Tab stop. Comments and presence markers work on property rows and panel fields.
+- **Browser tests.** Publishing with an empty required panel field while the panel is closed opens the panel (or the sheet at phone width) and focuses the field. Publishing with an over-long value in a hidden group section shows that section. A `?field=` link to a panel field opens the panel, and one to `seo` selects the SEO tab. The pinned toolbar formats a body selection after focus has been in the title, and takes one Tab stop. Comments and presence markers work on property rows and panel fields.
 - **Visual regression.** New baselines for the editor with a saved entry, a new entry and a closed panel, in light mode, dark mode and Arabic, for the blog and portfolio layouts.
 - **Manual check.** An upgraded site with a saved personal sidebar layout and no `editorLayout` shows every field.
 
@@ -506,6 +514,7 @@ Implementation splits into pull requests that each work without the ones after t
 
 1. **Layouts.** The model and API: the migration, the resolver, validation, the update and get endpoints, the manifest, MCP, the CLI command, seeds, export, transfer, the skills and the reference docs. The editor: the field frame, the reveal operation, the header, the page, the panel sections, validation order, the revision view, and the personal sidebar rules. The blog, starter and portfolio seeds declare their headers.
 2. **Content Types.** The three areas, header parts, groups, dragging and the Show in menu.
+3. **Settings panel tabs.** The Details, Outline, SEO and Revisions tabs, in the admin alone.
 
 A behavior-preserving refactor that extracts the field frame from `ContentEditor.tsx` can merge before this RFC is accepted.
 
@@ -536,9 +545,9 @@ There is no feature flag. The editor layout applies to every collection once the
 - Once a layout is set, the editor's display order and the collection's field order can differ.
 - `titleField` is documented as the content list's Title column, and it also decides the editor's heading (as the editor already does today).
 - Below 1680px, a panel field and its comment thread can't be seen at the same time.
+- With tabs, the outline and the entry's settings can't be seen at the same time.
 
 ## Open questions
 
 - **Should a site have a way back to the form?** This RFC proposes none. If Maintainers want one, a single site-wide setting kept for a fixed number of releases costs less than a setting per collection.
 - **Should header parts be allowed after the body,** for templates such as the starter template that show tags at the end?
-- **Is "Details" the right heading for the section of ungrouped panel fields?**

@@ -7,14 +7,14 @@
  * - The heading of the section at the top of the editor is marked as current
  */
 
-import { Button, Collapsible, Text } from "@cloudflare/kumo";
+import { Loader } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { CaretDown } from "@phosphor-icons/react";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 
 import { cn } from "../../lib/utils";
+import { useSettingsTabShown } from "../ContentSettingsSections.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
 import { useSidebar } from "../Sidebar";
 
@@ -133,20 +133,20 @@ function findCurrentHeadingKey(editor: Editor, headings: HeadingItem[]): string 
 }
 
 export interface DocumentOutlineProps {
-	/** TipTap editor instance */
+	/** TipTap editor instance, or null while it loads */
 	editor: Editor | null;
-	/** Additional CSS classes */
-	className?: string;
 }
 
 /**
- * Document outline component showing heading tree structure
+ * The Outline tab of the content settings sidebar: the body's length, then its headings as a
+ * tree. Follows the headings only while the tab is open.
  */
-export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
+export function DocumentOutline({ editor }: DocumentOutlineProps) {
 	const { t } = useLingui();
 	const { isMobile, setOpenMobile } = useSidebar();
-	const [isExpanded, setIsExpanded] = React.useState(true);
-	const [headings, setHeadings] = React.useState<HeadingItem[]>([]);
+	const shown = useSettingsTabShown();
+	/** Null until they are first read. */
+	const [headings, setHeadings] = React.useState<HeadingItem[] | null>(null);
 	const [currentKey, setCurrentKey] = React.useState<string | null>(null);
 	const headingsRef = React.useRef<HeadingItem[]>([]);
 	const pinRef = React.useRef<ScrollPin | null>(null);
@@ -156,7 +156,7 @@ export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
 	React.useEffect(() => {
 		pinRef.current = null;
 		headingsRef.current = [];
-		if (!editor) return;
+		if (!editor || !shown) return;
 
 		let frame = 0;
 		const updateCurrent = () => {
@@ -194,9 +194,9 @@ export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
 			window.removeEventListener("resize", scheduleCurrent);
 			resizeObserver.disconnect();
 		};
-	}, [editor]);
+	}, [editor, shown]);
 
-	const currentIndex = headings.findIndex((heading) => heading.key === currentKey);
+	const currentIndex = headings?.findIndex((heading) => heading.key === currentKey) ?? -1;
 	// The indicator slides between headings, but appears in place after being hidden.
 	const [indicator, setIndicator] = React.useState({ index: -1, slide: false });
 	const [previousIndex, setPreviousIndex] = React.useState(-1);
@@ -227,99 +227,77 @@ export function DocumentOutline({ editor, className }: DocumentOutlineProps) {
 		setCurrentKey(heading.key);
 	};
 
-	return (
-		<Collapsible.Root className={className} open={isExpanded} onOpenChange={setIsExpanded}>
-			<Collapsible.Trigger
-				render={
-					<Button
-						variant="ghost"
-						className="relative justify-between"
-						style={{
-							width: "calc(100% + 1.5rem)",
-							insetInlineStart: "-0.75rem",
-						}}
-					/>
-				}
-			>
-				<Text as="span" DANGEROUS_className="font-semibold">
-					{t`Outline`}
-				</Text>
-				<CaretDown
-					className={cn(
-						"h-4 w-4 text-kumo-subtle transition-transform duration-150 ease-out motion-reduce:transition-none",
-						isExpanded && "rotate-180",
-					)}
-				/>
-			</Collapsible.Trigger>
+	if (!editor) {
+		return (
+			<div className="flex justify-center py-6">
+				<Loader aria-label={t`Loading`} />
+			</div>
+		);
+	}
 
-			<Collapsible.Panel
-				className="overflow-hidden transition-[height] duration-150 ease-out [&[hidden]:not([hidden='until-found'])]:hidden motion-reduce:transition-none"
-				style={({ transitionStatus }) => ({
-					height:
-						transitionStatus === "starting" || transitionStatus === "ending"
-							? 0
-							: "var(--collapsible-panel-height)",
-				})}
-			>
-				{characters > 0 && (
-					<p className="flex flex-wrap gap-x-3 gap-y-1 pt-2 text-xs leading-4 text-kumo-subtle tabular-nums">
-						<span>{plural(words, { one: "# word", other: "# words" })}</span>
-						<span>{plural(characters, { one: "# character", other: "# characters" })}</span>
-						<span>{plural(readingTime, { one: "# min read", other: "# min read" })}</span>
-					</p>
+	return (
+		<>
+			<p className="flex flex-wrap gap-x-3 text-xs leading-5 text-kumo-subtle tabular-nums">
+				<span>{plural(words, { one: "# word", other: "# words" })}</span>
+				<span>{plural(characters, { one: "# character", other: "# characters" })}</span>
+				{words > 0 && (
+					<span>{plural(readingTime, { one: "# min read", other: "# min read" })}</span>
 				)}
-				{headings.length === 0 ? (
-					<p className="pt-3 pb-1 text-xs leading-4 text-kumo-subtle">{t`No headings in document`}</p>
-				) : (
-					<div className="relative mt-2">
-						<div aria-hidden="true" className="absolute inset-y-0 start-[3px] w-px bg-kumo-line" />
-						<ul>
-							{headings.map((heading) => {
-								const isCurrent = heading.key === currentKey;
-								return (
-									<li key={heading.key} className="flex">
-										<button
-											type="button"
-											onPointerDown={(event) => {
-												pointerTypeRef.current = event.pointerType;
-											}}
-											onClick={(event) => handleHeadingClick(heading, event)}
-											aria-current={isCurrent ? "location" : undefined}
-											className={cn(
-												"relative flex h-8 min-w-0 flex-1 items-center rounded-md pe-2 text-base leading-5 transition-colors duration-100 motion-reduce:transition-none",
-												"before:absolute before:inset-y-1.5 before:start-[2px] before:w-[3px] before:rounded-full before:transition-colors before:duration-100 motion-reduce:before:transition-none",
-												"focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-kumo-brand",
-												isCurrent
-													? "text-kumo-default"
-													: "text-kumo-subtle hover:text-kumo-default hover:before:bg-current/30",
-											)}
-											style={{ paddingInlineStart: `${1 + heading.depth * 0.75}rem` }}
-											title={heading.text}
-										>
-											<span dir="auto" className="min-w-0 truncate">
-												{heading.text}
-											</span>
-										</button>
-									</li>
-								);
-							})}
-						</ul>
-						<div
-							aria-hidden="true"
-							className={cn(
-								"pointer-events-none absolute start-0 top-0 h-8 w-[7px] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
-								indicator.slide
-									? "transition-[transform,opacity] duration-200"
-									: "transition-opacity duration-150",
-								currentIndex === -1 && "opacity-0",
-							)}
-							style={{ transform: `translateY(${Math.max(indicator.index, 0) * 100}%)` }}
-						>
-							<div className="absolute inset-y-1.5 start-[2px] w-[3px] rounded-full bg-kumo-brand" />
-						</div>
+			</p>
+			{headings?.length === 0 && (
+				<p className="mt-3 text-pretty text-kumo-subtle">
+					{t`Headings you add to the text show up here.`}
+				</p>
+			)}
+			{headings && headings.length > 0 && (
+				<div className="relative mt-3">
+					<div aria-hidden="true" className="absolute inset-y-0 start-px w-px bg-kumo-line" />
+					<ul>
+						{headings.map((heading) => {
+							const isCurrent = heading.key === currentKey;
+							return (
+								<li key={heading.key} className="flex">
+									<button
+										type="button"
+										onPointerDown={(event) => {
+											pointerTypeRef.current = event.pointerType;
+										}}
+										onClick={(event) => handleHeadingClick(heading, event)}
+										aria-current={isCurrent ? "location" : undefined}
+										className={cn(
+											"relative flex h-8 min-w-0 flex-1 items-center rounded-md pe-2 text-base leading-5 transition-colors duration-100 motion-reduce:transition-none",
+											"before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:transition-colors before:duration-100 motion-reduce:before:transition-none",
+											"focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-kumo-brand",
+											isCurrent
+												? "text-kumo-default"
+												: "text-kumo-subtle hover:text-kumo-default hover:before:bg-current/30",
+										)}
+										style={{ paddingInlineStart: `${1 + heading.depth * 0.75}rem` }}
+										title={heading.text}
+									>
+										<span dir="auto" className="min-w-0 truncate">
+											{heading.text}
+										</span>
+									</button>
+								</li>
+							);
+						})}
+					</ul>
+					<div
+						aria-hidden="true"
+						className={cn(
+							"pointer-events-none absolute start-0 top-0 h-8 w-[3px] ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none",
+							indicator.slide
+								? "transition-[transform,opacity] duration-200"
+								: "transition-opacity duration-150",
+							currentIndex === -1 && "opacity-0",
+						)}
+						style={{ transform: `translateY(${Math.max(indicator.index, 0) * 100}%)` }}
+					>
+						<div className="absolute inset-x-0 inset-y-1.5 rounded-full bg-kumo-brand" />
 					</div>
-				)}
-			</Collapsible.Panel>
-		</Collapsible.Root>
+				</div>
+			)}
+		</>
 	);
 }

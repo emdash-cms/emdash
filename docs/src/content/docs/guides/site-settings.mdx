@@ -95,7 +95,7 @@ const page = createPublicPageContext({
 
 `EmDashHead` also calls `getSiteSettings()`. Request caching makes that call reuse the layout's result rather than run another settings query.
 
-On a server-rendered content page, pass the content reference to `createPublicPageContext()` and fetch the entry with `getEmDashEntry()`. `EmDashHead` then applies the entry's SEO panel values over site defaults. See [Render SEO metadata on a content page](/guides/seo/#render-seo-metadata-on-a-content-page) for the complete content-page pattern.
+On a server-rendered content page, pass the content reference to `createPublicPageContext()` and fetch the entry with `getEmDashEntry()`. `EmDashHead` then applies the entry's SEO values over site defaults. See [Render SEO metadata on a content page](/guides/seo/#render-seo-metadata-on-a-content-page) for the complete content-page pattern.
 
 ## Read one setting
 
