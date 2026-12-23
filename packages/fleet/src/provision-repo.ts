@@ -38,7 +38,7 @@ import {
 	type SiteRun,
 } from "./provision.js";
 import { createRedactor } from "./redact.js";
-import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
+import { makeTemporaryDirectory, ownTemporaryVariables, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
 	RepositoryHostError,
@@ -900,10 +900,11 @@ export async function provisionRepoSite(
 
 	const root = makeTemporaryDirectory("provision");
 	try {
+		const temporary = ownTemporaryVariables(root);
 		const context = {
 			env,
 			fleetDir: join(root, "fleet"),
-			processEnv: repositoryCodeEnvironment(process.env),
+			processEnv: repositoryCodeEnvironment(process.env, temporary),
 		};
 		const { provider, credentials } = requireProvider(fleet, "provision", {
 			...context,
@@ -947,8 +948,11 @@ export async function provisionRepoSite(
 			templates: options.dependencies?.templates ?? gigetTemplates(git),
 			template: options.template ?? site.template,
 			namedTemplate: options.template,
-			codeEnv: repositoryCodeEnvironment(process.env, passed),
-			migrationEnv: repositoryCodeEnvironment(process.env, providerCredentials),
+			codeEnv: repositoryCodeEnvironment(process.env, { ...passed, ...temporary }),
+			migrationEnv: repositoryCodeEnvironment(process.env, {
+				...providerCredentials,
+				...temporary,
+			}),
 			root,
 		});
 	} finally {

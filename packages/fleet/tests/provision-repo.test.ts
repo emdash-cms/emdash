@@ -668,6 +668,80 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		},
 	);
 
+	it.skipIf(process.platform === "win32")(
+		"gives the processes it starts a temporary directory in the run's own, when the system's is shared",
+		async () => {
+			const shared = sharedDirectory();
+			const own = privateDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(own, "cache"));
+				const checkouts: string[] = [];
+				const download = test.templates.download;
+				test.templates.download = async (template, directory, credentials) => {
+					checkouts.push(directory);
+					await download(template, directory, credentials);
+				};
+				const forProvider: Record<string, string>[] = [];
+				const forMigration: Record<string, string>[] = [];
+				const loaded = test.fleet();
+				const fleet = {
+					...loaded,
+					provider: new Proxy(loaded.provider!, {
+						get(target, property) {
+							if (property !== "withContext") return Reflect.get(target, property, target);
+							return (context: ProviderContext) => {
+								forProvider.push(context.processEnv);
+								return target.withContext(context);
+							};
+						},
+					}),
+				};
+				const migrator = test.dependencies.migrator!;
+
+				const result = await provision(
+					fleet,
+					"harbour",
+					test.options({
+						dependencies: {
+							...test.dependencies,
+							migrator: {
+								...migrator,
+								status(migration) {
+									forMigration.push(migration.env);
+									return migrator.status(migration);
+								},
+							},
+						},
+					}),
+				);
+
+				expect(result.sites[0]?.status).toBe("done");
+				const records = await test.records();
+				expect(records.map((record) => record.step)).toEqual(["install", "build"]);
+				expect(forProvider.length).toBeGreaterThan(0);
+				expect(forMigration).toHaveLength(1);
+				const runDirectory = dirname(checkouts[0]!);
+				expect(runDirectory).toContain(join(own, "cache", "emdash-fleet"));
+				for (const environment of [
+					...forProvider,
+					...forMigration,
+					...records.map((record) => record.env),
+				]) {
+					expect(dirname(environment.TMPDIR ?? "")).toBe(runDirectory);
+					expect([environment.TMP, environment.TEMP]).toEqual([
+						environment.TMPDIR,
+						environment.TMPDIR,
+					]);
+				}
+				expect(existsSync(runDirectory)).toBe(false);
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+				await rm(own, { recursive: true, force: true });
+			}
+		},
+	);
+
 	it("fails the build step when the template has no lockfile and names no package manager", async () => {
 		test = repoTest(root, { template: { packageManager: false } });
 
