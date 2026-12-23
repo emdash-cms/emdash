@@ -210,14 +210,26 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 			page.getByText("Test email sent to recipient@example.test", { exact: true }),
 		).toBeVisible();
 
-		const response = await page.request.post("/_emdash/api/plugins/marketplace-test/events-list", {
-			headers: { "X-EmDash-Request": "1" },
-			data: {},
-		});
-		const body = (await response.json()) as {
-			data: { events: { items: Array<{ data: Record<string, unknown> }> } };
-		};
-		const eventTypes = body.data.events.items.map((item) => item.data.type);
+		// Other tests on the same server record events too, so read every page.
+		const eventTypes: unknown[] = [];
+		let cursor: string | undefined;
+		do {
+			const response = await page.request.post(
+				"/_emdash/api/plugins/marketplace-test/events-list",
+				{ headers: { "X-EmDash-Request": "1" }, data: cursor ? { cursor } : {} },
+			);
+			const body = (await response.json()) as {
+				data: {
+					events: {
+						items: Array<{ data: Record<string, unknown> }>;
+						cursor?: string;
+						hasMore: boolean;
+					};
+				};
+			};
+			eventTypes.push(...body.data.events.items.map((item) => item.data.type));
+			cursor = body.data.events.hasMore ? body.data.events.cursor : undefined;
+		} while (cursor);
 		expect(eventTypes).toEqual(
 			expect.arrayContaining([
 				"comment-before-create",
