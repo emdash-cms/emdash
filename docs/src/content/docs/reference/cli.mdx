@@ -430,7 +430,7 @@ Lists all collections.
 npx emdash schema get posts
 ```
 
-Shows a collection with all its fields.
+Shows a collection with all its fields, its `editorLayout` setting when one is set, and `resolvedEditorLayout`, which lists where each field shows in the content editor. When the layout's header lists something that doesn't show, the command also prints a warning with the reason.
 
 #### `schema create <collection>`
 
@@ -444,6 +444,20 @@ npx emdash schema create articles --label Articles --label-singular Article --de
 | `--label`          | Collection label (required)     |
 | `--label-singular` | Singular label                  |
 | `--description`    | Collection description          |
+
+#### `schema update <collection>`
+
+```bash
+npx emdash schema update projects --editor-layout '{"header":["title","summary","client"],"panel":["featured"]}'
+npx emdash schema update projects --title-field headline
+```
+
+| Option            | Description                                                                                              |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `--editor-layout` | [Editor layout](/themes/seed-files/#editor-layout) keys as JSON. Each key sent replaces that key, a key set to `null` returns to its default, and `null` removes the whole setting |
+| `--title-field`   | Field slug to use as the title. Pass `""` to return to the default                                       |
+
+Prints the updated collection, including `resolvedEditorLayout`. When the header lists something that doesn't show, the command saves the layout and prints a warning such as `"terms:tags" doesn't show in the editor's header. There is no taxonomy named "tags". This collection has: category, tag.` When the site rejects a layout, the command prints the server's message, which names the field and the fix. A site on a version without editor layouts accepts the request but ignores `editorLayout`, so the command fails with `This site's EmDash version does not support editor layouts.`
 
 #### `schema delete <collection>`
 
@@ -571,8 +585,8 @@ npx emdash taxonomy list
 #### `taxonomy terms <name>`
 
 ```bash
-npx emdash taxonomy terms categories
-npx emdash taxonomy terms tags --limit 50
+npx emdash taxonomy terms category
+npx emdash taxonomy terms tag --limit 50
 ```
 
 | Option     | Alias | Description       |
@@ -583,8 +597,8 @@ npx emdash taxonomy terms tags --limit 50
 #### `taxonomy add-term <taxonomy>`
 
 ```bash
-npx emdash taxonomy add-term categories --name "Tech" --slug tech
-npx emdash taxonomy add-term categories --name "Frontend" --parent 01PARENT123
+npx emdash taxonomy add-term category --name "Tech" --slug tech
+npx emdash taxonomy add-term category --name "Frontend" --parent 01PARENT123
 ```
 
 | Option     | Description                              |

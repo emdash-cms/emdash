@@ -1,0 +1,1358 @@
+/**
+ * The content editor drawn from a collection's resolved editor layout: the header, page groups,
+ * settings panel sections, and the personal sidebar rules for layout sections.
+ */
+
+import { Toasty } from "@cloudflare/kumo";
+import * as React from "react";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { cdp, page, userEvent } from "vitest/browser";
+
+import "../../dist/styles.css";
+import {
+	ContentEditor,
+	type ContentEditorProps,
+	type FieldDescriptor,
+} from "../../src/components/ContentEditor";
+import type { ContentItem } from "../../src/lib/api";
+import type { ResolvedEditorLayout } from "../../src/lib/api/schema.js";
+import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context";
+import { layoutManifest, resolvedLayout } from "../utils/editor-layout";
+import { render } from "../utils/render.tsx";
+import { createMockFetch } from "../utils/test-helpers.js";
+
+vi.mock("@tanstack/react-router", async () => {
+	const actual = await vi.importActual("@tanstack/react-router");
+	return {
+		...actual,
+		Link: ({ children, search: _search, ...props }: any) => <a {...props}>{children}</a>,
+		useBlocker: () => ({ status: "idle" }),
+	};
+});
+
+vi.mock("../../src/lib/api", async () => {
+	const actual = await vi.importActual("../../src/lib/api");
+	return {
+		...actual,
+		fetchBylines: vi.fn(async () => ({ items: [], nextCursor: null })),
+	};
+});
+
+vi.mock("../../src/components/TaxonomySidebar", () => ({
+	TaxonomySidebar: () => <div data-testid="taxonomy-picker">Taxonomy picker</div>,
+	useHasApplicableTaxonomies: () => true,
+}));
+
+vi.mock("../../src/components/MediaPickerModal", () => ({
+	MediaPickerModal: () => null,
+}));
+
+vi.mock("../../src/lib/api/editorial-threads.js", async () => {
+	const actual = await vi.importActual("../../src/lib/api/editorial-threads.js");
+	return { ...actual, fetchEditorialThreads: vi.fn(async () => []) };
+});
+
+const FIELDS: Record<string, FieldDescriptor> = {
+	title: { kind: "string", label: "Title", required: true },
+	summary: { kind: "richText", label: "Summary" },
+	client: { kind: "string", label: "Client" },
+	year: { kind: "string", label: "Year", required: true },
+	cover: { kind: "image", label: "Cover image" },
+	content: { kind: "portableText", label: "Content" },
+	featured: { kind: "boolean", label: "Featured" },
+	note: { kind: "string", label: "Internal note" },
+	sku: { kind: "string", label: "SKU", validation: { maxLength: 4 } },
+};
+
+const TAG_TAXONOMY = {
+	id: "tax_tag",
+	name: "tag",
+	label: "Disciplines",
+	hierarchical: false,
+	collections: ["posts"],
+};
+
+const DESIGN_TERM = {
+	id: "term_design",
+	name: "design",
+	slug: "design",
+	label: "Design",
+	children: [],
+	locale: "en",
+	translationGroup: null,
+};
+
+function paragraph(key: string, text: string) {
+	return {
+		_type: "block",
+		_key: key,
+		style: "normal",
+		markDefs: [],
+		children: [{ _type: "span", _key: `${key}-s`, text, marks: [] }],
+	};
+}
+
+function makeItem(overrides: Partial<ContentItem> = {}): ContentItem {
+	return {
+		id: "item-1",
+		type: "posts",
+		slug: "my-post",
+		status: "draft",
+		data: { title: "My Post" },
+		authorId: "u-1",
+		createdAt: "2025-01-15T10:30:00Z",
+		updatedAt: "2025-01-15T10:30:00Z",
+		publishedAt: null,
+		scheduledAt: null,
+		liveRevisionId: null,
+		draftRevisionId: null,
+		_rev: "rev-1",
+		...overrides,
+	};
+}
+
+function renderEditor(
+	layout: ResolvedEditorLayout,
+	props: Partial<ContentEditorProps> = {},
+	pluginAdmins: PluginAdmins = {},
+) {
+	return render(
+		<PluginAdminProvider pluginAdmins={pluginAdmins}>
+			<ContentEditor
+				collection="posts"
+				collectionLabel="Post"
+				fields={FIELDS}
+				isNew={false}
+				item={makeItem()}
+				onSave={vi.fn()}
+				currentUser={{ id: "u-1", role: 50 }}
+				manifest={layoutManifest(layout, {
+					taxonomies: [TAG_TAXONOMY],
+					extra: { supports: ["drafts"] },
+				})}
+				{...props}
+			/>
+		</PluginAdminProvider>,
+		{ wrapper: Toasty },
+	);
+}
+
+/** The text of the elements that describe `element`. */
+function descriptionOf(element: Element) {
+	return (element.getAttribute("aria-describedby") ?? "")
+		.split(" ")
+		.map((id) => (id ? (document.getElementById(id)?.textContent ?? "") : ""))
+		.join(" ");
+}
+
+async function publishNow(screen: Awaited<ReturnType<typeof renderEditor>>) {
+	await screen.getByRole("button", { name: "Publish now", exact: true }).click();
+	screen
+		.getByRole("dialog", { name: "Publish now?" })
+		.getByRole("button", { name: "Publish now", exact: true })
+		.element()
+		.click();
+}
+
+const header = () => document.querySelector<HTMLElement>("[data-emdash-editor-header]")!;
+
+/** The settings panel's sections in the order they render. */
+const sectionIds = () =>
+	Array.from(
+		document.querySelectorAll<HTMLElement>('aside[aria-label="Settings"] [data-settings-section]'),
+		(section) => section.dataset.settingsSection,
+	);
+
+function precedes(a: Element, b: Element) {
+	return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+let mockFetch: ReturnType<typeof createMockFetch>;
+
+beforeEach(() => {
+	mockFetch = createMockFetch();
+	mockFetch
+		.on("GET", "/_emdash/api/taxonomies", { data: { taxonomies: [TAG_TAXONOMY] } })
+		.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: {
+				terms: [DESIGN_TERM],
+				unresolved: [],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: true,
+			},
+		});
+});
+
+afterEach(() => {
+	mockFetch.restore();
+	localStorage.removeItem("emdash-editor-settings-panel");
+});
+
+describe("editor header", () => {
+	it("renders its items in the listed order", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["terms:tag", "title", "summary", "publishedAt", "cover"],
+			}),
+			{ item: makeItem({ status: "published", publishedAt: "2025-03-02T12:00:00Z" }) },
+		);
+
+		const chip = screen.getByRole("button", { name: "Design" });
+		await expect.element(chip).toBeVisible();
+		const title = screen.getByRole("textbox", { name: "Title" }).element();
+		const summary = screen.getByRole("textbox", { name: "Summary" }).element();
+		const date = screen.getByRole("button", { name: "Mar 2, 2025" }).element();
+		const cover = screen.getByRole("button", { name: "Cover image", exact: true }).element();
+		const order = [chip.element(), title, summary, date, cover];
+		for (const element of order) expect(header().contains(element)).toBe(true);
+		for (let index = 1; index < order.length; index++) {
+			expect(precedes(order[index - 1]!, order[index]!)).toBe(true);
+		}
+	});
+
+	it("draws the title, text and image without visible labels, named by their labels", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary", "cover"] }),
+			{ item: makeItem({ data: { title: "", summary: "" } }) },
+		);
+
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await expect.element(title).toHaveAttribute("placeholder", "Untitled");
+		await expect.element(title).toHaveAttribute("aria-required", "true");
+		await expect
+			.element(screen.getByRole("textbox", { name: "Summary" }))
+			.toHaveAttribute("placeholder", "Summary");
+		for (const label of ["Title", "Summary"]) {
+			for (const element of screen.getByText(label, { exact: true }).elements()) {
+				if (header().contains(element)) expect(element).toHaveClass("sr-only");
+			}
+		}
+		await expect
+			.element(screen.getByRole("button", { name: "Cover image", exact: true }))
+			.toBeVisible();
+	});
+
+	it("draws property rows as one block, with a terms part as a labelled row", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "client", "terms:tag", "year"],
+			}),
+		);
+
+		const client = screen.getByRole("textbox", { name: "Client" });
+		const year = screen.getByRole("textbox", { name: "Year" });
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		await expect.element(terms.getByRole("button", { name: "Design" })).toBeVisible();
+		await expect.element(client).toHaveAttribute("placeholder", "Empty");
+		await expect.element(year).toHaveAttribute("placeholder", "Required");
+		const block = terms.element().parentElement!;
+		expect(block.contains(client.element())).toBe(true);
+		expect(block.contains(year.element())).toBe(true);
+		expect(precedes(client.element(), terms.element())).toBe(true);
+		expect(precedes(terms.element(), year.element())).toBe(true);
+	});
+
+	it("shows a taxonomy's terms row once when the manifest lists it in two locales", async () => {
+		const layout = resolvedLayout({ title: "title", header: ["title", "client", "terms"] });
+		const screen = await renderEditor(layout, {
+			manifest: layoutManifest(layout, {
+				taxonomies: [
+					{ ...TAG_TAXONOMY, locale: "en", translationGroup: "tg_tag" },
+					{
+						...TAG_TAXONOMY,
+						id: "tax_tag_fr",
+						label: "Disciplines (fr)",
+						locale: "fr",
+						translationGroup: "tg_tag",
+					},
+				],
+			}),
+		});
+
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		await expect.element(terms.getByRole("button", { name: "Design" })).toBeVisible();
+		expect(terms.elements()).toHaveLength(1);
+	});
+
+	it("shows an empty terms row among property rows, with a link to the Taxonomies section", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: {
+				terms: [],
+				unresolved: [],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: true,
+			},
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+		);
+
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		await expect.element(terms.getByRole("button", { name: "Empty" })).toBeVisible();
+	});
+
+	it("shows an empty terms row on a new entry as text, since terms are added once it exists", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+			{ isNew: true, item: undefined },
+		);
+
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		await expect.element(terms.getByText("Empty", { exact: true })).toBeVisible();
+		expect(terms.getByRole("button").query()).toBeNull();
+	});
+
+	it("marks a required property row as required while it holds a value", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "year"] }),
+			{ item: makeItem({ data: { title: "My Post", client: "Acme", year: "2024" } }) },
+		);
+
+		await expect.element(screen.getByRole("textbox", { name: "Year" })).toHaveValue("2024");
+		const label = (name: string) => document.getElementById(`field-${name}-frame-label`)!;
+		expect(label("year").parentElement!.textContent).toContain("Year*");
+		expect(label("client").parentElement!.textContent).not.toContain("*");
+	});
+
+	it("puts bylines, date and reading time on one line, listing the bylines as a phrase", async () => {
+		const words = Array.from({ length: 450 }, (_, index) => `word${index}`).join(" ");
+		const credit = (id: string, displayName: string, sortOrder: number) => ({
+			byline: {
+				id,
+				slug: id,
+				displayName,
+				bio: null,
+				avatarMediaId: null,
+				websiteUrl: null,
+				userId: null,
+				isGuest: true,
+				createdAt: "2025-01-01T00:00:00Z",
+				updatedAt: "2025-01-01T00:00:00Z",
+				locale: "en",
+				translationGroup: null,
+			},
+			sortOrder,
+			roleLabel: null,
+		});
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "bylines", "publishedAt", "readingTime"],
+			}),
+			{
+				item: makeItem({
+					status: "published",
+					publishedAt: "2025-03-02T12:00:00Z",
+					data: { title: "My Post", content: [paragraph("b1", words)] },
+					bylines: [credit("by-1", "Sam Rivera", 0), credit("by-2", "Lee Chen", 1)],
+				}),
+			},
+		);
+
+		const byline = screen.getByRole("button", { name: "Sam Rivera", exact: true });
+		const date = screen.getByRole("button", { name: "Mar 2, 2025" });
+		await expect.element(byline).toBeVisible();
+		await expect
+			.element(screen.getByRole("button", { name: "Lee Chen", exact: true }))
+			.toBeVisible();
+		const line = byline.element().closest("[data-emdash-editor-header] > *")!;
+		expect(line.contains(date.element())).toBe(true);
+		expect(line.textContent).toContain("Sam Rivera and Lee Chen");
+		await expect.poll(() => line.textContent).toContain("3 min read");
+	});
+
+	it("wraps the title and lead at the header's width", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary"] }),
+			{ item: makeItem({ data: { title: "A title", summary: "A summary" } }) },
+		);
+
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await expect.element(title).toBeVisible();
+		const width = header().getBoundingClientRect().width;
+		for (const name of ["Title", "Summary"]) {
+			const box = screen.getByRole("textbox", { name }).element().getBoundingClientRect();
+			expect(box.width).toBeLessThanOrEqual(width);
+			expect(box.width).toBeGreaterThan(width - 48);
+		}
+	});
+
+	it("leaves out bylines, date and reading time that have no value, and a terms line with no terms", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: {
+				terms: [],
+				unresolved: [],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: true,
+			},
+		});
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["terms", "title", "bylines", "publishedAt", "readingTime"],
+			}),
+		);
+
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		expect(header().textContent).not.toMatch(/min read/);
+		expect(screen.getByRole("button", { name: "Empty" }).query()).toBeNull();
+	});
+
+	it("moves from the title to the next header field on Enter", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary"] }),
+		);
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.click();
+
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("textbox", { name: "Summary" })).toHaveFocus();
+		await expect.element(title).toHaveValue("My Post");
+	});
+
+	it("moves from the title to the body on Enter when nothing else is in the header", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),
+		);
+		await screen.getByRole("textbox", { name: "Title" }).click();
+
+		await userEvent.keyboard("{Enter}");
+
+		await expect.poll(() => document.activeElement?.closest(".ProseMirror")).not.toBeNull();
+	});
+});
+
+const COVER = {
+	id: "",
+	src: "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+	width: 1600,
+	height: 900,
+};
+
+function noTerms() {
+	mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+		data: {
+			terms: [],
+			unresolved: [],
+			entryLocale: "en",
+			defaultLocale: "en",
+			implicitDefaultLocale: true,
+		},
+	});
+}
+
+describe("header rhythm", () => {
+	const box = (element: Element) => element.getBoundingClientRect();
+	const rule = () => header().querySelector("hr");
+
+	it("holds a lead closest to its title, then the date, then the image", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "summary", "publishedAt", "cover"],
+			}),
+			{
+				item: makeItem({
+					status: "published",
+					publishedAt: "2025-03-02T12:00:00Z",
+					data: { title: "My Post", summary: "A summary", cover: COVER },
+				}),
+			},
+		);
+
+		const title = box(document.querySelector("#field-title")!.closest("[data-editorial-field]")!);
+		const lead = box(document.querySelector("#field-summary")!.closest("[data-editorial-field]")!);
+		const date = box(
+			screen
+				.getByRole("button", { name: "Mar 2, 2025" })
+				.element()
+				.closest("[data-emdash-editor-header] > *")!,
+		);
+		const cover = box(header().querySelector("img")!);
+		const gaps = [lead.top - title.bottom, date.top - lead.bottom, cover.top - date.bottom];
+		expect(gaps[0]).toBeGreaterThan(0);
+		expect(gaps[1]).toBeGreaterThan(gaps[0]!);
+		expect(gaps[2]).toBeGreaterThan(gaps[1]!);
+	});
+
+	it("keeps a terms row's chips level with the first line of a label that takes two", async () => {
+		const label = "Disciplines this project draws on";
+		mockFetch.on("GET", "/_emdash/api/taxonomies", {
+			data: { taxonomies: [{ ...TAG_TAXONOMY, label }] },
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
+		);
+		const chip = screen.getByRole("group", { name: label }).getByRole("button", { name: "Design" });
+		await expect.element(chip).toBeVisible();
+
+		const lines = document.createRange();
+		lines.selectNodeContents(screen.getByText(label, { exact: true }).element());
+		const [first, second] = lines.getClientRects();
+		expect(second).toBeDefined();
+		const middle = ({ top, bottom }: DOMRect) => (top + bottom) / 2;
+		expect(Math.abs(middle(box(chip.element())) - middle(first!))).toBeLessThan(2);
+	});
+
+	it("takes no space for a terms line with no terms", async () => {
+		noTerms();
+		const layout = (items: string[]) =>
+			resolvedLayout({ title: "title", body: "content", header: items });
+		const titleTop = async (items: string[]) => {
+			const screen = await renderEditor(layout(items));
+			const title = screen.getByRole("textbox", { name: "Title" });
+			await expect.element(title).toBeVisible();
+			const top = box(title.element()).top - box(header()).top;
+			await screen.unmount();
+			return top;
+		};
+
+		expect(await titleTop(["terms", "title"])).toBe(await titleTop(["title"]));
+	});
+
+	it("closes the header with a line only when it holds more than the title and lead", async () => {
+		noTerms();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary", "terms"] }),
+		);
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		await expect.poll(rule).toBeNull();
+		await screen.unmount();
+
+		await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client"] }),
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+	});
+
+	it("draws the line above an image that ends the header, and under the text after one that starts it", async () => {
+		const item = makeItem({ data: { title: "My Post", client: "Acme", cover: COVER } });
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "cover"] }),
+			{ item },
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+		expect(precedes(rule()!, header().querySelector("img")!)).toBe(true);
+		await screen.unmount();
+
+		await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["cover", "title", "client"] }),
+			{ item },
+		);
+		await expect.poll(rule).not.toBeNull();
+		expect(precedes(document.querySelector("#field-client")!, rule()!)).toBe(true);
+	});
+
+	it("reads in the entry's direction under an admin in the other one", async () => {
+		const layout = resolvedLayout({
+			title: "title",
+			body: "content",
+			header: ["title", "client"],
+		});
+		await renderEditor(layout, {
+			manifest: {
+				...layoutManifest(layout, { extra: { supports: ["drafts"] } }),
+				contentLocale: { defaultLocale: "en", implicit: false },
+			},
+			item: makeItem({ locale: "ar", data: { title: "", client: "" } }),
+		});
+
+		const title = document.querySelector("#field-title")!;
+		expect(getComputedStyle(document.documentElement).direction).toBe("ltr");
+		expect(getComputedStyle(title).direction).toBe("rtl");
+		const label = document.getElementById("field-client-frame-label")!;
+		expect(box(label).left).toBeGreaterThan(box(document.querySelector("#field-client")!).left);
+		const body = document.querySelector("[data-emdash-editor-variant='document'] .ProseMirror")!;
+		expect(getComputedStyle(body).direction).toBe("rtl");
+
+		await userEvent.fill(title, "«2026»");
+		expect(getComputedStyle(title).direction).toBe("rtl");
+		await userEvent.fill(title, "«2026» release");
+		await expect.poll(() => getComputedStyle(title).direction).toBe("ltr");
+	});
+
+	it("doesn't move the page when the first word typed gives it a reading time", async () => {
+		const pageTop = () =>
+			box(document.querySelector("[data-emdash-editor-variant='document'] .ProseMirror")!).top;
+		const typeFirstWord = async (items: string[]) => {
+			const screen = await renderEditor(
+				resolvedLayout({ title: "title", body: "content", header: items }),
+				{ item: makeItem({ data: { title: "My Post", content: [] } }) },
+			);
+			await screen.getByRole("textbox", { name: "Title" }).click();
+			await userEvent.keyboard("{Enter}");
+			await expect.poll(() => document.activeElement?.closest(".ProseMirror")).not.toBeNull();
+			const before = pageTop();
+			await userEvent.keyboard("Word");
+			await expect.element(screen.getByText("1 min read").first()).toBeVisible();
+			const shown = header().textContent!.includes("1 min read");
+			const moved = pageTop() - before;
+			await screen.unmount();
+			return { shown, moved };
+		};
+
+		expect(await typeFirstWord(["title", "bylines", "publishedAt", "readingTime"])).toEqual({
+			shown: false,
+			moved: 0,
+		});
+		expect(await typeFirstWord(["title", "readingTime"])).toEqual({ shown: true, moved: 0 });
+	});
+});
+
+describe("comment controls", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "summary", "client", "cover"],
+	});
+	const long = "A title long enough to run to the very end of its line and wrap onto the next one";
+
+	afterEach(() => page.viewport(1280, 800));
+
+	it.each([1280, 390])("take no width from the title and lead at %spx", async (width) => {
+		await page.viewport(width, 900);
+		const screen = await renderEditor(layout, {
+			item: makeItem({ data: { title: long, summary: long } }),
+		});
+
+		for (const name of ["Title", "Summary", "Client"]) {
+			const control = screen.getByRole("button", { name: `Comment on ${name}` });
+			await expect.element(control).toBeInTheDocument();
+			const edge = header().getBoundingClientRect().right;
+			const rect = control.element().getBoundingClientRect();
+			expect(rect.left).toBeGreaterThanOrEqual(edge - 0.5);
+			expect(rect.right).toBeLessThanOrEqual(width);
+		}
+		const title = screen.getByRole("textbox", { name: "Title" }).element();
+		expect(title.getBoundingClientRect().right).toBeCloseTo(
+			header().getBoundingClientRect().right,
+			0,
+		);
+	});
+
+	it("sits in one row with a cover's other actions, and works where the cover can't be changed", async () => {
+		const screen = await renderEditor(layout, {
+			readOnly: true,
+			item: makeItem({ data: { title: "My Post", cover: COVER } }),
+		});
+
+		const cover = screen.getByRole("group", { name: "Cover image" });
+		await expect.element(cover.getByRole("button", { name: "Replace" })).toBeDisabled();
+		await expect.element(cover.getByRole("button", { name: "Remove image" })).toBeDisabled();
+		const comment = cover.getByRole("button", { name: "Comment on Cover image" });
+		await expect.element(comment).toBeEnabled();
+		const boxes = cover
+			.getByRole("button")
+			.elements()
+			.map((element) => element.getBoundingClientRect())
+			.toSorted((a, b) => a.left - b.left);
+		expect(new Set(boxes.map((rect) => Math.round(rect.top))).size).toBe(1);
+		for (let index = 1; index < boxes.length; index++) {
+			expect(boxes[index]!.left).toBeGreaterThanOrEqual(boxes[index - 1]!.right);
+		}
+	});
+});
+
+describe("page groups and settings panel sections", () => {
+	const groupedLayout = resolvedLayout({
+		title: "title",
+		body: "content",
+		page: ["content", { id: "about", label: "About the client", fields: ["client", "year"] }],
+		panel: ["featured", { id: "inventory", label: "Inventory", fields: ["sku"] }],
+	});
+
+	it("renders a page group under its heading and panel groups as their own sections after Details", async () => {
+		const screen = await renderEditor(groupedLayout);
+
+		const about = screen.getByRole("region", { name: "About the client" });
+		await expect
+			.element(about.getByRole("heading", { name: "About the client", level: 2 }))
+			.toBeVisible();
+		await expect.element(about.getByRole("textbox", { name: "Client" })).toBeVisible();
+
+		const panel = screen.getByRole("complementary", { name: "Settings" });
+		await expect
+			.element(
+				panel.getByRole("region", { name: "Details" }).getByRole("switch", { name: "Featured" }),
+			)
+			.toBeInTheDocument();
+		await expect
+			.element(
+				panel.getByRole("region", { name: "Inventory" }).getByRole("textbox", { name: "SKU" }),
+			)
+			.toBeInTheDocument();
+		expect(sectionIds().slice(0, 3)).toEqual(["publish", "details", "group:inventory"]);
+	});
+
+	it("starts a group's heading where its fields start in a right-to-left admin", async () => {
+		document.documentElement.dir = "rtl";
+		onTestFinished(() => document.documentElement.removeAttribute("dir"));
+		const screen = await renderEditor(groupedLayout);
+		const textRight = (element: Element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			return range.getBoundingClientRect().right;
+		};
+
+		for (const [heading, label] of [
+			["About the client", "Client"],
+			["Inventory", "SKU"],
+		] as const) {
+			const title = screen.getByRole("heading", { name: heading });
+			await expect.element(title).toBeInTheDocument();
+			const region = title.element().closest("section")!;
+			const first = [...region.querySelectorAll("label")].find((element) =>
+				element.textContent!.startsWith(label),
+			)!;
+			expect(textRight(title.element())).toBeCloseTo(textRight(first), 0);
+		}
+	});
+
+	it("has no Details section when every panel field is in a group", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				panel: [{ id: "inventory", label: "Inventory", fields: ["sku"] }],
+			}),
+		);
+
+		await expect
+			.element(
+				screen
+					.getByRole("complementary", { name: "Settings" })
+					.getByRole("region", { name: "Inventory" }),
+			)
+			.toBeInTheDocument();
+		expect(sectionIds()).not.toContain("details");
+	});
+});
+
+describe("field frame", () => {
+	it("gives property rows and panel fields the comment control, and keeps the body without one", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "client"],
+				panel: ["note"],
+			}),
+		);
+
+		await expect
+			.element(screen.getByRole("button", { name: "Comment on Client" }))
+			.toBeInTheDocument();
+		await expect
+			.element(screen.getByRole("button", { name: "Comment on Internal note" }))
+			.toBeInTheDocument();
+		await expect
+			.element(screen.getByRole("button", { name: "Comment on Title" }))
+			.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Comment on Content" }).query()).toBeNull();
+		for (const name of ["client", "note", "title"]) {
+			expect(
+				document.getElementById(`field-${name}`)?.closest(`[data-editorial-field="${name}"]`),
+			).not.toBeNull();
+		}
+	});
+
+	it("wraps a long label in the settings panel before the comment control", async () => {
+		const label = "Primary point of contact for partner organisations and press enquiries";
+		const screen = await renderEditor(resolvedLayout({ title: "title", panel: ["note"] }), {
+			fields: { ...FIELDS, note: { kind: "string", label } },
+		});
+
+		const control = screen.getByRole("button", { name: `Comment on ${label}` });
+		await expect.element(control).toBeInTheDocument();
+		const button = control.element().getBoundingClientRect();
+		const text = document.createRange();
+		text.selectNodeContents(document.querySelector('[data-editorial-field="note"] label')!);
+		const lines = [...text.getClientRects()];
+		expect(new Set(lines.map((line) => Math.round(line.top))).size).toBeGreaterThan(1);
+		for (const line of lines) expect(line.right).toBeLessThanOrEqual(button.left);
+	});
+
+	it("keeps the title's and lead's comment controls clear of their text", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "summary"] }),
+			{ item: makeItem({ data: { title: "A title", summary: "A summary" } }) },
+		);
+
+		for (const name of ["Title", "Summary"]) {
+			const control = screen.getByRole("button", { name: `Comment on ${name}` });
+			await expect.element(control).toBeInTheDocument();
+			const button = control.element().getBoundingClientRect();
+			const text = screen.getByRole("textbox", { name }).element().getBoundingClientRect();
+			const overlaps =
+				button.left < text.right &&
+				text.left < button.right &&
+				button.top < text.bottom &&
+				text.top < button.bottom;
+			expect(overlaps).toBe(false);
+		}
+	});
+
+	it.each([
+		["a property row", "Client"],
+		["a settings panel field", "Internal note"],
+	])("opens a comment on %s of an entry the user can't edit", async (_place, label) => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "client"],
+				panel: ["note"],
+			}),
+			{ readOnly: true },
+		);
+		await expect.element(screen.getByRole("textbox", { name: label })).toBeDisabled();
+
+		await screen.getByRole("button", { name: `Comment on ${label}` }).click();
+
+		await expect
+			.element(
+				screen
+					.getByRole("complementary", { name: "Comments" })
+					.getByRole("combobox", { name: "Comment" }),
+			)
+			.toHaveFocus();
+	});
+});
+
+describe("personal sidebar layout", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "terms:tag"],
+		panel: ["note", { id: "inventory", label: "Inventory", fields: ["sku"] }],
+	});
+
+	it("shows layout sections a saved order doesn't list directly after Publish, moving nothing else", async () => {
+		const screen = await renderEditor(layout, {
+			adminLayout: { order: ["taxonomies", "publish", "url-language"], hidden: [] },
+		});
+		await expect
+			.element(
+				screen
+					.getByRole("complementary", { name: "Settings" })
+					.getByRole("region", { name: "Inventory" }),
+			)
+			.toBeInTheDocument();
+
+		expect(sectionIds().slice(0, 5)).toEqual([
+			"taxonomies",
+			"publish",
+			"details",
+			"group:inventory",
+			"url-language",
+		]);
+	});
+
+	it("shows a hidden layout section where it holds a required field, and hides it where it doesn't", async () => {
+		const adminLayout = { order: [], hidden: ["details", "group:inventory"] };
+		const screen = await renderEditor(layout, {
+			fields: { ...FIELDS, sku: { ...FIELDS.sku!, required: true } },
+			adminLayout,
+		});
+		await expect
+			.element(
+				screen
+					.getByRole("complementary", { name: "Settings" })
+					.getByRole("region", { name: "Inventory" }),
+			)
+			.toBeInTheDocument();
+		expect(sectionIds()).not.toContain("details");
+	});
+
+	it("shows a hidden Taxonomies section when the header's terms link reveals it", async () => {
+		const screen = await renderEditor(layout, {
+			adminLayout: { order: [], hidden: ["taxonomies"] },
+		});
+		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		expect(sectionIds()).not.toContain("taxonomies");
+
+		await screen.getByRole("button", { name: "Design" }).click();
+
+		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
+		expect(sectionIds()).toContain("taxonomies");
+	});
+});
+
+describe("validation in display order", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "year"],
+		panel: ["note", { id: "inventory", label: "Inventory", fields: ["sku"] }],
+	});
+
+	it("opens the closed settings panel and focuses an empty required panel field on publish", async () => {
+		localStorage.setItem("emdash-editor-settings-panel", "hidden");
+		const onPublish = vi.fn();
+		const screen = await renderEditor(layout, {
+			fields: {
+				...FIELDS,
+				year: { ...FIELDS.year!, required: false },
+				note: { ...FIELDS.note!, required: true },
+			},
+			onPublish,
+		});
+		expect(document.querySelector('aside[aria-label="Settings"]')).toHaveAttribute("inert");
+
+		await screen.getByRole("button", { name: "Publish now", exact: true }).click();
+		screen
+			.getByRole("dialog", { name: "Publish now?" })
+			.getByRole("button", { name: "Publish now", exact: true })
+			.element()
+			.click();
+
+		await expect.element(screen.getByRole("textbox", { name: "Internal note" })).toHaveFocus();
+		expect(document.querySelector('aside[aria-label="Settings"]')).not.toHaveAttribute("inert");
+		expect(onPublish).not.toHaveBeenCalled();
+	});
+
+	it("reveals the first problem in display order: the header before the settings panel", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(layout, {
+			fields: { ...FIELDS, note: { ...FIELDS.note!, required: true } },
+			item: makeItem({ data: { title: "My Post", year: "", note: "" } }),
+			onSave,
+		});
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(screen.getByRole("textbox", { name: "Year" })).toHaveFocus();
+		await expect.element(screen.getByText("This field is required").first()).toBeVisible();
+		expect(onSave).not.toHaveBeenCalled();
+	});
+
+	it("shows a hidden group section holding an over-long value when publish stops on it", async () => {
+		const onPublish = vi.fn();
+		const screen = await renderEditor(layout, {
+			fields: { ...FIELDS, year: { ...FIELDS.year!, required: false } },
+			item: makeItem({ data: { title: "My Post", sku: "TOO-LONG" } }),
+			adminLayout: { order: [], hidden: ["group:inventory"] },
+			onPublish,
+		});
+		expect(sectionIds()).not.toContain("group:inventory");
+
+		await screen.getByRole("button", { name: "Publish now", exact: true }).click();
+		screen
+			.getByRole("dialog", { name: "Publish now?" })
+			.getByRole("button", { name: "Publish now", exact: true })
+			.element()
+			.click();
+
+		await expect.element(screen.getByRole("textbox", { name: "SKU" })).toHaveFocus();
+		expect(sectionIds()).toContain("group:inventory");
+		expect(onPublish).not.toHaveBeenCalled();
+	});
+});
+
+describe("what a reveal points at", () => {
+	const layout = resolvedLayout({
+		title: "title",
+		body: "content",
+		header: ["title", "year", "terms:tag"],
+		panel: ["note", "count"],
+	});
+	const fields: Record<string, FieldDescriptor> = {
+		title: FIELDS.title!,
+		content: FIELDS.content!,
+		year: FIELDS.year!,
+		note: FIELDS.note!,
+		count: { kind: "number", label: "Count" },
+	};
+
+	const background = (element: Element) => getComputedStyle(element).backgroundColor;
+	const panelSection = (id: string) =>
+		document.querySelector<HTMLElement>(`[data-settings-section="${id}"]`)!;
+	const frameOf = (field: string) =>
+		document.querySelector<HTMLElement>(`[data-editorial-field="${field}"]`)!;
+
+	/** Where every section and field sits, which a tint must not change. */
+	const places = () =>
+		Array.from(
+			document.querySelectorAll("[data-settings-section], [data-editorial-field]"),
+			(element) => {
+				const { top, left, width, height } = element.getBoundingClientRect();
+				return [top, left, width, height];
+			},
+		);
+
+	it("tints a section that was already on screen for a moment, moving nothing", async () => {
+		const screen = await renderEditor(layout, { fields });
+		await expect.element(screen.getByTestId("taxonomy-picker")).toBeInTheDocument();
+		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		const section = panelSection("taxonomies");
+		section.scrollIntoView({ block: "center" });
+		const plain = background(section);
+		const before = places();
+
+		await screen.getByRole("button", { name: "Design" }).click();
+
+		await expect.poll(() => background(section)).not.toBe(plain);
+		expect(places()).toEqual(before);
+		await expect.poll(() => background(section), { timeout: 3000 }).toBe(plain);
+		expect(places()).toEqual(before);
+	});
+
+	it("tints the field a blocked save stops on, wherever it is", async () => {
+		const screen = await renderEditor(layout, {
+			fields: { ...fields, note: { ...fields.note!, required: true } },
+			item: makeItem({ data: { title: "My Post", year: "", note: "" } }),
+		});
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		const plainYear = background(frameOf("year"));
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+		await expect.element(screen.getByRole("textbox", { name: "Year" })).toHaveFocus();
+		expect(background(frameOf("year"))).not.toBe(plainYear);
+
+		await screen.getByRole("textbox", { name: "Year" }).fill("2026");
+		const plainNote = background(frameOf("note"));
+		await screen.getByRole("button", { name: "Save" }).first().click();
+		await expect.element(screen.getByRole("textbox", { name: "Internal note" })).toHaveFocus();
+		expect(background(frameOf("note"))).not.toBe(plainNote);
+	});
+
+	it("holds the tint still, then drops it, under reduced motion", async () => {
+		await cdp().send("Emulation.setEmulatedMedia", {
+			features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+		});
+		onTestFinished(() => cdp().send("Emulation.setEmulatedMedia", { features: [] }));
+		const screen = await renderEditor(layout, { fields });
+		await expect.element(screen.getByRole("button", { name: "Design" })).toBeVisible();
+		const section = panelSection("taxonomies");
+		const plain = background(section);
+
+		const seen = new Set<string>();
+		await screen.getByRole("button", { name: "Design" }).click();
+		await expect.poll(() => background(section)).not.toBe(plain);
+		while (background(section) !== plain) {
+			seen.add(background(section));
+			await new Promise((resolve) => requestAnimationFrame(resolve));
+		}
+		expect(seen.size).toBe(1);
+	});
+
+	it("opens the phone sheet on a value the browser refuses to submit", async () => {
+		await page.viewport(390, 844);
+		onTestFinished(() => page.viewport(1280, 800));
+		const onSave = vi.fn();
+		const screen = await renderEditor(layout, {
+			fields: { ...fields, year: { ...fields.year!, required: false } },
+			onSave,
+		});
+		await screen.getByRole("button", { name: "Show settings" }).click();
+		const count = screen.getByRole("spinbutton", { name: "Count" });
+		await expect.element(count).toBeVisible();
+		await userEvent.type(count, "1e");
+		await screen.getByRole("button", { name: "Close settings" }).click();
+		await expect.element(count).not.toBeInTheDocument();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(count).toBeVisible();
+		await expect.element(count).toHaveFocus();
+		expect(onSave).not.toHaveBeenCalled();
+	});
+});
+
+describe("messages for values that stop a save", () => {
+	it("says why each field stops the save, linked to its control in every place", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "sku", "rating"],
+				page: ["content", "count"],
+				panel: ["note"],
+			}),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					sku: FIELDS.sku!,
+					rating: { kind: "number", label: "Rating", validation: { min: 1, max: 10 } },
+					count: { kind: "number", label: "Count", integer: true },
+					note: { kind: "string", label: "Internal note", required: true },
+				},
+				item: makeItem({
+					data: { title: "My Post", sku: "TOO-LONG", rating: 50, count: 1.5, note: "" },
+				}),
+				onSave,
+			},
+		);
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.fill("");
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(title).toHaveFocus();
+		expect(onSave).not.toHaveBeenCalled();
+		const expected: Array<[Element, string]> = [
+			[title.element(), "This field is required"],
+			[screen.getByRole("textbox", { name: "SKU" }).element(), "8 of 4 characters"],
+			[screen.getByRole("spinbutton", { name: "Rating" }).element(), "Between 1 and 10"],
+			[screen.getByRole("spinbutton", { name: "Count" }).element(), "Enter a whole number"],
+			[screen.getByRole("textbox", { name: "Internal note" }).element(), "This field is required"],
+		];
+		for (const [control, message] of expected) {
+			expect(control).toHaveAttribute("aria-invalid", "true");
+			expect(descriptionOf(control)).toContain(message);
+		}
+	});
+
+	it("says an empty required header image is required once a save is tried", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "cover"] }),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					cover: { ...FIELDS.cover!, required: true },
+				},
+				onSave,
+			},
+		);
+		const cover = screen.getByRole("button", { name: "Cover image", exact: true });
+		await expect.element(cover).not.toHaveAttribute("aria-invalid");
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(cover).toHaveAttribute("aria-invalid", "true");
+		expect(descriptionOf(cover.element())).toContain("This field is required");
+	});
+
+	it("doesn't flag an empty required field that a plugin widget draws, and saves it", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", page: ["content", "color"] }),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					color: { kind: "string", label: "Color", required: true, widget: "picker:color" },
+				},
+				item: makeItem({ data: { title: "My Post", color: "" } }),
+				onSave,
+			},
+			{
+				picker: {
+					fields: { color: ({ id }: { id: string }) => <input id={id} aria-label="Color" /> },
+				},
+			},
+		);
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
+		expect(screen.getByText("This field is required").query()).toBeNull();
+	});
+
+	it("says why a plugin widget's over-long value stops the save", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", page: ["content", "code"] }),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					code: {
+						kind: "string",
+						label: "Code",
+						widget: "picker:code",
+						validation: { maxLength: 4 },
+					},
+				},
+				item: makeItem({ data: { title: "My Post", code: "TOO-LONG" } }),
+				onSave,
+			},
+			{
+				picker: {
+					fields: {
+						code: ({ id, value }: { id: string; value: unknown }) => (
+							<input id={id} aria-label="Code" defaultValue={String(value)} />
+						),
+					},
+				},
+			},
+		);
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed");
+
+		await screen.getByRole("button", { name: "Save" }).first().click();
+
+		await expect.element(screen.getByText("8 of 4 characters")).toBeVisible();
+		expect(onSave).not.toHaveBeenCalled();
+	});
+
+	it("stops publishing on an empty required entry ID field in the closed settings panel", async () => {
+		localStorage.setItem("emdash-editor-settings-panel", "hidden");
+		const onPublish = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", panel: ["related"] }),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					related: { kind: "reference", label: "Related entry", required: true },
+				},
+				onPublish,
+			},
+		);
+
+		await publishNow(screen);
+
+		await expect.element(screen.getByRole("textbox", { name: "Related entry" })).toHaveFocus();
+		expect(onPublish).not.toHaveBeenCalled();
+	});
+});
+
+describe("empty required fields in the settings panel", () => {
+	const cases = [
+		{
+			kind: "text",
+			field: { ...FIELDS.summary!, required: true },
+			control: (screen: Awaited<ReturnType<typeof renderEditor>>) =>
+				screen.getByRole("textbox", { name: "Summary" }),
+		},
+		{
+			kind: "image",
+			field: { ...FIELDS.cover!, required: true },
+			control: (screen: Awaited<ReturnType<typeof renderEditor>>) =>
+				screen.getByRole("button", { name: "Select image" }),
+		},
+	];
+
+	function renderWithPanelField(field: FieldDescriptor, onPublish: () => void) {
+		return renderEditor(resolvedLayout({ title: "title", body: "content", panel: ["extra"] }), {
+			fields: { title: FIELDS.title!, content: FIELDS.content!, extra: field },
+			item: makeItem({ data: { title: "My Post", extra: field.kind === "image" ? null : "" } }),
+			onPublish,
+		});
+	}
+
+	async function expectStoppedOn(
+		screen: Awaited<ReturnType<typeof renderEditor>>,
+		control: ReturnType<(typeof cases)[number]["control"]>,
+		onPublish: () => void,
+	) {
+		await expect.element(control).toHaveFocus();
+		expect(onPublish).not.toHaveBeenCalled();
+		expect(control).toHaveAttribute("aria-invalid", "true");
+		expect(descriptionOf(control.element())).toContain("This field is required");
+		expect(screen.getByText("This field is required").elements()).toHaveLength(1);
+	}
+
+	it.each(cases)(
+		"opens the closed panel and focuses an empty required $kind field on publish",
+		async ({ field, control }) => {
+			localStorage.setItem("emdash-editor-settings-panel", "hidden");
+			const onPublish = vi.fn();
+			const screen = await renderWithPanelField(field, onPublish);
+			expect(document.querySelector('aside[aria-label="Settings"]')).toHaveAttribute("inert");
+
+			await publishNow(screen);
+
+			await expectStoppedOn(screen, control(screen), onPublish);
+			expect(document.querySelector('aside[aria-label="Settings"]')).not.toHaveAttribute("inert");
+		},
+	);
+
+	it.each(cases)(
+		"opens the settings sheet and focuses an empty required $kind field on publish on a phone",
+		async ({ field, control }) => {
+			await page.viewport(390, 844);
+			try {
+				const onPublish = vi.fn();
+				const screen = await renderWithPanelField(field, onPublish);
+				const sheet = () =>
+					document.querySelector('nav[data-sidebar="sidebar"][data-mobile="true"]');
+				expect(sheet()?.getAttribute("data-state")).not.toBe("expanded");
+
+				await publishNow(screen);
+
+				await expectStoppedOn(screen, control(screen), onPublish);
+				expect(sheet()?.getAttribute("data-state")).toBe("expanded");
+			} finally {
+				await page.viewport(1280, 800);
+			}
+		},
+	);
+});
+
+describe("status changes", () => {
+	it("unpublishes an entry whose required field is empty", async () => {
+		const onUnpublish = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "year"] }),
+			{
+				item: makeItem({
+					status: "published",
+					liveRevisionId: "rev-1",
+					draftRevisionId: "rev-1",
+					data: { title: "My Post", year: "" },
+				}),
+				supportsDrafts: true,
+				onUnpublish,
+			},
+		);
+
+		await screen.getByRole("button", { name: "Unpublish Post", exact: true }).click();
+		const confirm = screen
+			.getByRole("dialog", { name: "Unpublish Post?" })
+			.getByRole("button", { name: "Unpublish", exact: true });
+		await expect.element(confirm).toBeVisible();
+		confirm.element().click();
+
+		await vi.waitFor(() => expect(onUnpublish).toHaveBeenCalled());
+	});
+});
+
+describe("read-only entries", () => {
+	it("disables the pinned toolbar, the header and the settings panel fields", async () => {
+		const screen = await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "summary", "client", "cover"],
+				panel: ["note"],
+			}),
+			{
+				readOnly: true,
+				item: makeItem({ data: { title: "My Post", content: [paragraph("p1", "Hello world")] } }),
+			},
+		);
+
+		const toolbar = screen.getByRole("toolbar", { name: "Text formatting" });
+		await expect.element(toolbar.getByRole("button", { name: "Bold" })).toBeInTheDocument();
+		const buttons = [...toolbar.element().querySelectorAll("button")];
+		expect(buttons.length).toBeGreaterThan(10);
+		for (const button of buttons) expect(button).toBeDisabled();
+		for (const name of ["Title", "Summary", "Client", "Internal note"]) {
+			await expect.element(screen.getByRole("textbox", { name })).toBeDisabled();
+		}
+		await expect
+			.element(screen.getByRole("button", { name: "Cover image", exact: true }))
+			.toBeDisabled();
+	});
+});

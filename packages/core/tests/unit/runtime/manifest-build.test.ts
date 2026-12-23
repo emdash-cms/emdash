@@ -467,6 +467,41 @@ describe("EmDashRuntime.getManifest()", () => {
 		expect(posts?.fields.body?.kind).toBe("json");
 	});
 
+	it("resolves each collection's editor layout with the taxonomies that apply to it", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "posts", label: "Posts" });
+		await registry.createCollection({ slug: "notes", label: "Notes" });
+		for (const [slug, type] of [
+			["title", "string"],
+			["excerpt", "text"],
+			["content", "portableText"],
+			["featured", "boolean"],
+		] as const) {
+			await registry.createField("posts", { slug, label: slug, type });
+			await registry.createField("notes", { slug, label: slug, type });
+		}
+		await registry.updateCollection("posts", { editorLayout: { panel: ["featured"] } });
+
+		const manifest = await buildRuntime(db).getManifest();
+
+		expect(manifest.collections.posts?.resolvedEditorLayout).toEqual({
+			title: "title",
+			body: "content",
+			header: ["terms", "title", "excerpt", "bylines", "publishedAt", "readingTime"],
+			page: ["content"],
+			panel: ["featured"],
+			source: { header: "default", page: "default", panel: "explicit", body: "default" },
+		});
+		expect(manifest.collections.notes?.resolvedEditorLayout).toEqual({
+			title: "title",
+			body: "content",
+			header: ["title", "excerpt", "bylines", "publishedAt", "readingTime"],
+			page: ["content", "featured"],
+			panel: [],
+			source: { header: "default", page: "default", panel: "default", body: "default" },
+		});
+	});
+
 	it("reports each field's schema type, telling slug from string", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({

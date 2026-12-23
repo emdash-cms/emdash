@@ -169,6 +169,12 @@ function simulateTyping(editor: Editor, text: string) {
 	}
 }
 
+function documentEnd(): Element {
+	const element = document.querySelector("[data-emdash-document-end]");
+	if (!element) throw new Error("No document end");
+	return element;
+}
+
 // Shorthand block builders
 function textBlock(
 	text: string,
@@ -1448,6 +1454,34 @@ describe("Portable Text ↔ ProseMirror conversion", () => {
 		expect(textContent.trim()).toBe("");
 	});
 
+	it("reads in the given direction until the text has a letter, then in the text's own", async () => {
+		const direction = (element: Element) => getComputedStyle(element).direction;
+		await render(<PortableTextEditor value={[]} emptyDir="rtl" />);
+		const pm = await waitForEditor();
+		expect(direction(pm)).toBe("rtl");
+
+		await userEvent.click(pm);
+		await userEvent.keyboard("2026 ");
+		await expect.poll(() => pm.textContent).toContain("2026");
+		expect(direction(pm)).toBe("rtl");
+
+		await userEvent.keyboard("Hello");
+		await expect.poll(() => direction(pm)).toBe("ltr");
+
+		await userEvent.keyboard("{Backspace>5/}");
+		await expect.poll(() => direction(pm)).toBe("rtl");
+	});
+
+	it("reads in its surroundings' direction while empty, when not given one", async () => {
+		await render(
+			<div dir="rtl">
+				<PortableTextEditor value={[]} />
+			</div>,
+		);
+		const pm = await waitForEditor();
+		expect(getComputedStyle(pm).direction).toBe("rtl");
+	});
+
 	it("teaches writing and slash commands in the default placeholder", async () => {
 		await render(<PortableTextEditor value={[]} />);
 		const pm = await waitForEditor();
@@ -1557,13 +1591,13 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("continues writing at the end when the space below the page is clicked", async () => {
-		const { screen, editor, pm } = await renderAndGetEditor({
+		const { editor, pm } = await renderAndGetEditor({
 			variant: "document",
 			value: [textBlock("Hello")],
 		});
 		const before = editor.getJSON();
 
-		await userEvent.click(screen.getByText("1 word"));
+		await userEvent.click(documentEnd());
 
 		await vi.waitFor(() => expect(document.activeElement).toBe(pm));
 		expect(editor.state.selection.empty).toBe(true);
@@ -1572,14 +1606,14 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("extends the selection to the end on a shift-click below the page", async () => {
-		const { screen, editor } = await renderAndGetEditor({
+		const { editor } = await renderAndGetEditor({
 			variant: "document",
 			value: [textBlock("Hello"), textBlock("world")],
 		});
 		editor.chain().focus().setTextSelection(2).run();
 
 		await userEvent.keyboard("{Shift>}");
-		await userEvent.click(screen.getByText("2 words"));
+		await userEvent.click(documentEnd());
 		await userEvent.keyboard("{/Shift}");
 
 		expect(editor.state.selection).toMatchObject({
@@ -1589,7 +1623,7 @@ describe("Editor component behaviour", () => {
 	});
 
 	it("keeps a selected image in the selection on a shift-click below the page", async () => {
-		const { screen, editor } = await renderAndGetEditor({
+		const { editor } = await renderAndGetEditor({
 			variant: "document",
 			value: [
 				textBlock("Above"),
@@ -1600,7 +1634,7 @@ describe("Editor component behaviour", () => {
 		editor.chain().focus().setNodeSelection(editor.state.doc.child(0).nodeSize).run();
 
 		await userEvent.keyboard("{Shift>}");
-		await userEvent.click(screen.getByText("2 words"));
+		await userEvent.click(documentEnd());
 		await userEvent.keyboard("{/Shift}");
 
 		const { from, to } = editor.state.selection;

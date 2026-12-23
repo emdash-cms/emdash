@@ -44,6 +44,14 @@ export type {
 	CollectionWithFields,
 } from "./types.js";
 export { FIELD_TYPE_TO_COLUMN, RESERVED_FIELD_SLUGS, RESERVED_COLLECTION_SLUGS } from "./types.js";
+export type {
+	CollectionEditorLayout,
+	EditorLayoutGroup,
+	EditorLayoutHeaderPart,
+	EditorLayoutItem,
+	EditorLayoutSource,
+	ResolvedEditorLayout,
+} from "./editor-layout.js";
 
 export { getCollectionInfo, getCollectionInfoWithDb } from "./query.js";
 

@@ -290,7 +290,7 @@ export function SeoPanel({
 		<div className="space-y-4">
 			<SeoImageField key={contentKey} seo={seo} onChange={onChange} />
 
-			<div className="space-y-2">
+			<div className="space-y-2" data-reveal-field="">
 				<FieldHelpLabel
 					help={t`Overrides the page title in search engine results`}
 					helpLabel={t`Why is this important for search result titles?`}

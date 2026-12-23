@@ -102,6 +102,7 @@ export function useHeadingDropdownMenu(config: UseHeadingDropdownMenuConfig = {}
 }
 
 export interface HeadingDropdownMenuProps extends UseHeadingDropdownMenuConfig {
+	disabled?: boolean;
 	className?: string;
 	/** Classes for the trigger while the selection is a heading. */
 	activeClassName?: string;
@@ -114,6 +115,7 @@ export const HeadingDropdownMenu = React.forwardRef<HTMLButtonElement, HeadingDr
 			editor = null,
 			levels = DEFAULT_LEVELS,
 			hideWhenUnavailable = false,
+			disabled = false,
 			className,
 			activeClassName = "bg-kumo-interact/50 text-kumo-default",
 			onOpenChange,
@@ -122,11 +124,9 @@ export const HeadingDropdownMenu = React.forwardRef<HTMLButtonElement, HeadingDr
 	) {
 		const { t } = useLingui();
 		const [open, setOpen] = React.useState(false);
-		const { isVisible, activeLevel, isActive, canToggle, Icon } = useHeadingDropdownMenu({
-			editor,
-			levels,
-			hideWhenUnavailable,
-		});
+		const heading = useHeadingDropdownMenu({ editor, levels, hideWhenUnavailable });
+		const { isVisible, activeLevel, isActive, Icon } = heading;
+		const canToggle = heading.canToggle && !disabled;
 
 		const handleOpenChange = React.useCallback(
 			(nextOpen: boolean) => {

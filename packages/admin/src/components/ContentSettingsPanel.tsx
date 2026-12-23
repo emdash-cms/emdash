@@ -52,6 +52,7 @@ import {
 	type ContentPublishingState,
 } from "../lib/content-publishing-state.js";
 import { useConfirmedRequest } from "../lib/dialog-form.js";
+import type { PanelSection } from "../lib/editor-layout.js";
 import { resolveEditorExtensionSections } from "../lib/editor-sections.js";
 import { getSeoFallbackTitle } from "../lib/entryTitle.js";
 import { usePluginAdmins } from "../lib/plugin-context";
@@ -68,6 +69,7 @@ import { ConfirmDialog } from "./ConfirmDialog.js";
 import type { CurrentUserInfo } from "./ContentEditor.js";
 import { ContentSettingsSection, ContentSettingsSections } from "./ContentSettingsSections.js";
 import { ContentStatusIcon } from "./ContentStatusBadge.js";
+import { LayoutPanelFields } from "./editor-layout/EditorFieldRenderContext.js";
 import { DocumentOutline } from "./editor/DocumentOutline";
 import { GalleryDetailPanel } from "./editor/GalleryDetailPanel";
 import type { GalleryAttributes } from "./editor/GalleryNode";
@@ -569,7 +571,7 @@ export function PublishActions({
 					}
 					className={
 						compact
-							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-0 max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
+							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-max max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
 							: undefined
 					}
 					loading={isPending}
@@ -580,7 +582,7 @@ export function PublishActions({
 					{compact ? (
 						<>
 							<span className="@max-2xl/editor-bar:hidden">{publishLabel}</span>
-							<span className="hidden min-w-0 truncate @max-2xl/editor-bar:inline">{t`Publish`}</span>
+							<span className="hidden min-w-0 truncate max-sm:max-w-32 @max-2xl/editor-bar:inline">{t`Publish`}</span>
 							<CaretDown aria-hidden="true" className="absolute end-2 size-4 sm:hidden" />
 						</>
 					) : (
@@ -871,7 +873,15 @@ export interface ContentSettingsPanelProps {
 	roomRevision?: string | null;
 	/** The entry's room, which shows who else is in the slug. */
 	room?: RoomEditing | null;
+	/** The collection's settings panel fields, in Details and group sections. Keep the identity stable. */
+	layoutSections?: readonly PanelSection[];
+	/** Sections shown even when the user hid them. Keep the identity stable. */
+	shownSections?: ReadonlySet<string>;
+	/** Disables the panel's controls for someone who can't edit the entry. */
+	readOnly?: boolean;
 }
+
+const NO_LAYOUT_SECTIONS: readonly PanelSection[] = [];
 
 /**
  * Content settings sidebar: publish controls, ownership, bylines,
@@ -933,10 +943,14 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	seoTextBridge,
 	roomRevision,
 	room = null,
+	layoutSections = NO_LAYOUT_SECTIONS,
+	shownSections,
+	readOnly,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
+	const sectionHeadingId = React.useId();
 	const revisionView = useRevisionViewContext();
 	const viewingRevision = Boolean(revisionView?.viewingId);
 	const extensionSections = React.useMemo(
@@ -988,48 +1002,41 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 
 	if (blockSidebarPanel) {
 		// A block requesting the sidebar replaces the default sections.
-		return blockSidebarPanel.type === "image" ? (
-			<ImageDetailPanel
-				attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
-				onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
-				onReplace={(attrs) =>
-					blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
-				}
-				onDelete={onBlockSidebarDelete}
-				onClose={onBlockSidebarClose}
-				inlineClassName="rounded-none border-0"
-				stickyFooter
-				inline
-			/>
-		) : blockSidebarPanel.type === "gallery" ? (
-			<div className="p-4">
-				<GalleryDetailPanel
-					attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
-					onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
-					onDelete={onBlockSidebarDelete}
-					onClose={onBlockSidebarClose}
-					inline
-				/>
-			</div>
-		) : null;
+		return (
+			<fieldset disabled={readOnly} className="contents">
+				{blockSidebarPanel.type === "image" ? (
+					<ImageDetailPanel
+						attributes={blockSidebarPanel.attrs as unknown as ImageAttributes}
+						onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+						onReplace={(attrs) =>
+							blockSidebarPanel.onReplace(attrs as unknown as Record<string, unknown>)
+						}
+						onDelete={onBlockSidebarDelete}
+						onClose={onBlockSidebarClose}
+						inlineClassName="rounded-none border-0"
+						stickyFooter
+						inline
+					/>
+				) : blockSidebarPanel.type === "gallery" ? (
+					<div className="p-4">
+						<GalleryDetailPanel
+							attributes={blockSidebarPanel.attrs as unknown as GalleryAttributes}
+							onUpdate={(attrs) => blockSidebarPanel.onUpdate(attrs)}
+							onDelete={onBlockSidebarDelete}
+							onClose={onBlockSidebarClose}
+							inline
+						/>
+					</div>
+				) : null}
+			</fieldset>
+		);
 	}
-
-	const slugInput = (
-		<Input
-			dir="ltr"
-			label={t`Slug`}
-			data-settings-field="slug"
-			value={slug}
-			onChange={(event) => onSlugChange(event.target.value)}
-			placeholder="my-post-slug"
-		/>
-	);
 
 	return (
 		// The Kumo Sidebar wrapper sets `whitespace-nowrap` for its collapse
 		// animation, which would stop long field descriptions from wrapping.
 		<div className="flex flex-col whitespace-normal [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base">
-			<ContentSettingsSections layout={adminLayout}>
+			<ContentSettingsSections layout={adminLayout} shown={shownSections} disabled={readOnly}>
 				{!(isNew && !supportsDrafts) && (
 					<ContentSettingsSection id="publish">
 						<div className="p-4">
@@ -1067,6 +1074,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 														<div
 															data-emdash-outside="publishedAt"
 															data-settings-field="publishedAt"
+															data-reveal-field=""
 														>
 															<dt className="sr-only">{t`Publication date`}</dt>
 															<dd>
@@ -1159,20 +1167,48 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 					</ContentSettingsSection>
 				)}
 
+				{layoutSections.map((section) => (
+					<ContentSettingsSection
+						key={section.id}
+						id={section.id}
+						labelledBy={`${sectionHeadingId}-${section.id}`}
+						// Each field's frame disables its own control, so its comment control stays usable.
+						disabled={false}
+					>
+						<div className="p-4">
+							<Text
+								as="h3"
+								id={`${sectionHeadingId}-${section.id}`}
+								DANGEROUS_className="mb-4 font-semibold"
+							>
+								<bdi>{section.label ?? t`Details`}</bdi>
+							</Text>
+							<LayoutPanelFields fields={section.fields} />
+						</div>
+					</ContentSettingsSection>
+				))}
+
 				<ContentSettingsSection id="url-language">
 					<div className="p-4">
 						<Text as="h3" DANGEROUS_className="mb-4 font-semibold">
 							{t`URL & language`}
 						</Text>
 						<div className="grid gap-4">
-							{room ? (
-								<div data-co-editing-field="slug" className="relative">
-									{slugInput}
-									<FieldPresence room={room} field="slug" />
-								</div>
-							) : (
-								slugInput
-							)}
+							<div
+								data-reveal-field=""
+								data-co-editing-field={room ? "slug" : undefined}
+								className="relative"
+							>
+								<Input
+									dir="ltr"
+									label={t`Slug`}
+									data-settings-field="slug"
+									value={slug}
+									onChange={(event) => onSlugChange(event.target.value)}
+									placeholder="my-post-slug"
+								/>
+								{room && <FieldPresence room={room} field="slug" />}
+							</div>
 							{contentLocale ? (
 								<div className="flex items-center justify-between gap-3">
 									<div className="flex items-center gap-1.5">
@@ -1267,7 +1303,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 
 				{item && hasApplicableTaxonomies && (
 					<ContentSettingsSection id="taxonomies">
-						<div data-emdash-outside="terms">
+						<div data-emdash-outside="terms" data-settings-field="taxonomies">
 							<TaxonomySidebar
 								className="p-4"
 								collection={collection}
@@ -1408,7 +1444,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 							type="button"
 							variant="ghost"
 							className="w-full bg-kumo-danger/10 text-kumo-danger hover:bg-kumo-danger/10 hover:text-kumo-danger"
-							disabled={isDeleting || operationsBlocked}
+							disabled={isDeleting || operationsBlocked || readOnly}
 							icon={isDeleting ? <Loader size="sm" /> : <Trash />}
 							onClick={trash.show}
 						>

@@ -536,6 +536,12 @@ export type {
 	BlockWriteOptions,
 	ResolvedBlockTypes,
 	StoredBlockValue,
+	CollectionEditorLayout,
+	EditorLayoutGroup,
+	EditorLayoutHeaderPart,
+	EditorLayoutItem,
+	EditorLayoutSource,
+	ResolvedEditorLayout,
 } from "./schema/index.js";
 export {
 	FIELD_TYPE_TO_COLUMN,

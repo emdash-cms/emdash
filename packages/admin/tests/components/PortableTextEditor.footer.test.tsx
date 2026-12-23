@@ -30,7 +30,7 @@ afterAll(() => {
 	i18n.loadAndActivate({ locale: "en", messages: {} });
 });
 
-function FooterHarness({ content, variant }: { content: string; variant?: "boxed" | "document" }) {
+function FooterHarness({ content }: { content: string }) {
 	const editor = useEditor({
 		extensions: [StarterKit, CharacterCount.configure({ wordCounter: countWords })],
 		content,
@@ -38,7 +38,7 @@ function FooterHarness({ content, variant }: { content: string; variant?: "boxed
 	});
 
 	if (!editor) return null;
-	return <_EditorFooter editor={editor} variant={variant} />;
+	return <_EditorFooter editor={editor} />;
 }
 
 describe("EditorFooter localization", () => {
@@ -59,18 +59,5 @@ describe("EditorFooter localization", () => {
 			expect(screen.getByText("1 Wort")).toBeTruthy();
 		});
 		expect(screen.getByText("5 Zeichen")).toBeTruthy();
-	});
-});
-
-describe("EditorFooter in the document layout", () => {
-	it("shows the metrics only once the body has text", async () => {
-		const empty = await render(<FooterHarness content="" variant="document" />);
-		expect(empty.container.textContent).toBe("");
-		await empty.unmount();
-
-		void render(<FooterHarness content="<p>Hallo</p>" variant="document" />);
-		await vi.waitFor(() => {
-			expect(screen.getByText("1 Wort")).toBeTruthy();
-		});
 	});
 });

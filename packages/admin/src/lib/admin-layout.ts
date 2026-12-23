@@ -113,11 +113,21 @@ export type PluginEditorSectionId =
 	| `plugin:${string}:${string}`
 	| `sandbox-plugin:${string}:${string}`;
 
+/** The sections holding a collection's settings panel fields: Details, then one per group. */
+export type LayoutEditorSectionId = "details" | `group:${string}`;
+
 /**
  * Every ID an editor section can carry. A new built-in section must be added
  * to the lists above, which fixes its default position, before it can render.
  */
-export type EditorSectionId = BuiltInEditorSectionId | PluginEditorSectionId;
+export type EditorSectionId =
+	| BuiltInEditorSectionId
+	| PluginEditorSectionId
+	| LayoutEditorSectionId;
+
+export function isLayoutEditorSection(id: string): id is LayoutEditorSectionId {
+	return id === "details" || id.startsWith("group:");
+}
 
 export const BUILT_IN_EDITOR_SECTION_IDS: readonly BuiltInEditorSectionId[] = [
 	...EDITOR_SECTIONS_BEFORE_PLUGINS,
@@ -127,6 +137,9 @@ export const BUILT_IN_EDITOR_SECTION_IDS: readonly BuiltInEditorSectionId[] = [
 const PLUGIN_SECTION_PREFIXES = ["plugin:", "sandbox-plugin:"] as const;
 
 function editorDefaultRank(id: string): number {
+	// Directly after Publish: Details, then the groups in the order they arrive.
+	if (id === "details") return 0.25;
+	if (isLayoutEditorSection(id)) return 0.5;
 	const before = EDITOR_SECTIONS_BEFORE_PLUGINS.findIndex((sectionId) => sectionId === id);
 	if (before !== -1) return before;
 	const pluginSlot = EDITOR_SECTIONS_BEFORE_PLUGINS.length;
@@ -239,27 +252,36 @@ const byInputPosition = (_item: unknown, inputPosition: number) => inputPosition
 /**
  * The editor sections in resolved order with their flags. Built-ins take
  * their default position from this module whatever order they arrive in;
- * plugin panels must arrive in their declared order.
+ * plugin panels and layout sections must arrive in their declared order.
+ * A layout section the saved order doesn't list goes directly after Publish.
  */
 export function arrangeEditor<T extends { id: string }>(
 	sections: readonly T[],
 	list: ListLayout,
 ): ArrangedRow<T>[] {
 	const index = indexList("editor", list);
-	return orderSiblings(
+	const ordered = orderSiblings(
 		index,
 		sections,
 		(section) => section.id,
 		(section) => editorDefaultRank(section.id),
-	).map((section) => arrangeRow(index, section));
+	);
+	const unlisted = ordered.filter(
+		(section) => isLayoutEditorSection(section.id) && !index.position.has(section.id),
+	);
+	const placed = ordered.filter((section) => !unlisted.includes(section));
+	placed.splice(placed.findIndex((section) => section.id === PUBLISH_ID) + 1, 0, ...unlisted);
+	return placed.map((section) => arrangeRow(index, section));
 }
 
+/** The editor sections to render. `shown` keeps sections the user hid on screen. */
 export function resolveEditor<T extends { id: string }>(
 	sections: readonly T[],
 	list: ListLayout,
+	shown: ReadonlySet<string> = new Set(),
 ): T[] {
 	return arrangeEditor(sections, list)
-		.filter((row) => !row.hidden)
+		.filter((row) => !row.hidden || shown.has(row.id))
 		.map((row) => row.item);
 }
 

@@ -203,6 +203,7 @@ A collection requires `slug`, `label`, and `fields`:
 | `editLocking` | `boolean` | Enables edit locks; defaults to `true` |
 | `titleField` | `string` | Field used as the entry title in the admin, search results, generated slugs, and the default SEO title |
 | `dateField` | `string` | `datetime` field slug or `publishedAt`, `createdAt`, or `updatedAt` used for the content-list date and default sort; defaults to last-updated |
+| `editorLayout` | object | Where each field shows in the content editor; see [Editor layout](#editor-layout) |
 | `fields` | `SeedField[]` | Required field definitions |
 
 Collections allow scheduling by default. Add `no-scheduling` to prevent editors from creating or
@@ -215,6 +216,91 @@ Set `dateField` to `"publishedAt"` to show publication dates rather than recent 
 `sortOrder` belongs to the collection and controls sidebar order. `SeedField` has no `sortOrder` property. Fields are created in their array order.
 
 The content list hides `admin.listColumns` columns while its table is narrower than 42rem (672px), such as on phones and portrait tablets. Editors still see those fields when they open an entry.
+
+### Editor layout
+
+`editorLayout` arranges the content editor for a collection's entries. Each field shows in one of three places:
+
+- The **header** shows the title and what the entry's own page shows above the body, in the same order.
+- The **page** shows the body and the rest of the entry's content.
+- The **settings panel** holds what the entry's page doesn't show, such as flags, IDs, internal notes, and fields used only in listings. Its sections follow **Publish**.
+
+The following collection matches the portfolio template's project page, which shows the title, summary, client, year, disciplines, website, and cover image above the body, and never shows `featured`:
+
+```json title="seed/seed.json"
+{
+  "slug": "projects",
+  "label": "Projects",
+  "editorLayout": {
+    "header": ["title", "summary", "client", "year", "terms:tag", "url", "featured_image"],
+    "panel": ["featured"]
+  },
+  "fields": [
+    { "slug": "title", "label": "Title", "type": "string", "required": true },
+    { "slug": "featured_image", "label": "Cover image", "type": "image" },
+    { "slug": "summary", "label": "Summary", "type": "text" },
+    { "slug": "client", "label": "Client", "type": "string" },
+    { "slug": "year", "label": "Year", "type": "string" },
+    { "slug": "url", "label": "Website", "type": "url" },
+    { "slug": "featured", "label": "Featured", "type": "boolean" },
+    { "slug": "content", "label": "Content", "type": "portableText" },
+    { "slug": "gallery", "label": "Gallery", "type": "repeater", "validation": { "subFields": [{ "slug": "image", "label": "Image", "type": "image" }] } }
+  ]
+}
+```
+
+Every key is optional. A missing key uses its default.
+
+| Key | Type | Default |
+| --- | --- | --- |
+| `header` | `string[]` | Depends on the collection's fields, as described below the table |
+| `page` | Array of field slugs and groups | Every field not in the header or the settings panel, in field order |
+| `panel` | Array of field slugs and groups | Empty |
+| `body` | `string` or `false` | A Portable Text field named `content`, otherwise one named `body`. Set `body` when the entry's main text has another name, such as `description`. `false` means the collection has no body |
+
+The body is the field that the pinned formatting toolbar, the outline, and the reading time work on.
+
+The default `header` is one of these lists, without any field that `page` or `panel` lists:
+
+- When the collection has a `text` field named `excerpt` or an `image` field named `featured_image`, as posts do: `terms`, the title, `excerpt`, `bylines`, `publishedAt`, `readingTime`, and `featured_image`.
+- In any other collection, such as pages: `terms` and the title.
+
+The header holds field slugs and these header parts:
+
+| Part | Shows | Needs |
+| --- | --- | --- |
+| `terms` | The entry's terms in every taxonomy the collection has | A taxonomy whose `collections` includes this collection |
+| `terms:<taxonomy>` | The entry's terms in one taxonomy, by the taxonomy's `name`, such as `terms:tag` | That taxonomy's `collections` includes this collection |
+| `bylines` | The entry's bylines | |
+| `publishedAt` | The entry's publication date, or its scheduled date | |
+| `readingTime` | The body's reading time | A body |
+
+The editor skips a header part until the collection has what the part needs. [`resolvedEditorLayout`](/reference/rest-api/#editor-layout) lists each skipped part in `notShown`, with the reason.
+
+Header parts go only in `header`. The settings panel always holds the entry's terms, bylines, and publication date, so leave out of `header` the ones your page shows below the body or not at all.
+
+A group is a named section of fields on the page or in the settings panel. Its `id` uses the field slug format and is unique within the layout, its `label` is plain text of 1 to 100 characters, and it lists at least one field:
+
+```json
+{ "panel": [{ "id": "inventory", "label": "Inventory", "fields": ["sku", "stock"] }] }
+```
+
+These rules decide where a field can show:
+
+- A field shows in exactly one place, and no list names a field or a header part twice.
+- The title always shows in the header, and a header list that omits it gets it first. The title is the field that `titleField` names, or a field named `title` when `titleField` isn't set. Only a `string` or `slug` field can be the title.
+- The header and the settings panel don't accept `portableText`, `blocks`, or `repeater` fields.
+- The body always shows on the page, outside any group.
+- When `page` is set, the editor puts an unlisted body first and adds fields that no list places after the listed items, in field order.
+- `terms` and `terms:<taxonomy>` can't appear together, because `terms` already includes every taxonomy.
+
+Choose a layout by reading the template page that renders one entry. List in `header` what that page shows above the body, in the same order. Keep the body and the rest of that page's content on the page. Put what that page doesn't show in the settings panel, and group related fields. When you change the template, update the layout in the same change.
+
+Seed validation checks `editorLayout` against the collection's declared fields and reports the field and the fix. A header part that won't show, such as `terms:tags` when the seed declares a taxonomy named `tag`, gives a warning instead of an error.
+
+Applying a seed sets `editorLayout` after the collection's fields exist. A declared `editorLayout` replaces the collection's whole layout setting, including when `onConflict: "update"` updates an existing collection. In that case, applying the seed also checks the layout against the collection's stored `titleField` and fields, and stops before changing the collection if the check fails. A seed that omits `editorLayout` leaves the setting unchanged. [`emdash export-seed`](/reference/cli/#emdash-export-seed) writes the setting without names that no longer match a field.
+
+To change the layout of a running site, send `editorLayout` to the [collection update endpoint](/reference/rest-api/#editor-layout), the `schema_update_collection` MCP tool, or [`emdash schema update`](/reference/cli/#schema-update-collection). Sending `null` as `editorLayout` returns the collection to its default layout.
 
 ### Field properties
 

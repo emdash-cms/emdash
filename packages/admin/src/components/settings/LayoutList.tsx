@@ -193,7 +193,10 @@ function EntryItem<T extends LayoutRowItem>({
 		<li
 			ref={nodeRef}
 			style={style}
-			className={cn("grid gap-px rounded-lg", placeholder && "bg-kumo-tint [&>*]:invisible")}
+			className={cn(
+				"grid grid-cols-1 gap-px rounded-lg",
+				placeholder && "bg-kumo-tint [&>*]:invisible",
+			)}
 		>
 			<div
 				{...rowListeners}
@@ -346,7 +349,7 @@ function OverlayEntry<T extends LayoutRowItem>({ entry }: { entry: LayoutEntry<T
 		>
 			{row}
 			{isFolder(entry) && (
-				<div className="grid gap-px ps-6.5">
+				<div className="grid grid-cols-1 gap-px ps-6.5">
 					{entry.items.map((member) => (
 						<div key={member.id} className={ROW_CLASS}>
 							<RowBody
@@ -491,7 +494,7 @@ export function LayoutList<T extends LayoutRowItem>({
 			onDragEnd={handleDragEnd}
 		>
 			<SortableContext items={ids} strategy={verticalListSortingStrategy}>
-				<ul aria-label={listLabel} className="grid gap-px">
+				<ul aria-label={listLabel} className="grid grid-cols-1 gap-px">
 					{entries.map((entry) =>
 						entry.canMove ? (
 							<SortableEntry

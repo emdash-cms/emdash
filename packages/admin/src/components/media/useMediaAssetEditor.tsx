@@ -36,7 +36,16 @@ export function useMediaAssetEditor(
 	const [isOpening, setIsOpening] = React.useState(false);
 	const [error, setError] = React.useState<string | null>(null);
 	const requestRef = React.useRef<AbortController | null>(null);
-	const triggerRef = React.useRef<HTMLElement | null>(null);
+	const triggerRef = React.useRef<React.RefObject<HTMLElement | null> | null>(null);
+	/** Reads the opener through its ref, so focus finds the element even after it remounts. */
+	const restoreFocusTargetRef = React.useMemo<React.RefObject<HTMLElement | null>>(
+		() => ({
+			get current() {
+				return triggerRef.current?.current ?? null;
+			},
+		}),
+		[],
+	);
 
 	React.useEffect(
 		() => () => {
@@ -46,11 +55,18 @@ export function useMediaAssetEditor(
 		[],
 	);
 
-	const openAssetEditor = async (mediaId: string, trigger?: HTMLElement | null) => {
+	/**
+	 * Pass the opener's ref when it can remount while the editor loads (a Kumo `Button` with a
+	 * `title` does when `loading` changes), so focus returns to the element on screen.
+	 */
+	const openAssetEditor = async (
+		mediaId: string,
+		trigger?: HTMLElement | React.RefObject<HTMLElement | null> | null,
+	) => {
 		requestRef.current?.abort();
 		const request = new AbortController();
 		requestRef.current = request;
-		triggerRef.current = trigger ?? null;
+		triggerRef.current = trigger instanceof HTMLElement ? { current: trigger } : (trigger ?? null);
 		setError(null);
 		setIsOpening(true);
 		try {
@@ -103,9 +119,9 @@ export function useMediaAssetEditor(
 			context="content"
 			canCropOriginal
 			canDuplicateCrop
-			restoreFocusTargetRef={triggerRef}
+			restoreFocusTargetRef={restoreFocusTargetRef}
 			onClose={() => setOpen(false)}
-			onClosed={() => triggerRef.current?.focus({ preventScroll: true })}
+			onClosed={() => restoreFocusTargetRef.current?.focus({ preventScroll: true })}
 			onItemRefreshed={handleItemChanged}
 			onCroppedCopyCreated={handleItemChanged}
 		/>

@@ -756,31 +756,36 @@ div:has(> [data-emdash-confirm-body]:empty) {
 
 .emdash-document :where(h1, h2, h3, h4, h5, h6) {
 	font-weight: 600;
-	line-height: 1.3;
 }
 
 .emdash-document h1 {
 	font-size: 1.875rem;
+	line-height: 2.25rem;
 }
 
 .emdash-document h2 {
 	font-size: 1.5rem;
+	line-height: 2rem;
 }
 
 .emdash-document h3 {
 	font-size: 1.25rem;
+	line-height: 1.75rem;
 }
 
 .emdash-document h4 {
 	font-size: 1.125rem;
+	line-height: 1.625rem;
 }
 
 .emdash-document h5 {
 	font-size: 1rem;
+	line-height: 1.5rem;
 }
 
 .emdash-document h6 {
 	font-size: 0.875rem;
+	line-height: 1.25rem;
 	color: var(--text-color-kumo-subtle);
 }
 

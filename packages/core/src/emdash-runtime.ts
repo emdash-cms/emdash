@@ -4105,11 +4105,6 @@ export class EmDashRuntime {
 	 * is two queries in practice; never N+1.
 	 */
 	private async _buildManifest(): Promise<EmDashManifest> {
-		// Build collections from the live database.
-		// Use this.db (ALS-aware getter) so playground mode picks up the
-		// per-session DO database instead of the hardcoded singleton.
-		const manifestCollections = await buildManifestCollections({}, this.db);
-
 		// Build plugins manifest
 		const manifestPlugins: Record<
 			string,
@@ -4258,6 +4253,11 @@ export class EmDashRuntime {
 		} catch (error) {
 			console.debug("EmDash: Could not load taxonomy definitions:", error);
 		}
+
+		// Build collections from the live database.
+		// Use this.db (ALS-aware getter) so playground mode picks up the
+		// per-session DO database instead of the hardcoded singleton.
+		const manifestCollections = await buildManifestCollections({}, this.db, manifestTaxonomies);
 
 		try {
 			const configuredLocales = virtualConfig?.i18n?.locales ?? getI18nConfig()?.locales ?? [];

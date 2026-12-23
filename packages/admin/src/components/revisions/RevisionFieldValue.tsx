@@ -462,11 +462,14 @@ const SCALAR_KINDS = new Set(["number", "datetime", "select", "string", "url", "
 export function ValueFieldValue({
 	field,
 	descriptor,
+	featured = false,
 	marked,
 	timezone,
 }: {
 	field: ValueFieldDiff;
 	descriptor: FieldDescriptor | undefined;
+	/** An image the editor's header shows at its column's width. */
+	featured?: boolean;
 	marked: boolean;
 	/** The site's time zone, which the editor shows stored times in. */
 	timezone: string;
@@ -484,9 +487,7 @@ export function ValueFieldValue({
 		case "multiSelect":
 			return <MultiSelectFieldValue field={field} descriptor={descriptor} marked={marked} />;
 		case "image":
-			return (
-				<ImageValue field={field} featured={field.slug === "featured_image"} marked={marked} />
-			);
+			return <ImageValue field={field} featured={featured} marked={marked} />;
 		case "file":
 			return <FileValue field={field} marked={marked} />;
 		case "json":

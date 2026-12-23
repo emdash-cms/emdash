@@ -52,6 +52,13 @@ import type {
 } from "../transfer/schema-importer.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { resetRegisteredCollectionsCache } from "./collection-slugs-cache.js";
+import {
+	applyEditorLayoutUpdate,
+	parseStoredEditorLayout,
+	pruneEditorLayout,
+	type EditorLayoutField,
+	type StoredEditorLayout,
+} from "./editor-layout.js";
 import { MAX_SCHEMA_SLUG_LENGTH, SCHEMA_SLUG_PATTERN } from "./slug.js";
 import {
 	type Collection,
@@ -148,6 +155,9 @@ const VALID_COLLECTION_SUPPORTS: ReadonlySet<string> = new Set<CollectionSupport
 // Each _emdash_fields row uses 16 bound parameters. Six rows keep every
 // multi-row INSERT below D1's 100-parameter statement limit.
 const SEED_FIELD_INSERT_BATCH_SIZE = 6;
+
+/** Tries for a write computed from the stored editor layout, while other writes keep changing it. */
+const EDITOR_LAYOUT_WRITE_ATTEMPTS = 3;
 
 /**
  * Rank given to collections without an explicit `sort_order`. SQLite sorts
@@ -1139,11 +1149,25 @@ export class SchemaRegistry {
 			if (input.editLocking !== undefined) updates.edit_locking = input.editLocking ? 1 : 0;
 
 			updates.updated_at = new Date().toISOString();
-			await trx
-				.updateTable("_emdash_collections")
-				.set(updates)
-				.where("id", "=", existing.id)
-				.execute();
+			if (input.editorLayout !== undefined || input.titleField !== undefined) {
+				await this.writeFromEditorLayout(trx, existingRow, async (current) => {
+					const editorLayout = await this.nextEditorLayout(
+						trx,
+						this.mapCollectionRow(current),
+						input,
+					);
+					const serialized = editorLayout ? JSON.stringify(editorLayout) : null;
+					return serialized === current.editor_layout
+						? updates
+						: { ...updates, editor_layout: serialized };
+				});
+			} else {
+				await trx
+					.updateTable("_emdash_collections")
+					.set(updates)
+					.where("id", "=", existing.id)
+					.execute();
+			}
 
 			const row = await trx
 				.selectFrom("_emdash_collections")
@@ -1171,6 +1195,99 @@ export class SchemaRegistry {
 		if (titleFieldChanged) invalidateCollectionCache(slug);
 		this.notifyTypegen();
 		return updated;
+	}
+
+	/**
+	 * The stored editor layout after an update: pruned when `titleField` moves
+	 * to a title-type field, then merged with (or replaced by) `editorLayout`.
+	 */
+	private async nextEditorLayout(
+		trx: Kysely<Database>,
+		existing: Collection,
+		input: UpdateCollectionInput,
+	): Promise<StoredEditorLayout | null> {
+		const fields = await this.listLayoutFields(existing.id, trx);
+		let stored = existing.editorLayout;
+		if (input.titleField !== undefined) {
+			const titleField = input.titleField || "title";
+			const type = fields.find((field) => field.slug === titleField)?.type;
+			if (type) {
+				stored =
+					pruneEditorLayout(stored, { kind: "titleFieldSet", slug: titleField, type }) ?? undefined;
+			}
+		}
+		if (input.editorLayout === undefined) return stored ?? null;
+
+		const result = applyEditorLayoutUpdate({
+			collection: existing.slug,
+			stored: input.replaceEditorLayout ? undefined : stored,
+			update: input.editorLayout,
+			titleField:
+				input.titleField === undefined ? existing.titleField : input.titleField || undefined,
+			fields,
+		});
+		if (!result.ok) throw new SchemaError(result.message, "INVALID_EDITOR_LAYOUT");
+		return result.value;
+	}
+
+	/**
+	 * Write the collection columns `compute` derives from the row's stored
+	 * editor layout. The UPDATE matches only while `editor_layout` still holds
+	 * the value they were derived from, so a layout write that lands in between
+	 * is read back and computed over instead of lost. The guard is part of the
+	 * statement, so it holds on D1, which has no transactions.
+	 */
+	private async writeFromEditorLayout(
+		db: Kysely<Database>,
+		row: Selectable<CollectionTable>,
+		compute: (
+			row: Selectable<CollectionTable>,
+		) => Updateable<CollectionTable> | undefined | Promise<Updateable<CollectionTable>>,
+	): Promise<void> {
+		for (let attempt = 1; ; attempt++) {
+			const updates = await compute(row);
+			if (!updates) return;
+			const update = db.updateTable("_emdash_collections").set(updates).where("id", "=", row.id);
+			const guarded =
+				row.editor_layout === null
+					? update.where("editor_layout", "is", null)
+					: update.where("editor_layout", "=", row.editor_layout);
+			const result = await guarded.executeTakeFirst();
+			if (result.numUpdatedRows > 0n) return;
+			if (attempt === EDITOR_LAYOUT_WRITE_ATTEMPTS) {
+				throw new SchemaError(
+					`The editor layout of "${row.slug}" was changed by another write at the same time. Try again.`,
+					"EDITOR_LAYOUT_CONFLICT",
+				);
+			}
+			const current = await db
+				.selectFrom("_emdash_collections")
+				.where("id", "=", row.id)
+				.selectAll()
+				.executeTakeFirst();
+			if (!current) {
+				throw new SchemaError(`Collection "${row.slug}" not found`, "COLLECTION_NOT_FOUND");
+			}
+			row = current;
+		}
+	}
+
+	private async listLayoutFields(
+		collectionId: string,
+		db: Kysely<Database> = this.db,
+	): Promise<EditorLayoutField[]> {
+		const rows = await db
+			.selectFrom("_emdash_fields")
+			.where("collection_id", "=", collectionId)
+			.select(["slug", "type", "widget"])
+			.orderBy("sort_order", "asc")
+			.orderBy("created_at", "asc")
+			.execute();
+		return rows.map((row) => ({
+			slug: row.slug,
+			type: isFieldType(row.type) ? row.type : "string",
+			widget: row.widget ?? undefined,
+		}));
 	}
 
 	/**
@@ -1454,7 +1571,7 @@ export class SchemaRegistry {
 				const collectionRow = await trx
 					.selectFrom("_emdash_collections")
 					.where("slug", "=", collectionSlug)
-					.select(["id", "title_field", "date_field"])
+					.selectAll()
 					.executeTakeFirst();
 				const fieldRow = collectionRow
 					? await trx
@@ -1603,6 +1720,25 @@ export class SchemaRegistry {
 					schemaMutated = true;
 				}
 
+				if (updates.type !== undefined && collectionRow) {
+					await this.writeFromEditorLayout(trx, collectionRow, (current) => {
+						let pruned = pruneEditorLayout(parseStoredEditorLayout(current.editor_layout), {
+							kind: "fieldTypeChanged",
+							slug: fieldSlug,
+							type: nextType,
+						});
+						if ((current.title_field ?? "title") === fieldSlug) {
+							pruned = pruneEditorLayout(pruned ?? undefined, {
+								kind: "titleFieldSet",
+								slug: fieldSlug,
+								type: nextType,
+							});
+						}
+						const serialized = pruned ? JSON.stringify(pruned) : null;
+						return serialized === current.editor_layout ? undefined : { editor_layout: serialized };
+					});
+				}
+
 				if (indexedChanged) {
 					if (input.indexed) {
 						await this.createFieldIndex(collectionSlug, field.id, fieldSlug, trx);
@@ -1723,13 +1859,6 @@ export class SchemaRegistry {
 			collectionSlug,
 		);
 
-		// If this field powers the collection's titleField/dateField,
-		// clear that reference in the same transaction — otherwise the metadata
-		// would point at a dropped column and later crash the content list sort.
-		const collection = await this.getCollection(collectionSlug);
-		const clearTitle = collection?.titleField === fieldSlug;
-		const clearDate = collection?.dateField === fieldSlug;
-
 		let schemaMutated = false;
 		try {
 			await withTransaction(this.db, async (trx) => {
@@ -1741,16 +1870,35 @@ export class SchemaRegistry {
 				await trx.deleteFrom("_emdash_fields").where("id", "=", field.id).execute();
 				schemaMutated = true;
 
-				if (clearTitle || clearDate) {
-					await trx
-						.updateTable("_emdash_collections")
-						.set({
+				// If this field powers the collection's titleField/dateField,
+				// clear that reference in the same transaction — otherwise the metadata
+				// would point at a dropped column and later crash the content list sort.
+				const collectionRow = await trx
+					.selectFrom("_emdash_collections")
+					.where("id", "=", field.collectionId)
+					.selectAll()
+					.executeTakeFirst();
+				if (collectionRow) {
+					await this.writeFromEditorLayout(trx, collectionRow, (current) => {
+						const clearTitle = current.title_field === fieldSlug;
+						const clearDate = current.date_field === fieldSlug;
+						const stored = parseStoredEditorLayout(current.editor_layout);
+						const editorLayout = pruneEditorLayout(stored, {
+							kind: "fieldDeleted",
+							slug: fieldSlug,
+						});
+						const editorLayoutChanged =
+							JSON.stringify(editorLayout ?? undefined) !== JSON.stringify(stored);
+						if (!clearTitle && !clearDate && !editorLayoutChanged) return undefined;
+						return {
 							...(clearTitle ? { title_field: null } : {}),
 							...(clearDate ? { date_field: null } : {}),
+							...(editorLayoutChanged
+								? { editor_layout: editorLayout ? JSON.stringify(editorLayout) : null }
+								: {}),
 							updated_at: new Date().toISOString(),
-						})
-						.where("slug", "=", collectionSlug)
-						.execute();
+						};
+					});
 				}
 
 				// If the deleted field was searchable, sync FTS state (removes old triggers)
@@ -2482,6 +2630,7 @@ export class SchemaRegistry {
 			// default (title fallback chain / updatedAt) at the point of use.
 			titleField: row.title_field ?? undefined,
 			dateField: row.date_field ?? undefined,
+			editorLayout: parseStoredEditorLayout(row.editor_layout),
 			urlPattern: row.url_pattern ?? undefined,
 			routable: row.routable !== 0,
 			hidden: row.hidden === 1,

@@ -29,6 +29,7 @@ import { validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled } from "../../i18n/config.js";
 import { getMediaCaption } from "../../media/caption.js";
 import { BlockTypeRegistry } from "../../schema/block-type-registry.js";
+import { exportableEditorLayout } from "../../schema/editor-layout.js";
 import { SchemaRegistry } from "../../schema/registry.js";
 import type { FieldType } from "../../schema/types.js";
 import type {
@@ -493,6 +494,7 @@ async function exportCollections(db: Kysely<Database>): Promise<SeedCollection[]
 			commentsEnabled: collection.commentsEnabled || undefined,
 			titleField: collection.titleField,
 			dateField: collection.dateField,
+			editorLayout: exportableEditorLayout(collection.editorLayout, fields, collection.titleField),
 			fields: fields.map((field): SeedField => ({
 				slug: field.slug,
 				label: field.label,
