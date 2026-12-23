@@ -108,10 +108,13 @@ export const wpMediaImportBody = z.object({
 	stream: z.boolean().optional(),
 });
 
+export const wpAttachmentId = z.string().regex(/^[1-9]\d{0,19}$/);
+
 export const wpRewriteUrlsBody = z.object({
 	rewriteBatchId: z.string().uuid().optional(),
 	rewriteTokens: z.array(z.string()).optional(),
 	metadataOnly: z.boolean().optional(),
+	attachmentSources: z.record(wpAttachmentId, z.string()).optional(),
 	urlMap: z.record(z.string(), z.string()),
 	collections: z.array(z.string()).optional(),
 });

@@ -12,7 +12,7 @@ import type { APIRoute } from "astro";
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
-import { wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
+import { wpAttachmentId, wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 import { ContentRepository } from "#db/repositories/content.js";
 import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#import/menus.js";
@@ -474,6 +474,7 @@ export async function importContent(
 	actorId?: string,
 ): Promise<ImportResult> {
 	const createdEntries = new Map<string, number>();
+	const pendingThumbnails = new Map<string, string>();
 	const result: ImportResult = {
 		success: true,
 		imported: 0,
@@ -575,9 +576,9 @@ export async function importContent(
 			const hasFeaturedImageField = collectionSchema?.fields
 				? "featured_image" in collectionSchema.fields
 				: false;
-			if (hasFeaturedImageField) {
-				const thumbnailId = post.meta.get("_thumbnail_id");
-				const featuredImage = thumbnailId ? attachmentMap.get(String(thumbnailId)) : undefined;
+			const thumbnailId = hasFeaturedImageField ? String(post.meta.get("_thumbnail_id") ?? "") : "";
+			if (thumbnailId) {
+				const featuredImage = attachmentMap.get(thumbnailId);
 				if (featuredImage) {
 					data.featured_image = featuredImage;
 				}
@@ -627,6 +628,14 @@ export async function importContent(
 				result.byCollection[collection] = (result.byCollection[collection] || 0) + 1;
 
 				const createdId = recordCreatedEntry(createdEntries, collection, createResult.data);
+				if (
+					createdId &&
+					thumbnailId &&
+					!data.featured_image &&
+					wpAttachmentId.safeParse(thumbnailId).success
+				) {
+					pendingThumbnails.set(`${collection}:${createdId}`, thumbnailId);
+				}
 
 				// Track translation group: the first imported post in a group
 				// becomes the anchor that later translations link to.
@@ -710,6 +719,7 @@ export async function importContent(
 			actorId,
 			createdEntries,
 			config.rewriteBatchId,
+			pendingThumbnails,
 		);
 	result.success = result.errors.length === 0;
 	return result;

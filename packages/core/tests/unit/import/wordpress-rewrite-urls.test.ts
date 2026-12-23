@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
 	buildBaseUrlMap,
+	withWordPressImageAliases,
 	findMatchingUrl,
 	getBaseUrl,
 	rewritePortableTextUrls,
@@ -15,6 +16,57 @@ describe("WordPress import URL rewriting", () => {
 	const oldVariantUrl = "https://example.com/wp-content/uploads/2026/01/hero-1024x695.jpg";
 	const newUrl = "/_emdash/media/file/imported/hero.jpg";
 	const urlMap = { [oldOriginalUrl]: newUrl };
+
+	it.each([
+		["zurich-ai-map-vorderseite-scaled.jpg", "zurich-ai-map-vorderseite-824x1030.jpg"],
+		["IMG_7638-e1505746021385.jpg", "IMG_7638-662x497.jpg"],
+		["bodyart-bodyART7-e1477662519275.jpg", "bodyart-bodyART7.jpg"],
+	])("matches %s to its inline source %s", (attachment, inline) => {
+		const dir = "https://example.com/wp-content/uploads/2026/01/";
+		const exact = { [dir + attachment]: newUrl };
+		const bases = withWordPressImageAliases(buildBaseUrlMap(exact));
+		const src = dir + inline + "?w=300";
+		const blocks = [{ _type: "image", asset: { url: src }, link: { href: dir + attachment } }];
+		rewritePortableTextUrls(blocks, exact, bases);
+		expect(blocks[0]).toMatchObject({ asset: { url: newUrl }, link: { href: newUrl } });
+		expect(rewriteStringUrls(`<img src="${src}">`, exact, bases).newValue).toBe(
+			`<img src="${newUrl}">`,
+		);
+		expect(findMatchingUrl(src.replace("/01/", "/02/"), exact, bases)).toBeNull();
+	});
+
+	it("prefers real originals and skips ambiguous, non-image and query-only aliases", () => {
+		const scaled = oldOriginalUrl.replace(".jpg", "-scaled.jpg");
+		const edited = oldOriginalUrl.replace(".jpg", "-e1505746021385.jpg");
+		const variants = { [scaled]: "/a", [edited]: "/b" };
+		for (const exact of [variants, { [edited]: "/b", [scaled]: "/a" }]) {
+			const bases = withWordPressImageAliases(buildBaseUrlMap(exact));
+			expect(findMatchingUrl(oldVariantUrl, exact, bases)).toBeNull();
+			expect(findMatchingUrl(edited, exact, bases)).toBe("/b");
+			const original = { ...exact, ...urlMap };
+			expect(
+				findMatchingUrl(
+					oldVariantUrl,
+					original,
+					withWordPressImageAliases(buildBaseUrlMap(original)),
+				),
+			).toBe(newUrl);
+		}
+		for (const source of [
+			scaled + "?v=1",
+			scaled.replace(".jpg", ".pdf"),
+			edited.replace("1505746021385", "123"),
+		]) {
+			const exact = { [source]: "/a" };
+			expect(
+				findMatchingUrl(
+					source.endsWith(".pdf") ? oldOriginalUrl.replace(".jpg", ".pdf") : oldOriginalUrl,
+					exact,
+					withWordPressImageAliases(buildBaseUrlMap(exact)),
+				),
+			).toBeNull();
+		}
+	});
 
 	it("strips query strings for base matching without changing filenames", () => {
 		expect(getBaseUrl(`${oldVariantUrl}?w=1024`)).toBe(oldVariantUrl);

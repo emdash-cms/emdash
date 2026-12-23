@@ -181,17 +181,22 @@ Its `data` value contains `success`, `imported`, `skipped`, `errors`, `byCollect
 
 ### Rewrite media URLs
 
-`POST /_emdash/api/import/wordpress/rewrite-urls` accepts JSON with a URL map, an optional collection list, optional `rewriteTokens`, and an optional `metadataOnly` flag:
+`POST /_emdash/api/import/wordpress/rewrite-urls` accepts a JSON body with a `urlMap`. This example limits the rewrite to authorized posts and supplies the original URL for WordPress attachment `46454`.
 
 ```json title="Metadata request body"
 {
   "urlMap": { "https://wordpress.example/uploads/photo.jpg": "/_emdash/api/media/file/01J..." },
+  "attachmentSources": { "46454": "https://wordpress.example/uploads/photo.jpg" },
   "collections": ["posts"],
   "rewriteBatchId": "11111111-1111-4111-8111-111111111111",
   "rewriteTokens": ["opaque-token-from-import-result"],
   "metadataOnly": true
 }
 ```
+
+For a split WXR import, include the optional `attachmentSources` map in each metadata request to fill missing featured images. Each key is a WordPress attachment ID. Its value must match a source key in the same request's `urlMap`. For example, if an item in the media result's `imported` array has `wpId` 46454 and `originalUrl` `https://wordpress.example/uploads/photo.jpg`, use the mapping above. Skip items with no ID, conflicting URLs for the same ID, or a `newUrl` that differs from `urlMap[originalUrl]`.
+
+EmDash fills an empty `featured_image` image field only when the token retains the post's matching `_thumbnail_id` and the local image is ready. Only unchanged entries covered by a valid token can match a scaled or edited attachment by its inferred original filename. The final URL-only pass skips these inferred matches and cannot restore a missing featured image.
 
 Each issued token is valid for one day, is bound to the authenticated actor and batch ID, and covers at most 50 created `collection:id:version` entries. Refreshing it starts another one-day validity period. The admin client sends at most four tokens per `metadataOnly` request; the endpoint does not enforce that token-count limit. Keep custom-client batches small enough for the runtime's request limits. The metadata request must include the matching `rewriteBatchId` and tokens; provided tokens with a missing or mismatched batch ID are ignored and reported, while a URL-only rewrite remains available for legacy callers. The endpoint queries only granted IDs and updates only rows still at the signed version. Each response includes refreshed `rewriteTokens`, with successfully updated entries at their new versions. Changed-version rows are skipped and reported. Immediately replace all consumed tokens with the returned list, even when it is empty, rather than appending old proofs. Invalid or expired tokens are ignored and reported as warnings or errors. There is no overall entry-count cap on signing or token transport.
 
