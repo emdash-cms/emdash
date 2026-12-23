@@ -12,7 +12,7 @@ Collections without an `editorLayout` setting use a default layout:
 - The title is a large heading with no box or label, and the body's formatting toolbar stays pinned to the top of the page as you scroll.
 - In a collection with a `text` field named `excerpt` or an `image` field named `featured_image`, such as posts, those fields move into the header, along with the entry's terms, bylines, publication date and reading time. The terms, bylines and date link to their controls in the settings panel.
 - In other collections, such as pages, the header shows only the title and the entry's terms.
-- The body's word count, character count and reading time move from below the body to the settings panel's **Outline** section.
+- The body's word count, character count and reading time move from below the body to **Outline** in the settings panel.
 - A Portable Text field named `body` becomes the body when the collection has no Portable Text field named `content`. It gains the outline, the word count and document styling.
 
 Every field stays visible and editable, and keeps its ID, accessible name and `?field=` link. When an invalid field blocks a save, the editor opens the settings panel if the field is there, focuses it and highlights it for a moment.

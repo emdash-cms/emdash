@@ -88,7 +88,7 @@ export function SidebarsSettings({ tab }: SidebarsSettingsProps) {
 			title={t`Sidebars`}
 			description={t`Choose what your sidebars show and in what order. Only you see your layout, and it follows you to any browser.`}
 		>
-			<div className="grid max-w-2xl gap-3">
+			<div className="grid max-w-2xl grid-cols-1 gap-3">
 				{sidebars.reloadError && (
 					<Banner
 						variant="error"

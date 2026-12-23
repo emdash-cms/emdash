@@ -3756,10 +3756,9 @@ export function ContentEditor({
 															>
 																<h2
 																	id={`${settingsPanelId}-group-${pageItem.id}`}
-																	dir="auto"
 																	className="-mb-2 text-lg leading-6 font-semibold text-kumo-default"
 																>
-																	{pageItem.label}
+																	<bdi>{pageItem.label}</bdi>
 																</h2>
 																{pageItem.fields.map((name) => (
 																	<React.Fragment key={name}>

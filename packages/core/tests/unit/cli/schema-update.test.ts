@@ -166,6 +166,20 @@ describe("emdash schema update", () => {
 		]);
 	});
 
+	it("prints control characters in the server's message as text", async () => {
+		vi.stubGlobal("fetch", async () =>
+			Response.json(
+				{
+					error: { code: "INVALID_EDITOR_LAYOUT", message: "bad\u001b]52;c;cHduZWQ=\u0007 layout" },
+				},
+				{ status: 400 },
+			),
+		);
+
+		expect(await cli("update", "projects", "--editor-layout", "{}")).toBe(1);
+		expect(errors).toEqual(["bad\\x1b]52;c;cHduZWQ=\\x07 layout"]);
+	});
+
 	it("fails when the site ignores editorLayout because it predates editor layouts", async () => {
 		vi.stubGlobal(
 			"fetch",
