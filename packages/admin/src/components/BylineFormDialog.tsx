@@ -13,7 +13,7 @@ import {
 	type UserListItem,
 } from "../lib/api";
 import { listBylineFields, type BylineFieldDefinition } from "../lib/api/byline-fields.js";
-import { guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
+import { focusesFieldOnOpen, guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
 import { isSafeUrl } from "../lib/url.js";
 import { BylineAvatarField } from "./BylineAvatarField.js";
 import { DialogError, getMutationError } from "./DialogError.js";
@@ -418,6 +418,7 @@ export function BylineFormDialog({
 								}}
 								error={formErrors.displayName}
 								aria-invalid={!!formErrors.displayName || undefined}
+								autoFocus={shownBylineId === null && focusesFieldOnOpen()}
 								required
 							/>
 							<Input

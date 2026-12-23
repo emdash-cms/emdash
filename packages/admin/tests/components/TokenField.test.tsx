@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import {
+	type TokenCreate,
 	TokenField,
 	type TokenFieldProps,
 	type TokenOption,
@@ -53,6 +54,18 @@ function Field({
 		</Toasty>
 	);
 }
+
+const creating = (
+	create: TokenCreate["create"],
+	label = (name: string) => `Create “${name}”`,
+): TokenCreate[] => [
+	{ id: "fruit", plan: (name) => ({ label: label(name), names: [name] }), create },
+];
+
+/** The keys for Undo here. */
+const MOD = /Mac/.test(navigator.platform) ? "Meta" : "Control";
+const UNDO = `{${MOD}>}z{/${MOD}}`;
+const REDO = `{${MOD}>}{Shift>}z{/Shift}{/${MOD}}`;
 
 type Screen = Awaited<ReturnType<typeof render>>;
 
@@ -184,7 +197,7 @@ describe("TokenField", () => {
 				]}
 				options={[
 					{ id: "france", label: "France", group: "places" },
-					{ id: "lyonnais", label: "Vieux Lyon", group: "places", depth: 1, hint: "France" },
+					{ id: "lyonnais", label: "Vieux Lyon", group: "places", depth: 1, parent: "France" },
 					{ id: "lyon", label: "Lyon", group: "tags" },
 				]}
 			/>,
@@ -200,9 +213,7 @@ describe("TokenField", () => {
 
 	it("creates a value from the search and keeps the focus there", async () => {
 		const create = vi.fn(async () => {});
-		const screen = await render(
-			<Field create={[{ id: "fruit", label: (query) => `Create “${query}”`, create }]} />,
-		);
+		const screen = await render(<Field create={creating(create)} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian");
 		await expect.poll(optionLabels).toEqual(["Create “Durian”"]);
@@ -213,9 +224,7 @@ describe("TokenField", () => {
 	});
 
 	it("doesn't add another value when Enter follows a create", async () => {
-		const screen = await render(
-			<Field create={[{ id: "fruit", label: (query) => query, create: async () => {} }]} />,
-		);
+		const screen = await render(<Field create={creating(async () => {})} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}");
 		await expect.poll(optionLabels).toHaveLength(FRUIT.length);
@@ -223,14 +232,12 @@ describe("TokenField", () => {
 		expect(chipLabels()).toEqual([]);
 	});
 
-	it("keeps the query and says why when creating fails, and Enter tries again", async () => {
+	it("brings the name back and says why when creating fails, and Enter tries again", async () => {
 		const create = vi
 			.fn<(query: string) => Promise<void>>()
 			.mockRejectedValueOnce(new Error("That slug is taken."))
 			.mockResolvedValueOnce();
-		const screen = await render(
-			<Field create={[{ id: "fruit", label: (query) => `Create “${query}”`, create }]} />,
-		);
+		const screen = await render(<Field create={creating(create)} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}");
 		await expect.element(screen.getByRole("alert")).toHaveTextContent("That slug is taken.");
@@ -243,20 +250,13 @@ describe("TokenField", () => {
 
 	it("shows a failed create in a toast once the menu is closed", async () => {
 		let fail = (_error: Error) => {};
-		const screen = await render(
-			<Field
-				create={[
-					{
-						id: "fruit",
-						label: (query) => query,
-						create: () =>
-							new Promise((_, reject) => {
-								fail = reject;
-							}),
-					},
-				]}
-			/>,
+		const create = creating(
+			() =>
+				new Promise((_, reject) => {
+					fail = reject;
+				}),
 		);
+		const screen = await render(<Field create={create} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}{Escape}");
 		await expect.element(trigger(screen)).toHaveFocus();
@@ -264,11 +264,31 @@ describe("TokenField", () => {
 		await expect.element(screen.getByText("Couldn’t create “Durian”")).toBeVisible();
 	});
 
+	it("says so in a toast when a create fails after the control is gone or only to read", async () => {
+		const fail: ((error: Error) => void)[] = [];
+		const create = creating(() => new Promise((_, reject) => fail.push(reject)));
+		const screen = await render(<Field create={create} />);
+		await openMenu(screen);
+		await userEvent.keyboard("Durian{Enter}");
+		await screen.rerender(<Field create={create} readOnly />);
+		fail[0]!(new Error("That slug is taken."));
+		await expect.element(screen.getByText("Couldn’t create “Durian”")).toBeVisible();
+	});
+
+	it("ignores the second click of a double click on a create row", async () => {
+		const create = vi.fn(async () => {});
+		const screen = await render(<Field create={creating(create)} />);
+		await openMenu(screen);
+		await userEvent.keyboard("Durian");
+		await screen.getByRole("option", { name: "Create “Durian”" }).dblClick();
+		await expect.poll(optionLabels).toHaveLength(FRUIT.length);
+		expect(create).toHaveBeenCalledOnce();
+		expect(chipLabels()).toEqual([]);
+	});
+
 	it("turns pasted lines into one list to create", async () => {
 		const create = vi.fn(async () => {});
-		const screen = await render(
-			<Field create={[{ id: "fruit", label: (query) => `Create “${query}”`, create }]} />,
-		);
+		const screen = await render(<Field create={creating(create)} />);
 		await openMenu(screen);
 		const data = new DataTransfer();
 		data.setData("text", "Durian\r\nFig\nGrape\n");
@@ -286,7 +306,7 @@ describe("TokenField", () => {
 			expanded = document.querySelector("[data-token-stop]")?.getAttribute("aria-expanded");
 		});
 		const screen = await render(
-			<Field create={[{ id: "fruit", label: (query) => query, create, inDialog: true }]} />,
+			<Field create={creating(create).map((place) => ({ ...place, inDialog: true }))} />,
 		);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}");
@@ -297,7 +317,7 @@ describe("TokenField", () => {
 	it("answers from the rows it has while the server searches, and offers a failed search again", async () => {
 		const onRetry = vi.fn();
 		const onQueryChange = vi.fn();
-		const create = { id: "fruit", label: (query: string) => `Create “${query}”`, create: vi.fn() };
+		const [create] = creating(vi.fn()) as [TokenCreate];
 		const search = { query: "ban", onQueryChange, onRetry };
 		const screen = await render(<Field />);
 		await openMenu(screen);
@@ -426,6 +446,103 @@ describe("TokenField", () => {
 		await userEvent.keyboard("{ArrowRight}{Delete}");
 		await expect.poll(chipLabels).toEqual(["Banana", "Apple"]);
 		await expect.poll(focused).toBe("Reorder Apple");
+	});
+
+	it("says which keys move and remove a chip", async () => {
+		const screen = await render(<Field chosen={["apple", "banana"]} sortable />);
+		await expect
+			.element(screen.getByRole("button", { name: "Reorder Apple" }))
+			.toHaveAccessibleDescription(
+				"Press Space to pick it up, then the arrow keys to move it. Press Delete to remove it.",
+			);
+	});
+
+	it("names the list of options", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
+		await expect.element(screen.getByRole("listbox", { name: "Fruit" })).toBeVisible();
+	});
+
+	it("takes back a removal in its place, and makes it again, without touching other typing", async () => {
+		const screen = await render(<Field chosen={["apple", "banana", "cherry"]} />);
+		const before = screen.getByRole("textbox", { name: "Before" });
+		await before.click();
+		await userEvent.keyboard("words");
+		await screen.getByRole("button", { name: "Remove Banana" }).click();
+		await expect.poll(focused).toBe("Remove Cherry");
+
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await expect.element(screen.getByText("Added Banana")).toBeInTheDocument();
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Cherry"]);
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await userEvent.keyboard("{Control>}y{/Control}");
+		await expect.poll(chipLabels).toEqual(["Apple", "Cherry"]);
+		await userEvent.keyboard(`${UNDO}${UNDO}${UNDO}`);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await expect.element(before).toHaveValue("words");
+	});
+
+	it("takes back a pick from the empty search, and leaves text in it to the browser", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
+		await screen.getByRole("option", { name: "Apple" }).click();
+		await userEvent.keyboard("ban{Enter}");
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+		await userEvent.keyboard("ch");
+		await userEvent.keyboard(UNDO);
+		expect(chipLabels()).toEqual(["Apple", "Banana"]);
+
+		await searchInput(screen).clear();
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual(["Apple"]);
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual([]);
+		await expect.element(searchInput(screen)).toHaveFocus();
+	});
+
+	it("takes back only its own change after someone else's", async () => {
+		const tokensOf = (...chosen: string[]) =>
+			chosen.map((id) => FRUIT.find((option) => option.id === id)!);
+		const onChange = vi.fn();
+		const props = { sortable: true, onChange };
+		const screen = await render(<Field {...props} tokens={tokensOf("apple", "banana")} />);
+		await screen.getByRole("button", { name: "Remove Banana" }).click();
+		await screen.rerender(<Field {...props} tokens={tokensOf("apple")} />);
+		await screen.rerender(<Field {...props} tokens={tokensOf("cherry", "apple", "acai")} />);
+		(trigger(screen).element() as HTMLElement).focus();
+		await userEvent.keyboard(UNDO);
+		expect(onChange).toHaveBeenLastCalledWith(["cherry", "apple", "banana", "acai"]);
+	});
+
+	it("has nothing to take back after a change that didn't last", async () => {
+		const onChange = vi.fn();
+		const tokens = FRUIT.slice(0, 2);
+		const screen = await render(<Field tokens={tokens} onChange={onChange} />);
+		await screen.getByRole("button", { name: "Remove Apple" }).click();
+		await screen.rerender(<Field tokens={tokens.slice(1)} onChange={onChange} />);
+		await screen.rerender(<Field tokens={tokens} onChange={onChange} />);
+		(trigger(screen).element() as HTMLElement).focus();
+		await userEvent.keyboard(UNDO);
+		expect(onChange).toHaveBeenCalledOnce();
+	});
+
+	it("takes back a move", async () => {
+		const screen = await render(<Field chosen={["apple", "banana", "cherry"]} sortable />);
+		(trigger(screen).element() as HTMLElement).focus();
+		await userEvent.keyboard("{Home}[Space]");
+		// dnd-kit starts listening for the arrow keys a task after the pick-up.
+		await new Promise((resolve) => setTimeout(resolve));
+		await userEvent.keyboard("{ArrowRight}");
+		await expect.element(screen.getByText("Apple is over position 2 of 3")).toBeInTheDocument();
+		await userEvent.keyboard("[Space]");
+		await expect.poll(chipLabels).toEqual(["Banana", "Apple", "Cherry"]);
+		await expect.poll(focused).toBe("Reorder Apple");
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await expect.element(screen.getByText("Moved Apple to position 1 of 3")).toBeInTheDocument();
 	});
 
 	it("shows a locked value that can be reached but not removed", async () => {

@@ -1,4 +1,4 @@
-import { Button, Tooltip } from "@cloudflare/kumo";
+import { Button, Loader, Tooltip } from "@cloudflare/kumo";
 import {
 	closestCenter,
 	DndContext,
@@ -193,6 +193,30 @@ export function RemovableChip({
 	);
 }
 
+/** A value still being created, as wide as its chip will be: the spinner sits where Remove goes. */
+export function PendingChip({
+	label,
+	variant,
+	beforeAdd,
+}: {
+	label: string;
+	variant: TokenVariant;
+	beforeAdd: boolean;
+}) {
+	const { t } = useLingui();
+	return (
+		<span className={chipClassName(variant, true, beforeAdd)}>
+			<span className="inline-flex min-w-0 opacity-60">
+				<ChipLabel label={label} lead={null} />
+			</span>
+			<span className="flex size-4 shrink-0 items-center justify-center pointer-coarse:size-8">
+				<Loader size={12} aria-hidden="true" />
+			</span>
+			<span className="sr-only">{t`Creating…`}</span>
+		</span>
+	);
+}
+
 /**
  * A chip whose name is its drag handle. The handle takes the focus, except in a lone chip, which
  * has nowhere to move.
@@ -204,8 +228,9 @@ function SortableChip({
 	beforeAdd,
 	tabStop,
 	movable,
+	keysId,
 	onRemove,
-}: RemovableChipProps & { movable: boolean }) {
+}: RemovableChipProps & { movable: boolean; keysId: string }) {
 	const { t } = useLingui();
 	const { listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } =
 		useSortable({ id: option.id, disabled: !movable });
@@ -217,7 +242,7 @@ function SortableChip({
 			className={cn(
 				chipClassName(variant, true, beforeAdd),
 				"motion-reduce:transition-none!",
-				isDragging && "z-10 bg-kumo-base shadow-md ring ring-kumo-line",
+				isDragging && "z-10 bg-kumo-fill shadow-lg",
 			)}
 			style={{ transform: CSS.Translate.toString(transform), transition }}
 		>
@@ -233,6 +258,7 @@ function SortableChip({
 						{...(movable && {
 							role: "button",
 							"aria-label": t`Reorder ${option.label}`,
+							"aria-describedby": keysId,
 							...listeners,
 							...stop,
 						})}
@@ -330,6 +356,7 @@ export function SortableChips({
 	announce,
 	onRemove,
 	onChange,
+	beforeAdd,
 }: {
 	tokens: readonly TokenOption[];
 	variant: TokenVariant;
@@ -339,8 +366,13 @@ export function SortableChips({
 	onDragChange: (drag: ChipDrag | null) => void;
 	announce: (message: string) => void;
 	onRemove: (id: string) => void;
-	onChange: (ids: string[]) => void;
+	/** `moved` is the chip that changed places. */
+	onChange: (ids: string[], moved: string) => void;
+	/** [+] comes right after these chips. */
+	beforeAdd: boolean;
 }) {
+	const { t } = useLingui();
+	const keysId = React.useId();
 	const ids = tokens.map((token) => token.id);
 	const gap = CHIP_GAP[variant];
 	const [row, setRow] = React.useState<ChipRow>({ width: 0, rtl: false, add: 0 });
@@ -361,7 +393,7 @@ export function SortableChips({
 		keys: ids,
 		nameOf: (id) => tokens.find((token) => token.id === id)?.label ?? "",
 		announce,
-		onMove: (from, to) => onChange(arrayMove(ids, from, to)),
+		onMove: (from, to) => onChange(arrayMove(ids, from, to), ids[from]!),
 	});
 	return (
 		<DndContext
@@ -403,13 +435,17 @@ export function SortableChips({
 						option={token}
 						lead={leadOf(token)}
 						variant={variant}
-						beforeAdd={index === tokens.length - 1}
+						beforeAdd={beforeAdd && index === tokens.length - 1}
 						tabStop={focusedId === token.id}
 						movable={tokens.length > 1}
+						keysId={keysId}
 						onRemove={onRemove}
 					/>
 				))}
 			</SortableContext>
+			<span id={keysId} hidden>
+				{t`Press Space to pick it up, then the arrow keys to move it. Press Delete to remove it.`}
+			</span>
 		</DndContext>
 	);
 }

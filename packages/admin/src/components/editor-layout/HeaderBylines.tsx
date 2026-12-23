@@ -73,25 +73,35 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 		listed.find((byline) => byline.id === id) ??
 		(inferred?.id === id ? inferred : undefined);
 
+	/** Everyone credited here so far, so someone who comes back has their role again. */
+	const creditedRef = React.useRef(new Map<string, BylineCreditInput>());
+	for (const credit of credits) creditedRef.current.set(credit.bylineId, credit);
+
 	const change = (ids: string[]) => {
-		const current = new Map(credits.map((credit) => [credit.bylineId, credit]));
+		const current = new Set(credits.map((credit) => credit.bylineId));
 		for (const id of ids) {
 			const byline = current.has(id) ? undefined : bylineOf(id);
 			if (byline) directory.remember(byline);
 		}
-		onChange(ids.map((id) => current.get(id) ?? { bylineId: id, roleLabel: null }));
+		onChange(ids.map((id) => creditedRef.current.get(id) ?? { bylineId: id, roleLabel: null }));
 	};
 
+	/** Hands the byline the form creates to the menu's row that opened it. */
+	const createdRef = React.useRef((_id: string) => {});
 	const create: TokenCreate[] = onQuickCreate
 		? [
 				{
 					id: "byline",
-					label: (name) =>
-						listed.some((byline) => isSameByline(byline, name)) ? null : t`Create “${name}”`,
-					create: (name) => {
-						setNewName(name);
-						setFormOpen(true);
-					},
+					plan: (name) =>
+						listed.some((byline) => isSameByline(byline, name))
+							? null
+							: { label: t`Create “${name}”`, names: [name] },
+					create: (name) =>
+						new Promise((resolve) => {
+							createdRef.current = resolve;
+							setNewName(name);
+							setFormOpen(true);
+						}),
 					inDialog: true,
 				},
 			]
@@ -155,8 +165,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 					onSaved={(byline) => {
 						setFormOpen(false);
 						directory.remember(byline);
-						if (credits.some((credit) => credit.bylineId === byline.id)) return;
-						onChange([...credits, { bylineId: byline.id, roleLabel: null }]);
+						createdRef.current(byline.id);
 					}}
 					createLabel={t`Create and add`}
 				/>

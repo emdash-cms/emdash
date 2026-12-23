@@ -48,6 +48,9 @@ const OMAR = makeByline("omar", "Omar Haddad");
 const ZOE = makeByline("zoe", "Zoë Lindqvist");
 const PAGE = [MINA, OMAR];
 
+/** Credits someone from another tab. */
+let creditElsewhere = (_credit: BylineCreditInput) => {};
+
 const onCredits = vi.fn<(credits: BylineCreditInput[]) => void>();
 
 function Editor({
@@ -55,6 +58,7 @@ function Editor({
 	inferred = null,
 	canEdit = true,
 	panel = false,
+	page = PAGE,
 	onQuickCreate,
 	onSubmit,
 }: {
@@ -62,14 +66,18 @@ function Editor({
 	inferred?: BylineSummary | null;
 	canEdit?: boolean;
 	panel?: boolean;
+	page?: BylineSummary[];
 	onQuickCreate?: (values: BylineFormValues) => Promise<BylineSummary>;
 	onSubmit?: () => void;
 }) {
 	const [credits, setCredits] = React.useState(initial);
-	const directory = useBylineDirectory(PAGE, undefined);
+	const directory = useBylineDirectory(page, undefined);
 	const change = React.useCallback((next: BylineCreditInput[]) => {
 		onCredits(next);
 		setCredits(next);
+	}, []);
+	React.useLayoutEffect(() => {
+		creditElsewhere = (credit) => setCredits((current) => [...current, credit]);
 	}, []);
 	return (
 		<Toasty>
@@ -84,7 +92,7 @@ function Editor({
 						credits={credits}
 						inferred={inferred}
 						directory={directory}
-						options={PAGE}
+						options={page}
 						entryLocale="en"
 						canEdit={canEdit}
 						onChange={change}
@@ -153,6 +161,83 @@ describe("HeaderBylines", () => {
 		await screen.getByRole("textbox", { name: "Search bylines" }).fill("zoe");
 		await screen.getByRole("button", { name: "Add Zoë Lindqvist" }).click();
 		await expect.poll(names).toEqual(["Zoë Lindqvist"]);
+	});
+
+	it("keeps someone's role when they're unticked and ticked again, and when Undo brings them back", async () => {
+		const editor = { bylineId: "omar", roleLabel: "Editor" };
+		const writer = { bylineId: "mina", roleLabel: "Words" };
+		const screen = await render(<Editor initial={[editor, writer]} />);
+		await addButton(screen).click();
+		await screen.getByRole("option", { name: "Omar Haddad" }).click();
+		expect(onCredits).toHaveBeenLastCalledWith([writer]);
+		await screen.getByRole("option", { name: "Omar Haddad" }).click();
+		expect(onCredits).toHaveBeenLastCalledWith([writer, editor]);
+		await userEvent.keyboard("{Escape}");
+		await header(screen).getByRole("button", { name: "Remove Mina Patel" }).click();
+		expect(onCredits).toHaveBeenLastCalledWith([editor]);
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(() => onCredits.mock.lastCall).toEqual([[writer, editor]]);
+	});
+
+	it("tells people with the same name apart before anyone searches", async () => {
+		const twins = [makeByline("jo-one", "Jo Park"), makeByline("jo-two", "Jo Park"), MINA];
+		const screen = await render(<Editor page={twins} />);
+		await addButton(screen).click();
+		await expect.element(screen.getByRole("option").first()).toHaveTextContent("Jo Park · jo-one");
+		await expect.element(screen.getByRole("option").nth(1)).toHaveTextContent("Jo Park · jo-two");
+		await expect.element(screen.getByRole("option").nth(2)).not.toHaveTextContent("mina");
+	});
+
+	describe("with Enter pressed before the search answers", () => {
+		beforeEach(() => {
+			vi.mocked(fetchBylines).mockImplementation(async ({ search: query = "" } = {}) => ({
+				items:
+					ZOE.displayName.startsWith("Zo") && query.toLowerCase().startsWith("zo") ? [ZOE] : [],
+			}));
+		});
+
+		it("credits the person with that name", async () => {
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "zoe lindqvist{Enter}");
+			await expect.poll(names).toEqual(["Zoë Lindqvist"]);
+		});
+
+		it("only highlights someone else", async () => {
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "zoe{Enter}");
+			await expect
+				.element(screen.getByRole("option", { name: "Zoë Lindqvist" }))
+				.toHaveAttribute("data-highlighted");
+			expect(onCredits).not.toHaveBeenCalled();
+		});
+
+		it("opens the form for a name nobody has", async () => {
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "Rebekah{Enter}");
+			await expect
+				.element(screen.getByRole("dialog", { name: "New byline" }).getByLabelText("Display name"))
+				.toHaveValue("Rebekah");
+		});
+	});
+
+	it("keeps a credit someone else adds while a new byline is saved, and takes back only the new one", async () => {
+		const onQuickCreate = vi.fn(async (values: BylineFormValues) => {
+			creditElsewhere({ bylineId: "omar", roleLabel: "Editor" });
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			return makeByline("rebekah", values.displayName);
+		});
+		const screen = await render(
+			<Editor initial={[{ bylineId: "mina" }]} onQuickCreate={onQuickCreate} />,
+		);
+		await search(screen, "Rebekah{Enter}");
+		await expect
+			.element(screen.getByRole("dialog", { name: "New byline" }).getByLabelText("Display name"))
+			.toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(names).toEqual(["Mina Patel", "Omar Haddad", "Rebekah"]);
+		await expect.element(addButton(screen)).toHaveFocus();
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(names).toEqual(["Mina Patel", "Omar Haddad"]);
 	});
 
 	it("keeps a credit it can't name", async () => {

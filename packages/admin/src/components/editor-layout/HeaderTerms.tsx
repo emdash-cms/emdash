@@ -4,7 +4,7 @@ import * as React from "react";
 
 import { isFallbackTerm, useEntryTaxonomies, useEntryTermsIn } from "../../lib/entry-terms.js";
 import { inlineLabel } from "../../lib/inline-label.js";
-import { matchTermNames, splitTermNames } from "../../lib/taxonomy-match.js";
+import { matchTermNames, splitTermNames, termExactMatches } from "../../lib/taxonomy-match.js";
 import {
 	flattenTerms,
 	termListQuery,
@@ -12,6 +12,7 @@ import {
 	type TaxonomyDef,
 	type TaxonomyTerm,
 } from "../../lib/taxonomy-queries.js";
+import { placeLike } from "./token-changes.js";
 import { TokenField, type TokenCreate, type TokenOption } from "./TokenField.js";
 
 export interface HeaderTermsProps {
@@ -66,12 +67,29 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 		combine: combineTermLists,
 	});
 
+	/** Every term shown here, which Undo can bring back without the lists. */
+	const shownRef = React.useRef(new Map<string, { taxonomy: string; term: TaxonomyTerm }>());
+	taxonomies.forEach(({ name }, index) => {
+		for (const term of entryTerms[index]!.chosen) {
+			shownRef.current.set(term.id, { taxonomy: name, term });
+		}
+	});
+
+	/**
+	 * The order the chips were last left in, with the removed ones still in it, so one that comes
+	 * back goes where it was.
+	 */
+	const [places, setPlaces] = React.useState<readonly string[]>([]);
 	// A term added in any taxonomy goes last on the line, so the chips before it stay put.
+	const placeOf = new Map(places.map((id, index) => [id, index]));
 	const tokens = entryTerms
 		.flatMap(({ chosen, additions }) =>
 			chosen.map(({ id, label }) => ({ id, label, added: additions.get(id) ?? 0 })),
 		)
-		.toSorted((a, b) => a.added - b.added);
+		.toSorted(
+			(a, b) =>
+				(placeOf.get(a.id) ?? Infinity) - (placeOf.get(b.id) ?? Infinity) || a.added - b.added,
+		);
 
 	if (!entry.taxonomiesLoaded || entryTerms.some((terms) => !terms.loaded)) {
 		return <div className={PENDING_LINE} />;
@@ -88,47 +106,65 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 			depth,
 			hint: isFallbackTerm(term, entry.entryLocale)
 				? t`${term.locale.toUpperCase()} fallback`
-				: parent?.label,
+				: undefined,
+			parent: parent?.label,
 		})),
 	);
 
-	const names = (type: Intl.ListFormatType, values: string[]) =>
+	const listOf = (type: Intl.ListFormatType, values: string[]) =>
 		new Intl.ListFormat(i18n.locale, { type }).format(values);
 	const singular = ({ label, labelSingular }: TaxonomyDef) =>
 		inlineLabel(labelSingular || label, i18n.locale);
 
 	const createIn = (definition: TaxonomyDef, index: number): TokenCreate => {
-		const sort = (query: string) =>
-			matchTermNames(
-				splitTermNames(query, !definition.hierarchical),
-				(lists[index] ?? []).map(({ term }) => term),
-			);
 		return {
 			id: definition.name,
-			hint: grouped ? definition.label : undefined,
-			label: (query) => {
-				const { existing, missing } = sort(query);
+			plan: (query, creating) => {
+				const { existing, missing } = matchTermNames(
+					splitTermNames(query, !definition.hierarchical),
+					(lists[index] ?? []).map(({ term }) => term),
+				);
 				const added = existing.filter((term) => !entryTerms[index]!.selectedIds.has(term.id));
-				if (existing.length + missing.length > 1 && added.length + missing.length > 0) {
-					return t`Add ${names("conjunction", [...added.map((term) => term.label), ...missing])}`;
+				const names = missing.filter(
+					(name) => !creating.some((other) => termExactMatches({ label: other }, name)),
+				);
+				const place = definition.label;
+				if (existing.length + missing.length > 1 && added.length + names.length > 0) {
+					const list = listOf("conjunction", [...added.map((term) => term.label), ...names]);
+					return {
+						label: grouped ? t`Add ${list} to ${place}` : t`Add ${list}`,
+						names,
+						ids: added.map((term) => term.id),
+					};
 				}
-				return missing[0] ? t`Create “${missing[0]}”` : null;
+				const [name] = names;
+				if (name === undefined) return null;
+				return { label: grouped ? t`Create “${name}” in ${place}` : t`Create “${name}”`, names };
 			},
-			create: (query) => {
-				const { existing, missing } = sort(query);
-				return entryTerms[index]!.create(missing, existing);
-			},
+			create: (name) => entryTerms[index]!.create([name]),
 		};
 	};
 
 	const handleChange = (ids: string[]) => {
 		const wanted = new Set(ids);
-		entryTerms.forEach((terms, index) => {
+		const order = [...places, ...tokens.map(({ id }) => id).filter((id) => !placeOf.has(id))];
+		setPlaces(
+			order.reduce<string[]>(
+				(next, id) => (next.includes(id) ? next : placeLike(next, id, order)),
+				ids,
+			),
+		);
+		taxonomies.forEach(({ name }, index) => {
+			const terms = entryTerms[index]!;
+			const listed = (lists[index] ?? []).map(({ term }) => term);
+			const shown = [...shownRef.current.values()].flatMap(({ taxonomy: other, term }) =>
+				other === name ? [term] : [],
+			);
 			terms.change({
 				remove: terms.chosen.filter((term) => !wanted.has(term.id)).map((term) => term.id),
-				add: (lists[index] ?? [])
-					.map(({ term }) => term)
-					.filter((term) => wanted.has(term.id) && !terms.selectedIds.has(term.id)),
+				add: [...listed, ...shown].filter(
+					(term) => wanted.has(term.id) && !terms.selectedIds.has(term.id),
+				),
 			});
 		});
 	};
@@ -148,14 +184,18 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 			className="min-w-0"
 		>
 			<TokenField
-				label={names(
-					"conjunction",
-					taxonomies.map(({ label }) => label),
-				)}
+				label={
+					taxonomies.length > 2
+						? t`Terms`
+						: listOf(
+								"conjunction",
+								taxonomies.map(({ label }) => label),
+							)
+				}
 				addLabel={
 					taxonomies.length > 2
 						? t`Add terms`
-						: t`Add ${names("disjunction", taxonomies.map(singular))}`
+						: t`Add ${listOf("disjunction", taxonomies.map(singular))}`
 				}
 				emptyLabel={variant === "row" ? t`Empty` : undefined}
 				tokens={tokens}

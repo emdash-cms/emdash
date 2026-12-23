@@ -2,8 +2,8 @@
 
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
-import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { afterEach, describe, expect, it } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { TokenField, type TokenFieldProps } from "../../src/components/editor-layout/TokenField.js";
@@ -106,4 +106,116 @@ describe("a row of chips", () => {
 		await expect.poll(() => chips()[0]!.dataset.tokenId).not.toBe("Noor Haddad");
 		await expect.poll(places).toEqual(shown);
 	});
+});
+
+describe("a value being created", () => {
+	it.each([130, 400])("takes the room its chip will, in a row %spx wide", async (width) => {
+		let finish = () => {};
+		function Tags() {
+			const [tokens, setTokens] = React.useState([{ id: "a", label: "Alpha" }]);
+			const create = () =>
+				new Promise<void>((resolve) => {
+					finish = () => {
+						setTokens((shown) => [...shown, { id: "b", label: "Bergamot" }]);
+						resolve();
+					};
+				});
+			return (
+				<Row
+					tokens={tokens}
+					options={[]}
+					create={[{ id: "x", plan: (name) => ({ label: name, names: [name] }), create }]}
+				/>
+			);
+		}
+		await render(<Tags />, { wrapper: Toasty });
+		box().style.width = `${width}px`;
+		const labels = () => [...document.querySelectorAll("[data-token-label]")];
+		const places = () =>
+			[...labels(), add()].map((element) => {
+				const { left, top, width: wide } = element.getBoundingClientRect();
+				return [left, top, wide].map(Math.round);
+			});
+
+		add().click();
+		await expect.element(page.getByRole("dialog").getByRole("combobox")).toHaveFocus();
+		await userEvent.keyboard("Bergamot{Enter}");
+		await expect.poll(() => labels().length).toBe(2);
+		const pending = places();
+		expect(page.getByRole("button", { name: "Remove Bergamot" }).query()).toBeNull();
+
+		finish();
+		await expect.element(page.getByRole("button", { name: "Remove Bergamot" })).toBeVisible();
+		expect(places()).toEqual(pending);
+	});
+});
+
+describe("a chip picked up with the keyboard", () => {
+	afterEach(() => {
+		document.documentElement.style.colorScheme = "";
+	});
+
+	it.each(["light", "dark"])(
+		"stands out from the page and keeps its focus ring, in %s",
+		async (scheme) => {
+			document.documentElement.style.colorScheme = scheme;
+			await render(
+				<div className="bg-kumo-base" data-testid="page">
+					<Row variant="person" sortable />
+				</div>,
+				{ wrapper: Toasty },
+			);
+			const chip = () => getComputedStyle(chips()[0]!);
+			add().focus();
+			await userEvent.keyboard("{Home}");
+			const ring = chip()
+				.boxShadow.split(/,(?![^(]*\))/)
+				.filter((shadow) => shadow.includes(" 2px"));
+			expect(ring).toHaveLength(1);
+
+			await userEvent.keyboard("[Space]");
+			await expect
+				.element(page.getByText("Picked up Noor Haddad, position 1 of 4"))
+				.toBeInTheDocument();
+			const pageColor = getComputedStyle(page.getByTestId("page").element()).backgroundColor;
+			expect(chip().backgroundColor).not.toBe(pageColor);
+			expect(chip().boxShadow).toContain(ring[0]!.trim());
+			await userEvent.keyboard("{Escape}");
+		},
+	);
+});
+
+describe("the menu on a phone", () => {
+	afterEach(() => page.viewport(1280, 800));
+
+	it.each([100, 300, 560])(
+		"stays in view as the keyboard covers half the screen, with [+] %spx down",
+		async (top) => {
+			await page.viewport(390, 800);
+			await render(
+				<div style={{ paddingTop: top }}>
+					<Row
+						options={Array.from({ length: 30 }, (_, index) => ({
+							id: `${index}`,
+							label: `Person ${index}`,
+						}))}
+						footer={<button type="button">Roles and profiles</button>}
+					/>
+				</div>,
+				{ wrapper: Toasty },
+			);
+			add().click();
+			const last = page.getByRole("button", { name: "Roles and profiles" });
+			await expect.element(last).toBeVisible();
+			await page.viewport(390, 400);
+			await expect
+				.poll(() => {
+					const menu = page.getByRole("dialog").element().getBoundingClientRect();
+					return menu.top >= 0 && menu.bottom <= 400 && menu.height > 150;
+				})
+				.toBe(true);
+			const list = page.getByRole("listbox").element();
+			expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+		},
+	);
 });

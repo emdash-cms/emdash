@@ -5,13 +5,15 @@ import { Plus, WarningCircle } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { useStableCallback } from "../../lib/hooks.js";
-import { rankTermMatches } from "../../lib/taxonomy-match.js";
+import { rankTermMatches, termExactMatches } from "../../lib/taxonomy-match.js";
 import { cn } from "../../lib/utils.js";
+import { type TokenCreation, useTokenChanges } from "./token-changes.js";
 import {
 	ADD_BESIDE_CHIP,
 	CHIP_ROW,
 	CHIP_ROW_INSET,
 	type ChipDrag,
+	PendingChip,
 	PlainChip,
 	RemovableChip,
 	SortableChips,
@@ -26,8 +28,10 @@ export interface TokenOption {
 	group?: string;
 	/** Indents the row under its parent while the list isn't filtered. */
 	depth?: number;
-	/** Shown after the label while filtering, such as a parent term. */
+	/** Shown after the label, such as what tells it from another with the same one. */
 	hint?: string;
+	/** What it's indented under, shown after the label while the list is filtered. */
+	parent?: string;
 }
 
 export interface TokenGroup {
@@ -38,14 +42,27 @@ export interface TokenGroup {
 export interface TokenCreate {
 	/** One per place a new value can go. */
 	id: string;
-	/** `Create “x”`. Null hides the row for this query. */
-	label: (query: string) => string | null;
-	/** Where the new value goes, such as "Audiences", when there is more than one place. */
-	hint?: string;
-	/** Resolves once created; rejects to keep the query and show the error. */
-	create: (query: string) => Promise<void> | void;
-	/** Closes the menu before `create` runs, because it opens a dialog. */
+	/**
+	 * What its row does with this query, or null for no row. `creating` has the names already on
+	 * their way here.
+	 */
+	plan: (query: string, creating: readonly string[]) => TokenCreatePlan | null;
+	/** Resolves once the new value is among `tokens`; rejects with what to tell the person. */
+	create: (name: string) => Promise<string | void> | void;
+	/**
+	 * `create` opens a dialog, so the menu closes first. It resolves with the new value's id, which
+	 * is chosen then.
+	 */
 	inDialog?: boolean;
+}
+
+export interface TokenCreatePlan {
+	/** `Create “x”`. */
+	label: string;
+	/** The names to create, each on its own. */
+	names: string[];
+	/** Options the query names as well, which are only chosen. */
+	ids?: string[];
 }
 
 export interface TokenSearch {
@@ -142,6 +159,9 @@ const PASTED_LINES = /\s*[\r\n]+\s*/g;
 const CREATE_ROWS = "create";
 /** How tall the menu's list is before it has any rows to measure: five of them. */
 const LOADING_HEIGHT = 168;
+/** The space between [+] and the menu, and the least there is around the menu, in px. */
+const MENU_GAP = 6;
+const VIEWPORT_MARGIN = 5;
 
 type Direction = "ltr" | "rtl";
 
@@ -174,10 +194,30 @@ function menuAnchor(row: HTMLElement, trigger: HTMLElement, inset: number): Menu
 		getBoundingClientRect: () => {
 			const now = row.getBoundingClientRect();
 			const x = dir === "rtl" ? now.right - inline - width : now.left + inline;
-			return new DOMRect(x, now.top + block, width, height);
+			// An on-screen keyboard can cover [+]. The menu then ends where the keyboard starts.
+			const view = window.visualViewport;
+			const visible = view ? view.offsetTop + view.height : window.innerHeight;
+			const y = Math.min(now.top + block, visible - VIEWPORT_MARGIN + MENU_GAP);
+			return new DOMRect(x, y, width, height);
 		},
 		dir,
 	};
+}
+
+/** What a key press asks of the control's own history, on keyboards without a Latin Z too. */
+function historyKey(event: React.KeyboardEvent): "undo" | "redo" | null {
+	if (event.altKey || !(event.metaKey || event.ctrlKey)) return null;
+	const pressed = (letter: string) =>
+		event.key.toLowerCase() === letter ||
+		(event.code === `Key${letter.toUpperCase()}` && event.key.charCodeAt(0) > 0x7f);
+	if (pressed("z")) return event.shiftKey ? "redo" : "undo";
+	return event.ctrlKey && !event.shiftKey && pressed("y") ? "redo" : null;
+}
+
+interface CreateFailure extends TokenCreation {
+	detail: string;
+	/** Its name is back in the search. */
+	returned: boolean;
 }
 
 function byPointer(event: Event): boolean {
@@ -214,8 +254,12 @@ function EditableTokens({
 	const [animated, setAnimated] = React.useState(false);
 	const [anchor, setAnchor] = React.useState<MenuAnchor | null>(null);
 	const [localQuery, setLocalQuery] = React.useState("");
-	const [creating, setCreating] = React.useState(false);
-	const [createError, setCreateError] = React.useState<string | null>(null);
+	const [failures, setFailures] = React.useState<readonly CreateFailure[]>([]);
+	/** Shows no rows for a moment nobody sees, which is what makes Base UI let go of its highlight. */
+	const [resetting, setResetting] = React.useState(false);
+	React.useLayoutEffect(() => {
+		if (resetting) setResetting(false);
+	}, [resetting]);
 	const [message, setMessage] = React.useState("");
 	/** The chip that holds the control's Tab stop, or null for [+]. */
 	const [focusedId, setFocusedId] = React.useState<string | null>(null);
@@ -230,9 +274,65 @@ function EditableTokens({
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
 	openRef.current = open;
-	const dialogCreateRef = React.useRef<(() => void) | null>(null);
+	React.useLayoutEffect(
+		() => () => {
+			openRef.current = false;
+		},
+		[],
+	);
+	const dialogCreateRef = React.useRef<(() => Promise<void>) | null>(null);
+	React.useEffect(() => {
+		const openDialog = dialogCreateRef.current;
+		if (mounted || !openDialog) return;
+		dialogCreateRef.current = null;
+		// The closed menu gives the focus back to [+] first, so it doesn't take it from the dialog.
+		queueMicrotask(() => void openDialog());
+	}, [mounted]);
+	/** What was searched for when Enter came before the matches did. */
+	const heldEnterRef = React.useRef<string | null>(null);
 
-	const ids = React.useMemo(() => tokens.map((token) => token.id), [tokens]);
+	const list = (names: readonly string[]) =>
+		new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(names);
+	const {
+		ids,
+		creating,
+		change,
+		create: createValues,
+		undo,
+		redo,
+	} = useTokenChanges({
+		tokens,
+		onChange,
+		onChanged: ({ added, removed }) => {
+			const names = list(added.length > 0 ? added : removed);
+			setMessage(added.length > 0 ? t`Added ${names}` : t`Removed ${names}`);
+		},
+		onMoved: (id, order) => {
+			const name = tokens.find((token) => token.id === id)?.label ?? "";
+			const position = order.indexOf(id) + 1;
+			const total = order.length;
+			setMessage(t`Moved ${name} to position ${position} of ${total}`);
+		},
+		onCreating: (created) => {
+			const names = list(created);
+			setMessage(t`Creating ${names}`);
+		},
+		onCreateFailed: (creation, error) => {
+			const detail = error instanceof Error ? error.message : "";
+			if (!openRef.current) {
+				const title = t`Couldn’t create “${creation.name}”`;
+				toasts.add({ title, description: detail, variant: "error" });
+				return;
+			}
+			measureMenu();
+			const returned = inputRef.current?.value === "";
+			setFailures((shown) => [...shown, { ...creation, detail, returned }]);
+			if (!returned) return;
+			setQuery(creation.name);
+			setResetting(true);
+		},
+	});
+
 	const query = search?.query ?? localQuery;
 	const setQuery = search?.onQueryChange ?? setLocalQuery;
 	const needle = query.trim();
@@ -250,20 +350,22 @@ function EditableTokens({
 		[matches],
 	);
 	const searching = search?.status === "loading";
-	const waiting = loading || searching || creating;
+	const waiting = loading || searching;
 	const settled = !waiting && search?.status !== "error";
-	const createRows = new Map<string, TokenOption & { place: TokenCreate }>();
+	const isBeingCreated = creating.some(({ name }) => termExactMatches({ label: name }, needle));
+	const createRows = new Map<string, { place: TokenCreate; plan: TokenCreatePlan }>();
 	if (needle && settled) {
 		for (const place of create ?? []) {
-			const id = `${CREATE_ROWS}:${place.id}`;
-			const rowLabel = place.label(needle);
-			if (rowLabel !== null) createRows.set(id, { id, label: rowLabel, hint: place.hint, place });
+			const plan = place.plan(
+				needle,
+				creating.filter((creation) => creation.place.id === place.id).map(({ name }) => name),
+			);
+			if (plan) createRows.set(`${CREATE_ROWS}:${place.id}`, { place, plan });
 		}
 	}
 	const createKey = [...createRows.keys()].join("\n");
 	const rowGroups = React.useMemo(() => {
-		// An empty list drops the highlight, so it doesn't land on another row afterwards.
-		if (creating) return [];
+		if (resetting) return [];
 		const byGroup = new Map<string, RowGroup>();
 		const headings = groups && groups.length > 1 ? groups : [];
 		// Unfiltered, the groups keep their own order. Filtered, the group with the best match leads.
@@ -280,7 +382,7 @@ function EditableTokens({
 		const shown = [...byGroup.values()].filter((group) => group.items.length > 0);
 		if (createKey) shown.push({ id: CREATE_ROWS, label: null, items: createKey.split("\n") });
 		return shown;
-	}, [createKey, creating, groups, needle, optionById]);
+	}, [createKey, groups, needle, optionById, resetting]);
 
 	/** The list's last height, which the loading state keeps so the menu doesn't collapse and regrow. */
 	const listRef = React.useRef<HTMLDivElement>(null);
@@ -294,34 +396,6 @@ function EditableTokens({
 		if (listRef.current?.offsetHeight) setListHeight(listRef.current.offsetHeight);
 		setTallest((current) => Math.max(current, popupRef.current?.offsetHeight ?? 0));
 	};
-
-	/** Set by a change made here, so other people's changes stay quiet. */
-	const announceRef = React.useRef(false);
-	const announcedRef = React.useRef(tokens);
-	React.useEffect(() => {
-		const before = announcedRef.current;
-		announcedRef.current = tokens;
-		if (!announceRef.current || before === tokens) return;
-		const had = new Set(before.map((token) => token.id));
-		const has = new Set(ids);
-		const list = (labels: readonly string[]) =>
-			new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(labels);
-		const added = tokens.filter((token) => !had.has(token.id)).map((token) => token.label);
-		const removed = before.filter((token) => !has.has(token.id)).map((token) => token.label);
-		if (added.length > 0) {
-			const names = list(added);
-			setMessage(t`Added ${names}`);
-		} else if (removed.length > 0) {
-			const names = list(removed);
-			setMessage(t`Removed ${names}`);
-		} else return;
-		announceRef.current = false;
-	}, [i18n.locale, ids, t, tokens]);
-
-	const change = useStableCallback((next: string[]) => {
-		announceRef.current = true;
-		onChange(next);
-	});
 
 	/** Where the focus goes once a removed chip is gone, by its place among the chips. */
 	const refocusRef = React.useRef<number | null>(null);
@@ -349,56 +423,83 @@ function EditableTokens({
 		if (stop === triggerRef.current) setFocusedId(null);
 	}, [focusedId, ids]);
 
-	const runCreate = async (place: TokenCreate) => {
-		if (creating) return;
-		announceRef.current = true;
+	/** Starts a new search, with nothing highlighted that another Enter would pick. */
+	const clearSearch = () => {
+		measureMenu();
+		setQuery("");
+		setResetting(true);
+	};
+
+	const chooseCreated = useStableCallback((id: string) => {
+		if (!ids.includes(id)) change([...ids, id]);
+	});
+	const runCreate = ({ place, plan }: { place: TokenCreate; plan: TokenCreatePlan }) => {
 		if (place.inDialog) {
-			dialogCreateRef.current = () => void place.create(needle);
+			dialogCreateRef.current = async () => {
+				const id = await place.create(plan.names[0] ?? needle);
+				if (id) chooseCreated(id);
+			};
 			setOpen(false);
 			return;
 		}
-		const submitted = query;
-		measureMenu();
-		setCreateError(null);
-		setCreating(true);
-		try {
-			await place.create(needle);
-			if (inputRef.current?.value === submitted) setQuery("");
-		} catch (error) {
-			const title = t`Couldn’t create “${needle}”`;
-			const detail = error instanceof Error ? error.message : "";
-			if (openRef.current) setCreateError(detail || title);
-			else toasts.add({ title, description: detail, variant: "error" });
-		} finally {
-			setCreating(false);
-		}
+		clearSearch();
+		setFailures((shown) =>
+			shown.filter(
+				({ name }) => !plan.names.some((again) => termExactMatches({ label: name }, again)),
+			),
+		);
+		if (plan.ids?.length) change([...ids, ...plan.ids]);
+		if (plan.names.length > 0) createValues(place, plan.names);
 	};
 
+	/** Whether the last press was on a create row, whose place another row has taken by now. */
+	const pressedCreateRef = React.useRef(false);
 	const pick = (next: string[], details: { event: Event; cancel: () => void }) => {
-		const createId = next.find((id) => createRows.has(id));
-		if (createId !== undefined) {
+		const { event } = details;
+		if (pressedCreateRef.current && event instanceof MouseEvent && event.detail > 1) {
 			details.cancel();
-			const row = createRows.get(createId);
-			if (row) void runCreate(row.place);
+			return;
+		}
+		const row = createRows.get(next.find((id) => createRows.has(id)) ?? "");
+		pressedCreateRef.current = row !== undefined && byPointer(event);
+		if (row) {
+			details.cancel();
+			runCreate(row);
 			return;
 		}
 		// The row under the pointer stays there, so the next click lands on what it aims at.
-		keepQueryRef.current = byPointer(details.event);
+		keepQueryRef.current = byPointer(event);
 		setSpent(!keepQueryRef.current && needle !== "");
 		change(next);
 	};
+
+	React.useLayoutEffect(() => {
+		const held = heldEnterRef.current;
+		if (held === null || waiting) return;
+		heldEnterRef.current = null;
+		if (held !== needle || !settled) return;
+		const [match, ...others] = matches.filter((option) => termExactMatches(option, held));
+		if (match && others.length === 0) {
+			clearSearch();
+			if (!ids.includes(match.id)) change([...ids, match.id]);
+		} else if (matches.length === 0) {
+			const [row] = createRows.values();
+			if (row) runCreate(row);
+		}
+	});
 
 	const changeOpen = (next: boolean, details: { event: Event }) => {
 		setAnimated(byPointer(details.event));
 		if (next && rowRef.current && triggerRef.current) {
 			setAnchor(menuAnchor(rowRef.current, triggerRef.current, CHIP_ROW_INSET[variant]));
 			setQuery("");
-			setCreateError(null);
+			setFailures([]);
 			setSpent(false);
 			setTallest(0);
 			setMounted(true);
 			onOpen?.();
 		}
+		heldEnterRef.current = null;
 		focusReturnedRef.current = !next;
 		setOpen(next);
 	};
@@ -406,7 +507,10 @@ function EditableTokens({
 	const changeQuery = (next: string, details: { reason: string; cancel: () => void }) => {
 		if (details.reason === "input-change") {
 			keepQueryRef.current = false;
-			setCreateError(null);
+			heldEnterRef.current = null;
+			setFailures((shown) =>
+				shown.some(({ returned }) => returned) ? shown.filter(({ returned }) => !returned) : shown,
+			);
 			setSpent(false);
 		} else if (keepQueryRef.current && openRef.current) {
 			keepQueryRef.current = false;
@@ -427,10 +531,18 @@ function EditableTokens({
 			// With nothing highlighted, Base UI would close the menu.
 			event.preventDefault();
 			event.preventBaseUIHandler();
-			// A create that failed comes back without its highlight.
-			const [row] = createRows.values();
-			if (createError !== null && row) void runCreate(row.place);
-		} else if (event.key === "Backspace" && query === "" && !event.repeat) {
+			// A name that couldn't be created comes back without its row's highlight.
+			const failure = failures.find(({ name, returned }) => returned && name === needle);
+			const row = failure && createRows.get(`${CREATE_ROWS}:${failure.place.id}`);
+			if (row) runCreate(row);
+			else if (waiting) heldEnterRef.current = needle || null;
+			else if (isBeingCreated) clearSearch();
+		} else if (
+			event.key === "Backspace" &&
+			query === "" &&
+			!event.repeat &&
+			creating.length === 0
+		) {
 			const last = ids.at(-1);
 			if (last !== undefined) change(ids.filter((id) => id !== last));
 		}
@@ -463,6 +575,15 @@ function EditableTokens({
 
 	const onRowKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		const row = rowRef.current;
+		const step = historyKey(event);
+		if (step) {
+			// The browser's undo is the page's: it would take back typing in another field.
+			if (event.target instanceof HTMLInputElement && event.target.value !== "") return;
+			event.preventDefault();
+			event.stopPropagation();
+			if (!drag) (step === "undo" ? undo : redo)();
+			return;
+		}
 		if (!row || drag || event.altKey || event.ctrlKey || event.metaKey) return;
 		// React also sends the keys pressed in the menu's portal here.
 		if (!(event.target instanceof HTMLElement) || !row.contains(event.target)) return;
@@ -485,7 +606,7 @@ function EditableTokens({
 	};
 
 	const leadOf = (option: TokenOption) => renderLead?.(option);
-	const empty = tokens.length === 0 && locked.length === 0;
+	const empty = tokens.length === 0 && locked.length === 0 && creating.length === 0;
 	const dir = anchor?.dir;
 	const truncated = search ? search.truncated === true && settled : matches.length > MAX_ROWS;
 
@@ -513,7 +634,7 @@ function EditableTokens({
 					note={note}
 					lead={leadOf(option)}
 					variant={variant}
-					beforeAdd={tokens.length === 0 && index === locked.length - 1}
+					beforeAdd={tokens.length === 0 && creating.length === 0 && index === locked.length - 1}
 					tabStop={focusedId === option.id}
 				/>
 			))}
@@ -527,7 +648,8 @@ function EditableTokens({
 					onDragChange={setDrag}
 					announce={setMessage}
 					onRemove={removeToken}
-					onChange={onChange}
+					onChange={change}
+					beforeAdd={creating.length === 0}
 				/>
 			) : (
 				tokens.map((option, index) => (
@@ -536,12 +658,20 @@ function EditableTokens({
 						option={option}
 						lead={leadOf(option)}
 						variant={variant}
-						beforeAdd={index === tokens.length - 1}
+						beforeAdd={creating.length === 0 && index === tokens.length - 1}
 						tabStop={focusedId === option.id}
 						onRemove={removeToken}
 					/>
 				))
 			)}
+			{creating.map(({ key, name }, index) => (
+				<PendingChip
+					key={`creating:${key}`}
+					label={name}
+					variant={variant}
+					beforeAdd={index === creating.length - 1}
+				/>
+			))}
 			<Combobox<string, true>
 				multiple
 				autoHighlight
@@ -559,10 +689,7 @@ function EditableTokens({
 				open={open}
 				onOpenChange={changeOpen}
 				onOpenChangeComplete={(isOpen) => {
-					if (isOpen) return;
-					setMounted(false);
-					dialogCreateRef.current?.();
-					dialogCreateRef.current = null;
+					if (!isOpen) setMounted(false);
 				}}
 			>
 				<Tooltip
@@ -629,12 +756,14 @@ function EditableTokens({
 						dir={dir}
 						anchor={anchor}
 						align="start"
-						sideOffset={6}
+						sideOffset={MENU_GAP}
+						collisionPadding={VIEWPORT_MARGIN}
 						className="z-[100]"
 					>
 						<ComboboxPrimitive.Popup
 							ref={popupRef}
 							aria-label={label}
+							data-emdash-token-menu=""
 							style={{ "--tallest": `${tallest}px` } as React.CSSProperties}
 							className={cn(
 								"flex max-h-(--available-height) data-[side=top]:min-h-[min(var(--tallest),var(--available-height))] w-72 max-w-(--available-width) flex-col overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-line outline-none",
@@ -666,10 +795,10 @@ function EditableTokens({
 											className="px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle"
 											style={waiting ? { minHeight: listHeight } : undefined}
 										>
-											{creating
-												? t`Creating…`
-												: waiting
-													? t`Loading…`
+											{waiting
+												? t`Loading…`
+												: isBeingCreated
+													? t`Creating…`
 													: needle
 														? t`No matches`
 														: create?.length
@@ -680,6 +809,7 @@ function EditableTokens({
 								</ComboboxPrimitive.Empty>
 								<Combobox.List
 									ref={listRef}
+									aria-label={label}
 									className="emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden"
 								>
 									{(group: RowGroup) => (
@@ -698,29 +828,35 @@ function EditableTokens({
 											)}
 											<Combobox.Collection>
 												{(id: string) => {
-													const createRow = createRows.get(id);
-													const option = createRow ?? optionById.get(id);
-													if (!option) return null;
+													const plan = createRows.get(id)?.plan;
+													const option = optionById.get(id);
+													if (!plan && !option) return null;
+													const hint = option?.hint ?? (needle ? option?.parent : undefined);
 													return (
 														<Combobox.Item
 															key={id}
 															value={id}
-															title={[option.label, option.hint].filter(Boolean).join(" · ")}
+															title={
+																plan?.label ?? [option?.label, hint].filter(Boolean).join(" · ")
+															}
 															className={cn(
 																"mx-0 min-h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-1.5 text-[13px] leading-5 pointer-coarse:min-h-10",
 																// It never has a check mark, so its text takes that column too.
-																createRow && "grid-cols-[minmax(0,1fr)]",
+																plan && "grid-cols-[minmax(0,1fr)]",
 																spent && "data-highlighted:bg-transparent",
 															)}
 														>
-															{createRow ? (
-																<CreateRow option={option} />
+															{plan ? (
+																<CreateRow label={plan.label} />
 															) : (
-																<OptionRow
-																	option={option}
-																	lead={leadOf(option)}
-																	filtered={needle !== ""}
-																/>
+																option && (
+																	<OptionRow
+																		label={option.label}
+																		hint={hint}
+																		depth={needle ? 0 : option.depth}
+																		lead={leadOf(option)}
+																	/>
+																)
 															)}
 														</Combobox.Item>
 													);
@@ -730,9 +866,16 @@ function EditableTokens({
 									)}
 								</Combobox.List>
 							</div>
-							{createError !== null && (
+							{failures.length > 0 && (
 								<MenuNote role="alert" tone="error">
-									{createError}
+									<span className="flex max-h-24 min-w-0 flex-1 flex-col gap-1 overflow-y-auto">
+										{failures.map(({ key, name, detail }) => (
+											<span key={key}>
+												{t`Couldn’t create “${name}”`}
+												{detail && <span className="block text-kumo-subtle">{detail}</span>}
+											</span>
+										))}
+									</span>
 								</MenuNote>
 							)}
 							{search?.status === "error" && (
@@ -764,26 +907,28 @@ function EditableTokens({
 }
 
 function OptionRow({
-	option,
+	label,
+	hint,
+	depth,
 	lead,
-	filtered,
 }: {
-	option: TokenOption;
+	label: string;
+	hint?: string;
+	depth?: number;
 	lead: React.ReactNode;
-	filtered: boolean;
 }) {
 	return (
 		<span
 			className="flex min-w-0 items-start gap-2"
-			style={filtered || !option.depth ? undefined : { paddingInlineStart: `${option.depth}rem` }}
+			style={depth ? { paddingInlineStart: `${depth}rem` } : undefined}
 		>
 			{lead != null && <span className="flex h-5 shrink-0 items-center">{lead}</span>}
 			<span className="line-clamp-2 min-w-0 wrap-anywhere">
-				<bdi>{option.label}</bdi>
-				{filtered && option.hint && (
+				<bdi>{label}</bdi>
+				{hint && (
 					<span className="text-kumo-subtle">
 						<span aria-hidden="true"> · </span>
-						<bdi>{option.hint}</bdi>
+						<bdi>{hint}</bdi>
 					</span>
 				)}
 			</span>
@@ -791,22 +936,15 @@ function OptionRow({
 	);
 }
 
-/** One line, where the typed name gives way before the place it goes: the search shows the name. */
-function CreateRow({ option }: { option: TokenOption }) {
+function CreateRow({ label }: { label: string }) {
 	return (
-		<span className="flex min-w-0 items-center gap-2">
-			<Plus className="size-3.5 shrink-0" aria-hidden="true" />
-			<span dir="auto" className="min-w-0 truncate">
-				{option.label}
+		<span className="flex min-w-0 items-start gap-2">
+			<span className="flex h-5 shrink-0 items-center">
+				<Plus className="size-3.5" aria-hidden="true" />
 			</span>
-			{option.hint && (
-				<span className="-ms-1 flex max-w-[45%] shrink-0 gap-1 text-kumo-subtle">
-					<span aria-hidden="true">·</span>
-					<span dir="auto" className="min-w-0 truncate">
-						{option.hint}
-					</span>
-				</span>
-			)}
+			<span dir="auto" className="line-clamp-2 min-w-0 wrap-anywhere">
+				{label}
+			</span>
 		</span>
 	);
 }
