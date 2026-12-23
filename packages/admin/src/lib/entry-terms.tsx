@@ -60,8 +60,10 @@ export interface EntryTerms {
 	readonly unresolved: readonly UnresolvedAssignment[];
 	/** The entry's locale, as the server resolved it. */
 	readonly locale: string | undefined;
-	/** False until the entry's terms have been read. */
+	/** False until the entry's terms have been read, or can't be. */
 	readonly loaded: boolean;
+	/** Whether they couldn't be read, so that showing none doesn't mean the entry has none. */
+	readonly unknown: boolean;
 }
 
 export interface CreateTermsOptions {
@@ -556,6 +558,7 @@ class EntryTermsStore implements EntryTermsActions {
 
 	#takeSnapshot(): EntryTerms {
 		const selectedIds = new Set(this.#shown);
+		const known = this.#startedNew || this.#latest !== undefined;
 		return {
 			selectedIds,
 			chosen: this.#shown.flatMap((id) => this.#known.get(id) ?? []),
@@ -564,7 +567,8 @@ class EntryTermsStore implements EntryTermsActions {
 				selectedIds.has(translations[0]?.id ?? ""),
 			),
 			locale: this.#latest?.entryLocale ?? this.#entry.entryLocale,
-			loaded: this.#startedNew || this.#latest !== undefined || this.#readFailed,
+			loaded: known || this.#readFailed,
+			unknown: !known && this.#readFailed,
 		};
 	}
 }
@@ -658,6 +662,8 @@ interface EntryTermsContextValue {
 	readonly entryLocale: string | undefined;
 	readonly canEdit: boolean;
 	readonly canManageTaxonomies: boolean;
+	/** Shows the entry's terms in the settings panel, which holds the ones this locale can't show. */
+	readonly showInSettings: () => void;
 	readonly store: (taxonomy: string) => EntryTermsStore;
 }
 
@@ -680,6 +686,8 @@ export interface EntryTermsProviderProps {
 	onChange?: (taxonomy: string, terms: readonly TaxonomyTerm[]) => void;
 	/** Whether a change to a saved entry's terms is still on its way. */
 	onUnsentChange?: (unsent: boolean) => void;
+	/** Opens the settings panel on the entry's terms. */
+	onShowInSettings?: () => void;
 	/** The terms of an entry that has no `entryId`, for its first save. */
 	newEntryRef?: React.Ref<NewEntryTerms>;
 	children: React.ReactNode;
@@ -696,6 +704,7 @@ export function EntryTermsProvider({
 	isLive,
 	onChange,
 	onUnsentChange,
+	onShowInSettings,
 	newEntryRef,
 	children,
 }: EntryTermsProviderProps) {
@@ -838,6 +847,7 @@ export function EntryTermsProvider({
 	}, [store, reports, unsentChanged]);
 	React.useImperativeHandle(newEntryRef, () => newEntry, [newEntry]);
 
+	const showInSettings = useStableCallback(() => onShowInSettings?.());
 	const value = React.useMemo<EntryTermsContextValue>(
 		() => ({
 			taxonomies,
@@ -845,9 +855,18 @@ export function EntryTermsProvider({
 			entryLocale,
 			canEdit,
 			canManageTaxonomies,
+			showInSettings,
 			store,
 		}),
-		[taxonomies, taxonomiesLoaded, entryLocale, canEdit, canManageTaxonomies, store],
+		[
+			taxonomies,
+			taxonomiesLoaded,
+			entryLocale,
+			canEdit,
+			canManageTaxonomies,
+			showInSettings,
+			store,
+		],
 	);
 	return <EntryTermsContext.Provider value={value}>{children}</EntryTermsContext.Provider>;
 }

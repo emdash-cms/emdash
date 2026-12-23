@@ -7,7 +7,11 @@ import { HeaderTerms } from "../../src/components/editor-layout/HeaderTerms";
 import { TaxonomySidebar } from "../../src/components/TaxonomySidebar";
 import { whenOutsideValuesUnfocused } from "../../src/lib/co-editing/outside-values";
 import { EntryTermsProvider } from "../../src/lib/entry-terms";
-import type { TaxonomyDef, TaxonomyTerm } from "../../src/lib/taxonomy-queries";
+import type {
+	TaxonomyDef,
+	TaxonomyTerm,
+	UnresolvedAssignment,
+} from "../../src/lib/taxonomy-queries";
 import { render } from "../utils/render.tsx";
 
 vi.mock("../../src/lib/api/client.js", async () => {
@@ -88,6 +92,8 @@ function serve({
 		refuse: [] as string[],
 		/** Answers the next save, instead of saving it. */
 		refuseSave: undefined as (() => Response) | undefined,
+		/** What `post_1` has in each taxonomy that its locale can't show. */
+		unresolved: {} as Record<string, UnresolvedAssignment[]>,
 	};
 	vi.mocked(apiFetch).mockImplementation(async (input: unknown, init?: RequestInit) => {
 		const { pathname } = new URL(String(input), "http://localhost");
@@ -135,7 +141,7 @@ function serve({
 		}
 		return json({
 			terms: current(),
-			unresolved: [],
+			unresolved: (entryId === "post_1" && server.unresolved[name]) || [],
 			entryLocale: "en",
 			defaultLocale: "en",
 			implicitDefaultLocale: true,
@@ -731,6 +737,25 @@ describe("HeaderTerms", () => {
 		expect(header.getByRole("button").elements()).toHaveLength(0);
 		expect(header.getByRole("combobox").elements()).toHaveLength(0);
 	});
+
+	it.each([true, false])(
+		"counts the terms the entry's language can't show (can edit: %s)",
+		async (canEdit) => {
+			const spanish = (slug: string): UnresolvedAssignment => ({
+				translationGroup: `group_${slug}`,
+				availableLocales: ["es"],
+				translations: [{ id: `term_${slug}`, slug, locale: "es" }],
+			});
+			const server = serve({ taxonomies: [CATEGORIES, TAGS] });
+			server.unresolved = { category: [spanish("viajes")], tag: [spanish("sol")] };
+			const screen = await render(<Editor canEdit={canEdit} panel={false} />);
+			const header = screen.getByTestId("header");
+			await expect
+				.element(header.getByRole("button", { name: "2 terms in other languages" }))
+				.toBeVisible();
+			expect(header.getByRole("combobox").elements()).toHaveLength(canEdit ? 1 : 0);
+		},
+	);
 
 	describe("with two taxonomies on one line", () => {
 		const site = {

@@ -314,6 +314,61 @@ describe("editor header", () => {
 		await expect.element(screen.getByRole("dialog", { name: "Disciplines" })).toBeVisible();
 	});
 
+	it("doesn't call a terms row empty when its term is in another language, and leads to it", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: {
+				terms: [],
+				unresolved: [
+					{
+						translationGroup: "tg_diseno",
+						availableLocales: ["es"],
+						translations: [{ id: "term_diseno", slug: "diseno", locale: "es" }],
+					},
+				],
+				entryLocale: "en",
+				defaultLocale: "en",
+				implicitDefaultLocale: false,
+			},
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
+		);
+
+		const terms = screen.getByRole("group", { name: "Disciplines" });
+		const elsewhere = terms.getByRole("button", { name: "1 term in another language" });
+		await expect.element(elsewhere).toBeVisible();
+		await expect.element(terms.getByRole("combobox", { name: "Add disciplines" })).toBeVisible();
+		expect(terms.getByText("Empty", { exact: true }).query()).toBeNull();
+
+		await screen.getByRole("tab", { name: "Outline" }).click();
+		await expect.element(screen.getByTestId("taxonomy-picker")).not.toBeVisible();
+		await elsewhere.click();
+		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
+	});
+
+	it.each([false, true])(
+		"doesn't call a terms row empty when its terms can't be read (read-only: %s)",
+		async (readOnly) => {
+			mockFetch.on(
+				"GET",
+				"/_emdash/api/content/posts/item-1/terms/tag",
+				{ error: { code: "TERMS_GET_ERROR", message: "Failed to get entry terms" } },
+				500,
+			);
+			const screen = await renderEditor(
+				resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+				{ readOnly },
+			);
+
+			const label = screen.getByText("Disciplines", { exact: true }).first();
+			await expect.element(label).toBeVisible();
+			const terms = screen.getByRole("group", { name: "Disciplines" });
+			await expect.element(terms).toBeInTheDocument();
+			expect(terms.getByText("Empty", { exact: true }).query()).toBeNull();
+			expect(terms.getByRole("combobox").elements()).toHaveLength(readOnly ? 0 : 1);
+		},
+	);
+
 	it("shows an empty terms row as text to someone who can't edit the entry", async () => {
 		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
 			data: { terms: [], unresolved: [], entryLocale: "en" },

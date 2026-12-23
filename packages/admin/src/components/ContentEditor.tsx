@@ -4114,6 +4114,7 @@ export function ContentEditor({
 				isLive={isLive}
 				onChange={isNew ? handleTermsChange : undefined}
 				onUnsentChange={setTermsUnsent}
+				onShowInSettings={() => revealField("taxonomies")}
 			>
 				{form}
 			</EntryTermsProvider>

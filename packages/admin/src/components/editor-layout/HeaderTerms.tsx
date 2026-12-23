@@ -1,3 +1,5 @@
+import { Button } from "@cloudflare/kumo";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { useQueries, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import * as React from "react";
@@ -12,6 +14,7 @@ import {
 	type TaxonomyDef,
 	type TaxonomyTerm,
 } from "../../lib/taxonomy-queries.js";
+import { cn } from "../../lib/utils.js";
 import { placeLike } from "./token-changes.js";
 import { TokenField, type TokenCreate, type TokenOption } from "./TokenField.js";
 
@@ -99,7 +102,9 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 		return <div className={PENDING_LINE} />;
 	}
 	if (taxonomies.length === 0) return null;
-	if (tokens.length === 0 && !entry.canEdit && variant === "line") return null;
+	const unresolved = entryTerms.reduce((count, terms) => count + terms.unresolved.length, 0);
+	if (tokens.length === 0 && unresolved === 0 && !entry.canEdit && variant === "line") return null;
+	const knownEmpty = unresolved === 0 && !entryTerms.some((terms) => terms.unknown);
 
 	const grouped = taxonomies.length > 1;
 	const optionsIn = (terms: readonly (readonly FlatTaxonomyTerm[] | null)[]) =>
@@ -199,7 +204,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 			data-emdash-outside="terms"
 			role={labelledBy ? "group" : undefined}
 			aria-labelledby={labelledBy}
-			className="min-w-0"
+			className={cn("min-w-0", unresolved > 0 && "flex flex-wrap items-center gap-x-1.5")}
 		>
 			<TokenField
 				label={
@@ -215,7 +220,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 						? t`Add terms`
 						: t`Add ${listOf("disjunction", taxonomies.map(singular))}`
 				}
-				emptyLabel={variant === "row" ? t`Empty` : undefined}
+				emptyLabel={variant === "row" && knownEmpty ? t`Empty` : undefined}
 				tokens={tokens}
 				options={optionsIn(lists)}
 				find={find}
@@ -236,6 +241,22 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 				loading={!failed && lists.some((list) => list === null)}
 				onOpen={() => setOpened(true)}
 			/>
+			{unresolved > 0 && (
+				<Button
+					type="button"
+					variant="ghost"
+					size="xs"
+					className="-ms-1.5 h-6 w-auto max-w-[calc(100%+0.375rem)] rounded-md px-1.5 text-[13px] leading-5 font-normal text-kumo-subtle hover:text-kumo-default pointer-coarse:h-8"
+					onClick={entry.showInSettings}
+				>
+					<span className="min-w-0 truncate">
+						{plural(unresolved, {
+							one: "# term in another language",
+							other: "# terms in other languages",
+						})}
+					</span>
+				</Button>
+			)}
 		</div>
 	);
 });
