@@ -1804,11 +1804,9 @@ describe("the date in the header", () => {
 		const headerDate = () => inHeader().getByRole("button", { name: /Scheduled for/ });
 		const removeFromHeader = async () => {
 			await headerDate().click();
-			await page
-				.getByRole("dialog", { name: "Change schedule" })
-				.getByRole("button", { name: "Remove schedule" })
-				.click();
-			await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+			const dialog = page.getByRole("dialog", { name: "Change schedule" });
+			await dialog.getByRole("button", { name: "Remove schedule" }).click();
+			return dialog;
 		};
 
 		it("leaves the focus on the date, which says the entry isn't published", async () => {
@@ -1829,21 +1827,24 @@ describe("the date in the header", () => {
 				);
 			}
 			await render(<Harness />, { wrapper: Toasty });
-			await removeFromHeader();
+			const dialog = await removeFromHeader();
+			await expect.element(dialog).not.toBeInTheDocument();
 			await expect
 				.element(inHeader().getByRole("button", { name: "Not published yet" }))
 				.toHaveFocus();
 		});
 
-		it("leaves a failure to the page, as the settings panel's control does", async () => {
+		it("shows a failure in the dialog, and gives the date the focus back when that closes", async () => {
 			await renderEditor(layout, {
 				item: scheduled(),
 				onSchedule: vi.fn(),
 				onUnschedule: vi.fn().mockRejectedValue(new Error("Server says no")),
 			});
-			await removeFromHeader();
+			const dialog = await removeFromHeader();
+			await expect.element(dialog.getByText("Server says no")).toBeVisible();
+			await userEvent.keyboard("{Escape}");
+			await expect.element(dialog).not.toBeInTheDocument();
 			await expect.element(headerDate()).toHaveFocus();
-			expect(page.getByText("Server says no").query()).toBeNull();
 		});
 	});
 

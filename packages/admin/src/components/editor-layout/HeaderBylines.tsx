@@ -61,10 +61,19 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 		return listed.map(toOption).toSorted((a, b) => compare(a.label, b.label));
 	}, [i18n.locale, listed]);
 
+	const editableRef = React.useRef(false);
+	React.useLayoutEffect(() => {
+		editableRef.current = canEdit;
+		return () => {
+			editableRef.current = false;
+		};
+	}, [canEdit]);
 	/** Everyone found for a name typed before the search had its answer. */
 	const foundRef = React.useRef(new Map<string, BylineSummary>());
 	const find = async (name: string) => {
 		const found = await search.find(name);
+		// The page may show another entry by now, whose bylines `onChange` would change.
+		if (!editableRef.current) throw new Error();
 		for (const byline of found) foundRef.current.set(byline.id, byline);
 		return found.map(toOption);
 	};

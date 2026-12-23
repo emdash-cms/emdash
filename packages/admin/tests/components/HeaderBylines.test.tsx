@@ -55,6 +55,7 @@ let creditElsewhere = (_credit: BylineCreditInput) => {};
 const onCredits = vi.fn<(credits: BylineCreditInput[]) => void>();
 
 function Editor({
+	entry = "post_1",
 	initial = [],
 	inferred = null,
 	canEdit = true,
@@ -63,6 +64,7 @@ function Editor({
 	onQuickCreate,
 	onSubmit,
 }: {
+	entry?: string;
 	initial?: BylineCreditInput[];
 	inferred?: BylineSummary | null;
 	canEdit?: boolean;
@@ -90,6 +92,7 @@ function Editor({
 					}}
 				>
 					<HeaderBylines
+						key={entry}
 						credits={credits}
 						inferred={inferred}
 						directory={directory}
@@ -276,6 +279,18 @@ describe("HeaderBylines", () => {
 			await screen.getByRole("option", { name: "Zoë Lindqvist", exact: true }).click();
 			await expect.poll(names).toEqual(["Zoë Lindqvist"]);
 			await expect.element(alert).not.toBeInTheDocument();
+		});
+
+		it("credits nobody on the entry that's open by then", async () => {
+			const answer = Promise.withResolvers<{ items: BylineSummary[] }>();
+			vi.mocked(fetchBylines).mockImplementation(() => answer.promise);
+			const screen = await render(<Editor />);
+			await search(screen, "zoe lindqvist{Enter}");
+			await expect.poll(names).toEqual(["zoe lindqvist"]);
+			await screen.rerender(<Editor entry="post_2" />);
+			answer.resolve({ items: [ZOE] });
+			await expect.element(screen.getByText("Couldn’t add “zoe lindqvist”")).toBeVisible();
+			expect(onCredits).not.toHaveBeenCalled();
 		});
 
 		it("only highlights someone else", async () => {
