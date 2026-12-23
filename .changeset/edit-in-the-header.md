@@ -8,7 +8,7 @@ Adds editing in the content editor's header, so writers can set an entry's terms
 - **Bylines:** Add, remove and reorder the people credited on the entry. Roles and profiles stay in the settings panel.
 - **Date:** Select the date to change it, or the scheduled date to change the schedule.
 
-Terms still save as soon as you choose them. On a published entry, readers see the change without **Publish changes**.
+Terms still save as soon as you choose them. On a published entry, readers see the change without **Publish changes**. Press Ctrl+Z, or Cmd+Z on a Mac, to undo a change to the terms or bylines.
 
 A new entry opens with the cursor in its title. The Up and Down arrow keys move between the title, the header's other text and the body.
 
