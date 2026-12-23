@@ -104,6 +104,25 @@ describe("Content Handlers — auto-slug generation", () => {
 			expect(result.data?.item.slug).toBe("custom-slug");
 		});
 
+		it("should generate a slug without Latin diacritics", async () => {
+			const result = await handleContentCreate(db, "post", {
+				data: { title: "Nội dung ở đây có dấu" },
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.data?.item.slug).toBe("noi-dung-o-day-co-dau");
+		});
+
+		it("should keep the diacritics of an explicit slug", async () => {
+			const result = await handleContentCreate(db, "post", {
+				data: { title: "Příjem" },
+				slug: "příjem",
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.data?.item.slug).toBe("příjem");
+		});
+
 		it("should handle slug collisions by appending numeric suffix", async () => {
 			// Create first item with the slug
 			await handleContentCreate(db, "post", {
@@ -174,7 +193,7 @@ describe("Content Handlers — auto-slug generation", () => {
 			});
 
 			expect(result.success).toBe(true);
-			expect(result.data?.item.slug).toBe("café-naïve");
+			expect(result.data?.item.slug).toBe("cafe-naive");
 		});
 
 		it("should generate a stable fallback slug for an emoji-only title", async () => {

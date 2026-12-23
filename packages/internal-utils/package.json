@@ -10,6 +10,10 @@
 			"types": "./dist/slugify.d.mts",
 			"default": "./dist/slugify.mjs"
 		},
+		"./generate-slug": {
+			"types": "./dist/generate-slug.d.mts",
+			"default": "./dist/generate-slug.mjs"
+		},
 		"./slugify-identifier": {
 			"types": "./dist/slugify-identifier.d.mts",
 			"default": "./dist/slugify-identifier.mjs"
@@ -58,6 +62,9 @@
 		"check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution",
 		"test": "vitest run",
 		"typecheck": "tsgo --noEmit"
+	},
+	"dependencies": {
+		"@sindresorhus/transliterate": "catalog:"
 	},
 	"devDependencies": {
 		"@arethetypeswrong/cli": "catalog:",

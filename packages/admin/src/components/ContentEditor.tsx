@@ -85,7 +85,7 @@ import {
 	type EditorDraftAccessDeclaration,
 } from "../lib/sandboxed-editor-extensions.js";
 import { contentUrl, isSafeUrl } from "../lib/url.js";
-import { cn, slugify } from "../lib/utils";
+import { cn, generateSlug } from "../lib/utils";
 import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
 import { useAdminPageTitle } from "./AdminDocumentTitle.js";
@@ -2739,7 +2739,7 @@ export function ContentEditor({
 			formDataRef.current = { ...formDataRef.current, [name]: value };
 			setFormData((prev) => ({ ...prev, [name]: value }));
 			if (name === (titleField ?? "title") && !slugTouched && typeof value === "string" && value) {
-				slugRef.current = slugify(value);
+				slugRef.current = generateSlug(value);
 				setSlug(slugRef.current);
 			}
 		},
@@ -4797,9 +4797,9 @@ function withRoomAutoSlug(
 	if (typeof title !== "string" || !title) return { [titleField]: title };
 	const slug = slugText(room.fields.get("slug"));
 	const previous = room.fields.get(titleField);
-	const derived = typeof previous === "string" && previous ? slugify(previous) : "";
+	const derived = typeof previous === "string" && previous ? generateSlug(previous) : "";
 	return slug === "" || slug === derived
-		? { [titleField]: title, slug: slugify(title) }
+		? { [titleField]: title, slug: generateSlug(title) }
 		: { [titleField]: title };
 }
 

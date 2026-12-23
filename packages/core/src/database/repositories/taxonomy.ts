@@ -1,3 +1,4 @@
+import { generateSlug } from "@emdash-cms/internal-utils/generate-slug";
 import { sql, type Kysely, type RawBuilder, type Selectable, type SqlBool } from "kysely";
 import { ulid } from "ulidx";
 
@@ -9,7 +10,6 @@ import {
 } from "../../object-cache/index.js";
 import { hasRoomNotifier, notifyEntryGroups } from "../../rooms/notifications.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
-import { slugify } from "../../utils/slugify.js";
 import { withTransaction } from "../transaction.js";
 import type { Database, TaxonomyTable } from "../types.js";
 import { validateIdentifier } from "../validate.js";
@@ -279,7 +279,7 @@ export class TaxonomyRepository {
 
 	/** Generate a locale-scoped term slug, adding a numeric suffix when needed. */
 	async generateUniqueSlug(name: string, text: string, locale?: string): Promise<string> {
-		const baseSlug = slugify(text);
+		const baseSlug = generateSlug(text);
 		const prefix = `${baseSlug}-`;
 		// A prefix comparison rather than LIKE: D1 rejects LIKE patterns over 50 bytes.
 		let query = this.db
