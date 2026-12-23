@@ -1,10 +1,4 @@
-export {
-	CONFIG_FILE_NAME,
-	defineFleet,
-	FleetConfigError,
-	loadFleetConfig,
-	resolveFleetConfig,
-} from "./config.js";
+export { defineFleet, FleetConfigError, loadFleetConfig, resolveFleetConfig } from "./config.js";
 export type {
 	CommitAuthor,
 	FleetConfig,
@@ -22,8 +16,7 @@ export type { FleetUsageErrorCode } from "./errors.js";
 export { list } from "./list.js";
 export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.js";
-export { selectSites } from "./selection.js";
-export type { SelectSitesOptions, SiteSelection } from "./selection.js";
+export type { SiteSelection } from "./selection.js";
 export { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusResult, StatusSite, TokenSource } from "./status.js";
@@ -64,11 +57,11 @@ export type {
 } from "./reconcile.js";
 export { restore } from "./restore.js";
 export type { RestoredSite, RestoreOptions } from "./restore.js";
-export { cliExporter, remove } from "./remove.js";
+export { remove } from "./remove.js";
 export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.js";
 export { onStopSignal } from "./stop-signals.js";
-export { orderSites, readSiteOrder, runWaves } from "./waves.js";
-export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";
+export { runWaves } from "./waves.js";
+export type { WaveOptions, WaveRun } from "./waves.js";
 export { git } from "./hosts/git.js";
 export type { GitHostOptions } from "./hosts/git.js";
 export { github } from "./hosts/github.js";
