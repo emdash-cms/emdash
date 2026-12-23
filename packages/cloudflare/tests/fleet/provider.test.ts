@@ -1051,7 +1051,7 @@ describe("the Cloudflare fleet provider", () => {
 
 			expect(account.wranglerRuns).toEqual([
 				{
-					args: ["deploy", "--config", config.path, "--env", ""],
+					args: ["deploy", "--config", config.path, "--env", "", "--env-file", expect.any(String)],
 					cwd: join(root, "site"),
 					env: {
 						PATH: "/usr/bin",
@@ -1083,9 +1083,47 @@ describe("the Cloudflare fleet provider", () => {
 			const { config } = await deployed(cloudflare, spec());
 
 			const [run] = account.wranglerRuns;
-			expect(run?.args).toEqual(["deploy", "--config", config.path, "--env", ""]);
+			expect(run?.args).toEqual([
+				"deploy",
+				"--config",
+				config.path,
+				"--env",
+				"",
+				"--env-file",
+				expect.any(String),
+			]);
 			expect(run?.env).not.toHaveProperty("WRANGLER_CI_OVERRIDE_NAME");
 			expect(run?.env).toMatchObject({ CLOUDFLARE_API_KEY: "", CLOUDFLARE_EMAIL: "" });
+		});
+
+		it("hands Wrangler an empty env file of the site's instead of the project's `.env` files", async () => {
+			let envFile: { path: string; content: string } | undefined;
+			const cloudflare = provider({}, {}, async (run) => {
+				const path = run.args[run.args.indexOf("--env-file") + 1]!;
+				envFile = { path, content: readFileSync(path, "utf8") };
+				return account.runWrangler(run);
+			});
+
+			const { config } = await deployed(cloudflare, spec());
+
+			expect(dirname(envFile!.path)).toBe(dirname(config.path));
+			expect(envFile?.content).toBe("");
+		});
+
+		it("empties a file that an earlier run left where the env file goes", async () => {
+			const seen: { path: string; content: string }[] = [];
+			const cloudflare = provider({}, {}, async (run) => {
+				const path = run.args[run.args.indexOf("--env-file") + 1]!;
+				seen.push({ path, content: readFileSync(path, "utf8") });
+				return account.runWrangler(run);
+			});
+			const site = spec();
+			const { config } = await deployed(cloudflare, site);
+			await writeFile(seen[0]!.path, "WRANGLER_CI_OVERRIDE_NAME=ci-project\n");
+
+			await cloudflare.deploy(site, config.path);
+
+			expect(seen.map(({ content }) => content)).toEqual(["", ""]);
 		});
 
 		it("hands secrets over in a file only its owner can read, and deletes it", async () => {
@@ -1099,15 +1137,17 @@ describe("the Cloudflare fleet provider", () => {
 			const [run] = account.wranglerRuns;
 			expect(run?.secrets).toEqual({ EMDASH_ENCRYPTION_KEY: "key-value-1" });
 			expect(run?.secretsFileMode).toBe(0o600);
-			expect(run?.args.slice(0, 6)).toEqual([
+			expect(run?.args.slice(0, 8)).toEqual([
 				"deploy",
 				"--config",
 				config.path,
 				"--env",
 				"",
+				"--env-file",
+				expect.any(String),
 				"--secrets-file",
 			]);
-			expect(dirname(run!.args[6]!)).toBe(dirname(config.path));
+			expect(dirname(run!.args[8]!)).toBe(dirname(config.path));
 			expect(readdirSync(dirname(config.path))).toEqual(["wrangler.json"]);
 		});
 
@@ -2026,7 +2066,7 @@ describe("the Cloudflare fleet provider", () => {
 			expect(report).toContain(`write ${config.path}`);
 			expect(report).toContain('"database_id": "<DB id>"');
 			expect(report).toMatch(
-				/wrangler deploy --config \S+ --env "" --secrets-file \S+ {2}\(secrets: EMDASH_ENCRYPTION_KEY\)/,
+				/wrangler deploy --config \S+ --env "" --env-file \S+ --secrets-file \S+ {2}\(secrets: EMDASH_ENCRYPTION_KEY\)/,
 			);
 			expect(report).toContain(`PUT ${accountPath()}/workers/scripts/emdash-bakery/schedules`);
 			expect(report).toContain(`PUT ${accountPath()}/workers/domains`);
