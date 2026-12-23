@@ -60,7 +60,7 @@ describe("send", () => {
 		expect(site.requests).toEqual([]);
 	});
 
-	it("keeps the status of a response whose body breaks off", async () => {
+	it("reports a response whose body breaks off as no answer", async () => {
 		const site = await serve((_request, response) => {
 			response.writeHead(200, { "Content-Type": "application/json", "Content-Length": "100" });
 			response.write('{"data":', () => response.destroy());
@@ -68,6 +68,6 @@ describe("send", () => {
 
 		const answer = await send(new URL(site.url), {}, 1000);
 
-		expect(answer).toEqual({ status: 200, body: undefined, unread: expect.any(String) });
+		expect(answer).toEqual({ failure: expect.stringMatching(/^the answer broke off: ./) });
 	});
 });

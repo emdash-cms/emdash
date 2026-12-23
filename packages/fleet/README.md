@@ -185,7 +185,7 @@ harbour  -        -       -           no         -     no answer from https://ha
 
 - `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID, and for one whose ID is longer than 128 characters or holds a control character, which `NOTE` then says. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
 - `LATEST` is the newest EmDash release the site knows of. It needs a token, see [Credentials](#credentials).
-- `REACHABLE` says whether the site answered at all, and `HTTP` is the status of that answer.
+- `REACHABLE` says whether the site answered, and `HTTP` is the status of that answer. An answer that breaks off counts as none.
 - `NOTE` says why a value is missing. It names a variable or a stored header that can't be used, never its value.
 
 The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example to a `www.` hostname, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.

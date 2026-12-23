@@ -134,7 +134,7 @@ describe("status", () => {
 		expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
 	});
 
-	it("keeps the HTTP status of a health answer that breaks off", async () => {
+	it("counts a health answer that breaks off as no answer, and says so", async () => {
 		const bakery = await serve((_request, response) => {
 			response.writeHead(200, { "Content-Type": "application/json", "Content-Length": "100" });
 			response.write('{"data":', () => response.destroy());
@@ -145,10 +145,13 @@ describe("status", () => {
 
 		expect(result.sites[0]).toMatchObject({
 			status: "failed",
-			reachable: true,
-			httpStatus: 200,
-			error: { code: "RESPONSE_INCOMPLETE" },
+			reachable: false,
+			error: {
+				code: "SITE_UNREACHABLE",
+				message: expect.stringContaining("the answer broke off"),
+			},
 		});
+		expect(result.sites[0]).not.toHaveProperty("httpStatus");
 	});
 
 	it("doesn't take a version with a control character in it as an EmDash answer", async () => {

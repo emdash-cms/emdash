@@ -52,14 +52,8 @@ export function reportsDeploymentId(body: unknown): boolean {
 	return reportedDeploymentIdSchema.safeParse(body).success;
 }
 
-export type Answer =
-	| {
-			status: number;
-			body: unknown;
-			/** Why the body couldn't be read, although the status arrived. */
-			unread?: string;
-	  }
-	| { failure: string };
+/** An answer that breaks off is a failure, whatever its status said. */
+export type Answer = { status: number; body: unknown } | { failure: string };
 
 /**
  * The value as a request sends it in a header: without the tabs, spaces and
@@ -140,10 +134,7 @@ export async function send(
 	try {
 		return { status: response.status, body: await readJson(response) };
 	} catch (error) {
-		return {
-			status: response.status,
-			body: undefined,
-			unread: failureReason(error, timeoutMs) ?? "the connection broke",
-		};
+		const reason = failureReason(error, timeoutMs) ?? "the connection broke";
+		return { failure: `the answer broke off: ${reason}` };
 	}
 }

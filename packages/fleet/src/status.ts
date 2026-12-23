@@ -137,9 +137,7 @@ async function readLatest(
 	if (answer.status !== 200 || !parsed.success) {
 		return {
 			status: "failed",
-			detail: answer.unread
-				? `couldn't read the newest version: HTTP ${answer.status}, but its body couldn't be read: ${answer.unread}`
-				: `couldn't read the newest version: HTTP ${answer.status}`,
+			detail: `couldn't read the newest version: HTTP ${answer.status}`,
 		};
 	}
 	return {
@@ -199,14 +197,6 @@ async function siteStatus(
 	}
 	result.reachable = true;
 	result.httpStatus = health.status;
-	if (health.unread) {
-		return fail(
-			"health",
-			"RESPONSE_INCOMPLETE",
-			`${origin} answered with HTTP ${health.status}, but its body couldn't be read: ${health.unread}`,
-			[latestSkipped("the site's answer couldn't be read")],
-		);
-	}
 	const parsed = healthSchema.safeParse(health.body);
 	if (health.status !== 200 || !parsed.success) {
 		const redirected = health.status >= 300 && health.status < 400;
