@@ -350,14 +350,14 @@ interface PublishingDateTimeDialogContentProps {
  */
 function startOnChosenDay(form: HTMLFormElement | null) {
 	const popup = form?.closest<HTMLElement>('[role="dialog"]');
-	if (!popup) return;
-	const focusDay = (event: FocusEvent) => {
-		popup.removeEventListener("focusin", focusDay);
-		if (event.target !== popup) return;
-		popup.querySelector<HTMLElement>('[role="grid"] button[tabindex="0"]')?.focus();
-	};
-	popup.addEventListener("focusin", focusDay);
-	return () => popup.removeEventListener("focusin", focusDay);
+	popup?.addEventListener(
+		"focusin",
+		(event) => {
+			if (event.target !== popup) return;
+			popup.querySelector<HTMLElement>('[role="grid"] button[tabindex="0"]')?.focus();
+		},
+		{ once: true },
+	);
 }
 
 function PublishingDateTimeDialogContent({

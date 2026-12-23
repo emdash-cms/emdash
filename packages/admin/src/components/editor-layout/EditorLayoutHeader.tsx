@@ -239,11 +239,11 @@ function MetaLine({
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.
 		// The padding leaves room for the wash and focus ring around a part at either edge.
-		<div className="-mx-1.5 flex min-h-7 flex-wrap items-center gap-x-4 overflow-x-clip px-1.5 text-base leading-5 text-kumo-subtle">
+		<div className="-mx-1.5 flex min-h-7 flex-wrap items-center gap-x-5 overflow-x-clip px-1.5 text-base leading-5 text-kumo-subtle">
 			{items.map((item, index) => (
 				<span key={item.key} className="relative flex min-w-0 items-center">
 					{index > 0 && (
-						<span aria-hidden="true" className="absolute -start-4 w-4 text-center">
+						<span aria-hidden="true" className="absolute -start-5 w-5 text-center">
 							·
 						</span>
 					)}

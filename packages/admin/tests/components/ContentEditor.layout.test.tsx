@@ -383,6 +383,54 @@ describe("editor header", () => {
 		await expect.poll(() => line.textContent).toContain("3 min read");
 	});
 
+	it("keeps each dot clear of the controls beside it, and hides it where a line starts", async () => {
+		await renderEditor(
+			resolvedLayout({
+				title: "title",
+				body: "content",
+				header: ["title", "bylines", "publishedAt", "readingTime"],
+			}),
+			{
+				item: makeItem({
+					status: "published",
+					publishedAt: "2025-03-02T12:00:00Z",
+					data: { title: "My Post", content: [paragraph("b1", "Hello world")] },
+					bylines: [credit(SAM, 0)],
+				}),
+				availableBylines: [SAM, LEE],
+				availableBylinesLoaded: true,
+				onPublishedAtChange: vi.fn(),
+			},
+		);
+		const add = inHeader().getByRole("combobox", { name: "Add byline" });
+		const date = inHeader().getByRole("button", { name: "Mar 2, 2025" });
+		await expect.element(inHeader().getByText("1 min read")).toBeVisible();
+		const line = date.element().closest<HTMLElement>("[data-header-block] > *")!;
+		const dots = () =>
+			inHeader()
+				.getByText("·")
+				.elements()
+				.map((dot) => {
+					const range = document.createRange();
+					range.selectNodeContents(dot);
+					return range.getBoundingClientRect();
+				});
+		const box = (locator: typeof add) => locator.element().getBoundingClientRect();
+
+		const [first, second] = dots();
+		const before = first!.left - box(add).right;
+		const after = box(date).left - first!.right;
+		// A focus ring is 2px wide.
+		expect(before).toBeGreaterThan(3);
+		expect(after).toBeCloseTo(before, 0);
+		expect(second!.left - box(date).right).toBeCloseTo(after, 0);
+
+		line.style.width = "150px";
+		const clipped = line.getBoundingClientRect().left;
+		expect(box(date).top).toBeGreaterThan(box(add).bottom);
+		expect(dots()[0]!.right).toBeLessThanOrEqual(clipped);
+	});
+
 	it("saves the bylines chosen in the header, which the settings panel shows too", async () => {
 		const onSave = vi.fn();
 		const screen = await renderEditor(
@@ -1732,6 +1780,54 @@ describe("the date in the header", () => {
 		await expect.element(screen.getByRole("dialog", { name: "Change schedule" })).toBeVisible();
 	});
 
+	describe("removing the schedule", () => {
+		const scheduled = () => makeItem({ scheduledAt: "2030-12-24T09:00:00Z" });
+		const headerDate = () => inHeader().getByRole("button", { name: /Scheduled for/ });
+		const removeFromHeader = async () => {
+			await headerDate().click();
+			await page
+				.getByRole("dialog", { name: "Change schedule" })
+				.getByRole("button", { name: "Remove schedule" })
+				.click();
+			await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+		};
+
+		it("leaves the focus on the date, which says the entry isn't published", async () => {
+			function Harness() {
+				const [item, setItem] = React.useState(scheduled());
+				return (
+					<ContentEditor
+						collection="posts"
+						collectionLabel="Post"
+						fields={FIELDS}
+						item={item}
+						onSave={vi.fn()}
+						currentUser={{ id: "u-1", role: 50 }}
+						manifest={layoutManifest(layout, { extra: { supports: ["drafts"] } })}
+						onSchedule={vi.fn()}
+						onUnschedule={async () => setItem((current) => ({ ...current, scheduledAt: null }))}
+					/>
+				);
+			}
+			await render(<Harness />, { wrapper: Toasty });
+			await removeFromHeader();
+			await expect
+				.element(inHeader().getByRole("button", { name: "Not published yet" }))
+				.toHaveFocus();
+		});
+
+		it("leaves a failure to the page, as the settings panel's control does", async () => {
+			await renderEditor(layout, {
+				item: scheduled(),
+				onSchedule: vi.fn(),
+				onUnschedule: vi.fn().mockRejectedValue(new Error("Server says no")),
+			});
+			await removeFromHeader();
+			await expect.element(headerDate()).toHaveFocus();
+			expect(page.getByText("Server says no").query()).toBeNull();
+		});
+	});
+
 	it("is text where the entry can't be scheduled", async () => {
 		const screen = await renderEditor(layout, { onSchedule: vi.fn(), supportsScheduling: false });
 
@@ -1803,6 +1899,68 @@ describe("moving through the page with the keyboard", () => {
 
 		await userEvent.keyboard("{ArrowUp}");
 		expect(caret()).toEqual(["field-summary", 1]);
+	});
+
+	it("goes on from the end of a lead with Enter, and breaks its line anywhere else", async () => {
+		const screen = await renderEditor(layout, { item: item() });
+		const lead = screen.getByRole("textbox", { name: "Summary" });
+		await expect.element(lead).toBeVisible();
+
+		placeCaret("field-summary", 1);
+		await userEvent.keyboard("{Enter}");
+		await expect.element(lead).toHaveValue("O\nne\nTwo");
+
+		placeCaret("field-summary", "O\nne\nTwo".length);
+		await userEvent.keyboard("{Shift>}{Enter}{/Shift}");
+		await expect.element(lead).toHaveValue("O\nne\nTwo\n");
+		await expect.element(lead).toHaveFocus();
+
+		await userEvent.keyboard("{Enter}");
+		expect(caret()).toEqual(["field-client", 0]);
+		await expect.element(lead).toHaveValue("O\nne\nTwo\n");
+	});
+
+	it("goes from an empty lead to the body with Enter", async () => {
+		const titleLeadBody = resolvedLayout({
+			title: "title",
+			body: "content",
+			header: ["title", "summary"],
+		});
+		const screen = await renderEditor(titleLeadBody, {
+			item: makeItem({ data: { title: "My Post", content: [paragraph("p1", "Hello world")] } }),
+		});
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await expect.element(title).toBeVisible();
+		placeCaret("field-title", "My Post".length);
+		await userEvent.keyboard("{Enter}{Enter}");
+		await expect.poll(caret).toEqual(["body"]);
+		await expect.element(screen.getByRole("textbox", { name: "Summary" })).toHaveValue("");
+	});
+
+	it("breaks the line at the end of a lead with nothing after it", async () => {
+		const onlyLead = resolvedLayout({ title: "title", header: ["title", "summary"] });
+		const screen = await renderEditor(onlyLead, { item: item() });
+		const lead = screen.getByRole("textbox", { name: "Summary" });
+		await expect.element(lead).toBeVisible();
+		placeCaret("field-summary", "One\nTwo".length);
+		await userEvent.keyboard("{Enter}");
+		await expect.element(lead).toHaveValue("One\nTwo\n");
+		await expect.element(lead).toHaveFocus();
+	});
+
+	it("leaves an input method's Enter in the lead", async () => {
+		const screen = await renderEditor(layout, { item: item() });
+		const lead = screen.getByRole("textbox", { name: "Summary" });
+		await expect.element(lead).toBeVisible();
+		placeCaret("field-summary", "One\nTwo".length);
+		for (const init of [{ isComposing: true }, { keyCode: 229 }]) {
+			lead
+				.element()
+				.dispatchEvent(
+					new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init }),
+				);
+			await expect.element(lead).toHaveFocus();
+		}
 	});
 
 	it("leaves selections, modifier keys and an input method's own arrows alone", async () => {

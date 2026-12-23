@@ -1,5 +1,5 @@
 // Moving through the header from the keyboard: the arrow keys walk its text in page order, from the
-// title through lead text and text property rows, and on into the body.
+// title through lead text and text property rows, and on into the body. Enter leaves a lead the same way.
 
 import type * as React from "react";
 
@@ -46,25 +46,32 @@ export function isComposing(event: React.KeyboardEvent): boolean {
 	return event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;
 }
 
+/** Whether `control` is one of the header's lead texts, whose block is keyed by its kind. */
+function isLead(control: TextControl): boolean {
+	return control.closest('[data-header-block^="lead:"]') !== null;
+}
+
 /**
  * The down arrow at the end of a header text control goes on to the next one, or to the body with
  * `focusBody`; the up arrow at the start goes back, to the end of the one before. A one-line
- * input has no other lines, so both leave it from anywhere in its text.
+ * input has no other lines, so both leave it from anywhere in its text. Enter at the end of a lead
+ * goes where the down arrow does, and breaks the line when that is nowhere.
  */
 export function moveThroughHeader(
 	event: React.KeyboardEvent<HTMLElement>,
 	focusBody: () => boolean,
 ): void {
-	if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+	if (event.key !== "ArrowDown" && event.key !== "ArrowUp" && event.key !== "Enter") return;
 	if (event.defaultPrevented || isComposing(event)) return;
 	if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return;
 	const controls = textControls(event.currentTarget);
 	const index = controls.findIndex((control) => control === event.target);
 	const control = controls[index];
 	if (!control || control.selectionStart !== control.selectionEnd) return;
+	if (event.key === "Enter" && !isLead(control)) return;
 	const caret = control.selectionStart;
 	const oneLine = control instanceof HTMLInputElement;
-	if (event.key === "ArrowDown") {
+	if (event.key !== "ArrowUp") {
 		if (!oneLine && caret !== control.value.length) return;
 		const next = controls[index + 1];
 		if (next) focusAt(next, "start");
