@@ -98,6 +98,13 @@ export function contentUrl(
 	return `${basePath}${shouldPrefix ? `/${locale}/${path.replace(LEADING_SLASHES, "")}` : path}`;
 }
 
+/** Request an authenticated draft render without enabling inline editing controls. */
+export function editorPreviewUrl(path: string): string {
+	const url = new URL(path, "https://emdash.invalid");
+	url.searchParams.set("_edit", "1");
+	return url.pathname + url.search + url.hash;
+}
+
 const SAFE_HREF_SCHEME_RE = /^(https?:|mailto:|tel:)/i;
 const SITE_RELATIVE_HREF_RE = /^(\/(?![/\\])|#)/;
 const HREF_BASE = new URL("https://emdash.invalid/");

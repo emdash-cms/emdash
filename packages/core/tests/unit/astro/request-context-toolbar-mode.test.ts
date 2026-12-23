@@ -16,6 +16,8 @@ import { runInNewContext } from "node:vm";
 
 import { describe, it, expect, vi } from "vitest";
 
+import { getRequestContext } from "../../../src/request-context.js";
+
 type Middleware = (context: unknown, next: () => Promise<Response>) => Promise<Response> | Response;
 
 async function loadMiddleware(toolbar: unknown): Promise<Middleware> {
@@ -91,11 +93,35 @@ describe("toolbar: server (default)", () => {
 		expect(anonRes.headers.get("Cache-Control")).toBeNull();
 	});
 
-	it("ignores the _edit param entirely", async () => {
+	it("redirects non-editors away from _edit URLs", async () => {
 		const onRequest = await loadMiddleware(undefined);
-		const res = await onRequest(buildContext({ search: "?_edit=1" }), async () => htmlResponse());
-		expect(res.status).toBe(200);
+		const context = buildContext({ search: "?_edit=1&page=2" });
+		const next = vi.fn(async () => htmlResponse());
+
+		const res = await onRequest(context, next);
+
+		expect(res.status).toBe(302);
+		expect(res.headers.get("Location")).toBe("/blog?page=2");
+		expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+		expect(context.cache.set).toHaveBeenCalledWith(false);
+		expect(next).not.toHaveBeenCalled();
 	});
+
+	it.each([undefined, "client", false] as const)(
+		"sets draft mode without edit mode for an editor's _edit URL in %s toolbar mode",
+		async (toolbar) => {
+			const onRequest = await loadMiddleware(toolbar);
+			const context = buildContext({ user: EDITOR, search: "?_edit=1" });
+			let requestContext: ReturnType<typeof getRequestContext> | undefined;
+
+			await onRequest(context, async () => {
+				requestContext = getRequestContext();
+				return htmlResponse();
+			});
+
+			expect(requestContext).toMatchObject({ draftMode: true, editMode: false });
+		},
+	);
 });
 
 describe("toolbar: client", () => {
@@ -126,12 +152,17 @@ describe("toolbar: client", () => {
 	it("renders the full server toolbar for editors on _edit requests, uncacheable", async () => {
 		const onRequest = await loadMiddleware("client");
 		const context = buildContext({ user: EDITOR, search: "?_edit=1" });
-		const res = await onRequest(context, async () => htmlResponse());
+		let requestContext: ReturnType<typeof getRequestContext> | undefined;
+		const res = await onRequest(context, async () => {
+			requestContext = getRequestContext();
+			return htmlResponse();
+		});
 		const html = await res.text();
 		expect(html).toContain('id="emdash-toolbar"');
 		expect(res.headers.get("Cache-Control")).toBe("private, no-store");
 		// _edit responses must never enter the shared route cache.
 		expect(context.cache.set).toHaveBeenCalledWith(false);
+		expect(requestContext).toMatchObject({ draftMode: true, editMode: false });
 	});
 
 	it("redirects non-editors on _edit URLs to the canonical URL without rendering", async () => {
@@ -373,15 +404,20 @@ describe("toolbar: Playground", () => {
 		expect(context.cache.set).toHaveBeenCalledWith(false);
 	});
 
-	it("leaves the page untouched while edit mode is off", async () => {
+	it("keeps draft mode active while edit mode is off", async () => {
 		const onRequest = await loadMiddleware(undefined);
 		const context = buildContext({ user: EDITOR, playground: true });
+		let requestContext: ReturnType<typeof getRequestContext> | undefined;
 
-		const res = await onRequest(context, async () => htmlResponse());
+		const res = await onRequest(context, async () => {
+			requestContext = getRequestContext();
+			return htmlResponse();
+		});
 
 		expect(await res.text()).not.toContain("emdash-toolbar");
-		expect(res.headers.get("Cache-Control")).toBeNull();
-		expect(context.cache.set).not.toHaveBeenCalled();
+		expect(requestContext).toMatchObject({ draftMode: true, editMode: false });
+		expect(res.headers.get("Cache-Control")).toBe("private, no-store");
+		expect(context.cache.set).toHaveBeenCalledWith(false);
 	});
 });
 

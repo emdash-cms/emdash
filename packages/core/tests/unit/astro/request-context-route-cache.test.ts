@@ -277,13 +277,15 @@ describe("preview links", () => {
 		});
 		// The runtime middleware runs first and puts the site database in the
 		// request context.
+		let requestContext: ReturnType<typeof getRequestContext>;
 		const response = await runWithContext({ editMode: false, db }, () =>
 			onRequest(context, async () => {
+				requestContext = getRequestContext();
 				const { entry } = await getEmDashEntry("post", "first");
 				return new Response(String(entry?.data.title));
 			}),
 		);
-		return { response, cache };
+		return { response, cache, requestContext };
 	}
 
 	async function siteToken(expiresIn: string | number = "1h") {
@@ -302,16 +304,26 @@ describe("preview links", () => {
 		},
 	);
 
-	it.each([
-		{ name: "an expired token", token: () => siteToken(-60) },
-		{
-			name: "a token signed with another secret",
-			token: () => generatePreviewToken({ contentId: `post:${postId}`, secret: "other-secret" }),
-		},
-	])("renders the published page in the Playground for $name", async ({ token }) => {
-		const { response, cache } = await renderWithToken(await token());
+	describe.each(["Playground", "standard"] as const)("invalid tokens on %s sites", (site) => {
+		it.each([
+			{ name: "an expired token", token: () => siteToken(-60) },
+			{
+				name: "a token signed with another secret",
+				token: () => generatePreviewToken({ contentId: `post:${postId}`, secret: "other-secret" }),
+			},
+		])("does not grant token-based draft access for $name", async ({ token }) => {
+			const { response, cache, requestContext } = await renderWithToken(await token(), site);
 
-		expect(await response.text()).toBe("First live");
-		expect(cache.set).toHaveBeenCalledWith(false);
+			expect(requestContext?.preview).toBeUndefined();
+			expect(requestContext?.editMode).toBe(false);
+			expect(await response.text()).toBe(site === "Playground" ? "First draft" : "First live");
+			if (site === "Playground") {
+				expect(requestContext?.draftMode).toBe(true);
+				expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+			} else {
+				expect(requestContext?.draftMode).not.toBe(true);
+			}
+			expect(cache.set).toHaveBeenCalledWith(false);
+		});
 	});
 });
