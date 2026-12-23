@@ -26,18 +26,28 @@ export interface Redactor {
  * for the spaces between two such characters. Other spaces match only
  * themselves. As a wrap next to a line break, they would let the matcher try
  * exponentially many ways through text with many line breaks, and at an end
- * of the secret the wrap would take the line break beside it.
+ * of the secret the wrap would take the line break beside it. For the same
+ * reason, a character after spaces that stand for the wrap gets no wrap of its
+ * own: the two would match the same text in two ways.
  */
 function wrappable(secret: string): RegExp {
 	const parts = secret.match(SECRET_PART) ?? [];
 	const isText = (part: string | undefined) =>
 		part !== undefined && !SPACE_OR_LINE_BREAK.test(part);
+	const wrapsItself = (index: number) => {
+		const part = parts[index];
+		return (
+			part !== undefined &&
+			SPACES.test(part) &&
+			isText(parts[index - 1]) &&
+			isText(parts[index + 1])
+		);
+	};
 	const pattern = parts.map((part, index) => {
-		if (isText(part)) return (index > 0 ? WRAP : "") + part.replace(REGEX_SYNTAX, "\\$&");
-		if (SPACES.test(part) && isText(parts[index - 1]) && isText(parts[index + 1])) {
-			return `(?:${part}|${WRAPPED_SPACES})`;
-		}
-		return part;
+		if (wrapsItself(index)) return `(?:${part}|${WRAPPED_SPACES})`;
+		if (!isText(part)) return part;
+		const wrap = index > 0 && !wrapsItself(index - 1) ? WRAP : "";
+		return wrap + part.replace(REGEX_SYNTAX, "\\$&");
 	});
 	return new RegExp(pattern.join(""), "g");
 }

@@ -123,6 +123,17 @@ describe("createRedactor", () => {
 		expect(redacted).not.toContain("FAKEkeyline");
 	});
 
+	it("stays fast on a secret of many spaces that the text breaks after each one", () => {
+		const words = Array.from({ length: 30 }, (_, index) => `w${index}`);
+		const redact = createRedactor([`${words.join(" ")} END`]);
+		const printed = `${words.join(" \n")} \nENX`;
+
+		const started = performance.now();
+		redact(printed);
+
+		expect(performance.now() - started).toBeLessThan(500);
+	});
+
 	it("leaves a word alone when only the secret's trimmed form is short", () => {
 		const redact = createRedactor(["ab    "]);
 
