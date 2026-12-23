@@ -88,6 +88,8 @@ export interface EmDashRequestContext {
 	};
 	/** Current locale from Astro's i18n routing (when configured) */
 	locale?: string;
+	/** Refreshes the runtime when a newer plugin-state generation is observed. */
+	onPluginStateGeneration?: (generation: bigint) => Promise<void>;
 	/**
 	 * Per-request database override.
 	 *

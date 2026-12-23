@@ -1,4 +1,4 @@
-import { Kysely, SqliteDialect, sql } from "kysely";
+import { Kysely, SqliteDialect, sql, type KyselyPlugin } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as BetterSqlite3 } from "#node-sqlite";
@@ -13,6 +13,7 @@ import { createPublicMediaUrlResolver } from "../../../src/media/url.js";
 import { __setObjectCacheBackendForTests } from "../../../src/object-cache/index.js";
 import { createObjectCache } from "../../../src/object-cache/memory.js";
 import { encryptPluginSetting } from "../../../src/plugins/settings.js";
+import { PluginStateRepository } from "../../../src/plugins/state.js";
 import { runWithContext } from "../../../src/request-context.js";
 import {
 	getPluginSettingWithDb,
@@ -554,7 +555,7 @@ describe("Site Settings caching", () => {
 		]);
 		await waitForDeferredTasks();
 		expect((await read()).seo?.googleVerification).toBe("new");
-		expect(queries.filter((q) => q.includes("LIKE") && q.includes("options"))).toHaveLength(1);
+		expect(queries.filter((q) => q.includes("like") && q.includes("options"))).toHaveLength(1);
 
 		reset();
 		clock.mockReturnValue(now + 59_999);
@@ -580,23 +581,30 @@ describe("Site Settings caching", () => {
 		const reloadStarted = new Promise<void>((resolve) => {
 			reloadReached = resolve;
 		});
-		const originalGetVersionedByPrefix = OptionsRepository.prototype.getVersionedByPrefix;
+		const settingsQueryIds = new Set<unknown>();
 		let calls = 0;
-		vi.spyOn(OptionsRepository.prototype, "getVersionedByPrefix").mockImplementation(
-			async function (this: OptionsRepository, prefix, options) {
-				const result = await originalGetVersionedByPrefix.call(this, prefix, options);
-				calls++;
-				if (calls === 1) {
-					reloadReached();
-					await reloadGate;
+		const gatedDb = db.withPlugin({
+			transformQuery({ node, queryId }) {
+				if (node.kind === "SelectQueryNode") settingsQueryIds.add(queryId);
+				return node;
+			},
+			async transformResult({ queryId, result }) {
+				if (settingsQueryIds.has(queryId)) {
+					calls++;
+					if (calls === 1) {
+						reloadReached();
+						await reloadGate;
+					}
 				}
 				return result;
 			},
-		);
+		} satisfies KyselyPlugin);
 
 		try {
 			clock.mockReturnValue(now + 30_000);
-			expect((await read()).title).toBe("Old");
+			expect(
+				(await runWithContext({ editMode: false, db: gatedDb }, () => getSiteSettings())).title,
+			).toBe("Old");
 			await reloadStarted;
 
 			const warmReads = await Promise.all([read(), read(), read()]);
@@ -651,6 +659,98 @@ describe("Site Settings caching", () => {
 		await waitForDeferredTasks();
 		expect(backendReads).toHaveBeenCalled();
 		expect(queries).toEqual([]);
+	});
+
+	it("notifies the runtime of a plugin generation after installing settings", async () => {
+		const { db } = await setupCountingDb();
+		const callback = vi.fn(async (_generation: bigint) => {});
+		await new PluginStateRepository(db).enable("settings-test-plugin", "1.0.0");
+		const read = () =>
+			runWithContext({ editMode: false, db, onPluginStateGeneration: callback }, () =>
+				getSiteSettings(),
+			);
+
+		await read();
+		expect(callback).toHaveBeenCalledWith(1n);
+		await waitForDeferredTasks();
+		expect(callback).toHaveBeenCalledTimes(1);
+	});
+
+	it("refreshes a stale local snapshot after plugin state invalidates the object cache", async () => {
+		const backend = createObjectCache({});
+		__setObjectCacheBackendForTests(backend, {
+			keyPrefix: "settings-plugin-generation-test",
+			defaultTtl: 3600,
+			revalidate: 1000,
+		});
+		const { db, queries, reset } = await setupCountingDb();
+		const now = Date.now();
+		const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+		const callback = vi.fn(async (_generation: bigint) => {});
+		const repo = new PluginStateRepository(db);
+		await repo.enable("settings-test-plugin", "1.0.0");
+		const read = () =>
+			runWithContext({ editMode: false, db, onPluginStateGeneration: callback }, () =>
+				getSiteSettings(),
+			);
+
+		await read();
+		await waitForDeferredTasks();
+		expect(callback).toHaveBeenNthCalledWith(1, 1n);
+
+		await repo.disable("settings-test-plugin", "1.0.0");
+		await waitForDeferredTasks();
+		reset();
+		clock.mockReturnValue(now + 30_000);
+		await read();
+		await waitForDeferredTasks();
+
+		expect(callback).toHaveBeenNthCalledWith(2, 2n);
+		expect(callback).toHaveBeenCalledTimes(2);
+		expect(queries.filter((query) => query.includes("options"))).toHaveLength(1);
+		clock.mockRestore();
+	});
+
+	it("preserves generation precision without exposing the marker as a site setting", async () => {
+		const { db } = await setupCountingDb();
+		await setSiteSettings({ title: "Site" }, db);
+		await new PluginStateRepository(db).enable("settings-test-plugin", "1.0.0");
+		await db
+			.updateTable("options")
+			.set({ value: "9007199254740993" })
+			.where("name", "=", "emdash:plugins:generation")
+			.execute();
+		const callback = vi.fn(async (_generation: bigint) => {});
+		const settings = await runWithContext(
+			{ editMode: false, db, onPluginStateGeneration: callback },
+			() => getSiteSettings(),
+		);
+		await waitForDeferredTasks();
+		expect(settings).toEqual({ title: "Site" });
+		expect(callback).toHaveBeenCalledWith(9007199254740993n);
+	});
+
+	it("keeps the last good settings when the generation callback fails", async () => {
+		const { db } = await setupCountingDb();
+		const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
+		await setSiteSettings({ title: "Last good" }, db);
+		await new PluginStateRepository(db).enable("settings-test-plugin", "1.0.0");
+		const callback = vi.fn(async (_generation: bigint) => {
+			throw new Error("callback failed");
+		});
+		const read = () =>
+			runWithContext({ editMode: false, db, onPluginStateGeneration: callback }, () =>
+				getSiteSettings(),
+			);
+
+		expect((await read()).title).toBe("Last good");
+		await waitForDeferredTasks();
+		expect(callback).toHaveBeenCalledWith(1n);
+		expect(errorLog).toHaveBeenCalledWith(
+			"[emdash:settings] plugin state generation refresh failed:",
+			expect.any(Error),
+		);
+		expect((await read()).title).toBe("Last good");
 	});
 
 	it("keeps the last good settings after a failed background reload and retries later", async () => {
@@ -760,7 +860,7 @@ describe("Site Settings caching", () => {
 			expect(after.title).toBe("Updated");
 		});
 
-		const prefixScans = queries.filter((q) => q.includes("LIKE") && q.includes("options"));
+		const prefixScans = queries.filter((q) => q.includes("like") && q.includes("options"));
 		expect(prefixScans.length).toBe(1);
 	});
 
@@ -791,7 +891,7 @@ describe("Site Settings caching", () => {
 			await getSiteSettings();
 		});
 
-		const prefixScans = queries.filter((q) => q.includes("LIKE") && q.includes("options"));
+		const prefixScans = queries.filter((q) => q.includes("like") && q.includes("options"));
 		expect(prefixScans.length).toBe(1);
 	});
 
@@ -817,7 +917,7 @@ describe("Site Settings caching", () => {
 			expect(after.title).toBe("Second");
 		});
 
-		const prefixScans = queries.filter((q) => q.includes("LIKE") && q.includes("options"));
+		const prefixScans = queries.filter((q) => q.includes("like") && q.includes("options"));
 		expect(prefixScans.length).toBe(1);
 	});
 });

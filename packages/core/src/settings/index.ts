@@ -23,6 +23,7 @@ import {
 	decryptPluginSetting,
 	isEncryptedPluginSetting,
 } from "../plugins/settings.js";
+import { PLUGIN_STATE_GENERATION_OPTION } from "../plugins/state.js";
 import type { CacheHint } from "../query.js";
 import { peekRequestCache, requestCached } from "../request-cache.js";
 import { getRequestContext } from "../request-context.js";
@@ -98,6 +99,7 @@ async function decodePersistedPluginSetting(
 interface CachedSiteSettings {
 	data: Partial<SiteSettings>;
 	version: string;
+	pluginGeneration?: string;
 }
 
 interface SiteSettingsCache {
@@ -327,9 +329,30 @@ function refreshSiteSettings(): Promise<CachedSiteSettings> {
 	);
 }
 
+const PLUGIN_GENERATION_PATTERN = /^(?:0|[1-9][0-9]*)$/;
+
+function notifyPluginStateGeneration(snapshot: CachedSiteSettings): void {
+	const raw = snapshot.pluginGeneration;
+	const callback = getRequestContext()?.onPluginStateGeneration;
+	if (!raw || !callback) return;
+	if (!PLUGIN_GENERATION_PATTERN.test(raw)) {
+		console.error("[emdash:settings] invalid plugin state generation:", raw);
+		return;
+	}
+	const generation = BigInt(raw);
+	after(async () => {
+		try {
+			await callback(generation);
+		} catch (error) {
+			console.error("[emdash:settings] plugin state generation refresh failed:", error);
+		}
+	});
+}
+
 function installSiteSettings(snapshot: CachedSiteSettings): void {
 	settingsCache.snapshot = snapshot;
 	settingsCache.expiresAt = Date.now() + SITE_SETTINGS_CACHE_TTL_MS;
+	notifyPluginStateGeneration(snapshot);
 }
 
 function revalidateSiteSettings(): void {
@@ -386,8 +409,13 @@ export function getSiteSettings(): Promise<Partial<SiteSettings>> {
 		const snapshot = await requestCached("siteSettingsSnapshot", async () => {
 			const ctx = getRequestContext();
 			const requestSettings = ctx?.siteSettings;
-			if (ctx?.routeCacheFill || ctx?.dbIsIsolated) return loadSiteSettingsSnapshot(await getDb());
+			if (ctx?.routeCacheFill || ctx?.dbIsIsolated) {
+				const loaded = await loadSiteSettingsSnapshot(await getDb());
+				notifyPluginStateGeneration(loaded);
+				return loaded;
+			}
 			let loaded = requestSettings?.snapshot ?? (await loadCachedSiteSettings());
+			if (requestSettings?.snapshot) notifyPluginStateGeneration(loaded);
 			// A cold streamed component may join a load started before verification.
 			// Reload an older result instead of streaming that snapshot into a fill.
 			if (requestSettings?.version !== undefined && loaded.version !== requestSettings.version) {
@@ -437,20 +465,27 @@ async function loadSiteSettingsSnapshot(
 	db: Kysely<Database>,
 	storage: Storage | null = null,
 ): Promise<CachedSiteSettings> {
-	const options = new OptionsRepository(db);
-	const allOptions = await options.getVersionedByPrefix(SETTINGS_PREFIX);
+	const rows = await db
+		.selectFrom("options")
+		.select(["name", "value", "revision"])
+		.where((eb) =>
+			eb.or([
+				eb("name", "like", `${SETTINGS_PREFIX}%`),
+				eb("name", "=", PLUGIN_STATE_GENERATION_OPTION),
+			]),
+		)
+		.orderBy("name", "asc")
+		.execute();
+	const siteOptions = rows.filter((row) => row.name.startsWith(SETTINGS_PREFIX));
+	const generationRow = rows.find((row) => row.name === PLUGIN_STATE_GENERATION_OPTION);
 	const version = normalizeSiteSettingsVersion(
-		JSON.stringify(
-			[...allOptions]
-				.filter(([key]) => key.startsWith(SETTINGS_PREFIX))
-				.map(([key, value]) => [key, value.revision]),
-		),
+		JSON.stringify(siteOptions.map((row) => [row.name, row.revision])),
 	);
 	const settings: Record<string, unknown> = {};
 
-	for (const [key, value] of allOptions) {
-		const settingKey = key.replace(SETTINGS_PREFIX, "");
-		settings[settingKey] = value.value;
+	for (const row of siteOptions) {
+		const settingKey = row.name.slice(SETTINGS_PREFIX.length);
+		settings[settingKey] = JSON.parse(row.value);
 	}
 
 	const typedSettings = settings as Partial<SiteSettings>;
@@ -469,7 +504,11 @@ async function loadSiteSettingsSnapshot(
 		};
 	}
 
-	return { data: typedSettings, version };
+	return {
+		data: typedSettings,
+		version,
+		...(generationRow ? { pluginGeneration: generationRow.value } : {}),
+	};
 }
 
 /**
