@@ -14,6 +14,7 @@ import {
 import type { BylineSummary } from "../../src/lib/api/bylines";
 import { BylinesPage } from "../../src/routes/bylines";
 import { render } from "../utils/render.tsx";
+import { toolbarTableGap } from "../utils/table-toolbar.js";
 import { QueryWrapper } from "../utils/test-helpers.tsx";
 
 // The bylines page reads the active locale from the URL and navigates on
@@ -211,6 +212,14 @@ describe("BylinesPage directory", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		fetchBylinesMock.mockResolvedValue({ items: [guestByline], nextCursor: undefined });
+	});
+
+	it("sits the search toolbar 16px above the table", async () => {
+		const screen = await renderPage();
+		const table = screen.getByRole("table");
+		await expect.element(table).toBeVisible();
+
+		expect(toolbarTableGap(screen.getByRole("searchbox").element(), table.element())).toBe(16);
 	});
 
 	it("fits a byline with a long bio and slug in a phone-width table", async () => {

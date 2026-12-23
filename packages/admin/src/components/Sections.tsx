@@ -312,7 +312,7 @@ export function Sections() {
 				<div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
 					<TableToolbarSearch
 						size="base"
-						className="sm:w-72"
+						className="sm:grow-0 sm:basis-72"
 						placeholder={searchPlaceholder}
 						aria-label={searchPlaceholder}
 						value={searchQuery}

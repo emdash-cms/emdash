@@ -29,8 +29,18 @@ vi.mock("@tanstack/react-router", async () => {
 	const actual = await vi.importActual("@tanstack/react-router");
 	return {
 		...actual,
-		Link: ({ children, to }: { children: React.ReactNode; to?: string }) => (
-			<a href={to ?? "#"}>{children}</a>
+		Link: ({
+			children,
+			to,
+			className,
+		}: {
+			children: React.ReactNode;
+			to?: string;
+			className?: string;
+		}) => (
+			<a href={to ?? "#"} className={className}>
+				{children}
+			</a>
 		),
 	};
 });

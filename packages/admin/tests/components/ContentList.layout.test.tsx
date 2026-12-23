@@ -1,7 +1,7 @@
 import { Sidebar } from "@cloudflare/kumo";
 import * as React from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { ContentList } from "../../src/components/ContentList.js";
@@ -9,7 +9,9 @@ import type { ContentAuthor, ContentItem, TrashedContentItem } from "../../src/l
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context.js";
 import { render } from "../utils/render.js";
 
-const entryDate = new Intl.DateTimeFormat("en").format(new Date("2026-01-02T00:00:00Z"));
+const entryDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(
+	new Date("2026-01-02T00:00:00Z"),
+);
 
 vi.mock("@tanstack/react-router", async () => {
 	const actual = await vi.importActual("@tanstack/react-router");
@@ -465,6 +467,173 @@ describe("Content list Trash tab at phone width", () => {
 		await expect.element(titleCell.getByText("fr", { exact: true })).toBeVisible();
 		await expect.element(titleCell.getByText(entryDate, { exact: true })).toBeVisible();
 		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Content list toolbar layout", () => {
+	it.each(["ltr", "rtl"])(
+		"widens the search until the filters reach the tray's end in %s",
+		async (direction) => {
+			const screen = await render(
+				<div dir={direction}>
+					<ContentList
+						collection="posts"
+						collectionLabel="Posts"
+						items={posts.slice(0, 3)}
+						statusFilter="all"
+						onStatusFilterChange={vi.fn()}
+					/>
+				</div>,
+			);
+			const searchbox = screen.getByRole("searchbox").element();
+			const filterElement = screen.getByRole("combobox", { name: "Filter by status" }).element();
+			let trayChild: Element = searchbox;
+			while (!trayChild.parentElement!.contains(filterElement)) {
+				trayChild = trayChild.parentElement!;
+			}
+			const tray = trayChild.parentElement!.getBoundingClientRect();
+			const search = trayChild.getBoundingClientRect();
+			const filter = filterElement.getBoundingClientRect();
+
+			expect(filter.top).toBeCloseTo(search.top, 0);
+			if (direction === "rtl") {
+				expect(filter.left - tray.left).toBeCloseTo(8, 0);
+				expect(search.left - filter.right).toBeCloseTo(8, 0);
+			} else {
+				expect(tray.right - filter.right).toBeCloseTo(8, 0);
+				expect(filter.left - search.right).toBeCloseTo(8, 0);
+			}
+		},
+	);
+});
+
+describe("Content list filters", () => {
+	function filteredList(direction: "ltr" | "rtl" = "ltr") {
+		return (
+			<div dir={direction}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="published"
+					onStatusFilterChange={vi.fn()}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>
+			</div>
+		);
+	}
+
+	const iconSize = (element: Element) => {
+		const { width, height } = [...element.querySelectorAll("svg")].at(-1)!.getBoundingClientRect();
+		return [width, height];
+	};
+
+	it.each(["Filter by status", "Date field to filter on"])(
+		"lists the %s options at the trigger's text size",
+		async (name) => {
+			const screen = await render(filteredList());
+			const trigger = screen.getByRole("combobox", { name });
+			await trigger.click();
+			const option = screen.getByRole("option").first();
+			await expect.element(option).toBeVisible();
+
+			expect(getComputedStyle(option.element()).fontSize).toBe(
+				getComputedStyle(trigger.element()).fontSize,
+			);
+		},
+	);
+
+	it("draws the byline caret and date range icon at the Select caret's size", async () => {
+		const screen = await render(filteredList());
+		const selectCaret = iconSize(
+			screen.getByRole("combobox", { name: "Filter by status" }).element(),
+		);
+
+		expect(iconSize(screen.getByRole("button", { name: "Filter by byline" }).element())).toEqual(
+			selectCaret,
+		);
+		expect(
+			iconSize(screen.getByRole("button", { name: /Filter by date range:/ }).element()),
+		).toEqual(selectCaret);
+	});
+
+	it.each(["light", "dark"] as const)(
+		"fills every filter alike and starts each label at the same inset in %s mode",
+		async (mode) => {
+			document.documentElement.setAttribute("data-theme", "classic");
+			document.documentElement.setAttribute("data-mode", mode);
+			onTestFinished(() => {
+				document.documentElement.removeAttribute("data-theme");
+				document.documentElement.removeAttribute("data-mode");
+			});
+			const screen = await render(
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="all"
+					onStatusFilterChange={vi.fn()}
+					authors={[{ id: "author-1", name: "Ada Lovelace", avatarUrl: null }]}
+					authorFilter=""
+					onAuthorFilterChange={vi.fn()}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>,
+			);
+			// An earlier test can leave the pointer over a filter, which would draw its hover fill.
+			await userEvent.hover(screen.getByRole("heading", { level: 1 }));
+			const filters = [
+				screen.getByRole("combobox", { name: "Filter by status" }),
+				screen.getByRole("combobox", { name: "Filter by author" }),
+				screen.getByRole("button", { name: "Filter by byline" }),
+				screen.getByRole("combobox", { name: "Date field to filter on" }),
+				screen.getByRole("button", { name: /Filter by date range:/ }),
+			].map((filter) => getComputedStyle(filter.element()));
+
+			expect(new Set(filters.map((style) => style.backgroundColor)).size).toBe(1);
+			expect(new Set(filters.map((style) => style.paddingInlineStart)).size).toBe(1);
+		},
+	);
+
+	it.each(["ltr", "rtl"] as const)(
+		"puts a stretched byline caret at the far edge like a Select at phone width in %s",
+		async (direction) => {
+			await page.viewport(320, 844);
+			const screen = await render(filteredList(direction));
+			const trigger = screen.getByRole("button", { name: "Filter by byline" }).element();
+			const box = trigger.getBoundingClientRect();
+			const label = screen.getByText("All bylines").element().getBoundingClientRect();
+			const caret = trigger.querySelector("svg")!.getBoundingClientRect();
+			const style = getComputedStyle(trigger);
+			const [startInset, endInset, space] =
+				direction === "rtl"
+					? [box.right - label.right, caret.left - box.left, label.left - caret.right]
+					: [label.left - box.left, box.right - caret.right, caret.left - label.right];
+
+			expect(space).toBeGreaterThan(Number.parseFloat(style.columnGap) * 2);
+			expect(startInset).toBeCloseTo(Number.parseFloat(style.paddingInlineStart), 0);
+			expect(endInset).toBeCloseTo(Number.parseFloat(style.paddingInlineEnd), 0);
+		},
+	);
+
+	it("keeps Clear filters at its own width at phone width", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList());
+		const button = screen.getByRole("button", { name: "Clear filters" }).element();
+		const content = document.createRange();
+		content.selectNodeContents(button);
+		const style = getComputedStyle(button);
+		const ownWidth =
+			content.getBoundingClientRect().width +
+			Number.parseFloat(style.paddingLeft) +
+			Number.parseFloat(style.paddingRight);
+
+		expect(button.getBoundingClientRect().width).toBeCloseTo(ownWidth, 0);
 	});
 });
 
