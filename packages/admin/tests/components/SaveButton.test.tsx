@@ -93,6 +93,16 @@ describe("SaveButton", () => {
 		expect(texts()).toEqual(["Save", "Saved"]);
 	});
 
+	it("says Saved when a quick save ends just before the form counts as clean", async () => {
+		const screen = await render(<SaveButton transient isDirty={true} isSaving={false} />);
+		const texts = recordShownText();
+		await screen.rerender(<SaveButton transient isDirty={true} isSaving={true} />);
+		await screen.rerender(<SaveButton transient isDirty={true} isSaving={false} />);
+		await screen.rerender(<SaveButton transient isDirty={false} isSaving={false} />);
+		await vi.waitFor(() => expect(shownText()).toBe("Saved"));
+		expect(texts()).toEqual(["Save", "Saved"]);
+	});
+
 	it("goes back to Save, without saying Saved, when the save fails", async () => {
 		const screen = await render(<SaveButton isDirty={true} isSaving={false} />);
 		const texts = recordShownText();

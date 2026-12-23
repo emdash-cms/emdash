@@ -1380,7 +1380,9 @@ export function ContentEditor({
 	// and reference fields stay quiet until then.
 	const [saveAttempted, setSaveAttempted] = React.useState(false);
 	const isPublishingRef = React.useRef(false);
-	const [saveFailed, setSaveFailed] = React.useState(false);
+	/** The `editorIdentity` whose last save failed. */
+	const [failedSave, setFailedSave] = React.useState<string | null>(null);
+	const saveFailed = failedSave === editorIdentity;
 	/** The last publish or unpublish, which its button shows while it runs and then confirms. */
 	const [publishAction, setPublishAction] = React.useState<{
 		entry: string;
@@ -2232,6 +2234,7 @@ export function ContentEditor({
 			});
 			const key = autosavePayloadKey(state, payload.references);
 			sentSaveKeyRef.current = key;
+			setFailedSave(null);
 			return {
 				state,
 				referenceRows,
@@ -2385,14 +2388,13 @@ export function ContentEditor({
 		const saved = beginSave(payload);
 		const result = onSave?.(payload);
 		if (!result) return;
-		setSaveFailed(false);
 		trackSaveInFlight(result);
 		void result.then(
 			() => {
 				markSaved(saved.state, saved.referenceRows, saved.key, saved.switches, saved.patches);
 				return undefined;
 			},
-			() => setSaveFailed(true),
+			() => setFailedSave(editorIdentity),
 		);
 	};
 	const handleSubmit = (e: React.FormEvent) => {

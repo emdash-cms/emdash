@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
-import { EditorActions, PublishActions } from "../../src/components/ContentSettingsPanel";
+import { EditorActions, PublishActions } from "../../src/components/ContentSettingsPanel.js";
 import { fetchRevisionEditors, type RevisionAuthor } from "../../src/lib/api";
 import { render } from "../utils/render.tsx";
 

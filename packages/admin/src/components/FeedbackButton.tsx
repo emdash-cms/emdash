@@ -8,14 +8,16 @@ const SPINNER_DELAY_MS = 200;
 /** A spinner that shows stays this long, so it never flashes. */
 const SPINNER_MIN_MS = 500;
 const DONE_HOLD_MS = 1000;
+/** A form can count as clean a render or two after its save ends, so the outcome is read after this. */
+const SETTLE_MS = 50;
 const LABEL_EXIT_MS = 180;
 
 /** `waiting` is a running action whose spinner hasn't shown yet. */
 export type ActionPhase = "idle" | "waiting" | "busy" | "done";
 
 /**
- * Paces what a button shows for an action, from its real state. `succeeded` is read when the action
- * ends, and turning false afterwards ends the confirmation early.
+ * Paces what a button shows for an action, from its real state. `succeeded` is read just after
+ * the action ends, and turning false afterwards ends the confirmation early.
  */
 export function useActionPhase(busy: boolean, succeeded: boolean): ActionPhase {
 	const [phase, setPhase] = React.useState<ActionPhase>("idle");
@@ -39,15 +41,11 @@ export function useActionPhase(busy: boolean, succeeded: boolean): ActionPhase {
 				return succeededRef.current ? "done" : "idle";
 			});
 		};
-		const remaining =
+		const spinnerLeft =
 			spinnerSince.current === null
 				? 0
 				: SPINNER_MIN_MS - (performance.now() - spinnerSince.current);
-		if (remaining <= 0) {
-			finish();
-			return;
-		}
-		const timer = setTimeout(finish, remaining);
+		const timer = setTimeout(finish, Math.max(SETTLE_MS, spinnerLeft));
 		return () => clearTimeout(timer);
 	}, [busy]);
 

@@ -11,14 +11,14 @@ import {
 import * as React from "react";
 import { expect, it, vi } from "vitest";
 
-import { SectionEditor } from "../../src/components/SectionEditor";
-import { fetchSection, updateSection, type Section } from "../../src/lib/api";
+import { SectionEditor } from "../../src/components/SectionEditor.js";
+import { fetchSection, updateSection, type Section } from "../../src/lib/api.js";
 import { render } from "../utils/render.tsx";
 
-vi.mock("../../src/components/PortableTextEditor", () => ({ PortableTextEditor: () => null }));
-vi.mock("../../src/components/MediaPickerModal", () => ({ MediaPickerModal: () => null }));
-vi.mock("../../src/lib/api", async () => {
-	const actual = await vi.importActual("../../src/lib/api");
+vi.mock("../../src/components/PortableTextEditor.js", () => ({ PortableTextEditor: () => null }));
+vi.mock("../../src/components/MediaPickerModal.js", () => ({ MediaPickerModal: () => null }));
+vi.mock("../../src/lib/api.js", async () => {
+	const actual = await vi.importActual("../../src/lib/api.js");
 	return {
 		...actual,
 		fetchSection: vi.fn(),

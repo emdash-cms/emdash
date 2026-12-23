@@ -2365,6 +2365,49 @@ describe("ContentEditor", () => {
 			}
 		});
 
+		it("confirms an autosave that recovers from a failed save", async () => {
+			vi.useFakeTimers();
+
+			try {
+				const onAutosave = vi.fn();
+				const props: ContentEditorProps = {
+					collection: "posts",
+					collectionLabel: "Post",
+					fields: defaultFields,
+					isNew: false,
+					item: makeItem(),
+					onSave: () => Promise.reject(new Error("Offline")),
+					onAutosave,
+					autosaveCompletionToken: 0,
+				};
+				const screen = await render(<ContentEditor {...props} />);
+				await screen.getByLabelText("Title").fill("Updated title");
+				await screen.getByRole("button", { name: "Save", exact: true }).click();
+				await screen.rerender(<ContentEditor {...props} isSaving />);
+				await screen.rerender(<ContentEditor {...props} />);
+				await vi.advanceTimersByTimeAsync(2000);
+				expect(onAutosave).toHaveBeenCalledOnce();
+
+				await screen.rerender(<ContentEditor {...props} isAutosaving />);
+				await vi.advanceTimersByTimeAsync(300);
+				await screen.rerender(
+					<ContentEditor
+						{...props}
+						item={makeItem({
+							updatedAt: "2026-04-12T18:38:00Z",
+							data: { title: "Updated title", body: "Some content" },
+						})}
+						autosaveCompletionToken={1}
+					/>,
+				);
+				await expect
+					.element(screen.getByRole("button", { name: "Saved", exact: true }))
+					.toHaveAttribute("data-phase", "done");
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
 		it("does not resend a rejected autosave payload until the content changes", async () => {
 			vi.useFakeTimers();
 
