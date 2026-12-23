@@ -128,9 +128,7 @@ export async function resolveSiteToken(
 		return {
 			source: "none",
 			headers,
-			reason: answer.unsent
-				? answer.failure
-				: `the stored token couldn't be renewed: ${answer.failure}`,
+			reason: `the stored token couldn't be renewed: ${answer.failure}`,
 		};
 	}
 	const refreshed = answer.status === 200 ? refreshedTokenSchema.safeParse(answer.body) : undefined;

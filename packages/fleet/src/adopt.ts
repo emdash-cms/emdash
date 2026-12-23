@@ -101,7 +101,6 @@ export async function adopt(
 			options.fetch,
 		);
 		if ("failure" in answer) {
-			if (answer.unsent) throw new CheckFailed(answer.failure, "REQUEST_NOT_SENT");
 			throw new CheckFailed(`${site.url} didn't answer: ${answer.failure}`);
 		}
 		const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;

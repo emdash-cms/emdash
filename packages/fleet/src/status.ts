@@ -122,9 +122,7 @@ async function readLatest(
 	if ("failure" in answer) {
 		return {
 			status: "failed",
-			detail: answer.unsent
-				? answer.failure
-				: `couldn't read the newest version: ${answer.failure}`,
+			detail: `couldn't read the newest version: ${answer.failure}`,
 		};
 	}
 	if (answer.status === 401 || answer.status === 403) {
@@ -195,11 +193,9 @@ async function siteStatus(
 		reach.fetch,
 	);
 	if ("failure" in health) {
-		return health.unsent
-			? fail("health", "REQUEST_NOT_SENT", health.failure, [latestSkipped("the site wasn't asked")])
-			: fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
-					latestSkipped("the site didn't answer"),
-				]);
+		return fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
+			latestSkipped("the site didn't answer"),
+		]);
 	}
 	result.reachable = true;
 	result.httpStatus = health.status;

@@ -404,8 +404,7 @@ function judge(
 
 interface HealthFailure {
 	failure: string;
-	/** Set when nothing was sent to the site: the code that says why. */
-	unsent?: "CREDENTIAL_UNSENDABLE" | "REQUEST_NOT_SENT";
+	code: "CREDENTIAL_UNSENDABLE" | "SITE_UNREACHABLE";
 }
 
 async function readHealth(
@@ -414,20 +413,20 @@ async function readHealth(
 	fetch: typeof globalThis.fetch,
 ): Promise<{ version: string; deploymentId?: string } | HealthFailure> {
 	const credential = siteTokenSource(site, env);
-	if (credential.problem) return { failure: credential.problem, unsent: "CREDENTIAL_UNSENDABLE" };
+	if (credential.problem) return { failure: credential.problem, code: "CREDENTIAL_UNSENDABLE" };
+	const unreachable = (reason: string): HealthFailure => ({
+		failure: `${site.url} didn't answer: ${reason}`,
+		code: "SITE_UNREACHABLE",
+	});
 	const answer = await send(
 		new URL(HEALTH_PATH, new URL(site.url).origin),
 		{ headers: credential.headers },
 		HEALTH_TIMEOUT_MS,
 		fetch,
 	);
-	if ("failure" in answer) {
-		return answer.unsent
-			? { failure: answer.failure, unsent: "REQUEST_NOT_SENT" }
-			: { failure: answer.failure };
-	}
+	if ("failure" in answer) return unreachable(answer.failure);
 	const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;
-	if (!health?.success) return { failure: `HTTP ${answer.status}, not as an EmDash site` };
+	if (!health?.success) return unreachable(`HTTP ${answer.status}, not as an EmDash site`);
 	return health.data.data;
 }
 
@@ -505,11 +504,7 @@ async function updateSite(
 	let current = "health";
 	try {
 		const health = await readHealth(site, run.env, reach.fetch);
-		if ("failure" in health) {
-			throw health.unsent
-				? new StepFailure(health.unsent, health.failure)
-				: new StepFailure("SITE_UNREACHABLE", `${site.url} didn't answer: ${health.failure}`);
-		}
+		if ("failure" in health) throw new StepFailure(health.code, health.failure);
 		result.version = health.version;
 		record(
 			"health",

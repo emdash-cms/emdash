@@ -275,7 +275,7 @@ export interface HealthTarget {
 
 /**
  * Polls the site's health route until it reports the target. Returns the last
- * answer when the time is up. Throws at once when the request can't be sent.
+ * answer when the time is up.
  */
 export async function waitForHealth(
 	run: SiteRun,
@@ -293,7 +293,6 @@ export async function waitForHealth(
 		// oxlint-disable-next-line no-await-in-loop -- polls until the site reports the deployment
 		const answer = await send(url, { headers }, HEALTH_REQUEST_TIMEOUT_MS, fetch);
 		if ("failure" in answer) {
-			if (answer.unsent) throw new FleetUsageError("REQUEST_NOT_SENT", answer.failure);
 			last = answer.failure;
 		} else {
 			const health = answer.status === 200 ? healthSchema.safeParse(answer.body) : undefined;

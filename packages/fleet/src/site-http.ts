@@ -59,11 +59,7 @@ export type Answer =
 			/** Why the body couldn't be read, although the status arrived. */
 			unread?: string;
 	  }
-	| {
-			failure: string;
-			/** Nothing left this machine. `failure` is then a whole sentence that names the address. */
-			unsent?: true;
-	  };
+	| { failure: string };
 
 /**
  * The value as a request sends it in a header: without the tabs, spaces and
@@ -81,11 +77,11 @@ function isHttpWhitespace(code: number): boolean {
 	return code === 9 || code === 10 || code === 13 || code === 32;
 }
 
-/** Whether a header can carry the value: no line break, no NUL, nothing outside Latin-1. */
+/** Whether `fetch` sends the value in a header: no control character but the tab, nothing outside Latin-1. */
 export function isHeaderValue(value: string): boolean {
 	for (let index = 0; index < value.length; index++) {
 		const code = value.charCodeAt(index);
-		if (code === 0 || code === 10 || code === 13 || code > 255) return false;
+		if ((code < 32 && code !== 9) || code === 127 || code > 255) return false;
 	}
 	return true;
 }
@@ -107,8 +103,8 @@ async function readJson(response: Response): Promise<unknown> {
 	}
 }
 
-// Undefined when the request was never sent: the runtime then refused the
-// address or a header, and its message quotes what it refused.
+// An error without a cause isn't repeated: the runtime then refused a header,
+// and its message quotes the header.
 function failureReason(error: unknown, timeoutMs: number): string | undefined {
 	if (!(error instanceof Error)) return undefined;
 	if (error.name === "TimeoutError") return `no answer within ${timeoutMs / 1000} seconds`;
@@ -139,13 +135,7 @@ export async function send(
 			signal: AbortSignal.timeout(timeoutMs),
 		});
 	} catch (error) {
-		const reason = failureReason(error, timeoutMs);
-		return reason === undefined
-			? {
-					failure: `the request to ${url.origin} couldn't be built: its address or one of its headers holds something that can't be sent`,
-					unsent: true,
-				}
-			: { failure: reason };
+		return { failure: failureReason(error, timeoutMs) ?? "the request couldn't be sent" };
 	}
 	try {
 		return { status: response.status, body: await readJson(response) };

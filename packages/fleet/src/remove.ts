@@ -168,8 +168,7 @@ function refusal(
 		| "EXPORT_TOKEN_REFUSED"
 		| "REMOVE_REFUSED"
 		| "EXPORT_EXISTS"
-		| "CREDENTIAL_UNSENDABLE"
-		| "REQUEST_NOT_SENT",
+		| "CREDENTIAL_UNSENDABLE",
 	key: string,
 	reason: string,
 ): FleetUsageError {
@@ -180,13 +179,11 @@ function unanswered(
 	site: FleetSite,
 	answer: Extract<Answer, { failure: string }>,
 ): FleetUsageError {
-	return answer.unsent
-		? refusal("REQUEST_NOT_SENT", site.key, `${answer.failure}.`)
-		: refusal(
-				"REMOVE_REFUSED",
-				site.key,
-				`${new URL(site.url).origin} didn't answer (${answer.failure}), so the site can't be exported.`,
-			);
+	return refusal(
+		"REMOVE_REFUSED",
+		site.key,
+		`${new URL(site.url).origin} didn't answer (${answer.failure}), so the site can't be exported.`,
+	);
 }
 
 /**

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { send, trimHttpWhitespace } from "../src/site-http.js";
+import { isHeaderValue, send, trimHttpWhitespace } from "../src/site-http.js";
 import { serve, stopServers } from "./helpers/sites.js";
 
 afterEach(stopServers);
@@ -27,6 +27,25 @@ describe("trimHttpWhitespace", () => {
 	});
 });
 
+describe("isHeaderValue", () => {
+	it("takes the characters that fetch sends in a header, and no other", async () => {
+		const site = await serve((_request, response) => response.end("{}"));
+		const sent = async (value: string) => {
+			try {
+				await fetch(site.url, { headers: { "X-Value": value } });
+				return true;
+			} catch {
+				return false;
+			}
+		};
+		const values = Array.from({ length: 257 }, (_, code) => `a${String.fromCharCode(code)}b`);
+
+		const taken = await Promise.all(values.map(sent));
+
+		expect(values.map(isHeaderValue)).toEqual(taken);
+	});
+});
+
 describe("send", () => {
 	it("doesn't quote a header that can't be sent", async () => {
 		const site = await serve((_request, response) => response.end("{}"));
@@ -37,8 +56,7 @@ describe("send", () => {
 			1000,
 		);
 
-		expect(answer).toMatchObject({ unsent: true });
-		expect(JSON.stringify(answer)).not.toMatch(/secret|CLOUDFLARE|other/);
+		expect(answer).toEqual({ failure: "the request couldn't be sent" });
 		expect(site.requests).toEqual([]);
 	});
 
