@@ -666,7 +666,7 @@ describe("provision on Cloudflare, repo layout", () => {
 		expect(account.wranglerRuns[0]?.env.LOCAL_HOST_TOKEN).toBeUndefined();
 		expect(account.wranglerRuns[0]?.env.GITHUB_TOKEN).toBeUndefined();
 		expect(Object.values(account.wranglerRuns[0]?.env ?? {})).not.toContain(HOST_TOKEN);
-		expect(site?.handover?.join("\n")).toContain("can't limit that permission to emdash-harbour");
+		expect(site?.handover?.join("\n")).toContain("the scope Specified Workers for emdash-harbour");
 		expect(JSON.stringify(result)).not.toContain(account.token);
 	}, 120_000);
 });

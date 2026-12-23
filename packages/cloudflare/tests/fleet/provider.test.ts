@@ -309,6 +309,27 @@ describe("the Cloudflare fleet provider", () => {
 			expect(changes()).toEqual([]);
 		});
 
+		it("detaches only the site's own domain when the API lists other domains too", async () => {
+			for (const [id, hostname, service] of [
+				["own", "bakery.example.com", "emdash-bakery"],
+				["other-site", "florist.example.com", "emdash-florist"],
+				["same-worker", "www.bakery.example.com", "emdash-bakery"],
+				["same-hostname", "bakery.example.com", "emdash-bakery-production"],
+			] as const) {
+				account.domains.set(id, { id, hostname, service, zone_id: "zone-example-com" });
+			}
+			const answer = account.fetch;
+			vi.spyOn(account, "fetch").mockImplementation((input, init) => {
+				const url = new URL(input instanceof Request ? input.url : input);
+				if (url.pathname.endsWith("/workers/domains")) url.search = "";
+				return answer(url, init);
+			});
+
+			await provider().detachDomain(spec());
+
+			expect([...account.domains.keys()]).toEqual(["other-site", "same-worker", "same-hostname"]);
+		});
+
 		it("uploads a seed's media to the site's bucket with its content type", async () => {
 			const cloudflare = provider();
 			const site = spec();
@@ -1415,8 +1436,7 @@ describe("the Cloudflare fleet provider", () => {
 		it("names the site's own Worker, domain and account in what the pipeline needs", () => {
 			const lines = provider().pipelineSetup!(spec()).join("\n");
 
-			expect(lines).toContain("Account: Workers Scripts: Edit");
-			expect(lines).toContain("can't limit that permission to emdash-bakery");
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
 			expect(lines).toContain("while bakery.example.com is attached");
 			expect(lines).toContain(`CLOUDFLARE_ACCOUNT_ID (${account.accountId})`);
 		});
@@ -1712,7 +1732,7 @@ describe("the Cloudflare fleet provider", () => {
 			expect(lines).toContain("runs `cf deploy --prebuilt --no-provision`");
 			expect(lines).toContain("`npx wrangler deploy`, doesn't read cloudflare.config.ts");
 			expect(lines).toContain("leave `domains` in it as it is");
-			expect(lines).toContain("can't limit that permission to emdash-bakery");
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
 		});
 	});
 
@@ -1723,17 +1743,79 @@ describe("the Cloudflare fleet provider", () => {
 
 			expect(account.wranglerRuns).toEqual([
 				{
-					args: ["deploy", "--config", config.path],
+					args: ["deploy", "--config", config.path, "--env", "", "--env-file", expect.any(String)],
 					cwd: join(root, "site"),
 					env: {
 						PATH: "/usr/bin",
 						HOME: "/home/operator",
 						CLOUDFLARE_API_TOKEN: account.token,
 						CLOUDFLARE_ACCOUNT_ID: account.accountId,
+						CLOUDFLARE_API_KEY: "",
+						CLOUDFLARE_EMAIL: "",
 					},
 				},
 			]);
 			expect(deploymentId).toBe(account.workers.get("emdash-bakery")?.versions.at(-1));
+		});
+
+		it("keeps the operator's Wrangler variables from choosing another Worker or credential", async () => {
+			const cloudflare = provider(
+				{},
+				{
+					processEnv: {
+						PATH: "/usr/bin",
+						CLOUDFLARE_ENV: "production",
+						WRANGLER_CI_OVERRIDE_NAME: "ci-project",
+						CLOUDFLARE_API_KEY: "made-up-global-key",
+						CLOUDFLARE_EMAIL: "ops@example.com",
+					},
+				},
+			);
+
+			const { config } = await deployed(cloudflare, spec());
+
+			const [run] = account.wranglerRuns;
+			expect(run?.args).toEqual([
+				"deploy",
+				"--config",
+				config.path,
+				"--env",
+				"",
+				"--env-file",
+				expect.any(String),
+			]);
+			expect(run?.env).not.toHaveProperty("WRANGLER_CI_OVERRIDE_NAME");
+			expect(run?.env).toMatchObject({ CLOUDFLARE_API_KEY: "", CLOUDFLARE_EMAIL: "" });
+		});
+
+		it("hands Wrangler an empty env file of the site's instead of the project's `.env` files", async () => {
+			let envFile: { path: string; content: string } | undefined;
+			const cloudflare = provider({}, {}, async (run) => {
+				const path = run.args[run.args.indexOf("--env-file") + 1]!;
+				envFile = { path, content: readFileSync(path, "utf8") };
+				return account.runWrangler(run);
+			});
+
+			const { config } = await deployed(cloudflare, spec());
+
+			expect(dirname(envFile!.path)).toBe(dirname(config.path));
+			expect(envFile?.content).toBe("");
+		});
+
+		it("empties a file that an earlier run left where the env file goes", async () => {
+			const seen: { path: string; content: string }[] = [];
+			const cloudflare = provider({}, {}, async (run) => {
+				const path = run.args[run.args.indexOf("--env-file") + 1]!;
+				seen.push({ path, content: readFileSync(path, "utf8") });
+				return account.runWrangler(run);
+			});
+			const site = spec();
+			const { config } = await deployed(cloudflare, site);
+			await writeFile(seen[0]!.path, "WRANGLER_CI_OVERRIDE_NAME=ci-project\n");
+
+			await cloudflare.deploy(site, config.path);
+
+			expect(seen.map(({ content }) => content)).toEqual(["", ""]);
 		});
 
 		it("hands secrets over in a file only its owner can read, and deletes it", async () => {
@@ -1747,8 +1829,17 @@ describe("the Cloudflare fleet provider", () => {
 			const [run] = account.wranglerRuns;
 			expect(run?.secrets).toEqual({ EMDASH_ENCRYPTION_KEY: "key-value-1" });
 			expect(run?.secretsFileMode).toBe(0o600);
-			expect(run?.args.slice(0, 4)).toEqual(["deploy", "--config", config.path, "--secrets-file"]);
-			expect(dirname(run!.args[4]!)).toBe(dirname(config.path));
+			expect(run?.args.slice(0, 8)).toEqual([
+				"deploy",
+				"--config",
+				config.path,
+				"--env",
+				"",
+				"--env-file",
+				expect.any(String),
+				"--secrets-file",
+			]);
+			expect(dirname(run!.args[8]!)).toBe(dirname(config.path));
 			expect(readdirSync(dirname(config.path))).toEqual(["wrangler.json"]);
 		});
 
@@ -2044,21 +2135,23 @@ describe("the Cloudflare fleet provider", () => {
 			await createStorage(cloudflare, site);
 			const config = await cloudflare.writeDeployConfig(site, build());
 			const realKill = process.kill.bind(process);
+			const secretsFiles = () =>
+				readdirSync(dirname(config.path)).filter((name) => name.startsWith(".secrets-"));
 			let left: string[] | undefined;
 			const kill = vi.spyOn(process, "kill").mockImplementation((pid, sent) => {
 				if (pid !== process.pid) return realKill(pid, sent);
-				left = readdirSync(dirname(config.path));
+				left = secretsFiles();
 				return true;
 			});
 			try {
 				const deploying = cloudflare.deploy(site, config.path, { API_KEY: "value" });
 				await vi.waitFor(() => expect(existsSync(pidFile)).toBe(true));
-				expect(readdirSync(dirname(config.path))).toHaveLength(2);
+				expect(secretsFiles()).toHaveLength(1);
 
 				process.emit("SIGTERM", "SIGTERM");
 
 				await expect(deploying).rejects.toMatchObject({ code: "PLATFORM_ERROR" });
-				expect(left).toEqual(["wrangler.json"]);
+				expect(left).toEqual([]);
 			} finally {
 				kill.mockRestore();
 			}
@@ -2697,7 +2790,7 @@ describe("the Cloudflare fleet provider", () => {
 			expect(report).toContain(`write ${config.path}`);
 			expect(report).toContain('"database_id": "<DB id>"');
 			expect(report).toMatch(
-				/wrangler deploy --config \S+ --secrets-file \S+ {2}\(secrets: EMDASH_ENCRYPTION_KEY\)/,
+				/wrangler deploy --config \S+ --env "" --env-file \S+ --secrets-file \S+ {2}\(secrets: EMDASH_ENCRYPTION_KEY\)/,
 			);
 			expect(report).toContain(`PUT ${accountPath()}/workers/scripts/emdash-bakery/schedules`);
 			expect(report).toContain(`PUT ${accountPath()}/workers/domains`);
