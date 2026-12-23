@@ -204,7 +204,7 @@ describe("ContentSettingsSections", () => {
 		await expect.element(title).toHaveAttribute("data-shown", "true");
 	});
 
-	it("opens the next entry on its first tab, unless a reveal asks for another", async () => {
+	it("opens each entry on its first tab, unless a reveal asks for another", async () => {
 		const panel = (entry: string, reveal: SettingsReveal | null = null) => (
 			<Panel entry={entry} reveal={reveal}>
 				{EVERY_TAB}
@@ -215,6 +215,9 @@ describe("ContentSettingsSections", () => {
 		await expect.element(screen.getByRole("tabpanel", { name: "Revisions" })).toBeVisible();
 
 		await screen.rerender(panel("posts:2"));
+		await expect.element(screen.getByRole("tabpanel", { name: "Details" })).toBeVisible();
+
+		await screen.rerender(panel("posts:1"));
 		await expect.element(screen.getByRole("tabpanel", { name: "Details" })).toBeVisible();
 
 		await screen.rerender(panel("posts:3", { section: "seo", token: 1 }));
