@@ -33,6 +33,8 @@ import {
 	localeMatches,
 	localeOrder,
 } from "./i18n/query.js";
+import { normalizeProfileLinks } from "./identity/links.js";
+import type { ProfileLink } from "./identity/types.js";
 import type { Database } from "./index.js";
 import { primeSeoPanel } from "./page/seo-panel.js";
 import { getRequestContext } from "./request-context.js";
@@ -223,7 +225,7 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 		: sql`CASE WHEN ${isDefaultLocale} THEN ${foldTerms(false)} ELSE ${foldTerms(true)} END AS ${sql.ref("_emdash_terms")}`;
 
 	const bylineInner = obj(
-		"'id', b.id, 'slug', b.slug, 'displayName', b.display_name, 'bio', b.bio, 'avatarMediaId', b.avatar_media_id, 'avatarStorageKey', m.storage_key, 'avatarAlt', m.alt, 'avatarBlurhash', m.blurhash, 'avatarDominantColor', m.dominant_color, 'websiteUrl', b.website_url, 'userId', b.user_id, 'isGuest', b.is_guest, 'createdAt', b.created_at, 'updatedAt', b.updated_at, 'locale', b.locale, 'translationGroup', b.translation_group",
+		"'id', b.id, 'slug', b.slug, 'displayName', b.display_name, 'bio', b.bio, 'avatarMediaId', b.avatar_media_id, 'avatarStorageKey', m.storage_key, 'avatarAlt', m.alt, 'avatarBlurhash', m.blurhash, 'avatarDominantColor', m.dominant_color, 'websiteUrl', b.website_url, 'userId', b.user_id, 'isGuest', b.is_guest, 'createdAt', b.created_at, 'updatedAt', b.updated_at, 'locale', b.locale, 'translationGroup', b.translation_group, 'jobTitle', b.job_title, 'profileLinks', CASE WHEN b.user_id IS NOT NULL THEN u.profile_links ELSE b.profile_links END",
 	);
 	const creditObj = pg
 		? sql.raw(
@@ -243,19 +245,20 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 			ORDER BY ${storedLocaleOrder("candidate.locale")}, candidate.id LIMIT 1
 		)
 		LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id
+		LEFT JOIN ${sql.ref("users")} AS u ON u.id = b.user_id
 		WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id)`
-		: sql`(SELECT ${agg(credit)} FROM ${sql.ref("_emdash_content_bylines")} AS cb ${foldJoin} ${sql.ref("_emdash_bylines")} AS b ON b.translation_group = cb.byline_id LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id AND b.locale = ${o}.locale)`;
+		: sql`(SELECT ${agg(credit)} FROM ${sql.ref("_emdash_content_bylines")} AS cb ${foldJoin} ${sql.ref("_emdash_bylines")} AS b ON b.translation_group = cb.byline_id LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id LEFT JOIN ${sql.ref("users")} AS u ON u.id = b.user_id WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id AND b.locale = ${o}.locale)`;
 	// The author fallback for an entry with no explicit credit: the byline
 	// linked to its author in its locale. Without aliases `(user_id, locale)`
 	// is unique, so this is one index probe per row and matches
 	// `findByUserIds` exactly; with them, the same canonical-locale match and
 	// ordering as the credits above picks one.
 	const author = hasLocaleAliases
-		? sql`(SELECT ${bylineInner} FROM ${sql.ref("_emdash_bylines")} AS b LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id
+		? sql`(SELECT ${bylineInner} FROM ${sql.ref("_emdash_bylines")} AS b LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id LEFT JOIN ${sql.ref("users")} AS u ON u.id = b.user_id
 		WHERE b.user_id = ${o}.author_id
 			AND ${canonicalLocaleColumn("b.locale")} = ${canonicalLocaleColumn(`${outer}.locale`)}
 		ORDER BY ${storedLocaleOrder("b.locale")}, b.id LIMIT 1)`
-		: sql`(SELECT ${bylineInner} FROM ${sql.ref("_emdash_bylines")} AS b LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id WHERE b.user_id = ${o}.author_id AND b.locale = ${o}.locale LIMIT 1)`;
+		: sql`(SELECT ${bylineInner} FROM ${sql.ref("_emdash_bylines")} AS b LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id LEFT JOIN ${sql.ref("users")} AS u ON u.id = b.user_id WHERE b.user_id = ${o}.author_id AND b.locale = ${o}.locale LIMIT 1)`;
 	// D1 caps result sets at 100 columns, so credits, author and schema version
 	// share one column to keep the entry read's width unchanged. SQLite's
 	// `json()` keeps each subquery's JSON text from being nested as a string.
@@ -340,6 +343,19 @@ function expandFoldedSeo(row: Record<string, unknown>): void {
 	}
 }
 
+function parseFoldedProfileLinks(raw: unknown): ProfileLink[] | null {
+	if (!raw) return null;
+	if (Array.isArray(raw)) return normalizeProfileLinks(raw);
+	if (typeof raw === "string") {
+		try {
+			return normalizeProfileLinks(JSON.parse(raw));
+		} catch {
+			return [];
+		}
+	}
+	return null;
+}
+
 /**
  * A folded byline object as a `BylineSummary`. The fold's JSON keys are the
  * `BylineSummary` keys (see `bylineInner` in {@link foldedHydrationSelects}).
@@ -348,7 +364,13 @@ function foldedBylineSummary(raw: unknown): BylineSummary {
 	const byline = isPlainObject(raw) ? raw : {};
 	// Folded rows omit custom-field values.
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- keys set by the fold's SQL
-	return { ...byline, isGuest: Boolean(byline.isGuest), customFields: {} } as BylineSummary;
+	return {
+		...byline,
+		isGuest: Boolean(byline.isGuest),
+		jobTitle: typeof byline.jobTitle === "string" ? byline.jobTitle : null,
+		profileLinks: parseFoldedProfileLinks(byline.profileLinks),
+		customFields: {},
+	} as BylineSummary;
 }
 
 export function creditsFromFoldedBylines(folded: unknown[]): ContentBylineCredit[] {

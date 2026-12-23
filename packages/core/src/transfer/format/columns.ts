@@ -265,6 +265,8 @@ const PORTABLE_TABLE_LIST: PortableTableSpec[] = [
 			website_url: f("websiteUrl"),
 			user_id: principal("userPrincipal"),
 			is_guest: f("isGuest", "boolean"),
+			job_title: f("jobTitle"),
+			profile_links: f("profileLinks", "json"),
 			created_at: f("createdAt"),
 			updated_at: f("updatedAt"),
 			locale: f("locale"),

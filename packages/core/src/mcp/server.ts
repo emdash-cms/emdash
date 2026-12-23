@@ -63,6 +63,7 @@ import {
 	type EditorialCommentCreated,
 } from "../editorial/notifications.js";
 import { resolveConfiguredLocale } from "../i18n/config.js";
+import { siteIdentityInputSchema } from "../identity/schemas.js";
 import { isRouteCachedMedia, mediaCacheTag } from "../media/image-endpoint.js";
 import type { RouteCallerInput } from "../plugins/routes.js";
 import {
@@ -3928,7 +3929,17 @@ export function createMcpServer(
 					.describe("Default page size for content listings"),
 				dateFormat: z.string().optional().describe("Date format token string"),
 				timezone: z.string().optional().describe("IANA timezone identifier"),
-				social: settingsSocialSchema.optional().describe("Social handles / URLs"),
+				social: settingsSocialSchema
+					.optional()
+					.describe(
+						"Legacy social handles / URLs. Updates merge non-destructively into site identity links.",
+					),
+				identity: siteIdentityInputSchema
+					.nullable()
+					.optional()
+					.describe(
+						"Site identity (Organization or Person) used for SEO structured data and rel='me' links",
+					),
 				seo: settingsSeoSchema.optional().describe("Site-wide SEO defaults"),
 			}),
 		},

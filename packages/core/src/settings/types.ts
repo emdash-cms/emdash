@@ -1,8 +1,14 @@
-/**
- * Site Settings Types
- *
- * Global configuration for the site (title, logo, social links, etc.)
- */
+import type { SiteIdentity, SiteIdentityInput } from "../identity/types.js";
+
+export type {
+	ProfileLink,
+	ProfileLinkInput,
+	SiteIdentity,
+	SiteIdentityInput,
+	PostalAddress,
+	OrganizationIdentifier,
+	OrganizationPolicies,
+} from "../identity/types.js";
 
 /**
  * Media reference for logo/favicon/seo.defaultOgImage.
@@ -10,18 +16,6 @@
  * Stored shape is just `{ mediaId, alt? }`. The remaining fields are
  * populated by `resolveMediaReference` on read so templates can emit
  * correct head tags without a second round-trip to the media table.
- *
- * The Zod schemas at the REST/MCP boundary are split:
- *  - `mediaReferenceInput` (used by `settingsUpdateBody`) defines only
- *    `mediaId` and `alt`. Default strip-mode parsing discards any
- *    resolved fields a client posts back, so they never reach storage.
- *  - `mediaReferenceResponse` (used by `siteSettingsSchema`) includes
- *    the resolved fields so generated OpenAPI clients see them.
- *
- * If you ever switch `mediaReferenceInput` to `passthrough`, you must
- * also strip the resolved fields explicitly in `setSiteSettings`, or
- * stored options will accumulate stale `url` / `contentType` / `width`
- * / `height` snapshots.
  */
 export interface MediaReference {
 	mediaId: string;
@@ -75,7 +69,14 @@ export interface SiteSettings {
 	dateFormat: string;
 	timezone: string;
 
-	// Social
+	// Identity & Social
+	/** Canonical site identity and publisher entity configuration (Organization or Person). */
+	identity?: SiteIdentity;
+
+	/**
+	 * Deprecated backwards-compatible map for themes accessing `social.twitter`, etc.
+	 * Automatically synthesized from identity links on read.
+	 */
 	social?: {
 		twitter?: string;
 		github?: string;
@@ -97,11 +98,12 @@ export interface SeoSettingsUpdate extends Omit<SeoSettings, "defaultOgImage"> {
 /** Site-settings write shape. `null` removes media references; omitted fields are unchanged. */
 export interface SiteSettingsUpdate extends Omit<
 	Partial<SiteSettings>,
-	"logo" | "favicon" | "seo"
+	"logo" | "favicon" | "seo" | "identity"
 > {
 	logo?: MediaReference | null;
 	favicon?: MediaReference | null;
 	seo?: SeoSettingsUpdate;
+	identity?: SiteIdentityInput | null;
 }
 
 /** Keys that are valid site settings */

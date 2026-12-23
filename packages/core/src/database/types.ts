@@ -297,6 +297,7 @@ export interface UserTable {
 	role: number; // RoleLevel: 10=SUBSCRIBER, 20=CONTRIBUTOR, 30=AUTHOR, 40=EDITOR, 50=ADMIN
 	email_verified: number; // 0 or 1
 	data: string | null; // JSON
+	profile_links?: string | null; // JSON array of ProfileLink
 	disabled: Generated<number>; // 0 or 1
 	created_at: Generated<string>;
 	updated_at: Generated<string>;
@@ -946,6 +947,10 @@ export interface BylineTable {
 	 * always populate it.
 	 */
 	translation_group: string | null;
+	/** Professional job title. */
+	job_title?: string | null;
+	/** Serialized JSON array of ProfileLink objects. */
+	profile_links?: string | null;
 }
 
 export interface ContentBylineTable {

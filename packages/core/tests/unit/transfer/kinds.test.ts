@@ -84,10 +84,11 @@ describe("record kind registry", () => {
 		expect(imported).toEqual(order);
 	});
 
-	it("gives every feature but i18n and trash at least one kind", () => {
+	it("gives every feature but i18n, trash, and site_identity at least one kind", () => {
 		const mapped = new Set(RECORD_KINDS.map((kind) => KIND_FEATURE[kind]));
 		expect(SITE_PACKAGE_FEATURES.filter((feature) => !mapped.has(feature))).toEqual([
 			"i18n",
+			"site_identity",
 			"trash",
 		]);
 	});
@@ -211,5 +212,42 @@ describe("validateRecord", () => {
 		}
 		const typed = validateRecord("entry", { ...minimalEntry, slug: 42 });
 		expect(typed.success ? null : typed.issues[0]?.path).toBe("slug");
+	});
+
+	it("accepts identity fields on setting, byline, and principal records", () => {
+		const link = {
+			id: "l1",
+			platform: "github",
+			value: "octocat",
+			sameAs: true,
+			relMe: false,
+		};
+		expect(
+			validateRecord("setting", {
+				kind: "setting",
+				id: "site:identity",
+				value: { type: "Organization", links: [link] },
+			}).success,
+		).toBe(true);
+		expect(
+			validateRecord("principal", {
+				kind: "principal",
+				id: "01J00000000000000000000001",
+				displayName: "Alice",
+				profileLinks: [link],
+			}).success,
+		).toBe(true);
+		expect(
+			validateRecord("byline", {
+				kind: "byline",
+				id: "01J00000000000000000000002",
+				slug: "alice",
+				displayName: "Alice",
+				isGuest: true,
+				jobTitle: "Editor",
+				profileLinks: [link],
+				locale: "en",
+			}).success,
+		).toBe(true);
 	});
 });

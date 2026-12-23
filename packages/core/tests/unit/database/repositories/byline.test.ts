@@ -8,6 +8,7 @@ import {
 import { BylineRepository } from "../../../../src/database/repositories/byline.js";
 import { ContentRepository } from "../../../../src/database/repositories/content.js";
 import { EmDashValidationError } from "../../../../src/database/repositories/types.js";
+import { UserRepository } from "../../../../src/database/repositories/user.js";
 import type { Database } from "../../../../src/database/types.js";
 import { peekRequestCache } from "../../../../src/request-cache.js";
 import { runWithContext } from "../../../../src/request-context.js";
@@ -49,6 +50,158 @@ describe("BylineRepository", () => {
 
 		const foundByUser = await bylineRepo.findByUserId("missing-user");
 		expect(foundByUser).toBeNull();
+	});
+
+	it("creates, updates, and hydrates jobTitle and profileLinks", async () => {
+		const links = [
+			{
+				id: "1",
+				platform: "github",
+				label: "GitHub",
+				value: "https://github.com/alice",
+				sameAs: true,
+				relMe: true,
+			},
+			{ id: "2", platform: "x", label: "X", value: "alice", sameAs: false, relMe: false },
+		];
+		const created = await bylineRepo.create({
+			slug: "alice-identity",
+			displayName: "Alice Identity",
+			jobTitle: "Staff Engineer",
+			profileLinks: links,
+		});
+
+		expect(created.jobTitle).toBe("Staff Engineer");
+		expect(created.profileLinks).toEqual(links);
+
+		const found = await bylineRepo.findById(created.id);
+		expect(found?.jobTitle).toBe("Staff Engineer");
+		expect(found?.profileLinks).toEqual(links);
+
+		const updated = await bylineRepo.update(created.id, {
+			jobTitle: "Principal Engineer",
+			profileLinks: [
+				{
+					id: "1",
+					platform: "github",
+					label: "GitHub",
+					value: "https://github.com/alice2",
+					sameAs: true,
+					relMe: true,
+				},
+			],
+		});
+		expect(updated?.jobTitle).toBe("Principal Engineer");
+		expect(updated?.profileLinks).toHaveLength(1);
+
+		// Test Content hydration (getContentBylines & getContentBylinesMany)
+		const content = await contentRepo.create({
+			type: "post",
+			slug: "identity-post",
+			data: { title: "Identity Post" },
+		});
+		await bylineRepo.setContentBylines("post", content.id, [{ bylineId: created.id }]);
+
+		const hydrated = await bylineRepo.getContentBylines("post", content.id);
+		expect(hydrated[0]?.byline.jobTitle).toBe("Principal Engineer");
+		expect(hydrated[0]?.byline.profileLinks).toEqual(updated?.profileLinks);
+
+		const batchHydrated = await bylineRepo.getContentBylinesMany("post", [content.id]);
+		expect(batchHydrated.get(content.id)?.[0]?.byline.jobTitle).toBe("Principal Engineer");
+		expect(batchHydrated.get(content.id)?.[0]?.byline.profileLinks).toEqual(updated?.profileLinks);
+
+		// Test clearing profileLinks and jobTitle
+		const cleared = await bylineRepo.update(created.id, {
+			jobTitle: null,
+			profileLinks: null,
+		});
+		expect(cleared?.jobTitle).toBeNull();
+		expect(cleared?.profileLinks).toBeNull();
+	});
+
+	it("takes profileLinks from the linked user across queries and clears them when unlinked", async () => {
+		const userRepo = new UserRepository(db);
+		const user = await userRepo.create({
+			email: "linked-author@example.com",
+			name: "Linked Author",
+			role: "author",
+			profileLinks: [
+				{
+					id: "user-gh",
+					platform: "github",
+					value: "linked-author",
+					sameAs: true,
+					relMe: true,
+				},
+			],
+		});
+
+		const linkedByline = await bylineRepo.create({
+			slug: "linked-author",
+			displayName: "Linked Author",
+			userId: user.id,
+			profileLinks: [
+				{
+					id: "stale-byline-link",
+					platform: "twitter",
+					value: "should-be-ignored",
+					sameAs: true,
+					relMe: true,
+				},
+			],
+		});
+
+		const guestByline = await bylineRepo.create({
+			slug: "guest-author",
+			displayName: "Guest Author",
+			isGuest: true,
+			profileLinks: [
+				{
+					id: "guest-gh",
+					platform: "github",
+					value: "guest-author",
+					sameAs: true,
+					relMe: false,
+				},
+			],
+		});
+
+		const loadedLinked = await bylineRepo.findById(linkedByline.id);
+		expect(loadedLinked?.profileLinks).toEqual([
+			expect.objectContaining({ id: "user-gh", platform: "github", value: "linked-author" }),
+		]);
+
+		const loadedGuest = await bylineRepo.findById(guestByline.id);
+		expect(loadedGuest?.profileLinks).toEqual([
+			expect.objectContaining({ id: "guest-gh", platform: "github", value: "guest-author" }),
+		]);
+
+		const content = await contentRepo.create({
+			type: "post",
+			slug: "linked-user-post",
+			data: { title: "Linked User Post" },
+		});
+		await bylineRepo.setContentBylines("post", content.id, [{ bylineId: linkedByline.id }]);
+
+		const credits = await bylineRepo.getContentBylines("post", content.id);
+		expect(credits[0]?.byline.profileLinks).toEqual([
+			expect.objectContaining({ id: "user-gh", value: "linked-author" }),
+		]);
+
+		const batchCredits = await bylineRepo.getContentBylinesMany("post", [content.id]);
+		expect(batchCredits.get(content.id)?.[0]?.byline.profileLinks).toEqual([
+			expect.objectContaining({ id: "user-gh", value: "linked-author" }),
+		]);
+
+		const byUserMap = await bylineRepo.findByUserIds([user.id]);
+		expect(byUserMap.get(user.id)?.profileLinks).toEqual([
+			expect.objectContaining({ id: "user-gh", value: "linked-author" }),
+		]);
+
+		// Unlink the byline and clear its own column -> no longer carries user's links
+		await bylineRepo.update(linkedByline.id, { userId: null, profileLinks: null });
+		const unlinked = await bylineRepo.findById(linkedByline.id);
+		expect(unlinked?.profileLinks).toBeNull();
 	});
 
 	it("supports updates and paginated listing", async () => {

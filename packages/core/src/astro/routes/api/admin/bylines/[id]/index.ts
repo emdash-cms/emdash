@@ -49,6 +49,8 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 		bio: body.bio,
 		avatarMediaId: body.avatarMediaId,
 		websiteUrl: body.websiteUrl,
+		jobTitle: body.jobTitle,
+		profileLinks: body.profileLinks,
 		userId: body.userId,
 		isGuest: body.isGuest,
 		// Forward `customFields` only when present so the repo treats an

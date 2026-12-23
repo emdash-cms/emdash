@@ -136,11 +136,21 @@ const sha256Hex = z.string().regex(SHA256_HEX_PATTERN);
 
 // ── Record schemas ──────────────────────────────────────────────
 
+export const profileLinkRecordSchema = z.strictObject({
+	id: shortString.min(1),
+	platform: shortString.min(1),
+	label: shortString.optional(),
+	value: longText.min(1),
+	sameAs: z.boolean(),
+	relMe: z.boolean(),
+});
+
 export const principalRecordSchema = z.strictObject({
 	kind: z.literal("principal"),
 	id: portableIdSchema,
 	displayName: shortString,
 	email: shortString.optional(),
+	profileLinks: z.array(profileLinkRecordSchema).max(50).optional(),
 });
 
 export const blockTypeRecordSchema = z.strictObject({
@@ -312,6 +322,8 @@ export const bylineRecordSchema = z.strictObject({
 	websiteUrl: shortString.optional(),
 	userPrincipal: portableIdSchema.optional(),
 	isGuest: z.boolean(),
+	jobTitle: shortString.optional(),
+	profileLinks: z.array(profileLinkRecordSchema).max(50).optional(),
 	locale: localeSchema,
 	translationGroup: portableIdSchema.optional(),
 	createdAt: timestamp.optional(),

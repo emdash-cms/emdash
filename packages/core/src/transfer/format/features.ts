@@ -8,7 +8,7 @@
  */
 
 import { compareUtf16 } from "./canonical.js";
-import type { RecordKind } from "./kinds.js";
+import type { RecordKind, SitePackageRecord } from "./kinds.js";
 
 export const SITE_PACKAGE_FEATURES = [
 	"bylines",
@@ -26,6 +26,7 @@ export const SITE_PACKAGE_FEATURES = [
 	"sections",
 	"seo",
 	"settings",
+	"site_identity",
 	"taxonomies",
 	"trash",
 	"widgets",
@@ -88,4 +89,17 @@ export function requiredFeaturesFor(features: readonly SitePackageFeature[]): Si
 /** Required features this reader does not understand (empty when supported). */
 export function unsupportedRequiredFeatures(requiredFeatures: readonly string[]): string[] {
 	return requiredFeatures.filter((feature) => !isSitePackageFeature(feature));
+}
+
+/** Whether a package record carries site or author identity fields added in the `site_identity` feature. */
+export function usesSiteIdentityFeature(record: SitePackageRecord): boolean {
+	if (record.kind === "setting") return record.id === "site:identity";
+	if (record.kind === "byline") {
+		return (
+			(typeof record.jobTitle === "string" && record.jobTitle.length > 0) ||
+			(record.profileLinks?.length ?? 0) > 0
+		);
+	}
+	if (record.kind === "principal") return (record.profileLinks?.length ?? 0) > 0;
+	return false;
 }
