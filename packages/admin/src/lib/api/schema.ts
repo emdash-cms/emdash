@@ -71,6 +71,8 @@ export interface ResolvedEditorLayout {
 		panel: EditorLayoutSource;
 		body: EditorLayoutSource;
 	};
+	/** Header parts the setting lists that don't show, and why. Absent when they all show. */
+	notShown?: { item: string; reason: string }[];
 }
 
 export interface BlockFieldDefinition {
@@ -137,6 +139,8 @@ export interface SchemaCollection {
 	commentsAutoApproveUsers: boolean;
 	/** Opening an entry takes an edit lock unless this is false. */
 	editLocking: boolean;
+	/** The stored editor layout setting, when one is set. */
+	editorLayout?: CollectionEditorLayout;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -187,6 +191,7 @@ export interface SchemaField {
 
 export interface SchemaCollectionWithFields extends SchemaCollection {
 	fields: SchemaField[];
+	resolvedEditorLayout?: ResolvedEditorLayout;
 }
 
 export interface CreateCollectionInput {
@@ -226,6 +231,12 @@ export interface UpdateCollectionInput {
 	commentsClosedAfterDays?: number;
 	commentsAutoApproveUsers?: boolean;
 	editLocking?: boolean;
+	/** Replaces each key it sets; `null` removes a key, or the whole setting. */
+	editorLayout?:
+		| {
+				[Key in keyof CollectionEditorLayout]?: CollectionEditorLayout[Key] | null;
+		  }
+		| null;
 }
 
 export interface CreateFieldInput {
@@ -430,16 +441,15 @@ export async function createCollection(input: CreateCollectionInput): Promise<Sc
 export async function updateCollection(
 	slug: string,
 	input: UpdateCollectionInput,
-): Promise<SchemaCollection> {
+): Promise<SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout }> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
-	const data = await parseApiResponse<{ item: SchemaCollection }>(
-		response,
-		i18n._(msg`Failed to update collection`),
-	);
+	const data = await parseApiResponse<{
+		item: SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout };
+	}>(response, i18n._(msg`Failed to update collection`));
 	return data.item;
 }
 

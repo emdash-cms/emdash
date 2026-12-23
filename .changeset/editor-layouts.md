@@ -17,7 +17,22 @@ Collections without an `editorLayout` setting use a default layout:
 
 Every field stays visible and editable, and keeps its ID, accessible name and `?field=` link. When an invalid field blocks a save, the editor opens the settings panel if the field is there, focuses it and highlights it for a moment.
 
-#### Setting a layout
+In Content Types, a collection's field list now shows the editor layout, with each field in the Header, Page or Settings panel area. Dragging a field there moves it in the editor and no longer changes the field order. Field order still sets the default page order and the order the schema API returns, and the field reorder endpoint keeps working.
+
+#### Arranging a layout in Content Types
+
+Open a collection in Content Types and arrange its fields:
+
+- Drag a field within an area, into another area, or in and out of a group. With the keyboard, press Space or Enter on a field's handle, move it with the Up and Down arrow keys, and press Space or Enter again to drop it.
+- Use a field's menu to show it in the Header, Page or Settings panel, or to put it in a group.
+- Use **Add to header** to show the entry's taxonomies, bylines, publication date or reading time in the header, and each part's menu to remove it.
+- Use **Add group** to collect fields under a heading on the page or in the settings panel. A group's menu renames or removes it, and removing a group keeps its fields.
+
+The title always stays in the header and the body on the page. Each change saves right away, and a new group is saved once it holds a field. If the server rejects a change, the field list shows its message and keeps the previous layout.
+
+To show `excerpt` and `featured_image` on the page again, drag them into the Page area.
+
+#### Setting a layout from code
 
 `editorLayout` lists fields in `header`, `page` and `panel` (the settings panel). The header also accepts `terms`, `terms:<taxonomy>`, `bylines`, `publishedAt` and `readingTime`, and the page and panel accept named groups. `body` names the main Portable Text field when it isn't `content` or `body`.
 
@@ -28,9 +43,9 @@ Every field stays visible and editable, and keeps its ID, accessible name and `?
 }
 ```
 
-Set it in a seed file, with `PUT /_emdash/api/schema/collections/{slug}`, with the MCP tool `schema_update_collection`, or with the new `emdash schema update` command. The response's `resolvedEditorLayout` shows where every field ends up, and its `notShown` explains any header part that doesn't show, such as `terms:tags` on a site whose taxonomy is named `tag`.
+Set it in a seed file, with `PUT /_emdash/api/schema/collections/{slug}`, with the MCP tool `schema_update_collection`, or with the new `emdash schema update` command. The response's `resolvedEditorLayout` shows where every field ends up, and its `notShown` explains any header part that doesn't show, such as `terms:tags` on a site whose taxonomy is named `tag`. Content Types gives the same reason on that part's row.
 
-To put `excerpt` and `featured_image` back on the page, list them in `page` with the body, in the order you want:
+Scripts can move `excerpt` and `featured_image` back to the page by listing them in `page` with the body, in the order you want:
 
 ```sh
 emdash schema update posts --editor-layout '{"page":["excerpt","content","featured_image"]}'

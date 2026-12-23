@@ -111,7 +111,6 @@ function defaultProps(overrides: Partial<ContentTypeEditorProps> = {}): ContentT
 		onAddField: noop,
 		onUpdateField: noop,
 		onDeleteField: noop,
-		onReorderFields: noop,
 		...overrides,
 	};
 }
