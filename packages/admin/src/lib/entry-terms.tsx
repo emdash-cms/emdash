@@ -302,7 +302,8 @@ class EntryTermsStore implements EntryTermsActions {
 		if (created.length === 0 && matched.length === 0 && firstError instanceof Error) {
 			throw firstError;
 		}
-		throw new Error(i18n._(msg`Failed to create ${failed.join(", ")}`));
+		const list = new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(failed);
+		throw new Error(i18n._(msg`Failed to create ${list}`));
 	}
 
 	/**

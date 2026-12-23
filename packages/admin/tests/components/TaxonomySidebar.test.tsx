@@ -113,7 +113,7 @@ function mockApiFetch({
 	entryTerms?: TestTerm[];
 	createdTerm?: TestTermMutationResponse;
 	createError?: string;
-	createErrorFor?: string;
+	createErrorFor?: string[];
 	createTermRequest?: (label: string) => Promise<Response>;
 	unresolved?: TestUnresolvedAssignment[];
 	saveEntryTerms?: (init?: RequestInit) => Promise<Response>;
@@ -194,7 +194,7 @@ function mockApiFetch({
 			if (typeof requestedLabel === "string" && createTermRequest) {
 				return createTermRequest(requestedLabel);
 			}
-			if (createError || requestedLabel === createErrorFor) {
+			if (createError || createErrorFor?.includes(requestedLabel)) {
 				return Promise.resolve(
 					new Response(
 						JSON.stringify({
@@ -884,19 +884,19 @@ describe("TaxonomySidebar", () => {
 
 	it("selects successful terms and reports failed labels from a partial batch", async () => {
 		const onChange = vi.fn();
-		mockApiFetch({ terms: [], createErrorFor: "Second" });
+		mockApiFetch({ terms: [], createErrorFor: ["Second", "Third"] });
 		const screen = await render(
 			<TaxonomySidebar collection="products" canManageTaxonomies onChange={onChange} />,
 			{ wrapper: Wrapper },
 		);
 
-		await (await openPicker(screen, "Tags")).fill("First, Second");
+		await (await openPicker(screen, "Tags")).fill("First, Second, Third");
 		await userEvent.keyboard("{Enter}");
 
 		await vi.waitFor(() => {
 			expect(onChange).toHaveBeenCalledWith("tags", ["term_created"]);
 		});
-		await expect.element(screen.getByText("Failed to create Second")).toBeInTheDocument();
+		await expect.element(screen.getByText("Failed to create Second and Third")).toBeInTheDocument();
 		expect(
 			vi
 				.mocked(apiFetch)
@@ -904,12 +904,12 @@ describe("TaxonomySidebar", () => {
 					([url, init]) =>
 						requestUrl(url).endsWith("/taxonomies/tags/terms") && init?.method === "POST",
 				),
-		).toHaveLength(2);
+		).toHaveLength(3);
 	});
 
 	it("keeps an existing match when the new label in its batch fails", async () => {
 		const onChange = vi.fn();
-		mockApiFetch({ terms: [alphaTerm], createErrorFor: "Second" });
+		mockApiFetch({ terms: [alphaTerm], createErrorFor: ["Second"] });
 		const screen = await render(
 			<TaxonomySidebar collection="products" canManageTaxonomies onChange={onChange} />,
 			{ wrapper: Wrapper },
