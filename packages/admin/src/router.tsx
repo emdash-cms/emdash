@@ -2732,6 +2732,7 @@ function ContentEditPage() {
 			notice={notice}
 			room={roomView?.room ?? null}
 			roomResetting={resetting}
+			roomPaused={roomView !== null && roomView.access === "edit" && !roomView.editable}
 			fieldsLoading={resetting || leavingRoom}
 			roomSync={roomSync}
 			unkeptEdits={unkeptEdits !== null}

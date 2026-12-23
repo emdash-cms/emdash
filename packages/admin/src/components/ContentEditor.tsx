@@ -79,7 +79,7 @@ import {
 	type EditorDraftHost,
 	type EditorDraftState,
 } from "../lib/content-editor-draft.js";
-import { entryEditAccess, hasContentPermission } from "../lib/content-permissions.js";
+import { hasContentPermission } from "../lib/content-permissions.js";
 import { getContentPublishingState } from "../lib/content-publishing-state.js";
 import { fromDatetimeLocalInputValue, toDatetimeLocalInputValue } from "../lib/datetime-local.js";
 import {
@@ -952,6 +952,11 @@ export interface ContentEditorProps {
 	room?: RoomEditing | null;
 	/** A reset is replacing the room's replica: values outside the document save as in the room. */
 	roomResetting?: boolean;
+	/**
+	 * With `readOnly`: the room takes no edits for a moment, from someone who can still edit the
+	 * entry. The header's terms and bylines stay editable, since neither saves through the room.
+	 */
+	roomPaused?: boolean;
 	/** Shows a loading state in place of the fields, at the height they last had. */
 	fieldsLoading?: boolean;
 	/**
@@ -1052,6 +1057,7 @@ export function ContentEditor({
 	timezone = "UTC",
 	room = null,
 	roomResetting = false,
+	roomPaused = false,
 	fieldsLoading = false,
 	roomSync,
 	unkeptEdits = false,
@@ -1071,6 +1077,7 @@ export function ContentEditor({
 	const hasBlocksField = Object.values(fields).some((field) => field.kind === "blocks");
 	const unsupportedFields = Object.entries(fields).filter(([, field]) => field.unsupportedType);
 	const readOnly = readOnlyProp || unsupportedFields.length > 0;
+	const canEditEntry = !readOnly || (roomPaused && unsupportedFields.length === 0);
 	const itemLabel = collectionLabel;
 	const settingsPanelId = React.useId();
 	// Kumo Sidebar's `side` is physical, not logical.
@@ -1220,6 +1227,8 @@ export function ContentEditor({
 					internalBylinesRef.current = saved;
 					setInternalBylines(saved);
 					setBylinesTouched(false);
+					// The room can have ended meanwhile, and the form compares its bylines with these.
+					setLastSavedData((state) => JSON.stringify({ ...JSON.parse(state), bylines: saved }));
 				},
 			}),
 			references,
@@ -1681,6 +1690,9 @@ export function ContentEditor({
 			JSON.stringify(savedBylines) !== JSON.stringify(internalBylinesRef.current)
 		) {
 			savers.bylines.change(savedBylines);
+		} else {
+			// A form save leaves this set, which in a room means a change that isn't saved yet.
+			setBylinesTouched(false);
 		}
 		for (const [fieldSlug, state] of Object.entries(referenceStateRef.current)) {
 			if (!sameReferenceIds(state.baseline, state.current)) {
@@ -1804,8 +1816,10 @@ export function ContentEditor({
 					setSlug(item.slug || "");
 					setSlugTouched(!!item.slug);
 				}
+				// Bylines a room saved or took in differ from the form's saved copy too.
 				const keepBylines =
 					saved !== undefined &&
+					bylinesTouchedRef.current &&
 					JSON.stringify(internalBylinesRef.current) !== JSON.stringify(saved.bylines);
 				if (!keepBylines) {
 					setInternalBylines(nextBylines);
@@ -3483,9 +3497,6 @@ export function ContentEditor({
 			adminLocale: uiLocale,
 		}),
 	);
-	// A reader sees no prompts to add what's missing. A room turns read-only for a moment as it
-	// reconnects, where someone who can edit the entry keeps them so the page holds still.
-	const showsPrompts = !readOnly || Boolean(room && item && entryEditAccess(currentUser, item));
 	const renderField = (name: string, role: HeaderFieldRole | "page" | "panel"): React.ReactNode => {
 		const field = fields[name];
 		if (!field) return null;
@@ -3527,7 +3538,8 @@ export function ContentEditor({
 				: null;
 		const drawField = (value: unknown, valueRead = true) => {
 			const isPrompt = (role === "lead" || role === "image") && !value && !rendersWidget(field);
-			if (isPrompt && !showsPrompts && !fieldThreads.has(name)) return null;
+			// A reader sees no prompts to add what's missing.
+			if (isPrompt && !canEditEntry && !fieldThreads.has(name)) return null;
 			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
 			// A boxed control shows a length or range limit as its own error, a URL field checks
 			// itself, and an image or file picker says it's required. A plugin widget draws its own
@@ -3820,7 +3832,8 @@ export function ContentEditor({
 															onRetry: onRetryBylines,
 															entryLocale: item?.locale ?? entryLocale ?? null,
 															canEdit:
-																!readOnly && hasContentPermission(currentUser, "content:edit_any"),
+																canEditEntry &&
+																hasContentPermission(currentUser, "content:edit_any"),
 															onChange: handleBylinesChange,
 															onQuickCreate: onQuickCreateByline,
 															onOpenSettings: showBylineSettings,
@@ -4129,7 +4142,7 @@ export function ContentEditor({
 				entryId={item?.id}
 				entryLocale={item?.locale ?? entryLocale ?? undefined}
 				defaultLocale={i18n?.defaultLocale}
-				canEdit={!readOnly}
+				canEdit={canEditEntry}
 				canManageTaxonomies={hasContentPermission(currentUser, "taxonomies:manage")}
 				isLive={isLive}
 				onChange={isNew ? handleTermsChange : undefined}

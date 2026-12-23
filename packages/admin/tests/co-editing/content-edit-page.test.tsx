@@ -16,6 +16,7 @@ import { ThemeProvider } from "../../src/components/ThemeProvider";
 import type { AdminManifest, ContentItem, EntryRef } from "../../src/lib/api";
 import { RoomSaveError, type CoEditing, type RoomEvent } from "../../src/lib/co-editing/types";
 import { createAdminRouter } from "../../src/router";
+import { resolvedLayout } from "../utils/editor-layout.ts";
 import { render } from "../utils/render.tsx";
 import { createRoom, SAVED, type FakeRoom } from "./fake-room";
 
@@ -144,6 +145,44 @@ function entry(overrides: Partial<ContentItem> = {}): ContentItem {
 	};
 }
 
+const TAGS = {
+	id: "tag",
+	name: "tag",
+	label: "Tags",
+	labelSingular: "Tag",
+	hierarchical: false,
+	collections: ["posts"],
+	locale: "en",
+	translationGroup: "tag",
+};
+
+/** A write token as the server makes it, whose version says which is newer. */
+function revision(version: number): string {
+	return btoa(`${version}:2026-01-01T00:00:00Z`);
+}
+
+/** Bylines credited on the entry, by first names that also serve as their ids. */
+function credits(...names: string[]): NonNullable<ContentItem["bylines"]> {
+	return names.map((name, sortOrder) => ({
+		byline: {
+			id: name,
+			slug: name.toLowerCase(),
+			displayName: name,
+			bio: null,
+			avatarMediaId: null,
+			websiteUrl: null,
+			userId: null,
+			isGuest: true,
+			createdAt: "2026-01-01T00:00:00Z",
+			updatedAt: "2026-01-01T00:00:00Z",
+			locale: "en",
+			translationGroup: null,
+		},
+		sortOrder,
+		roleLabel: null,
+	}));
+}
+
 interface RecordedRequest {
 	method: string;
 	url: string;
@@ -162,7 +201,10 @@ function createServer(initial: ContentItem) {
 	const originalFetch = globalThis.fetch;
 	const server = {
 		item: initial,
+		rev: "rev-server",
 		manifest: MANIFEST,
+		/** Awaited before a byline save is stored and answered. */
+		beforeBylineWrite: Promise.resolve(),
 		lock: { enabled: false, holder: null, heldByCaller: false, room: false } as Record<
 			string,
 			unknown
@@ -188,7 +230,7 @@ function createServer(initial: ContentItem) {
 			globalThis.fetch = originalFetch;
 		},
 	};
-	const write = () => json({ data: { item: server.item, _rev: "rev-server" } });
+	const write = () => json({ data: { item: server.item, _rev: server.rev } });
 
 	globalThis.fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
 		const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -230,9 +272,18 @@ function createServer(initial: ContentItem) {
 			return json({
 				data: {
 					item: { ...server.item, references: { authors: { children: server.authors } } },
-					_rev: "rev-server",
+					_rev: server.rev,
 				},
 			});
+		}
+		if (method === "GET" && path === "/_emdash/api/taxonomies") {
+			return json({ data: { taxonomies: [TAGS] } });
+		}
+		if (method === "GET" && path === "/_emdash/api/taxonomies/tag/terms") {
+			return json({ data: { terms: [] } });
+		}
+		if (method === "GET" && path === "/_emdash/api/content/posts/post_1/terms/tag") {
+			return json({ data: { terms: [], unresolved: [], entryLocale: "en" } });
 		}
 		if (path === "/_emdash/api/content/posts/post_1/lock") return json({ data: server.lock });
 		if (method === "POST" && path === "/_emdash/api/content/posts/post_1/revisions") {
@@ -249,6 +300,14 @@ function createServer(initial: ContentItem) {
 			if (method === "PUT" && body?.references) {
 				const answer = server.answerReferenceWrite?.();
 				if (answer) return answer;
+			}
+			if (method === "PUT" && body?.bylines) {
+				await server.beforeBylineWrite;
+				server.item = {
+					...server.item,
+					bylines: credits(...body.bylines.map((credit: { bylineId: string }) => credit.bylineId)),
+				};
+				server.rev = revision(2);
 			}
 			if (method === "PUT" && body?.seo) {
 				server.item = { ...server.item, seo: { ...server.item.seo!, ...body.seo } };
@@ -513,6 +572,187 @@ describe("the editor in a room", () => {
 		await expect
 			.element(screen.getByRole("textbox", { name: "Title", exact: true }))
 			.toHaveValue("First post");
+	});
+});
+
+describe("the header's terms and bylines in a room", () => {
+	const HEADER_MANIFEST: AdminManifest = {
+		...MANIFEST,
+		collections: {
+			posts: {
+				...MANIFEST.collections.posts!,
+				resolvedEditorLayout: resolvedLayout({
+					title: "title",
+					header: ["terms", "bylines", "title"],
+				}),
+			},
+		},
+		taxonomies: [TAGS],
+	};
+	const SINGLE_EDITOR: CoEditing = {
+		mode: "single-editor",
+		canJoin: true,
+		deleted: false,
+		takeOver: vi.fn(),
+	};
+	const headerRoom = () => ({
+		...(roomView(createRoom({ title: "First post", slug: "post-one" })) as Extract<
+			CoEditing,
+			{ mode: "room" }
+		>),
+		manifest: HEADER_MANIFEST,
+	});
+
+	async function openHeader(view: CoEditing, ...names: string[]) {
+		const opened = await openInRoom(entry({ bylines: credits(...names) }), {
+			view,
+			prepare(server) {
+				server.manifest = HEADER_MANIFEST;
+				server.rev = revision(1);
+			},
+		});
+		const { screen, server } = opened;
+		const bylines = screen.getByRole("toolbar", { name: "Bylines" });
+		const puts = () => server.requests.filter(({ method }) => method === "PUT");
+		return {
+			...opened,
+			puts,
+			title: screen.getByRole("textbox", { name: "Title", exact: true }),
+			remove: (name: string) =>
+				bylines.getByRole("button", { name: `Remove ${name}`, exact: true }).click(),
+			expectBylines: (expected: string[]) =>
+				expect
+					.poll(() =>
+						bylines
+							.getByRole("button", { name: /^Remove / })
+							.elements()
+							.map((button) => button.getAttribute("aria-label")?.replace("Remove ", "")),
+					)
+					.toEqual(expected),
+			/** Another person's change, which the room lets this tab know of only with a notice. */
+			othersSave(version: number, ...others: string[]) {
+				server.item = { ...server.item, bylines: credits(...others) };
+				server.rev = revision(version);
+			},
+			endRoom() {
+				show({ mode: "pending", waiting: false });
+				show(SINGLE_EDITOR);
+			},
+		};
+	}
+
+	/** Longer than an autosave waits for the typing to stop. */
+	const pastAutosave = () => new Promise((resolve) => setTimeout(resolve, 2500));
+
+	it("shows the latest bylines after the room ends, and saves the next edit on top of them", async () => {
+		const { server, title, puts, remove, expectBylines, othersSave, endRoom } = await openHeader(
+			headerRoom(),
+			"Sam",
+			"Kim",
+		);
+		await remove("Kim");
+		await vi.waitFor(() => expect(server.item.bylines).toHaveLength(1));
+		await expectBylines(["Sam"]);
+		othersSave(3, "Sam", "Lee");
+
+		endRoom();
+		await expectBylines(["Sam", "Lee"]);
+		await pastAutosave();
+		expect(puts()).toHaveLength(1);
+
+		await title.fill("Typed after the room");
+		await vi.waitFor(() => expect(puts()).toHaveLength(2), { timeout: 4000 });
+		expect(puts()[1]?.body).toMatchObject({
+			data: { title: "Typed after the room" },
+			_rev: revision(3),
+		});
+		expect(puts()[1]?.body).not.toHaveProperty("bylines");
+	});
+
+	it("takes in other people's bylines after a room this tab joined with its own ones saved", async () => {
+		const { title, puts, remove, expectBylines, othersSave, endRoom } = await openHeader(
+			SINGLE_EDITOR,
+			"Sam",
+			"Kim",
+		);
+		await remove("Kim");
+		await vi.waitFor(() => expect(puts()).toHaveLength(1), { timeout: 4000 });
+		show({ mode: "pending", waiting: false });
+		show(headerRoom());
+		await expectBylines(["Sam"]);
+		// The list waits for the focus to leave it before it takes in another person's change.
+		title.element().focus();
+		othersSave(3, "Sam", "Lee");
+		emit({ kind: "values", values: ["bylines"] });
+		await expectBylines(["Sam", "Lee"]);
+		othersSave(4, "Lee");
+
+		endRoom();
+		await expectBylines(["Lee"]);
+		await pastAutosave();
+		expect(puts()).toHaveLength(1);
+	});
+
+	it("saves a byline once when the room ends before its save is answered", async () => {
+		const { server, puts, remove, expectBylines, endRoom } = await openHeader(
+			headerRoom(),
+			"Sam",
+			"Kim",
+		);
+		let answer = () => {};
+		server.beforeBylineWrite = new Promise((resolve) => {
+			answer = resolve;
+		});
+		await remove("Kim");
+		await vi.waitFor(() => expect(puts()).toHaveLength(1));
+		endRoom();
+		await expectBylines(["Sam"]);
+
+		answer();
+		await vi.waitFor(() => expect(server.item.bylines).toHaveLength(1));
+		await pastAutosave();
+		await expectBylines(["Sam"]);
+		expect(puts()).toHaveLength(1);
+	});
+
+	it("holds still, with its menu open, while the room takes no edits for a moment", async () => {
+		const view = headerRoom();
+		const { screen, title } = await openHeader(view);
+		const summaryOf = () => ({
+			top: title.element().getBoundingClientRect().top,
+			prompts: screen
+				.getByRole("combobox", { name: /^Add / })
+				.elements()
+				.map((prompt) => prompt.getAttribute("aria-label")),
+		});
+		await screen.getByRole("combobox", { name: "Add tag" }).click();
+		const search = screen.getByRole("dialog").getByRole("combobox");
+		await search.fill("Astro");
+		const before = summaryOf();
+
+		show({ ...view, editable: false });
+		await expect.element(title).toBeDisabled();
+		await new Promise((resolve) => setTimeout(resolve, 300));
+
+		expect(summaryOf()).toEqual(before);
+		await expect.element(search).toHaveValue("Astro");
+		await expect.element(search).toHaveFocus();
+		show(view);
+		await expect.element(title).toBeEnabled();
+		expect(summaryOf()).toEqual(before);
+		await expect.element(search).toHaveFocus();
+	});
+
+	it("turns read-only for someone the room no longer lets edit", async () => {
+		const view = headerRoom();
+		const { screen, title } = await openHeader(view, "Sam");
+		await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
+
+		show({ ...view, access: "view", editable: false });
+
+		await expect.element(title).toBeDisabled();
+		await expect.element(screen.getByRole("group", { name: "Bylines" })).toHaveTextContent("Sam");
+		expect(screen.getByRole("combobox", { name: /^Add (tag|byline)$/ }).query()).toBeNull();
 	});
 });
 
