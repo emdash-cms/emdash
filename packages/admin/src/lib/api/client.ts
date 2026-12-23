@@ -423,12 +423,14 @@ export async function fetchManifest(): Promise<AdminManifest> {
 export async function fetchAuthMode(): Promise<{
 	authMode: string;
 	signupEnabled?: boolean;
+	magicLinkEnabled?: boolean;
 	providers?: Array<{ id: string; label: string }>;
 }> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/mode`);
 	return parseApiResponse<{
 		authMode: string;
 		signupEnabled?: boolean;
+		magicLinkEnabled?: boolean;
 		providers?: Array<{ id: string; label: string }>;
 	}>(response, i18n._(msg`Failed to fetch auth mode`));
 }
