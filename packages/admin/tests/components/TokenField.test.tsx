@@ -495,6 +495,16 @@ describe("TokenField", () => {
 			expect(optionLabels()).toEqual(["France"]);
 		});
 
+		it("starts a new search with what's typed on the filter after a click", async () => {
+			const screen = await render(<Field {...props} />);
+			await openMenu(screen);
+			await userEvent.keyboard("ly{Shift>}{Tab}{/Shift}");
+			await screen.getByRole("option", { name: "Lyon" }).first().click();
+			await expect.element(screen.getByRole("radio", { name: "All" })).toHaveFocus();
+			await userEvent.keyboard("fr");
+			await expect.element(searchInput(screen)).toHaveValue("fr");
+		});
+
 		it("goes down from the filter to the first match", async () => {
 			const create = [createIn("tags", async () => {}), createIn("places", async () => {})];
 			const screen = await render(<Field {...props} create={create} />);

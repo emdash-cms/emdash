@@ -637,6 +637,8 @@ function EditableTokens({
 		} else if (event.key.length === 1 && event.key !== " ") {
 			// The search has the focus by the time the character is put in.
 			inputRef.current?.focus();
+			// After a click, it starts a new search.
+			if (enterRef.current === "close") inputRef.current?.select();
 		}
 	};
 
@@ -1039,9 +1041,9 @@ function EditableTokens({
 								)}
 							</div>
 							{!cardOpen && (
-								<p className={cn(LAYER_MENU_BODY, LAYER_MENU_WORDS, LAYER_MENU_BODY_SPARE)}>
-									{settled && t`No matches`}
-								</p>
+								<div className={cn(LAYER_MENU_BODY, LAYER_MENU_BODY_SPARE)}>
+									<p className={LAYER_MENU_WORDS}>{settled && t`No matches`}</p>
+								</div>
 							)}
 							<ComboboxPrimitive.Empty className={cn(LAYER_MENU_BODY, "shrink-0 empty:hidden")}>
 								{saysEmpty && (

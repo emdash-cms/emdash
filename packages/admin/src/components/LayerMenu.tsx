@@ -55,7 +55,9 @@ export const LAYER_MENU_BODY =
 /** Added to it when the search is the whole card, unless there's room for more. */
 export const LAYER_MENU_BODY_SPARE = "hidden in-data-[side=top]:flex";
 
-export const LAYER_MENU_WORDS = "px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle";
+/** In the place of the list. A menu that keeps its height has more room than they need. */
+export const LAYER_MENU_WORDS =
+	"px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle in-data-[side=top]:my-auto in-data-[side=top]:text-center";
 
 export const LAYER_MENU_LIST =
 	"emdash-auto-scrollbar emdash-menu-list max-h-70 min-h-0 scroll-py-1 overflow-y-auto overscroll-contain p-1";

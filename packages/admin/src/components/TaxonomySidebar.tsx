@@ -402,7 +402,7 @@ function TaxonomyTermPicker({
 								id={listId}
 								role="group"
 								aria-label={t`${label} options`}
-								className={LAYER_MENU_LIST}
+								className={visibleOptions.length > 0 ? LAYER_MENU_LIST : "flex grow flex-col"}
 							>
 								{visibleOptions.map((option, index) => (
 									<CheckboxPrimitive.Root
@@ -435,7 +435,7 @@ function TaxonomyTermPicker({
 									</CheckboxPrimitive.Root>
 								))}
 								{visibleOptions.length === 0 && (
-									<p className={cn(LAYER_MENU_WORDS, "-m-1")}>{t`No ${label} found.`}</p>
+									<p className={LAYER_MENU_WORDS}>{t`No ${label} found.`}</p>
 								)}
 							</div>
 						</div>
