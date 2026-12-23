@@ -311,19 +311,27 @@ export async function getSiteSettingWithDb<K extends SiteSettingKey>(
 	storage: Storage | null = null,
 ): Promise<SiteSettings[K] | undefined> {
 	const options = new OptionsRepository(db);
-	const value = await options.get<SiteSettings[K]>(`${SETTINGS_PREFIX}${key}`);
 
 	if (key === "social") {
-		if (value && isRecord(value)) return value;
-		const identity = await options.get<SiteIdentity>(`${SETTINGS_PREFIX}identity`);
-		if (identity && Array.isArray(identity.links)) {
+		const socialKey = `${SETTINGS_PREFIX}social`;
+		const identityKey = `${SETTINGS_PREFIX}identity`;
+		const values = await options.getMany([socialKey, identityKey]);
+		const value = values.get(socialKey);
+		if (value && isRecord(value)) {
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- stored legacy values use the site social setting shape
+			return value as unknown as SiteSettings[K];
+		}
+		const identity = values.get(identityKey);
+		if (identity && isRecord(identity) && Array.isArray(identity.links)) {
 			const links = filterValidProfileLinks(identity.links, "site:identity", { log: false });
 			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- synthesized fallback matches social map
 			return profileLinksToLegacySocial(links) as unknown as SiteSettings[K];
 		}
-		return value ?? undefined;
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- stored legacy values use the site social setting shape
+		return (value ?? undefined) as SiteSettings[K] | undefined;
 	}
 
+	const value = await options.get<SiteSettings[K]>(`${SETTINGS_PREFIX}${key}`);
 	if (value === null || value === undefined) {
 		return undefined;
 	}

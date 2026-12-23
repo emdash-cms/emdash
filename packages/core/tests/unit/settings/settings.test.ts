@@ -645,6 +645,20 @@ describe("Site Settings caching", () => {
 		vi.restoreAllMocks();
 	});
 
+	it("loads legacy social from identity without an extra options query", async () => {
+		const { db, queries, reset } = await setupCountingDb();
+		await new OptionsRepository(db).set("site:identity", {
+			type: "Organization",
+			links: [{ id: "github", platform: "github", value: "alice", sameAs: true, relMe: false }],
+		});
+		reset();
+
+		const social = await getSiteSettingWithDb("social", db);
+
+		expect(social).toEqual({ github: "alice" });
+		expect(queries).toHaveLength(1);
+	});
+
 	it("refreshes settings changed by another isolate after 30 seconds", async () => {
 		const { db, queries, reset } = await setupCountingDb();
 		const now = Date.now();
