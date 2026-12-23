@@ -77,7 +77,7 @@ const CUSTOM_DOMAINS_PER_ZONE = 100;
 const MIGRATION_REQUESTS = 600;
 const MIN_MIGRATION_REQUESTS = 20;
 /** Wrangler sends its own requests during a deploy, with the same token. */
-const DEPLOY_REQUESTS = 50;
+const DEPLOY_REQUESTS = 30;
 const CRON_LIMIT_PATTERN = /cron trigger|schedule/i;
 const LIMIT_PATTERN = /limit|exceed|maximum|too many/i;
 // Only phrasings that name the API's rate limit: a bare 429, 971 or "rate limit" also
@@ -557,7 +557,13 @@ class CloudflareProvider implements FleetProvider {
 			path: `${this.#account}/workers/domains`,
 			query: { hostname: site.names.domain, service: site.names.deployment },
 		});
-		return records(result).flatMap((domain) => text(domain.id) ?? []);
+		// `detachDomain` deletes every record listed here, so the API's filter isn't enough.
+		return records(result)
+			.filter(
+				(domain) =>
+					domain.hostname === site.names.domain && domain.service === site.names.deployment,
+			)
+			.flatMap((domain) => text(domain.id) ?? []);
 	}
 
 	async #schedules(site: SiteSpec): Promise<string[] | undefined> {
@@ -901,13 +907,15 @@ class CloudflareProvider implements FleetProvider {
 		const secretsPath = join(secretsDir, `.secrets-${randomUUID()}.json`);
 		// Outside a terminal, cf stops when the Worker was last changed through the
 		// API, which the schedule and domain steps may count as, unless it gets --force.
+		// Wrangler takes CLOUDFLARE_ENV, also from the project's `.env`, as an environment
+		// that deploys another Worker, unless --env names the config's top level.
 		const args = prebuilt
 			? ["deploy", "--prebuilt", "--no-provision", "--force"]
-			: ["deploy", "--config", configPath];
+			: ["deploy", "--config", configPath, "--env", ""];
 		if (hasSecrets) args.push("--secrets-file", secretsPath);
 		if (this.#run.dryRun) {
 			this.#run.log(
-				`${tool} ${args.join(" ")}${hasSecrets ? `  (secrets: ${Object.keys(secrets).join(", ")})` : ""}`,
+				`${tool} ${args.map((arg) => (arg === "" ? '""' : arg)).join(" ")}${hasSecrets ? `  (secrets: ${Object.keys(secrets).join(", ")})` : ""}`,
 			);
 			return { deploymentId: "<deployment id>" };
 		}
@@ -932,10 +940,15 @@ class CloudflareProvider implements FleetProvider {
 			if (hasSecrets) {
 				await writeFile(secretsPath, JSON.stringify(secrets), { mode: 0o600, flag: "wx" });
 			}
+			// Wrangler deploys to the Worker that WRANGLER_CI_OVERRIDE_NAME names, and fails
+			// when it is empty. A global API key with its email would win over the token.
+			const { WRANGLER_CI_OVERRIDE_NAME: _ciWorker, ...processEnv } = this.#run.processEnv;
 			const env = {
-				...this.#run.processEnv,
+				...processEnv,
 				[TOKEN_ENV]: this.#token,
 				CLOUDFLARE_ACCOUNT_ID: this.#options.accountId,
+				CLOUDFLARE_API_KEY: "",
+				CLOUDFLARE_EMAIL: "",
 			};
 			if (prebuilt) {
 				await this.#dependencies.runCf({
