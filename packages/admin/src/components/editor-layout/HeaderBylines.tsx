@@ -97,7 +97,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 					plan: (name, known) =>
 						known.some(({ label, slug = "" }) => isSameByline({ displayName: label, slug }, name))
 							? null
-							: { label: t`Create “${name}”`, names: [name] },
+							: { names: [name] },
 					openForm: (name) =>
 						new Promise((resolve) => {
 							createdRef.current = resolve;

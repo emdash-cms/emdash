@@ -156,9 +156,8 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 						ids: added.map((term) => term.id),
 					};
 				}
-				const [name] = names;
-				if (name === undefined) return null;
-				return { label: grouped ? t`Create “${name}” in ${place}` : t`Create “${name}”`, names };
+				if (names.length === 0) return null;
+				return { label: grouped ? t`Create “${names[0]!}” in ${place}` : undefined, names };
 			},
 			create: (name, wanted) => entryTerms[index]!.create([name], { wanted }),
 		};

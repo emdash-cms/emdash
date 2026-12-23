@@ -449,7 +449,7 @@ function TaxonomyTermPicker({
 								onClick={handleCreate}
 							>
 								<span className="line-clamp-2 min-w-0 wrap-anywhere">
-									<bdi>{t`Create “${trimmedInput}”`}</bdi>
+									<bdi>{t`Create “${input.trim()}”`}</bdi>
 								</span>
 								<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
 							</Button>

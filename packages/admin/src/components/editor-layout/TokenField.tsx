@@ -91,8 +91,8 @@ export interface TokenForm extends TokenPlace {
 }
 
 export interface TokenCreatePlan {
-	/** `Create “x”`. */
-	label: string;
+	/** What the row says when that's more than `Create “x”`, with the first of `names`. */
+	label?: string;
 	/** The names to create, each on its own. */
 	names: string[];
 	/** Options the query names as well, which are only chosen. */
@@ -540,6 +540,9 @@ function EditableTokens({
 	const creation =
 		needle && settled && !isBeingAdded ? creationOf(needle, options, shownGroup) : null;
 	const creates = creation !== null;
+	const createLabel = creation
+		? (creation.plan.label ?? t`Create “${creation.plan.names[0]!}”`)
+		: undefined;
 	const rowGroups = React.useMemo(() => {
 		if (resetting) return [];
 		const byGroup = new Map<string, RowGroup>();
@@ -1120,12 +1123,12 @@ function EditableTokens({
 									<ComboboxPrimitive.Group items={createGroup.items} className="shrink-0">
 										<ComboboxPrimitive.Item
 											value={CREATE}
-											title={creation.plan.label}
+											title={createLabel}
 											className={cn(LAYER_MENU_ACTION, "cursor-pointer select-none")}
 											onPointerLeave={keepHighlight}
 										>
 											<span className="line-clamp-2 min-w-0 wrap-anywhere">
-												<bdi>{creation.plan.label}</bdi>
+												<bdi>{createLabel}</bdi>
 											</span>
 											<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
 										</ComboboxPrimitive.Item>
