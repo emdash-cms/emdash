@@ -558,7 +558,7 @@ Create a [fine-grained personal access token](https://docs.github.com/en/authent
 - [Token for `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read)
 - [Token for `provision` and `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read&administration=write&workflows=write)
 
-In the form, set **Resource owner** to the account or organization that owns the repositories, choose the repositories under **Repository access**, and compare the permissions with the following table:
+In the form, set **Resource owner** to the account or organization that owns the repositories, and choose the repositories under **Repository access**. A repository that `provision` creates doesn't exist yet, so you can't select it: **All repositories** covers it. When no template holds workflow files, take **Workflows** out. Then compare the permissions with the following table:
 
 | Use                                           | Permission                                           |
 | --------------------------------------------- | ---------------------------------------------------- |

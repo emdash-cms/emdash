@@ -183,7 +183,7 @@ corner   1.6.0    -       7b61d0aa    yes        200   no token
 harbour  -        -       -           no         -     no answer from https://harbour.example.com: ENOTFOUND
 ```
 
-- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID or none it can show, which `NOTE` then says. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
+- `VERSION` and `DEPLOYMENT` come from the site's `/_emdash/api/health` route, which needs no token. `DEPLOYMENT` is `-` for a site that reports no deployment ID, and for one whose ID can't be shown, which `NOTE` then says. A site on Cloudflare reports its Worker version ID once the Worker has a version metadata binding named `CF_VERSION_METADATA`, and a site on another platform reports the `EMDASH_DEPLOYMENT_ID` environment variable. A Worker version ID is cut to its first eight characters.
 - `LATEST` is the newest EmDash release the site knows of. It needs a token, see [Credentials](#credentials).
 - `REACHABLE` says whether the site answered, and `HTTP` is the status of that answer. An answer that breaks off counts as none.
 - `NOTE` says why a value is missing. It names a variable or a stored header that can't be used, never its value.
