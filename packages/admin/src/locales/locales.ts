@@ -219,6 +219,13 @@ export const LOCALES: LocaleDefinition[] = [
 		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/lt").then((m) => m.lt),
 	},
+	// Macedonian
+	{
+		code: "mk",
+		label: "Македонски",
+		enabled: false,
+		dateLocale: () => import("react-day-picker/locale/mk").then((m) => m.mk),
+	},
 	// Norwegian Bokmål
 	{
 		code: "nb",
