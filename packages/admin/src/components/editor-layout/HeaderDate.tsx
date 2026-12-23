@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 
 import { useRoomOperations } from "../../lib/co-editing/operations.js";
 import { formatPublishingInstant } from "../../lib/publishing-datetime.js";
-import { cn, isolate } from "../../lib/utils.js";
+import { cn, formatDate, isolate } from "../../lib/utils.js";
 import { PublicationDateDialog } from "../PublishingDateTimeEditor.js";
 
 export interface HeaderDateProps {
@@ -38,7 +38,7 @@ export function HeaderDate({
 	const { blocked } = useRoomOperations();
 
 	if (publishedAt) {
-		const date = i18n.date(publishedAt, { dateStyle: "medium" });
+		const date = formatDate(publishedAt, i18n.locale, { dateStyle: "medium" }) || t`Unknown date`;
 		return onPublishedAtChange ? (
 			<div data-emdash-outside="publishedAt" className="contents">
 				<PublicationDateDialog
@@ -64,9 +64,11 @@ export function HeaderDate({
 		);
 	}
 
-	const state = scheduledAt
-		? t`Scheduled for ${isolate(formatPublishingInstant(scheduledAt, i18n.locale))}`
-		: t`Not published yet`;
+	let state = t`Not published yet`;
+	if (scheduledAt) {
+		const when = formatPublishingInstant(scheduledAt, i18n.locale);
+		state = when ? t`Scheduled for ${isolate(when)}` : t`Scheduled for an unknown date`;
+	}
 	const text = <bdi>{state}</bdi>;
 	if (!onOpenSchedule) return text;
 	// One button whether or not there's a schedule, so focus comes back to it once one is saved.

@@ -94,6 +94,36 @@ describe("HeaderDate", () => {
 		await expect.element(published.getByText("Jan 5, 2027", { exact: true })).toBeVisible();
 	});
 
+	it("reads a stored date without a time zone as UTC, as the settings panel does", async () => {
+		const screen = await show({ publishedAt: "2025-01-15 02:00:00" });
+		await expect.element(screen.getByText("Jan 14, 2025", { exact: true })).toBeVisible();
+	});
+
+	it("says a date that can't be read is unknown, and lets it be replaced", async () => {
+		const onPublishedAtChange = vi.fn();
+		const screen = await show({ publishedAt: "last week", onPublishedAtChange });
+		await screen.getByRole("button", { name: /^Change publication date: .*Unknown date/ }).click();
+		const dialog = screen.getByRole("dialog", { name: "Change publication date" });
+		await dialog.getByRole("button", { name: / 15th/ }).click();
+		await dialog.getByRole("textbox", { name: "Hour" }).fill("09");
+		await dialog.getByRole("textbox", { name: "Minute" }).fill("30");
+		await userEvent.keyboard("{Enter}");
+		const now = new Date();
+		await vi.waitFor(() => expect(onPublishedAtChange).toHaveBeenCalledOnce());
+		expect(onPublishedAtChange).toHaveBeenCalledWith(
+			new Date(now.getFullYear(), now.getMonth(), 15, 9, 30).toISOString(),
+		);
+	});
+
+	it("still opens a schedule whose date can't be read", async () => {
+		const onOpenSchedule = vi.fn();
+		const screen = await show({ scheduledAt: "next week", onOpenSchedule });
+		await screen
+			.getByRole("button", { name: /^Change schedule: .*Scheduled for an unknown date/ })
+			.click();
+		expect(onOpenSchedule).toHaveBeenCalledOnce();
+	});
+
 	it("keeps an Arabic schedule's parts in order in a header that reads left to right", async () => {
 		i18n.loadAndActivate({ locale: "ar", messages: {} });
 		onTestFinished(() => i18n.loadAndActivate({ locale: "en", messages: {} }));
