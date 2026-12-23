@@ -724,9 +724,9 @@ function EditableTokens({
 	};
 
 	const leadOf = (option: TokenOption) => renderLead?.(option);
-	const details = tellApart(tokens, groups);
+	const chipDetails = tellApart(tokens, groups);
 	const nameOf = ({ id, label: name }: TokenOption) => {
-		const detail = details.get(id);
+		const detail = chipDetails.get(id);
 		return detail ? t`${name} (${detail})` : name;
 	};
 	const empty = tokens.length === 0 && automatic.length === 0 && pending.length === 0;
