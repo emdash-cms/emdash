@@ -536,7 +536,9 @@ Implementation splits into pull requests that each work without the ones after t
 1. **Layouts.** The model and API: the migration, the resolver, validation, the update and get endpoints, the manifest, MCP, the CLI command, seeds, export, transfer, the skills and the reference docs. The editor: the field frame, the reveal operation, the header, the page, the panel sections, validation order, the revision view, and the personal sidebar rules. The blog, starter and portfolio seeds declare their headers.
 2. **Content Types.** The three areas, header parts, groups, dragging and the Show in menu.
 3. **Settings panel tabs.** The Details, Outline, SEO and Revisions tabs, in the admin alone.
-4. **Header editing.** Terms, bylines and the date edited in the header, in the admin alone. Until it merges, the header links them to their settings panel sections and hides the empty ones.
+4. **Pickers.** The menu that the header's terms and bylines use, and the settings panel's term and byline pickers in the same style.
+5. **Terms in the header.** Terms chosen, created and removed in the header, on a new entry too. Until it merges, the header links the terms to the Taxonomies section and hides an empty line.
+6. **Bylines and date in the header.** Both edited in the header, and the keyboard moving between the header and the body. Until it merges, the header links them to their settings panel controls and hides the empty ones.
 
 A behavior-preserving refactor that extracts the field frame from `ContentEditor.tsx` can merge before this RFC is accepted.
 
