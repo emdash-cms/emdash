@@ -153,7 +153,7 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 
 		const response = await page.request.post("/_emdash/api/plugins/marketplace-test/events-list", {
 			headers: { "X-EmDash-Request": "1" },
-			data: {},
+			data: { types: ["media-uploaded"] },
 		});
 		const body = (await response.json()) as {
 			data: { events: { items: Array<{ data: Record<string, unknown> }> } };
@@ -171,7 +171,8 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 		request,
 		serverInfo,
 	}) => {
-		const authorName = `Sandbox commenter ${crypto.randomUUID()}`;
+		const commenter = crypto.randomUUID();
+		const authorName = `Sandbox commenter ${commenter}`;
 		const comment = await request.post(
 			`${serverInfo.baseUrl}/_emdash/api/comments/posts/${serverInfo.contentIds.posts[0]}`,
 			{
@@ -179,7 +180,8 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 				data: {
 					body: "Created to cross the sandbox hook pipeline",
 					authorName,
-					authorEmail: "sandbox-comment@example.test",
+					// Moderation lets a known commenter through, which would fail a retry.
+					authorEmail: `${commenter}@example.test`,
 				},
 			},
 		);
@@ -210,23 +212,22 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 			page.getByText("Test email sent to recipient@example.test", { exact: true }),
 		).toBeVisible();
 
+		const types = [
+			"comment-before-create",
+			"comment-created",
+			"comment-moderated",
+			"email-before-send",
+			"email-deliver",
+			"email-after-send",
+		];
 		const response = await page.request.post("/_emdash/api/plugins/marketplace-test/events-list", {
 			headers: { "X-EmDash-Request": "1" },
-			data: {},
+			data: { types },
 		});
 		const body = (await response.json()) as {
 			data: { events: { items: Array<{ data: Record<string, unknown> }> } };
 		};
 		const eventTypes = body.data.events.items.map((item) => item.data.type);
-		expect(eventTypes).toEqual(
-			expect.arrayContaining([
-				"comment-before-create",
-				"comment-created",
-				"comment-moderated",
-				"email-before-send",
-				"email-deliver",
-				"email-after-send",
-			]),
-		);
+		expect(eventTypes).toEqual(expect.arrayContaining(types));
 	});
 });

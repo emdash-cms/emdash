@@ -127,6 +127,10 @@ function redirectUpdateInput(value: unknown): RedirectUpdateProbeInput {
 	};
 }
 
+function isStringList(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 async function record(
 	ctx: PluginContext,
 	collection: string,
@@ -1209,18 +1213,16 @@ const plugin: SandboxedPlugin = {
 		},
 		"events-list": {
 			handler: async (route, ctx) => {
-				const ids =
-					typeof route.input === "object" && route.input !== null && "ids" in route.input
-						? route.input.ids
-						: undefined;
-				if (Array.isArray(ids) && ids.every((id) => typeof id === "string")) {
-					const found = await ctx.storage.events.getMany(ids);
+				const input: Record<string, unknown> = isRecord(route.input) ? route.input : {};
+				if (isStringList(input.ids)) {
+					const found = await ctx.storage.events.getMany(input.ids);
 					return {
 						events: { items: Array.from(found, ([id, data]) => ({ id, data })) },
 					};
 				}
+				const where = isStringList(input.types) ? { type: { in: input.types } } : undefined;
 				return {
-					events: await ctx.storage.events.query({ limit: 100 }),
+					events: await ctx.storage.events.query({ where, limit: 100 }),
 					lifecycle: await ctx.storage.lifecycle.query({ limit: 100 }),
 				};
 			},
