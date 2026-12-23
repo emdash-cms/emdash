@@ -2,7 +2,7 @@ import { Button, DatePicker, Input, LayerDialog, Select, Text } from "@cloudflar
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { Globe, PencilSimple } from "@phosphor-icons/react";
+import { CalendarX, Globe, PencilSimple } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { guardUnsavedInput } from "../lib/dialog-form.js";
@@ -319,6 +319,8 @@ export interface PublishingScheduleDialogProps {
 	isPending?: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSchedule?: (scheduledAt: string) => void | Promise<void>;
+	/** Offers to remove an existing schedule. Omitted when the person can't. */
+	onUnschedule?: () => void | Promise<void>;
 }
 
 interface PublishingDateTimeDialogContentProps {
@@ -327,6 +329,8 @@ interface PublishingDateTimeDialogContentProps {
 	date: Date | undefined;
 	time: string;
 	pending: boolean;
+	/** What the dialog waits for, when it isn't its own save. */
+	removing?: boolean;
 	restrictToFuture?: boolean;
 	dateAriaLabel: string;
 	invalid: { reason: PublishingDateTimeError } | null;
@@ -336,6 +340,24 @@ interface PublishingDateTimeDialogContentProps {
 	onDateChange: (date: Date | undefined) => void;
 	onTimeChange: (time: string) => void;
 	onSubmit: () => void;
+	onRemove?: () => void;
+}
+
+/**
+ * Starts the dialog that holds `form` on the calendar's chosen day, or on today when there is none.
+ * Focusing the day while the popup mounts would make Base UI return focus to it on close instead of
+ * the opener, so this waits for Base UI to focus the popup itself.
+ */
+function startOnChosenDay(form: HTMLFormElement | null) {
+	const popup = form?.closest<HTMLElement>('[role="dialog"]');
+	if (!popup) return;
+	const focusDay = (event: FocusEvent) => {
+		popup.removeEventListener("focusin", focusDay);
+		if (event.target !== popup) return;
+		popup.querySelector<HTMLElement>('[role="grid"] button[tabindex="0"]')?.focus();
+	};
+	popup.addEventListener("focusin", focusDay);
+	return () => popup.removeEventListener("focusin", focusDay);
 }
 
 function PublishingDateTimeDialogContent({
@@ -344,6 +366,7 @@ function PublishingDateTimeDialogContent({
 	date,
 	time,
 	pending,
+	removing = false,
 	restrictToFuture,
 	dateAriaLabel,
 	invalid,
@@ -353,9 +376,23 @@ function PublishingDateTimeDialogContent({
 	onDateChange,
 	onTimeChange,
 	onSubmit,
+	onRemove,
 }: PublishingDateTimeDialogContentProps) {
 	const { t } = useLingui();
 	const formId = React.useId();
+	const removeRef = React.useRef<HTMLButtonElement>(null);
+	const waitedForRef = React.useRef<"save" | "remove">("save");
+	React.useEffect(() => {
+		if (pending) waitedForRef.current = removing ? "remove" : "save";
+		if (pending || !errorMessage) return;
+		// The button was disabled while its request ran, so the focus went to the popup.
+		const button =
+			waitedForRef.current === "remove"
+				? removeRef.current
+				: document.querySelector<HTMLButtonElement>(`button[form="${CSS.escape(formId)}"]`);
+		button?.focus();
+	}, [pending, removing, errorMessage, formId]);
+
 	const handleSubmit = (event: React.FormEvent) => {
 		event.preventDefault();
 		event.stopPropagation();
@@ -367,7 +404,7 @@ function PublishingDateTimeDialogContent({
 			<LayerDialog.Title>{title}</LayerDialog.Title>
 			<LayerDialog.Description>{description}</LayerDialog.Description>
 			<LayerDialog.Body>
-				<form id={formId} onSubmit={handleSubmit} noValidate>
+				<form ref={startOnChosenDay} id={formId} onSubmit={handleSubmit} noValidate>
 					<PublishingDateTimeFields
 						date={date}
 						time={time}
@@ -378,6 +415,20 @@ function PublishingDateTimeDialogContent({
 						onDateChange={onDateChange}
 						onTimeChange={onTimeChange}
 					/>
+					{onRemove && (
+						<Button
+							ref={removeRef}
+							type="button"
+							variant="ghost"
+							className="relative -mx-2 mt-3 gap-2 px-2 font-normal text-kumo-subtle not-disabled:hover:text-kumo-danger pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0"
+							icon={<CalendarX className="size-4" aria-hidden="true" />}
+							loading={removing}
+							disabled={pending}
+							onClick={onRemove}
+						>
+							{t`Remove schedule`}
+						</Button>
+					)}
 					<DialogError message={errorMessage} className="mt-4" />
 				</form>
 			</LayerDialog.Body>
@@ -385,7 +436,7 @@ function PublishingDateTimeDialogContent({
 				<LayerDialog.Action
 					type="submit"
 					form={formId}
-					loading={pending}
+					loading={pending && !removing}
 					onClick={(event) => {
 						event.preventDefault();
 						onSubmit();
@@ -424,6 +475,7 @@ export function PublishingScheduleDialog({
 	isPending,
 	onOpenChange,
 	onSchedule,
+	onUnschedule,
 }: PublishingScheduleDialogProps) {
 	const { t } = useLingui();
 	const [openedWith, setOpenedWith] = React.useState(() => scheduleFields(scheduledAt));
@@ -431,13 +483,19 @@ export function PublishingScheduleDialog({
 	const [time, setTime] = React.useState(openedWith.time);
 	const [invalid, setInvalid] = React.useState<{ reason: PublishingDateTimeError } | null>(null);
 	const [mutationError, setMutationError] = React.useState<unknown>(null);
-	const [submitting, setSubmitting] = React.useState(false);
+	const [submitting, setSubmitting] = React.useState<"save" | "remove" | null>(null);
 	const generationRef = React.useRef(0);
 	const contextRef = React.useRef(entryKey);
 	const activeSubmissionRef = React.useRef<{ entryKey: string; generation: number } | null>(null);
 	contextRef.current = entryKey;
 	const pending = Boolean(isPending || submitting);
-	const isEditing = Boolean(scheduledAt);
+	// What the dialog opened for, kept while it fades out after a save has given or taken the schedule.
+	const [isEditing, setIsEditing] = React.useState(Boolean(scheduledAt));
+	const [wasOpen, setWasOpen] = React.useState(open);
+	if (open !== wasOpen) {
+		setWasOpen(open);
+		if (open) setIsEditing(Boolean(scheduledAt));
+	}
 
 	const reset = React.useCallback(() => {
 		const next = scheduleFields(scheduledAt);
@@ -451,7 +509,7 @@ export function PublishingScheduleDialog({
 	React.useEffect(() => {
 		generationRef.current++;
 		activeSubmissionRef.current = null;
-		setSubmitting(false);
+		setSubmitting(null);
 		reset();
 	}, [entryKey, reset]);
 
@@ -472,23 +530,15 @@ export function PublishingScheduleDialog({
 		onOpenChange(nextOpen);
 	};
 
-	const submit = async () => {
-		if (!onSchedule || pending || activeSubmissionRef.current?.entryKey === entryKey) return;
-		const result = serializeFuturePublishingDateTime(date, time);
-		if (!result.success) {
-			setMutationError(null);
-			setInvalid({ reason: result.error });
-			return;
-		}
-		if (isEditing && publishingFieldsMatchInstant(scheduledAt, date, time)) return;
-
+	const run = async (kind: "save" | "remove", action: () => void | Promise<void>) => {
+		if (pending || activeSubmissionRef.current?.entryKey === entryKey) return;
 		clearError();
 		const generation = ++generationRef.current;
 		const submission = { entryKey, generation };
 		activeSubmissionRef.current = submission;
-		setSubmitting(true);
+		setSubmitting(kind);
 		try {
-			await onSchedule(result.value);
+			await action();
 			if (contextRef.current === entryKey && generationRef.current === generation) {
 				reset();
 				onOpenChange(false);
@@ -500,9 +550,22 @@ export function PublishingScheduleDialog({
 		} finally {
 			if (activeSubmissionRef.current === submission) activeSubmissionRef.current = null;
 			if (contextRef.current === entryKey && generationRef.current === generation) {
-				setSubmitting(false);
+				setSubmitting(null);
 			}
 		}
+	};
+
+	const submit = () => {
+		if (!onSchedule || pending) return;
+		const result = serializeFuturePublishingDateTime(date, time);
+		if (!result.success) {
+			setMutationError(null);
+			setInvalid({ reason: result.error });
+			return;
+		}
+		if (isEditing && publishingFieldsMatchInstant(scheduledAt, date, time)) return;
+
+		void run("save", () => onSchedule(result.value));
 	};
 	const title = isEditing
 		? t`Change schedule`
@@ -527,6 +590,7 @@ export function PublishingScheduleDialog({
 				date={date}
 				time={time}
 				pending={pending}
+				removing={submitting === "remove"}
 				restrictToFuture
 				dateAriaLabel={t`Schedule date`}
 				invalid={invalid}
@@ -541,7 +605,8 @@ export function PublishingScheduleDialog({
 					setTime(nextTime);
 					clearError();
 				}}
-				onSubmit={() => void submit()}
+				onSubmit={submit}
+				onRemove={isEditing && onUnschedule ? () => void run("remove", onUnschedule) : undefined}
 			/>
 		</LayerDialog.Root>
 	);

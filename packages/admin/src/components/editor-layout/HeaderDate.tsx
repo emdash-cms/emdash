@@ -2,6 +2,7 @@ import { Button } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 
 import { useRoomOperations } from "../../lib/co-editing/operations.js";
+import { formatPublishingInstant } from "../../lib/publishing-datetime.js";
 import { isolate } from "../../lib/utils.js";
 import { PublicationDateDialog } from "../PublishingDateTimeEditor.js";
 
@@ -23,7 +24,7 @@ const DATE_BUTTON =
 
 /**
  * When the page says it was published, changed where it shows: the publication date, or the
- * schedule until there is one.
+ * schedule until there is one. The page shows only the day, so only a schedule shows its time.
  */
 export function HeaderDate({
 	entryKey,
@@ -35,10 +36,9 @@ export function HeaderDate({
 }: HeaderDateProps) {
 	const { t, i18n } = useLingui();
 	const { blocked } = useRoomOperations();
-	const format = (value: string) => i18n.date(value, { dateStyle: "medium" });
 
 	if (publishedAt) {
-		const date = format(publishedAt);
+		const date = i18n.date(publishedAt, { dateStyle: "medium" });
 		return onPublishedAtChange ? (
 			<div data-emdash-outside="publishedAt" className="contents">
 				<PublicationDateDialog
@@ -64,7 +64,9 @@ export function HeaderDate({
 		);
 	}
 
-	const state = scheduledAt ? t`Scheduled for ${format(scheduledAt)}` : t`Not published yet`;
+	const state = scheduledAt
+		? t`Scheduled for ${isolate(formatPublishingInstant(scheduledAt, i18n.locale))}`
+		: t`Not published yet`;
 	const text = <bdi>{state}</bdi>;
 	if (!onOpenSchedule) return text;
 	// One button whether or not there's a schedule, so focus comes back to it once one is saved.
@@ -81,7 +83,11 @@ export function HeaderDate({
 			}
 			aria-haspopup="dialog"
 			disabled={blocked}
-			onClick={onOpenSchedule}
+			onClick={(event) => {
+				// Safari doesn't focus a clicked button, and the dialog gives focus back to what had it.
+				event.currentTarget.focus();
+				onOpenSchedule();
+			}}
 		>
 			{text}
 		</Button>
