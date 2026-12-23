@@ -6,7 +6,7 @@ import type { BylineCreditInput, BylineSummary } from "../../lib/api";
 import { type BylineDirectory, useBylineSearch } from "../../lib/byline-directory.js";
 import { BylineFormDialog, type BylineFormValues, isSameByline } from "../BylineFormDialog.js";
 import { BylineAvatar } from "../ContentBylines.js";
-import { type TokenCreate, TokenField, type TokenOption } from "./TokenField.js";
+import { TokenField, type TokenForm, type TokenOption } from "./TokenField.js";
 
 /** The page of bylines the editor loads holds this many, so a full one may leave some out. */
 const BYLINE_PAGE_SIZE = 100;
@@ -48,7 +48,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 	onQuickCreate,
 	onOpenSettings,
 }: HeaderBylinesProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const [query, setQuery] = React.useState("");
 	const [formOpen, setFormOpen] = React.useState(false);
 	const [newName, setNewName] = React.useState("");
@@ -57,10 +57,23 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 	const searched = searching && search.status === "idle";
 	const optionsFailed = !searching && onRetry !== undefined;
 	const listed = searched ? search.results : options;
+	const rows = React.useMemo(() => {
+		const { compare } = new Intl.Collator(i18n.locale);
+		return listed.map(toOption).toSorted((a, b) => compare(a.label, b.label));
+	}, [i18n.locale, listed]);
+
+	/** Everyone found for a name typed before the search had its answer. */
+	const foundRef = React.useRef(new Map<string, BylineSummary>());
+	const find = async (name: string) => {
+		const found = await search.find(name);
+		for (const byline of found) foundRef.current.set(byline.id, byline);
+		return found.map(toOption);
+	};
 
 	const bylineOf = (id: string) =>
 		directory.get(id) ??
 		listed.find((byline) => byline.id === id) ??
+		foundRef.current.get(id) ??
 		(inferred?.id === id ? inferred : undefined);
 
 	/** Everyone credited here so far, so someone who comes back has their role again. */
@@ -78,21 +91,20 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 
 	/** Hands the byline the form creates to the menu's row that opened it. */
 	const createdRef = React.useRef((_id: string) => {});
-	const create: TokenCreate[] = onQuickCreate
+	const create: TokenForm[] = onQuickCreate
 		? [
 				{
 					id: "byline",
-					plan: (name) =>
-						listed.some((byline) => isSameByline(byline, name))
+					plan: (name, known) =>
+						known.some(({ label, slug = "" }) => isSameByline({ displayName: label, slug }, name))
 							? null
 							: { label: t`Create “${name}”`, names: [name] },
-					create: (name) =>
+					openForm: (name) =>
 						new Promise((resolve) => {
 							createdRef.current = resolve;
 							setNewName(name);
 							setFormOpen(true);
 						}),
-					inDialog: true,
 				},
 			]
 		: [];
@@ -107,17 +119,18 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 					const byline = directory.get(bylineId);
 					return byline ? toOption(byline) : { id: bylineId, label: t`Unknown byline` };
 				})}
-				locked={
+				automatic={
 					credits.length === 0 && inferred
 						? [
 								{
 									...toOption(inferred),
-									note: t`Automatic, from the entry's owner. Choosing a byline replaces it.`,
+									note: t`Automatic, from the entry's owner. Once you add another byline, you can remove this one.`,
 								},
 							]
 						: undefined
 				}
-				options={listed.map(toOption)}
+				options={rows}
+				find={find}
 				loading={loading}
 				search={{
 					query,

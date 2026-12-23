@@ -500,7 +500,7 @@ function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
 
 	const createTerms = useMutation({
 		mutationFn: ({ names, matched }: { names: string[]; matched: TaxonomyTerm[] }) =>
-			entryTerms.create(names, matched),
+			entryTerms.create(names, { matched }),
 	});
 	const createTranslation = useMutation({
 		mutationFn: (assignment: UnresolvedAssignment) => entryTerms.translate(assignment),

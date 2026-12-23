@@ -65,14 +65,21 @@ export interface EntryTerms {
 	readonly loaded: boolean;
 }
 
+export interface CreateTermsOptions {
+	/** Terms to choose together with the new ones. */
+	matched?: readonly TaxonomyTerm[];
+	/** Asked about each new term once it exists. One that's no longer wanted isn't chosen. */
+	wanted?: (id: string) => boolean;
+}
+
 export interface EntryTermsActions {
 	/** Adds and removes terms. An entry that exists saves the change at once. */
 	change: (change: { add?: readonly TaxonomyTerm[]; remove?: readonly string[] }) => void;
 	/**
-	 * Creates a term per name in the entry's locale, and chooses them together with `matched`.
-	 * Rejects when a name couldn't be created, once the others are chosen.
+	 * Creates a term per name in the entry's locale and chooses them. Rejects when a name couldn't be
+	 * created, once the others are chosen.
 	 */
-	create: (names: readonly string[], matched?: readonly TaxonomyTerm[]) => Promise<void>;
+	create: (names: readonly string[], options?: CreateTermsOptions) => Promise<void>;
 	/** Gives an assignment this locale can't show a term in it. */
 	translate: (assignment: UnresolvedAssignment) => Promise<void>;
 }
@@ -217,8 +224,8 @@ class EntryTermsStore implements EntryTermsActions {
 		if (this.#entry.entryId) this.#saver.change(before);
 	};
 
-	readonly create: EntryTermsActions["create"] = async (names, matched = NO_TERMS) => {
-		const creating = this.#create(names, matched);
+	readonly create: EntryTermsActions["create"] = async (names, options = {}) => {
+		const creating = this.#create(names, options);
 		const settled = creating.catch(() => undefined);
 		this.#creating.add(settled);
 		this.#reports.unsentChanged();
@@ -230,7 +237,10 @@ class EntryTermsStore implements EntryTermsActions {
 		}
 	};
 
-	async #create(names: readonly string[], matched: readonly TaxonomyTerm[]): Promise<void> {
+	async #create(
+		names: readonly string[],
+		{ matched = NO_TERMS, wanted = () => true }: CreateTermsOptions,
+	): Promise<void> {
 		const { taxonomy, entryLocale } = this.#entry;
 		const created: TaxonomyTerm[] = [];
 		const failed: string[] = [];
@@ -259,7 +269,7 @@ class EntryTermsStore implements EntryTermsActions {
 				queryKey: ["taxonomy-terms", taxonomy, entryLocale],
 			});
 		}
-		this.change({ add: [...matched, ...created] });
+		this.change({ add: [...matched, ...created.filter((term) => wanted(term.id))] });
 		if (failed.length === 0) return;
 		if (created.length === 0 && matched.length === 0 && firstError instanceof Error) {
 			throw firstError;

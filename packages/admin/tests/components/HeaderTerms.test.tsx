@@ -439,7 +439,7 @@ describe("HeaderTerms", () => {
 		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
 		await userEvent.keyboard("Epsilon{Enter}Zet");
 		release();
-		await expect.element(screen.getByRole("alert")).toHaveTextContent("Couldn’t create “Epsilon”");
+		await expect.element(screen.getByRole("alert")).toHaveTextContent("Couldn’t add “Epsilon”");
 		await userEvent.keyboard("a");
 		await expect.element(input).toHaveValue("Zeta");
 		await expect.element(screen.getByRole("alert")).toHaveTextContent("No Epsilon");
@@ -491,9 +491,30 @@ describe("HeaderTerms", () => {
 		release();
 
 		await vi.waitFor(() => expect(server.created).toHaveLength(1));
-		await vi.waitFor(() => expect(server.saves.at(-1)?.termIds).toEqual([]));
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(shownInHeader()).toEqual([]);
+		expect(server.saves).toEqual([]);
+
+		// The term is on the site by now, so it's chosen instead of created again.
+		await userEvent.keyboard(REDO);
+		await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Epsilon"]));
+		await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(1));
 		expect(server.requested).toEqual(["Epsilon"]);
+	});
+
+	it("leaves out a term taken back on its way, also when the chips are gone by then", async () => {
+		const server = serve();
+		const { held, release } = hold();
+		server.beforeCreate = () => held;
+		const screen = await render(<Editor panel={false} />);
+		await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		await userEvent.keyboard(`Epsilon{Enter}${UNDO}`);
+		await screen.rerender(<Editor panel={false} taxonomy="none" />);
+		release();
+		await vi.waitFor(() => expect(server.created).toHaveLength(1));
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(server.saves).toEqual([]);
 	});
 
 	describe("with Enter pressed before the terms arrive", () => {
@@ -537,12 +558,67 @@ describe("HeaderTerms", () => {
 			expect(chips(screen, "header")).toEqual([]);
 		});
 
-		it("forgets it when the text changes", async () => {
-			const { screen, input, release } = await typeAhead("Alpha{Enter}b");
+		it("adds each of the names typed one after another, in order", async () => {
+			const typed = "Zeta{Enter}alpha{Enter}Alpha{Enter}Bet";
+			const { screen, input, release, server } = await typeAhead(typed);
+			await expect.element(input).toHaveValue("Bet");
+			expect(shownInHeader()).toEqual(["Zeta", "alpha"]);
+			expect(server.requested).toEqual([]);
 			release();
-			await expect.element(screen.getByRole("option", { name: "Alphabet" })).toBeInTheDocument();
-			await expect.element(input).toHaveValue("Alphab");
-			expect(chips(screen, "header")).toEqual([]);
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Zeta", "Alpha"]));
+			expect(shownInHeader()).toEqual(["Zeta", "Alpha"]);
+			expect(server.requested).toEqual(["Zeta"]);
+			await expect.element(input).toHaveValue("Bet");
+			await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(2));
+		});
+
+		it("takes back the last one with Undo", async () => {
+			const { screen, release, server } = await typeAhead(`Zeta{Enter}Alpha{Enter}${UNDO}`);
+			expect(shownInHeader()).toEqual(["Zeta"]);
+			await userEvent.keyboard(`${UNDO}${REDO}`);
+			expect(shownInHeader()).toEqual(["Zeta"]);
+			release();
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Zeta"]));
+			await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(1));
+			await userEvent.keyboard(UNDO);
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual([]));
+			expect(server.requested).toEqual(["Zeta"]);
+		});
+
+		it("says which name it couldn't tell, and keeps the one being typed", async () => {
+			const { screen, input, release, server } = await typeAhead("Alph{Enter}Gam");
+			release();
+			await expect
+				.element(screen.getByRole("alert"))
+				.toHaveTextContent("Couldn’t add “Alph”Search for it again to choose what to add.");
+			await expect.element(input).toHaveValue("Gam");
+			expect(shownInHeader()).toEqual([]);
+			expect(server.requested).toEqual([]);
+		});
+
+		it("brings the name back when the terms can't be read", async () => {
+			const server = serve();
+			const failure = Promise.withResolvers<void>();
+			server.beforeList = failure.promise;
+			const screen = await render(<Editor panel={false} />);
+			const input = await openMenu(screen, "Add tag");
+			await userEvent.keyboard("Beta{Enter}");
+			expect(shownInHeader()).toEqual(["Beta"]);
+			failure.reject(new Error("Offline"));
+			await expect.element(screen.getByRole("button", { name: "Retry" })).toBeVisible();
+			await expect.element(input).toHaveValue("Beta");
+			expect(shownInHeader()).toEqual([]);
+			server.beforeList = undefined;
+			await screen.getByRole("button", { name: "Retry" }).click();
+			await expect.element(screen.getByRole("option", { name: "Beta" })).toBeVisible();
+		});
+
+		it("doesn't add it to another entry", async () => {
+			const { screen, release, server } = await typeAhead("Beta{Enter}");
+			await screen.rerender(<Editor panel={false} taxonomy="none" />);
+			release();
+			await expect.element(screen.getByText("Couldn’t add “Beta”")).toBeVisible();
+			expect(server.saves).toEqual([]);
 		});
 	});
 
@@ -557,9 +633,26 @@ describe("HeaderTerms", () => {
 
 		await expectChips(screen, ["Beta", "Epsilon"]);
 		expect(server.created).toEqual([{ taxonomy: "tag", label: "Epsilon" }]);
-		await expect.element(screen.getByRole("alert")).toHaveTextContent("Couldn’t create “Zeta”");
+		await expect.element(screen.getByRole("alert")).toHaveTextContent("Couldn’t add “Zeta”");
 		// What is left to do comes back to the search field to try again.
 		await expect.element(input).toHaveValue("Zeta");
+	});
+
+	it("takes back everything one Enter added with one Undo, and adds it again", async () => {
+		const server = serve({ assigned: { tag: [ALPHA!] } });
+		const screen = await render(<Editor panel={false} />);
+		await openMenu(screen, "Add tag");
+		await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+		await userEvent.keyboard("beta, Epsilon, Zeta{Enter}");
+		const all = ["Alpha", "Beta", "Epsilon", "Zeta"];
+		await vi.waitFor(() => expect(chips(screen, "header")).toEqual(all));
+		await userEvent.keyboard(UNDO);
+		await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Alpha"]));
+		await expect.element(screen.getByText("Removed Beta, Epsilon, and Zeta")).toBeInTheDocument();
+		await userEvent.keyboard(REDO);
+		await vi.waitFor(() => expect(chips(screen, "header")).toEqual(all));
+		await vi.waitFor(() => expect(server.assigned.tag?.map(({ label }) => label)).toEqual(all));
+		expect(server.requested).toEqual(["Epsilon", "Zeta"]);
 	});
 
 	it("tells terms with the same name in the same place apart", async () => {
@@ -577,11 +670,25 @@ describe("HeaderTerms", () => {
 				.getByRole("option")
 				.elements()
 				.map((row) => row.textContent);
-		await expect.poll(rows).toEqual(["Travel · travel", "Travel · travel-1", "Home", "Travel"]);
+		await expect.poll(rows).toEqual(["Traveltravel", "Traveltravel-1", "Home", "Travel"]);
 		await input.fill("trav");
 		await expect
 			.poll(rows)
-			.toEqual(["Travel · travel", "Travel · travel-1", "Travel · Home", "Create “trav”"]);
+			.toEqual(["Traveltravel", "Traveltravel-1", "Travel · Home", "Create “trav”"]);
+	});
+
+	it("says nothing was added once a failed save has taken the chip away", async () => {
+		const server = serve();
+		const { held, release } = hold();
+		server.beforeSave = () => held;
+		server.refuseSave = () => json({ code: "TERMS_SET_ERROR", message: "No room" }, 500);
+		const screen = await render(<Editor panel={false} />);
+		await openMenu(screen, "Add tag");
+		await screen.getByRole("option", { name: "Beta" }).click();
+		await expect.element(screen.getByText("Added Beta")).toBeInTheDocument();
+		release();
+		await expect.element(screen.getByText("No room")).toBeInTheDocument();
+		await expect.element(screen.getByText("Added Beta")).not.toBeInTheDocument();
 	});
 
 	it("doesn't offer to create a term without the permission", async () => {
@@ -673,6 +780,46 @@ describe("HeaderTerms", () => {
 				.element(screen.getByRole("option", { name: "Create “Travel” in Tags" }))
 				.toBeInTheDocument();
 			expect(screen.getByRole("option", { name: /^Create.*Categories$/ }).query()).toBeNull();
+		});
+
+		it("doesn't create a name in the next taxonomy while the first is still creating it", async () => {
+			const server = serve(site);
+			const { held, release } = hold();
+			server.beforeCreate = () => held;
+			const screen = await render(<Editor panel={false} />);
+			const input = await openMenu(screen, "Add category or tag");
+			await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
+			await userEvent.keyboard("Paris{Enter}Paris{Enter}");
+			await expect.element(input).toHaveValue("");
+			release();
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Paris"]));
+			expect(server.created).toEqual([{ taxonomy: "tag", label: "Paris" }]);
+			expect(shownInHeader()).toEqual(["Paris"]);
+		});
+
+		it("keeps a new term apart from one with the same name in the other taxonomy", async () => {
+			const travel = { ...term("Travel"), id: "category_travel" };
+			const server = serve({ ...site, terms: { ...site.terms, category: [travel] } });
+			const { held, release } = hold();
+			server.beforeCreate = () => held;
+			const screen = await render(<Editor panel={false} />);
+			const input = await openMenu(screen, "Add category or tag");
+			await input.fill("Travel");
+			await screen.getByRole("option", { name: "Create “Travel” in Tags" }).click();
+			await screen.getByRole("option", { name: "Travel" }).click();
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Travel"]));
+			// The new one is still on its way.
+			expect(shownInHeader()).toEqual(["Travel", "Travel"]);
+			release();
+			await vi.waitFor(() =>
+				expect(chips(screen, "header")).toEqual(["Travel (Categories)", "Travel (Tags)"]),
+			);
+			await vi.waitFor(() => expect(server.assigned.tag).toHaveLength(1));
+
+			await userEvent.keyboard(UNDO);
+			await vi.waitFor(() => expect(server.assigned.category).toHaveLength(0));
+			expect(chips(screen, "header")).toEqual(["Travel"]);
+			expect(server.assigned.tag).toHaveLength(1);
 		});
 	});
 

@@ -1,7 +1,8 @@
-// The changes made to a control's chips: what Undo takes back, and the values on their way to
-// being created.
+// The changes made to a control's chips: what Undo takes back, and the names on their way to
+// being values.
 
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { useStableCallback } from "../../lib/hooks.js";
 import { termExactMatches } from "../../lib/taxonomy-match.js";
@@ -15,18 +16,32 @@ interface Change {
 }
 
 /** A name on its way to being a value, shown as a chip until then. */
-interface Creation {
+interface Pending {
 	readonly key: number;
 	readonly name: string;
-	readonly place: TokenCreate;
-	sent: boolean;
-	/** Taken back before it arrived, so it goes away again when it does. */
+	/** Where it's created. Without one, it's looked up first. */
+	readonly place: TokenCreate | undefined;
+	/** Taken back before it arrived. */
 	dropped: boolean;
+	/** The new value's id, once it exists. */
+	id?: string;
 	/** Its arrival among the chips. */
-	change: Change | null;
+	change?: Change;
 }
 
-export type TokenCreation = Pick<Creation, "key" | "name" | "place">;
+export type PendingToken = Readonly<Pick<Pending, "key" | "name" | "place">>;
+
+/** What one action did, which one Undo takes back. */
+type Step = (Change | Pending)[];
+
+/** What one action adds. */
+export interface TokenAddition {
+	/** Values to choose. */
+	ids?: readonly string[];
+	/** Names to create in `place`, or to look up when there is none. */
+	names?: readonly string[];
+	place?: TokenCreate;
+}
 
 /** Puts `id` in `list` beside the neighbour it has in `like`: the one before it, if that's there. */
 export function placeLike(list: readonly string[], id: string, like: readonly string[]): string[] {
@@ -51,188 +66,261 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
+const labelsOf = (tokens: readonly TokenOption[]) => tokens.map((token) => token.label);
+
 export interface TokenChangesOptions {
 	tokens: readonly TokenOption[];
+	/** Values shown before the first one is chosen, which it joins. */
+	automatic: readonly string[];
 	onChange: (ids: string[]) => void;
-	/** After a change made here shows. Other people's changes stay quiet. */
+	/**
+	 * What a name turns out to add. It rejects with why it can't be told, which counts as a failure
+	 * to add it.
+	 */
+	lookUp: (name: string) => Promise<TokenAddition>;
+	/** After a change made here shows. */
 	onChanged: (change: { added: string[]; removed: string[] }) => void;
+	/** After a change made elsewhere shows, such as a failed save that took one back. */
+	onChangedElsewhere: () => void;
 	onMoved: (id: string, ids: readonly string[]) => void;
-	onCreating: (names: string[]) => void;
-	onCreateFailed: (creation: TokenCreation, error: unknown) => void;
+	onAdding: (names: string[]) => void;
+	onAddFailed: (pending: PendingToken, error: unknown) => void;
 }
 
 export function useTokenChanges({
 	tokens,
+	automatic,
 	onChange,
+	lookUp,
 	onChanged,
+	onChangedElsewhere,
 	onMoved,
-	onCreating,
-	onCreateFailed,
+	onAdding,
+	onAddFailed,
 }: TokenChangesOptions) {
 	const ids = React.useMemo(() => tokens.map((token) => token.id), [tokens]);
-	const [creating, setCreating] = React.useState<readonly TokenCreation[]>([]);
-	const historyRef = React.useRef({
-		done: [] as (Change | Creation)[],
-		undone: [] as (Change | Creation)[],
-	});
-	const queueRef = React.useRef<Creation[]>([]);
-	const runningRef = React.useRef<Creation | null>(null);
-	/** The creation whose value is expected among the chips. */
-	const awaitedRef = React.useRef<Creation | null>(null);
+	const [pending, setPending] = React.useState<readonly PendingToken[]>([]);
+	const historyRef = React.useRef({ done: [] as Step[], undone: [] as Step[] });
+	const queueRef = React.useRef<Pending[]>([]);
+	const runningRef = React.useRef<Pending | null>(null);
+	/** New values expected among the chips, by id. */
+	const arrivingRef = React.useRef(new Map<string, Pending>());
 	const lastKeyRef = React.useRef(0);
-	/** Whether the next change to show was made here. */
-	const localRef = React.useRef(false);
-	const failed = useStableCallback(onCreateFailed);
+	/** Set when the next change to show was made here, with the names it took back along the way. */
+	const localRef = React.useRef<{ dropped: string[] } | null>(null);
+	const failed = useStableCallback(onAddFailed);
+	const answerTo = useStableCallback(lookUp);
 
-	const show = (creation: Creation) => setCreating((shown) => [...shown, creation]);
-	const hide = (creation: Creation) =>
-		setCreating((shown) =>
-			shown.includes(creation) ? shown.filter((other) => other !== creation) : shown,
+	const hide = (entry: Pending) =>
+		setPending((shown) =>
+			shown.includes(entry) ? shown.filter((other) => other !== entry) : shown,
 		);
 
-	const shownRef = React.useRef(tokens);
+	const shownRef = React.useRef({ tokens, automatic });
 	React.useLayoutEffect(() => {
 		const before = shownRef.current;
-		shownRef.current = tokens;
-		if (before === tokens) return;
-		const had = new Set(before.map((token) => token.id));
-		const has = new Set(ids);
+		shownRef.current = { tokens, automatic };
+		if (
+			before.tokens === tokens ||
+			sameIds(
+				before.tokens.map(({ id }) => id),
+				ids,
+			)
+		)
+			return;
+		const local = localRef.current;
+		localRef.current = null;
+		const had = new Set([...before.automatic, ...before.tokens.map(({ id }) => id)]);
+		const has = new Set([...automatic, ...ids]);
 		const added = tokens.filter((token) => !had.has(token.id));
-		const removed = before.filter((token) => !has.has(token.id));
-		const awaited = awaitedRef.current;
-		const arrived = awaited && added.find((token) => termExactMatches(token, awaited.name));
-		if (awaited && arrived) {
-			awaitedRef.current = null;
-			awaited.change = { from: ids.filter((id) => id !== arrived.id), to: ids };
-			hide(awaited);
-			if (awaited.dropped) {
-				onChange([...awaited.change.from]);
-				return;
-			}
+		const removed = before.tokens.filter((token) => !has.has(token.id));
+		if (added.length + removed.length === 0) return;
+		let arrived = false;
+		for (const { id } of added) {
+			const entry = arrivingRef.current.get(id);
+			if (!entry) continue;
+			arrivingRef.current.delete(id);
+			entry.change = { from: ids.filter((other) => other !== id), to: ids };
+			hide(entry);
+			arrived = true;
 		}
-		if ((!localRef.current && !arrived) || added.length + removed.length === 0) return;
-		localRef.current = false;
+		if (!local && !arrived) {
+			onChangedElsewhere();
+			return;
+		}
 		onChanged({
-			added: added.map((token) => token.label),
-			removed: removed.map((token) => token.label),
+			added: labelsOf(added),
+			removed: [...labelsOf(removed), ...(local?.dropped ?? [])],
 		});
 	});
 
-	const commit = (next: string[], moved?: string) => {
-		localRef.current = moved === undefined;
+	const commit = (next: string[], moved?: string, dropped: string[] = []) => {
+		localRef.current = moved === undefined ? { dropped } : null;
 		onChange(next);
 	};
 
-	const change = useStableCallback((next: string[], moved?: string) => {
-		if (sameIds(next, ids)) return;
-		historyRef.current.done.push({ from: ids, to: next, moved });
+	/** Chooses `next`, and returns the change it is or null for none. */
+	const choose = (next: readonly string[], moved?: string): Change | null => {
+		const kept = next.length > 0 ? automatic.filter((id) => !next.includes(id)) : [];
+		const to = [...kept, ...next];
+		if (sameIds(to, ids)) return null;
+		commit(to, moved);
+		return { from: ids, to, moved };
+	};
+
+	const record = (step: Step) => {
+		if (step.length === 0) return;
+		historyRef.current.done.push(step);
 		historyRef.current.undone = [];
-		commit(next, moved);
+	};
+
+	const change = useStableCallback((next: string[], moved?: string) => {
+		const made = choose(next, moved);
+		if (made) record([made]);
 	});
 
-	/** Creates what's waiting, one at a time and in order. It goes on after the control unmounts. */
+	/** Starts an addition and returns the step it is. It takes the place of `found`, whose lookup it answers. */
+	const begin = useStableCallback(
+		({ ids: more = [], names = [], place }: TokenAddition, found?: Pending): Step => {
+			const missing = more.filter((id) => !ids.includes(id));
+			const made = missing.length > 0 ? choose([...ids, ...missing]) : null;
+			const running = runningRef.current;
+			const entries = names.map((name, index): Pending => {
+				// Asked for again after Undo took it back on its way: that one will do.
+				if (
+					running?.dropped &&
+					running.place &&
+					running.place.id === place?.id &&
+					termExactMatches({ label: name }, running.name)
+				) {
+					running.dropped = false;
+					return running;
+				}
+				const key = index === 0 && found ? found.key : ++lastKeyRef.current;
+				return { key, name, place, dropped: false };
+			});
+			const queued = entries.filter((entry) => entry !== running);
+			if (found) {
+				queueRef.current.unshift(...queued);
+				setPending((shown) => shown.flatMap((other) => (other === found ? entries : other)));
+			} else {
+				queueRef.current.push(...queued);
+				setPending((shown) => [...shown, ...entries]);
+			}
+			return made ? [made, ...entries] : entries;
+		},
+	);
+
+	/** Puts what became of `entry` in the step it was part of. */
+	const settle = (entry: Pending, parts: Step) => {
+		for (const step of [...historyRef.current.done, ...historyRef.current.undone]) {
+			const at = step.indexOf(entry);
+			if (at !== -1) step.splice(at, 1, ...parts);
+		}
+	};
+
+	/**
+	 * Looks up and creates what's waiting, one at a time so the chips keep the order they were typed
+	 * in. Creating goes on after the control unmounts.
+	 */
 	const run = async () => {
 		if (runningRef.current) return;
 		for (let next = queueRef.current.shift(); next; next = queueRef.current.shift()) {
-			const creation = next;
-			creation.sent = true;
-			runningRef.current = creation;
-			awaitedRef.current = creation;
-			let failure: { error: unknown } | null = null;
+			const entry = next;
+			runningRef.current = entry;
 			try {
-				// oxlint-disable-next-line no-await-in-loop -- one at a time keeps the chips in order
-				await creation.place.create(creation.name);
+				if (entry.place) {
+					// oxlint-disable-next-line no-await-in-loop -- one at a time
+					await entry.place.create(entry.name, (id) => {
+						entry.id = id;
+						if (!entry.dropped) arrivingRef.current.set(id, entry);
+						return !entry.dropped;
+					});
+				} else {
+					// oxlint-disable-next-line no-await-in-loop -- one at a time
+					const addition = await answerTo(entry.name);
+					// The next name adds to what this one leaves, so that has to show first.
+					if (!entry.dropped)
+						settle(
+							entry,
+							flushSync(() => begin(addition, entry)),
+						);
+				}
 			} catch (error) {
-				failure = { error };
+				settle(entry, []);
+				if (!entry.dropped) failed(entry, error);
 			}
 			runningRef.current = null;
-			hide(creation);
-			if (!failure) continue;
-			awaitedRef.current = null;
-			const history = historyRef.current;
-			history.done = history.done.filter((entry) => entry !== creation);
-			history.undone = history.undone.filter((entry) => entry !== creation);
-			if (!creation.dropped) failed(creation, failure.error);
+			hide(entry);
 		}
 	};
 
-	const create = useStableCallback((place: TokenCreate, names: readonly string[]) => {
-		const history = historyRef.current;
-		for (const name of names) {
-			const running = runningRef.current;
-			// Asked for again after Undo took it back on its way: that one will do.
-			const again =
-				running?.dropped &&
-				!running.change &&
-				running.place.id === place.id &&
-				termExactMatches({ label: name }, running.name)
-					? running
-					: null;
-			const creation: Creation = again ?? {
-				key: ++lastKeyRef.current,
-				name,
-				place,
-				sent: false,
-				dropped: false,
-				change: null,
-			};
-			creation.dropped = false;
-			history.done.push(creation);
-			if (!again) queueRef.current.push(creation);
-			show(creation);
-		}
-		history.undone = [];
-		onCreating([...names]);
+	/** Adds values as one step. */
+	const add = useStableCallback((addition: TokenAddition) => {
+		record(begin(addition));
+		if (addition.names?.length) onAdding([...addition.names]);
 		void run();
 	});
 
-	/** Takes back or puts back a creation that hasn't arrived. False when it's neither on its way nor waiting. */
-	const toggleCreation = (creation: Creation, undo: boolean): boolean => {
-		if (creation === runningRef.current) {
-			creation.dropped = undo;
-		} else if (creation.sent) {
-			return false;
-		} else if (undo) {
-			queueRef.current = queueRef.current.filter((other) => other !== creation);
-		} else {
-			queueRef.current.push(creation);
-			void run();
-		}
+	/** Takes back a name that hasn't arrived, or asks for it again. False when it isn't on its way. */
+	const toggle = (entry: Pending, undo: boolean): boolean => {
+		const running = entry === runningRef.current;
 		if (undo) {
-			hide(creation);
-			onChanged({ added: [], removed: [creation.name] });
+			if (!running && !queueRef.current.includes(entry)) return false;
+			queueRef.current = queueRef.current.filter((other) => other !== entry);
+			hide(entry);
 		} else {
-			show(creation);
-			onCreating([creation.name]);
+			if (!running) queueRef.current.push(entry);
+			setPending((shown) => [...shown, entry]);
 		}
+		entry.dropped = undo;
 		return true;
 	};
 
-	/** Skips the changes that no longer show, such as one whose save failed. */
+	/** Skips the steps that no longer show, such as one whose save failed. */
 	const step = (undo: boolean) => {
 		const { done, undone } = historyRef.current;
 		const [source, target] = undo ? [done, undone] : [undone, done];
-		for (let entry = source.pop(); entry; entry = source.pop()) {
-			const made = "place" in entry ? entry.change : entry;
-			if (!made) {
-				if (!("place" in entry) || !toggleCreation(entry, undo)) continue;
-				target.push(entry);
-				return;
+		for (let parts = source.pop(); parts; parts = source.pop()) {
+			const names: string[] = [];
+			const changes: Change[] = [];
+			for (const part of parts) {
+				if (!("key" in part)) changes.push(part);
+				else if (part.change) changes.push(part.change);
+				else if (undo || part.id === undefined) {
+					if (toggle(part, undo)) names.push(part.name);
+				} else {
+					// Created after Undo took it back, so it only has to be chosen.
+					part.change = { from: ids, to: [...ids, part.id] };
+					changes.push(part.change);
+				}
 			}
-			const next = applyChange(undo ? { ...made, from: made.to, to: made.from } : made, ids);
-			if (sameIds(next, ids)) continue;
-			target.push(entry);
-			commit(next, made.moved);
-			if (made.moved !== undefined) onMoved(made.moved, next);
+			const next = undo
+				? changes.reduceRight(
+						(shown, { from, to, moved }) => applyChange({ from: to, to: from, moved }, shown),
+						ids,
+					)
+				: changes.reduce((shown, made) => applyChange(made, shown), ids);
+			const changed = !sameIds(next, ids);
+			if (!changed && names.length === 0) continue;
+			target.push(parts);
+			const moved = changes.at(-1)?.moved;
+			if (changed) commit(next, moved, undo ? names : []);
+			else if (undo) onChanged({ added: [], removed: names });
+			if (moved !== undefined) onMoved(moved, next);
+			if (!undo && names.length > 0) {
+				onAdding(names);
+				void run();
+			}
 			return;
 		}
 	};
 
 	return {
 		ids,
-		creating,
+		pending,
 		change,
-		create,
+		add,
 		undo: () => step(true),
 		redo: () => step(false),
 	};

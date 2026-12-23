@@ -7,6 +7,7 @@ import {
 	type TokenCreate,
 	TokenField,
 	type TokenFieldProps,
+	type TokenForm,
 	type TokenOption,
 } from "../../src/components/editor-layout/TokenField.js";
 import { render } from "../utils/render.tsx";
@@ -144,10 +145,27 @@ describe("TokenField", () => {
 		await expect.element(searchInput(screen)).toHaveFocus();
 		expect(optionLabels()).toHaveLength(FRUIT.length);
 
+		await expect.element(searchInput(screen)).not.toHaveAttribute("aria-activedescendant");
 		await userEvent.keyboard("{Enter}");
 		expect(chipLabels()).toEqual(["Açaí"]);
 		await expect.element(screen.getByRole("listbox")).toBeVisible();
 		expect(onSubmit).not.toHaveBeenCalled();
+	});
+
+	it("keeps a chosen value when its name is typed in full, unless the arrow keys chose its row", async () => {
+		const screen = await render(
+			<Field chosen={["apple", "banana"]} create={creating(async () => {})} />,
+		);
+		await openMenu(screen);
+		await userEvent.keyboard("banana{Enter}");
+		await expect.element(screen.getByText("Banana is already added")).toBeInTheDocument();
+		await expect.element(searchInput(screen)).toHaveValue("");
+		expect(chipLabels()).toEqual(["Apple", "Banana"]);
+
+		await userEvent.keyboard("banana");
+		await expect.poll(optionLabels).toEqual(["Banana", "Create “banana”"]);
+		await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
+		await expect.poll(chipLabels).toEqual(["Apple"]);
 	});
 
 	it("picks a match with Enter when the list arrives after the typing", async () => {
@@ -212,14 +230,14 @@ describe("TokenField", () => {
 	});
 
 	it("creates a value from the search and keeps the focus there", async () => {
-		const create = vi.fn(async () => {});
+		const create = vi.fn(async (_name: string) => {});
 		const screen = await render(<Field create={creating(create)} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian");
 		await expect.poll(optionLabels).toEqual(["Create “Durian”"]);
 		await userEvent.keyboard("{Enter}");
 		await expect.element(searchInput(screen)).toHaveValue("");
-		expect(create).toHaveBeenCalledExactlyOnceWith("Durian");
+		expect(create.mock.calls.map(([name]) => name)).toEqual(["Durian"]);
 		await expect.element(searchInput(screen)).toHaveFocus();
 	});
 
@@ -261,7 +279,7 @@ describe("TokenField", () => {
 		await userEvent.keyboard("Durian{Enter}{Escape}");
 		await expect.element(trigger(screen)).toHaveFocus();
 		fail(new Error("That slug is taken."));
-		await expect.element(screen.getByText("Couldn’t create “Durian”")).toBeVisible();
+		await expect.element(screen.getByText("Couldn’t add “Durian”")).toBeVisible();
 	});
 
 	it("says so in a toast when a create fails after the control is gone or only to read", async () => {
@@ -272,7 +290,7 @@ describe("TokenField", () => {
 		await userEvent.keyboard("Durian{Enter}");
 		await screen.rerender(<Field create={create} readOnly />);
 		fail[0]!(new Error("That slug is taken."));
-		await expect.element(screen.getByText("Couldn’t create “Durian”")).toBeVisible();
+		await expect.element(screen.getByText("Couldn’t add “Durian”")).toBeVisible();
 	});
 
 	it("ignores the second click of a double click on a create row", async () => {
@@ -287,7 +305,7 @@ describe("TokenField", () => {
 	});
 
 	it("turns pasted lines into one list to create", async () => {
-		const create = vi.fn(async () => {});
+		const create = vi.fn(async (_name: string) => {});
 		const screen = await render(<Field create={creating(create)} />);
 		await openMenu(screen);
 		const data = new DataTransfer();
@@ -297,21 +315,28 @@ describe("TokenField", () => {
 			.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true }));
 		await expect.element(searchInput(screen)).toHaveValue("Durian, Fig, Grape");
 		await userEvent.keyboard("{Enter}");
-		await vi.waitFor(() => expect(create).toHaveBeenCalledWith("Durian, Fig, Grape"));
+		await vi.waitFor(() =>
+			expect(create.mock.calls.map(([name]) => name)).toEqual(["Durian, Fig, Grape"]),
+		);
 	});
 
-	it("closes before a create that opens a dialog runs", async () => {
+	it("closes before it opens a form, and chooses what the form creates", async () => {
 		let expanded: string | null | undefined;
-		const create = vi.fn(() => {
+		const openForm = vi.fn(async (_name: string) => {
 			expanded = document.querySelector("[data-token-stop]")?.getAttribute("aria-expanded");
+			return "cherry";
 		});
-		const screen = await render(
-			<Field create={creating(create).map((place) => ({ ...place, inDialog: true }))} />,
-		);
+		const form: TokenForm = {
+			id: "fruit",
+			plan: (name) => ({ label: `Create “${name}”`, names: [name] }),
+			openForm,
+		};
+		const screen = await render(<Field create={[form]} />);
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}");
-		await vi.waitFor(() => expect(create).toHaveBeenCalledExactlyOnceWith("Durian"));
+		await vi.waitFor(() => expect(openForm).toHaveBeenCalledExactlyOnceWith("Durian"));
 		expect(expanded).toBe("false");
+		await expect.poll(chipLabels).toEqual(["Cherry"]);
 	});
 
 	it("answers from the rows it has while the server searches, and offers a failed search again", async () => {
@@ -346,10 +371,33 @@ describe("TokenField", () => {
 		const screen = await render(<Field options={options} />);
 		await openMenu(screen);
 		expect(optionLabels()).toHaveLength(100);
-		await expect.element(screen.getByText("Keep typing to narrow the list")).toBeVisible();
-		await userEvent.keyboard("Fruit 129");
-		await expect.poll(optionLabels).toEqual(["Fruit 129"]);
+		await expect.element(screen.getByText("Type to find more")).toBeVisible();
+		await userEvent.keyboard("Fruit 1");
+		await expect.poll(optionLabels).toHaveLength(41);
 		expect(screen.getByText("Keep typing to narrow the list").query()).toBeNull();
+		await userEvent.keyboard("{Backspace}{Backspace}");
+		await expect.element(screen.getByText("Keep typing to narrow the list")).toBeVisible();
+	});
+
+	it("shows every group when the list is cut, however many rows the ones before it have", async () => {
+		const rows = (group: string, count: number) =>
+			Array.from({ length: count }, (_, index) => ({
+				id: `${group}-${index}`,
+				label: `${group} ${index}`,
+				group,
+			}));
+		const groups = ["Trees", "Herbs", "Nuts"].map((label) => ({ id: label, label }));
+		const screen = await render(
+			<Field
+				groups={groups}
+				options={[...rows("Trees", 130), ...rows("Herbs", 90), ...rows("Nuts", 4)]}
+			/>,
+		);
+		await openMenu(screen);
+		const shown = groups.map(
+			({ id }) => optionLabels().filter((label) => label?.startsWith(id)).length,
+		);
+		expect(shown).toEqual([48, 48, 4]);
 	});
 
 	it("tells its owner each time it opens, and keeps the focus as the options arrive", async () => {
@@ -405,6 +453,14 @@ describe("TokenField", () => {
 		await screen.getByRole("button", { name: "Remove Banana" }).click();
 		await expect.poll(focused).toBe("Add fruit");
 		expect(chipLabels()).toEqual([]);
+	});
+
+	it("removes one chip while Delete is held down", async () => {
+		const screen = await render(<Field chosen={["apple", "banana", "cherry"]} />);
+		(trigger(screen).element() as HTMLElement).focus();
+		await userEvent.keyboard("{Home}{Delete>4/}");
+		await expect.poll(focused).toBe("Remove Banana");
+		expect(chipLabels()).toEqual(["Banana", "Cherry"]);
 	});
 
 	it("gives the focus back to the add button on Escape, and Backspace removes the last chip", async () => {
@@ -545,9 +601,9 @@ describe("TokenField", () => {
 		await expect.element(screen.getByText("Moved Apple to position 1 of 3")).toBeInTheDocument();
 	});
 
-	it("shows a locked value that can be reached but not removed", async () => {
+	it("shows an automatic value that can be reached but not removed", async () => {
 		const screen = await render(
-			<Field locked={[{ id: "seed", label: "Seed", note: "Added automatically." }]} />,
+			<Field automatic={[{ id: "seed", label: "Seed", note: "Added automatically." }]} />,
 		);
 		(trigger(screen).element() as HTMLElement).focus();
 		await userEvent.keyboard("{ArrowLeft}");
@@ -557,6 +613,28 @@ describe("TokenField", () => {
 		await userEvent.keyboard("{Delete}");
 		expect(chipLabels()).toEqual(["Seed"]);
 		expect(screen.getByRole("button", { name: "Remove Seed" }).query()).toBeNull();
+	});
+
+	it("calls chips with the same label by their groups, or by their slugs within one", async () => {
+		const groups = ["Places", "Tags"].map((label) => ({ id: label, label }));
+		const tokens = [
+			{ id: "a", label: "Paris", slug: "paris", group: "Places" },
+			{ id: "b", label: "Paris", slug: "paris", group: "Tags" },
+			{ id: "c", label: "Rome", slug: "rome", group: "Places" },
+			{ id: "d", label: "Rome", slug: "rome-1", group: "Places" },
+			{ id: "e", label: "Oslo", slug: "oslo", group: "Places" },
+		];
+		await render(<Field tokens={tokens} groups={groups} />);
+		const names = Array.from(document.querySelectorAll("[aria-label^=Remove]"), (button) =>
+			button.getAttribute("aria-label")!.slice("Remove ".length),
+		);
+		expect(names).toEqual([
+			"Paris (Places)",
+			"Paris (Tags)",
+			"Rome (rome)",
+			"Rome (rome-1)",
+			"Oslo",
+		]);
 	});
 
 	it("is only text for someone who can't change it", async () => {

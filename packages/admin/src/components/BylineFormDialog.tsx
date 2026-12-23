@@ -56,7 +56,10 @@ export function toBylineSlug(value: string): string {
 }
 
 /** Whether a new byline called `name` would repeat this one. */
-export function isSameByline(byline: BylineSummary, name: string): boolean {
+export function isSameByline(
+	byline: Pick<BylineSummary, "displayName" | "slug">,
+	name: string,
+): boolean {
 	return (
 		byline.displayName.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase() ||
 		byline.slug === toBylineSlug(name)

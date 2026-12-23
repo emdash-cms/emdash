@@ -71,7 +71,7 @@ function ChipTooltip({
 	render,
 }: {
 	label: string;
-	note?: string;
+	note: string | undefined;
 	render: React.ReactElement;
 }) {
 	return (
@@ -138,17 +138,22 @@ export function PlainChip({
 }
 
 interface RemovableChipProps extends ChipProps {
+	/** Its label, with what tells it from another chip that has the same one. */
+	name: string;
 	tabStop: boolean;
 	onRemove: (id: string) => void;
 }
 
+/** What the chip's tooltip adds to a label that two chips share. */
+const noteOf = (name: string, { label }: TokenOption) => (name === label ? undefined : name);
+
 function RemoveButton({
-	option,
+	name,
 	onRemove,
 	...stop
 }: {
-	option: TokenOption;
-	onRemove: (id: string) => void;
+	name: string;
+	onRemove: () => void;
 	tabIndex: number;
 	"data-token-stop"?: "";
 }) {
@@ -158,10 +163,10 @@ function RemoveButton({
 			variant="ghost"
 			size="xs"
 			shape="square"
-			aria-label={t`Remove ${option.label}`}
+			aria-label={t`Remove ${name}`}
 			className="size-4 text-kumo-subtle/80 hover:bg-transparent hover:text-kumo-default focus-visible:text-kumo-default focus-visible:ring-0 pointer-coarse:size-8"
 			icon={<X className="size-3" aria-hidden="true" />}
-			onClick={() => onRemove(option.id)}
+			onClick={onRemove}
 			{...stop}
 		/>
 	);
@@ -169,6 +174,7 @@ function RemoveButton({
 
 export function RemovableChip({
 	option,
+	name,
 	lead,
 	variant,
 	beforeAdd,
@@ -178,12 +184,13 @@ export function RemovableChip({
 	return (
 		<ChipTooltip
 			label={option.label}
+			note={noteOf(name, option)}
 			render={
 				<span data-token-id={option.id} className={chipClassName(variant, true, beforeAdd)}>
 					<ChipLabel label={option.label} lead={lead} />
 					<RemoveButton
-						option={option}
-						onRemove={onRemove}
+						name={name}
+						onRemove={() => onRemove(option.id)}
 						tabIndex={tabStop ? 0 : -1}
 						{...TOKEN_STOP}
 					/>
@@ -193,7 +200,7 @@ export function RemovableChip({
 	);
 }
 
-/** A value still being created, as wide as its chip will be: the spinner sits where Remove goes. */
+/** A value on its way, as wide as its chip will be: the spinner sits where Remove goes. */
 export function PendingChip({
 	label,
 	variant,
@@ -212,7 +219,7 @@ export function PendingChip({
 			<span className="flex size-4 shrink-0 items-center justify-center pointer-coarse:size-8">
 				<Loader size={12} aria-hidden="true" />
 			</span>
-			<span className="sr-only">{t`Creating…`}</span>
+			<span className="sr-only">{t`Adding…`}</span>
 		</span>
 	);
 }
@@ -223,6 +230,7 @@ export function PendingChip({
  */
 function SortableChip({
 	option,
+	name,
 	lead,
 	variant,
 	beforeAdd,
@@ -248,6 +256,7 @@ function SortableChip({
 		>
 			<ChipTooltip
 				label={option.label}
+				note={noteOf(name, option)}
 				render={
 					<span
 						ref={setActivatorNodeRef}
@@ -257,7 +266,7 @@ function SortableChip({
 						)}
 						{...(movable && {
 							role: "button",
-							"aria-label": t`Reorder ${option.label}`,
+							"aria-label": t`Reorder ${name}`,
 							"aria-describedby": keysId,
 							...listeners,
 							...stop,
@@ -267,7 +276,11 @@ function SortableChip({
 					</span>
 				}
 			/>
-			<RemoveButton option={option} onRemove={onRemove} {...(movable ? { tabIndex: -1 } : stop)} />
+			<RemoveButton
+				name={name}
+				onRemove={() => onRemove(option.id)}
+				{...(movable ? { tabIndex: -1 } : stop)}
+			/>
 		</span>
 	);
 }
@@ -350,6 +363,7 @@ export function SortableChips({
 	tokens,
 	variant,
 	leadOf,
+	nameOf,
 	focusedId,
 	rowRef,
 	onDragChange,
@@ -361,6 +375,7 @@ export function SortableChips({
 	tokens: readonly TokenOption[];
 	variant: TokenVariant;
 	leadOf: (option: TokenOption) => React.ReactNode;
+	nameOf: (option: TokenOption) => string;
 	focusedId: string | null;
 	rowRef: React.RefObject<HTMLElement | null>;
 	onDragChange: (drag: ChipDrag | null) => void;
@@ -391,7 +406,10 @@ export function SortableChips({
 	);
 	const drag = useDragAnnouncements({
 		keys: ids,
-		nameOf: (id) => tokens.find((token) => token.id === id)?.label ?? "",
+		nameOf: (id) => {
+			const token = tokens.find((other) => other.id === id);
+			return token ? nameOf(token) : "";
+		},
 		announce,
 		onMove: (from, to) => onChange(arrayMove(ids, from, to), ids[from]!),
 	});
@@ -433,6 +451,7 @@ export function SortableChips({
 					<SortableChip
 						key={token.id}
 						option={token}
+						name={nameOf(token)}
 						lead={leadOf(token)}
 						variant={variant}
 						beforeAdd={beforeAdd && index === tokens.length - 1}

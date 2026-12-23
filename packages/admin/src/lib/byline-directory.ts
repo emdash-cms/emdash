@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import { fetchBylines, type BylineSummary } from "./api";
@@ -53,17 +53,26 @@ export interface BylineSearch {
 	/** More bylines match than `results` holds. */
 	truncated: boolean;
 	retry: () => void;
+	/** Searches for a name at once, whatever `query` is by then. */
+	find: (name: string) => Promise<readonly BylineSummary[]>;
 }
 
 const NO_BYLINES: BylineSummary[] = [];
 
+function bylineSearchQuery(search: string, locale: string | null | undefined) {
+	return queryOptions({
+		queryKey: ["bylines", "credit-picker", locale ?? null, search],
+		queryFn: () => fetchBylines({ search, locale: locale ?? undefined, limit: 20 }),
+	});
+}
+
 /** Searches every byline in the entry's locale as `query` changes. An empty one searches nothing. */
 export function useBylineSearch(query: string, locale: string | null | undefined): BylineSearch {
+	const queryClient = useQueryClient();
 	const typed = query.trim();
 	const settled = useDebouncedValue(query, 300).trim();
 	const request = useQuery({
-		queryKey: ["bylines", "credit-picker", locale ?? null, settled],
-		queryFn: () => fetchBylines({ search: settled, locale: locale ?? undefined, limit: 20 }),
+		...bylineSearchQuery(settled, locale),
 		enabled: typed !== "" && settled !== "",
 		placeholderData: keepPreviousData,
 	});
@@ -79,5 +88,10 @@ export function useBylineSearch(query: string, locale: string | null | undefined
 		status,
 		truncated: Boolean(request.data?.nextCursor),
 		retry: React.useCallback(() => void refetch(), [refetch]),
+		find: React.useCallback(
+			async (name: string) =>
+				(await queryClient.fetchQuery(bylineSearchQuery(name.trim(), locale))).items,
+			[queryClient, locale],
+		),
 	};
 }

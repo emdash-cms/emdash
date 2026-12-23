@@ -57,8 +57,6 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 	const entryTerms = useEntryTermsIn(taxonomies.map(({ name }) => name));
 	const queryClient = useQueryClient();
 	const [opened, setOpened] = React.useState(false);
-	/** The menu's search text while the terms couldn't be read, when there is nothing to filter. */
-	const [failedQuery, setFailedQuery] = React.useState("");
 	const { lists, failed } = useQueries({
 		queries: taxonomies.map(({ name }) => ({
 			...termListQuery(name, entry.entryLocale),
@@ -67,11 +65,11 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 		combine: combineTermLists,
 	});
 
-	/** Every term shown here, which Undo can bring back without the lists. */
-	const shownRef = React.useRef(new Map<string, { taxonomy: string; term: TaxonomyTerm }>());
+	/** Every term shown or looked up here, which can be chosen without the lists. */
+	const knownRef = React.useRef(new Map<string, { taxonomy: string; term: TaxonomyTerm }>());
 	taxonomies.forEach(({ name }, index) => {
 		for (const term of entryTerms[index]!.chosen) {
-			shownRef.current.set(term.id, { taxonomy: name, term });
+			knownRef.current.set(term.id, { taxonomy: name, term });
 		}
 	});
 
@@ -83,8 +81,14 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 	// A term added in any taxonomy goes last on the line, so the chips before it stay put.
 	const placeOf = new Map(places.map((id, index) => [id, index]));
 	const tokens = entryTerms
-		.flatMap(({ chosen, additions }) =>
-			chosen.map(({ id, label }) => ({ id, label, added: additions.get(id) ?? 0 })),
+		.flatMap(({ chosen, additions }, index) =>
+			chosen.map(({ id, label, slug }) => ({
+				id,
+				label,
+				slug,
+				group: taxonomies[index]!.name,
+				added: additions.get(id) ?? 0,
+			})),
 		)
 		.toSorted(
 			(a, b) =>
@@ -98,19 +102,33 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 	if (tokens.length === 0 && !entry.canEdit && variant === "line") return null;
 
 	const grouped = taxonomies.length > 1;
-	const options = taxonomies.flatMap(({ name }, index) =>
-		(lists[index] ?? []).map(({ term, depth, parent }): TokenOption => ({
-			id: term.id,
-			label: term.label,
-			group: grouped ? name : undefined,
-			depth,
-			hint: isFallbackTerm(term, entry.entryLocale)
-				? t`${term.locale.toUpperCase()} fallback`
-				: undefined,
-			parent: parent?.label,
-			slug: term.slug,
-		})),
-	);
+	const optionsIn = (terms: readonly (readonly FlatTaxonomyTerm[] | null)[]) =>
+		taxonomies.flatMap(({ name }, index) =>
+			(terms[index] ?? []).map(({ term, depth, parent }): TokenOption => ({
+				id: term.id,
+				label: term.label,
+				group: name,
+				depth,
+				hint: isFallbackTerm(term, entry.entryLocale)
+					? t`${term.locale.toUpperCase()} fallback`
+					: undefined,
+				parent: parent?.label,
+				slug: term.slug,
+			})),
+		);
+
+	const find = async () => {
+		const read = await Promise.all(
+			taxonomies.map(({ name }) =>
+				queryClient.ensureQueryData(termListQuery(name, entry.entryLocale)),
+			),
+		);
+		const terms = read.map((list) => flattenTerms(list));
+		taxonomies.forEach(({ name }, index) => {
+			for (const { term } of terms[index]!) knownRef.current.set(term.id, { taxonomy: name, term });
+		});
+		return optionsIn(terms);
+	};
 
 	const listOf = (type: Intl.ListFormatType, values: string[]) =>
 		new Intl.ListFormat(i18n.locale, { type }).format(values);
@@ -120,14 +138,14 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 	const createIn = (definition: TaxonomyDef, index: number): TokenCreate => {
 		return {
 			id: definition.name,
-			plan: (query, creating) => {
+			plan: (query, known, adding) => {
 				const { existing, missing } = matchTermNames(
 					splitTermNames(query, !definition.hierarchical),
-					(lists[index] ?? []).map(({ term }) => term),
+					known.filter(({ group }) => group === definition.name),
 				);
-				const added = existing.filter((term) => !entryTerms[index]!.selectedIds.has(term.id));
+				const added = existing.filter(({ id }) => !entryTerms[index]!.selectedIds.has(id));
 				const names = missing.filter(
-					(name) => !creating.some((other) => termExactMatches({ label: other }, name)),
+					(name) => !adding.some((other) => termExactMatches({ label: other }, name)),
 				);
 				const place = definition.label;
 				if (existing.length + missing.length > 1 && added.length + names.length > 0) {
@@ -142,7 +160,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 				if (name === undefined) return null;
 				return { label: grouped ? t`Create “${name}” in ${place}` : t`Create “${name}”`, names };
 			},
-			create: (name) => entryTerms[index]!.create([name]),
+			create: (name, wanted) => entryTerms[index]!.create([name], { wanted }),
 		};
 	};
 
@@ -157,15 +175,14 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 		);
 		taxonomies.forEach(({ name }, index) => {
 			const terms = entryTerms[index]!;
-			const listed = (lists[index] ?? []).map(({ term }) => term);
-			const shown = [...shownRef.current.values()].flatMap(({ taxonomy: other, term }) =>
-				other === name ? [term] : [],
-			);
+			const termOf = (id: string) => {
+				const listed = lists[index]?.find(({ term }) => term.id === id);
+				const known = knownRef.current.get(id);
+				return listed?.term ?? (known?.taxonomy === name ? known.term : undefined);
+			};
 			terms.change({
 				remove: terms.chosen.filter((term) => !wanted.has(term.id)).map((term) => term.id),
-				add: [...listed, ...shown].filter(
-					(term) => wanted.has(term.id) && !terms.selectedIds.has(term.id),
-				),
+				add: ids.flatMap((id) => (terms.selectedIds.has(id) ? [] : (termOf(id) ?? []))),
 			});
 		});
 	};
@@ -200,7 +217,8 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 				}
 				emptyLabel={variant === "row" ? t`Empty` : undefined}
 				tokens={tokens}
-				options={options}
+				options={optionsIn(lists)}
+				find={find}
 				groups={grouped ? taxonomies.map(({ name, label }) => ({ id: name, label })) : undefined}
 				onChange={handleChange}
 				create={
@@ -213,16 +231,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 								.map(({ create }) => create)
 						: undefined
 				}
-				search={
-					failed
-						? {
-								query: failedQuery,
-								onQueryChange: setFailedQuery,
-								status: "error",
-								onRetry: retryLists,
-							}
-						: undefined
-				}
+				search={failed ? { status: "error", onRetry: retryLists } : undefined}
 				readOnly={!entry.canEdit}
 				loading={!failed && lists.some((list) => list === null)}
 				onOpen={() => setOpened(true)}

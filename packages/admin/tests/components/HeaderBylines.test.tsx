@@ -44,8 +44,9 @@ function makeByline(id: string, displayName: string): BylineSummary {
 
 const MINA = makeByline("mina", "Mina Patel");
 const OMAR = makeByline("omar", "Omar Haddad");
-/** Past the first page, so only a search finds her. */
+/** Past the first page, so only a search finds them. */
 const ZOE = makeByline("zoe", "Zoë Lindqvist");
+const ADA = makeByline("ada", "Ada Obi");
 const PAGE = [MINA, OMAR];
 
 /** Credits someone from another tab. */
@@ -183,9 +184,21 @@ describe("HeaderBylines", () => {
 		const twins = [makeByline("jo-one", "Jo Park"), makeByline("jo-two", "Jo Park"), MINA];
 		const screen = await render(<Editor page={twins} />);
 		await addButton(screen).click();
-		await expect.element(screen.getByRole("option").first()).toHaveTextContent("Jo Park · jo-one");
-		await expect.element(screen.getByRole("option").nth(1)).toHaveTextContent("Jo Park · jo-two");
+		await expect.element(screen.getByRole("option").first()).toHaveTextContent("jo-one");
+		await expect.element(screen.getByRole("option").nth(1)).toHaveTextContent("jo-two");
+		await expect.element(screen.getByRole("option").nth(2)).toHaveTextContent("Mina Patel");
 		await expect.element(screen.getByRole("option").nth(2)).not.toHaveTextContent("mina");
+	});
+
+	it("lists people by name", async () => {
+		const people = ["Zed Abel", "Émile Roy", "omar haddad", "Mina Patel"].map((name) =>
+			makeByline(name, name),
+		);
+		const screen = await render(<Editor page={people} />);
+		await addButton(screen).click();
+		const rows = () =>
+			Array.from(document.querySelectorAll("[role=option] bdi"), (name) => name.textContent);
+		await expect.poll(rows).toEqual(["Émile Roy", "Mina Patel", "omar haddad", "Zed Abel"]);
 	});
 
 	describe("with Enter pressed before the search answers", () => {
@@ -200,6 +213,38 @@ describe("HeaderBylines", () => {
 			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
 			await search(screen, "zoe lindqvist{Enter}");
 			await expect.poll(names).toEqual(["Zoë Lindqvist"]);
+		});
+
+		it("credits everyone typed one after another, in order", async () => {
+			vi.mocked(fetchBylines).mockImplementation(async ({ search: query = "" } = {}) => {
+				// Only the first search takes a while.
+				if (query.startsWith("zoe")) await new Promise((resolve) => setTimeout(resolve, 60));
+				return { items: [ZOE, ADA].filter(({ slug }) => query.startsWith(slug)) };
+			});
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "zoe lindqvist{Enter}ada obi{Enter}");
+			await expect
+				.poll(() => onCredits.mock.lastCall?.[0].map(({ bylineId }) => bylineId))
+				.toEqual(["zoe", "ada"]);
+			await expect.poll(names).toEqual(["Zoë Lindqvist", "Ada Obi"]);
+			await userEvent.keyboard("{Control>}z{/Control}");
+			await expect.poll(names).toEqual(["Zoë Lindqvist"]);
+		});
+
+		it("doesn't open the form while the next name is being typed", async () => {
+			const answer = Promise.withResolvers<{ items: BylineSummary[] }>();
+			vi.mocked(fetchBylines).mockImplementation(() => answer.promise);
+			const screen = await render(<Editor onQuickCreate={vi.fn()} />);
+			await search(screen, "Rebekah{Enter}Om");
+			answer.resolve({ items: [] });
+			await expect
+				.element(screen.getByRole("alert"))
+				.toHaveTextContent("Couldn’t add “Rebekah”Search for it again to choose what to add.");
+			await userEvent.keyboard("ar");
+			await expect
+				.element(screen.getByRole("dialog", { name: "Bylines" }).getByRole("combobox"))
+				.toHaveValue("Omar");
+			expect(screen.getByRole("dialog", { name: "New byline" }).query()).toBeNull();
 		});
 
 		it("only highlights someone else", async () => {
@@ -250,20 +295,33 @@ describe("HeaderBylines", () => {
 		]);
 	});
 
-	it("shows the automatic byline until someone is chosen", async () => {
+	it("adds to the automatic byline, which can be removed from then on", async () => {
 		const screen = await render(<Editor inferred={OMAR} />);
 		await expect.element(header(screen)).toHaveTextContent("Omar Haddad");
 		await expect
 			.element(
-				screen.getByText("Automatic, from the entry's owner. Choosing a byline replaces it."),
+				screen.getByText(
+					"Automatic, from the entry's owner. Once you add another byline, you can remove this one.",
+				),
 			)
 			.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: "Remove Omar Haddad" }).query()).toBeNull();
 
 		await addButton(screen).click();
 		await screen.getByRole("option", { name: "Mina Patel" }).click();
+		expect(onCredits).toHaveBeenLastCalledWith([
+			{ bylineId: "omar", roleLabel: null },
+			{ bylineId: "mina", roleLabel: null },
+		]);
+		await expect.poll(names).toEqual(["Omar Haddad", "Mina Patel"]);
+		await expect.element(screen.getByText("Added Mina Patel")).toBeInTheDocument();
+
+		// Undo makes it automatic again. It doesn't credit the owner by name.
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(() => onCredits.mock.lastCall).toEqual([[]]);
+		await userEvent.keyboard("{Control>}{Shift>}z{/Shift}{/Control}{Escape}");
+		await screen.getByRole("button", { name: "Remove Omar Haddad" }).click();
 		expect(onCredits).toHaveBeenLastCalledWith([{ bylineId: "mina", roleLabel: null }]);
-		await expect.poll(names).toEqual(["Mina Patel"]);
 	});
 
 	it("creates a byline in the form without submitting the entry, and credits it", async () => {

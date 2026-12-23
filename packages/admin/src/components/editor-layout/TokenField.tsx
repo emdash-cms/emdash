@@ -5,9 +5,9 @@ import { Plus, WarningCircle } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { useStableCallback } from "../../lib/hooks.js";
-import { rankTermMatches, termExactMatches } from "../../lib/taxonomy-match.js";
+import { rankTermMatches, termExactMatches, termMatches } from "../../lib/taxonomy-match.js";
 import { cn } from "../../lib/utils.js";
-import { type TokenCreation, useTokenChanges } from "./token-changes.js";
+import { type PendingToken, type TokenAddition, useTokenChanges } from "./token-changes.js";
 import {
 	ADD_BESIDE_CHIP,
 	CHIP_ROW,
@@ -32,7 +32,7 @@ export interface TokenOption {
 	hint?: string;
 	/** What it's indented under, shown after the label while the list is filtered. */
 	parent?: string;
-	/** Shown after the label when the label alone doesn't tell the row from another. */
+	/** Shown with the label when nothing else tells the value from another. */
 	slug?: string;
 }
 
@@ -41,21 +41,33 @@ export interface TokenGroup {
 	label: string;
 }
 
-export interface TokenCreate {
-	/** One per place a new value can go. */
+/** A place a new value can go. */
+interface TokenPlace {
 	id: string;
 	/**
-	 * What its row does with this query, or null for no row. `creating` has the names already on
-	 * their way here.
+	 * What its row does with this query, or null for no row. `options` are the values there are, and
+	 * `adding` the names already on their way here.
 	 */
-	plan: (query: string, creating: readonly string[]) => TokenCreatePlan | null;
-	/** Resolves once the new value is among `tokens`; rejects with what to tell the person. */
-	create: (name: string) => Promise<string | void> | void;
+	plan: (
+		query: string,
+		options: readonly TokenOption[],
+		adding: readonly string[],
+	) => TokenCreatePlan | null;
+}
+
+/** Creates a value from its name, while the menu stays open. */
+export interface TokenCreate extends TokenPlace {
 	/**
-	 * `create` opens a dialog, so the menu closes first. It resolves with the new value's id, which
-	 * is chosen then.
+	 * Chooses the new value if `wanted` still says so once it exists: Undo can take it back on its
+	 * way. Resolves when it's among `tokens`, and rejects with what to tell the person.
 	 */
-	inDialog?: boolean;
+	create: (name: string, wanted: (id: string) => boolean) => Promise<void> | void;
+}
+
+/** Creates a value in a form, which the menu closes for. */
+export interface TokenForm extends TokenPlace {
+	/** Resolves with the new value's id, which is chosen then. */
+	openForm: (name: string) => Promise<string>;
 }
 
 export interface TokenCreatePlan {
@@ -68,8 +80,9 @@ export interface TokenCreatePlan {
 }
 
 export interface TokenSearch {
-	query: string;
-	onQueryChange: (query: string) => void;
+	/** Given by an owner that searches as it changes. Otherwise the control keeps it. */
+	query?: string;
+	onQueryChange?: (query: string) => void;
 	/** `loading` from the first keystroke, before a debounced request goes out. */
 	status: "idle" | "loading" | "error";
 	onRetry: () => void;
@@ -89,12 +102,17 @@ export interface TokenFieldProps {
 	options: readonly TokenOption[];
 	groups?: readonly TokenGroup[];
 	onChange: (ids: string[]) => void;
-	create?: readonly TokenCreate[];
+	create?: readonly (TokenCreate | TokenForm)[];
 	/** Replaces local filtering when options come from a server search. */
 	search?: TokenSearch;
+	/**
+	 * Reads the options a name can be among, so Enter pressed before `options` has them still adds
+	 * the right one.
+	 */
+	find?: (name: string) => Promise<readonly TokenOption[]>;
 	sortable?: boolean;
-	/** Chosen values that can't be removed, such as an automatic byline. */
-	locked?: readonly { id: string; label: string; note: string }[];
+	/** Shown while nothing is chosen, with a note that says why. The first value chosen joins them. */
+	automatic?: readonly { id: string; label: string; note: string }[];
 	/** An avatar before the label, in chips and rows. */
 	renderLead?: (option: TokenOption) => React.ReactNode;
 	variant?: TokenVariant;
@@ -123,22 +141,24 @@ function ReadOnlyTokens({
 	label,
 	emptyLabel,
 	tokens,
-	locked = [],
+	groups,
+	automatic = NO_VALUES,
 	renderLead,
 	variant = "tag",
 }: TokenFieldProps) {
-	if (tokens.length === 0 && locked.length === 0) {
+	if (tokens.length === 0 && automatic.length === 0) {
 		return emptyLabel ? (
 			<span className="text-[13px] leading-6 text-kumo-placeholder">{emptyLabel}</span>
 		) : null;
 	}
+	const details = tellApart(tokens, groups);
 	return (
 		<div
 			role="group"
 			aria-label={label}
 			className={cn("flex min-w-0 flex-wrap items-center", CHIP_ROW[variant])}
 		>
-			{locked.map(({ note, ...option }) => (
+			{automatic.map(({ note, ...option }) => (
 				<PlainChip
 					key={option.id}
 					option={option}
@@ -148,7 +168,13 @@ function ReadOnlyTokens({
 				/>
 			))}
 			{tokens.map((option) => (
-				<PlainChip key={option.id} option={option} lead={renderLead?.(option)} variant={variant} />
+				<PlainChip
+					key={option.id}
+					option={option}
+					note={details.get(option.id)}
+					lead={renderLead?.(option)}
+					variant={variant}
+				/>
 			))}
 		</div>
 	);
@@ -157,6 +183,7 @@ function ReadOnlyTokens({
 /** How many matches a list shows before it asks for a narrower query. */
 const MAX_ROWS = 100;
 const NOTHING: string[] = [];
+const NO_VALUES: NonNullable<TokenFieldProps["automatic"]> = [];
 const PASTED_LINES = /\s*[\r\n]+\s*/g;
 const CREATE_ROWS = "create";
 /** How tall the menu's list is before it has any rows to measure: five of them. */
@@ -168,6 +195,44 @@ const VIEWPORT_MARGIN = 5;
 /** What a row looks like in the list. Rows that share one need their slugs. */
 function rowName({ group, parent, label }: TokenOption): string {
 	return JSON.stringify([group, parent, label]);
+}
+
+/** What to call chips with the same label apart by: their groups, or their slugs within one. */
+function tellApart(
+	tokens: readonly TokenOption[],
+	groups: readonly TokenGroup[] = [],
+): ReadonlyMap<string, string> {
+	const details = new Map<string, string>();
+	for (const token of tokens) {
+		const twins = tokens.filter((other) => other !== token && other.label === token.label);
+		if (twins.length === 0) continue;
+		const group = twins.every((other) => other.group !== token.group)
+			? groups.find(({ id }) => id === token.group)?.label
+			: undefined;
+		const detail = group ?? token.slug;
+		if (detail) details.set(token.id, detail);
+	}
+	return details;
+}
+
+/** The first of `options` a list has room for, shared out so that every group shows. */
+function firstRows(options: readonly TokenOption[]): readonly TokenOption[] {
+	if (options.length <= MAX_ROWS) return options;
+	const sizes = new Map<string | undefined, number>();
+	for (const { group } of options) sizes.set(group, (sizes.get(group) ?? 0) + 1);
+	const room = new Map<string | undefined, number>();
+	let free = MAX_ROWS;
+	let waiting = sizes.size;
+	for (const [group, size] of [...sizes].toSorted((a, b) => a[1] - b[1])) {
+		const share = Math.min(size, Math.floor(free / waiting--));
+		room.set(group, share);
+		free -= share;
+	}
+	return options.filter(({ group }) => {
+		const left = room.get(group) ?? 0;
+		room.set(group, left - 1);
+		return left > 0;
+	});
 }
 
 type Direction = "ltr" | "rtl";
@@ -221,7 +286,13 @@ function historyKey(event: React.KeyboardEvent): "undo" | "redo" | null {
 	return event.ctrlKey && !event.shiftKey && pressed("y") ? "redo" : null;
 }
 
-interface CreateFailure extends TokenCreation {
+/** What a create row does. */
+interface Creation {
+	place: TokenCreate | TokenForm;
+	plan: TokenCreatePlan;
+}
+
+interface AddFailure extends PendingToken {
 	detail: string;
 	/** Its name is back in the search. */
 	returned: boolean;
@@ -241,8 +312,9 @@ function EditableTokens({
 	onChange,
 	create,
 	search,
+	find,
 	sortable = false,
-	locked = [],
+	automatic = NO_VALUES,
 	renderLead,
 	variant = "tag",
 	footer,
@@ -261,7 +333,7 @@ function EditableTokens({
 	const [animated, setAnimated] = React.useState(false);
 	const [anchor, setAnchor] = React.useState<MenuAnchor | null>(null);
 	const [localQuery, setLocalQuery] = React.useState("");
-	const [failures, setFailures] = React.useState<readonly CreateFailure[]>([]);
+	const [failures, setFailures] = React.useState<readonly AddFailure[]>([]);
 	/** Shows no rows for a moment nobody sees, which is what makes Base UI let go of its highlight. */
 	const [resetting, setResetting] = React.useState(false);
 	React.useLayoutEffect(() => {
@@ -272,70 +344,77 @@ function EditableTokens({
 	const [focusedId, setFocusedId] = React.useState<string | null>(null);
 	const [drag, setDrag] = React.useState<ChipDrag | null>(null);
 	const highlightedRef = React.useRef<string | undefined>(undefined);
-	/**
-	 * After Enter picks a match, the highlight stays on its row in the whole list. Another Enter
-	 * would take it away again, so the highlight counts only once it moves.
-	 */
-	const [spent, setSpent] = React.useState(false);
+	/** Whether the arrow keys chose the highlighted row. Otherwise it's the first match. */
+	const steeredRef = React.useRef(false);
 	const keepQueryRef = React.useRef(false);
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
 	openRef.current = open;
-	React.useLayoutEffect(
-		() => () => {
+	/** Whether the control is on the page. Names on their way outlive it. */
+	const presentRef = React.useRef(false);
+	React.useLayoutEffect(() => {
+		presentRef.current = true;
+		return () => {
+			presentRef.current = false;
 			openRef.current = false;
-		},
-		[],
-	);
-	const dialogCreateRef = React.useRef<(() => Promise<void>) | null>(null);
+		};
+	}, []);
+	const formRef = React.useRef<(() => Promise<void>) | null>(null);
 	React.useEffect(() => {
-		const openDialog = dialogCreateRef.current;
-		if (mounted || !openDialog) return;
-		dialogCreateRef.current = null;
-		// The closed menu gives the focus back to [+] first, so it doesn't take it from the dialog.
-		queueMicrotask(() => void openDialog());
+		const showForm = formRef.current;
+		if (mounted || !showForm) return;
+		formRef.current = null;
+		// The closed menu gives the focus back to [+] first, so it doesn't take it from the form.
+		queueMicrotask(() => void showForm());
 	}, [mounted]);
-	/** What was searched for when Enter came before the matches did. */
-	const heldEnterRef = React.useRef<string | null>(null);
 
 	const list = (names: readonly string[]) =>
 		new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(names);
-	const {
-		ids,
-		creating,
-		change,
-		create: createValues,
-		undo,
-		redo,
-	} = useTokenChanges({
+	const { ids, pending, change, add, undo, redo } = useTokenChanges({
 		tokens,
+		automatic: automatic.map(({ id }) => id),
 		onChange,
+		lookUp: async (name) => {
+			const found = (await find?.(name)) ?? options;
+			// What was typed for one entry must not land on the next.
+			if (!presentRef.current) throw new Error();
+			return additionFor(name, found);
+		},
 		onChanged: ({ added, removed }) => {
 			const names = list(added.length > 0 ? added : removed);
 			setMessage(added.length > 0 ? t`Added ${names}` : t`Removed ${names}`);
 		},
+		onChangedElsewhere: () => setMessage(""),
 		onMoved: (id, order) => {
 			const name = tokens.find((token) => token.id === id)?.label ?? "";
 			const position = order.indexOf(id) + 1;
 			const total = order.length;
 			setMessage(t`Moved ${name} to position ${position} of ${total}`);
 		},
-		onCreating: (created) => {
-			const names = list(created);
-			setMessage(t`Creating ${names}`);
+		onAdding: (added) => {
+			const names = list(added);
+			setMessage(t`Adding ${names}`);
 		},
-		onCreateFailed: (creation, error) => {
+		onAddFailed: ({ key, name, place }, error) => {
 			const detail = error instanceof Error ? error.message : "";
-			if (!openRef.current) {
-				const title = t`Couldn’t create “${creation.name}”`;
-				toasts.add({ title, description: detail, variant: "error" });
+			const title = t`Couldn’t add “${name}”`;
+			const input = openRef.current ? inputRef.current : null;
+			if (!input) {
+				toasts.add({ title, description: detail || undefined, variant: "error" });
+				return;
+			}
+			const returned = input.value === "";
+			if (returned && !place) {
+				// The list shows why, with the first match highlighted as it is after typing.
+				input.focus();
+				document.execCommand("insertText", false, name);
+				setMessage(title);
 				return;
 			}
 			measureMenu();
-			const returned = inputRef.current?.value === "";
-			setFailures((shown) => [...shown, { ...creation, detail, returned }]);
+			setFailures((shown) => [...shown, { key, name, place, detail, returned }]);
 			if (!returned) return;
-			setQuery(creation.name);
+			setQuery(name);
 			setResetting(true);
 		},
 	});
@@ -353,7 +432,7 @@ function EditableTokens({
 		return answered ? [...ranked, ...options.filter((option) => !ranked.includes(option))] : ranked;
 	}, [answered, needle, options]);
 	const optionById = React.useMemo(
-		() => new Map(matches.slice(0, MAX_ROWS).map((option) => [option.id, option])),
+		() => new Map(firstRows(matches).map((option) => [option.id, option])),
 		[matches],
 	);
 	const sharedNames = React.useMemo(() => {
@@ -365,23 +444,26 @@ function EditableTokens({
 		}
 		return shared;
 	}, [options]);
-	const hintOf = (option: TokenOption) =>
-		option.hint ??
-		(sharedNames.has(rowName(option)) ? option.slug : needle ? option.parent : undefined);
 	const searching = search?.status === "loading";
 	const waiting = loading || searching;
 	const settled = !waiting && search?.status !== "error";
-	const isBeingCreated = creating.some(({ name }) => termExactMatches({ label: name }, needle));
-	const createRows = new Map<string, { place: TokenCreate; plan: TokenCreatePlan }>();
-	if (needle && settled) {
-		for (const place of create ?? []) {
+	const isBeingAdded = pending.some(({ name }) => termExactMatches({ label: name }, needle));
+	const planFor = (name: string, known: readonly TokenOption[]): Creation[] =>
+		(create ?? []).flatMap((place) => {
+			const adding = pending.filter((entry) => entry.place?.id === place.id);
 			const plan = place.plan(
-				needle,
-				creating.filter((creation) => creation.place.id === place.id).map(({ name }) => name),
+				name,
+				known,
+				adding.map((entry) => entry.name),
 			);
-			if (plan) createRows.set(`${CREATE_ROWS}:${place.id}`, { place, plan });
-		}
-	}
+			return plan ? [{ place, plan }] : [];
+		});
+	const createRows = new Map(
+		(needle && settled && !isBeingAdded ? planFor(needle, options) : []).map((row) => [
+			`${CREATE_ROWS}:${row.place.id}`,
+			row,
+		]),
+	);
 	const createKey = [...createRows.keys()].join("\n");
 	const rowGroups = React.useMemo(() => {
 		if (resetting) return [];
@@ -402,6 +484,7 @@ function EditableTokens({
 		if (createKey) shown.push({ id: CREATE_ROWS, label: null, items: createKey.split("\n") });
 		return shown;
 	}, [createKey, groups, needle, optionById, resetting]);
+	const hasHeadings = rowGroups.some((group) => group.label !== null);
 
 	/** The list's last height, which the loading state keeps so the menu doesn't collapse and regrow. */
 	const listRef = React.useRef<HTMLDivElement>(null);
@@ -449,16 +532,14 @@ function EditableTokens({
 		setResetting(true);
 	};
 
-	const chooseCreated = useStableCallback((id: string) => {
-		if (!ids.includes(id)) change([...ids, id]);
-	});
-	const runCreate = ({ place, plan }: { place: TokenCreate; plan: TokenCreatePlan }) => {
-		if (place.inDialog) {
-			dialogCreateRef.current = async () => {
-				const id = await place.create(plan.names[0] ?? needle);
-				if (id) chooseCreated(id);
-			};
-			setOpen(false);
+	/** Closes the menu, then opens the form for a new value and chooses what it creates. */
+	const openForm = (place: TokenForm, name: string) => {
+		formRef.current = async () => add({ ids: [await place.openForm(name)] });
+		setOpen(false);
+	};
+	const runCreate = ({ place, plan }: Creation) => {
+		if ("openForm" in place) {
+			openForm(place, plan.names[0] ?? needle);
 			return;
 		}
 		clearSearch();
@@ -467,45 +548,66 @@ function EditableTokens({
 				({ name }) => !plan.names.some((again) => termExactMatches({ label: name }, again)),
 			),
 		);
-		if (plan.ids?.length) change([...ids, ...plan.ids]);
-		if (plan.names.length > 0) createValues(place, plan.names);
+		add({ ids: plan.ids, names: plan.names, place });
 	};
+
+	const sayAlreadyAdded = (name: string) => setMessage(t`${name} is already added`);
+
+	/** What a name typed before the options were read adds, now that `found` are the ones there are. */
+	const additionFor = useStableCallback(
+		(name: string, found: readonly TokenOption[]): TokenAddition => {
+			const alike = found.filter((option) => termMatches(option, name));
+			const [match, ...others] = alike.filter((option) => termExactMatches(option, name));
+			if (match && others.length === 0) {
+				if (ids.includes(match.id)) sayAlreadyAdded(match.label);
+				return { ids: [match.id] };
+			}
+			const [row] = alike.length === 0 ? planFor(name, found) : [];
+			if (row && !("openForm" in row.place)) {
+				return { ids: row.plan.ids, names: row.plan.names, place: row.place };
+			}
+			if (row && openRef.current && inputRef.current?.value === "") {
+				runCreate(row);
+				return {};
+			}
+			throw new Error(
+				alike.length > 0 || row ? t`Search for it again to choose what to add.` : t`No matches`,
+			);
+		},
+	);
 
 	/** Whether the last press was on a create row, whose place another row has taken by now. */
 	const pressedCreateRef = React.useRef(false);
 	const pick = (next: string[], details: { event: Event; cancel: () => void }) => {
 		const { event } = details;
+		const pointed = byPointer(event);
 		if (pressedCreateRef.current && event instanceof MouseEvent && event.detail > 1) {
 			details.cancel();
 			return;
 		}
 		const row = createRows.get(next.find((id) => createRows.has(id)) ?? "");
-		pressedCreateRef.current = row !== undefined && byPointer(event);
+		pressedCreateRef.current = row !== undefined && pointed;
 		if (row) {
 			details.cancel();
 			runCreate(row);
 			return;
 		}
-		// The row under the pointer stays there, so the next click lands on what it aims at.
-		keepQueryRef.current = byPointer(event);
-		setSpent(!keepQueryRef.current && needle !== "");
-		change(next);
-	};
-
-	React.useLayoutEffect(() => {
-		const held = heldEnterRef.current;
-		if (held === null || waiting) return;
-		heldEnterRef.current = null;
-		if (held !== needle || !settled) return;
-		const [match, ...others] = matches.filter((option) => termExactMatches(option, held));
-		if (match && others.length === 0) {
-			clearSearch();
-			if (!ids.includes(match.id)) change([...ids, match.id]);
-		} else if (matches.length === 0) {
-			const [row] = createRows.values();
-			if (row) runCreate(row);
+		if (pointed || !needle) {
+			// The row under the pointer stays there, so the next click lands on what it aims at.
+			keepQueryRef.current = pointed;
+			change(next);
+			return;
 		}
-	});
+		details.cancel();
+		clearSearch();
+		const removed = optionById.get(ids.find((id) => !next.includes(id)) ?? "");
+		// A name typed in full asks for the value, whether it's here already or not.
+		if (removed && !steeredRef.current && termExactMatches(removed, needle)) {
+			sayAlreadyAdded(removed.label);
+		} else {
+			change(next);
+		}
+	};
 
 	const changeOpen = (next: boolean, details: { event: Event }) => {
 		setAnimated(byPointer(details.event));
@@ -513,12 +615,10 @@ function EditableTokens({
 			setAnchor(menuAnchor(rowRef.current, triggerRef.current, CHIP_ROW_INSET[variant]));
 			setQuery("");
 			setFailures([]);
-			setSpent(false);
 			setTallest(0);
 			setMounted(true);
 			onOpen?.();
 		}
-		heldEnterRef.current = null;
 		focusReturnedRef.current = !next;
 		setOpen(next);
 	};
@@ -526,11 +626,9 @@ function EditableTokens({
 	const changeQuery = (next: string, details: { reason: string; cancel: () => void }) => {
 		if (details.reason === "input-change") {
 			keepQueryRef.current = false;
-			heldEnterRef.current = null;
 			setFailures((shown) =>
 				shown.some(({ returned }) => returned) ? shown.filter(({ returned }) => !returned) : shown,
 			);
-			setSpent(false);
 		} else if (keepQueryRef.current && openRef.current) {
 			keepQueryRef.current = false;
 			details.cancel();
@@ -546,22 +644,20 @@ function EditableTokens({
 		event: React.KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void },
 	) => {
 		if (event.nativeEvent.isComposing || event.which === 229) return;
-		if (event.key === "Enter" && (highlightedRef.current === undefined || spent)) {
+		if (event.key === "Enter" && highlightedRef.current === undefined) {
 			// With nothing highlighted, Base UI would close the menu.
 			event.preventDefault();
 			event.preventBaseUIHandler();
 			// A name that couldn't be created comes back without its row's highlight.
 			const failure = failures.find(({ name, returned }) => returned && name === needle);
-			const row = failure && createRows.get(`${CREATE_ROWS}:${failure.place.id}`);
+			const row = failure?.place && createRows.get(`${CREATE_ROWS}:${failure.place.id}`);
 			if (row) runCreate(row);
-			else if (waiting) heldEnterRef.current = needle || null;
-			else if (isBeingCreated) clearSearch();
-		} else if (
-			event.key === "Backspace" &&
-			query === "" &&
-			!event.repeat &&
-			creating.length === 0
-		) {
+			else if (isBeingAdded) clearSearch();
+			else if (needle && waiting && find) {
+				clearSearch();
+				add({ names: [needle] });
+			}
+		} else if (event.key === "Backspace" && query === "" && !event.repeat && pending.length === 0) {
 			const last = ids.at(-1);
 			if (last !== undefined) change(ids.filter((id) => id !== last));
 		}
@@ -608,7 +704,8 @@ function EditableTokens({
 		if (!(event.target instanceof HTMLElement) || !row.contains(event.target)) return;
 		if ((event.key === "Delete" || event.key === "Backspace") && focusedId !== null) {
 			event.preventDefault();
-			if (ids.includes(focusedId)) removeToken(focusedId);
+			// Held down, the key would go on to the neighbour that takes the focus.
+			if (!event.repeat && ids.includes(focusedId)) removeToken(focusedId);
 			return;
 		}
 		const rtl = getComputedStyle(row).direction === "rtl";
@@ -625,7 +722,12 @@ function EditableTokens({
 	};
 
 	const leadOf = (option: TokenOption) => renderLead?.(option);
-	const empty = tokens.length === 0 && locked.length === 0 && creating.length === 0;
+	const details = tellApart(tokens, groups);
+	const nameOf = ({ id, label: name }: TokenOption) => {
+		const detail = details.get(id);
+		return detail ? t`${name} (${detail})` : name;
+	};
+	const empty = tokens.length === 0 && automatic.length === 0 && pending.length === 0;
 	const dir = anchor?.dir;
 	const truncated = search ? search.truncated === true && settled : matches.length > MAX_ROWS;
 
@@ -646,14 +748,14 @@ function EditableTokens({
 				if (!event.currentTarget.contains(event.relatedTarget)) setFocusedId(null);
 			}}
 		>
-			{locked.map(({ note, ...option }, index) => (
+			{automatic.map(({ note, ...option }, index) => (
 				<PlainChip
 					key={option.id}
 					option={option}
 					note={note}
 					lead={leadOf(option)}
 					variant={variant}
-					beforeAdd={tokens.length === 0 && creating.length === 0 && index === locked.length - 1}
+					beforeAdd={tokens.length === 0 && pending.length === 0 && index === automatic.length - 1}
 					tabStop={focusedId === option.id}
 				/>
 			))}
@@ -662,33 +764,35 @@ function EditableTokens({
 					tokens={tokens}
 					variant={variant}
 					leadOf={leadOf}
+					nameOf={nameOf}
 					focusedId={focusedId}
 					rowRef={rowRef}
 					onDragChange={setDrag}
 					announce={setMessage}
 					onRemove={removeToken}
 					onChange={change}
-					beforeAdd={creating.length === 0}
+					beforeAdd={pending.length === 0}
 				/>
 			) : (
 				tokens.map((option, index) => (
 					<RemovableChip
 						key={option.id}
 						option={option}
+						name={nameOf(option)}
 						lead={leadOf(option)}
 						variant={variant}
-						beforeAdd={creating.length === 0 && index === tokens.length - 1}
+						beforeAdd={pending.length === 0 && index === tokens.length - 1}
 						tabStop={focusedId === option.id}
 						onRemove={removeToken}
 					/>
 				))
 			)}
-			{creating.map(({ key, name }, index) => (
+			{pending.map(({ key, name }, index) => (
 				<PendingChip
-					key={`creating:${key}`}
+					key={`pending:${key}`}
 					label={name}
 					variant={variant}
-					beforeAdd={index === creating.length - 1}
+					beforeAdd={index === pending.length - 1}
 				/>
 			))}
 			<Combobox<string, true>
@@ -703,7 +807,7 @@ function EditableTokens({
 				onInputValueChange={changeQuery}
 				onItemHighlighted={(id, { reason }) => {
 					highlightedRef.current = id;
-					if (reason !== "none") setSpent(false);
+					steeredRef.current = reason === "keyboard";
 				}}
 				open={open}
 				onOpenChange={changeOpen}
@@ -816,8 +920,8 @@ function EditableTokens({
 										>
 											{waiting
 												? t`Loading…`
-												: isBeingCreated
-													? t`Creating…`
+												: isBeingAdded
+													? t`Adding…`
 													: needle
 														? t`No matches`
 														: create?.length
@@ -829,7 +933,10 @@ function EditableTokens({
 								<Combobox.List
 									ref={listRef}
 									aria-label={label}
-									className="emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden"
+									className={cn(
+										"emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden",
+										hasHeadings && "scroll-pt-8 pt-0",
+									)}
 								>
 									{(group: RowGroup) => (
 										<ComboboxPrimitive.Group
@@ -841,7 +948,7 @@ function EditableTokens({
 											)}
 										>
 											{group.label !== null && (
-												<Combobox.GroupLabel className="mx-0 flex h-7 items-end px-2 py-0 pb-1 text-xs leading-4 font-medium">
+												<Combobox.GroupLabel className="sticky top-0 z-10 mx-0 flex h-8 items-end bg-kumo-base px-2 py-0 pb-1 text-xs leading-4 font-medium">
 													<bdi className="truncate">{group.label}</bdi>
 												</Combobox.GroupLabel>
 											)}
@@ -850,19 +957,21 @@ function EditableTokens({
 													const plan = createRows.get(id)?.plan;
 													const option = optionById.get(id);
 													if (!plan && !option) return null;
-													const hint = option && hintOf(option);
+													const hint = option?.hint ?? (needle ? option?.parent : undefined);
+													const slug =
+														option && sharedNames.has(rowName(option)) ? option.slug : undefined;
 													return (
 														<Combobox.Item
 															key={id}
 															value={id}
 															title={
-																plan?.label ?? [option?.label, hint].filter(Boolean).join(" · ")
+																plan?.label ??
+																[option?.label, hint, slug].filter(Boolean).join(" · ")
 															}
 															className={cn(
 																"mx-0 min-h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-1.5 text-[13px] leading-5 pointer-coarse:min-h-10",
 																// It never has a check mark, so its text takes that column too.
 																plan && "grid-cols-[minmax(0,1fr)]",
-																spent && "data-highlighted:bg-transparent",
 															)}
 														>
 															{plan ? (
@@ -872,6 +981,7 @@ function EditableTokens({
 																	<OptionRow
 																		label={option.label}
 																		hint={hint}
+																		slug={slug}
 																		depth={needle ? 0 : option.depth}
 																		lead={leadOf(option)}
 																	/>
@@ -890,7 +1000,7 @@ function EditableTokens({
 									<span className="flex max-h-24 min-w-0 flex-1 flex-col gap-1 overflow-y-auto">
 										{failures.map(({ key, name, detail }) => (
 											<span key={key}>
-												{t`Couldn’t create “${name}”`}
+												{t`Couldn’t add “${name}”`}
 												{detail && <span className="block text-kumo-subtle">{detail}</span>}
 											</span>
 										))}
@@ -905,7 +1015,11 @@ function EditableTokens({
 									</Button>
 								</MenuNote>
 							)}
-							{truncated && <MenuNote>{t`Keep typing to narrow the list`}</MenuNote>}
+							{truncated && (
+								<MenuNote>
+									{needle ? t`Keep typing to narrow the list` : t`Type to find more`}
+								</MenuNote>
+							)}
 							{footer != null && (
 								<div
 									className="shrink-0 border-t border-kumo-hairline p-1"
@@ -928,11 +1042,13 @@ function EditableTokens({
 function OptionRow({
 	label,
 	hint,
+	slug,
 	depth,
 	lead,
 }: {
 	label: string;
 	hint?: string;
+	slug?: string;
 	depth?: number;
 	lead: React.ReactNode;
 }) {
@@ -942,12 +1058,19 @@ function OptionRow({
 			style={depth ? { paddingInlineStart: `${depth}rem` } : undefined}
 		>
 			{lead != null && <span className="flex h-5 shrink-0 items-center">{lead}</span>}
-			<span className="line-clamp-2 min-w-0 wrap-anywhere">
-				<bdi>{label}</bdi>
-				{hint && (
-					<span className="text-kumo-subtle">
-						<span aria-hidden="true"> · </span>
-						<bdi>{hint}</bdi>
+			<span className="min-w-0 wrap-anywhere">
+				<span className="line-clamp-2">
+					<bdi>{label}</bdi>
+					{hint && (
+						<span className="text-kumo-subtle">
+							<span aria-hidden="true"> · </span>
+							<bdi>{hint}</bdi>
+						</span>
+					)}
+				</span>
+				{slug && (
+					<span className="block text-xs leading-4 text-kumo-subtle">
+						<bdi>{slug}</bdi>
 					</span>
 				)}
 			</span>
@@ -961,8 +1084,8 @@ function CreateRow({ label }: { label: string }) {
 			<span className="flex h-5 shrink-0 items-center">
 				<Plus className="size-3.5" aria-hidden="true" />
 			</span>
-			<span dir="auto" className="line-clamp-2 min-w-0 wrap-anywhere">
-				{label}
+			<span className="line-clamp-2 min-w-0 wrap-anywhere">
+				<bdi>{label}</bdi>
 			</span>
 		</span>
 	);
