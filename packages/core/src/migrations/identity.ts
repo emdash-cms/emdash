@@ -1,4 +1,4 @@
-import { MIGRATION_NAMES } from "../database/migrations/runner.js";
+import { MIGRATION_NAMES } from "../database/migrations/status.js";
 import { VERSION } from "../version.js";
 
 export interface CoreMigrationIdentity {

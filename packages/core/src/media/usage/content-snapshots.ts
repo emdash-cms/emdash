@@ -139,7 +139,7 @@ export async function loadContentMediaUsageSnapshotsBatch(
 		}
 		try {
 			prepared.set(contentId, {
-				result: prepareContentMediaUsageSnapshots(
+				result: await prepareContentMediaUsageSnapshots(
 					row,
 					collectionSlug,
 					discovery,
@@ -208,7 +208,7 @@ type PreparedSnapshotsOutcome =
 	| { result: PreparedSnapshotsResult; error?: never }
 	| { result?: never; error: unknown };
 
-function prepareContentMediaUsageSnapshots(
+async function prepareContentMediaUsageSnapshots(
 	row: Record<string, unknown>,
 	collectionSlug: string,
 	discovery: ContentMediaUsageFieldDiscovery,
@@ -218,7 +218,7 @@ function prepareContentMediaUsageSnapshots(
 		{ success: true; revision: RevisionSnapshotRow } | { success: false }
 	>,
 	siteOrigin: string | undefined,
-): PreparedSnapshotsResult {
+): Promise<PreparedSnapshotsResult> {
 	const collectionId = readString(row[CONTENT_COLLECTION_ID_RESULT]);
 	if (!collectionId) {
 		throw new Error("Media usage snapshot query did not return a collection identity");
@@ -229,7 +229,7 @@ function prepareContentMediaUsageSnapshots(
 		discovery.extractionFields.map((field) => field.slug),
 	);
 	const displayData = projectRawData(row, discovery.displayFieldSlugs);
-	const occurrences = extractMediaUsageOccurrences({
+	const occurrences = await extractMediaUsageOccurrences({
 		fields: discovery.extractionFields,
 		data: columnsData,
 		siteOrigin,
@@ -292,7 +292,7 @@ function prepareContentMediaUsageSnapshots(
 		};
 		const stagedSlug = readStagedSlug(revision.data);
 		const draftContentSlug = stagedSlug !== undefined ? stagedSlug : readNullableString(row.slug);
-		const draftOccurrences = extractMediaUsageOccurrences({
+		const draftOccurrences = await extractMediaUsageOccurrences({
 			fields: discovery.extractionFields,
 			data: draftOverlayData,
 			siteOrigin,
