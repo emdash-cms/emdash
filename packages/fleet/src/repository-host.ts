@@ -2,7 +2,7 @@ import type { FleetSite, LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import type { SiteSpec } from "./provider.js";
-import { isHeaderValue } from "./site-http.js";
+import { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 
 export interface RepositoryRef {
 	repository: string;
@@ -104,7 +104,7 @@ export class RepositoryHostError extends Error {
  * can carry.
  */
 export function sendableToken(env: FleetEnv, name: string): string | undefined {
-	const token = env[name]?.trim();
+	const token = trimHttpWhitespace(env[name] ?? "");
 	if (!token) return undefined;
 	if (isHeaderValue(token)) return token;
 	throw new RepositoryHostError(
@@ -176,8 +176,8 @@ export function requireRepositoryHosts(
 		if (!run) {
 			const credentials: string[] = [];
 			for (const name of host.credentialEnv) {
-				const value = context.env[name];
-				if (!value) {
+				const value = context.env[name] ?? "";
+				if (!trimHttpWhitespace(value)) {
 					throw new FleetUsageError(
 						"CREDENTIAL_MISSING",
 						`${name} isn't set. \`${command}\` needs it for the ${host.name} repository host: set it in the environment or in .env beside ${fleet.configPath}.`,

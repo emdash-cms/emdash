@@ -148,20 +148,26 @@ describe("status: the update pull request of a repo site", () => {
 		expect(api.calls).toEqual([]);
 	});
 
-	it("stops before it asks any site when the host's token variable is set but empty", async () => {
-		const api = new FakeGitHub();
-		const fleet = fleetOf(
-			{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
-			[createGitHubHost({}, { fetch: api.fetch })],
-		);
+	it.each([
+		["is empty", "", "GITHUB_TOKEN is set but empty"],
+		["holds only whitespace", " \n", "GITHUB_TOKEN is set but holds only whitespace"],
+	])(
+		"stops before it asks any site when the host's token variable %s",
+		async (_case, value, said) => {
+			const api = new FakeGitHub();
+			const fleet = fleetOf(
+				{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
+				[createGitHubHost({}, { fetch: api.fetch })],
+			);
 
-		await expect(status(fleet, { env: { GITHUB_TOKEN: "" } })).rejects.toMatchObject({
-			code: "CREDENTIAL_MISSING",
-			message: expect.stringContaining("GITHUB_TOKEN is set but empty"),
-		});
-		expect(site.requests).toEqual([]);
-		expect(api.calls).toEqual([]);
-	});
+			await expect(status(fleet, { env: { GITHUB_TOKEN: value } })).rejects.toMatchObject({
+				code: "CREDENTIAL_MISSING",
+				message: expect.stringContaining(said),
+			});
+			expect(site.requests).toEqual([]);
+			expect(api.calls).toEqual([]);
+		},
+	);
 
 	it("reads the selected sites when only a site outside the selection is on the host with the empty token", async () => {
 		const api = new FakeGitHub();

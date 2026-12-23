@@ -1445,6 +1445,19 @@ describe("update: waves and selection", () => {
 		await expect(run(elsewhere)).rejects.toMatchObject({ code: "REPOSITORY_HOST_MISSING" });
 		expect(await registry.calls()).toEqual([]);
 	});
+
+	it("stops before the first site when the repository host's token holds only whitespace", async () => {
+		const test = await oneSite();
+
+		await expect(
+			run(test, { env: { ...test.env, LOCAL_HOST_TOKEN: " \n" } }),
+		).rejects.toMatchObject({
+			code: "CREDENTIAL_MISSING",
+			message: expect.stringContaining("LOCAL_HOST_TOKEN isn't set"),
+		});
+		expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
+		expect(await registry.calls()).toEqual([]);
+	});
 });
 
 describe("update: a host without pull requests", () => {

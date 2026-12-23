@@ -133,6 +133,20 @@ describe("which repository host handles a site", () => {
 		expect(requireRepositoryHosts(fleet, [fleet.sites[0]!], "update", { env }).size).toBe(1);
 	});
 
+	it("counts a host's token of nothing but whitespace as not set", () => {
+		const fleet = fleetOf({
+			repositoryHosts: [hosted],
+			sites: { harbour: site("https://github.com/example-agency/harbour-site") },
+		});
+
+		const error = usageError(() =>
+			requireRepositoryHosts(fleet, fleet.sites, "update", { env: { GITHUB_TOKEN: " \n" } }),
+		);
+
+		expect(error.code).toBe("CREDENTIAL_MISSING");
+		expect(error.message).toContain("GITHUB_TOKEN isn't set");
+	});
+
 	it("returns each host's token values for redaction, once per host", () => {
 		const fleet = fleetOf({
 			repositoryHosts: [hosted],
