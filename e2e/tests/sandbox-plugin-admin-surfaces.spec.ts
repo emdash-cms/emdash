@@ -153,7 +153,7 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 
 		const response = await page.request.post("/_emdash/api/plugins/marketplace-test/events-list", {
 			headers: { "X-EmDash-Request": "1" },
-			data: {},
+			data: { types: ["media-uploaded"] },
 		});
 		const body = (await response.json()) as {
 			data: { events: { items: Array<{ data: Record<string, unknown> }> } };
@@ -171,7 +171,8 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 		request,
 		serverInfo,
 	}) => {
-		const authorName = `Sandbox commenter ${crypto.randomUUID()}`;
+		const commenter = crypto.randomUUID();
+		const authorName = `Sandbox commenter ${commenter}`;
 		const comment = await request.post(
 			`${serverInfo.baseUrl}/_emdash/api/comments/posts/${serverInfo.contentIds.posts[0]}`,
 			{
@@ -179,7 +180,8 @@ test.describe("Sandboxed plugin admin surfaces", () => {
 				data: {
 					body: "Created to cross the sandbox hook pipeline",
 					authorName,
-					authorEmail: "sandbox-comment@example.test",
+					// Moderation lets a known commenter through, which would fail a retry.
+					authorEmail: `${commenter}@example.test`,
 				},
 			},
 		);

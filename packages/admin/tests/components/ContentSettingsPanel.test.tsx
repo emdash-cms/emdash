@@ -41,11 +41,7 @@ vi.mock("../../src/components/RevisionHistory", () => ({
 }));
 
 vi.mock("../../src/components/TaxonomySidebar", () => ({
-	TaxonomySidebar: ({ canManageTaxonomies }: { canManageTaxonomies: boolean }) => (
-		<div data-testid="taxonomy-sidebar" data-can-manage={String(canManageTaxonomies)}>
-			Taxonomy
-		</div>
-	),
+	TaxonomySidebar: () => <div data-testid="taxonomy-sidebar">Taxonomy</div>,
 	useHasApplicableTaxonomies: () => true,
 }));
 
@@ -478,18 +474,6 @@ describe("ContentSettingsPanel", () => {
 		});
 		history.element().blur();
 		await screen.unmount();
-	});
-
-	it("only grants inline taxonomy management to editors", async () => {
-		const screen = await render(<SettingsPanel {...makePanelProps()} />);
-		await expect
-			.element(screen.getByTestId("taxonomy-sidebar"))
-			.toHaveAttribute("data-can-manage", "true");
-
-		await screen.rerender(<SettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />);
-		await expect
-			.element(screen.getByTestId("taxonomy-sidebar"))
-			.toHaveAttribute("data-can-manage", "false");
 	});
 
 	it("shows the stored content locale separately from the admin language", async () => {
@@ -1767,13 +1751,19 @@ describe("ContentSettingsPanel", () => {
 
 		expect(screen.getByRole("heading", { name: "Publish" }).query()).toBeNull();
 		await expect.element(screen.getByRole("heading", { name: "URL & language" })).toBeVisible();
-		// No trash, no translations, no taxonomies, no SEO, no revisions for new items
+		// No trash, no translations, no SEO, no revisions for new items
 		expect(screen.container.textContent).not.toContain("Move to Trash");
 		expect(screen.container.textContent).not.toContain("Translations");
-		expect(screen.container.querySelector('[data-testid="taxonomy-sidebar"]')).toBeNull();
 		expect(screen.getByLabelText("SEO Title").query()).toBeNull();
 		expect(screen.container.querySelector('[data-testid="revision-history"]')).toBeNull();
 		expect(tabNames(screen)).toEqual(["Details", "Outline"]);
+	});
+
+	it("shows the Taxonomies section for a new entry, whose first save sends its terms", async () => {
+		const screen = await render(
+			<ContentSettingsPanel {...makePanelProps({ item: null, isNew: true })} />,
+		);
+		await expect.element(screen.getByTestId("taxonomy-sidebar")).toBeVisible();
 	});
 
 	it("explains that saving a new entry keeps it as a draft", async () => {
@@ -1802,7 +1792,12 @@ describe("ContentSettingsPanel", () => {
 		);
 
 		await expect.element(screen.getByRole("heading", { name: "Bylines" })).toBeVisible();
-		expect(sectionIds(screen.container)).toEqual(["bylines", "publish", "url-language"]);
+		expect(sectionIds(screen.container)).toEqual([
+			"bylines",
+			"publish",
+			"url-language",
+			"taxonomies",
+		]);
 	});
 
 	it("shows a pending panel at its saved position once its visibility check allows it", async () => {

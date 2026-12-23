@@ -11,7 +11,7 @@ import {
 	type HeaderMetaPart,
 	headerRuleIndex,
 } from "../../lib/editor-layout.js";
-import { useApplicableTaxonomies, useEntryTerms } from "../../lib/taxonomy-queries.js";
+import { useEntryTaxonomies } from "../../lib/entry-terms.js";
 import { cn } from "../../lib/utils.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
 import {
@@ -21,6 +21,7 @@ import {
 	PROPERTY_LIST,
 	PROPERTY_ROW,
 } from "./FieldFrame.js";
+import { HeaderTerms } from "./HeaderTerms.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
 
@@ -34,10 +35,8 @@ export interface EditorLayoutHeaderProps {
 	renderField: (field: string, role: HeaderFieldRole) => React.ReactNode;
 	/** The content's direction, which the header reads in whatever the admin's is. */
 	dir: "ltr" | "rtl";
-	collection: string;
-	entryId?: string;
-	entryLocale?: string;
-	defaultLocale?: string;
+	/** Names the entry. Undo belongs to one, so the header's controls start over with another. */
+	entryKey: string;
 	bylines: readonly HeaderByline[];
 	/** Whether the person has the Bylines section to edit them in. */
 	bylinesLinked: boolean;
@@ -47,8 +46,6 @@ export interface EditorLayoutHeaderProps {
 	/** Shows a settings panel section or control by its settings alias. */
 	onReveal: (target: string) => void;
 }
-
-const CHIP = "h-6 w-auto max-w-full px-2 text-[13px] font-normal";
 
 const GAP: Record<HeaderGap, string> = { 8: "mt-2", 12: "mt-3", 16: "mt-4", 24: "mt-6" };
 
@@ -100,24 +97,20 @@ function useEmptyBlocks(
 
 /**
  * The header: the title and what the template's page shows above the body, in that order. A
- * field always shows because the header is its only place; a part shows only when it has a
- * value, except a terms row among property rows.
+ * field always shows because the header is its only place, and so do terms, which are edited
+ * here. Bylines, date and reading time show only when they have a value.
  */
 export function EditorLayoutHeader({
 	blocks,
 	renderField,
 	dir,
-	collection,
-	entryId,
-	entryLocale,
-	defaultLocale,
+	entryKey,
 	bylines,
 	bylinesLinked,
 	date,
 	bodyEditor,
 	onReveal,
 }: EditorLayoutHeaderProps) {
-	const terms = { collection, entryId, entryLocale, defaultLocale, onReveal };
 	const headerRef = React.useRef<HTMLDivElement>(null);
 	const empty = useEmptyBlocks(headerRef, blocks);
 	const drawn = blocks.filter((block, index) => !empty.has(blockKey(block, index)));
@@ -138,13 +131,17 @@ export function EditorLayoutHeader({
 									{renderField(row.field, "property")}
 								</React.Fragment>
 							) : (
-								<TermsRow key={`terms:${row.taxonomy}`} taxonomy={row.taxonomy} {...terms} />
+								<TermsRow
+									key={`terms:${row.taxonomy}`}
+									taxonomy={row.taxonomy}
+									entryKey={entryKey}
+								/>
 							),
 						)}
 					</div>
 				);
 			case "terms":
-				return <TermsLine taxonomy={block.taxonomy} {...terms} />;
+				return <HeaderTerms key={entryKey} taxonomy={block.taxonomy} variant="line" />;
 			case "meta":
 				return (
 					<MetaLine
@@ -175,11 +172,7 @@ export function EditorLayoutHeader({
 						{place > 0 && place === ruleIndex && <HeaderRule />}
 						<div
 							data-header-block={key}
-							className={cn(
-								"empty:hidden",
-								block.kind === "terms" && "flex flex-wrap items-center gap-1.5",
-								above && GAP[headerGap(above.kind, block.kind)],
-							)}
+							className={cn("empty:hidden", above && GAP[headerGap(above.kind, block.kind)])}
 						>
 							{renderBlock(block)}
 						</div>
@@ -196,63 +189,15 @@ function HeaderRule() {
 	return <hr className="mt-6 border-kumo-line" />;
 }
 
-interface TermsSource {
-	collection: string;
-	entryId?: string;
-	entryLocale?: string;
-	defaultLocale?: string;
-	onReveal: (target: string) => void;
-}
-
-function TermChips({
-	terms,
-	onReveal,
-}: {
-	terms: readonly { id: string; label: string }[];
-	onReveal: (target: string) => void;
-}) {
-	return (
-		<>
-			{terms.map((term) => (
-				<Button
-					key={term.id}
-					type="button"
-					variant="secondary"
-					size="xs"
-					className={CHIP}
-					onClick={() => onReveal("taxonomies")}
-				>
-					<span dir="auto" title={term.label} className="min-w-0 truncate">
-						{term.label}
-					</span>
-				</Button>
-			))}
-		</>
-	);
-}
-
-/**
- * A terms part among property rows: always shown. With no terms it says Empty, linking to the
- * Taxonomies section once the entry exists to add them to.
- */
-function TermsRow({
-	taxonomy,
-	collection,
-	entryId,
-	entryLocale,
-	defaultLocale,
-	onReveal,
-}: TermsSource & { taxonomy: string }) {
-	const { t } = useLingui();
-	const label = useApplicableTaxonomies(collection, entryLocale, defaultLocale).find(
-		(candidate) => candidate.name === taxonomy,
-	)?.label;
-	const entryTerms = useEntryTerms(collection, entryId, taxonomy, entryLocale);
+/** A taxonomy among property rows: its label, then its terms. The row holds its place while they load. */
+function TermsRow({ taxonomy, entryKey }: { taxonomy: string; entryKey: string }) {
+	const { taxonomies, taxonomiesLoaded } = useEntryTaxonomies();
+	const label = taxonomies.find(({ name }) => name === taxonomy)?.label;
 	const labelId = React.useId();
-	if (label === undefined) return null;
+	if (label === undefined && taxonomiesLoaded) return null;
 	return (
-		<div className={PROPERTY_ROW} role="group" aria-labelledby={labelId}>
-			<div className={PROPERTY_LABEL_CELL}>
+		<div className={PROPERTY_ROW}>
+			<div className={cn(PROPERTY_LABEL_CELL, "min-h-5")}>
 				<span id={labelId} dir="auto" title={label} className={PROPERTY_LABEL}>
 					{label}
 				</span>
@@ -260,45 +205,13 @@ function TermsRow({
 			<div
 				className={cn(
 					PROPERTY_CONTROL_CELL,
-					"flex min-h-8 flex-wrap items-center gap-1.5 self-start px-2 py-1",
+					"flex min-h-8 items-center self-start px-2 py-1 @md/header:pointer-coarse:py-0",
 				)}
 			>
-				{entryTerms.length > 0 ? (
-					<TermChips terms={entryTerms} onReveal={onReveal} />
-				) : entryId === undefined ? (
-					<span className="text-kumo-placeholder">{t`Empty`}</span>
-				) : (
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						className="-my-1 -ms-2 h-8 px-2 font-normal text-kumo-placeholder"
-						onClick={() => onReveal("taxonomies")}
-					>
-						{t`Empty`}
-					</Button>
-				)}
+				<HeaderTerms key={entryKey} taxonomy={taxonomy} variant="row" labelledBy={labelId} />
 			</div>
 		</div>
 	);
-}
-
-/** The chips of the entry's terms in `taxonomy`, or in every taxonomy when null. */
-function TermsLine({ taxonomy, ...source }: TermsSource & { taxonomy: string | null }) {
-	return useApplicableTaxonomies(source.collection, source.entryLocale, source.defaultLocale)
-		.filter(({ name }) => taxonomy === null || name === taxonomy)
-		.map(({ name }) => <TaxonomyChips key={name} taxonomy={name} {...source} />);
-}
-
-function TaxonomyChips({
-	taxonomy,
-	collection,
-	entryId,
-	entryLocale,
-	onReveal,
-}: TermsSource & { taxonomy: string }) {
-	const entryTerms = useEntryTerms(collection, entryId, taxonomy, entryLocale);
-	return <TermChips terms={entryTerms} onReveal={onReveal} />;
 }
 
 /**

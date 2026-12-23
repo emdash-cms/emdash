@@ -127,6 +127,10 @@ function redirectUpdateInput(value: unknown): RedirectUpdateProbeInput {
 	};
 }
 
+function isStringList(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 async function record(
 	ctx: PluginContext,
 	collection: string,
@@ -1209,25 +1213,17 @@ const plugin: SandboxedPlugin = {
 		},
 		"events-list": {
 			handler: async (route, ctx) => {
-				const ids =
-					typeof route.input === "object" && route.input !== null && "ids" in route.input
-						? route.input.ids
-						: undefined;
-				if (Array.isArray(ids) && ids.every((id) => typeof id === "string")) {
-					const found = await ctx.storage.events.getMany(ids);
+				const input: Record<string, unknown> = isRecord(route.input) ? route.input : {};
+				if (isStringList(input.ids)) {
+					const found = await ctx.storage.events.getMany(input.ids);
 					return {
 						events: { items: Array.from(found, ([id, data]) => ({ id, data })) },
 					};
 				}
-				const cursor =
-					typeof route.input === "object" &&
-					route.input !== null &&
-					"cursor" in route.input &&
-					typeof route.input.cursor === "string"
-						? route.input.cursor
-						: undefined;
+				const where = isStringList(input.types) ? { type: { in: input.types } } : undefined;
+				const cursor = typeof input.cursor === "string" ? input.cursor : undefined;
 				return {
-					events: await ctx.storage.events.query({ limit: 100, cursor }),
+					events: await ctx.storage.events.query({ where, limit: 100, cursor }),
 					lifecycle: await ctx.storage.lifecycle.query({ limit: 100 }),
 				};
 			},

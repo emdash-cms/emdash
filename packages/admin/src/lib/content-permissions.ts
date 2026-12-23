@@ -1,8 +1,9 @@
 /**
- * The content permissions the admin needs to decide which entry actions to
- * offer. Mirrors `Permissions` and `canActOnOwn` in `@emdash-cms/auth` and
- * `entryEditAccess` in core. `tests/lib/content-permissions-contract.test.ts`
- * fails when the minimum roles or the ownership rule drift apart.
+ * The permissions the admin needs to decide which entry actions to offer,
+ * including creating a term while choosing an entry's. Mirrors `Permissions`
+ * and `canActOnOwn` in `@emdash-cms/auth` and `entryEditAccess` in core.
+ * `tests/lib/content-permissions-contract.test.ts` fails when the minimum roles
+ * or the ownership rule drift apart.
  */
 
 export const CONTENT_PERMISSION_MIN_ROLE = {
@@ -12,6 +13,7 @@ export const CONTENT_PERMISSION_MIN_ROLE = {
 	"content:edit_any": 40,
 	"content:publish_own": 30,
 	"content:publish_any": 40,
+	"taxonomies:manage": 40,
 } as const;
 
 export type ContentPermission = keyof typeof CONTENT_PERMISSION_MIN_ROLE;

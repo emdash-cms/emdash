@@ -183,6 +183,8 @@ import {
 } from "./lib/co-editing/types.js";
 import { canDuplicateEntry, canPublishEntry, entryEditAccess } from "./lib/content-permissions";
 import { describeContentValidationError } from "./lib/content-validation-errors";
+import { headerTaxonomies } from "./lib/editor-layout.js";
+import { useHeaderTermsRead, type NewEntryTerms } from "./lib/entry-terms.js";
 import { invalidateContentViews } from "./lib/invalidate-content-views.js";
 import { usePluginPage } from "./lib/plugin-context";
 import { getPluginBlocks } from "./lib/pluginBlocks";
@@ -191,6 +193,7 @@ import {
 	lastAutosavedDrafts,
 	withAutosavedDraft,
 } from "./lib/revision-list-cache.js";
+import { collectionTaxonomyNames } from "./lib/taxonomy-queries.js";
 import { sanitizeRedirectUrl } from "./lib/url";
 import { usePagedQuery } from "./lib/use-paged-query";
 import { useEntryLock } from "./lib/useEntryLock";
@@ -983,12 +986,20 @@ function ContentNewPage() {
 	// Send the resolved picker locale so the new entry's locale matches
 	// the locale the byline picker was scoped to.
 	const createMutation = useMutation({
-		mutationFn: (data: {
+		mutationFn: ({
+			terms,
+			...data
+		}: {
 			data: Record<string, unknown>;
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
-		}) => createContent(collection, { ...data, locale: pickerLocale }),
+			terms?: NewEntryTerms;
+		}) => {
+			const create = (taxonomies?: Record<string, string[]>) =>
+				createContent(collection, { ...data, locale: pickerLocale, taxonomies });
+			return terms ? terms.createEntry(create) : create();
+		},
 		onSuccess: (result) => {
 			void invalidateContentViews(queryClient);
 			void navigate({
@@ -1048,6 +1059,7 @@ function ContentNewPage() {
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
+			terms?: NewEntryTerms;
 		}) => {
 			createMutation.mutate(payload);
 		},
@@ -1478,8 +1490,22 @@ function ContentEditPage() {
 		});
 	}, [t]);
 	const entryDeleted = coEditing.mode === "single-editor" && coEditing.deleted;
+	const shownTaxonomies = React.useMemo(() => {
+		const layout = manifest?.collections[collection]?.resolvedEditorLayout;
+		return layout
+			? headerTaxonomies(layout, collectionTaxonomyNames(manifest.taxonomies, collection))
+			: [];
+	}, [manifest, collection]);
+	const headerTermsRead = useHeaderTermsRead({
+		collection,
+		entryId: id,
+		entryLocale: rawItem?.locale ?? activeLocale ?? manifest?.contentLocale?.defaultLocale,
+		taxonomies: shownTaxonomies,
+		entryRead: Boolean(manifest && rawItem),
+	});
 	const showsEditor =
 		Boolean(manifest?.collections[collection]) &&
+		headerTermsRead &&
 		!isLoading &&
 		!(itemError && !rawItem) &&
 		!waitingForRoom &&
@@ -2690,6 +2716,7 @@ function ContentEditPage() {
 			notice={notice}
 			room={roomView?.room ?? null}
 			roomResetting={resetting}
+			roomPaused={roomView !== null && roomView.access === "edit" && !roomView.editable}
 			fieldsLoading={resetting || leavingRoom}
 			roomSync={roomSync}
 			unkeptEdits={unkeptEdits !== null}

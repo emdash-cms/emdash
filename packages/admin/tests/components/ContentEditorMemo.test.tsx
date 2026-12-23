@@ -9,16 +9,22 @@
  * renders while typing.
  */
 
+import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 import { ContentEditor, type ContentEditorProps } from "../../src/components/ContentEditor";
 import type { FieldDescriptor } from "../../src/components/ContentEditor";
 import type { ListLayout } from "../../src/lib/admin-layout";
 import type { ContentItem } from "../../src/lib/api";
-import { render } from "../utils/render.tsx";
+import { layoutManifest, resolvedLayout } from "../utils/editor-layout.ts";
+import { render as renderUi } from "../utils/render.tsx";
+import { createMockFetch } from "../utils/test-helpers.js";
+
+const render: typeof renderUi = (ui, options) => renderUi(ui, { wrapper: Toasty, ...options });
 
 let panelRenderCount = 0;
+let termsRenderCount = 0;
 
 // Replace only the panel with a memoized render-counting probe; the action
 // bar and the rest of the module stay real. The probe must be memo'd exactly
@@ -35,6 +41,14 @@ vi.mock("../../src/components/ContentSettingsPanel", async () => {
 		}),
 	};
 });
+
+// The header's terms hand it new props whenever they render.
+vi.mock("../../src/components/editor-layout/TokenField", () => ({
+	TokenField: function TokenFieldProbe() {
+		termsRenderCount++;
+		return <div data-testid="terms-probe" />;
+	},
+}));
 
 vi.mock("@tanstack/react-router", async () => {
 	const actual = await vi.importActual("@tanstack/react-router");
@@ -100,5 +114,52 @@ describe("ContentSettingsPanel memo contract", () => {
 
 		// …but no panel prop changed identity, so the memo held.
 		expect(panelRenderCount).toBe(baseline);
+	});
+});
+
+describe("header terms", () => {
+	const taxonomy = {
+		id: "tag",
+		name: "tag",
+		label: "Tags",
+		hierarchical: false,
+		collections: ["posts"],
+	};
+	let mockFetch: ReturnType<typeof createMockFetch>;
+
+	beforeEach(() => {
+		mockFetch = createMockFetch();
+		mockFetch
+			.on("GET", "/_emdash/api/taxonomies", { data: { taxonomies: [taxonomy] } })
+			.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+				data: { terms: [], unresolved: [], entryLocale: "en" },
+			});
+	});
+
+	afterEach(() => mockFetch.restore());
+
+	it("don't re-render while the user types in the editor", async () => {
+		const screen = await render(
+			<ContentEditor
+				collection="posts"
+				collectionLabel="Post"
+				fields={fields}
+				item={makeItem()}
+				onSave={vi.fn()}
+				currentUser={{ id: "u-1", role: 50 }}
+				manifest={layoutManifest(
+					resolvedLayout({ title: "title", header: ["terms", "title"], page: ["body"] }),
+					{ taxonomies: [taxonomy] },
+				)}
+			/>,
+		);
+		await expect.element(screen.getByTestId("terms-probe")).toBeInTheDocument();
+		const baseline = termsRenderCount;
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("A completely new title");
+		await screen.getByRole("textbox", { name: "Body" }).fill("More typing in another field");
+		await expect.element(screen.getByRole("button", { name: "Save" }).first()).toBeEnabled();
+
+		expect(termsRenderCount).toBe(baseline);
 	});
 });
