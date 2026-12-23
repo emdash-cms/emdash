@@ -8,7 +8,7 @@
  */
 
 import { Cron } from "croner";
-import type { Kysely } from "kysely";
+import type { Kysely, QueryResult } from "kysely";
 import { sql } from "kysely";
 import { ulid } from "ulidx";
 
@@ -75,6 +75,8 @@ export class CronExecutor {
 	 * 2. For each claimed task, invoke the plugin's cron hook.
 	 * 3. On success: compute next_run_at and reset to idle, or delete one-shots.
 	 * 4. On failure: reset to idle (retry on next tick).
+	 *
+	 * A task that its hook reschedules keeps the new schedule in either case.
 	 */
 	async tick(): Promise<number> {
 		const currentTime = this.now();
@@ -141,6 +143,11 @@ export class CronExecutor {
 				console.error(`[cron] Hook failed for ${task.plugin_id}:${task.task_name}:`, error);
 			}
 
+			// ctx.cron.schedule() can replace this row while the hook runs. It sets
+			// next_run_at, so a row that still has the claimed time was not replaced.
+			const claimedRun = sql`id = ${task.id} AND next_run_at = ${task.next_run_at}`;
+			let settled: QueryResult<unknown>;
+
 			if (task.is_oneshot) {
 				if (hookFailed) {
 					// Retry metadata is namespaced under __emdash to avoid collisions
@@ -158,8 +165,8 @@ export class CronExecutor {
 						console.error(
 							`[cron] One-shot task ${task.plugin_id}:${task.task_name} exceeded ${MAX_ONESHOT_RETRIES} retries, removing`,
 						);
-						await sql`
-						DELETE FROM _emdash_cron_tasks WHERE id = ${task.id}
+						settled = await sql`
+						DELETE FROM _emdash_cron_tasks WHERE ${claimedRun}
 					`.execute(this.db);
 					} else {
 						// Retry with exponential backoff: 1m, 2m, 4m, 8m, 16m
@@ -169,21 +176,21 @@ export class CronExecutor {
 							...parsedData,
 							__emdash: { ...meta, retryCount: retryCount + 1 },
 						});
-						await sql`
+						settled = await sql`
 						UPDATE _emdash_cron_tasks
 						SET status = 'idle', locked_at = NULL, next_run_at = ${retryAt}, data = ${updatedData}
-						WHERE id = ${task.id}
+						WHERE ${claimedRun}
 					`.execute(this.db);
 					}
 				} else {
 					// Success: delete the one-shot task
-					await sql`
-						DELETE FROM _emdash_cron_tasks WHERE id = ${task.id}
+					settled = await sql`
+						DELETE FROM _emdash_cron_tasks WHERE ${claimedRun}
 					`.execute(this.db);
 				}
 			} else {
 				// Recurring: compute next run and reset
-				let nextRun: string;
+				let nextRun: string | null = null;
 				try {
 					nextRun = nextCronTime(task.schedule, currentTime);
 				} catch (error) {
@@ -191,21 +198,31 @@ export class CronExecutor {
 						`[cron] Disabling unsatisfiable schedule for ${task.plugin_id}:${task.task_name}:`,
 						error,
 					);
-					await sql`
-						UPDATE _emdash_cron_tasks
-						SET status = 'idle', locked_at = NULL, last_run_at = ${now}, enabled = 0
-						WHERE id = ${task.id}
-					`.execute(this.db);
-					processed++;
-					continue;
 				}
-				await sql`
+				settled =
+					nextRun === null
+						? await sql`
+					UPDATE _emdash_cron_tasks
+					SET status = 'idle', locked_at = NULL, last_run_at = ${now}, enabled = 0
+					WHERE ${claimedRun}
+				`.execute(this.db)
+						: await sql`
 					UPDATE _emdash_cron_tasks
 					SET status = 'idle',
 						locked_at = NULL,
 						last_run_at = ${now},
 						next_run_at = ${nextRun}
-					WHERE id = ${task.id}
+					WHERE ${claimedRun}
+				`.execute(this.db);
+			}
+
+			if (Number(settled.numAffectedRows ?? 0) === 0) {
+				// Rescheduled or cancelled during the hook: keep the new schedule and
+				// only release this run's claim.
+				await sql`
+					UPDATE _emdash_cron_tasks
+					SET status = 'idle', locked_at = NULL, last_run_at = ${now}
+					WHERE id = ${task.id} AND status = 'running' AND locked_at = ${now}
 				`.execute(this.db);
 			}
 
