@@ -144,6 +144,10 @@ export function BylineCreditsEditor({
 		[credits],
 	);
 	const availableResults = resultPool.filter((byline) => !selectedIds.has(byline.id));
+	const addLabel = (byline: BylineSummary) =>
+		resultPool.some(({ id, displayName }) => id !== byline.id && displayName === byline.displayName)
+			? t`Add ${byline.displayName} (${byline.slug})`
+			: t`Add ${byline.displayName}`;
 	const showCreate =
 		!!onQuickCreate &&
 		searchEnabled &&
@@ -361,7 +365,7 @@ export function BylineCreditsEditor({
 														LAYER_MENU_ITEM,
 														"h-auto w-full grid-cols-[minmax(0,1fr)] font-normal hover:bg-transparent focus-visible:ring-inset",
 													)}
-													aria-label={t`Add ${byline.displayName}`}
+													aria-label={addLabel(byline)}
 													onClick={() => addByline(byline)}
 												>
 													<LayerMenuValue

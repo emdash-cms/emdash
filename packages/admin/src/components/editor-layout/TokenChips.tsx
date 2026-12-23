@@ -167,6 +167,10 @@ function RemoveButton({
 			className="size-4 text-kumo-subtle/80 hover:bg-transparent hover:text-kumo-default focus-visible:text-kumo-default focus-visible:ring-0 pointer-coarse:size-8"
 			icon={<X className="size-3" aria-hidden="true" />}
 			onClick={onRemove}
+			onKeyDown={(event) => {
+				// Held down, the key would go on to the neighbour that takes the focus.
+				if (event.key === "Enter" && event.repeat) event.preventDefault();
+			}}
 			{...stop}
 		/>
 	);

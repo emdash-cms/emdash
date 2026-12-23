@@ -13,7 +13,13 @@ import {
 	type UserListItem,
 } from "../lib/api";
 import { listBylineFields, type BylineFieldDefinition } from "../lib/api/byline-fields.js";
-import { focusesFieldOnOpen, guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
+import {
+	focusesFieldOnOpen,
+	focusOnceOpen,
+	guardUnsavedInput,
+	useSingleFlight,
+} from "../lib/dialog-form.js";
+import { useStableCallback } from "../lib/hooks.js";
 import { isSafeUrl } from "../lib/url.js";
 import { BylineAvatarField } from "./BylineAvatarField.js";
 import { DialogError, getMutationError } from "./DialogError.js";
@@ -239,6 +245,11 @@ export function BylineFormDialog({
 	const displayNameRef = React.useRef<HTMLInputElement>(null);
 	const slugRef = React.useRef<HTMLInputElement>(null);
 	const websiteUrlRef = React.useRef<HTMLInputElement>(null);
+	const startOnName = useStableCallback((element: HTMLFormElement | null) => {
+		if (shownBylineId === null && focusesFieldOnOpen()) {
+			focusOnceOpen(element, () => displayNameRef.current);
+		}
+	});
 
 	if (open !== wasOpen) {
 		setWasOpen(open);
@@ -398,7 +409,18 @@ export function BylineFormDialog({
 				<LayerDialog.Title>{shownBylineId ? t`Edit byline` : t`New byline`}</LayerDialog.Title>
 				{description && <LayerDialog.Description>{description}</LayerDialog.Description>}
 				<LayerDialog.Body>
-					<form id={formId} noValidate onSubmit={submitForm} className="grid gap-5">
+					<form
+						ref={startOnName}
+						id={formId}
+						noValidate
+						onSubmit={submitForm}
+						onKeyDown={(event) => {
+							// The Enter that opened the dialog, still held down, would send the form unseen.
+							if (event.key === "Enter" && event.repeat && event.target instanceof HTMLInputElement)
+								event.preventDefault();
+						}}
+						className="grid gap-5"
+					>
 						<fieldset disabled={!formLoaded} className="min-w-0 space-y-5">
 							<Input
 								ref={displayNameRef}
@@ -421,7 +443,6 @@ export function BylineFormDialog({
 								}}
 								error={formErrors.displayName}
 								aria-invalid={!!formErrors.displayName || undefined}
-								autoFocus={shownBylineId === null && focusesFieldOnOpen()}
 								required
 							/>
 							<Input

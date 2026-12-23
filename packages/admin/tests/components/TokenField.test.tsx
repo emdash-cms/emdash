@@ -269,6 +269,58 @@ describe("TokenField", () => {
 		await expect.poll(chipLabels).toEqual([]);
 	});
 
+	it("keeps the row the arrow keys chose when other rows arrive or leave", async () => {
+		const names = (...labels: string[]) => labels.map((label) => ({ id: label, label }));
+		const screen = await render(<Field options={names("Banana", "Cherry", "Date")} />);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+		await expect.poll(() => highlighted(screen)).toBe("Cherry");
+
+		await screen.rerender(<Field options={names("Apple", "Banana", "Cherry", "Date")} />);
+		await expect.poll(optionLabels).toEqual(["Apple", "Banana", "Cherry", "Date"]);
+		expect(highlighted(screen)).toBe("Cherry");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Cherry"]);
+
+		await screen.rerender(<Field options={names("Cherry", "Date")} />);
+		await expect.poll(optionLabels).toEqual(["Cherry", "Date"]);
+		expect(highlighted(screen)).toBe("Cherry");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual([]);
+
+		await screen.rerender(<Field options={names("Date", "Elderberry")} />);
+		await expect.poll(optionLabels).toEqual(["Date", "Elderberry"]);
+		expect(highlighted(screen)).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual([]);
+	});
+
+	it("keeps the row chosen among the first matches when the server's answer adds others", async () => {
+		const names = (...labels: string[]) => labels.map((label) => ({ id: label, label }));
+		const search = { query: "jo", onQueryChange: () => {}, onRetry: () => {} };
+		const loaded = names("Joan", "John Adams", "John Brown");
+		const answer = names("Jo", "Joan", "Joe", "John Adams", "John Brown");
+		const loading = <Field options={loaded} search={{ ...search, status: "loading" }} />;
+		const answered = <Field options={answer} search={{ ...search, status: "idle" }} />;
+
+		const screen = await render(loading);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+		await expect.poll(() => highlighted(screen)).toBe("John Adams");
+		await screen.rerender(answered);
+		await expect.poll(optionLabels).toHaveLength(5);
+		expect(highlighted(screen)).toBe("John Adams");
+
+		await screen.rerender(loading);
+		await screen.getByRole("option", { name: "John Brown" }).hover();
+		await searchInput(screen).hover();
+		await screen.rerender(answered);
+		await expect.poll(optionLabels).toHaveLength(5);
+		expect(highlighted(screen)).toBe("John Brown");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["John Brown"]);
+	});
+
 	it("picks the row the pointer was on last with Enter, once it has left the list", async () => {
 		const create = vi.fn(async () => {});
 		const screen = await render(<Field create={creating(create)} />);
@@ -920,10 +972,10 @@ describe("TokenField", () => {
 		expect(chipLabels()).toEqual([]);
 	});
 
-	it("removes one chip while Delete is held down", async () => {
+	it.each(["Delete", "Enter"])("removes one chip while %s is held down", async (key) => {
 		const screen = await render(<Field chosen={["apple", "banana", "cherry"]} />);
 		(trigger(screen).element() as HTMLElement).focus();
-		await userEvent.keyboard("{Home}{Delete>4/}");
+		await userEvent.keyboard(`{Home}{${key}>4/}`);
 		await expect.poll(focused).toBe("Remove Banana");
 		expect(chipLabels()).toEqual(["Banana", "Cherry"]);
 	});

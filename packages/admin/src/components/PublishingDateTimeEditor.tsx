@@ -5,7 +5,7 @@ import { useLingui } from "@lingui/react/macro";
 import { CalendarX, Globe, PencilSimple } from "@phosphor-icons/react";
 import * as React from "react";
 
-import { guardUnsavedInput } from "../lib/dialog-form.js";
+import { focusOnceOpen, guardUnsavedInput } from "../lib/dialog-form.js";
 import {
 	getPublishingTimeZone,
 	nextPublishingScheduleSlot,
@@ -343,21 +343,9 @@ interface PublishingDateTimeDialogContentProps {
 	onRemove?: () => void;
 }
 
-/**
- * Starts the dialog that holds `form` on the calendar's chosen day, or on today when there is none.
- * Focusing the day while the popup mounts would make Base UI return focus to it on close instead of
- * the opener, so this waits for Base UI to focus the popup itself.
- */
+/** Starts the dialog that holds `form` on the calendar's chosen day, or on today when there is none. */
 function startOnChosenDay(form: HTMLFormElement | null) {
-	const popup = form?.closest<HTMLElement>('[role="dialog"]');
-	popup?.addEventListener(
-		"focusin",
-		(event) => {
-			if (event.target !== popup) return;
-			popup.querySelector<HTMLElement>('[role="grid"] button[tabindex="0"]')?.focus();
-		},
-		{ once: true },
-	);
+	focusOnceOpen(form, (popup) => popup.querySelector('[role="grid"] button[tabindex="0"]'));
 }
 
 function PublishingDateTimeDialogContent({

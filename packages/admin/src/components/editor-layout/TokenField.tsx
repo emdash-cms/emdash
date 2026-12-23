@@ -382,6 +382,8 @@ function EditableTokens({
 			highlight(startRef.current);
 			enterRef.current = "add";
 		}
+		// The first match is only where Enter starts, so another one can take its place.
+		if (startRef.current === "first") chosenRowRef.current = undefined;
 		startRef.current = null;
 	}, [resetting]);
 	const [message, setMessage] = React.useState("");
@@ -389,6 +391,8 @@ function EditableTokens({
 	const [focusedId, setFocusedId] = React.useState<string | null>(null);
 	const [drag, setDrag] = React.useState<ChipDrag | null>(null);
 	const highlightedRef = React.useRef<string | undefined>(undefined);
+	/** The row the arrow keys or the pointer chose. Typing gives the highlight back to the first match. */
+	const chosenRowRef = React.useRef<string | undefined>(undefined);
 	/** What Enter does: adds the match, toggles the row that the arrow keys are on, or closes after a click. */
 	const enterRef = React.useRef<"add" | "toggle" | "close">("add");
 	/** Presses an arrow key, since nothing else moves Base UI's highlight. */
@@ -396,6 +400,31 @@ function EditableTokens({
 		// The create row is the last one.
 		const key = row === "create" && creation ? "ArrowUp" : "ArrowDown";
 		inputRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+	};
+	const resetRows = () => {
+		chosenRowRef.current = undefined;
+		if (enterRef.current === "toggle") enterRef.current = "add";
+		setResetting(true);
+	};
+	/**
+	 * Base UI highlights a position, so rows that arrive or leave would put another value under
+	 * Enter. This moves the highlight back to the chosen row, or takes it away with the row.
+	 */
+	const keepChosenRow = () => {
+		const chosen = chosenRowRef.current;
+		if (chosen === undefined || !openRef.current) return;
+		const menu = inputRef.current?.closest("[data-emdash-token-menu]");
+		const rows = menu?.querySelectorAll<HTMLElement>("[data-token-row]") ?? [];
+		const row = [...rows].find((element) => element.dataset.tokenRow === chosen);
+		if (!row) {
+			resetRows();
+			return;
+		}
+		const enter = enterRef.current;
+		// Safari's pointer has to move for Base UI to follow it.
+		row.dispatchEvent(new MouseEvent("mousemove", { movementX: 1, bubbles: true }));
+		enterRef.current = enter;
+		if (enter === "toggle") row.scrollIntoView({ block: "nearest" });
 	};
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
@@ -479,7 +508,7 @@ function EditableTokens({
 			if (!returned) return;
 			if (place && placeIn(shownGroup)?.id !== place.id) setShownGroup(place.id);
 			setQuery(name);
-			setResetting(true);
+			resetRows();
 			startRef.current = "create";
 		},
 	});
@@ -607,7 +636,7 @@ function EditableTokens({
 		if (group === shownGroup) return;
 		measureList();
 		setShownGroup(group);
-		setResetting(true);
+		resetRows();
 		startRef.current = needle && enterRef.current !== "close" ? "first" : null;
 	};
 	/** Shows the group before or after this one. Returns whether the key asks for that. */
@@ -646,7 +675,7 @@ function EditableTokens({
 	const clearSearch = () => {
 		measureList();
 		setQuery("");
-		setResetting(true);
+		resetRows();
 	};
 
 	/** Closes the menu, then opens the form for a new value and chooses what it creates. */
@@ -731,6 +760,7 @@ function EditableTokens({
 			setFailures([]);
 			setMounted(true);
 			enterRef.current = "add";
+			chosenRowRef.current = undefined;
 			onOpen?.();
 		}
 		focusReturnedRef.current = !next;
@@ -741,6 +771,7 @@ function EditableTokens({
 		// The end of a composition reports its text even if nothing was typed since.
 		if (details.reason === "input-change" && next !== query) {
 			enterRef.current = "add";
+			chosenRowRef.current = undefined;
 			setFailures((shown) =>
 				shown.some(({ returned }) => returned) ? shown.filter(({ returned }) => !returned) : shown,
 			);
@@ -937,6 +968,12 @@ function EditableTokens({
 				onInputValueChange={changeQuery}
 				onItemHighlighted={(id, { reason }) => {
 					highlightedRef.current = id;
+					if (reason === "none") {
+						// The rows take their new places once Base UI is done with this.
+						if (id !== chosenRowRef.current) queueMicrotask(keepChosenRow);
+						return;
+					}
+					chosenRowRef.current = id;
 					if (reason === "keyboard") enterRef.current = "toggle";
 					else if (enterRef.current === "toggle") enterRef.current = "add";
 				}}
@@ -1102,6 +1139,7 @@ function EditableTokens({
 																<Combobox.Item
 																	key={id}
 																	value={id}
+																	data-token-row={id}
 																	className={LAYER_MENU_ITEM}
 																	onPointerLeave={keepHighlight}
 																>
@@ -1125,6 +1163,7 @@ function EditableTokens({
 									<ComboboxPrimitive.Group items={createGroup.items} className="shrink-0">
 										<ComboboxPrimitive.Item
 											value={CREATE}
+											data-token-row={CREATE}
 											title={createLabel}
 											className={cn(LAYER_MENU_ACTION, "cursor-pointer select-none")}
 											onPointerLeave={keepHighlight}

@@ -350,7 +350,14 @@ function TaxonomyTermPicker({
 				else closePicker();
 			}}
 		>
-			<div ref={anchorRef} className="grid min-w-0 gap-1.5">
+			<div
+				ref={anchorRef}
+				className="grid min-w-0 gap-1.5"
+				onKeyDown={(event) => {
+					// Held down on a chip, the key would go on to the one that takes the focus.
+					if (event.key === "Enter" && event.repeat) event.preventDefault();
+				}}
+			>
 				<div className="flex min-w-0 items-center justify-between gap-2">
 					<Text bold as="span">
 						{label}
