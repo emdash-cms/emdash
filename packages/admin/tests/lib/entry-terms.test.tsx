@@ -3,7 +3,8 @@ import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { EntryTermsProvider, useEntryTerms } from "../../src/lib/entry-terms";
+import type { ContentItem } from "../../src/lib/api/content.js";
+import { EntryTermsProvider, type NewEntryTerms, useEntryTerms } from "../../src/lib/entry-terms";
 import type { TaxonomyTerm } from "../../src/lib/taxonomy-queries";
 import { render } from "../utils/render.tsx";
 
@@ -339,4 +340,29 @@ it("reports a change until it is saved", async () => {
 	expect(unsent).toHaveBeenLastCalledWith(true);
 	save.release();
 	await vi.waitFor(() => expect(unsent).toHaveBeenLastCalledWith(false));
+});
+
+it("saves to a new entry the terms of a taxonomy first shown once the entry was made", async () => {
+	const server = serve();
+	server.assigned = [];
+	const newEntry = React.createRef<NewEntryTerms>();
+	const editor = (shown: boolean) => (
+		<Toasty>
+			<EntryTermsProvider
+				collection="posts"
+				newEntryRef={newEntry}
+				canEdit
+				canManageTaxonomies
+				isLive={false}
+			>
+				{shown && <Tags add={["Beta"]} />}
+			</EntryTermsProvider>
+		</Toasty>
+	);
+	const screen = await render(editor(false));
+	const entry = { id: "post_1", locale: "en" } as ContentItem;
+	await expect(newEntry.current!.createEntry(async () => entry)).resolves.toBe(entry);
+	await screen.rerender(editor(true));
+	await screen.getByRole("button", { name: "Change several" }).click();
+	await vi.waitFor(() => expect(server.assigned).toEqual(["term_beta"]));
 });

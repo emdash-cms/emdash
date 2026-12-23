@@ -94,11 +94,7 @@ import {
 	revealSection,
 	type RevealTarget,
 } from "../lib/editor-layout.js";
-import {
-	EntryTermsProvider,
-	type EntryTermsHandle,
-	type NewEntryTerms,
-} from "../lib/entry-terms.js";
+import { EntryTermsProvider, type NewEntryTerms } from "../lib/entry-terms.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import {
@@ -1131,7 +1127,7 @@ export function ContentEditor({
 	// would wipe them.
 	const [bylinesTouched, setBylinesTouched] = React.useState(false);
 
-	const entryTermsRef = React.useRef<EntryTermsHandle>(null);
+	const newEntryTermsRef = React.useRef<NewEntryTerms>(null);
 	const [termsUnsent, setTermsUnsent] = React.useState(false);
 	const [newEntryTaxonomies, setNewEntryTaxonomies] = React.useState<{
 		entry: string;
@@ -2536,7 +2532,7 @@ export function ContentEditor({
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
-		if (isNew) payload.terms = entryTermsRef.current?.newEntryTerms();
+		if (isNew) payload.terms = newEntryTermsRef.current ?? undefined;
 		return payload;
 	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
@@ -4109,7 +4105,7 @@ export function ContentEditor({
 		<SaveAttemptedContext.Provider value={saveAttempted}>
 			<EntryTermsProvider
 				collection={collection}
-				handleRef={entryTermsRef}
+				newEntryRef={newEntryTermsRef}
 				entryId={item?.id}
 				entryLocale={item?.locale ?? entryLocale ?? undefined}
 				defaultLocale={i18n?.defaultLocale}

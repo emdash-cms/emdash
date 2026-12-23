@@ -1382,14 +1382,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 				{hasApplicableTaxonomies && (
 					<ContentSettingsSection id="taxonomies">
 						<div data-emdash-outside="terms" data-settings-field="taxonomies">
-							<TaxonomySidebar
-								className="p-4"
-								collection={collection}
-								entryId={item?.id}
-								entryLocale={activeEntryLocale}
-								defaultLocale={i18n?.defaultLocale}
-								canManageTaxonomies={(currentUser?.role ?? 0) >= ROLE_EDITOR}
-							/>
+							<TaxonomySidebar className="p-4" />
 						</div>
 					</ContentSettingsSection>
 				)}

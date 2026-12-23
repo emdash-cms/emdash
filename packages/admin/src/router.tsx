@@ -986,7 +986,7 @@ function ContentNewPage() {
 	// Send the resolved picker locale so the new entry's locale matches
 	// the locale the byline picker was scoped to.
 	const createMutation = useMutation({
-		mutationFn: async ({
+		mutationFn: ({
 			terms,
 			...data
 		}: {
@@ -996,13 +996,9 @@ function ContentNewPage() {
 			references?: Record<string, string[]>;
 			terms?: NewEntryTerms;
 		}) => {
-			const entry = await createContent(collection, {
-				...data,
-				locale: pickerLocale,
-				taxonomies: terms?.taxonomies,
-			});
-			await terms?.handOver(entry);
-			return entry;
+			const create = (taxonomies?: Record<string, string[]>) =>
+				createContent(collection, { ...data, locale: pickerLocale, taxonomies });
+			return terms ? terms.createEntry(create) : create();
 		},
 		onSuccess: (result) => {
 			void invalidateContentViews(queryClient);
@@ -1503,7 +1499,7 @@ function ContentEditPage() {
 	const headerTermsRead = useHeaderTermsRead({
 		collection,
 		entryId: id,
-		entryLocale: rawItem?.locale ?? activeLocale,
+		entryLocale: rawItem?.locale ?? activeLocale ?? manifest?.contentLocale?.defaultLocale,
 		taxonomies: shownTaxonomies,
 		entryRead: Boolean(manifest && rawItem),
 	});

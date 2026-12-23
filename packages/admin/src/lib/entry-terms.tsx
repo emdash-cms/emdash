@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-query";
 import * as React from "react";
 
-import { isConnectionError, isListConflict } from "./api/client.js";
+import { ApiResponseError, isConnectionError, isListConflict } from "./api/client.js";
 import type { ContentItem } from "./api/content.js";
 import { createTerm, createTermTranslation } from "./api/taxonomies.js";
 import { ListSaver } from "./co-editing/outside-lists.js";
@@ -84,19 +84,17 @@ export interface EntryTermsActions {
 	translate: (assignment: UnresolvedAssignment) => Promise<void>;
 }
 
-/** The terms chosen for an entry that doesn't exist yet, for the request that creates it. */
+/** The terms chosen for an entry that doesn't exist yet. */
 export interface NewEntryTerms {
-	/** Term slugs by taxonomy, as the create request takes them, or undefined with none to name. */
-	readonly taxonomies: Record<string, string[]> | undefined;
 	/**
-	 * Gives the terms to the entry the request made: saves the ones it couldn't name and any
-	 * chosen or created since, and shows the ones that fail. Resolves once they are saved.
+	 * Makes the entry with `create`, which takes term slugs by taxonomy as the create request does,
+	 * or undefined with none to name. Then saves the terms that request couldn't name and any chosen
+	 * or created since, and shows the ones that fail. Resolves with the entry once they are saved,
+	 * or while one still is that takes long.
 	 */
-	readonly handOver: (entry: ContentItem) => Promise<void>;
-}
-
-export interface EntryTermsHandle {
-	readonly newEntryTerms: () => NewEntryTerms;
+	readonly createEntry: (
+		create: (taxonomies: Record<string, string[]> | undefined) => Promise<ContentItem>,
+	) => Promise<ContentItem>;
 }
 
 interface EntryIdentity {
@@ -510,6 +508,69 @@ class EntryTermsStore implements EntryTermsActions {
 	}
 }
 
+/**
+ * Whether a create request may have been refused for a term it named: one deleted or renamed since
+ * it was chosen. A refused field comes with details.
+ */
+function mayBeAboutTerms(error: unknown): boolean {
+	return error instanceof ApiResponseError && error.code === "VALIDATION_ERROR" && !error.details;
+}
+
+/** The terms of an entry until its first save makes it. They can still change while it does. */
+class NewEntry implements NewEntryTerms {
+	readonly stores = new Map<string, EntryTermsStore>();
+	/** Set once the entry is made. A taxonomy first shown after that is that entry's from the start. */
+	created: Pick<EntryIdentity, "entryId" | "entryLocale"> | undefined;
+	readonly #locale: string | undefined;
+
+	constructor(locale: string | undefined) {
+		this.#locale = locale;
+	}
+
+	readonly createEntry: NewEntryTerms["createEntry"] = async (create) => {
+		// The server looks each slug up in the new entry's locale, so a term that stands in from
+		// another locale is saved by its id once the entry exists.
+		const named = new Map(
+			[...this.stores.values()].map((store) => [
+				store,
+				store.getSnapshot().chosen.filter((term) => !isFallbackTerm(term, this.#locale)),
+			]),
+		);
+		const slugs = [...named].flatMap(([{ taxonomy }, terms]) =>
+			terms.length > 0 ? [[taxonomy, terms.map((term) => term.slug)] as const] : [],
+		);
+		let entry: ContentItem;
+		try {
+			entry = await create(slugs.length > 0 ? Object.fromEntries(slugs) : undefined);
+		} catch (error) {
+			if (slugs.length === 0 || !mayBeAboutTerms(error)) throw error;
+			// Saved by id instead: that still finds a renamed term, and only the terms fail if one is gone.
+			entry = await create(undefined);
+			named.clear();
+		}
+		this.created = { entryId: entry.id, entryLocale: entry.locale ?? undefined };
+		const saved = Promise.all(
+			[...this.stores.values()].map((store) =>
+				store.handOver(
+					entry,
+					(named.get(store) ?? []).map((term) => term.id),
+				),
+			),
+		);
+		await Promise.race([
+			saved,
+			new Promise((resolve) => {
+				setTimeout(resolve, HAND_OVER_MS);
+			}),
+		]);
+		const additions = [...this.stores.values()].flatMap((store) => [
+			...store.getSnapshot().additions,
+		]);
+		lastCreated = { entryId: entry.id, additions: new Map(additions) };
+		return entry;
+	};
+}
+
 /** What a report about an entry's terms says of the entry. */
 interface ReportedEntry {
 	readonly isLive: boolean;
@@ -574,7 +635,8 @@ export interface EntryTermsProviderProps {
 	onChange?: (taxonomy: string, terms: readonly TaxonomyTerm[]) => void;
 	/** Whether a change to a saved entry's terms is still on its way. */
 	onUnsentChange?: (unsent: boolean) => void;
-	handleRef?: React.Ref<EntryTermsHandle>;
+	/** The terms of an entry that has no `entryId`, for its first save. */
+	newEntryRef?: React.Ref<NewEntryTerms>;
 	children: React.ReactNode;
 }
 
@@ -589,7 +651,7 @@ export function EntryTermsProvider({
 	isLive,
 	onChange,
 	onUnsentChange,
-	handleRef,
+	newEntryRef,
 	children,
 }: EntryTermsProviderProps) {
 	const { t, i18n: lingui } = useLingui();
@@ -673,18 +735,18 @@ export function EntryTermsProvider({
 	const unsentChanged = useStableCallback(() =>
 		onUnsentChange?.([...savedEntryStoresRef.current.values()].some((entry) => entry.unsent)),
 	);
-	const { store, newEntryStores } = React.useMemo(() => {
-		const unsaved = new Map<string, EntryTermsStore>();
-		const stores = entryId ? savedEntryStoresRef.current : unsaved;
+	const { store, newEntry } = React.useMemo(() => {
+		const unsaved = new NewEntry(entryLocale);
+		const stores = entryId ? savedEntryStoresRef.current : unsaved.stores;
 		return {
-			newEntryStores: unsaved,
+			newEntry: unsaved,
 			store: (taxonomy: string): EntryTermsStore => {
 				const identity = JSON.stringify([collection, entryId, taxonomy, entryLocale]);
 				let existing = stores.get(identity);
 				if (!existing) {
 					existing = new EntryTermsStore(
 						queryClient,
-						{ collection, entryId, taxonomy, entryLocale },
+						{ collection, taxonomy, ...(unsaved.created ?? { entryId, entryLocale }) },
 						{ changed, saved, failed, unsentChanged },
 					);
 					stores.set(identity, existing);
@@ -693,14 +755,7 @@ export function EntryTermsProvider({
 			},
 		};
 	}, [collection, entryId, entryLocale, queryClient, changed, saved, failed, unsentChanged]);
-
-	React.useImperativeHandle(
-		handleRef,
-		() => ({
-			newEntryTerms: () => newEntryTerms([...newEntryStores.values()], entryLocale),
-		}),
-		[newEntryStores, entryLocale],
-	);
+	React.useImperativeHandle(newEntryRef, () => newEntry, [newEntry]);
 
 	const value = React.useMemo<EntryTermsContextValue>(
 		() => ({
@@ -714,11 +769,6 @@ export function EntryTermsProvider({
 		[taxonomies, taxonomiesLoaded, entryLocale, canEdit, canManageTaxonomies, store],
 	);
 	return <EntryTermsContext.Provider value={value}>{children}</EntryTermsContext.Provider>;
-}
-
-/** Whether an `EntryTermsProvider` is around this component. */
-export function useHasEntryTerms(): boolean {
-	return React.useContext(EntryTermsContext) !== null;
 }
 
 /** The taxonomies of the entry in the editor, and what the person can do with its terms. */
@@ -789,7 +839,7 @@ export function useHeaderTermsRead({
 }: {
 	collection: string;
 	entryId: string;
-	/** The entry's locale, or the one it was asked for in until it has loaded. */
+	/** The entry's locale, or the one it's expected in until it has loaded. */
 	entryLocale: string | undefined;
 	/** The taxonomies the header shows. */
 	taxonomies: readonly string[];
@@ -824,43 +874,4 @@ export function useHeaderTermsRead({
 /** Whether a term stands in for one the entry's locale doesn't have. */
 export function isFallbackTerm(term: TaxonomyTerm, entryLocale: string | undefined): boolean {
 	return entryLocale !== undefined && term.locale.toLowerCase() !== entryLocale.toLowerCase();
-}
-
-/** What `stores` hold for a new entry in `entryLocale`, at the moment its create request goes out. */
-function newEntryTerms(
-	stores: readonly EntryTermsStore[],
-	entryLocale: string | undefined,
-): NewEntryTerms {
-	// The server looks each slug up in the new entry's locale, so a term that stands in from
-	// another locale is saved by its id once the entry exists.
-	const named = stores.map((store) => ({
-		store,
-		terms: store.getSnapshot().chosen.filter((term) => !isFallbackTerm(term, entryLocale)),
-	}));
-	const taxonomies = Object.fromEntries(
-		named.flatMap(({ store, terms }) =>
-			terms.length > 0 ? [[store.taxonomy, terms.map((term) => term.slug)] as const] : [],
-		),
-	);
-	return {
-		taxonomies: Object.keys(taxonomies).length > 0 ? taxonomies : undefined,
-		handOver: async (entry) => {
-			const saved = Promise.all(
-				named.map(({ store, terms }) =>
-					store.handOver(
-						entry,
-						terms.map((term) => term.id),
-					),
-				),
-			);
-			await Promise.race([
-				saved,
-				new Promise((resolve) => {
-					setTimeout(resolve, HAND_OVER_MS);
-				}),
-			]);
-			const additions = stores.flatMap((store) => [...store.getSnapshot().additions]);
-			lastCreated = { entryId: entry.id, additions: new Map(additions) };
-		},
-	};
 }

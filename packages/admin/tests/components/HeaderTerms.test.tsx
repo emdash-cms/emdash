@@ -6,7 +6,7 @@ import { userEvent } from "vitest/browser";
 import { HeaderTerms } from "../../src/components/editor-layout/HeaderTerms";
 import { TaxonomySidebar } from "../../src/components/TaxonomySidebar";
 import { whenOutsideValuesUnfocused } from "../../src/lib/co-editing/outside-values";
-import { EntryTermsProvider, type NewEntryTerms } from "../../src/lib/entry-terms";
+import { EntryTermsProvider } from "../../src/lib/entry-terms";
 import type { TaxonomyDef, TaxonomyTerm } from "../../src/lib/taxonomy-queries";
 import { render } from "../utils/render.tsx";
 
@@ -58,7 +58,10 @@ function json(data: unknown, status = 200) {
 	});
 }
 
-/** The entry `post_1` and its site's taxonomies, answering as the content and taxonomy routes do. */
+/**
+ * The entry `post_1` and its site's taxonomies, answering as the content and taxonomy routes do.
+ * `post_2` has no terms, and takes none.
+ */
 function serve({
 	taxonomies = [TAGS],
 	terms = { tag: [ALPHA!, BETA!, GAMMA!, DELTA!] },
@@ -107,9 +110,12 @@ function serve({
 			await server.beforeList;
 			return json({ terms: terms[list] ?? [] });
 		}
-		const name = /^\/_emdash\/api\/content\/posts\/post_1\/terms\/(\w+)$/.exec(pathname)?.[1];
-		if (!name) throw new Error(`Unexpected request to ${pathname}`);
-		const current = () => server.assigned[name] ?? [];
+		const [, entryId, name] =
+			/^\/_emdash\/api\/content\/posts\/(post_[12])\/terms\/(\w+)$/.exec(pathname) ?? [];
+		if (!name || (entryId === "post_2" && init?.method === "POST")) {
+			throw new Error(`Unexpected request to ${pathname}`);
+		}
+		const current = () => (entryId === "post_1" && server.assigned[name]) || [];
 		if (init?.method === "POST") {
 			server.saves.push({ taxonomy: name, ...body });
 			await server.beforeSave?.(server.saves.length);
@@ -175,17 +181,9 @@ function Editor({
 				onChange={onChange}
 			>
 				<div data-testid="header">
-					<HeaderTerms taxonomy={shownTaxonomy} variant="line" />
+					<HeaderTerms key={entryId} taxonomy={shownTaxonomy} variant="line" />
 				</div>
-				<div data-testid="panel">
-					{panel && (
-						<TaxonomySidebar
-							collection="posts"
-							entryId={entryId ?? undefined}
-							canManageTaxonomies={canManageTaxonomies}
-						/>
-					)}
-				</div>
+				<div data-testid="panel">{panel && <TaxonomySidebar />}</div>
 			</EntryTermsProvider>
 		</Toasty>
 	);
@@ -631,12 +629,16 @@ describe("HeaderTerms", () => {
 			await vi.waitFor(() => expect(asks()).toBe(false));
 		});
 
-		it("doesn't add it to another entry", async () => {
-			const { screen, release, server } = await typeAhead("Beta{Enter}");
-			await screen.rerender(<Editor panel={false} taxonomy="none" />);
+		it("adds it to the entry it was typed for when another one is open by then", async () => {
+			const { screen, release, server } = await typeAhead("Beta{Enter}Zeta{Enter}");
+			await screen.rerender(<Editor panel={false} entryId="post_2" />);
+			await expect.poll(shownInHeader).toEqual([]);
+			await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
 			release();
-			await expect.element(screen.getByText("Couldn’t add “Beta”")).toBeVisible();
-			expect(server.saves).toEqual([]);
+			await vi.waitFor(() =>
+				expect(server.assigned.tag?.map(({ label }) => label)).toEqual(["Beta", "Zeta"]),
+			);
+			expect(shownInHeader()).toEqual([]);
 		});
 	});
 
@@ -876,7 +878,7 @@ describe("HeaderTerms", () => {
 
 	it("keeps an unsaved entry's terms in both places and reports them", async () => {
 		const server = serve();
-		let draft: NewEntryTerms = {};
+		let draft: Record<string, readonly TaxonomyTerm[]> = {};
 		const screen = await render(
 			<Editor
 				entryId={null}
@@ -904,7 +906,7 @@ describe("HeaderTerms", () => {
 		const views = (
 			<React.Profiler id="terms" onRender={rendered}>
 				<HeaderTerms taxonomy={null} variant="line" />
-				<TaxonomySidebar collection="posts" entryId="post_1" canManageTaxonomies />
+				<TaxonomySidebar />
 			</React.Profiler>
 		);
 		function Page({ text }: { text: string }) {
