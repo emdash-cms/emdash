@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react/macro";
 import { Plus, WarningCircle } from "@phosphor-icons/react";
 import * as React from "react";
 
+import { isConnectionError } from "../../lib/api/client.js";
 import { useStableCallback } from "../../lib/hooks.js";
 import { rankTermMatches, termExactMatches, termMatches } from "../../lib/taxonomy-match.js";
 import { cn } from "../../lib/utils.js";
@@ -396,7 +397,8 @@ function EditableTokens({
 			setMessage(t`Adding ${names}`);
 		},
 		onAddFailed: ({ key, name, place }, error) => {
-			const detail = error instanceof Error ? error.message : "";
+			let detail = error instanceof Error ? error.message : "";
+			if (isConnectionError(error)) detail = t`Check your connection.`;
 			const title = t`Couldn’t add “${name}”`;
 			const input = openRef.current ? inputRef.current : null;
 			if (!input) {

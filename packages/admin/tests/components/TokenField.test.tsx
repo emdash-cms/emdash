@@ -278,8 +278,9 @@ describe("TokenField", () => {
 		await openMenu(screen);
 		await userEvent.keyboard("Durian{Enter}{Escape}");
 		await expect.element(trigger(screen)).toHaveFocus();
-		fail(new Error("That slug is taken."));
+		fail(new TypeError("Load failed"));
 		await expect.element(screen.getByText("Couldn’t add “Durian”")).toBeVisible();
+		await expect.element(screen.getByText("Check your connection.")).toBeVisible();
 	});
 
 	it("says so in a toast when a create fails after the control is gone or only to read", async () => {
