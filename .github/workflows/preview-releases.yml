@@ -31,17 +31,41 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           persist-credentials: false
+      # pkg.pr.new publishes a commit once and rejects later attempts. This job
+      # runs again for a published commit when it is rerun, or when its pull
+      # request is reopened or linked into a stack. A failed publish can store
+      # only some of the packages, so every public package is checked.
+      - name: Check for existing previews
+        id: previews
+        env:
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          packages=$(jq --exit-status --raw-output 'select(.private | not) | .name' packages/*/package.json packages/plugins/*/package.json)
+          for package in $packages; do
+            preview="https://pkg.pr.new/$GITHUB_REPOSITORY/$package@$COMMIT_SHA"
+            if ! curl --head --fail --silent --show-error --retry 3 --max-time 30 --output /dev/null "$preview"; then
+              echo "No preview found at $preview"
+              exit 0
+            fi
+          done
+          echo "Every public package already has a preview for $COMMIT_SHA"
+          echo "published=true" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v6.0.8
+        if: steps.previews.outputs.published != 'true'
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        if: steps.previews.outputs.published != 'true'
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+        if: steps.previews.outputs.published != 'true'
       # Catalogs on a pull request branch lack its new strings until they are
       # extracted on main. Without them, the production admin in a preview
       # renders interpolated and plural messages as raw ICU source.
       - run: pnpm locale:extract
+        if: steps.previews.outputs.published != 'true'
       - run: pnpm build
+        if: steps.previews.outputs.published != 'true'
       # Publish a preview for every public package via globs rather than a
       # hardcoded list. This keeps preview installs self-consistent: when
       # `emdash`'s preview references a sibling like @emdash-cms/registry-client
@@ -52,3 +76,4 @@ jobs:
       # pkg.pr.new skips `private: true` packages automatically, so the test
       # fixtures under packages/plugins/* are excluded without enumerating them.
       - run: pnpm exec pkg-pr-new publish --pnpm './packages/*' './packages/plugins/*'
+        if: steps.previews.outputs.published != 'true'
