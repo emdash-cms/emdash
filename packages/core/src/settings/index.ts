@@ -542,6 +542,8 @@ async function loadSiteSettingsSnapshot(
 		}
 		const validLinks = filterValidProfileLinks(rawIdentity.links, "site:identity");
 		typedSettings.social = profileLinksToLegacySocial(validLinks);
+	} else if (isRecord(typedSettings.social)) {
+		typedSettings.identity = resolveSiteIdentity(typedSettings);
 	} else {
 		delete typedSettings.identity;
 	}
