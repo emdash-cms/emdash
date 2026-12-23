@@ -507,6 +507,7 @@ export const PortableTextTable = EmDashTable.configure({
 
 export const PortableTextTextAlign = TextAlign.configure({
 	types: ["heading", "paragraph"],
+	alignments: ["left", "center", "right"],
 });
 
 const FILLED_DEFAULTS: Record<string, (schema: Schema) => ProseMirrorNode> = {
