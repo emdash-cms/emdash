@@ -7,7 +7,8 @@ import { Aside } from "@astrojs/starlight/components";
 
 EmDash pages read content at request time with `getEmDashCollection()` and `getEmDashEntry()`.
 The first function returns a list, and the second returns one entry by its slug or content ID. Both
-return errors as data so the page can decide how to respond.
+return content-loader errors as data. Unexpected errors while loading related data reject the promise;
+see [Handle query failures](#handle-query-failures).
 
 The bundled templates use Astro's server output. A visitor therefore receives the latest published
 revision on the next render after an editor publishes it. A saved draft remains private until it is
@@ -47,11 +48,24 @@ loading an entire collection and sorting or slicing it in the page.
 
 The result contains:
 
-- `entries`, which is an empty array when there are no matches or the query failed;
-- `error`, which is set for a failed query but not for an empty result;
+- `entries`, which is an empty array when there are no matches or the content loader failed;
+- `error`, which is set for a content-loader failure but not for an empty result;
 - `cacheHint`, which carries the purge tags for Astro's cache;
 - `nextCursor`, which is set when a limited cursor page has more entries; and
 - `hasMore`, which reports whether a limited cursor or offset page has another page.
+
+## Handle query failures
+
+`getEmDashCollection()` and `getEmDashEntry()` return content-loader failures in the result's `error`
+property. Unexpected database errors during byline or taxonomy term hydration reject the promise
+instead. Portable Text field lookup in edit mode also rejects on unexpected errors. Missing-table
+fallbacks for pre-migration databases still allow rendering to continue.
+
+The examples in this guide throw a returned `error` and let rejected promises interrupt rendering.
+If you prefer to render a fallback, wrap the query and the returned-error check in `try/catch`.
+In the catch block, call `Astro.cache?.set(false)` so the incomplete response is not stored in the
+route cache. Do not apply a `cacheHint` or otherwise re-enable route caching after choosing the
+fallback. Make this decision in the page's frontmatter, before streaming the response.
 
 ## Entry identifiers
 
