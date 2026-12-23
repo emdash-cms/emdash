@@ -115,6 +115,27 @@ describeEachDialect("room join", (dialect) => {
 		});
 	}
 
+	it("refuses a slug that names entries in more than one locale unless a locale is given", async () => {
+		const repo = new ContentRepository(ctx.db);
+		for (const locale of ["en", "fr"]) {
+			await repo.create({
+				type: "post",
+				data: { title: locale },
+				slug: "both",
+				locale,
+				authorId: AUTHOR.id,
+			});
+		}
+		const rooms = fakeRooms();
+
+		expect(await join(rooms, { id: "both" })).toMatchObject({
+			success: false,
+			error: { code: "AMBIGUOUS_LOCALE" },
+		});
+		expect(rooms.issueToken).not.toHaveBeenCalled();
+		expect(await join(rooms, { id: "both" }, { locale: "fr" })).toMatchObject({ success: true });
+	});
+
 	it("gives co-editors a room on the join route's own path, with the checked entry", async () => {
 		const entry = await createEntry({ slug: "hello" });
 		const rooms = fakeRooms({ token: "secret" });

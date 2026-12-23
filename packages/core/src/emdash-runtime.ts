@@ -64,6 +64,7 @@ import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
+import { resolveEntry } from "./content/entry-ref.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { readStagedSlug } from "./content/staged-slug.js";
 import { isSqlite } from "./database/dialect-helpers.js";
@@ -82,7 +83,7 @@ import {
 import { AuditRepository } from "./database/repositories/audit.js";
 import { CommentRepository } from "./database/repositories/comment.js";
 import type { CommentStatus } from "./database/repositories/comment.js";
-import { ContentRepository } from "./database/repositories/content.js";
+import { assertEntrySlugAllowed, ContentRepository } from "./database/repositories/content.js";
 import { MediaRepository } from "./database/repositories/media.js";
 import {
 	RevisionRepository,
@@ -91,7 +92,11 @@ import {
 	type RevisionKind,
 } from "./database/repositories/revision.js";
 import { selectTaxonomyDefs } from "./database/repositories/taxonomy-def.js";
-import { ContentMutationConflictError } from "./database/repositories/types.js";
+import {
+	ContentAmbiguousLocaleError,
+	ContentMutationConflictError,
+	EmDashValidationError,
+} from "./database/repositories/types.js";
 import type {
 	ContentItem as ContentItemInternal,
 	ContentDateField,
@@ -4422,22 +4427,22 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Resolve the entry a write targets. A slug shared by more than one locale
-	 * fails with AMBIGUOUS_LOCALE unless `locale` is given.
+	 * Resolve the entry a write targets: an ID, or a slug in `locale`. Without a
+	 * locale, a slug that rows in more than one locale share is `AMBIGUOUS_LOCALE`.
 	 */
 	async handleContentGetForWrite(
 		collection: string,
 		id: string,
 		locale?: string,
-		options: { includeTrashed?: boolean } = {},
+		options: { includeTrashed?: boolean; onlyTrashed?: boolean } = {},
 	) {
-		const result = options.includeTrashed
-			? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
-					refuseAmbiguousSlug: true,
-				})
-			: await handleContentGet(this.db, collection, id, locale, undefined, {
-					refuseAmbiguousSlug: true,
-				});
+		const result =
+			options.includeTrashed || options.onlyTrashed
+				? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
+						access: "write",
+						onlyTrashed: options.onlyTrashed === true,
+					})
+				: await handleContentGet(this.db, collection, id, locale, undefined, { access: "write" });
 		return this.hydrateDraftData(result);
 	}
 
@@ -4768,10 +4773,34 @@ export class EmDashRuntime {
 
 		// Resolve slug → ID if needed (before any lookups)
 		const repo = new ContentRepository(this.db);
-		const resolvedItem = exactId.exactId
-			? await repo.findById(collection, id)
-			: await repo.findByIdOrSlug(collection, id, body.locale);
+		let resolvedItem: ContentItemInternal | null;
+		try {
+			resolvedItem = exactId.exactId
+				? await repo.findById(collection, id)
+				: await resolveEntry(repo, collection, id, { locale: body.locale, access: "write" });
+		} catch (error) {
+			if (!(error instanceof ContentAmbiguousLocaleError)) throw error;
+			return {
+				success: false as const,
+				error: { code: "AMBIGUOUS_LOCALE", message: error.message },
+			};
+		}
 		const resolvedId = resolvedItem?.id ?? id;
+		const slugRefusal = async (slug: string | null | undefined) => {
+			if (!resolvedItem) return null;
+			try {
+				await assertEntrySlugAllowed(this.db, collection, slug, resolvedItem.id);
+				return null;
+			} catch (error) {
+				if (!(error instanceof EmDashValidationError)) throw error;
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: error.message },
+				};
+			}
+		};
+		const submittedSlugRefusal = await slugRefusal(body.slug);
+		if (submittedSlugRefusal) return submittedSlugRefusal;
 		// The entry's draft revision as read before any write here, shared by the steps that read it.
 		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
 		const loadFirstDraftBase = (revisionId: string) => {
@@ -4916,6 +4945,8 @@ export class EmDashRuntime {
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
+				const hookSlugRefusal = await slugRefusal(bodyWithoutRev.slug);
+				if (hookSlugRefusal) return hookSlugRefusal;
 			}
 
 			processedData = await this.normalizeFieldValues(
@@ -5690,8 +5721,8 @@ export class EmDashRuntime {
 		const repo = new ContentRepository(this.db);
 		const item =
 			action === "restore"
-				? await repo.findByIdOrSlugIncludingTrashed(collection, id)
-				: await repo.findByIdOrSlug(collection, id);
+				? await resolveEntry(repo, collection, id, { access: "write", onlyTrashed: true })
+				: await resolveEntry(repo, collection, id, { access: "write" });
 		// Must run before the re-entrancy guard, whose error would also tell a live entry from a missing one.
 		if (action === "restore" && !(item && (await repo.isTrashed(collection, item.id)))) {
 			throw Object.assign(new Error(`Trashed content item not found: ${id}`), {
@@ -5746,7 +5777,7 @@ export class EmDashRuntime {
 		collection: string,
 		id: string,
 	): Promise<VersionedContentItem | null> {
-		const result = await this.handleContentGet(collection, id);
+		const result = await this.handleContentGetForWrite(collection, id);
 		if (!result.success) {
 			if (result.error.code === "NOT_FOUND") return null;
 			throw Object.assign(new Error(result.error.message), { code: result.error.code });
@@ -5760,7 +5791,9 @@ export class EmDashRuntime {
 		collection: string,
 		id: string,
 	): Promise<VersionedContentItem | null> {
-		const result = await this.handleContentGetIncludingTrashed(collection, id);
+		const result = await this.handleContentGetForWrite(collection, id, undefined, {
+			onlyTrashed: true,
+		});
 		if (!result.success) {
 			if (result.error.code === "NOT_FOUND") return null;
 			throw Object.assign(new Error(result.error.message), { code: result.error.code });
@@ -6393,12 +6426,12 @@ export class EmDashRuntime {
 		return result;
 	}
 
-	async handleContentCompare(collection: string, id: string) {
-		return handleContentCompare(this.db, collection, id);
+	async handleContentCompare(collection: string, id: string, locale?: string) {
+		return handleContentCompare(this.db, collection, id, locale);
 	}
 
-	async handleContentTranslations(collection: string, id: string) {
-		return handleContentTranslations(this.db, collection, id);
+	async handleContentTranslations(collection: string, id: string, locale?: string) {
+		return handleContentTranslations(this.db, collection, id, locale);
 	}
 
 	// =========================================================================
@@ -6900,6 +6933,12 @@ export class EmDashRuntime {
 				return {
 					success: false as const,
 					error: { code: "CONFLICT", message: error.message },
+				};
+			}
+			if (error instanceof EmDashValidationError) {
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: error.message },
 				};
 			}
 			console.error("[emdash] revision restore failed:", error);

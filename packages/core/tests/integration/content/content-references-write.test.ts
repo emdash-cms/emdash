@@ -1154,3 +1154,64 @@ describeEachDialect("handleContentPermanentDelete clears reference edges", (dial
 		}
 	});
 });
+
+describeEachDialect("setReferenceSelection by slug", (dialect) => {
+	it("refuses a slug that names entries in more than one locale, on either side", async () => {
+		const ctx = await setupForDialect(dialect);
+		try {
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createCollection({ slug: "posts", label: "Posts", labelSingular: "Post" });
+			await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
+			const relation = await new RelationRepository(ctx.db).create({
+				slug: "related_posts",
+				parentCollection: "posts",
+				childCollection: "posts",
+				parentLabel: "Related posts",
+				childLabel: "Related to",
+			});
+			await registry.createField("posts", {
+				slug: "related",
+				label: "Related",
+				type: "reference",
+				validation: { relation: relation.slug, relationSide: "parent", targetCollection: "posts" },
+			});
+
+			const created = await Promise.all(
+				[
+					{ slug: "shared", locale: "en" },
+					{ slug: "shared", locale: "fr" },
+					{ slug: "seul", locale: "fr" },
+					{ slug: "parent", locale: "en" },
+				].map(({ slug, locale }) =>
+					handleContentCreate(ctx.db, "posts", { data: { title: slug }, slug, locale }),
+				),
+			);
+			const items = created.map((result) => {
+				if (!result.success) throw new Error(result.error.message);
+				return result.data.item;
+			});
+			const [, , seul] = items;
+
+			const sharedTarget = await setReferenceSelection(ctx.db, "posts", "parent", "related", [
+				"shared",
+			]);
+			expect(sharedTarget).toMatchObject({ success: false, error: { code: "AMBIGUOUS_LOCALE" } });
+
+			const sharedEntry = await setReferenceSelection(ctx.db, "posts", "shared", "related", [
+				"seul",
+			]);
+			expect(sharedEntry).toMatchObject({ success: false, error: { code: "AMBIGUOUS_LOCALE" } });
+
+			const single = await setReferenceSelection(ctx.db, "posts", "parent", "related", ["seul"]);
+			expect(single.success && single.data.entryGroup).toBeTruthy();
+			if (!single.success) return;
+			const page = await new RelationRepository(ctx.db).getChildrenPage(
+				single.data.relationId,
+				single.data.entryGroup,
+			);
+			expect(page.items.map((item) => item.childGroup)).toEqual([seul!.translationGroup]);
+		} finally {
+			await teardownForDialect(ctx);
+		}
+	});
+});

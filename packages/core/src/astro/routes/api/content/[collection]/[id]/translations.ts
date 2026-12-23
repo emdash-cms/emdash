@@ -23,15 +23,11 @@ function isPublished(t: unknown): boolean {
 	);
 }
 
-function isEntry(t: unknown, idOrSlug: string): boolean {
-	return (
-		typeof t === "object" &&
-		t !== null &&
-		(("id" in t && t.id === idOrSlug) || ("slug" in t && t.slug === idOrSlug))
-	);
+function isEntry(t: unknown, entryId: unknown): boolean {
+	return typeof t === "object" && t !== null && "id" in t && t.id === entryId;
 }
 
-export const GET: APIRoute = async ({ params, locals }) => {
+export const GET: APIRoute = async ({ params, url, locals }) => {
 	const { emdash, user } = locals;
 	if (!emdash?.handleContentTranslations) {
 		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
@@ -41,7 +37,9 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	const collection = params.collection!;
 	const id = params.id!;
 
-	const result = await emdash.handleContentTranslations(collection, id);
+	const locale = url.searchParams.get("locale") || undefined;
+
+	const result = await emdash.handleContentTranslations(collection, id, locale);
 
 	// Filter out non-published translations for users without read_drafts so a
 	// subscriber can't enumerate locales that aren't yet live. The requested
@@ -55,7 +53,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 				: undefined;
 		const translations = Array.isArray(data?.translations) ? data.translations : [];
 		const filtered = translations.filter(isPublished);
-		if (!filtered.some((t) => isEntry(t, id))) {
+		if (!filtered.some((t) => isEntry(t, data?.entryId))) {
 			return apiError("NOT_FOUND", `Content item not found: ${id}`, 404);
 		}
 		return unwrapResult({

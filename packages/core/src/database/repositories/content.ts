@@ -2,10 +2,16 @@ import { sql, type Kysely, type RawBuilder } from "kysely";
 import { ulid } from "ulidx";
 
 import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
+import {
+	ENTRY_ID_SLUG_MESSAGE,
+	isEntryId,
+	parseEntryRef,
+	type EntryRef,
+} from "../../content/entry-ref.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
 import { readStagedSlug } from "../../content/staged-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
-import { getLocaleCandidates } from "../../i18n/config.js";
+import { getLocaleCandidates, resolveConfiguredLocale } from "../../i18n/config.js";
 import {
 	canonicalLocaleColumn,
 	defaultLocaleFirst,
@@ -36,6 +42,7 @@ import type {
 	ContentBylineFilter,
 } from "./types.js";
 import {
+	ContentAmbiguousLocaleError,
 	ContentCollectionNotFoundError,
 	ContentMutationConflictError,
 	ContentSlugConflictError,
@@ -46,8 +53,6 @@ import {
 	decodeCursor,
 } from "./types.js";
 
-// Regex pattern for ULID validation
-const ULID_PATTERN = /^[0-9A-Z]{26}$/;
 const SQLSTATE_PATTERN = /^[0-9A-Z]{5}$/;
 const MAX_DRAFT_STAGE_ATTEMPTS = 32;
 const D1_PATTERN_MAX_BYTES = 50;
@@ -55,6 +60,10 @@ const D1_PATTERN_MAX_BYTES = 50;
 const MAX_INDEXED_FIELD_FILTERS = 20;
 const MAX_IN_FILTER_VALUES = SQL_BATCH_SIZE;
 const MAX_FILTER_STRING_LENGTH = 2048;
+
+function entrySlugKey(locale: string | null, slug: string): string {
+	return JSON.stringify([locale, slug]);
+}
 
 function readyToPublishCondition(now: string): RawBuilder<unknown> {
 	return sql`scheduled_at IS NOT NULL AND scheduled_at <= ${now} AND deleted_at IS NULL`;
@@ -474,6 +483,15 @@ export class ContentRepository {
 		this.datetimes = new ContentDatetimeNormalizer(db, datetimeContexts);
 	}
 
+	/** Refuse a new slug shaped like an entry ID; a row may keep one it already has. */
+	private assertSlugIsNotEntryId(
+		type: string,
+		slug: string | null | undefined,
+		id?: string,
+	): Promise<void> {
+		return assertEntrySlugAllowed(this.db, type, slug, id);
+	}
+
 	private async assertAliasAwareSlugAvailable(
 		type: string,
 		slug: string | null | undefined,
@@ -547,6 +565,7 @@ export class ContentRepository {
 				);
 			}
 		}
+		await this.assertSlugIsNotEntryId(type, slug);
 		await this.assertAliasAwareSlugAvailable(type, slug, locale);
 
 		// Build column names and values
@@ -840,27 +859,203 @@ export class ContentRepository {
 	}
 
 	/**
-	 * Find content by ID or slug. Tries ID first if it looks like a ULID,
-	 * otherwise tries slug. Falls back to the other if the first lookup misses.
+	 * Find content by ID or slug: an ID match wins, then a slug match in
+	 * `locale`, or without one the default locale, then locale code, then ID.
+	 *
+	 * @deprecated Pass an entry ID to {@link findById}, or a slug with its locale
+	 * to {@link findBySlug}. Without a locale, a slug stored in several locales
+	 * names more than one entry and this returns one of them.
 	 */
 	async findByIdOrSlug(
 		type: string,
 		identifier: string,
 		locale?: string,
 	): Promise<ContentItem | null> {
-		return this._findByIdOrSlug(type, identifier, false, locale);
+		return this.findByEntryRef(type, parseEntryRef(identifier, { locale, access: "read" }));
 	}
 
 	/**
-	 * Find content by ID or slug, including trashed (soft-deleted) items.
-	 * Used by restore/permanent-delete endpoints.
+	 * {@link findByIdOrSlug}, including trashed (soft-deleted) items. Without a
+	 * locale, a trashed slug match comes before a live one.
+	 *
+	 * @deprecated Pass an entry ID to {@link findByIdIncludingTrashed}, or a slug
+	 * with its locale to {@link findBySlugIncludingTrashed}. Without a locale, a
+	 * slug stored in several locales names more than one entry and this returns
+	 * one of them.
 	 */
 	async findByIdOrSlugIncludingTrashed(
 		type: string,
 		identifier: string,
 		locale?: string,
 	): Promise<ContentItem | null> {
-		return this._findByIdOrSlug(type, identifier, true, locale);
+		return this.findByEntryRef(type, parseEntryRef(identifier, { locale, access: "read" }), {
+			includeTrashed: true,
+		});
+	}
+
+	/**
+	 * The one entry an {@link EntryRef} names, or `null`.
+	 *
+	 * An ID match always wins. A slug match is limited to `ref.locale`; a `null`
+	 * locale falls back to the default locale, then locale code, then ID. With
+	 * `includeTrashed`, trashed slug matches come before live ones.
+	 * `onlyTrashed` limits every match to trashed rows.
+	 *
+	 * With `refuseAmbiguousLocale`, a `null` locale must match one locale's row:
+	 * the trashed rows when `includeTrashed` is set and any are trashed, else the
+	 * live rows. Rows in several locales throw {@link ContentAmbiguousLocaleError}.
+	 *
+	 * @internal
+	 */
+	async findByEntryRef(
+		type: string,
+		ref: EntryRef,
+		options: {
+			includeTrashed?: boolean;
+			onlyTrashed?: boolean;
+			refuseAmbiguousLocale?: boolean;
+		} = {},
+	): Promise<ContentItem | null> {
+		const tableName = getTableName(type);
+		const includeTrashed = options.includeTrashed === true || options.onlyTrashed === true;
+		const scope = options.onlyTrashed
+			? sql`AND deleted_at IS NOT NULL`
+			: includeTrashed
+				? sql``
+				: sql`AND deleted_at IS NULL`;
+		try {
+			if ("id" in ref) {
+				const result = await sql<Record<string, unknown>>`
+					SELECT * FROM ${sql.ref(tableName)}
+					WHERE id = ${ref.id} ${scope}
+				`.execute(this.db);
+				const row = result.rows[0];
+				return row ? this.mapRow(type, row) : null;
+			}
+
+			const { slug, locale } = ref;
+			const checkLocales = locale === null && options.refuseAmbiguousLocale === true;
+			const result = await sql<Record<string, unknown>>`
+				SELECT * FROM ${sql.ref(tableName)}
+				WHERE (id = ${slug} OR (slug = ${slug} ${locale === null ? sql`` : sql`AND ${localeMatches("locale", locale)}`})) ${scope}
+				ORDER BY CASE WHEN id = ${slug} THEN 0 ELSE 1 END,
+					${includeTrashed ? sql`CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,` : sql``}
+					${locale === null ? sql`${defaultLocaleFirst("locale")}, locale ASC` : localeOrder("locale", locale)},
+					id ASC
+				${checkLocales ? sql`` : sql`LIMIT 1`}
+			`.execute(this.db);
+			const row = result.rows[0];
+			if (!row) return null;
+			if (checkLocales && row.id !== slug) {
+				const slugRows = result.rows.filter((candidate) => candidate.slug === slug);
+				const trashed = slugRows.filter((candidate) => candidate.deleted_at != null);
+				const candidates = trashed.length > 0 ? trashed : slugRows;
+				const locales = [
+					...new Set(
+						candidates.map((candidate) =>
+							resolveConfiguredLocale(typeof candidate.locale === "string" ? candidate.locale : ""),
+						),
+					),
+				].toSorted();
+				if (locales.length > 1) throw new ContentAmbiguousLocaleError(slug, locales);
+			}
+			return this.mapRow(type, row);
+		} catch (error) {
+			// A collection dropped out from under a still-referencing caller (e.g. a
+			// relation whose collection was deleted without cascading) leaves the
+			// ec_* table missing. Treat that as "not found" so callers surface a
+			// structured NOT_FOUND instead of a 500.
+			if (isMissingTableError(error)) return null;
+			throw error;
+		}
+	}
+
+	/**
+	 * Batch {@link findByEntryRef}: resolve many references within `type` in a
+	 * constant number of queries. Returns a map keyed by each `identifier`;
+	 * references that name no entry are absent. With `refuseAmbiguousLocale`, a slug
+	 * reference with no locale whose rows span several locales throws
+	 * {@link ContentAmbiguousLocaleError}.
+	 *
+	 * @internal
+	 */
+	async findManyByEntryRefs(
+		type: string,
+		refs: ReadonlyArray<{ identifier: string; ref: EntryRef }>,
+		options: { includeTrashed?: boolean; refuseAmbiguousLocale?: boolean } = {},
+	): Promise<Map<string, ContentItem>> {
+		const resolved = new Map<string, ContentItem>();
+		if (refs.length === 0) return resolved;
+
+		const tableName = getTableName(type);
+		const live = options.includeTrashed ? sql`` : sql`AND deleted_at IS NULL`;
+		const ids = [...new Set(refs.map(({ ref }) => ("id" in ref ? ref.id : ref.slug)))];
+		const slugsByLocale = new Map<string | null, Set<string>>();
+		for (const { ref } of refs) {
+			if ("id" in ref) continue;
+			const slugs = slugsByLocale.get(ref.locale) ?? new Set<string>();
+			slugs.add(ref.slug);
+			slugsByLocale.set(ref.locale, slugs);
+		}
+
+		const byId = new Map<string, ContentItem>();
+		const bySlug = new Map<string, ContentItem>();
+		const bareSlugLocales = new Map<string, Set<string>>();
+		try {
+			for (const chunk of chunks(ids, SQL_BATCH_SIZE)) {
+				const rows = await sql<Record<string, unknown>>`
+					SELECT * FROM ${sql.ref(tableName)}
+					WHERE id IN (${sql.join(chunk)}) ${live}
+				`.execute(this.db);
+				for (const row of rows.rows) {
+					const item = this.mapRow(type, row);
+					byId.set(item.id, item);
+				}
+			}
+			for (const [locale, slugs] of slugsByLocale) {
+				for (const chunk of chunks([...slugs], SQL_BATCH_SIZE)) {
+					const rows = await sql<Record<string, unknown>>`
+						SELECT * FROM ${sql.ref(tableName)}
+						WHERE slug IN (${sql.join(chunk)})
+						${locale === null ? sql`` : sql`AND ${localeMatches("locale", locale)}`} ${live}
+						ORDER BY ${locale === null ? sql`${defaultLocaleFirst("locale")}, locale ASC` : localeOrder("locale", locale)},
+							id ASC
+					`.execute(this.db);
+					for (const row of rows.rows) {
+						const item = this.mapRow(type, row);
+						const key = entrySlugKey(locale, item.slug ?? "");
+						if (locale === null && item.slug !== null) {
+							const locales = bareSlugLocales.get(item.slug) ?? new Set<string>();
+							locales.add(resolveConfiguredLocale(item.locale ?? ""));
+							bareSlugLocales.set(item.slug, locales);
+						}
+						if (item.slug !== null && !bySlug.has(key)) bySlug.set(key, item);
+					}
+				}
+			}
+		} catch (error) {
+			if (isMissingTableError(error)) return resolved;
+			throw error;
+		}
+
+		if (options.refuseAmbiguousLocale) {
+			for (const { ref } of refs) {
+				if ("id" in ref || ref.locale !== null || byId.has(ref.slug)) continue;
+				const locales = bareSlugLocales.get(ref.slug);
+				if (locales && locales.size > 1) {
+					throw new ContentAmbiguousLocaleError(ref.slug, [...locales].toSorted());
+				}
+			}
+		}
+
+		for (const { identifier, ref } of refs) {
+			const item =
+				"id" in ref
+					? byId.get(ref.id)
+					: (byId.get(ref.slug) ?? bySlug.get(entrySlugKey(ref.locale, ref.slug)));
+			if (item) resolved.set(identifier, item);
+		}
+		return resolved;
 	}
 
 	async isTrashed(type: string, id: string): Promise<boolean> {
@@ -872,44 +1067,6 @@ export class ContentRepository {
 			.where("deleted_at" as never, "is not", null)
 			.executeTakeFirst();
 		return row !== undefined;
-	}
-
-	private async _findByIdOrSlug(
-		type: string,
-		identifier: string,
-		includeTrashed: boolean,
-		locale?: string,
-	): Promise<ContentItem | null> {
-		// ULIDs are 26 uppercase alphanumeric chars
-		const looksLikeUlid = ULID_PATTERN.test(identifier);
-
-		const findById = includeTrashed
-			? (t: string, id: string) => this.findByIdIncludingTrashed(t, id)
-			: (t: string, id: string) => this.findById(t, id);
-		const findBySlug = includeTrashed
-			? (t: string, s: string) => this.findBySlugIncludingTrashed(t, s, locale)
-			: (t: string, s: string) => this.findBySlug(t, s, locale);
-
-		try {
-			if (looksLikeUlid) {
-				// Try ID first, fall back to slug
-				const byId = await findById(type, identifier);
-				if (byId) return byId;
-				return await findBySlug(type, identifier);
-			}
-			// Try slug first, fall back to ID
-			const bySlug = await findBySlug(type, identifier);
-			if (bySlug) return bySlug;
-			return await findById(type, identifier);
-		} catch (error) {
-			// A collection dropped out from under a still-referencing caller (e.g. a
-			// relation whose collection was deleted without cascading) leaves the
-			// ec_* table missing. Treat that as "not found", matching
-			// findManyByIdOrSlug and findTranslationsForGroups, so callers surface a
-			// structured NOT_FOUND instead of a 500.
-			if (isMissingTableError(error)) return null;
-			throw error;
-		}
 	}
 
 	/**
@@ -1197,6 +1354,7 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 		const now = new Date().toISOString();
 
+		await this.assertSlugIsNotEntryId(type, input.slug, id);
 		await this.assertAliasAwareSlugAvailable(type, input.slug, input.locale, id);
 
 		// Every update advances the optimistic-concurrency version. updated_at
@@ -1290,6 +1448,7 @@ export class ContentRepository {
 
 		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
 		const { _slug } = normalizedSnapshot;
+		if (typeof _slug === "string") await this.assertSlugIsNotEntryId(type, _slug, id);
 		// Leading-underscore keys are staged metadata (`_slug`, `_references`), not columns.
 		const snapshotFields: Record<string, unknown> = {};
 		for (const [key, value] of Object.entries(normalizedSnapshot)) {
@@ -1397,6 +1556,8 @@ export class ContentRepository {
 		const existing = await this.findById(type, id);
 		if (!existing) return null;
 
+		const stagedSlug = revisionData._slug;
+		if (typeof stagedSlug === "string") await this.assertSlugIsNotEntryId(type, stagedSlug, id);
 		const normalizedSnapshot = await this.datetimes.normalizeData(type, revisionData);
 		const revisionId = createRevisionId();
 		const buildQueries = () => {
@@ -1471,6 +1632,7 @@ export class ContentRepository {
 			? await this.datetimes.normalizeInput(type, writableContentData(input.data))
 			: {};
 		const stagedSlug = typeof input.slug === "string" ? input.slug : undefined;
+		await this.assertSlugIsNotEntryId(type, stagedSlug, id);
 		const hasDraftUpdate = Object.keys(data).length > 0 || stagedSlug !== undefined;
 
 		if (!hasDraftUpdate) {
@@ -1878,7 +2040,9 @@ export class ContentRepository {
 		expectedRevision?: ContentRevisionPrecondition,
 	): Promise<ContentItem | null> {
 		const tableName = getTableName(type);
-		const existing = await this.findByIdOrSlugIncludingTrashed(type, id);
+		const existing = await this.findByEntryRef(type, parseEntryRef(id, { access: "read" }), {
+			includeTrashed: true,
+		});
 		if (!existing) return null;
 		assertRevisionPrecondition(existing, expectedRevision);
 		const now = new Date().toISOString();
@@ -2616,68 +2780,21 @@ export class ContentRepository {
 	}
 
 	/**
-	 * Batch variant of {@link findByIdOrSlug}: resolve many identifiers (each an
-	 * id OR a slug) within `type` in a constant number of queries — one `WHERE id
-	 * IN (...)` and one `WHERE slug IN (...)`, each chunked at `SQL_BATCH_SIZE`.
-	 * Returns a map from the input identifier to its resolved item; identifiers
-	 * that match nothing are absent. Used on write paths that accept a list of
-	 * references, so a single request doesn't fan out to an N+1 of point lookups.
+	 * Batch {@link findByIdOrSlug}: resolve many identifiers as reads, each an ID
+	 * or a slug in any locale, in a constant number of queries.
 	 *
-	 * Resolution mirrors {@link findByIdOrSlug}: a ULID-shaped identifier prefers
-	 * the id match and falls back to slug; anything else prefers the slug match
-	 * and falls back to id. Slug matches collapse to one variant the same way
-	 * {@link findBySlug} does without a locale.
+	 * @deprecated Pass entry IDs to {@link findManyByIds}. A slug without a locale
+	 * names more than one entry when it is stored in several locales, and this
+	 * returns one of them.
 	 */
 	async findManyByIdOrSlug(type: string, identifiers: string[]): Promise<Map<string, ContentItem>> {
-		const resolved = new Map<string, ContentItem>();
-		const unique = [...new Set(identifiers)];
-		if (unique.length === 0) return resolved;
-
-		const tableName = getTableName(type);
-		const byId = new Map<string, ContentItem>();
-		const bySlug = new Map<string, ContentItem>();
-
-		try {
-			for (const chunk of chunks(unique, SQL_BATCH_SIZE)) {
-				const idRows = await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
-					WHERE id IN (${sql.join(chunk)})
-					AND deleted_at IS NULL
-				`.execute(this.db);
-				for (const row of idRows.rows) {
-					const item = this.mapRow(type, row);
-					byId.set(item.id, item);
-				}
-
-				const slugRows = await sql<Record<string, unknown>>`
-					SELECT * FROM ${sql.ref(tableName)}
-					WHERE slug IN (${sql.join(chunk)})
-					AND deleted_at IS NULL
-					ORDER BY ${defaultLocaleFirst("locale")}, locale ASC, id ASC
-				`.execute(this.db);
-				for (const row of slugRows.rows) {
-					const item = this.mapRow(type, row);
-					// First write wins, matching findBySlug without a locale.
-					if (item.slug != null && !bySlug.has(item.slug)) bySlug.set(item.slug, item);
-				}
-			}
-		} catch (error) {
-			// A collection dropped after a relation was created leaves the relation
-			// pointing at a missing table. Treat it like an empty collection (no
-			// matches) so callers surface a structured NOT_FOUND, not a 500 —
-			// mirroring findTranslationsForGroups.
-			if (isMissingTableError(error)) return resolved;
-			throw error;
-		}
-
-		for (const identifier of unique) {
-			const looksLikeUlid = ULID_PATTERN.test(identifier);
-			const item = looksLikeUlid
-				? (byId.get(identifier) ?? bySlug.get(identifier))
-				: (bySlug.get(identifier) ?? byId.get(identifier));
-			if (item) resolved.set(identifier, item);
-		}
-		return resolved;
+		return this.findManyByEntryRefs(
+			type,
+			Array.from(new Set(identifiers), (identifier) => ({
+				identifier,
+				ref: parseEntryRef(identifier, { access: "read" }),
+			})),
+		);
 	}
 
 	/**
@@ -3542,4 +3659,37 @@ export class ContentRepository {
 		validateIdentifier(customField.fieldSlug, "content order field");
 		return { column: customField.fieldSlug, indexedCustomField: true };
 	}
+}
+
+/**
+ * Refuses a slug that has the form of an entry ID, unless the entry `id`
+ * already holds it, live or staged in its draft.
+ *
+ * @throws EmDashValidationError
+ */
+export async function assertEntrySlugAllowed(
+	db: Kysely<Database>,
+	type: string,
+	slug: string | null | undefined,
+	id?: string,
+): Promise<void> {
+	if (typeof slug !== "string" || !isEntryId(slug)) return;
+	if (id !== undefined) {
+		const tableName = getTableName(type);
+		const current = await sql<{ slug: string | null; draft_data: string | null }>`
+			SELECT e.slug, r.data AS draft_data
+			FROM ${sql.ref(tableName)} AS e
+			LEFT JOIN revisions AS r ON r.id = e.draft_revision_id
+			WHERE e.id = ${id}
+		`.execute(db);
+		const row = current.rows[0];
+		if (row?.slug === slug) return;
+		if (row?.draft_data) {
+			const draft: unknown = JSON.parse(row.draft_data);
+			if (typeof draft === "object" && draft !== null && "_slug" in draft && draft._slug === slug) {
+				return;
+			}
+		}
+	}
+	throw new EmDashValidationError(ENTRY_ID_SLUG_MESSAGE, { path: "slug" });
 }

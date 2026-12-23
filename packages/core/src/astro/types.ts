@@ -518,9 +518,17 @@ export interface EmDashHandlers {
 		options?: { _rev?: string; actor?: ActorInfo },
 	) => Promise<HandlerResponse>;
 
-	handleContentCompare: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentCompare: (
+		collection: string,
+		id: string,
+		locale?: string,
+	) => Promise<HandlerResponse>;
 
-	handleContentTranslations: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentTranslations: (
+		collection: string,
+		id: string,
+		locale?: string,
+	) => Promise<HandlerResponse>;
 
 	// Media handlers
 	handleMediaList: (params: {

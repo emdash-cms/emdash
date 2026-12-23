@@ -5,6 +5,7 @@
 import type { Kysely } from "kysely";
 
 import { after } from "../../after.js";
+import { resolveEntry } from "../../content/entry-ref.js";
 import { ContentRepository } from "../../database/repositories/content.js";
 import {
 	RevisionRepository,
@@ -12,7 +13,10 @@ import {
 	type RevisionAuthor,
 	type RevisionWithAuthor,
 } from "../../database/repositories/revision.js";
-import { ContentMutationConflictError } from "../../database/repositories/types.js";
+import {
+	ContentMutationConflictError,
+	EmDashValidationError,
+} from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
 import { encodeRev } from "../rev.js";
@@ -46,7 +50,10 @@ export async function handleRevisionList(
 		const contentRepo = new ContentRepository(db);
 		// Trashed entries keep their history addressable by ID, not by slug.
 		const entry =
-			(await contentRepo.findByIdOrSlug(collection, entryId, params.locale)) ??
+			(await resolveEntry(contentRepo, collection, entryId, {
+				locale: params.locale,
+				access: "read",
+			})) ??
 			(await contentRepo.findByIdIncludingTrashed(collection, entryId).catch((error: unknown) => {
 				if (isMissingTableError(error)) return null;
 				throw error;
@@ -235,6 +242,9 @@ export async function handleRevisionRestore(
 				success: false,
 				error: { code: "CONFLICT", message: error.message },
 			};
+		}
+		if (error instanceof EmDashValidationError) {
+			return { success: false, error: { code: "VALIDATION_ERROR", message: error.message } };
 		}
 		return {
 			success: false,

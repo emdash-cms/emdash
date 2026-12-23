@@ -461,3 +461,16 @@ export class ContentSlugConflictError extends Error {
 		this.name = "ContentSlugConflictError";
 	}
 }
+
+/** A slug given without a locale names rows in more than one locale. */
+export class ContentAmbiguousLocaleError extends Error {
+	readonly code = "AMBIGUOUS_LOCALE";
+	readonly locales: string[];
+	constructor(slug: string, locales: string[]) {
+		super(
+			`Content '${slug}' exists in multiple locales (${locales.join(", ")}); pass 'locale' or use the entry's ID.`,
+		);
+		this.name = "ContentAmbiguousLocaleError";
+		this.locales = locales;
+	}
+}

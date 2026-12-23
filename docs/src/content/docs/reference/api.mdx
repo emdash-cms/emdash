@@ -205,6 +205,12 @@ const { translations, error } = await getTranslations("posts", post.data.id);
 
 The result contains the shared `translationGroup`, a `translations` array, and an optional `error`. Each translation summary includes `id`, `locale`, `slug`, and `status`.
 
+The second argument can also be a slug. Without a locale, a slug stored in several locales names the default locale's entry, or else the one with the lowest locale code. Pass `{ locale }` to name another:
+
+```ts
+const { translations } = await getTranslations("posts", "bienvenue", { locale: "fr" });
+```
+
 ### `resolveEmDashPath()`
 
 Resolve a public pathname against the URL patterns configured for routable collections:
