@@ -28,10 +28,12 @@ export interface TokenOption {
 	group?: string;
 	/** Indents the row under its parent while the list isn't filtered. */
 	depth?: number;
-	/** Shown after the label, such as what tells it from another with the same one. */
+	/** Shown after the label, such as the language of a term from another one. */
 	hint?: string;
 	/** What it's indented under, shown after the label while the list is filtered. */
 	parent?: string;
+	/** Shown after the label when the label alone doesn't tell the row from another. */
+	slug?: string;
 }
 
 export interface TokenGroup {
@@ -162,6 +164,11 @@ const LOADING_HEIGHT = 168;
 /** The space between [+] and the menu, and the least there is around the menu, in px. */
 const MENU_GAP = 6;
 const VIEWPORT_MARGIN = 5;
+
+/** What a row looks like in the list. Rows that share one need their slugs. */
+function rowName({ group, parent, label }: TokenOption): string {
+	return JSON.stringify([group, parent, label]);
+}
 
 type Direction = "ltr" | "rtl";
 
@@ -349,6 +356,18 @@ function EditableTokens({
 		() => new Map(matches.slice(0, MAX_ROWS).map((option) => [option.id, option])),
 		[matches],
 	);
+	const sharedNames = React.useMemo(() => {
+		const seen = new Set<string>();
+		const shared = new Set<string>();
+		for (const option of options) {
+			const name = rowName(option);
+			(seen.has(name) ? shared : seen).add(name);
+		}
+		return shared;
+	}, [options]);
+	const hintOf = (option: TokenOption) =>
+		option.hint ??
+		(sharedNames.has(rowName(option)) ? option.slug : needle ? option.parent : undefined);
 	const searching = search?.status === "loading";
 	const waiting = loading || searching;
 	const settled = !waiting && search?.status !== "error";
@@ -831,7 +850,7 @@ function EditableTokens({
 													const plan = createRows.get(id)?.plan;
 													const option = optionById.get(id);
 													if (!plan && !option) return null;
-													const hint = option?.hint ?? (needle ? option?.parent : undefined);
+													const hint = option && hintOf(option);
 													return (
 														<Combobox.Item
 															key={id}

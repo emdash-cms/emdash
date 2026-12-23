@@ -30,18 +30,8 @@ export interface HeaderBylinesProps {
 	onOpenSettings: () => void;
 }
 
-function toOption(byline: BylineSummary): TokenOption {
-	return { id: byline.id, label: byline.displayName };
-}
-
-/** Rows for the menu, where people with the same name are told apart by their slugs. */
-function toRows(bylines: readonly BylineSummary[]): TokenOption[] {
-	const seen = new Map<string, number>();
-	for (const { displayName } of bylines) seen.set(displayName, (seen.get(displayName) ?? 0) + 1);
-	return bylines.map((byline) => ({
-		...toOption(byline),
-		hint: seen.get(byline.displayName) === 1 ? undefined : byline.slug,
-	}));
+function toOption({ id, displayName, slug }: BylineSummary): TokenOption {
+	return { id, label: displayName, slug };
 }
 
 /** The people readers see credited, picked, ordered and removed where the page shows them. */
@@ -127,7 +117,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 							]
 						: undefined
 				}
-				options={toRows(listed)}
+				options={listed.map(toOption)}
 				loading={loading}
 				search={{
 					query,

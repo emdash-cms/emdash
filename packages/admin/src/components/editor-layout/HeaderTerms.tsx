@@ -108,6 +108,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 				? t`${term.locale.toUpperCase()} fallback`
 				: undefined,
 			parent: parent?.label,
+			slug: term.slug,
 		})),
 	);
 

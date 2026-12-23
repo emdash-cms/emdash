@@ -562,6 +562,28 @@ describe("HeaderTerms", () => {
 		await expect.element(input).toHaveValue("Zeta");
 	});
 
+	it("tells terms with the same name in the same place apart", async () => {
+		const travel = term("Travel");
+		const beside = { ...travel, id: "term_travel_1", slug: "travel-1" };
+		const below = { ...travel, id: "term_travel_2", slug: "travel-2" };
+		serve({
+			taxonomies: [CATEGORIES],
+			terms: { category: [travel, beside, term("Home", [below])] },
+		});
+		const screen = await render(<Editor panel={false} />);
+		const input = await openMenu(screen, "Add category");
+		const rows = () =>
+			screen
+				.getByRole("option")
+				.elements()
+				.map((row) => row.textContent);
+		await expect.poll(rows).toEqual(["Travel · travel", "Travel · travel-1", "Home", "Travel"]);
+		await input.fill("trav");
+		await expect
+			.poll(rows)
+			.toEqual(["Travel · travel", "Travel · travel-1", "Travel · Home", "Create “trav”"]);
+	});
+
 	it("doesn't offer to create a term without the permission", async () => {
 		serve();
 		const screen = await render(<Editor canManageTaxonomies={false} />);
