@@ -35,7 +35,7 @@ import {
 	readSiteDatabase,
 	type SiteDatabaseState,
 } from "./site-database.js";
-import { HEALTH_PATH, healthSchema, LOOPBACK_HOSTS, send, type Answer } from "./site-http.js";
+import { HEALTH_PATH, healthSchema, send, type Answer } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type SiteToken } from "./site-token.js";
 import { onStopSignal } from "./stop-signals.js";
 
@@ -85,9 +85,8 @@ export interface Exporter {
  * Runs `emdash site export` as its own process. The token reaches it through
  * its environment or the `emdash login` store, never as an argument. The
  * export waits for the site for as long as the site reports it as running, so
- * the process is stopped after `timeoutMs`. It is stopped too when this
- * process gets a signal to stop, and it isn't started for a site whose URL
- * would carry the token over plain HTTP to another machine.
+ * the process is stopped after `timeoutMs`, and when this process gets a
+ * signal to stop.
  */
 export function cliExporter(
 	cli: string = createRequire(import.meta.url).resolve("emdash/cli"),
@@ -100,15 +99,6 @@ export function cliExporter(
 	return {
 		export: (run) =>
 			new Promise((done, reject) => {
-				const { protocol, hostname, origin } = new URL(run.url);
-				if (protocol !== "https:" && !LOOPBACK_HOSTS.has(hostname)) {
-					reject(
-						new Error(
-							`${origin} isn't an https address, so no token or stored header is sent to it; set the site's url to its https address`,
-						),
-					);
-					return;
-				}
 				const running = new AbortController();
 				const unregister = onStopSignal(() => running.abort());
 				execFile(

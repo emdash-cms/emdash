@@ -46,6 +46,14 @@ function unknownHost(): never {
 	});
 }
 
+/** A `fetch` that reaches `server`, whatever host the URL names. */
+function fetchFrom(server: TestServer): typeof globalThis.fetch {
+	return (input, init) => {
+		const url = new URL(input instanceof Request ? input.url : input);
+		return globalThis.fetch(new URL(url.pathname, server.url), init);
+	};
+}
+
 describe("status", () => {
 	it("reports the running version and deployment, and the newest version for a site with a token", async () => {
 		const bakery = await serve(
@@ -124,31 +132,6 @@ describe("status", () => {
 		expect(result.sites[0]?.error?.message).toContain("EMDASH_TOKEN_BAKERY holds a line break");
 		expect(JSON.stringify(result)).not.toMatch(/ec_pat_AAAA|CLOUDFLARE|cf_BBBB/);
 		expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
-	});
-
-	it("reads health over plain HTTP, but keeps the token from a site on another machine", async () => {
-		const requests: { url: string; headers: unknown }[] = [];
-		vi.stubGlobal("fetch", async (url: URL, init: RequestInit) => {
-			requests.push({ url: url.href, headers: init.headers });
-			return Response.json({ data: { product: "emdash", version: "1.5.0" } });
-		});
-		const fleet = fleetOf({
-			bakery: { url: "http://bakery.example.com", tokenEnv: "EMDASH_TOKEN_BAKERY" },
-		});
-
-		const result = await status(fleet, { env: { EMDASH_TOKEN_BAKERY: "secret" } });
-
-		expect(result.sites[0]).toMatchObject({
-			status: "failed",
-			version: "1.5.0",
-			error: { code: "LATEST_FAILED" },
-		});
-		expect(result.sites[0]?.error?.message).toContain(
-			"http://bakery.example.com isn't an https address",
-		);
-		expect(requests).toEqual([
-			{ url: "http://bakery.example.com/_emdash/api/health", headers: {} },
-		]);
 	});
 
 	it("keeps the HTTP status of a health answer that breaks off", async () => {
@@ -415,7 +398,9 @@ describe("status", () => {
 
 	it("reads a site this machine's resolver doesn't know through its zone's nameservers", async () => {
 		const bakery = await serve(emdashSite({ version: "1.5.0", token: "secret", latest: "1.6.0" }));
-		const fleet = fleetOf({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+		const fleet = fleetOf({
+			bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH_TOKEN_BAKERY" },
+		});
 		const asked: string[] = [];
 
 		const result = await status(fleet, {
@@ -424,7 +409,7 @@ describe("status", () => {
 				fetch: async () => unknownHost(),
 				fetchThroughZone: async (hostname) => {
 					asked.push(hostname);
-					return globalThis.fetch;
+					return fetchFrom(bakery);
 				},
 			},
 		});
@@ -444,7 +429,7 @@ describe("status", () => {
 			},
 			{ name: "latest", status: "done" },
 		]);
-		expect(asked).toEqual(["127.0.0.1"]);
+		expect(asked).toEqual(["bakery.example.com"]);
 		expect(paths(bakery)).toEqual([
 			"GET /_emdash/api/health",
 			"GET /_emdash/api/admin/core-update",
@@ -745,14 +730,15 @@ describe("status", () => {
 				emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
 			);
 			const stored = { accessToken: "expired", refreshToken: "refresh", expiresAt: anHourAgo() };
-			saveCredentials(bakery.url, stored);
-			const fleet = fleetOf({ bakery: { url: bakery.url } });
+			const url = "https://bakery.example.com";
+			saveCredentials(url, stored);
+			const fleet = fleetOf({ bakery: { url } });
 
 			const result = await status(fleet, {
 				env: {},
 				dependencies: {
 					fetch: async () => unknownHost(),
-					fetchThroughZone: async () => globalThis.fetch,
+					fetchThroughZone: async () => fetchFrom(bakery),
 				},
 			});
 
@@ -763,7 +749,7 @@ describe("status", () => {
 				error: { code: "LATEST_FAILED", message: expect.stringContaining("ENOTFOUND") },
 			});
 			expect(paths(bakery)).toEqual(["GET /_emdash/api/health"]);
-			expect(getCredentials(bakery.url)).toEqual(stored);
+			expect(getCredentials(url)).toEqual(stored);
 		});
 	});
 });

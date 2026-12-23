@@ -781,6 +781,37 @@ function repoConfigError(config: Record<string, unknown>): FleetConfigError {
 	return configError({ name: "agency", defaults: { layout: "repo" }, ...config });
 }
 
+describe("a site's url in the config", () => {
+	const load = (url: string) =>
+		resolveFleetConfig({ name: "agency", sites: { bakery: { layout: "shared", url } } }, PATH);
+
+	it.each([
+		"https://bakery.example.com",
+		"http://localhost:4321",
+		"http://bakery.localhost:4321",
+		"http://127.0.0.1:4321",
+		"http://127.0.0.2:4321",
+		"http://[::1]:4321",
+	])("takes %s", (url) => {
+		expect(load(url).sites[0]!.url).toBe(url);
+	});
+
+	it.each([
+		"http://bakery.example.com",
+		"HTTP://bakery.example.com",
+		"http://localhost.example.com",
+		"http://examplelocalhost",
+		"http://127.0.0.1.example.com",
+		"http://192.168.1.10",
+		"http://0.0.0.0:4321",
+		"http://[2001:db8::1]",
+	])("refuses %s, where a token would cross a network in clear text", (url) => {
+		expect(() => load(url)).toThrow(
+			`${PATH}: sites.bakery.url: must be an https address, or http on this machine`,
+		);
+	});
+});
+
 describe("a site's repository in the config", () => {
 	it.each([
 		"https://github.com/example-agency/harbour-site",

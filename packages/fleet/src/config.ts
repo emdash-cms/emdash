@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import { resourceNames, type FleetProvider } from "./provider.js";
 import type { RepositoryHost } from "./repository-host.js";
-import { LOOPBACK_HOSTS } from "./site-http.js";
+import { isSecureOrigin, LOOPBACK_HOSTS } from "./site-http.js";
 import { templateProblem } from "./template.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
@@ -245,13 +245,13 @@ const OTHER_CREDENTIAL_VARIABLES = new Set([
 	"EMDASH_ENCRYPTION_KEY",
 ]);
 
-function holdsNoCredentials(value: string): boolean {
-	try {
-		const { username, password } = new URL(value);
-		return username === "" && password === "";
-	} catch {
-		return true;
-	}
+function siteUrlProblem(value: string): string | undefined {
+	if (!isHttpUrl(value)) return "must be an http or https URL";
+	const url = new URL(value);
+	if (url.username !== "" || url.password !== "") return "must not hold a user name or a password";
+	return isSecureOrigin(url)
+		? undefined
+		: "must be an https address, or http on this machine: over plain http, the site's token and stored headers can be read on their way to another machine";
 }
 
 const layoutSchema = z.enum(["shared", "repo"]);
@@ -280,10 +280,10 @@ const resourceNameSchema = z.string().min(1, "must not be empty");
 // Loose objects keep fields that later versions of the config add, so a config
 // written for a newer command still loads here.
 const siteEntrySchema = z.looseObject({
-	url: z
-		.string()
-		.refine(isHttpUrl, "must be an http or https URL")
-		.refine(holdsNoCredentials, "must not hold a user name or a password"),
+	url: z.string().superRefine((value, context) => {
+		const problem = siteUrlProblem(value);
+		if (problem) context.addIssue({ code: "custom", message: problem });
+	}),
 	layout: layoutSchema.optional(),
 	groups: groupsSchema.optional(),
 	tokenEnv: envNameSchema

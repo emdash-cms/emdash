@@ -38,7 +38,7 @@ export default defineFleet({
 
 - `name` identifies the fleet. It can't hold a control character. Don't change it once a site is provisioned: each site's database records it, and `provision` and `reconcile` leave a database that records another name alone.
 - `sites` is keyed by the site key: up to 40 lower-case letters, digits and hyphens, starting with a letter. Don't rename a key or reuse it for another site: a site's resources are named after its key, and its database records it.
-- `url` is the site's address, `http` or `https`, without a user name or a password.
+- `url` is the site's address, without a user name or a password. It has to be `https`, or `http` for a site on this machine: `localhost`, a name that ends in `.localhost`, or a loopback address.
 - `layout` is `shared` for a site built from the shared project, or `repo` for a site with its own repository. Every site needs one, from its entry or from `defaults`.
 - `groups` names the groups the site belongs to.
 - `tokenEnv` names the environment variable that holds the site's EmDash API token. Each site needs its own variable, so `defaults` can't set it. `CLOUDFLARE_API_TOKEN`, `GITHUB_TOKEN`, `EMDASH_ENCRYPTION_KEY` and the credential variables of the provider and the repository hosts are refused, because their values would go to the site. The config can't recognize other credentials, so give each site's token a variable of its own. See [Credentials](#credentials).
@@ -112,7 +112,7 @@ A site's token comes from one of two places:
 
 `EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
 
-A token, and the headers that `emdash login` stored for a site, go to an `https` address only, or to a site on this machine (`localhost`, `127.0.0.1` or `[::1]`). For a site on another machine whose `url` starts with `http://`, `status` still reads the version and deployment when no headers are stored for it, and fails the site instead of sending its token. `adopt`, `provision`, `deploy` and `update` send the stored headers with their health requests under the same rule: for such a site with stored headers, the **health** step fails at once. `remove` needs the site's token for the export, so for such a site it stops before it changes anything.
+A site's token, and the headers that `emdash login` stored for the site, go only to the address in its `url`. The config refuses plain `http` to another machine, because they could be read on their way there. `adopt`, `provision`, `deploy` and `update` send the stored headers with their health requests.
 
 `update`, and the pull-request column of `status`, need the repository host's token: `GITHUB_TOKEN` for `github()`, or the variable named with `github({ tokenEnv })` or `git({ origin, tokenEnv })`. A token goes only to the server at its host's origin, over HTTPS. It is sent without the whitespace at its ends, and a value of only whitespace counts as not set. A token that holds a line break inside, or another character that no token has, is sent nowhere: `update` fails the site with `CREDENTIAL_UNSENDABLE`, and `status` leaves the site `waiting` and says which variable holds it. A fine-grained GitHub token needs Contents: write, Pull requests: write and Commit statuses: read on the sites' repositories. `provision` for a `repo` site also needs Administration: write or Repository creation: write to create the repository, and Workflows: write when the template holds workflow files. Such a token can't read the check runs of GitHub Actions, so a pull request's checks show as `unknown`; a GitHub App installation token with Checks: read can read them.
 
@@ -188,7 +188,7 @@ harbour  -        -       -           no         -     no answer from https://ha
 - `REACHABLE` says whether the site answered at all, and `HTTP` is the status of that answer.
 - `NOTE` says why a value is missing. It names a variable or a stored header that can't be used, never its value.
 
-The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example from `http://` to `https://`, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
+The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example to a `www.` hostname, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
 
 The computer that ran `provision` can still hold the answer that a new site's hostname doesn't exist, for up to the zone's negative caching time. `status` then reaches the site through the zone's nameservers, as `provision` and `deploy` do, and says so in `NOTE`. It doesn't renew an expired stored token that way: until the computer's DNS cache entry expires, that site fails with `the stored token couldn't be renewed: ENOTFOUND`.
 
@@ -246,7 +246,7 @@ A `shared` site's steps are **limits**, **database**, **media**, **sessions**, *
 
 For a `shared` site, `--template` and `--pass-env` stop the command with exit code 2. A passed value is one line, and it is passed on without the whitespace at its ends. The command stops with exit code 2 before it creates anything when the variable isn't set, when its value holds a line break or another control character, or when it's a variable the fleet reads one of its own credentials from.
 
-The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the **sign-in-link** step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link. For a site whose `url` uses plain `http`, other than on `localhost` or a loopback address, the command issues no link and the step reports `waiting`: the link's token would travel unencrypted, and a browser adds no passkey on such a site.
+The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the **sign-in-link** step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
 
 The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
 

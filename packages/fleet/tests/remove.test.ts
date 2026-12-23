@@ -504,30 +504,6 @@ describe("remove", () => {
 		expect(await run.inspect(loaded)).toEqual(before);
 	});
 
-	it("sends no token to a site whose url isn't an https address, and says so as it is", async () => {
-		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
-		const plain: LoadedFleet = {
-			...loaded,
-			sites: loaded.sites.map((site) => ({ ...site, url: "http://bakery.example.com" })),
-		};
-		const options = removal.options();
-		const site = options.dependencies!.fetch!;
-		const sent: Headers[] = [];
-		options.dependencies!.fetch = async (input, init) => {
-			sent.push(new Headers(init?.headers));
-			return site(input, init);
-		};
-
-		await expect(remove(plain, "bakery", options)).rejects.toMatchObject({
-			code: "REQUEST_NOT_SENT",
-			message:
-				"\"bakery\" wasn't removed: http://bakery.example.com isn't an https address, so no token or stored header is sent to it; set the site's url to its https address. Nothing was changed.",
-		});
-
-		expect(sent.some((headers) => headers.has("authorization"))).toBe(false);
-		expect(removal.exports).toEqual([]);
-	});
-
 	it("stops with the reason when the site's database can't be read", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		run.observed.failNext = "connectDatabase";
@@ -665,19 +641,6 @@ process.exit(1);`,
 		await expect(
 			cliExporter(cli, 300).export(exported(join(dir, "bakery.emdash"))),
 		).rejects.toThrow("emdash site export didn't finish within 0.3 seconds and was stopped");
-	});
-
-	it("starts no export for a site on plain http elsewhere", async () => {
-		const started = join(dir, "started");
-		const cli = await stub(
-			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(started)}, "");\n`,
-		);
-
-		await expect(
-			cliExporter(cli).export(exported(join(dir, "bakery.emdash"), "http://bakery.example.com")),
-		).rejects.toThrow("http://bakery.example.com isn't an https address, so no token");
-
-		expect(existsSync(started)).toBe(false);
 	});
 
 	it("runs the export for a site on this machine over plain http", async () => {

@@ -857,7 +857,8 @@ describe("update: failures", () => {
 	});
 
 	describe("with a header that emdash login stored for the site", () => {
-		async function storedHeader(url: string, value: string) {
+		async function storedHeader(value: string) {
+			const url = "https://harbour.example.com";
 			saveCredentials(url, {
 				accessToken: "stored",
 				refreshToken: "refresh",
@@ -877,7 +878,7 @@ describe("update: failures", () => {
 		}
 
 		it("sends it with the health request", async () => {
-			const { test, sent } = await storedHeader("https://harbour.example.com", "fleet");
+			const { test, sent } = await storedHeader("fleet");
 
 			const result = await run(test, { noWait: true });
 
@@ -886,30 +887,18 @@ describe("update: failures", () => {
 			expect(new Set(sent)).toEqual(new Set(["fleet"]));
 		});
 
-		it.each([
-			[
-				"to a site on plain http elsewhere",
-				"http://harbour.example.com",
-				"fleet",
-				"REQUEST_NOT_SENT",
-				"http://harbour.example.com isn't an https address",
-			],
-			[
-				"when the header can't be sent",
-				"https://harbour.example.com",
-				"fleet\r\nX-Injected: 1",
-				"CREDENTIAL_UNSENDABLE",
-				"the stored header CF-Access-Client-Id",
-			],
-		])("sends nothing %s, and says why", async (_case, url, value, code, message) => {
-			const { test, sent } = await storedHeader(url, value);
+		it("sends nothing when the header can't be sent, and says why", async () => {
+			const { test, sent } = await storedHeader("fleet\r\nX-Injected: 1");
 
 			const result = await run(test);
 
 			expect(sent).toEqual([]);
 			expect(result.sites[0]).toMatchObject({
 				status: "failed",
-				error: { code, message: expect.stringContaining(message) },
+				error: {
+					code: "CREDENTIAL_UNSENDABLE",
+					message: expect.stringContaining("the stored header CF-Access-Client-Id"),
+				},
 			});
 			expect(statuses(result.sites[0])).toEqual({ health: "failed" });
 		});

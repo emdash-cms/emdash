@@ -9,6 +9,20 @@ const MAX_RESPONSE_BYTES = 64 * 1024;
 /** Hosts on this machine: plain HTTP to one of them never crosses a network. */
 export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+const LOOPBACK_IPV4_PATTERN = /^127(?:\.\d{1,3}){3}$/;
+
+/** Whether a browser treats the origin as secure: https, or http on this machine. */
+export function isSecureOrigin(origin: URL): boolean {
+	if (origin.protocol === "https:") return true;
+	const host = origin.hostname;
+	return (
+		host === "localhost" ||
+		host.endsWith(".localhost") ||
+		host === "[::1]" ||
+		LOOPBACK_IPV4_PATTERN.test(host)
+	);
+}
+
 // A site chooses its own version and deployment ID. One that holds a control
 // character is refused here, so it reaches neither the terminal nor the JSON.
 function siteChosen(maxLength: number) {
@@ -105,20 +119,11 @@ function failureReason(error: unknown, timeoutMs: number): string | undefined {
 		: withoutControlCharacters(cause.message);
 }
 
-// Every header a command adds is a credential or travels with one: the token,
-// the headers `emdash login` stored, the content type of a body.
-function carriesCredentials(init: RequestInit): boolean {
-	if (init.body !== undefined && init.body !== null) return true;
-	const headers = init.headers;
-	if (!headers) return false;
-	if (headers instanceof Headers) return !headers.keys().next().done;
-	return (Array.isArray(headers) ? headers : Object.keys(headers)).length > 0;
-}
-
 /**
  * Sends one request to a site. A response is never followed to another URL: a
- * redirect is an answer like any other. A request that carries a header or a
- * body goes out over HTTPS only, or to this machine.
+ * redirect is an answer like any other. `url` comes from a site's `url` in the
+ * config, which has to be https or on this machine, so a token or a stored
+ * header in `init` doesn't cross a network in clear text.
  */
 export async function send(
 	url: URL,
@@ -126,12 +131,6 @@ export async function send(
 	timeoutMs: number,
 	fetch: typeof globalThis.fetch = globalThis.fetch,
 ): Promise<Answer> {
-	if (url.protocol !== "https:" && !LOOPBACK_HOSTS.has(url.hostname) && carriesCredentials(init)) {
-		return {
-			failure: `${url.origin} isn't an https address, so no token or stored header is sent to it; set the site's url to its https address`,
-			unsent: true,
-		};
-	}
 	let response: Response;
 	try {
 		response = await fetch(url, {

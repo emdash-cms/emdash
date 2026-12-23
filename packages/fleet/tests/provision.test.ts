@@ -282,20 +282,6 @@ describe("provision", () => {
 		});
 	});
 
-	it("issues no link for a site on plain http, and says why", async () => {
-		const fleet = run.fleet({ bakery: { url: "http://bakery.example.com" } });
-
-		const result = await provision(fleet, "bakery", commands.options());
-
-		expect(result.sites[0]?.status).toBe("waiting");
-		expect(result.sites[0]?.signInLink).toBeUndefined();
-		expect(result.sites[0]?.steps.at(-1)).toMatchObject({
-			name: "sign-in-link",
-			status: "waiting",
-			detail: expect.stringContaining("http://bakery.example.com uses plain http"),
-		});
-	});
-
 	it.each(["http://127.0.0.1:8787", "http://localhost:4321"])(
 		"issues the link for a site on this machine at %s",
 		async (url) => {
@@ -901,35 +887,6 @@ describe("provision with headers that emdash login stored for the site", () => {
 		expect(result.sites[0]?.status).toBe("done");
 		expect(sent.length).toBeGreaterThan(0);
 		expect(sent.filter((value) => value !== "fleet")).toEqual([]);
-	});
-
-	it("fails the health step at once and sends nothing to a site on plain http elsewhere", async () => {
-		const url = "http://bakery.example.com";
-		storeHeaders(url);
-		const sent = sentHeaders();
-		let waits = 0;
-		commands.dependencies.sleep = async () => {
-			waits++;
-		};
-		const fleet = resolveFleetConfig(
-			{
-				name: "conformance",
-				provider: run.platform.provider,
-				defaults: { layout: "shared", project: "./site" },
-				sites: { bakery: { url } },
-			},
-			join(run.root, "fleet.config.ts"),
-		);
-
-		const result = await provision(fleet, "bakery", commands.options());
-
-		expect(statuses(result.sites[0]!)).toMatchObject({ deploy: "done", health: "failed" });
-		expect(result.sites[0]?.error).toMatchObject({
-			code: "REQUEST_NOT_SENT",
-			message: expect.stringContaining(`${url} isn't an https address`),
-		});
-		expect(sent).toEqual([]);
-		expect(waits).toBe(0);
 	});
 
 	it("fails the health step at once and sends nothing when a stored header can't be sent", async () => {

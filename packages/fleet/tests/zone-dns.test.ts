@@ -93,26 +93,6 @@ describe("fetchThrough", () => {
 		}
 	});
 
-	it("sends no request with headers over plain http to another machine", async () => {
-		const requests: string[] = [];
-		const server = createServer((request, response) => {
-			requests.push(request.url ?? "");
-			response.end("{}");
-		});
-		await new Promise<void>((listening) => server.listen(0, "127.0.0.1", listening));
-		const { port } = server.address() as AddressInfo;
-		try {
-			await expect(
-				fetchThrough("127.0.0.1")(new URL(`http://site.invalid:${port}/_emdash/api/health`), {
-					headers: { "CF-Access-Client-Id": "fleet" },
-				}),
-			).rejects.toThrow(`http://site.invalid:${port} isn't an https address`);
-			expect(requests).toEqual([]);
-		} finally {
-			server.close();
-		}
-	});
-
 	it.each([600, 999])(
 		"reports a status outside 200-599 as the site's answer, not as a request it couldn't send: %i",
 		async (status) => {
@@ -155,5 +135,22 @@ describe("withZoneFallback", () => {
 		await expect(fallback.fetch("https://site.example.com/")).rejects.toBe(refused);
 		expect(asked).toBe(0);
 		expect(fallback.used).toBe(false);
+	});
+
+	it("doesn't ask a zone for a site on this machine", async () => {
+		const unknown = new TypeError("fetch failed", { cause: dnsError("ENOTFOUND") });
+		let asked = 0;
+		const fallback = withZoneFallback(
+			async () => {
+				throw unknown;
+			},
+			async () => {
+				asked++;
+				return undefined;
+			},
+		);
+
+		await expect(fallback.fetch("http://bakery.localhost:4321/")).rejects.toBe(unknown);
+		expect(asked).toBe(0);
 	});
 });

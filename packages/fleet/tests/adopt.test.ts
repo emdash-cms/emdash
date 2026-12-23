@@ -59,21 +59,6 @@ describe("adopt with headers that emdash login stored for the site", () => {
 		},
 	);
 
-	it("sends nothing to a site on plain http elsewhere, and says why", async () => {
-		const sent: (string | null)[] = [];
-
-		const result = await adoptRepoSite("http://harbour.example.com", sent);
-
-		expect(sent).toEqual([]);
-		expect(result.sites[0]).toMatchObject({
-			status: "failed",
-			error: {
-				code: "REQUEST_NOT_SENT",
-				message: expect.stringContaining("http://harbour.example.com isn't an https address"),
-			},
-		});
-	});
-
 	it("sends nothing when a stored header can't be sent, and says why", async () => {
 		const sent: (string | null)[] = [];
 

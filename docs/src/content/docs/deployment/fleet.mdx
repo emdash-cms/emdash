@@ -52,7 +52,7 @@ export default defineFleet({
 - `provider` is the platform the sites run on. `d1Location` is the [location hint](https://developers.cloudflare.com/d1/configuration/data-location/) for each new database, and a database's location can't be changed later. `r2Location` sets another hint for the buckets.
 - `project` is the path of the shared Astro project, relative to the config.
 - Each key under `sites` names one site for good. A key is up to 40 lower-case letters, digits and hyphens, and starts with a letter.
-- `url` is the site's address. Its hostname has to belong to a zone in the account.
+- `url` is the site's `https` address. Its hostname has to belong to a zone in the account.
 
 The tool finds a site's resources by name: the Worker and the database are `emdash-<key>`, the bucket is `emdash-<key>-media`, and the KV namespace for sessions is `emdash-<key>-session`. `namePrefix` replaces `emdash` in these names, for two fleets that share one account.
 
@@ -130,8 +130,6 @@ Setup is complete before the site has a public address: the Worker gets its cust
 ### The sign-in link
 
 The link lets anyone who reads it sign in as the Admin until it is used or expires. `provision` prints it only on an interactive terminal. In a CI job, the step reports `waiting` and the command exits with code 3. Pass `--print-sign-in-link` to print the link there, or run `provision <key>` again on a terminal: while the Admin has no passkey, each run issues a new link.
-
-When the site's `url` uses plain `http`, other than on `localhost` or a loopback address, `provision` issues no link and the step reports `waiting`: opening the link would send its token unencrypted, and a browser adds no passkey on such a site. Give the site an `https` URL and run `provision <key>` again.
 
 Right after the domain is attached, the computer that runs `provision` can get the answer that the hostname doesn't exist, from an earlier lookup or from the command's own first request, and keep it for up to the zone's negative caching time. `provision` then reaches the site through the zone's nameservers and says so in the health step. A browser on that computer opens the link once that answer has expired.
 
@@ -314,7 +312,7 @@ npx emdash-fleet adopt bakery
 
 `adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
 
-When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `adopt`, `provision`, `deploy` and `update` send them with their health requests, to an `https` URL only.
+When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `adopt`, `provision`, `deploy` and `update` send them with their health requests.
 
 When the site's resources don't have the derived names, name them in the entry:
 
@@ -715,7 +713,7 @@ The site's line names the reason, and `--json` adds an error code:
 
 `remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
 
-The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing. For a site whose `url` is plain `http` on another machine, it does the same: the token goes to an `https` URL only.
+The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
 
 <Steps>
 

@@ -4,8 +4,6 @@ import { request as httpsRequest } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { Readable } from "node:stream";
 
-import { LOOPBACK_HOSTS } from "./site-http.js";
-
 const DNS_TIMEOUT_MS = 3_000;
 
 /** The DNS lookups `resolveAtZone` makes. */
@@ -59,8 +57,7 @@ export async function resolveAtZone(
 /**
  * A `fetch` that connects to `address` instead of looking the URL's hostname
  * up, and still checks the certificate against that hostname. It sends no
- * body, follows no redirect, and its response carries no headers. A request
- * with headers goes out over HTTPS only, or to this machine.
+ * body, follows no redirect, and its response carries no headers.
  */
 export function fetchThrough(address: string): typeof globalThis.fetch {
 	const family = isIP(address);
@@ -71,19 +68,13 @@ export function fetchThrough(address: string): typeof globalThis.fetch {
 	return (input, init) =>
 		new Promise<Response>((resolve, reject) => {
 			const url = new URL(input instanceof Request ? input.url : input);
-			const headers = Object.fromEntries(new Headers(init?.headers));
-			const plain = url.protocol === "http:";
-			if (plain && !LOOPBACK_HOSTS.has(url.hostname) && Object.keys(headers).length > 0) {
-				reject(new TypeError(`${url.origin} isn't an https address, so no header is sent to it`));
-				return;
-			}
 			const signal = init?.signal ?? undefined;
-			const send = plain ? httpRequest : httpsRequest;
+			const send = url.protocol === "http:" ? httpRequest : httpsRequest;
 			const request = send(
 				url,
 				{
 					method: init?.method ?? "GET",
-					headers,
+					headers: Object.fromEntries(new Headers(init?.headers)),
 					signal,
 					lookup,
 				},
@@ -145,7 +136,8 @@ export interface ZoneFallback {
  * attached, the resolver can hold the answer that its hostname doesn't exist,
  * from an earlier lookup or from the first request after attaching, and keeps
  * it until the cache entry expires, which can take as long as the zone's
- * negative caching time.
+ * negative caching time. A site on this machine, which `http` stands for, has
+ * no zone.
  */
 export function withZoneFallback(
 	fetch: typeof globalThis.fetch,
@@ -159,8 +151,8 @@ export function withZoneFallback(
 			try {
 				return await fetch(input, init);
 			} catch (error) {
-				if (!notFound(error)) throw error;
 				const url = new URL(input instanceof Request ? input.url : input);
+				if (!notFound(error) || url.protocol !== "https:") throw error;
 				zoneFetch = await throughZone(url.hostname).catch(() => undefined);
 				if (!zoneFetch) throw error;
 				fallback.used = true;

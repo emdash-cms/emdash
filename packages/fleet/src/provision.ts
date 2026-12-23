@@ -766,20 +766,6 @@ export async function deploySite(
 	return { deploymentId, deployedNow, admin, adminEmail, adminHasPasskey };
 }
 
-const LOOPBACK_IPV4_PATTERN = /^127(?:\.\d{1,3}){3}$/;
-
-/** Whether a browser treats the origin as secure: https, or http on this machine. */
-function isSecureOrigin(origin: URL): boolean {
-	if (origin.protocol === "https:") return true;
-	const host = origin.hostname;
-	return (
-		host === "localhost" ||
-		host.endsWith(".localhost") ||
-		host === "[::1]" ||
-		LOOPBACK_IPV4_PATTERN.test(host)
-	);
-}
-
 /** The steps **health** and **sign-in-link**. Returns what they add to the site's result. */
 export async function completeSite(
 	provisioning: Provisioning,
@@ -834,12 +820,6 @@ export async function completeSite(
 		);
 	} else if (adminHasPasskey) {
 		record("sign-in-link", "skipped", `${admin?.email ?? "the Admin"} has a passkey`);
-	} else if (!isSecureOrigin(new URL(site.url))) {
-		record(
-			"sign-in-link",
-			"waiting",
-			`not created: ${new URL(site.url).origin} uses plain http, which would send the link unencrypted, and a browser adds no passkey there; give the site an https URL and run the command again`,
-		);
 	} else if (dryRun) {
 		record("sign-in-link", "skipped", "would create a one-time sign-in link for the Admin");
 	} else if (!setup.signInLink) {
