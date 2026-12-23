@@ -1724,10 +1724,8 @@ describe("Editor component behaviour", () => {
 			);
 			await waitForEditor();
 			const scroller = document.querySelector<HTMLElement>('[data-testid="scroller"]')!;
-			const toolbar = document.querySelector<HTMLElement>(
-				'[data-emdash-editor-toolbar="document"]',
-			)!;
-			const fade = () => getComputedStyle(toolbar, "::after").opacity;
+			const fadeElement = document.querySelector("[data-emdash-editor-toolbar-fade]")!;
+			const fade = () => getComputedStyle(fadeElement, "::after").opacity;
 			await vi.waitFor(() => expect(pending.at(-1)?.isIntersecting).toBe(true));
 
 			scroller.scrollTop = 200;
@@ -1758,8 +1756,8 @@ describe("Editor component behaviour", () => {
 			</div>,
 		);
 		await waitForEditor();
-		const toolbar = document.querySelector<HTMLElement>('[data-emdash-editor-toolbar="document"]')!;
-		const fade = () => getComputedStyle(toolbar, "::after").opacity;
+		const fadeElement = document.querySelector("[data-emdash-editor-toolbar-fade]")!;
+		const fade = () => getComputedStyle(fadeElement, "::after").opacity;
 		expect(fade()).toBe("0");
 
 		document.querySelector<HTMLElement>('[data-testid="scroller"]')!.scrollTop = 200;

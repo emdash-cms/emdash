@@ -4,10 +4,11 @@ import * as React from "react";
 
 import { hasLetter } from "../../lib/content-direction.js";
 import { cn } from "../../lib/utils.js";
+import { describedByProps } from "./FieldFrame.js";
 
 const LINE_BREAKS = /[\r\n]+/g;
 
-/** Grows a text area to fit its text, and again when its width changes. */
+/** Grows a text area to fit its text, and again when its width or its font changes. */
 function useFitHeight(value: string) {
 	const ref = React.useRef<HTMLTextAreaElement>(null);
 	const fit = React.useCallback(() => {
@@ -17,6 +18,10 @@ function useFitHeight(value: string) {
 		element.style.height = `${element.scrollHeight}px`;
 	}, []);
 	React.useLayoutEffect(fit, [fit, value]);
+	React.useEffect(() => {
+		document.fonts.addEventListener("loadingdone", fit);
+		return () => document.fonts.removeEventListener("loadingdone", fit);
+	}, [fit]);
 	React.useEffect(() => {
 		const element = ref.current;
 		if (!element || typeof ResizeObserver === "undefined") return;
@@ -64,6 +69,20 @@ interface HeaderTextProps {
  */
 function textDir(value: string): "auto" | undefined {
 	return hasLetter(value) ? "auto" : undefined;
+}
+
+/**
+ * The title with its line breaks turned into spaces. Puts the text in the control too, keeping the
+ * caret where it was, which React would otherwise move to the end.
+ */
+function withoutLineBreaks(input: HTMLTextAreaElement): string {
+	const text = input.value.replace(LINE_BREAKS, " ");
+	if (text !== input.value) {
+		const caret = input.value.slice(0, input.selectionEnd).replace(LINE_BREAKS, " ").length;
+		input.value = text;
+		input.setSelectionRange(caret, caret);
+	}
+	return text;
 }
 
 /** Submits `form` the way Enter in a text input does: with its default button, unless that is disabled. */
@@ -116,14 +135,14 @@ export const HeaderTitle = React.forwardRef<
 			aria-labelledby={labelledBy}
 			aria-required={required || undefined}
 			aria-invalid={invalid || undefined}
-			aria-describedby={describedBy}
+			{...describedByProps(describedBy)}
 			value={value}
 			maxLength={maxLength}
 			dir={textDir(value)}
 			placeholder={t`Untitled`}
 			description={description}
 			error={error}
-			onChange={(event) => onChange(event.target.value.replace(LINE_BREAKS, " "))}
+			onChange={(event) => onChange(withoutLineBreaks(event.currentTarget))}
 			onKeyDown={(event) => {
 				if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {
 					if (event.key === "Enter") event.preventDefault();
@@ -167,7 +186,7 @@ export function HeaderLead({
 			aria-labelledby={props.labelledBy}
 			aria-required={props.required || undefined}
 			aria-invalid={props.invalid || undefined}
-			aria-describedby={props.describedBy}
+			{...describedByProps(props.describedBy)}
 			value={props.value}
 			maxLength={props.maxLength}
 			dir={textDir(props.value)}
