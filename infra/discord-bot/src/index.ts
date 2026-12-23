@@ -1,3 +1,4 @@
+import { isAuditButton, type AuditEnv, type AuditTriage } from "./audit.js";
 import type { InviteResult } from "./contributor-invitation.js";
 import {
 	verifyDiscordSignature,
@@ -16,6 +17,7 @@ import {
 } from "./kv.js";
 import type { DiscordInteraction, GitHubPRPayload } from "./types.js";
 
+export { AuditMessages } from "./audit.js";
 export { ContributorInvitation } from "./contributor-invitation.js";
 export { ContributorLinks } from "./contributor-links.js";
 
@@ -73,7 +75,35 @@ async function handleInteraction(
 		return Response.json({ type: 5, data: { flags: 64 } });
 	}
 
+	if (interaction.type === 3 && isAuditButton(interaction.data?.custom_id)) {
+		const audit = (env as AuditEnv).AUDIT;
+		if (!audit) return interactionResponse("Audit triage isn't available.", true);
+		ctx.waitUntil(completeAuditInteraction(interaction, audit, env));
+		return Response.json({ type: 5, data: { flags: 64 } });
+	}
+
 	return interactionResponse("Unknown command.", true);
+}
+
+async function completeAuditInteraction(
+	interaction: DiscordInteraction,
+	audit: AuditTriage,
+	env: Env,
+): Promise<void> {
+	let reply: string;
+	try {
+		const user = interaction.member?.user;
+		if (!user || !interaction.data?.custom_id) throw new Error("not a member button click");
+		const { existing } = await links(env).getLinkContext(user.id);
+		reply = await audit.triage({
+			customId: interaction.data.custom_id,
+			githubLogin: existing?.github_login,
+			discordUserId: user.id,
+		});
+	} catch {
+		reply = "Could not record that. Try again, or use the audit viewer.";
+	}
+	await editInteractionResponse(env, interaction.token, interactionResponse(reply, true));
 }
 
 async function completeLinkInteraction(interaction: DiscordInteraction, env: Env): Promise<void> {
