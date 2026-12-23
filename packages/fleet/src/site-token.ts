@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import type { FleetSite } from "./config.js";
 import { envVariable, type FleetEnv } from "./env.js";
-import { isHeaderValue, send } from "./site-http.js";
+import { isHeaderName, isHeaderValue, send } from "./site-http.js";
 
 const TOKEN_REFRESH_PATH = "/_emdash/api/oauth/token/refresh";
 
@@ -51,8 +51,12 @@ function signIn(site: FleetSite): string {
 }
 
 // A problem names the header or the variable, never the value: the value is
-// a credential, or what a damaged one has swallowed.
+// a credential, or what a damaged one has swallowed. A damaged name can have
+// swallowed the value too.
 function headersProblem(site: FleetSite, headers: Record<string, string>): string | undefined {
+	if (!Object.keys(headers).every(isHeaderName)) {
+		return `the name of a stored header holds a character that can't be sent; ${signIn(site)} with the header corrected`;
+	}
 	const damaged = Object.keys(headers).find((name) => !isHeaderValue(headers[name]!));
 	return damaged === undefined
 		? undefined

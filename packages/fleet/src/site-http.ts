@@ -71,6 +71,13 @@ function isHttpWhitespace(code: number): boolean {
 	return code === 9 || code === 10 || code === 13 || code === 32;
 }
 
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+
+/** Whether `fetch` sends a header of this name. */
+export function isHeaderName(name: string): boolean {
+	return HEADER_NAME.test(name);
+}
+
 /** Whether `fetch` sends the value in a header: no control character but the tab, nothing outside Latin-1. */
 export function isHeaderValue(value: string): boolean {
 	for (let index = 0; index < value.length; index++) {

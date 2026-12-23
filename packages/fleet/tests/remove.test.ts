@@ -460,6 +460,27 @@ describe("remove", () => {
 		expect(removal.exports).toEqual([]);
 	});
 
+	it("refuses a stored header whose name can't be sent, and doesn't quote the name", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_pat_stored",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			customHeaders: { "CF-Access-Client-Secret: bakery-secret": "" },
+		});
+
+		const refused = await remove(loaded, "bakery", removal.options()).catch(
+			(error: unknown) => error,
+		);
+
+		expect(refused).toMatchObject({
+			code: "CREDENTIAL_UNSENDABLE",
+			message: expect.stringContaining("the name of a stored header"),
+		});
+		expect(String(refused)).not.toContain("bakery-secret");
+		expect(removal.exports).toEqual([]);
+	});
+
 	it("keeps a stored header with a line break in it out of the refusal", async () => {
 		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
 		saveCredentials("https://bakery.example.com", {
