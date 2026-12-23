@@ -140,7 +140,7 @@ async function renderEditor(room: RoomEditing | null, props: Partial<ContentEdit
 
 function saveButton(): HTMLButtonElement {
 	return document.querySelector<HTMLButtonElement>(
-		"[data-emdash-editor-bar] button:has([data-save-button-labels])",
+		"[data-emdash-editor-bar] button:has([data-part='save'])",
 	)!;
 }
 
@@ -907,7 +907,7 @@ describe("ContentEditor's notices in a room", () => {
 				const screen = await render(<ContentEditor {...props} />);
 				unmounts.push(() => screen.unmount());
 				await expect.element(screen.getByRole("button", { name: "Offline" })).toBeVisible();
-				const label = saveButton().querySelector("[data-save-button-visible-state] span")!;
+				const label = saveButton().querySelector("[data-shown]")!;
 				const [icon, text] = [label.firstElementChild!, label.lastElementChild!].map((element) =>
 					element.getBoundingClientRect(),
 				);

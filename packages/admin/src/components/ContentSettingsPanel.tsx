@@ -18,6 +18,7 @@ import {
 	CalendarX,
 	CaretDown,
 	Eye,
+	FloppyDisk,
 	GlobeSimple,
 	GlobeSimpleX,
 	Trash,
@@ -73,6 +74,7 @@ import { GalleryDetailPanel } from "./editor/GalleryDetailPanel";
 import type { GalleryAttributes } from "./editor/GalleryNode";
 import { ImageDetailPanel } from "./editor/ImageDetailPanel";
 import type { ImageAttributes } from "./editor/ImageDetailPanel";
+import { FeedbackButton, useActionPhase, type ActionPhase } from "./FeedbackButton";
 import { HelpTooltip } from "./FieldHelpLabel.js";
 import type { BlockSidebarPanel } from "./PortableTextEditor";
 import { FieldPresence } from "./presence/FieldPresence.js";
@@ -380,7 +382,10 @@ export interface EditorActionsProps {
 	isLive: boolean;
 	hasPendingChanges: boolean;
 	publishingState?: ContentPublishingState;
+	/** A publish, unpublish, or schedule change is running, which blocks every publishing action. */
 	publishingPending?: boolean;
+	/** This entry's own publish or unpublish, which its button shows and then confirms. */
+	publishAction?: "pending" | "done" | null;
 	publishDisabled?: boolean;
 	liveViewUrl?: string | null;
 	supportsPreview?: boolean;
@@ -442,7 +447,8 @@ export interface PublishActionsProps {
 	isLive: boolean;
 	hasPendingChanges: boolean;
 	publishingState?: ContentPublishingState;
-	isPending?: boolean;
+	/** What the button shows for its own publish or unpublish. */
+	phase?: ActionPhase;
 	/** Blocks every publishing action, including confirmation from an already open dialog. */
 	disabled?: boolean;
 	onPublish?: () => void;
@@ -486,7 +492,7 @@ export function PublishActions({
 	isLive,
 	hasPendingChanges,
 	publishingState,
-	isPending,
+	phase = "idle",
 	disabled: disabledProp,
 	onPublish,
 	onUnpublish,
@@ -504,36 +510,68 @@ export function PublishActions({
 		(isLive ? (hasPendingChanges ? "published-with-changes" : "published") : "draft");
 	const hasDraftChanges = state === "published-with-changes" || state === "update-scheduled";
 
+	// Publish and Unpublish replace each other, so focus moves to the one that took its place.
+	const triggerRef = React.useRef<HTMLButtonElement>(null);
+	const triggerHadFocus = React.useRef(false);
+	const trackFocus = {
+		onFocus: () => {
+			triggerHadFocus.current = true;
+		},
+		onBlur: (event: React.FocusEvent) => {
+			if (event.relatedTarget) triggerHadFocus.current = false;
+		},
+	};
+	const published = state === "published";
+	const [initiallyPublished] = React.useState(published);
+	const [replaced, setReplaced] = React.useState(false);
+	if (!replaced && published !== initiallyPublished) setReplaced(true);
+	React.useLayoutEffect(() => {
+		if (!triggerHadFocus.current) return;
+		const active = document.activeElement;
+		if (!active || active === document.body) triggerRef.current?.focus({ preventScroll: true });
+	}, [published]);
+
 	if (isNew) return null;
 	// The two confirmations are keyed apart so that one's double-press guard can't drop the other's first press.
-	if (state === "published") {
+	if (published) {
 		return onUnpublish ? (
 			<ConfirmDialog
 				key="unpublish"
 				open={confirmation === "unpublish"}
 				onClose={() => setConfirmation(null)}
 				trigger={
-					<Button
+					<FeedbackButton
+						{...trackFocus}
+						ref={triggerRef}
+						enters={replaced}
 						type="button"
 						variant="outline"
 						size={size}
+						phase={phase}
+						label="unpublish"
+						labels={[
+							{
+								id: "unpublish",
+								icon: <GlobeSimpleX />,
+								text: (
+									<span className={compact ? compactBarLabelClassName : undefined}>
+										{t`Unpublish ${itemLabel}`}
+									</span>
+								),
+							},
+						]}
 						onClick={() => setConfirmation("unpublish")}
-						loading={isPending}
 						disabled={disabled}
-						icon={<GlobeSimpleX />}
+						aria-label={t`Unpublish ${itemLabel}`}
 						className={compact ? cn(compactBarButtonClassName, "max-sm:-order-1") : undefined}
-					>
-						<span className={compact ? compactBarLabelClassName : undefined}>
-							{t`Unpublish ${itemLabel}`}
-						</span>
-					</Button>
+					/>
 				}
 				undoable
 				title={t`Unpublish ${itemLabel}?`}
 				description={t`Visitors won't see it until you publish it again. It stays as a draft.`}
 				confirmLabel={t`Unpublish`}
 				pendingLabel={t`Unpublish`}
-				confirmDisabled={disabled || isPending}
+				confirmDisabled={disabled || phase !== "idle"}
 				isPending={false}
 				error={null}
 				onConfirm={() => {
@@ -560,33 +598,42 @@ export function PublishActions({
 			open={confirmation === "publish"}
 			onClose={() => setConfirmation(null)}
 			trigger={
-				<Button
+				<FeedbackButton
+					{...trackFocus}
+					ref={triggerRef}
+					enters={replaced}
 					type="button"
 					variant="primary"
 					size={size}
-					icon={
-						<GlobeSimple aria-hidden="true" className={compact ? "max-sm:hidden" : undefined} />
-					}
+					phase={phase}
+					label="publish"
+					labels={[
+						{
+							id: "publish",
+							icon: (
+								<GlobeSimple aria-hidden="true" className={compact ? "max-sm:hidden" : undefined} />
+							),
+							text: compact ? (
+								<>
+									<span className="@max-2xl/editor-bar:hidden">{publishLabel}</span>
+									<span className="hidden min-w-0 truncate @max-2xl/editor-bar:inline">{t`Publish`}</span>
+								</>
+							) : (
+								publishLabel
+							),
+						},
+					]}
 					className={
 						compact
-							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-0 max-sm:justify-center max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
+							? "max-sm:relative max-sm:w-full max-sm:col-span-2 max-sm:-order-1 max-sm:min-w-0 max-sm:gap-0 max-sm:px-7 max-sm:[&>span.relative]:static max-sm:[&>span.relative]:z-1 max-sm:[&>span.relative]:min-w-0"
 							: undefined
 					}
-					loading={isPending}
 					disabled={disabled}
 					aria-label={publishLabel}
 					onClick={() => setConfirmation("publish")}
 				>
-					{compact ? (
-						<>
-							<span className="@max-2xl/editor-bar:hidden">{publishLabel}</span>
-							<span className="hidden min-w-0 truncate @max-2xl/editor-bar:inline">{t`Publish`}</span>
-							<CaretDown aria-hidden="true" className="absolute end-2 size-4 sm:hidden" />
-						</>
-					) : (
-						publishLabel
-					)}
-				</Button>
+					{compact && <CaretDown aria-hidden="true" className="absolute end-2 size-4 sm:hidden" />}
+				</FeedbackButton>
 			}
 			variant="primary"
 			undoable={!hasSchedule}
@@ -594,7 +641,7 @@ export function PublishActions({
 			description={confirmationDescription}
 			confirmLabel={publishLabel}
 			pendingLabel={publishLabel}
-			confirmDisabled={disabled || isPending}
+			confirmDisabled={disabled || phase !== "idle"}
 			isPending={false}
 			error={null}
 			onConfirm={() => {
@@ -676,6 +723,42 @@ export function ScheduleActions({
 }
 
 /**
+ * The phone sheet's save, which stays available after an autosave to keep the current version in
+ * the entry's history.
+ */
+export function SaveDraftButton({
+	isDirty,
+	isSaving,
+	disabled,
+}: {
+	isDirty: boolean;
+	isSaving: boolean;
+	disabled?: boolean;
+}) {
+	const { t } = useLingui();
+	const phase = useActionPhase(isSaving, !isDirty);
+	return (
+		<FeedbackButton
+			type="submit"
+			className="w-full"
+			phase={phase}
+			label="save"
+			labels={[{ id: "save", icon: <FloppyDisk />, text: t`Save draft` }]}
+			disabled={disabled}
+			aria-label={t`Save draft`}
+			data-keep-mobile-sidebar-open=""
+		/>
+	);
+}
+
+/** Returns the value from before `held` turned true until it turns false again. */
+function useHeld<T>(value: T, held: boolean): T {
+	const ref = React.useRef(value);
+	if (!held) ref.current = value;
+	return ref.current;
+}
+
+/**
  * The entry's save, view, and publish actions for the editor's top bar.
  * Publish-state context lives in the settings panel's Publish section.
  *
@@ -700,6 +783,7 @@ export function EditorActions({
 	hasPendingChanges,
 	publishingState,
 	publishingPending,
+	publishAction,
 	publishDisabled,
 	liveViewUrl,
 	supportsPreview,
@@ -710,22 +794,29 @@ export function EditorActions({
 	revisions,
 }: EditorActionsProps) {
 	const { t } = useLingui();
+	const publishPhase = useActionPhase(publishAction === "pending", publishAction === "done");
+	// Publishing changes several of these actions, so they all change once it's confirmed.
+	const shown = useHeld(
+		{ isLive, hasPendingChanges, publishingState, liveViewUrl },
+		publishPhase !== "idle",
+	);
 	const busy = isSaving || Boolean(isAutosaving);
 	const savesFirstDraft = isNew && supportsDrafts;
-	// In a room the button stays, as the room's status. Elsewhere it shows only with something to save.
-	const showSave = sync !== undefined || isDirty || busy;
+	// In a room the button stays, as the room's status. Elsewhere it shows only with something to
+	// save, and a publish that saves first shows its progress on the publish button alone.
+	const showSave = sync !== undefined || !publishingPending;
 	const saveHadFocus = React.useRef(false);
-	React.useLayoutEffect(() => {
-		if (!showSave && saveHadFocus.current) {
-			saveHadFocus.current = false;
-			const active = document.activeElement;
-			if (!active || active === document.body) onSaveControlRemoved?.();
-		}
-	}, [showSave, onSaveControlRemoved]);
-	const saveVariant = (!isDirty && !busy) || sync ? "ghost" : isNew ? "primary" : "secondary";
+	const handleSaveLeft = React.useCallback(() => {
+		if (!saveHadFocus.current) return;
+		saveHadFocus.current = false;
+		const active = document.activeElement;
+		if (!active || active === document.body) onSaveControlRemoved?.();
+	}, [onSaveControlRemoved]);
 	const saveButton = (
 		<SaveButton
 			announce={false}
+			transient={sync === undefined}
+			onLeave={handleSaveLeft}
 			onFocus={() => {
 				saveHadFocus.current = true;
 			}}
@@ -734,7 +825,8 @@ export function EditorActions({
 			}}
 			type={sync ? "button" : "submit"}
 			size="sm"
-			variant={saveVariant}
+			variant={isNew ? "primary" : "secondary"}
+			restingVariant="ghost"
 			className={cn(
 				"min-w-0 max-sm:w-full",
 				!savesFirstDraft && compactBarButtonClassName,
@@ -760,9 +852,9 @@ export function EditorActions({
 				showSave && saveButton
 			)}
 			<fieldset disabled={readOnly} className="contents">
-				{liveViewUrl && (
+				{shown.liveViewUrl && (
 					<LinkButton
-						href={liveViewUrl}
+						href={shown.liveViewUrl}
 						external
 						variant="ghost"
 						size="sm"
@@ -777,7 +869,7 @@ export function EditorActions({
 						size="sm"
 						variant="ghost"
 						compact
-						hasPendingChanges={hasPendingChanges}
+						hasPendingChanges={shown.hasPendingChanges}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={onPreview}
 					/>
@@ -786,11 +878,11 @@ export function EditorActions({
 					<PublishActions
 						collectionLabel={collectionLabel}
 						isNew={isNew}
-						isLive={isLive}
-						hasPendingChanges={hasPendingChanges}
-						publishingState={publishingState}
-						isPending={publishingPending}
-						disabled={publishDisabled}
+						isLive={shown.isLive}
+						hasPendingChanges={shown.hasPendingChanges}
+						publishingState={shown.publishingState}
+						phase={publishPhase}
+						disabled={publishDisabled || publishingPending}
 						onPublish={onPublish}
 						onUnpublish={onUnpublish}
 						size="sm"

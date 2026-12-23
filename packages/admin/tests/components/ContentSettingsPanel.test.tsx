@@ -1898,6 +1898,62 @@ describe("EditorActions", () => {
 		expect(props.onUnpublish).toHaveBeenCalled();
 	});
 
+	it("shows a publish that saves first on the publish button alone", async () => {
+		const dirty = makeBarProps({ isDirty: true });
+		const screen = await render(<EditorActions {...dirty} />);
+		await expect.element(screen.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+
+		await screen.rerender(
+			<EditorActions {...dirty} isSaving publishingPending publishAction="pending" />,
+		);
+		expect(screen.getByRole("button", { name: /^Sav/ }).query()).toBeNull();
+		const publish = screen.getByRole("button", { name: "Publish now", exact: true });
+		await expect.element(publish).toHaveAttribute("aria-busy", "true");
+	});
+
+	it("confirms a publish on its button before Unpublish and Live View take over", async () => {
+		const props = makeBarProps();
+		const screen = await render(<EditorActions {...props} />);
+		screen.getByRole("button", { name: "Publish now", exact: true }).element().focus();
+		await screen.rerender(<EditorActions {...props} publishingPending publishAction="pending" />);
+		const published = makeBarProps({
+			isLive: true,
+			liveViewUrl: "https://example.com/my-post",
+			publishAction: "done",
+		});
+		await screen.rerender(<EditorActions {...published} />);
+
+		const publish = screen.getByRole("button", { name: "Publish now", exact: true });
+		await expect.element(publish).toHaveAttribute("data-phase", "done");
+		expect(screen.getByRole("link", { name: /Live View/ }).query()).toBeNull();
+		publish.element().click();
+		expect(screen.getByRole("dialog").query()).toBeNull();
+
+		const unpublish = screen.getByRole("button", { name: "Unpublish Post", exact: true });
+		await expect.element(unpublish, { timeout: 3000 }).toBeEnabled();
+		await expect.element(screen.getByRole("link", { name: /Live View/ })).toBeInTheDocument();
+		expect(document.activeElement).toBe(unpublish.element());
+	});
+
+	it("doesn't confirm a publish that failed", async () => {
+		const props = makeBarProps();
+		const screen = await render(<EditorActions {...props} />);
+		await screen.rerender(<EditorActions {...props} publishingPending publishAction="pending" />);
+		const publish = screen.getByRole("button", { name: "Publish now", exact: true });
+		await expect.element(publish).toHaveAttribute("data-phase", "busy");
+
+		await screen.rerender(<EditorActions {...props} publishAction={null} />);
+		await expect.element(publish).toHaveAttribute("data-phase", "idle");
+		await expect.element(publish).toBeEnabled();
+	});
+
+	it("disables publishing during a schedule change without showing it as a publish", async () => {
+		const screen = await render(<EditorActions {...makeBarProps({ publishingPending: true })} />);
+		const publish = screen.getByRole("button", { name: "Publish now", exact: true });
+		await expect.element(publish).toBeDisabled();
+		await expect.element(publish).toHaveAttribute("aria-busy", "false");
+	});
+
 	it("renders Live View when a live URL is provided", async () => {
 		const screen = await render(
 			<EditorActions {...makeBarProps({ liveViewUrl: "https://example.com/my-post" })} />,

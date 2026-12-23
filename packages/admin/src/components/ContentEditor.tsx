@@ -19,7 +19,6 @@ import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
 	ArrowSquareOut,
-	FloppyDisk,
 	Paperclip,
 	X,
 	ChatCircleText,
@@ -116,6 +115,7 @@ import {
 	ContentSettingsPanel,
 	type ContentSettingsPanelProps,
 	EditorActions,
+	SaveDraftButton,
 } from "./ContentSettingsPanel.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
@@ -1380,6 +1380,11 @@ export function ContentEditor({
 	// and reference fields stay quiet until then.
 	const [saveAttempted, setSaveAttempted] = React.useState(false);
 	const isPublishingRef = React.useRef(false);
+	/** The last publish or unpublish, which its button shows while it runs and then confirms. */
+	const [publishAction, setPublishAction] = React.useState<{
+		entry: string;
+		status: "pending" | "done";
+	} | null>(null);
 
 	// Synchronously reset form state when the underlying item changes (e.g. a
 	// translation switch where TanStack Router keeps ContentEditor mounted but
@@ -2434,6 +2439,18 @@ export function ContentEditor({
 		window.addEventListener("keydown", handleSaveShortcut);
 		return () => window.removeEventListener("keydown", handleSaveShortcut);
 	}, [handleSaveShortcut]);
+	/** Shows a publish or unpublish on its button until it settles, unless another one replaced it. */
+	const trackPublishAction = React.useCallback((result: Promise<unknown>) => {
+		const action = { entry: editorIdentityRef.current, status: "pending" as const };
+		setPublishAction(action);
+		void result.then(
+			() =>
+				setPublishAction((current) =>
+					current === action ? { entry: action.entry, status: "done" } : current,
+				),
+			() => setPublishAction((current) => (current === action ? null : current)),
+		);
+	}, []);
 	const handlePublish = React.useCallback(() => {
 		setSaveAttempted(true);
 		if (
@@ -2465,6 +2482,7 @@ export function ContentEditor({
 			setIsPublishing(false);
 			return;
 		}
+		trackPublishAction(result);
 		void result.then(
 			() => {
 				if (saved) {
@@ -2491,6 +2509,7 @@ export function ContentEditor({
 		revealBlockIssue,
 		hasUnsupportedPortableTextMarks,
 		onPublish,
+		trackPublishAction,
 		fieldsLoading,
 		room,
 		urlFields,
@@ -2594,8 +2613,9 @@ export function ContentEditor({
 	const handleUnpublish = React.useCallback(() => {
 		if (!onUnpublish) return;
 		const unpublish = onUnpublish;
-		void Promise.resolve(runScheduleChange((payload) => unpublish(payload))).catch(() => undefined);
-	}, [onUnpublish, runScheduleChange]);
+		const result = runScheduleChange((payload) => unpublish(payload));
+		if (result) trackPublishAction(result);
+	}, [onUnpublish, runScheduleChange, trackPublishAction]);
 	const handlePublishedAtChange = React.useCallback(
 		(publishedAt: string) =>
 			onPublishedAtChange
@@ -3029,6 +3049,7 @@ export function ContentEditor({
 						</fieldset>
 					) : null}
 					<EditorActions
+						key={editorIdentity}
 						collectionLabel={collectionLabel}
 						isNew={isNew}
 						supportsDrafts={supportsDrafts}
@@ -3053,6 +3074,7 @@ export function ContentEditor({
 						hasPendingChanges={hasPendingChanges}
 						publishingState={publishingState}
 						publishingPending={publishingPending}
+						publishAction={publishAction?.entry === editorIdentity ? publishAction.status : null}
 						publishDisabled={hasSaveConflict || isViewing}
 						liveViewUrl={liveViewUrl}
 						supportsPreview={supportsPreview}
@@ -3428,17 +3450,12 @@ export function ContentEditor({
 										onSave &&
 										!blockSidebarPanel && (
 											<div className="border-b border-kumo-line p-4 sm:hidden">
-												<Button
-													type="submit"
-													variant="secondary"
-													className="w-full"
-													icon={<FloppyDisk />}
-													loading={Boolean(saveFeedbackActive)}
+												<SaveDraftButton
+													key={editorIdentity}
+													isDirty={isDirty}
+													isSaving={Boolean(saveFeedbackActive)}
 													disabled={isContentSaveBlocked || autosaveFeedbackActive}
-													data-keep-mobile-sidebar-open=""
-												>
-													{t`Save draft`}
-												</Button>
+												/>
 											</div>
 										)}
 									<RoomContentSettingsPanel

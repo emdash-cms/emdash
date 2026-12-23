@@ -17,6 +17,7 @@ import {
 	type Section,
 	type UpdateSectionInput,
 } from "../lib/api";
+import { useStableCallback } from "../lib/hooks";
 import { getPluginBlocks } from "../lib/pluginBlocks";
 import { slugify } from "../lib/utils";
 import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";
@@ -55,6 +56,9 @@ export function SectionEditor() {
 	});
 
 	const pluginBlocks = React.useMemo(() => (manifest ? getPluginBlocks(manifest) : []), [manifest]);
+
+	/** Changes to start the form over from the section as it is now. */
+	const [formVersion, setFormVersion] = React.useState(0);
 
 	const updateMutation = useMutation({
 		mutationFn: (input: UpdateSectionInput) => updateSection(slug, input),
@@ -98,11 +102,12 @@ export function SectionEditor() {
 
 	return (
 		<SectionEditorForm
-			key={section.updatedAt}
+			key={`${section.id}:${formVersion}`}
 			section={section}
 			isSaving={updateMutation.isPending}
 			pluginBlocks={pluginBlocks}
-			onSave={(input) => updateMutation.mutate(input)}
+			onSave={updateMutation.mutateAsync}
+			onOutdated={() => setFormVersion((version) => version + 1)}
 		/>
 	);
 }
@@ -111,10 +116,18 @@ interface SectionEditorFormProps {
 	section: Section;
 	isSaving: boolean;
 	pluginBlocks: PluginBlockDef[];
-	onSave: (input: UpdateSectionInput) => void;
+	onSave: (input: UpdateSectionInput) => Promise<Section>;
+	/** Called when the section was changed somewhere else and the form has no edits to lose. */
+	onOutdated: () => void;
 }
 
-function SectionEditorForm({ section, isSaving, pluginBlocks, onSave }: SectionEditorFormProps) {
+function SectionEditorForm({
+	section,
+	isSaving,
+	pluginBlocks,
+	onSave,
+	onOutdated,
+}: SectionEditorFormProps) {
 	const { t } = useLingui();
 	const [title, setTitle] = React.useState(section.title);
 	const [sectionSlug, setSectionSlug] = React.useState(section.slug);
@@ -124,7 +137,7 @@ function SectionEditorForm({ section, isSaving, pluginBlocks, onSave }: SectionE
 	const [content, setContent] = React.useState<unknown[]>(section.content);
 
 	// Track initial state for dirty checking
-	const [lastSavedData] = React.useState(() =>
+	const [lastSavedData, setLastSavedData] = React.useState(() =>
 		JSON.stringify({
 			title: section.title,
 			slug: section.slug,
@@ -147,6 +160,15 @@ function SectionEditorForm({ section, isSaving, pluginBlocks, onSave }: SectionE
 	);
 	const isDirty = currentData !== lastSavedData;
 
+	/** The version of the section the form was filled from or last saved. */
+	const heldVersion = React.useRef(section.updatedAt);
+	const adoptSection = useStableCallback((version: string) => {
+		if (version !== heldVersion.current && !isDirty && !isSaving) onOutdated();
+	});
+	React.useEffect(() => {
+		adoptSection(section.updatedAt);
+	}, [section.updatedAt, adoptSection]);
+
 	// Block sidebar state populated when a node view (e.g. ImageNode) requests
 	// sidebar space.
 	const [blockSidebarPanel, setBlockSidebarPanel] = React.useState<BlockSidebarPanel | null>(null);
@@ -168,13 +190,20 @@ function SectionEditorForm({ section, isSaving, pluginBlocks, onSave }: SectionE
 			.map((k) => k.trim())
 			.filter(Boolean);
 
-		onSave({
+		void onSave({
 			title,
 			slug: sectionSlug,
 			description: description || undefined,
 			keywords: keywordsArray,
 			content,
-		});
+		}).then(
+			(saved) => {
+				heldVersion.current = saved.updatedAt;
+				setLastSavedData(currentData);
+				return undefined;
+			},
+			() => undefined,
+		);
 	};
 
 	return (

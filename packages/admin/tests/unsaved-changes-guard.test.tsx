@@ -315,7 +315,9 @@ describe("leaving the content editor", () => {
 		const confirm = screen.getByRole("dialog", { name: "Publish now?" });
 		await expect.element(confirm).toBeVisible();
 		confirm.getByRole("button", { name: "Publish now", exact: true }).element().click();
-		await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+		await expect
+			.element(screen.getByRole("button", { name: "Publish now", exact: true }))
+			.toHaveAttribute("aria-busy", "true");
 		await openPost(router, twin.id);
 		await expect.element(title).toHaveValue("Unsaved title");
 		await title.fill("Edited title");

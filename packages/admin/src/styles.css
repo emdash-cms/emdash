@@ -463,43 +463,86 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	padding-block: 0;
 }
 
-/* Transitions.dev — Text states swap */
-:root {
-	--text-swap-dur: 150ms;
-	--text-swap-translate-y: 4px;
-	--text-swap-blur: 2px;
-	--text-swap-ease: ease-in-out;
-}
-
-.t-text-swap {
-	display: inline-block;
-	line-height: 1;
-	transform: translateY(0);
-	filter: blur(0);
-	opacity: 1;
+/*
+ * A button that shows its action in place. Its label, spinner, and check share one grid cell, so
+ * the widest label sets the width and nothing beside the button moves.
+ */
+.emdash-feedback-button {
 	transition:
-		transform var(--text-swap-dur) var(--text-swap-ease),
-		filter var(--text-swap-dur) var(--text-swap-ease),
-		opacity var(--text-swap-dur) var(--text-swap-ease);
-	will-change: transform, filter, opacity;
+		background-color 150ms var(--ease-emdash),
+		box-shadow 150ms var(--ease-emdash),
+		color 150ms var(--ease-emdash),
+		opacity 150ms var(--ease-emdash),
+		scale 120ms var(--ease-emdash);
 }
 
-.t-text-swap.is-exit {
-	transform: translateY(calc(var(--text-swap-translate-y) * -1));
-	filter: blur(var(--text-swap-blur));
-	opacity: 0;
+.emdash-feedback-button[aria-disabled="true"] {
+	cursor: progress;
 }
 
-.t-text-swap.is-enter-start {
-	transform: translateY(var(--text-swap-translate-y));
-	filter: blur(var(--text-swap-blur));
+.emdash-swap {
+	display: inline-grid;
+	grid-template-columns: minmax(0, max-content);
+	align-items: center;
+	justify-content: center;
+	justify-items: center;
+	min-width: 0;
+}
+
+.emdash-swap > * {
+	grid-area: 1 / 1;
+	visibility: hidden;
 	opacity: 0;
-	transition: none;
+	scale: 0.94;
+	filter: blur(2px);
+	transition-property: opacity, scale, filter, visibility;
+	transition-duration: 120ms;
+	transition-timing-function: var(--ease-emdash);
+}
+
+.emdash-swap > [data-icon] {
+	scale: 0.6;
+}
+
+.emdash-swap > [data-shown] {
+	visibility: visible;
+	opacity: 1;
+	scale: 1;
+	filter: none;
+	transition-duration: 200ms;
+}
+
+.emdash-feedback-button[data-enters] {
+	@starting-style {
+		opacity: 0;
+	}
+}
+
+.emdash-feedback-button[data-leaves][data-phase="done"] {
+	animation: emdash-feedback-leave 150ms var(--ease-emdash) forwards;
+	animation-delay: calc(var(--emdash-done-hold) - 150ms);
+}
+
+@keyframes emdash-feedback-leave {
+	to {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.emdash-feedback-button:active:not(:disabled, [aria-disabled="true"]) {
+		scale: 0.97;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.t-text-swap {
-		transition: none !important;
+	.emdash-feedback-button,
+	.emdash-swap > * {
+		transition: none;
+	}
+
+	.emdash-feedback-button[data-leaves][data-phase="done"] {
+		animation: none;
 	}
 }
 

@@ -183,6 +183,53 @@ describe("SectionEditor", () => {
 		expect(screen.getByRole("status").element().textContent).toBe("Saved");
 	});
 
+	it("keeps what was typed while a save was running", async () => {
+		let finishSave!: () => void;
+		mockUpdateSection.mockImplementation(async (_slug: string, input: Partial<Section>) => {
+			await new Promise<void>((resolve) => {
+				finishSave = resolve;
+			});
+			const saved = makeSection({ ...input, updatedAt: "2025-01-03T00:00:00Z" });
+			mockFetchSection.mockResolvedValue(saved);
+			return saved;
+		});
+		const screen = await render(<SectionEditor />, { wrapper: Wrapper });
+		const title = screen.getByRole("textbox", { name: "Title" });
+		const description = screen.getByRole("textbox", { name: "Description" });
+		await title.fill("New footer");
+		await screen.getByRole("button", { name: "Save", exact: true }).first().click();
+		await vi.waitFor(() => expect(mockUpdateSection).toHaveBeenCalledOnce());
+
+		await description.fill("Typed during the save");
+		finishSave();
+		await vi.waitFor(() => expect(mockFetchSection.mock.calls.length).toBeGreaterThan(1));
+		await expect
+			.element(screen.getByRole("button", { name: "Save", exact: true }).first())
+			.toBeEnabled();
+		await expect.element(title).toHaveValue("New footer");
+		await expect.element(description).toHaveValue("Typed during the save");
+		expect(document.activeElement).toBe(description.element());
+	});
+
+	it("starts over from a section that was changed somewhere else", async () => {
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		const screen = await render(
+			<QueryClientProvider client={queryClient}>
+				<Toasty>
+					<SectionEditor />
+				</Toasty>
+			</QueryClientProvider>,
+		);
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await expect.element(title).toHaveValue("Footer");
+
+		mockFetchSection.mockResolvedValue(
+			makeSection({ title: "Changed elsewhere", updatedAt: "2025-01-04T00:00:00Z" }),
+		);
+		await queryClient.invalidateQueries({ queryKey: ["sections"] });
+		await expect.element(title).toHaveValue("Changed elsewhere");
+	});
+
 	it("passes plugin block definitions to PortableTextEditor", async () => {
 		const manifest = makeManifest({
 			plugins: {

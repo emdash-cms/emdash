@@ -9,11 +9,12 @@ import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
-import { fetchSettings, updateSettings, type SiteSettings } from "../../lib/api";
+import { fetchSettings, updateSettings, type SiteSettingsUpdate } from "../../lib/api";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
+import { useSettingsForm } from "./useSettingsForm.js";
 
-function socialSettingsSnapshot(settings: Partial<SiteSettings>) {
+function socialSettingsSnapshot(settings: SiteSettingsUpdate) {
 	return JSON.stringify({
 		twitter: settings.social?.twitter ?? "",
 		github: settings.social?.github ?? "",
@@ -39,15 +40,7 @@ export function SocialSettings() {
 		staleTime: Infinity,
 	});
 
-	const [formData, setFormData] = React.useState<Partial<SiteSettings>>({});
-	const [savedFormData, setSavedFormData] = React.useState<Partial<SiteSettings>>({});
-
-	React.useEffect(() => {
-		if (settings) {
-			setFormData(settings);
-			setSavedFormData(settings);
-		}
-	}, [settings]);
+	const { formData, setFormData, savedFormData, setSavedFormData } = useSettingsForm(settings);
 
 	const isDirty = React.useMemo(
 		() => socialSettingsSnapshot(formData) !== socialSettingsSnapshot(savedFormData),
@@ -55,7 +48,7 @@ export function SocialSettings() {
 	);
 
 	const saveMutation = useMutation({
-		mutationFn: (data: Partial<SiteSettings>) => updateSettings(data),
+		mutationFn: (data: SiteSettingsUpdate) => updateSettings(data),
 		onSuccess: (_savedSettings, submittedSettings) => {
 			setSavedFormData(submittedSettings);
 			void queryClient.invalidateQueries({ queryKey: ["settings"] });

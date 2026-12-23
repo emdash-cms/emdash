@@ -1,25 +1,35 @@
-import { Button, Loader } from "@cloudflare/kumo";
+import { Loader } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import { Check, CloudSlash, CloudWarning, FloppyDisk } from "@phosphor-icons/react";
-import { forwardRef, isValidElement, useEffect, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import * as React from "react";
 
 import { cn } from "../lib/utils";
 import type { SyncProblem } from "./co-editing/SyncStatus";
+import { FeedbackButton, useActionPhase } from "./FeedbackButton";
+import type { FeedbackButtonProps, FeedbackLabel } from "./FeedbackButton";
 
 type SyncKind = SyncProblem["kind"];
-type SaveState = "save" | "saving" | "saved" | SyncKind;
+type RestingState = "save" | "saved" | SyncKind;
 
-const TEXT_SWAP_DURATION_MS = 150;
-
-export interface SaveButtonProps extends Omit<ComponentProps<typeof Button>, "children" | "shape"> {
+export interface SaveButtonProps extends Omit<
+	FeedbackButtonProps,
+	"children" | "enters" | "label" | "labels" | "leavesWhenDone" | "phase"
+> {
 	isDirty: boolean;
 	isSaving: boolean;
+	/** The variant once everything is saved, or while `sync` shows a problem. */
+	restingVariant?: FeedbackButtonProps["variant"];
 	announce?: boolean;
 	/** Classes for the visible label, e.g. to hide it on small screens and keep only the icon. */
 	labelClassName?: string;
 	/** Replaces the "Save" label, e.g. "Save draft". */
 	saveLabel?: string;
+	/**
+	 * Shows the button only while there's something to save. It confirms the save before it leaves,
+	 * and calls `onLeave` once it has.
+	 */
+	transient?: boolean;
+	onLeave?: () => void;
 	/**
 	 * A co-editing problem to show instead of the save state. The button then stays enabled, to
 	 * explain the problem. Set it, to a kind or null, wherever the button can show one, so the
@@ -28,150 +38,94 @@ export interface SaveButtonProps extends Omit<ComponentProps<typeof Button>, "ch
 	sync?: SyncKind | null;
 }
 
-export const SaveButton = forwardRef<HTMLButtonElement, SaveButtonProps>(function SaveButton(
+export const SaveButton = React.forwardRef<HTMLButtonElement, SaveButtonProps>(function SaveButton(
 	{
 		isDirty,
 		isSaving,
 		announce = true,
 		labelClassName,
-		saveLabel: customSaveLabel,
+		saveLabel,
+		transient = false,
+		onLeave,
 		sync,
 		className,
 		disabled,
-		icon,
-		loading,
-		variant,
+		variant = "primary",
+		restingVariant = "secondary",
 		"aria-label": ariaLabel,
 		...props
 	},
 	ref,
 ) {
 	const { t } = useLingui();
-	const labels: Record<SaveState, string> = {
-		save: customSaveLabel ?? t`Save`,
-		saving: t`Saving...`,
+	const phase = useActionPhase(isSaving && !sync, !isDirty);
+	const present = !transient || isDirty || isSaving || phase !== "idle";
+	const wasPresent = React.useRef(present);
+	React.useLayoutEffect(() => {
+		if (wasPresent.current && !present) onLeave?.();
+		wasPresent.current = present;
+	}, [present, onLeave]);
+	if (!present) return null;
+
+	const names: Record<RestingState, string> = {
+		save: saveLabel ?? t`Save`,
 		saved: t`Saved`,
 		joining: t`Joining…`,
 		offline: t`Offline`,
 		"not-saved": t`Not saved`,
 		"not-kept": t`Not saved`,
 	};
-	const isBusy = isSaving || Boolean(loading);
-	const activeState: SaveState = sync ? sync : isBusy ? "saving" : isDirty ? "save" : "saved";
-	const activeLabel = labels[activeState];
-	const stateIds: SaveState[] =
-		sync === undefined
-			? ["save", "saving", "saved"]
-			: ["save", "saving", "saved", "joining", "offline", "not-saved", "not-kept"];
-	const states = stateIds.map((id) => ({ id, label: labels[id] }));
-	const [displayedState, setDisplayedState] = useState<SaveState>(activeState);
-	const [swapPhase, setSwapPhase] = useState<"idle" | "exit" | "enter-start">("idle");
-	const displayedStateRef = useRef(displayedState);
-	const textRef = useRef<HTMLSpanElement>(null);
-	const displayedLabel = labels[displayedState];
-	const displayedIcon =
-		displayedState === "save" ? (
-			isValidElement(icon) ? (
-				icon
-			) : (
-				<FloppyDisk />
-			)
-		) : displayedState === "saving" || displayedState === "joining" ? (
-			<Loader size="sm" />
-		) : displayedState === "offline" ? (
-			<CloudSlash />
-		) : displayedState === "not-saved" || displayedState === "not-kept" ? (
-			<CloudWarning />
-		) : (
-			<Check />
-		);
-
-	useEffect(() => {
-		let animationFrame = 0;
-
-		if (activeState === displayedStateRef.current) {
-			setSwapPhase("idle");
-			return;
-		}
-
-		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			displayedStateRef.current = activeState;
-			setDisplayedState(activeState);
-			setSwapPhase("idle");
-			return;
-		}
-
-		setSwapPhase("exit");
-		const timeout = window.setTimeout(() => {
-			displayedStateRef.current = activeState;
-			setDisplayedState(activeState);
-			setSwapPhase("enter-start");
-			animationFrame = window.requestAnimationFrame(() => {
-				void textRef.current?.offsetWidth;
-				setSwapPhase("idle");
-			});
-		}, TEXT_SWAP_DURATION_MS);
-
-		return () => {
-			window.clearTimeout(timeout);
-			window.cancelAnimationFrame(animationFrame);
-		};
-	}, [activeState]);
+	const icons: Record<RestingState, React.ReactNode> = {
+		save: <FloppyDisk />,
+		saved: <Check />,
+		joining: sync === "joining" ? <Loader size="sm" /> : null,
+		offline: <CloudSlash />,
+		"not-saved": <CloudWarning />,
+		"not-kept": <CloudWarning />,
+	};
+	const states: RestingState[] = transient
+		? ["save"]
+		: sync === undefined
+			? ["save", "saved"]
+			: ["save", "saved", "joining", "offline", "not-saved", "not-kept"];
+	const labels = states.map((state): FeedbackLabel => ({
+		id: state,
+		icon: icons[state],
+		text: <span className={labelClassName}>{names[state]}</span>,
+		className: state === "not-saved" || state === "not-kept" ? "text-kumo-warning" : undefined,
+	}));
+	const accessibleName = sync
+		? names[sync]
+		: isSaving
+			? t`Saving...`
+			: isDirty
+				? names.save
+				: names.saved;
+	const resting = sync || (!isDirty && phase === "idle");
 
 	return (
-		<Button
+		<FeedbackButton
 			{...props}
 			ref={ref}
-			className={cn("min-w-[100px] justify-center", className)}
-			disabled={sync ? disabled : disabled || !isDirty || isBusy}
-			variant={variant ?? ((isDirty || isBusy) && !sync ? "primary" : "secondary")}
-			aria-label={ariaLabel ?? activeLabel}
-			aria-busy={isBusy}
+			phase={phase}
+			labels={labels}
+			label={sync ?? (isDirty || transient ? "save" : "saved")}
+			enters={transient}
+			leavesWhenDone={transient}
+			className={cn("min-w-[100px]", className)}
+			disabled={sync ? disabled : disabled || !isDirty}
+			variant={resting ? restingVariant : variant}
+			aria-label={ariaLabel ?? accessibleName}
 		>
-			<span
-				data-save-button-labels=""
-				className="overflow-hidden"
-				style={{ display: "inline-grid", alignItems: "center", justifyItems: "center" }}
-				aria-hidden="true"
-			>
-				{states.map((state) => (
-					<span
-						key={state.id}
-						data-save-button-state={state.id}
-						style={{ gridArea: "1 / 1", visibility: "hidden" }}
-						className="inline-flex items-center justify-center gap-1.5"
-					>
-						<span style={{ width: 16, height: 16 }} />
-						<span className={labelClassName}>{state.label}</span>
-					</span>
-				))}
-				<span
-					ref={textRef}
-					data-save-button-visible-state={displayedState}
-					style={{ gridArea: "1 / 1" }}
-					className={cn(
-						"t-text-swap",
-						swapPhase === "exit" && "is-exit",
-						swapPhase === "enter-start" && "is-enter-start",
-						(displayedState === "not-saved" || displayedState === "not-kept") &&
-							"text-kumo-warning",
-					)}
-				>
-					<span className="flex items-center justify-center gap-1.5 leading-none">
-						{displayedIcon}
-						<span className={labelClassName}>{displayedLabel}</span>
-					</span>
-				</span>
-			</span>
 			<span
 				className="sr-only"
 				role={announce ? "status" : undefined}
 				aria-live={announce ? "polite" : undefined}
 				aria-atomic={announce || undefined}
 			>
-				{activeLabel}
+				{accessibleName}
 			</span>
-		</Button>
+		</FeedbackButton>
 	);
 });
 

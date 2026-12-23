@@ -3911,11 +3911,12 @@ function ContentTypesEditPage() {
 			return result;
 		},
 		onSuccess: () => {
-			void queryClient.invalidateQueries({
-				queryKey: ["schema", "collections", slug],
-			});
 			void queryClient.invalidateQueries({ queryKey: ["schema", "collections"] });
 			void queryClient.invalidateQueries({ queryKey: ["manifest"] });
+			// The form compares itself with this collection, so the save isn't over until it's read again.
+			return queryClient.invalidateQueries({
+				queryKey: ["schema", "collections", slug],
+			});
 		},
 		onError: (mutationError) => {
 			toastManager.add({
