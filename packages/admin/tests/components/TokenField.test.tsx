@@ -83,6 +83,18 @@ const highlighted = (screen: Screen) => {
 	return id && document.getElementById(id)?.textContent;
 };
 
+/** Enter on a phone whose keyboard composes every word. */
+const pressPhoneEnter = (input: Element) =>
+	input.dispatchEvent(
+		new KeyboardEvent("keydown", {
+			key: "Enter",
+			keyCode: 13,
+			isComposing: true,
+			bubbles: true,
+			cancelable: true,
+		}),
+	);
+
 async function openMenu(screen: Screen) {
 	await trigger(screen).click();
 	await expect.element(searchInput(screen)).toHaveFocus();
@@ -320,17 +332,53 @@ describe("TokenField", () => {
 		await screen.getByRole("option", { name: "Banana" }).click();
 		const input = searchInput(screen).element();
 		input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "a" }));
-		input.dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "Enter",
-				keyCode: 13,
-				isComposing: true,
-				bubbles: true,
-				cancelable: true,
-			}),
-		);
+		pressPhoneEnter(input);
 		await expect.element(trigger(screen)).toHaveFocus();
 		expect(chipLabels()).toEqual(["Banana"]);
+	});
+
+	it("adds a name typed ahead of the options with the Enter of a keyboard that is still composing it", async () => {
+		const find = async () => [{ id: "red-apple", label: "Red apple" }];
+		const screen = await render(<Field options={[]} loading find={find} />);
+		await openMenu(screen);
+		await userEvent.keyboard("red apple");
+		pressPhoneEnter(searchInput(screen).element());
+		await expect.poll(chipLabels).toEqual(["red-apple"]);
+	});
+
+	it("leaves Enter to an input method until the word it composes is in the search", async () => {
+		const compose = (text: string) =>
+			cdp().send("Input.imeSetComposition", {
+				text,
+				selectionStart: text.length,
+				selectionEnd: text.length,
+			});
+		const pressEnter = async () => {
+			const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+			await cdp().send("Input.dispatchKeyEvent", { type: "keyDown", ...enter, text: "\r" });
+			await cdp().send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+		};
+		const find = vi.fn(async () => [{ id: "red-apple", label: "Red apple" }]);
+		const screen = await render(<Field options={[]} loading find={find} />);
+		await openMenu(screen);
+		await userEvent.keyboard("red ");
+		await compose("apple");
+		await pressEnter();
+		await expect.element(searchInput(screen)).toHaveValue("red apple");
+		expect(find).not.toHaveBeenCalled();
+
+		await cdp().send("Input.insertText", { text: "apple" });
+		await pressEnter();
+		await expect.poll(chipLabels).toEqual(["red-apple"]);
+
+		await screen.rerender(<Field key="loaded" />);
+		await openMenu(screen);
+		await userEvent.keyboard("b");
+		await expect.poll(() => highlighted(screen)).toBe("Banana");
+		await compose("lueberry");
+		await pressEnter();
+		await expect.element(searchInput(screen)).toHaveValue("blueberry");
+		expect(chipLabels()).toEqual([]);
 	});
 
 	it("does one thing with an Enter that's held down", async () => {
