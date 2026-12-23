@@ -494,6 +494,39 @@ test.describe("Accessibility Audit", () => {
 			expect(contrast).toBeGreaterThanOrEqual(4.5);
 		});
 
+		for (const [screen, path] of [
+			["dashboard", "/"],
+			["content editor", "/content/posts/new"],
+		] as const) {
+			test(`${screen} offers a skip link to the main content as the first Tab stop`, async ({
+				admin,
+			}) => {
+				await admin.goto(path);
+				await admin.waitForLoading();
+				const { page } = admin;
+
+				const skipLink = page.getByRole("link", { name: "Skip to main content" });
+				await expect(skipLink).not.toBeInViewport();
+
+				await page.keyboard.press("Tab");
+				await expect(skipLink).toBeFocused();
+				await expect(skipLink).toBeInViewport();
+				const onTop = await skipLink.evaluate((link) => {
+					const box = link.getBoundingClientRect();
+					const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+					return !!top && link.contains(top);
+				});
+				expect(onTop).toBe(true);
+
+				await page.keyboard.press("Enter");
+				await expect(page.getByRole("main")).toBeFocused();
+
+				await page.keyboard.press("Tab");
+				await expect(page.locator("main :focus")).toHaveCount(1);
+				await expect(page.getByRole("main")).not.toHaveAttribute("tabindex");
+			});
+		}
+
 		test("content list should be keyboard navigable", async ({ admin }) => {
 			await admin.goToContent("posts");
 			await admin.waitForLoading();
