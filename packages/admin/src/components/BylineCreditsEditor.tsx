@@ -41,7 +41,11 @@ import {
 import * as React from "react";
 
 import type { BylineCreditInput, BylineSummary } from "../lib/api";
-import { useBylineDirectory, useBylineSearch } from "../lib/byline-directory.js";
+import {
+	BylineDirectoryContext,
+	useBylineDirectory,
+	useBylineSearch,
+} from "../lib/byline-directory.js";
 import { BylineFormDialog, isSameByline, type BylineFormValues } from "./BylineFormDialog.js";
 import { BylineAvatar } from "./ContentBylines.js";
 import {
@@ -128,7 +132,12 @@ export function BylineCreditsEditor({
 	const creditsRef = React.useRef(credits);
 	creditsRef.current = credits;
 
-	const directory = useBylineDirectory(bylines, selectedBylineDetails);
+	const sharedDirectory = React.useContext(BylineDirectoryContext);
+	const ownDirectory = useBylineDirectory(
+		sharedDirectory ? undefined : bylines,
+		sharedDirectory ? undefined : selectedBylineDetails,
+	);
+	const directory = sharedDirectory ?? ownDirectory;
 	const { remember } = directory;
 
 	const bylineSearch = useBylineSearch(chooserOpen ? search : "", entryLocale);

@@ -1,6 +1,4 @@
-import { Button } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
 
@@ -13,6 +11,7 @@ import {
 } from "../../lib/editor-layout.js";
 import { useEntryTaxonomies } from "../../lib/entry-terms.js";
 import { cn } from "../../lib/utils.js";
+import { focusDocumentStart } from "../editor/BlockCommands.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
 import {
 	PROPERTY_CONTROL_CELL,
@@ -21,30 +20,21 @@ import {
 	PROPERTY_LIST,
 	PROPERTY_ROW,
 } from "./FieldFrame.js";
+import { moveThroughHeader } from "./header-keyboard.js";
+import { HeaderBylines, type HeaderBylinesProps } from "./HeaderBylines.js";
+import { HeaderDate, type HeaderDateProps } from "./HeaderDate.js";
 import { HeaderTerms } from "./HeaderTerms.js";
 
 export type HeaderFieldRole = "title" | "lead" | "image" | "property";
-
-export interface HeaderByline {
-	id: string;
-	name: string;
-}
 
 export interface EditorLayoutHeaderProps {
 	blocks: readonly HeaderBlock[];
 	renderField: (field: string, role: HeaderFieldRole) => React.ReactNode;
 	/** The content's direction, which the header reads in whatever the admin's is. */
 	dir: "ltr" | "rtl";
-	/** Names the entry. Undo belongs to one, so the header's controls start over with another. */
-	entryKey: string;
-	bylines: readonly HeaderByline[];
-	/** Whether the person has the Bylines section to edit them in. */
-	bylinesLinked: boolean;
-	/** The publication date, or the scheduled one. */
-	date: { value: string; scheduled: boolean } | null;
+	bylines: HeaderBylinesProps;
+	date: HeaderDateProps;
 	bodyEditor: Editor | null;
-	/** Shows a settings panel section or control by its settings alias. */
-	onReveal: (target: string) => void;
 }
 
 const GAP: Record<HeaderGap, string> = { 8: "mt-2", 12: "mt-3", 16: "mt-4", 24: "mt-6" };
@@ -96,25 +86,23 @@ function useEmptyBlocks(
 }
 
 /**
- * The header: the title and what the template's page shows above the body, in that order. A
- * field always shows because the header is its only place, and so do terms, which are edited
- * here. Bylines, date and reading time show only when they have a value.
+ * The header: the title and what the template's page shows above the body, in that order, edited
+ * where it shows. Reading time shows once there is something to read.
  */
 export function EditorLayoutHeader({
 	blocks,
 	renderField,
 	dir,
-	entryKey,
 	bylines,
-	bylinesLinked,
 	date,
 	bodyEditor,
-	onReveal,
 }: EditorLayoutHeaderProps) {
 	const headerRef = React.useRef<HTMLDivElement>(null);
 	const empty = useEmptyBlocks(headerRef, blocks);
 	const drawn = blocks.filter((block, index) => !empty.has(blockKey(block, index)));
 	const ruleIndex = headerRuleIndex(drawn.map((block) => block.kind));
+	// Undo and the roles people had belong to one entry, so its controls start over with another.
+	const { entryKey } = date;
 
 	const renderBlock = (block: HeaderBlock) => {
 		switch (block.kind) {
@@ -144,14 +132,7 @@ export function EditorLayoutHeader({
 				return <HeaderTerms key={entryKey} taxonomy={block.taxonomy} variant="line" />;
 			case "meta":
 				return (
-					<MetaLine
-						parts={block.parts}
-						bylines={bylines}
-						bylinesLinked={bylinesLinked}
-						date={date}
-						bodyEditor={bodyEditor}
-						onReveal={onReveal}
-					/>
+					<MetaLine parts={block.parts} bylines={bylines} date={date} bodyEditor={bodyEditor} />
 				);
 		}
 	};
@@ -162,6 +143,13 @@ export function EditorLayoutHeader({
 			dir={dir}
 			data-emdash-editor-header=""
 			className="@container/header grid grid-cols-[minmax(0,1fr)]"
+			onKeyDown={(event) =>
+				moveThroughHeader(event, () => {
+					if (!bodyEditor) return false;
+					focusDocumentStart(bodyEditor);
+					return true;
+				})
+			}
 		>
 			{blocks.map((block, index) => {
 				const key = blockKey(block, index);
@@ -215,106 +203,52 @@ function TermsRow({ taxonomy, entryKey }: { taxonomy: string; entryKey: string }
 }
 
 /**
- * Consecutive bylines, date and reading time on one line, each shown only when it has a value.
- * Reading time turns up with the first word typed, so on its own it never starts the line, which
- * would push the page down. A line made only of reading time keeps its height instead.
+ * Consecutive bylines, date and reading time on one line. Reading time turns up with the first word
+ * typed, so on its own it never starts the line, which would push the page down. A line made only
+ * of reading time keeps its height instead.
  */
 function MetaLine({
 	parts,
 	bylines,
-	bylinesLinked,
 	date,
 	bodyEditor,
-	onReveal,
 }: {
 	parts: readonly HeaderMetaPart[];
-	bylines: readonly HeaderByline[];
-	bylinesLinked: boolean;
-	date: { value: string; scheduled: boolean } | null;
+	bylines: HeaderBylinesProps;
+	date: HeaderDateProps;
 	bodyEditor: Editor | null;
-	onReveal: (target: string) => void;
 }) {
-	const { t, i18n } = useLingui();
 	const minutes = useEditorMetrics(parts.includes("readingTime") ? bodyEditor : null).readingTime;
-	const starts = parts.some(
-		(part) => (part === "bylines" && bylines.length > 0) || (part === "publishedAt" && date),
-	);
-	if (!starts && parts.some((part) => part !== "readingTime")) return null;
 	const items: { key: string; node: React.ReactNode }[] = [];
 	for (const part of parts) {
-		if (part === "bylines" && bylines.length > 0) {
-			let next = 0;
-			const names = new Intl.ListFormat(i18n.locale, { type: "conjunction" })
-				.formatToParts(bylines.map((byline) => byline.name))
-				.map((piece, index) => {
-					if (piece.type === "literal") {
-						return (
-							<span key={`literal-${index}`} className="-mx-1 whitespace-pre">
-								{piece.value}
-							</span>
-						);
-					}
-					const byline = bylines[next++];
-					if (!byline) return null;
-					return bylinesLinked ? (
-						<Button
-							key={byline.id}
-							type="button"
-							variant="ghost"
-							size="xs"
-							className="h-auto min-h-7 w-auto max-w-full whitespace-normal px-1 text-start text-base leading-5 font-normal text-kumo-default"
-							onClick={() => onReveal("bylines")}
-						>
-							<span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">
-								{byline.name}
-							</span>
-						</Button>
-					) : (
-						<span key={byline.id} dir="auto" className="px-1 text-kumo-default">
-							{byline.name}
-						</span>
-					);
-				});
-			items.push({
-				key: part,
-				node: <span className="flex flex-wrap items-center">{names}</span>,
-			});
-		} else if (part === "publishedAt" && date) {
-			const formatted = i18n.date(date.value, { dateStyle: "medium" });
+		if (part === "bylines") {
+			if (bylines.canEdit || bylines.credits.length > 0 || bylines.inferred) {
+				items.push({ key: part, node: <HeaderBylines key={date.entryKey} {...bylines} /> });
+			}
+		} else if (part === "publishedAt") {
+			items.push({ key: part, node: <HeaderDate {...date} /> });
+		} else if (minutes > 0) {
 			items.push({
 				key: part,
 				node: (
-					<Button
-						type="button"
-						variant="ghost"
-						size="xs"
-						className="h-7 px-1 text-base leading-5 font-normal text-kumo-subtle"
-						onClick={() => onReveal("publishedAt")}
-					>
-						<bdi>{date.scheduled ? t`Scheduled for ${formatted}` : formatted}</bdi>
-					</Button>
-				),
-			});
-		} else if (part === "readingTime" && minutes > 0) {
-			items.push({
-				key: part,
-				node: (
-					<bdi className="px-1 tabular-nums">
+					<bdi className="tabular-nums">
 						{plural(minutes, { one: "# min read", other: "# min read" })}
 					</bdi>
 				),
 			});
 		}
 	}
+	const started = items.some(({ key }) => key !== "readingTime");
+	if (!started && parts.some((part) => part !== "readingTime")) return null;
 	return (
 		// Each separator hangs in the gap before its part, so when a part wraps to a new line the
 		// clipped start edge hides its separator instead of leaving one at the end of the line above.
-		// The padding leaves room for a focus ring at either edge.
-		<div className="-ms-1.5 -me-0.5 flex min-h-7 flex-wrap items-center gap-x-3 overflow-x-clip px-0.5 text-base leading-5 text-kumo-subtle">
+		// The padding leaves room for the wash and focus ring around a part at either edge.
+		<div className="-mx-1.5 flex min-h-7 flex-wrap items-center gap-x-5 overflow-x-clip px-1.5 text-base leading-5 text-kumo-subtle">
 			{items.map((item, index) => (
 				<span key={item.key} className="relative flex min-w-0 items-center">
 					{index > 0 && (
-						<span aria-hidden="true" className="absolute -start-3 w-3 text-center">
+						<span aria-hidden="true" className="absolute -start-5 w-5 text-center">
 							·
 						</span>
 					)}

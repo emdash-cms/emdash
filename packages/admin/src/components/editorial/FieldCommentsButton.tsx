@@ -25,7 +25,7 @@ const FIRST_LINE = {
 	compactTitle: "h-8",
 	lead: "h-7",
 	property: "h-5 @md/header:h-8",
-	prompt: "h-8",
+	prompt: "h-6 pointer-coarse:h-8",
 	page: "h-5",
 	blocks: "h-7",
 } as const;

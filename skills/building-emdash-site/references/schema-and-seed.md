@@ -109,7 +109,7 @@ These rules apply to every layout:
 
 - Every key is optional. Without `header`, a collection with a `text` field named `excerpt` or an `image` field named `featured_image` gets `terms`, the title, `excerpt`, `bylines`, `publishedAt`, `readingTime` and `featured_image`. Any other collection gets `terms` and the title.
 - Listing a field in `page` or `panel` takes it out of the default header, so `{ "page": ["content", "excerpt"] }` is enough to move `excerpt` below the body. When `header` is set, change both keys to move a field.
-- Editors change terms in the header itself, and a terms part without terms shows a prompt such as "Add tag". List only the parts the page shows.
+- Editors change terms, bylines and the date in the header itself, and an empty part shows a prompt such as "Add tag". List only the parts the page shows.
 - A field can't be in two places. The header and panel don't accept `portableText`, `blocks` or `repeater` fields. Only `header` accepts header parts.
 
 Check the layout before you report it done:

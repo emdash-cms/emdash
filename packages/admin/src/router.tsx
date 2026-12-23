@@ -1029,7 +1029,13 @@ function ContentNewPage() {
 	// strict per-locale model from migration 040). Locale is part of the
 	// query key so switching locales fetches a fresh slice rather than
 	// reusing a stale cache.
-	const { data: bylinesData, isSuccess: bylinesLoaded } = useQuery({
+	const {
+		data: bylinesData,
+		isSuccess: bylinesLoaded,
+		isLoadingError: bylinesFailed,
+		isFetching: bylinesFetching,
+		refetch: refetchBylines,
+	} = useQuery({
 		queryKey: ["bylines", "picker", pickerLocale ?? null],
 		queryFn: () => fetchBylines({ locale: pickerLocale, limit: 100 }),
 		enabled: !!manifest,
@@ -1111,6 +1117,7 @@ function ContentNewPage() {
 			pluginBlocks={pluginBlocks}
 			availableBylines={bylinesData?.items}
 			availableBylinesLoaded={bylinesLoaded}
+			onRetryBylines={bylinesFailed && !bylinesFetching ? refetchBylines : undefined}
 			selectedBylines={selectedBylines}
 			onBylinesChange={setSelectedBylines}
 			onQuickCreateByline={handleQuickCreateByline}
@@ -1719,7 +1726,13 @@ function ContentEditPage() {
 			typeof next === "function" ? next(conflictedEntryIdRef.current) : next;
 		setConflictedEntryIdState(conflictedEntryIdRef.current);
 	}, []);
-	const { data: bylinesData, isSuccess: bylinesLoaded } = useQuery({
+	const {
+		data: bylinesData,
+		isSuccess: bylinesLoaded,
+		isLoadingError: bylinesFailed,
+		isFetching: bylinesFetching,
+		refetch: refetchBylines,
+	} = useQuery({
 		queryKey: ["bylines", "picker", itemLocale ?? null],
 		queryFn: () => fetchBylines({ locale: itemLocale, limit: 100 }),
 		enabled: !!itemLocale,
@@ -2708,6 +2721,7 @@ function ContentEditPage() {
 			onSeoChange={handleSeoChange}
 			availableBylines={bylinesData?.items}
 			availableBylinesLoaded={bylinesLoaded}
+			onRetryBylines={bylinesFailed && !bylinesFetching ? refetchBylines : undefined}
 			onQuickCreateByline={handleQuickCreateByline}
 			onQuickEditByline={handleQuickEditByline}
 			manifest={editorManifest ?? null}

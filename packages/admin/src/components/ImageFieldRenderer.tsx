@@ -23,6 +23,7 @@ import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
 import { fetchMediaItem, type MediaItem, type MediaUpdateInput } from "../lib/api";
+import { inlineLabel } from "../lib/inline-label.js";
 import {
 	canonicalMediaProviderId,
 	getMediaObjectPosition,
@@ -192,7 +193,7 @@ export function ImageFieldRenderer({
 	renderComments,
 	disabled = false,
 }: ImageFieldRendererProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const labelled = labelledBy !== undefined;
 	const [pickerOpen, setPickerOpen] = React.useState(false);
 	const errorId = React.useId();
@@ -844,7 +845,7 @@ export function ImageFieldRenderer({
 					<div
 						{...(disabled ? undefined : coverDrop.dropProps)}
 						className={cn(
-							"-ms-2 w-fit rounded-lg",
+							"-ms-1.5 rounded-md",
 							coverDrop.dragActive && "bg-kumo-tint ring ring-kumo-brand",
 						)}
 					>
@@ -852,9 +853,12 @@ export function ImageFieldRenderer({
 							ref={slotButtonRef}
 							type="button"
 							variant="ghost"
+							size="xs"
 							className={cn(
-								"h-8 w-fit justify-start gap-2 px-2 font-normal",
-								invalid || showRequiredError ? "text-kumo-danger" : "text-kumo-subtle",
+								"h-6 w-auto max-w-full min-w-0 justify-start gap-1 rounded-md px-1.5 text-[13px] leading-5 font-normal pointer-coarse:h-8",
+								invalid || showRequiredError
+									? "text-kumo-danger"
+									: "text-kumo-subtle hover:text-kumo-default",
 							)}
 							icon={
 								coverDrop.uploading ? (
@@ -862,7 +866,7 @@ export function ImageFieldRenderer({
 										<Loader size="sm" />
 									</span>
 								) : (
-									<Plus aria-hidden="true" />
+									<Plus className="size-3.5 shrink-0" aria-hidden="true" />
 								)
 							}
 							disabled={disabled || coverDrop.uploading}
@@ -875,7 +879,7 @@ export function ImageFieldRenderer({
 								openPicker("image");
 							}}
 						>
-							{label}
+							<bdi className="min-w-0 truncate">{t`Add ${inlineLabel(label, i18n.locale)}`}</bdi>
 						</Button>
 						<span role="status" className="sr-only">
 							{coverDrop.uploading ? t`Uploading image…` : ""}

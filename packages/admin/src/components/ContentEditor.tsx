@@ -59,6 +59,7 @@ import {
 	type BlockValueIssue,
 	validateBlocks,
 } from "../lib/block-validation.js";
+import { BylineDirectoryContext, useBylineDirectory } from "../lib/byline-directory.js";
 import { copyEditsText } from "../lib/co-editing/copy-edits.js";
 import {
 	useRemountKey,
@@ -67,7 +68,7 @@ import {
 	useRoomSaveState,
 	useRoomSelf,
 } from "../lib/co-editing/hooks.js";
-import { ListSaver } from "../lib/co-editing/outside-lists.js";
+import { type ListOptions, ListSaver, rebaseList } from "../lib/co-editing/outside-lists.js";
 import type { DraftCapture, RichTextBinding, RoomEditing } from "../lib/co-editing/types.js";
 import { contentDirection } from "../lib/content-direction.js";
 import {
@@ -151,11 +152,7 @@ import {
 } from "./ContentSettingsPanel.js";
 import { useSettingsTab } from "./ContentSettingsSections.js";
 import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
-import {
-	EditorLayoutHeader,
-	type HeaderByline,
-	type HeaderFieldRole,
-} from "./editor-layout/EditorLayoutHeader.js";
+import { EditorLayoutHeader, type HeaderFieldRole } from "./editor-layout/EditorLayoutHeader.js";
 import {
 	FieldFrame,
 	fieldFrameErrorId,
@@ -163,6 +160,7 @@ import {
 	useFieldScope,
 	type FieldFrameComments,
 } from "./editor-layout/FieldFrame.js";
+import { focusHeaderEnd, focusNextInHeader } from "./editor-layout/header-keyboard.js";
 import { HeaderLead, HeaderTitle } from "./editor-layout/HeaderControls.js";
 import { focusDocumentStart } from "./editor/BlockCommands.js";
 import { EditorDraftPatchPreview } from "./EditorDraftPatchPreview.js";
@@ -630,6 +628,11 @@ interface OutsideListChanges {
 	expected?: { bylines?: BylineCreditInput[]; references?: Record<string, string[]> };
 }
 
+const BYLINE_LIST: ListOptions<BylineCreditInput> = {
+	key: (credit) => credit.bylineId,
+	same: (a, b) => a.roleLabel === b.roleLabel,
+};
+
 interface OutsideListSavers {
 	/** The `editorIdentity` the savers belong to. */
 	identity: string;
@@ -739,8 +742,11 @@ function buildReferencesPayload(
  * commenting needs: someone who can't edit the entry may still comment on it.
  */
 const EDITORIAL_COMMENT_MIN_ROLE = 20;
+const NO_BYLINES: BylineSummary[] = [];
 /** A save of terms that takes longer than this shows that it is under way. */
 const SHOW_SAVING_AFTER_MS = 400;
+/** A screen where giving a text field focus opens no keyboard over the page. */
+const FOCUS_WITHOUT_KEYBOARD_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
 const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
 
@@ -909,6 +915,8 @@ export interface ContentEditorProps {
 	availableBylines?: BylineSummary[];
 	/** Whether the parent's byline picker query has resolved. Suppresses the empty-state flash before first fetch. */
 	availableBylinesLoaded?: boolean;
+	/** Reads `availableBylines` again. Set only after reading them failed. */
+	onRetryBylines?: () => void;
 	/** Selected byline credits (controlled for new entries) */
 	selectedBylines?: BylineCreditInput[];
 	/** Callback when byline credits are changed */
@@ -953,7 +961,7 @@ export interface ContentEditorProps {
 	roomResetting?: boolean;
 	/**
 	 * With `readOnly`: the room takes no edits for a moment, from someone who can still edit the
-	 * entry. The header's terms stay editable, since they don't save through the room.
+	 * entry. The header's terms and bylines stay editable, since neither saves through the room.
 	 */
 	roomPaused?: boolean;
 	/** Shows a loading state in place of the fields, at the height they last had. */
@@ -1036,6 +1044,7 @@ export function ContentEditor({
 	onAuthorChange,
 	availableBylines,
 	availableBylinesLoaded,
+	onRetryBylines,
 	selectedBylines,
 	onBylinesChange,
 	onQuickCreateByline,
@@ -1168,6 +1177,8 @@ export function ContentEditor({
 	// In a room, bylines and each reference field save at once, one save at a time per list.
 	const internalBylinesRef = React.useRef(internalBylines);
 	internalBylinesRef.current = internalBylines;
+	const bylinesTouchedRef = React.useRef(bylinesTouched);
+	bylinesTouchedRef.current = bylinesTouched;
 	const onSaveOutsideValuesRef = React.useRef(onSaveOutsideValues);
 	onSaveOutsideValuesRef.current = onSaveOutsideValues;
 	const editorIdentityRef = React.useRef(editorIdentity);
@@ -1211,20 +1222,26 @@ export function ContentEditor({
 		const savers: OutsideListSavers = {
 			identity,
 			bylines: new ListSaver<BylineCreditInput>({
+				...BYLINE_LIST,
 				changed: listsChanged,
-				key: (credit) => credit.bylineId,
-				same: (a, b) => a.roleLabel === b.roleLabel,
 				shown: () => internalBylinesRef.current,
 				save: (build) =>
 					save(async (latest) => {
 						const credits = resolveEditorBylines(latest).explicitCredits;
 						return { bylines: build(credits, true), expected: { bylines: credits } };
 					}),
-				settled: (saved) => {
+				settled: (saved, sent) => {
 					if (!saved || !current()) return;
-					internalBylinesRef.current = saved;
-					setInternalBylines(saved);
-					setBylinesTouched(false);
+					// The room can have ended meanwhile. The form then saves what changed in it since, and
+					// compares its bylines with the ones saved here.
+					const shown = internalBylinesRef.current;
+					const edited =
+						bylinesTouchedRef.current && JSON.stringify(shown) !== JSON.stringify(sent);
+					const next = edited ? rebaseList(sent, shown, saved, BYLINE_LIST) : saved;
+					internalBylinesRef.current = next;
+					setInternalBylines(next);
+					setBylinesTouched(edited);
+					setLastSavedData((state) => JSON.stringify({ ...JSON.parse(state), bylines: saved }));
 				},
 			}),
 			references,
@@ -1668,8 +1685,6 @@ export function ContentEditor({
 	// on top of the entry's lists. Runs before the item effect below, which would adopt those lists.
 	const lastSavedDataRef = React.useRef(lastSavedData);
 	lastSavedDataRef.current = lastSavedData;
-	const bylinesTouchedRef = React.useRef(bylinesTouched);
-	bylinesTouchedRef.current = bylinesTouched;
 	const formHeldFieldsRef = React.useRef(!room && !fieldsLoading);
 	React.useEffect(() => {
 		const fromForm = formHeldFieldsRef.current;
@@ -1686,6 +1701,9 @@ export function ContentEditor({
 			JSON.stringify(savedBylines) !== JSON.stringify(internalBylinesRef.current)
 		) {
 			savers.bylines.change(savedBylines);
+		} else {
+			// A form save leaves this set, which in a room means a change that isn't saved yet.
+			setBylinesTouched(false);
 		}
 		for (const [fieldSlug, state] of Object.entries(referenceStateRef.current)) {
 			if (!sameReferenceIds(state.baseline, state.current)) {
@@ -1767,7 +1785,11 @@ export function ContentEditor({
 			) {
 				const saved =
 					itemReset && !discarded && !restored
-						? (JSON.parse(lastSavedData) as { data: Record<string, unknown>; slug: string })
+						? (JSON.parse(lastSavedData) as {
+								data: Record<string, unknown>;
+								slug: string;
+								bylines: BylineCreditInput[];
+							})
 						: undefined;
 				// A save's reload can arrive behind edits made after the save went out. They stay in
 				// the form, so the next save sends them under the revision they were made on.
@@ -1805,10 +1827,17 @@ export function ContentEditor({
 					setSlug(item.slug || "");
 					setSlugTouched(!!item.slug);
 				}
-				setInternalBylines(nextBylines);
-				setBylinesTouched(false);
+				// Bylines a room saved or took in differ from the form's saved copy too.
+				const keepBylines =
+					saved !== undefined &&
+					bylinesTouchedRef.current &&
+					JSON.stringify(internalBylinesRef.current) !== JSON.stringify(saved.bylines);
+				if (!keepBylines) {
+					setInternalBylines(nextBylines);
+					setBylinesTouched(false);
+				}
 				// Retained edits still belong to the saved version, not this newer read.
-				if (!keepSlug && keepEdits(formDataRef.current) === item.data) {
+				if (!keepSlug && !keepBylines && keepEdits(formDataRef.current) === item.data) {
 					onItemAppliedRef.current?.(item);
 				}
 			}
@@ -2957,30 +2986,33 @@ export function ContentEditor({
 	const focusEditorHeading = React.useCallback(() => {
 		editorHeadingRef.current?.focus({ preventScroll: true });
 	}, []);
-	/** Moves focus from the title to the next header field, or to the body. False when neither is there. */
+	/** Moves on from the title to the header's next text, or to the body. False when neither is there. */
 	const focusAfterTitle = React.useCallback(() => {
-		const header = fieldsRef.current?.querySelector("[data-emdash-editor-header]");
-		const frames = header
-			? [...header.querySelectorAll<HTMLElement>("[data-editorial-field]")]
-			: [];
-		const title = frames.findIndex((frame) => frame.dataset.editorialField === layout.title);
-		for (const frame of frames.slice(title + 1)) {
-			const control = fieldControl(frame.dataset.editorialField ?? "", frame);
-			if (control) {
-				control.focus();
-				return true;
-			}
-		}
+		const title = documentTitleRef.current;
+		const header = title?.closest<HTMLElement>("[data-emdash-editor-header]");
+		if (header && focusNextInHeader(header, title)) return true;
 		if (!portableTextEditor) return false;
 		focusDocumentStart(portableTextEditor);
 		return true;
-	}, [layout.title, portableTextEditor]);
-	const focusDocumentTitle = React.useCallback(() => {
-		const input = documentTitleRef.current;
-		if (!input) return;
-		input.focus();
-		input.setSelectionRange(input.value.length, input.value.length);
-	}, []);
+	}, [portableTextEditor]);
+	// A new entry starts in its title, unless something else already has the focus.
+	const startsInTitle = Boolean(isNew) && !readOnly && !fieldsLoading && !focusField;
+	const startedEntryRef = React.useRef<string | null>(null);
+	React.useEffect(() => {
+		const title = documentTitleRef.current;
+		if (!startsInTitle || !title || startedEntryRef.current === editorIdentity) return;
+		startedEntryRef.current = editorIdentity;
+		const active = document.activeElement;
+		if (active?.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]'))
+			return;
+		if (!window.matchMedia(FOCUS_WITHOUT_KEYBOARD_QUERY).matches) return;
+		title.focus({ preventScroll: true });
+	}, [editorIdentity, startsInTitle]);
+	/** Moves back from the start of the body to the end of the header's text. */
+	const focusBeforeBody = React.useCallback(
+		() => focusHeaderEnd(fieldsRef.current?.querySelector("[data-emdash-editor-header]")),
+		[],
+	);
 
 	const copyEdits = React.useCallback(
 		() =>
@@ -3108,7 +3140,7 @@ export function ContentEditor({
 			}),
 		[layout, fields, collectionTaxonomies, rendersWidget],
 	);
-	const hasDocumentTitle = headerBlocks.some((block) => block.kind === "title");
+	const hasHeaderText = headerBlocks.some(({ kind }) => kind === "title" || kind === "lead");
 	const pageItems = React.useMemo(() => buildPlaceItems(layout.page), [layout.page]);
 
 	/**
@@ -3464,31 +3496,12 @@ export function ContentEditor({
 	);
 
 	const [toolbarSlot, setToolbarSlot] = React.useState<HTMLDivElement | null>(null);
-	const headerBylines = React.useMemo((): HeaderByline[] => {
-		const known = new Map<string, string>();
-		for (const byline of availableBylines ?? []) known.set(byline.id, byline.displayName);
-		for (const credit of item?.bylines ?? [])
-			known.set(credit.byline.id, credit.byline.displayName);
-		const credited = activeBylines.flatMap((credit) => {
-			const name = known.get(credit.bylineId);
-			return name ? [{ id: credit.bylineId, name }] : [];
-		});
-		const inferred = resolvedItemBylines.inferredByline;
-		return credited.length === 0 && inferred && !bylinesTouched
-			? [{ id: inferred.id, name: inferred.displayName }]
-			: credited;
-	}, [
-		availableBylines,
-		item?.bylines,
-		activeBylines,
-		resolvedItemBylines.inferredByline,
-		bylinesTouched,
-	]);
-	const headerDate = item?.publishedAt
-		? { value: item.publishedAt, scheduled: false }
-		: item?.scheduledAt
-			? { value: item.scheduledAt, scheduled: true }
-			: null;
+	const creditedBylines = React.useMemo(
+		() => item?.bylines?.map((credit) => credit.byline),
+		[item?.bylines],
+	);
+	const bylineDirectory = useBylineDirectory(availableBylines, creditedBylines);
+	const showBylineSettings = React.useCallback(() => revealField("bylines"), [revealField]);
 	// A room keeps its title out of `formData`, and only a change of direction re-renders the editor.
 	const contentDir = useRoomFieldSelection(room, documentTitleField ?? null, (roomTitle) =>
 		contentDirection({
@@ -3538,6 +3551,9 @@ export function ContentEditor({
 					}
 				: null;
 		const drawField = (value: unknown, valueRead = true) => {
+			const isPrompt = (role === "lead" || role === "image") && !value && !rendersWidget(field);
+			// A reader sees no prompts to add what's missing.
+			if (isPrompt && !canEditEntry && !fieldThreads.has(name)) return null;
 			const issue = saveAttempted && valueRead ? fieldIssue(field, value) : null;
 			// A boxed control shows a length or range limit as its own error, a URL field checks
 			// itself, and an image or file picker says it's required. A plugin widget draws its own
@@ -3587,7 +3603,7 @@ export function ContentEditor({
 				isDocumentBody,
 				toolbarSlot: isDocumentBody ? toolbarSlot : undefined,
 				contentDir,
-				onArrowUpAtStart: isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
+				onArrowUpAtStart: isDocumentBody && hasHeaderText ? focusBeforeBody : undefined,
 				minimal: role === "property" || undefined,
 				chrome:
 					role === "property" && labelledBy
@@ -3821,12 +3837,42 @@ export function ContentEditor({
 														blocks={headerBlocks}
 														renderField={renderField}
 														dir={contentDir}
-														entryKey={scheduleEntryKey}
-														bylines={headerBylines}
-														bylinesLinked={hasContentPermission(currentUser, "content:edit_any")}
-														date={headerDate}
+														bylines={{
+															credits: activeBylines,
+															inferred: resolvedItemBylines.inferredByline,
+															directory: bylineDirectory,
+															options: availableBylines ?? NO_BYLINES,
+															loading: availableBylinesLoaded === false && !onRetryBylines,
+															onRetry: onRetryBylines,
+															entryLocale: item?.locale ?? entryLocale ?? null,
+															canEdit:
+																canEditEntry &&
+																hasContentPermission(currentUser, "content:edit_any"),
+															onChange: handleBylinesChange,
+															onQuickCreate: onQuickCreateByline,
+															onOpenSettings: showBylineSettings,
+														}}
+														date={{
+															entryKey: scheduleEntryKey,
+															publishedAt: item?.publishedAt ?? null,
+															scheduledAt: item?.scheduledAt ?? null,
+															onPublishedAtChange:
+																!readOnly &&
+																onPublishedAtChange &&
+																hasContentPermission(currentUser, "content:publish_any")
+																	? handlePublishedAtChange
+																	: undefined,
+															isUpdatingPublishedAt,
+															onOpenSchedule:
+																!readOnly &&
+																!hasSaveConflict &&
+																supportsScheduling &&
+																onSchedule &&
+																(canSchedule || hasSchedule)
+																	? handleOpenSchedule
+																	: undefined,
+														}}
 														bodyEditor={portableTextEditor}
-														onReveal={revealField}
 													/>
 												)}
 												{!fieldsLoading &&
@@ -4115,7 +4161,9 @@ export function ContentEditor({
 				onChange={isNew ? handleTermsChange : undefined}
 				onUnsentChange={setTermsUnsent}
 			>
-				{form}
+				<BylineDirectoryContext.Provider value={bylineDirectory}>
+					{form}
+				</BylineDirectoryContext.Provider>
 			</EntryTermsProvider>
 		</SaveAttemptedContext.Provider>
 	);

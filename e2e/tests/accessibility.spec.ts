@@ -210,7 +210,10 @@ test.describe("Accessibility Audit", () => {
 
 			await admin.goToEditContent("posts", serverInfo.contentIds.posts[0]!);
 			await admin.waitForLoading();
-			await admin.page.getByRole("button", { name: /Change publication date:/ }).click();
+			await admin.page
+				.getByRole("group", { name: "Publishing summary" })
+				.getByRole("button", { name: /Change publication date:/ })
+				.click();
 			expect((await analyze()).violations).toEqual([]);
 			await admin.page.getByRole("button", { name: "Cancel", exact: true }).click();
 
@@ -219,7 +222,7 @@ test.describe("Accessibility Audit", () => {
 			await admin.page.getByRole("button", { name: "Publish now", exact: true }).click();
 			expect((await analyze()).violations).toEqual([]);
 			await admin.page.getByRole("button", { name: "Cancel", exact: true }).click();
-			await admin.page.getByRole("button", { name: "Schedule" }).click();
+			await admin.page.getByRole("button", { name: "Schedule", exact: true }).click();
 			expect((await analyze()).violations).toEqual([]);
 		});
 

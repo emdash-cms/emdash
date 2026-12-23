@@ -1,6 +1,7 @@
 /**
- * Editing an entry's terms where its page shows them, in the header itself. Each test creates its
- * own collection and taxonomy, and checks what the server kept.
+ * Editing what the page shows above the body, in the header itself: tags, bylines and the
+ * publication date. Each test creates its own collection, taxonomy and bylines, and checks
+ * what the server kept.
  */
 
 import type { Page } from "@playwright/test";
@@ -16,9 +17,12 @@ interface Setup {
 	collection: string;
 	entryId: string;
 	taxonomy: string;
+	bylines: { first: string; second: string };
 	send: (method: "get" | "post" | "put" | "delete", url: string, body?: unknown) => Promise<any>;
 	cleanup: () => Promise<void>;
 }
+
+const BYLINE_NAMES = { first: "Noor Haddad", second: "Priya Raman" };
 
 async function createHeaderCollection(page: Page, serverInfo: ServerInfo): Promise<Setup> {
 	const id = crypto.randomUUID().slice(0, 8);
@@ -69,15 +73,25 @@ async function createHeaderCollection(page: Page, serverInfo: ServerInfo): Promi
 				label,
 			});
 		}
+		const bylines = { first: "", second: "" };
+		for (const key of ["first", "second"] as const) {
+			const byline = await send("post", "/_emdash/api/admin/bylines", {
+				slug: `${key}-${id}`,
+				displayName: `${BYLINE_NAMES[key]} ${id}`,
+				isGuest: true,
+			});
+			bylines[key] = byline.id;
+			undo.push(() => send("delete", `/_emdash/api/admin/bylines/${byline.id}`));
+		}
 		await send("put", `/_emdash/api/schema/collections/${collection}`, {
 			titleField: "title",
-			editorLayout: { header: ["terms", "title", "excerpt"] },
+			editorLayout: { header: ["terms", "title", "excerpt", "bylines", "publishedAt"] },
 		});
 		const entry = await send("post", `/_emdash/api/content/${collection}`, {
 			slug: "a-story",
 			data: { title: "A story", excerpt: "What happened." },
 		});
-		return { collection, taxonomy, send, cleanup, entryId: entry.item.id };
+		return { collection, taxonomy, bylines, send, cleanup, entryId: entry.item.id };
 	} catch (error) {
 		await cleanup();
 		throw error;
@@ -88,7 +102,7 @@ function header(page: Page) {
 	return page.locator("[data-emdash-editor-header]");
 }
 
-/** The remove button of a topic in the header, which is there as long as it's chosen. */
+/** The remove button of a topic or byline in the header, which is there as long as it's chosen. */
 function chosen(page: Page, name: string) {
 	return header(page).getByRole("button", { name: new RegExp(`^Remove ${name}`) });
 }
@@ -161,11 +175,21 @@ test.describe("Editing in the header", () => {
 		}
 	});
 
-	test("saves a new entry's topics with its first save", async ({ admin, page, serverInfo }) => {
+	test("writes and saves a new entry from the keyboard, with a topic", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
 		const setup = await createHeaderCollection(page, serverInfo);
 		try {
 			await admin.goto(`/content/${setup.collection}/new`);
-			await page.getByRole("textbox", { name: "Title" }).fill("Written today");
+			await expect(page.getByRole("textbox", { name: "Title" })).toBeFocused();
+			await page.keyboard.type("Written today");
+			await page.keyboard.press("ArrowDown");
+			await page.keyboard.type("What happened today.");
+			await page.keyboard.press("ArrowDown");
+			await page.keyboard.type("It rained.");
+
 			await header(page).getByRole("combobox", { name: "Add topic" }).press("Enter");
 			await page.keyboard.type("clim");
 			await expect(page.getByRole("option", { name: "Climate" })).toBeVisible();
@@ -178,6 +202,80 @@ test.describe("Editing in the header", () => {
 			const entryId = new URL(page.url()).pathname.split("/").at(-1)!;
 			await expect(chosen(page, "Climate")).toBeVisible();
 			expect(await savedTerms(setup, entryId)).toEqual(["Climate"]);
+			const { item } = await setup.send(
+				"get",
+				`/_emdash/api/content/${setup.collection}/${entryId}`,
+			);
+			expect(item.data.title).toBe("Written today");
+			expect(item.data.excerpt).toBe("What happened today.");
+			expect(JSON.stringify(item.data.content)).toContain("It rained.");
+		} finally {
+			await setup.cleanup();
+		}
+	});
+
+	test("adds two bylines, reorders them from the keyboard and saves the order", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const setup = await createHeaderCollection(page, serverInfo);
+		const savedOrder = async () => {
+			const { item } = await setup.send(
+				"get",
+				`/_emdash/api/content/${setup.collection}/${setup.entryId}`,
+			);
+			return item.bylines.map((credit: { byline: { id: string } }) => credit.byline.id);
+		};
+		try {
+			await admin.goToEditContent(setup.collection, setup.entryId);
+			await header(page).getByRole("combobox", { name: "Add byline" }).click();
+			const search = page.locator('input[role="combobox"]');
+			for (const name of [BYLINE_NAMES.first, BYLINE_NAMES.second]) {
+				await search.fill(name);
+				await page.getByRole("option", { name: new RegExp(name) }).click();
+			}
+			await page.keyboard.press("Escape");
+			await expect(chosen(page, BYLINE_NAMES.second)).toBeVisible();
+			await page.keyboard.press("ControlOrMeta+s");
+			await expect.poll(savedOrder).toEqual([setup.bylines.first, setup.bylines.second]);
+
+			await header(page)
+				.getByRole("button", { name: new RegExp(`^Reorder ${BYLINE_NAMES.first}`) })
+				.press("Space");
+			// The chip takes the arrow keys a moment after it's picked up.
+			await expect(async () => {
+				await page.keyboard.press("ArrowRight");
+				await expect(page.getByText(/is over position 2 of 2$/)).toBeAttached({ timeout: 500 });
+			}).toPass();
+			await page.keyboard.press("Space");
+			await page.keyboard.press("ControlOrMeta+s");
+			await expect.poll(savedOrder).toEqual([setup.bylines.second, setup.bylines.first]);
+		} finally {
+			await setup.cleanup();
+		}
+	});
+
+	test("opens the date's dialog from the header and gives the focus back", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const setup = await createHeaderCollection(page, serverInfo);
+		try {
+			await setup.send(
+				"post",
+				`/_emdash/api/content/${setup.collection}/${setup.entryId}/publish`,
+				{},
+			);
+			await admin.goToEditContent(setup.collection, setup.entryId);
+			const date = header(page).getByRole("button", { name: /publication date/i });
+			await date.click();
+			const dialog = page.getByRole("dialog", { name: /publication date/i });
+			await expect(dialog).toBeVisible();
+			await page.keyboard.press("Escape");
+			await expect(dialog).toHaveCount(0);
+			await expect(date).toBeFocused();
 		} finally {
 			await setup.cleanup();
 		}

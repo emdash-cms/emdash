@@ -10,7 +10,7 @@ Adds editor layouts, so the content editor shows an entry the way its page does.
 Collections without an `editorLayout` setting use a default layout:
 
 - The title is a large heading with no box or label, and the body's formatting toolbar stays pinned to the top of the page as you scroll.
-- In a collection with a `text` field named `excerpt` or an `image` field named `featured_image`, such as posts, those fields move into the header, along with the entry's terms, bylines, publication date and reading time. The bylines and date link to their controls in the settings panel.
+- In a collection with a `text` field named `excerpt` or an `image` field named `featured_image`, such as posts, those fields move into the header, along with the entry's terms, bylines, publication date and reading time.
 - In other collections, such as pages, the header shows only the title and the entry's terms.
 - The body's word count, character count and reading time move from below the body to **Outline** in the settings panel.
 - A Portable Text field named `body` becomes the body when the collection has no Portable Text field named `content`. It gains the outline, the word count and document styling.

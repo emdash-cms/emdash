@@ -3,7 +3,9 @@ import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
 import { hasLetter } from "../../lib/content-direction.js";
-import { cn } from "../../lib/utils.js";
+import { inlineLabel } from "../../lib/inline-label.js";
+import { cn, isolate } from "../../lib/utils.js";
+import { isComposing } from "./header-keyboard.js";
 
 const LINE_BREAKS = /[\r\n]+/g;
 
@@ -79,8 +81,8 @@ function submitImplicitly(form: HTMLFormElement) {
 
 /**
  * The page heading for the title field: no box and no visible label. A long title wraps, and a
- * line break can't be typed or pasted into it. Enter, or the down arrow at its end, moves on;
- * `onExit` returns false when there's nothing to move on to, and Enter then submits the form.
+ * line break can't be typed or pasted into it. Enter moves on; `onExit` returns false when
+ * there's nothing to move on to, and Enter then submits the form.
  */
 export const HeaderTitle = React.forwardRef<
 	HTMLTextAreaElement,
@@ -125,19 +127,12 @@ export const HeaderTitle = React.forwardRef<
 			error={error}
 			onChange={(event) => onChange(event.target.value.replace(LINE_BREAKS, " "))}
 			onKeyDown={(event) => {
-				if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) {
-					if (event.key === "Enter") event.preventDefault();
-					return;
-				}
-				// Safari commits an IME composition with a 229 key press that isn't marked as composing.
-				if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-				const input = event.currentTarget;
-				const atEnd =
-					input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
-				if (event.key !== "Enter" && !(event.key === "ArrowDown" && atEnd)) return;
+				if (event.key !== "Enter" || isComposing(event)) return;
 				event.preventDefault();
+				if (event.shiftKey || event.altKey || event.metaKey || event.ctrlKey) return;
 				if (onExit?.()) return;
-				if (event.key === "Enter" && input.form) submitImplicitly(input.form);
+				const { form } = event.currentTarget;
+				if (form) submitImplicitly(form);
 			}}
 			// The editor's field column sets text-base and font-normal on its text areas, which only `!` outranks.
 			className={cn(
@@ -151,13 +146,14 @@ export const HeaderTitle = React.forwardRef<
 	);
 });
 
-/** A text field in the header, drawn as lead text: no box, its label as a faint placeholder. */
+/** A text field in the header, drawn as lead text: no box, and a prompt to add it while it's empty. */
 export function HeaderLead({
 	label,
 	...props
 }: HeaderTextProps & {
 	label: string;
 }) {
+	const { t, i18n } = useLingui();
 	const ref = useFitHeight(props.value);
 	return (
 		<InputArea
@@ -171,7 +167,8 @@ export function HeaderLead({
 			value={props.value}
 			maxLength={props.maxLength}
 			dir={textDir(props.value)}
-			placeholder={label}
+			// Its words are the admin's language, whose direction can differ from the header's.
+			placeholder={isolate(t`Add ${inlineLabel(label, i18n.locale)}…`)}
 			description={props.description}
 			error={props.error}
 			onChange={(event) => props.onChange(event.target.value)}

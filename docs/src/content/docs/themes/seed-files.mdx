@@ -277,7 +277,7 @@ The header holds field slugs and these header parts:
 
 The editor skips a header part until the collection has what the part needs. [`resolvedEditorLayout`](/reference/rest-api/#editor-layout) lists each skipped part in `notShown`, with the reason.
 
-Editors change the terms in the header itself, and a terms part without terms shows a prompt such as **Add tag**. Header parts go only in `header`. The settings panel always holds the entry's terms, bylines, and publication date, so leave out of `header` the ones your page shows below the body or not at all.
+Editors change the terms, bylines, and date in the header itself, and a part without a value shows a prompt such as **Add tag**. Header parts go only in `header`. The settings panel always holds the entry's terms, bylines, and publication date, so leave out of `header` the ones your page shows below the body or not at all.
 
 A group is a named section of fields on the page or in the settings panel. Its `id` uses the field slug format and is unique within the layout, its `label` is plain text of 1 to 100 characters, and it lists at least one field:
 
