@@ -17,7 +17,7 @@ import {
 	type Section,
 	type UpdateSectionInput,
 } from "../lib/api";
-import { useStableCallback } from "../lib/hooks";
+import { useStableCallback } from "../lib/hooks.js";
 import { getPluginBlocks } from "../lib/pluginBlocks";
 import { slugify } from "../lib/utils";
 import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";

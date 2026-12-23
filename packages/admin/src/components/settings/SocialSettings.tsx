@@ -9,7 +9,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
-import { fetchSettings, updateSettings, type SiteSettingsUpdate } from "../../lib/api";
+import { fetchSettings, updateSettings, type SiteSettingsUpdate } from "../../lib/api.js";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
 import { useSettingsForm } from "./useSettingsForm.js";
