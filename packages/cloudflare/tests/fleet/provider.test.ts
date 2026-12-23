@@ -1386,8 +1386,7 @@ describe("the Cloudflare fleet provider", () => {
 		it("names the site's own Worker, domain and account in what the pipeline needs", () => {
 			const lines = provider().pipelineSetup!(spec()).join("\n");
 
-			expect(lines).toContain("Account: Workers Scripts: Edit");
-			expect(lines).toContain("can't limit that permission to emdash-bakery");
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
 			expect(lines).toContain("while bakery.example.com is attached");
 			expect(lines).toContain(`CLOUDFLARE_ACCOUNT_ID (${account.accountId})`);
 		});
@@ -1683,7 +1682,7 @@ describe("the Cloudflare fleet provider", () => {
 			expect(lines).toContain("runs `cf deploy --prebuilt --no-provision`");
 			expect(lines).toContain("`npx wrangler deploy`, doesn't read cloudflare.config.ts");
 			expect(lines).toContain("leave `domains` in it as it is");
-			expect(lines).toContain("can't limit that permission to emdash-bakery");
+			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
 		});
 	});
 
