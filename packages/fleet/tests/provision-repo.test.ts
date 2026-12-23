@@ -350,6 +350,16 @@ describe("provision, repo layout: a new site", () => {
 			"The repository brings .github/workflows/deploy.yml. Check that it deploys main, and give it the credentials it reads. The tool stored none in the repository.",
 		);
 	});
+
+	it("creates the Admin without the whitespace around the address, so a later run finds them", async () => {
+		const first = await run({ admin: ` ${ADMIN}\n` });
+		const second = await run();
+
+		expect(first.status).toBe("done");
+		expect(await siteDatabase()).toMatchObject({ users: [{ email: ADMIN }] });
+		expect(second.error).toBeUndefined();
+		expect(second.status).toBe("done");
+	});
 });
 
 describe("provision, repo layout: what stops a run before it creates anything", () => {

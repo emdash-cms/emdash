@@ -959,7 +959,9 @@ export async function provision(
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
 	if (site.layout === "repo") {
-		return commandResult("provision", [await provisionRepoSite(fleet, site, options)]);
+		return commandResult("provision", [
+			await provisionRepoSite(fleet, site, { ...options, admin }),
+		]);
 	}
 	const repoOption =
 		options.template !== undefined
