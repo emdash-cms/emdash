@@ -10,7 +10,20 @@ import { findOnPath } from "./executable.js";
 const DEFAULT_ENV_FILES = [".env", ".env.local"];
 const GIT_TIMEOUT_MS = 10_000;
 
+const GUIDE = "https://docs.emdashcms.com/deployment/fleet/";
+/** The guide's section on the token, by the name of the provider or repository host. */
+const TOKEN_SECTIONS = new Map([
+	["cloudflare", "create-the-cloudflare-token"],
+	["GitHub", "create-the-github-token"],
+]);
+
 export type FleetEnv = Record<string, string | undefined>;
+
+/** Where to set a missing credential, and how to create it when the guide says so. */
+export function credentialAdvice(platform: string, configPath: string): string {
+	const section = TOKEN_SECTIONS.get(platform);
+	return `set it in the environment or in .env beside ${configPath}.${section ? ` To create the token, see ${GUIDE}#${section}` : ""}`;
+}
 
 export type EnvVariable = { state: "unset" | "empty" } | { state: "set"; value: string };
 

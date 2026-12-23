@@ -729,6 +729,17 @@ describe("the provider of a command run", () => {
 		expect(error.message).toContain("LOCAL_PLATFORM_TOKEN isn't set");
 	});
 
+	it("says where the guide explains the Cloudflare token", () => {
+		const loaded = fleet();
+		loaded.provider = { ...loaded.provider!, name: "cloudflare" };
+
+		const error = usageError(() => requireProvider(loaded, "provision", context({})));
+
+		expect(error.message).toContain(
+			"https://docs.emdashcms.com/deployment/fleet/#create-the-cloudflare-token",
+		);
+	});
+
 	it("counts a credential of only whitespace as not set", () => {
 		const error = usageError(() =>
 			requireProvider(fleet(), "provision", context({ LOCAL_PLATFORM_TOKEN: " \t\r\n" })),

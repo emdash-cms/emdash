@@ -4,7 +4,7 @@ import type { Database, Storage } from "emdash";
 import type { Kysely } from "kysely";
 
 import type { FleetSite, LoadedFleet, SiteEntry, SiteLayout, SiteResources } from "./config.js";
-import type { FleetEnv } from "./env.js";
+import { credentialAdvice, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { trimHttpWhitespace } from "./site-http.js";
 
@@ -364,7 +364,7 @@ export function requireProvider(
 		if (!trimHttpWhitespace(value)) {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
-				`${name} isn't set. \`${command}\` needs it for the ${provider.name} provider: set it in the environment or in .env beside ${fleet.configPath}.`,
+				`${name} isn't set. \`${command}\` needs it for the ${provider.name} provider: ${credentialAdvice(provider.name, fleet.configPath)}`,
 			);
 		}
 		credentials.push(trimHttpWhitespace(value));

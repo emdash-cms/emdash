@@ -12,6 +12,7 @@ import {
 } from "../src/conformance/local-repository-host.js";
 import { FleetUsageError } from "../src/errors.js";
 import { git } from "../src/hosts/git.js";
+import { github } from "../src/hosts/github.js";
 import { siteSpec } from "../src/provider.js";
 import {
 	RepositoryHostError,
@@ -135,6 +136,21 @@ describe("which repository host handles a site", () => {
 		expect(error.message).toContain("SELF_HOSTED_TOKEN");
 		expect(error.message).not.toContain("github-token-value");
 		expect(requireRepositoryHosts(fleet, [fleet.sites[0]!], "update", { env }).size).toBe(1);
+	});
+
+	it("says where the guide explains the GitHub token", () => {
+		const fleet = fleetOf({
+			repositoryHosts: [github()],
+			sites: { harbour: site("https://github.com/example-agency/harbour-site") },
+		});
+
+		const error = usageError(() =>
+			requireRepositoryHosts(fleet, fleet.sites, "update", { env: {} }),
+		);
+
+		expect(error.message).toContain(
+			"https://docs.emdashcms.com/deployment/fleet/#create-the-github-token",
+		);
 	});
 
 	it("counts a host's token of nothing but whitespace as not set", () => {

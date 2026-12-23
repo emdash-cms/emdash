@@ -1,5 +1,5 @@
 import type { FleetSite, LoadedFleet } from "./config.js";
-import type { FleetEnv } from "./env.js";
+import { credentialAdvice, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import type { SiteSpec } from "./provider.js";
 import { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
@@ -180,7 +180,7 @@ export function requireRepositoryHosts(
 				if (!trimHttpWhitespace(value)) {
 					throw new FleetUsageError(
 						"CREDENTIAL_MISSING",
-						`${name} isn't set. \`${command}\` needs it for the ${host.name} repository host: set it in the environment or in .env beside ${fleet.configPath}.`,
+						`${name} isn't set. \`${command}\` needs it for the ${host.name} repository host: ${credentialAdvice(host.name, fleet.configPath)}`,
 					);
 				}
 				credentials.push(value);

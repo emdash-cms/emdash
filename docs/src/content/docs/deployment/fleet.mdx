@@ -62,7 +62,9 @@ The provider expects the project's bindings to be named `DB`, `MEDIA` and `SESSI
 
 The commands read the token from `CLOUDFLARE_API_TOKEN`, in the environment or in `.env` or `.env.local` beside `fleet.config.ts`. A command stops when Git tracks one of those files, so add them to `.gitignore`.
 
-[Create a custom API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) with the permissions in the following table, which uses the names that the dashboard shows. Include the account under **Account Resources** and each site's zone under **Zone Resources**.
+[Open Cloudflare's token form with these permissions filled in](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_r2%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_kv_storage%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=emdash-fleet), or [create a custom API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) yourself. The following table uses the names that the dashboard shows. Before you create the token, compare the form with the table, because Cloudflare leaves out a permission it doesn't recognize without a notice.
+
+The link selects every account and zone you can manage. Limit **Account Resources** to the account of the fleet, and **Zone Resources** to each site's zone.
 
 | Use                                           | Permission                                                     |
 | --------------------------------------------- | -------------------------------------------------------------- |
@@ -555,7 +557,12 @@ Each repository needs a committed lockfile. `update` installs from it with the p
 
 `update` and `provision` read the token from `GITHUB_TOKEN`, in the environment or in `.env` beside `fleet.config.ts`. `github({ tokenEnv: "NAME" })` reads another variable.
 
-Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the sites' repositories with the permissions in the following table:
+Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the sites' repositories. These links open GitHub's token form with the permissions filled in:
+
+- [Token for `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read)
+- [Token for `provision` and `update`](https://github.com/settings/personal-access-tokens/new?name=emdash-fleet&contents=write&pull_requests=write&statuses=read&administration=write&workflows=write)
+
+In the form, set **Resource owner** to the account or organization that owns the repositories, choose the repositories under **Repository access**, and compare the permissions with the following table:
 
 | Use                                           | Permission                                           |
 | --------------------------------------------- | ---------------------------------------------------- |
