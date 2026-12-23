@@ -131,6 +131,8 @@ function keepPlaces(shown: readonly string[], next: readonly string[]): string[]
 }
 
 let lastAddition = 0;
+/** The entry last created here, whose editor opens with its terms in the order they were chosen. */
+let created: { entryId: string; additions: ReadonlyMap<string, number> } | undefined;
 
 /**
  * One entry's terms in one taxonomy. It outlives the components that show it, so a save on its
@@ -145,7 +147,7 @@ class EntryTermsStore implements EntryTermsActions {
 	readonly #listeners = new Set<() => void>();
 	/** Every term seen on the entry, chosen or created, which names it before the lists reload. */
 	readonly #known = new Map<string, TaxonomyTerm>();
-	readonly #additions = new Map<string, number>();
+	readonly #additions: Map<string, number>;
 	#stopReading: (() => void) | null = null;
 	#latest: EntryTermsResponse | undefined;
 	#readFailed = false;
@@ -162,6 +164,7 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#entry = entry;
 		this.#reports = reports;
 		const { collection, entryId, taxonomy, entryLocale } = entry;
+		this.#additions = new Map(entryId && entryId === created?.entryId ? created.additions : []);
 		this.#observer = entryId
 			? new QueryObserver<EntryTermsResponse>(queryClient, {
 					queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
@@ -746,6 +749,8 @@ function newEntryTerms(
 					setTimeout(resolve, HAND_OVER_MS);
 				}),
 			]);
+			const additions = stores.flatMap((store) => [...store.getSnapshot().additions]);
+			created = { entryId: entry.id, additions: new Map(additions) };
 		},
 	};
 }

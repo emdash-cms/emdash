@@ -25,10 +25,19 @@ const TAGS = {
 	translationGroup: "tag",
 };
 
-function term(slug: string, label: string, locale: string) {
+const CATEGORIES = {
+	...TAGS,
+	id: "category",
+	name: "category",
+	label: "Categories",
+	labelSingular: "Category",
+	translationGroup: "category",
+};
+
+function term(slug: string, label: string, locale: string, name = "tag") {
 	return {
 		id: `term_${slug}_${locale}`,
-		name: "tag",
+		name,
 		slug,
 		label,
 		parentId: null,
@@ -38,13 +47,13 @@ function term(slug: string, label: string, locale: string) {
 	};
 }
 
-const manifest: AdminManifest = {
+const manifestWith = (taxonomies: (typeof TAGS)[]): AdminManifest => ({
 	...layoutManifest(resolvedLayout({ title: "title", header: ["terms", "title"] }), {
-		taxonomies: [TAGS],
+		taxonomies,
 		extra: { fields: { title: { kind: "string", label: "Title", required: true } } },
 	}),
 	i18n: { defaultLocale: "en", locales: ["en", "fr"] },
-};
+});
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -61,7 +70,8 @@ function hold() {
 }
 
 /** Answers for a site whose default language is English, with one French post, `post_1`. */
-function serve({ assigned = [] as string[] } = {}) {
+function serve({ assigned = [] as string[], taxonomies = [TAGS] } = {}) {
+	const manifest = manifestWith(taxonomies);
 	const server = {
 		refuseAssignment: false,
 		/** Awaited before a request of that kind is answered. */
@@ -72,7 +82,12 @@ function serve({ assigned = [] as string[] } = {}) {
 		entryReads: 0,
 	};
 	i18n.loadAndActivate({ locale: "en", messages: {} });
-	let terms = [term("cuisine", "Cuisine", "fr"), term("travel", "Travel", "en")];
+	let terms = [
+		term("cuisine", "Cuisine", "fr"),
+		term("travel", "Travel", "en"),
+		term("guides", "Guides", "fr", "category"),
+	];
+	const termsIn = (name: string) => terms.filter((candidate) => candidate.name === name);
 	const creates: Record<string, unknown>[] = [];
 	const assignments: string[][] = [];
 	const json = (data: unknown, status = 200) =>
@@ -98,13 +113,14 @@ function serve({ assigned = [] as string[] } = {}) {
 		const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
 		const method = init?.method ?? "GET";
 		if (path === "/_emdash/api/manifest") return json(manifest);
-		if (path === "/_emdash/api/taxonomies") return json({ taxonomies: [TAGS] });
+		if (path === "/_emdash/api/taxonomies") return json({ taxonomies });
 		if (path === "/_emdash/api/auth/me") return json({ id: "admin", role: 50 });
 		if (path === "/_emdash/api/admin/comments/counts") return json({ pending: 0 });
-		if (path === "/_emdash/api/taxonomies/tag/terms") {
-			if (method !== "POST") return json({ terms });
+		const listed = /^\/_emdash\/api\/taxonomies\/(\w+)\/terms$/.exec(path!)?.[1];
+		if (listed) {
+			if (method !== "POST") return json({ terms: termsIn(listed) });
 			await server.beforeTermCreate;
-			const created = term(body.label.toLowerCase(), body.label, body.locale);
+			const created = term(body.label.toLowerCase(), body.label, body.locale, listed);
 			terms = [...terms, created];
 			return json({ term: created });
 		}
@@ -112,10 +128,13 @@ function serve({ assigned = [] as string[] } = {}) {
 			creates.push(body);
 			await server.beforeEntryCreate;
 			// As the server does, look each slug up in the new entry's locale only.
-			assigned = (body.taxonomies?.tag ?? []).map(
-				(slug: string) =>
-					terms.find((candidate) => candidate.slug === slug && candidate.locale === body.locale)!
-						.id,
+			assigned = Object.entries<string[]>(body.taxonomies ?? {}).flatMap(([name, slugs]) =>
+				slugs.map(
+					(slug) =>
+						termsIn(name).find(
+							(candidate) => candidate.slug === slug && candidate.locale === body.locale,
+						)!.id,
+				),
 			);
 			return json({ item: entry });
 		}
@@ -123,7 +142,8 @@ function serve({ assigned = [] as string[] } = {}) {
 			server.entryReads++;
 			return json({ item: entry });
 		}
-		if (path === "/_emdash/api/content/posts/post_1/terms/tag") {
+		const chosenIn = /^\/_emdash\/api\/content\/posts\/post_1\/terms\/(\w+)$/.exec(path!)?.[1];
+		if (chosenIn) {
 			await (method === "POST" ? server.beforeAssignment : server.beforeAssignedRead);
 			if (method === "POST") {
 				if (server.refuseAssignment)
@@ -132,7 +152,7 @@ function serve({ assigned = [] as string[] } = {}) {
 				assignments.push(assigned);
 			}
 			return json({
-				terms: terms.filter(({ id }) => assigned.includes(id)),
+				terms: termsIn(chosenIn).filter(({ id }) => assigned.includes(id)),
 				unresolved: [],
 				entryLocale: "fr",
 			});
@@ -160,8 +180,8 @@ function renderAdmin(
 }
 
 /** Opens the page for a new French post. */
-async function openNewPost() {
-	const server = serve();
+async function openNewPost(options?: Parameters<typeof serve>[0]) {
+	const server = serve(options);
 	const queryClient = createTestQueryClient();
 	const router = createAdminRouter(queryClient);
 	await router.navigate({
@@ -171,7 +191,7 @@ async function openNewPost() {
 	});
 	const screen = await renderAdmin(router, queryClient);
 	const openMenu = async () => {
-		await screen.getByRole("combobox", { name: "Add tag" }).click();
+		await screen.getByRole("combobox", { name: /^Add (tag|category or tag)$/ }).click();
 		const input = screen.getByRole("dialog").getByRole("combobox");
 		await expect.element(input).toHaveFocus();
 		await expect.element(screen.getByRole("option", { name: /Cuisine/ })).toBeInTheDocument();
@@ -228,6 +248,30 @@ it("creates an entry with the terms chosen and created before its first save", a
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
 		.toBeInTheDocument();
+});
+
+it("keeps terms of two taxonomies in the order they were chosen through the first save", async () => {
+	const { screen, server, creates, openMenu, save, opened } = await openNewPost({
+		taxonomies: [CATEGORIES, TAGS],
+	});
+	const line = screen.getByRole("toolbar", { name: "Categories and Tags" });
+	const chosen = () =>
+		line
+			.getByRole("button", { name: /^Remove / })
+			.elements()
+			.map((remove) => remove.getAttribute("aria-label"));
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await screen.getByRole("option", { name: /Guides/ }).click();
+	await userEvent.keyboard("{Escape}");
+	expect(chosen()).toEqual(["Remove Cuisine", "Remove Guides"]);
+	await save();
+	await opened();
+
+	expect(creates[0]?.taxonomies).toEqual({ category: ["guides"], tag: ["cuisine"] });
+	await vi.waitFor(() => expect(server.entryReads).toBeGreaterThan(0));
+	await expect.element(line).toBeVisible();
+	expect(chosen()).toEqual(["Remove Cuisine", "Remove Guides"]);
 });
 
 it("assigns a term the entry's language doesn't have once the entry exists", async () => {
