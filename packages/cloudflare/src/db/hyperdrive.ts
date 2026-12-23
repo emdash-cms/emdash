@@ -333,9 +333,10 @@ function requireBinding(config: HyperdriveConfig): HyperdriveBinding {
 		);
 		throw new EmDashConfigurationError(
 			`Hyperdrive binding "${config.binding}" not found in environment. ` +
-				`Check your wrangler.jsonc configuration:\n\n${example}\n\n` +
-				`Hyperdrive also requires compatibility_flags: ["nodejs_compat"] and ` +
-				`compatibility_date >= "2024-09-23".`,
+				`Check your cloudflare.config.ts (\`${config.binding}: bindings.hyperdrive({ id: "<your-hyperdrive-id-here>" })\`) ` +
+				`or wrangler.jsonc configuration:\n\n${example}\n\n` +
+				`Hyperdrive also requires compatibilityFlags: ["nodejs_compat"] (compatibility_flags in wrangler.jsonc) and ` +
+				`compatibilityDate >= "2024-09-23".`,
 			"BINDING_NOT_FOUND",
 		);
 	}

@@ -226,7 +226,9 @@ describe("PluginBridge media storage", () => {
 
 			await expect(
 				makeWriteBridge().mediaUpload("new.jpg", "image/jpeg", new Uint8Array([1]).buffer),
-			).rejects.toThrow("Media storage (R2) not configured. Add MEDIA binding to wrangler config.");
+			).rejects.toThrow(
+				'Media storage (R2) not configured. Add a MEDIA binding in cloudflare.config.ts (`MEDIA: bindings.r2({ name: "my-bucket" })`) or wrangler.jsonc.',
+			);
 
 			expect(storage.upload).not.toHaveBeenCalled();
 			const rows = await db.selectFrom("media").select("id").execute();
