@@ -80,12 +80,23 @@ describeEachDialect("plugin byline access", (dialect) => {
 			avatarMediaId: null,
 			locale: created.locale,
 			translationGroup: created.translationGroup,
+			jobTitle: null,
 		});
 	});
 
 	it("paginates bylines by cursor and filters by locale", async () => {
+		const user = await userRepo.create({
+			email: "linked@example.com",
+			displayName: "Linked User",
+			role: "editor",
+		});
 		for (const slug of ["a", "b", "c"]) {
-			await bylineRepo.create({ slug, displayName: slug.toUpperCase(), locale: "en" });
+			await bylineRepo.create({
+				slug,
+				displayName: slug.toUpperCase(),
+				locale: "en",
+				...(slug === "b" ? { userId: user.id } : {}),
+			});
 		}
 		await bylineRepo.create({ slug: "d", displayName: "D", locale: "fr" });
 		const access = createBylineAccess(ctx.db);

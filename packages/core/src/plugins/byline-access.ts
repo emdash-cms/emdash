@@ -137,24 +137,29 @@ async function loadEntryRefs(
 export function createBylineAccess(db: Kysely<Database>): BylineAccess {
 	return {
 		async get(id) {
-			const row = await selectPublicBylines(db).where("id", "=", id).executeTakeFirst();
+			const row = await selectPublicBylines(db)
+				.where("_emdash_bylines.id", "=", id)
+				.executeTakeFirst();
 			return row ? toBylineInfo(row) : null;
 		},
 
 		async list(options) {
 			const limit = clampListLimit(options?.limit);
 			let query = selectPublicBylines(db)
-				.orderBy("created_at", "desc")
-				.orderBy("id", "desc")
+				.orderBy("_emdash_bylines.created_at", "desc")
+				.orderBy("_emdash_bylines.id", "desc")
 				.limit(limit + 1);
 			if (options?.locale !== undefined)
-				query = query.where(localeMatches("locale", options.locale));
+				query = query.where(localeMatches("_emdash_bylines.locale", options.locale));
 			if (options?.cursor) {
 				const decoded = decodeCursor(options.cursor);
 				query = query.where((eb) =>
 					eb.or([
-						eb("created_at", "<", decoded.orderValue),
-						eb.and([eb("created_at", "=", decoded.orderValue), eb("id", "<", decoded.id)]),
+						eb("_emdash_bylines.created_at", "<", decoded.orderValue),
+						eb.and([
+							eb("_emdash_bylines.created_at", "=", decoded.orderValue),
+							eb("_emdash_bylines.id", "<", decoded.id),
+						]),
 					]),
 				);
 			}
