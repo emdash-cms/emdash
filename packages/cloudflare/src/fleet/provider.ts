@@ -485,7 +485,6 @@ class CloudflareProvider implements FleetProvider {
 			id: resource.id ?? name,
 			created,
 			...(binding ? { binding } : {}),
-			...(type === "r2" ? { boundByName: true } : {}),
 		});
 		const existing = await this.#find(type, name);
 		if (existing) return ref(existing, false);

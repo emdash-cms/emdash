@@ -181,14 +181,12 @@ describe("provision on Cloudflare", () => {
 
 	it.each([
 		[
-			"an R2 bucket, which the Worker binds by name,",
-			"done",
+			"an R2 bucket",
 			{ r2_buckets: [{ binding: "UPLOADS", bucket_name: "shared-project-uploads" }] },
 			() => account.buckets.delete("emdash-bakery-uploads"),
 		],
 		[
-			"a KV namespace, which the Worker binds by ID,",
-			"failed",
+			"a KV namespace",
 			{ kv_namespaces: [{ binding: "CACHE" }] },
 			() => {
 				for (const [id, title] of account.namespaces) {
@@ -197,8 +195,8 @@ describe("provision on Cloudflare", () => {
 			},
 		],
 	] as const)(
-		"creates %s anew for a deployed site and ends %s",
-		async (_, status, extra, remove) => {
+		"creates %s anew for a deployed site, and doesn't deploy",
+		async (_, extra, remove) => {
 			const config = join(root, "site", "dist", "server", "wrangler.json");
 			const base = JSON.parse(await readFile(config, "utf8")) as Record<string, unknown[]>;
 			const fields = Object.entries(extra).map(([field, entries]) => [
@@ -212,7 +210,7 @@ describe("provision on Cloudflare", () => {
 
 			const result = await provision(fleet, "bakery", options);
 
-			expect(result.sites[0]?.status).toBe(status);
+			expect(result.sites[0]?.error?.message).toContain('Run `deploy` for "bakery" to bind it');
 			expect(result.sites[0]?.steps.find((step) => step.name === "storage")?.status).toBe("done");
 			expect(account.wranglerRuns).toHaveLength(1);
 		},

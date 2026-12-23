@@ -333,9 +333,9 @@ export interface Provisioning {
 	/** `false` in a dry run that would create the database. */
 	databaseExists: boolean;
 	/**
-	 * The session store and other storage bound by ID that this run created or
-	 * would create, as "the session store <name>". A deployment from before the
-	 * run isn't bound to them.
+	 * The session store and other storage that this run created or would create,
+	 * as "the session store <name>". A deployment from before the run may not be
+	 * bound to them.
 	 */
 	createdStorage: string[];
 	readonly linkTtlSeconds: number;
@@ -548,7 +548,7 @@ export async function createSiteStorage(provisioning: Provisioning): Promise<voi
 	provisioning.begin("sessions");
 	const sessionStore = await provider.ensureSessionStore(spec);
 	ensured("sessions", sessionStore, "the platform needs no session store");
-	if (sessionStore?.created && !sessionStore.boundByName) {
+	if (sessionStore?.created) {
 		provisioning.createdStorage.push(`the session store ${sessionStore.name}`);
 	}
 }
@@ -556,7 +556,7 @@ export async function createSiteStorage(provisioning: Provisioning): Promise<voi
 /** Records the **storage** step from the other storage a provider ensured. */
 export function recordOtherStorage(
 	provisioning: Provisioning,
-	other: readonly { name: string; created: boolean; boundByName?: boolean }[],
+	other: readonly { name: string; created: boolean }[],
 	none: string,
 ): void {
 	const { dryRun } = provisioning.run;
@@ -565,9 +565,7 @@ export function recordOtherStorage(
 		return;
 	}
 	const created = other.filter((ref) => ref.created);
-	provisioning.createdStorage.push(
-		...created.filter((ref) => !ref.boundByName).map((ref) => `the storage ${ref.name}`),
-	);
+	provisioning.createdStorage.push(...created.map((ref) => `the storage ${ref.name}`));
 	provisioning.record(
 		"storage",
 		created.length > 0 && !dryRun ? "done" : "skipped",
@@ -725,7 +723,7 @@ export async function deploySite(
 	const unbound = report.found.deployment ? provisioning.createdStorage : [];
 	if (deployment && unbound.length > 0) {
 		const them = unbound.length === 1 ? "it" : "them";
-		const reason = `${deployment.name} was deployed before this run ${dryRun ? "would create" : "created"} ${unbound.join(" and ")}, so it isn't bound to ${them}`;
+		const reason = `${deployment.name} was deployed before this run ${dryRun ? "would create" : "created"} ${unbound.join(" and ")}, so it may not be bound to ${them}`;
 		if (!dryRun) {
 			throw new Error(
 				`${reason}. Run \`deploy\` for "${spec.key}" to bind ${them}: \`provision\` doesn't deploy a deployed site.`,

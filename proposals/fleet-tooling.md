@@ -602,11 +602,6 @@ interface ResourceRef {
 	name: string;
 	id: string;
 	created: boolean;
-	/**
-	 * A deployment binds the resource by its name, so it reaches one created
-	 * anew under that name without another deploy. Left out: bound by its ID.
-	 */
-	boundByName?: boolean;
 }
 
 interface LimitReport {
