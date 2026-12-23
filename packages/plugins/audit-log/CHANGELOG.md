@@ -1,5 +1,11 @@
 # @emdash-cms/plugin-audit-log
 
+## 0.2.7
+
+### Patch Changes
+
+- [#5619](https://github.com/emdash-cms/emdash/pull/5619) [`94f5026`](https://github.com/emdash-cms/emdash/commit/94f502682356ff6ba112c5847f2b25c2bd1f7076) Thanks [@eisenbruch](https://github.com/eisenbruch)! - Records how each change was made: audit-log entries now store the actor's `source` (`api`, `mcp` or `visual-editor`) next to `userId`, so a change made through MCP can be told apart from one made in the admin or through the REST API. The REST content routes for create, update, publish, unpublish, schedule and discard-draft (and the content update, through the shared save) now pass `source: "api"` on `event.actor`, as delete, restore and unschedule already did, and MCP `content_create` and `content_update` pass `source: "mcp"` like the other MCP tools.
+
 ## 0.2.6
 
 ### Patch Changes

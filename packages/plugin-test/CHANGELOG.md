@@ -1,5 +1,15 @@
 # @emdash-cms/plugin-test
 
+## 0.2.17
+
+### Patch Changes
+
+- Updated dependencies [[`94f5026`](https://github.com/emdash-cms/emdash/commit/94f502682356ff6ba112c5847f2b25c2bd1f7076), [`1f93537`](https://github.com/emdash-cms/emdash/commit/1f93537a4653c8635fb47eebddd318be382d3f30), [`c3c0bef`](https://github.com/emdash-cms/emdash/commit/c3c0bef12414b7fb4960e6947edd1c14510b26bd), [`1734870`](https://github.com/emdash-cms/emdash/commit/1734870cb9f3159d1c84bbab537765b21c701619), [`848dba2`](https://github.com/emdash-cms/emdash/commit/848dba29be8f50322f371062ba0f73ab927e30a5), [`848b01d`](https://github.com/emdash-cms/emdash/commit/848b01d9a438e79334b54bfb21e3dc07a9bc9294), [`9fbe2a0`](https://github.com/emdash-cms/emdash/commit/9fbe2a0205d1b8aab396cc312fccc4363a8fc7c6), [`63289d1`](https://github.com/emdash-cms/emdash/commit/63289d12a5ddfb6273dddd90e1f743b210f7c687), [`1a4f796`](https://github.com/emdash-cms/emdash/commit/1a4f796e8f7ae78b5a9df9a4c22e63bed0c93ded), [`c6f31bb`](https://github.com/emdash-cms/emdash/commit/c6f31bbc1f26bdd35f5d183bfbf4badb63290f3a), [`809a08a`](https://github.com/emdash-cms/emdash/commit/809a08ad6043fdd343e1d84a22cb482606e849aa)]:
+  - emdash@1.9.0
+  - @emdash-cms/cloudflare@1.9.0
+  - @emdash-cms/plugin-cli@0.13.10
+  - @emdash-cms/blocks@1.9.0
+
 ## 0.2.16
 
 ### Patch Changes

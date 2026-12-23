@@ -1,5 +1,13 @@
 # @emdash-cms/gutenberg-to-portable-text
 
+## 1.9.0
+
+### Patch Changes
+
+- [#5662](https://github.com/emdash-cms/emdash/pull/5662) [`7d83924`](https://github.com/emdash-cms/emdash/commit/7d83924ada44ad4025a676bf99577b8af33c1934) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Updates the Gutenberg converter to parse5 8.1.1 or later, allowing dependency resolution to include the fix for GHSA-w8pc-jm64-5g84.
+
+- [#5584](https://github.com/emdash-cms/emdash/pull/5584) [`9df0b99`](https://github.com/emdash-cms/emdash/commit/9df0b9911794b61842da1bc06fabb7f1143cf174) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes WordPress quote imports losing text stored in nested paragraph blocks. Quotes now retain each paragraph and append HTML citations. Older inline-paragraph quotes also retain their HTML citations, which were previously omitted; citation attributes remain supported. Existing entries need manual repair using the original WordPress content. Importing the same export again through the admin skips existing entries and does not restore their missing quote text.
+
 ## 1.8.0
 
 No changes in this release.

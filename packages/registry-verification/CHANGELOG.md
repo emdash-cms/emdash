@@ -1,5 +1,13 @@
 # @emdash-cms/registry-verification
 
+## 0.5.0
+
+### Minor Changes
+
+- [#5396](https://github.com/emdash-cms/emdash/pull/5396) [`43af837`](https://github.com/emdash-cms/emdash/commit/43af8375983405e82a06bc90521e5873223ad14c) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes provenance verification rejecting delegated releases when a GitHub owner or repository name differs in casing between the package profile and build attestation. Workflow paths and refs remain case-sensitive.
+  
+  Adds `repositoryUrlsMatch(left, right)` to the main and `/repository` entry points so provenance consumers can use the same repository identity comparison. It returns `false` for unsafe URLs and ignores owner/repository casing only for GitHub repository URLs.
+
 ## 0.4.1
 
 ### Patch Changes

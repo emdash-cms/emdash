@@ -1,5 +1,18 @@
 # @emdash-cms/plugin-forms
 
+## 0.2.18
+
+### Patch Changes
+
+- [#5247](https://github.com/emdash-cms/emdash/pull/5247) [`d946b98`](https://github.com/emdash-cms/emdash/commit/d946b98a61f6992948d445039ada0c7f2fab1af4) Thanks [@arjen-mediasoep](https://github.com/arjen-mediasoep)! - Fixes screen readers not announcing help text and validation errors for fields rendered by `<Form>` from `@emdash-cms/plugin-forms/ui`.
+  
+  - Each control (or the group, for radio and checkbox-group fields) references its help text and error message with `aria-describedby`.
+  - A field showing an error gets `aria-invalid="true"` (on the radiogroup for radio fields) until the visitor edits it.
+  - A refused submit or "Next" moves focus to the first field in error. On a multi-page form, if the server rejects a field on another page, that page is shown first.
+  - A new submit, or a successful submit that resets the form, clears errors from the previous attempt.
+
+- [#5563](https://github.com/emdash-cms/emdash/pull/5563) [`3fcc48c`](https://github.com/emdash-cms/emdash/commit/3fcc48cc433bf66a86f2b029336ecf5b452782d7) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes inverted, high-contrast status badges and unknown-variant warnings in the Recent Submissions dashboard widget and for archived submissions in the Submissions table and detail panel. These badges now use muted styling, while new submissions keep their success styling.
+
 ## 0.2.17
 
 ### Patch Changes
