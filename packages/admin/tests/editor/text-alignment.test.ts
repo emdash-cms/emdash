@@ -72,5 +72,13 @@ describe("Portable Text alignment", () => {
 		expect(updated[0]?.children?.map((span) => span.text).join("")).toBe("Edited Existing text");
 		const reloaded = createEditor(updated);
 		expect(saved(reloaded)).toEqual(updated);
+		expect(reloaded.getHTML()).not.toContain("text-align: justify");
+		expect(
+			reloaded.view.dom.querySelector<HTMLElement>(style === "h2" ? "h2" : "p")?.style.textAlign,
+		).toBe("");
+		reloaded.commands.selectAll();
+		const clipboard = reloaded.view.serializeForClipboard(reloaded.state.selection.content());
+		expect(clipboard.dom.innerHTML).not.toContain("text-align: justify");
+		expect(clipboard.text.trimEnd()).toBe("Edited Existing text");
 	});
 });
