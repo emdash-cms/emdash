@@ -190,7 +190,12 @@ function TermsRow({ taxonomy, entryKey }: { taxonomy: string; entryKey: string }
 					{label}
 				</span>
 			</div>
-			<div className={cn(PROPERTY_CONTROL_CELL, "flex min-h-8 items-center px-2 py-1")}>
+			<div
+				className={cn(
+					PROPERTY_CONTROL_CELL,
+					"flex min-h-8 items-center self-start px-2 py-1 @md/header:pointer-coarse:py-0",
+				)}
+			>
 				<HeaderTerms key={entryKey} taxonomy={taxonomy} variant="row" labelledBy={labelId} />
 			</div>
 		</div>
