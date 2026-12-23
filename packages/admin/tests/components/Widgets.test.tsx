@@ -1,5 +1,11 @@
 import { Toasty } from "@cloudflare/kumo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+	RouterProvider,
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+} from "@tanstack/react-router";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -62,12 +68,20 @@ function mockDefaults() {
 }
 
 function Wrapper({ children }: { children: React.ReactNode }) {
+	const [router] = React.useState(() =>
+		createRouter({
+			routeTree: createRootRoute({ component: () => <>{children}</> }),
+			history: createMemoryHistory({ initialEntries: ["/"] }),
+		}),
+	);
 	const qc = new QueryClient({
 		defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
 	});
 	return (
 		<Toasty>
-			<QueryClientProvider client={qc}>{children}</QueryClientProvider>
+			<QueryClientProvider client={qc}>
+				<RouterProvider router={router} />
+			</QueryClientProvider>
 		</Toasty>
 	);
 }
