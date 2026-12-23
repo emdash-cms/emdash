@@ -229,6 +229,151 @@ describe("TokenField", () => {
 			.toHaveTextContent("Vieux Lyon");
 	});
 
+	describe("with several groups", () => {
+		const PLACES: TokenOption[] = [
+			{ id: "france", label: "France", group: "places" },
+			{ id: "lyon", label: "Lyon", group: "places" },
+			{ id: "cheese", label: "Cheese", group: "tags" },
+			{ id: "silk", label: "Lyon", group: "tags" },
+		];
+		const props = {
+			options: PLACES,
+			groups: [
+				{ id: "places", label: "Places" },
+				{ id: "tags", label: "Tags" },
+			],
+		};
+		const shown = (screen: Screen) =>
+			screen
+				.getByRole("radiogroup", { name: "Filter Fruit" })
+				.getByRole("radio", { checked: true });
+		const show = (screen: Screen, name: string) => screen.getByRole("radio", { name }).click();
+		const createIn = (id: string, create: TokenCreate["create"]): TokenCreate => ({
+			id,
+			plan: (name) => ({ label: `Create “${name}” in ${id}`, names: [name] }),
+			create,
+		});
+
+		it("shows one of them, and all of them again the next time", async () => {
+			const screen = await render(<Field {...props} />);
+			await openMenu(screen);
+			await expect.element(shown(screen)).toHaveTextContent("All");
+
+			await show(screen, "Tags");
+			expect(optionLabels()).toEqual(["Cheese", "Lyon"]);
+			await expect.element(searchInput(screen)).toHaveFocus();
+			await userEvent.keyboard("lyon{Enter}");
+			await expect.poll(chipLabels).toEqual(["Lyon"]);
+			await expect.element(shown(screen)).toHaveTextContent("Tags");
+
+			await userEvent.keyboard("{Escape}");
+			await openMenu(screen);
+			await expect.element(shown(screen)).toHaveTextContent("All");
+			expect(optionLabels()).toHaveLength(PLACES.length);
+		});
+
+		it.each([
+			["ltr", "{ArrowRight}", "{ArrowLeft}"],
+			["rtl", "{ArrowLeft}", "{ArrowRight}"],
+		] as const)(
+			"moves along them with the arrow keys until something is typed, in %s",
+			async (dir, next, previous) => {
+				const screen = await render(<Field {...props} dir={dir} />);
+				await openMenu(screen);
+				await userEvent.keyboard(previous);
+				await expect.element(shown(screen)).toHaveTextContent("All");
+				await userEvent.keyboard(`${next}${next}`);
+				await expect.element(shown(screen)).toHaveTextContent("Tags");
+				await expect.element(screen.getByText("Showing Tags")).toBeInTheDocument();
+				await userEvent.keyboard(next);
+				await expect.element(shown(screen)).toHaveTextContent("Tags");
+				expect(optionLabels()).toEqual(["Cheese", "Lyon"]);
+
+				await userEvent.keyboard(`ly${previous}`);
+				await expect.element(shown(screen)).toHaveTextContent("Tags");
+				const input = searchInput(screen).element() as HTMLInputElement;
+				expect(input.selectionStart).toBe(1);
+			},
+		);
+
+		it("highlights the first match of the one it changes to", async () => {
+			const screen = await render(<Field {...props} />);
+			await openMenu(screen);
+			await userEvent.keyboard("ly");
+			await expect.poll(optionLabels).toEqual(["Lyon", "Lyon"]);
+			await show(screen, "Tags");
+			await expect.poll(optionLabels).toEqual(["Lyon"]);
+			await expect.element(searchInput(screen)).toHaveAttribute("aria-activedescendant");
+			await userEvent.keyboard("{Enter}");
+			await expect.poll(chipLabels).toEqual(["Lyon"]);
+			await show(screen, "All");
+			const group = screen.getByRole("group", { name: "Tags" });
+			await expect
+				.element(group.getByRole("option", { name: "Lyon" }))
+				.toHaveAttribute("aria-selected", "true");
+		});
+
+		it("gives the search what's typed on the filter", async () => {
+			const screen = await render(<Field {...props} />);
+			await openMenu(screen);
+			await userEvent.keyboard("{Shift>}{Tab}{/Shift}{ArrowRight}");
+			await expect.element(screen.getByRole("radio", { name: "Places" })).toHaveFocus();
+			await userEvent.keyboard("fr");
+			await expect.element(searchInput(screen)).toHaveFocus();
+			await expect.element(searchInput(screen)).toHaveValue("fr");
+			expect(optionLabels()).toEqual(["France"]);
+		});
+
+		it("creates in the one it shows, or in the first place there is", async () => {
+			const created: string[] = [];
+			const into = (id: string) => createIn(id, (name) => void created.push(`${id}: ${name}`));
+			const screen = await render(<Field {...props} create={[into("tags"), into("places")]} />);
+			await openMenu(screen);
+			await userEvent.keyboard("Paris");
+			await expect.poll(optionLabels).toEqual(["Create “Paris” in tags"]);
+			await userEvent.keyboard("{Enter}");
+			await show(screen, "Places");
+			await userEvent.keyboard("Rome");
+			await expect.poll(optionLabels).toEqual(["Create “Rome” in places"]);
+			await userEvent.keyboard("{Enter}");
+			await expect.poll(() => created).toEqual(["tags: Paris", "places: Rome"]);
+
+			await screen.rerender(<Field {...props} create={[into("tags")]} />);
+			await userEvent.keyboard("Oslo");
+			await expect.element(screen.getByText("No matches").first()).toBeInTheDocument();
+			expect(optionLabels()).toEqual([]);
+		});
+
+		it("brings a name that couldn't be created back where it was going", async () => {
+			const failure = Promise.withResolvers<void>();
+			const create = [createIn("tags", async () => {}), createIn("places", () => failure.promise)];
+			const screen = await render(<Field {...props} create={create} />);
+			await openMenu(screen);
+			await show(screen, "Places");
+			await userEvent.keyboard("Rome{Enter}");
+			await show(screen, "Tags");
+			failure.reject(new Error("No room"));
+			await expect.element(searchInput(screen)).toHaveValue("Rome");
+			await expect.element(shown(screen)).toHaveTextContent("Places");
+			await expect.poll(optionLabels).toEqual(["Create “Rome” in places"]);
+		});
+
+		it("looks a name typed ahead of the options up where it was typed", async () => {
+			const answer = Promise.withResolvers<readonly TokenOption[]>();
+			const screen = await render(
+				<Field {...props} options={[]} loading find={() => answer.promise} />,
+			);
+			await openMenu(screen);
+			await show(screen, "Tags");
+			await userEvent.keyboard("Lyon{Enter}");
+			await show(screen, "Places");
+			answer.resolve(PLACES);
+			await expect
+				.poll(() => document.querySelector<HTMLElement>("[data-token-id]")?.dataset.tokenId)
+				.toBe("silk");
+		});
+	});
+
 	it("creates a value from the search and keeps the focus there", async () => {
 		const create = vi.fn(async (_name: string) => {});
 		const screen = await render(<Field create={creating(create)} />);

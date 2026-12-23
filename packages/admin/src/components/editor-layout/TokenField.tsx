@@ -1,13 +1,30 @@
 import { Button, Combobox, Loader, Tooltip, useKumoToastManager } from "@cloudflare/kumo";
 import { Combobox as ComboboxPrimitive } from "@cloudflare/kumo/primitives/combobox";
 import { useLingui } from "@lingui/react/macro";
-import { Plus, WarningCircle } from "@phosphor-icons/react";
+import { CaretRight, Plus } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { isConnectionError } from "../../lib/api/client.js";
 import { useStableCallback } from "../../lib/hooks.js";
 import { rankTermMatches, termExactMatches, termMatches } from "../../lib/taxonomy-match.js";
 import { cn } from "../../lib/utils.js";
+import {
+	LAYER_MENU,
+	LAYER_MENU_ACTION,
+	LAYER_MENU_ACTION_ICON,
+	LAYER_MENU_BODY,
+	LAYER_MENU_BODY_SPARE,
+	LAYER_MENU_INPUT,
+	LAYER_MENU_ITEM,
+	LAYER_MENU_LIST,
+	LAYER_MENU_MOTION,
+	LAYER_MENU_SEARCH,
+	LAYER_MENU_SEARCH_ALONE,
+	LAYER_MENU_WORDS,
+	LayerMenuNote,
+	LayerMenuValue,
+	keepMenuHeight,
+} from "../LayerMenu.js";
 import { type PendingToken, type TokenAddition, useTokenChanges } from "./token-changes.js";
 import {
 	ADD_BESIDE_CHIP,
@@ -37,12 +54,13 @@ export interface TokenOption {
 	slug?: string;
 }
 
+/** Values the menu lists under a heading, and can show on their own. */
 export interface TokenGroup {
 	id: string;
 	label: string;
 }
 
-/** A place a new value can go. */
+/** Where a new value goes: a group, by `TokenGroup.id`, when there are any. */
 interface TokenPlace {
 	id: string;
 	/**
@@ -103,6 +121,7 @@ export interface TokenFieldProps {
 	options: readonly TokenOption[];
 	groups?: readonly TokenGroup[];
 	onChange: (ids: string[]) => void;
+	/** The first one takes a new value while the menu shows every group. */
 	create?: readonly (TokenCreate | TokenForm)[];
 	/** Replaces local filtering when options come from a server search. */
 	search?: TokenSearch;
@@ -118,8 +137,8 @@ export interface TokenFieldProps {
 	renderLead?: (option: TokenOption) => React.ReactNode;
 	variant?: TokenVariant;
 	readOnly?: boolean;
-	/** Shown under the list. Pressing something in it closes the menu. */
-	footer?: React.ReactNode;
+	/** Somewhere to go from the menu, which closes. */
+	link?: { label: string; onClick: () => void };
 	/** The options are still loading for the first time. */
 	loading?: boolean;
 	/** Called each time the menu opens, so a full option list can load on first use. */
@@ -186,12 +205,17 @@ const MAX_ROWS = 100;
 const NOTHING: string[] = [];
 const NO_VALUES: NonNullable<TokenFieldProps["automatic"]> = [];
 const PASTED_LINES = /\s*[\r\n]+\s*/g;
-const CREATE_ROWS = "create";
+/** The id of the row, and of its group, that creates what was typed. */
+const CREATE = "create";
 /** How tall the menu's list is before it has any rows to measure: five of them. */
 const LOADING_HEIGHT = 168;
 /** The space between [+] and the menu, and the least there is around the menu, in px. */
 const MENU_GAP = 6;
 const VIEWPORT_MARGIN = 5;
+
+function inGroup(options: readonly TokenOption[], id: string | null): readonly TokenOption[] {
+	return id === null ? options : options.filter(({ group }) => group === id);
+}
 
 /** What a row looks like in the list. Rows that share one need their slugs. */
 function rowName({ group, parent, label }: TokenOption): string {
@@ -241,7 +265,7 @@ type Direction = "ltr" | "rtl";
 interface RowGroup {
 	id: string;
 	label: string | null;
-	/** Row ids: an option's own, or `create:` and the id of the place it creates in. */
+	/** Row ids: an option's own, or `CREATE`. */
 	items: string[];
 }
 
@@ -287,7 +311,7 @@ function historyKey(event: React.KeyboardEvent): "undo" | "redo" | null {
 	return event.ctrlKey && !event.shiftKey && pressed("y") ? "redo" : null;
 }
 
-/** What a create row does. */
+/** What the create row does. */
 interface Creation {
 	place: TokenCreate | TokenForm;
 	plan: TokenCreatePlan;
@@ -318,7 +342,7 @@ function EditableTokens({
 	automatic = NO_VALUES,
 	renderLead,
 	variant = "tag",
-	footer,
+	link,
 	loading = false,
 	onOpen,
 }: TokenFieldProps) {
@@ -334,11 +358,20 @@ function EditableTokens({
 	const [animated, setAnimated] = React.useState(false);
 	const [anchor, setAnchor] = React.useState<MenuAnchor | null>(null);
 	const [localQuery, setLocalQuery] = React.useState("");
+	/** The only group the menu shows, or null for all of them. */
+	const [shownGroup, setShownGroup] = React.useState<string | null>(null);
 	const [failures, setFailures] = React.useState<readonly AddFailure[]>([]);
 	/** Shows no rows for a moment nobody sees, which is what makes Base UI let go of its highlight. */
 	const [resetting, setResetting] = React.useState(false);
+	/** Whether the first row is highlighted once the rows are back. */
+	const startRef = React.useRef(false);
 	React.useLayoutEffect(() => {
-		if (resetting) setResetting(false);
+		if (resetting) {
+			setResetting(false);
+		} else if (startRef.current) {
+			startRef.current = false;
+			highlightFirst();
+		}
 	}, [resetting]);
 	const [message, setMessage] = React.useState("");
 	/** The chip that holds the control's Tab stop, or null for [+]. */
@@ -347,6 +380,13 @@ function EditableTokens({
 	const highlightedRef = React.useRef<string | undefined>(undefined);
 	/** Whether the arrow keys chose the highlighted row. Otherwise it's the first match. */
 	const steeredRef = React.useRef(false);
+	/** Does what Base UI does after typing. Nothing else but a key moves its highlight. */
+	const highlightFirst = () => {
+		inputRef.current?.dispatchEvent(
+			new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
+		);
+		steeredRef.current = false;
+	};
 	const keepQueryRef = React.useRef(false);
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
@@ -383,11 +423,11 @@ function EditableTokens({
 		tokens,
 		automatic: automatic.map(({ id }) => id),
 		onChange,
-		lookUp: async (name, wanted) => {
+		lookUp: async ({ name, group }, wanted) => {
 			const found = (await find?.(name)) ?? options;
 			// What was typed for one entry must not land on the next.
 			if (!presentRef.current) throw new Error();
-			return wanted() ? additionFor(name, found) : {};
+			return wanted() ? additionFor(name, inGroup(found, group), group) : {};
 		},
 		onChanged: ({ added, removed }) => {
 			const names = list(added.length > 0 ? added : removed);
@@ -423,9 +463,10 @@ function EditableTokens({
 				setMessage(title);
 				return;
 			}
-			measureMenu();
+			measureList();
 			setFailures((shown) => [...shown, { key, name, place, detail, returned }]);
 			if (!returned) return;
+			if (place && placeIn(shownGroup)?.id !== place.id) setShownGroup(place.id);
 			setQuery(name);
 			setResetting(true);
 		},
@@ -437,12 +478,13 @@ function EditableTokens({
 
 	const answered = search?.status === "idle";
 	const matches = React.useMemo(() => {
-		if (!needle) return options;
-		const ranked = rankTermMatches(options, needle);
+		const shown = inGroup(options, shownGroup);
+		if (!needle) return shown;
+		const ranked = rankTermMatches(shown, needle);
 		// Until a server search answers, what's already here answers for it. Its answer can also
 		// match on something the label doesn't show.
-		return answered ? [...ranked, ...options.filter((option) => !ranked.includes(option))] : ranked;
-	}, [answered, needle, options]);
+		return answered ? [...ranked, ...shown.filter((option) => !ranked.includes(option))] : ranked;
+	}, [answered, needle, options, shownGroup]);
 	const optionById = React.useMemo(
 		() => new Map(firstRows(matches).map((option) => [option.id, option])),
 		[matches],
@@ -460,27 +502,30 @@ function EditableTokens({
 	const waiting = loading || searching;
 	const settled = !waiting && search?.status !== "error";
 	const isBeingAdded = pending.some(({ name }) => termExactMatches({ label: name }, needle));
-	const planFor = (name: string, known: readonly TokenOption[]): Creation[] =>
-		(create ?? []).flatMap((place) => {
-			const adding = pending.filter((entry) => entry.place?.id === place.id);
-			const plan = place.plan(
-				name,
-				known,
-				adding.map((entry) => entry.name),
-			);
-			return plan ? [{ place, plan }] : [];
-		});
-	const createRows = new Map(
-		(needle && settled && !isBeingAdded ? planFor(needle, options) : []).map((row) => [
-			`${CREATE_ROWS}:${row.place.id}`,
-			row,
-		]),
-	);
-	const createKey = [...createRows.keys()].join("\n");
+	const placeIn = (group: string | null) =>
+		group === null ? create?.[0] : create?.find(({ id }) => id === group);
+	const creationOf = (
+		name: string,
+		known: readonly TokenOption[],
+		group: string | null,
+	): Creation | null => {
+		const place = placeIn(group);
+		if (!place) return null;
+		const adding = pending.filter((entry) => entry.place?.id === place.id);
+		const plan = place.plan(
+			name,
+			known,
+			adding.map((entry) => entry.name),
+		);
+		return plan && { place, plan };
+	};
+	const creation =
+		needle && settled && !isBeingAdded ? creationOf(needle, options, shownGroup) : null;
+	const creates = creation !== null;
 	const rowGroups = React.useMemo(() => {
 		if (resetting) return [];
 		const byGroup = new Map<string, RowGroup>();
-		const headings = groups && groups.length > 1 ? groups : [];
+		const headings = groups && groups.length > 1 && shownGroup === null ? groups : [];
 		// Unfiltered, the groups keep their own order. Filtered, the group with the best match leads.
 		if (!needle) {
 			for (const group of headings) byGroup.set(group.id, { ...group, items: [] });
@@ -493,22 +538,25 @@ function EditableTokens({
 			byGroup.set(id, group);
 		}
 		const shown = [...byGroup.values()].filter((group) => group.items.length > 0);
-		if (createKey) shown.push({ id: CREATE_ROWS, label: null, items: createKey.split("\n") });
+		if (creates) shown.push({ id: CREATE, label: null, items: [CREATE] });
 		return shown;
-	}, [createKey, groups, needle, optionById, resetting]);
-	const hasHeadings = rowGroups.some((group) => group.label !== null);
+	}, [creates, groups, needle, optionById, resetting, shownGroup]);
+	const optionGroups = rowGroups.filter((group) => group.id !== CREATE);
+	const createGroup = rowGroups.find((group) => group.id === CREATE);
+	const hasHeadings = optionGroups.some((group) => group.label !== null);
+	const saysEmpty = rowGroups.length === 0 && (waiting || settled);
+	/** Something shows on the card under the search. */
+	const cardOpen = optionGroups.length > 0 || saysEmpty;
 
 	/** The list's last height, which the loading state keeps so the menu doesn't collapse and regrow. */
 	const listRef = React.useRef<HTMLDivElement>(null);
 	const [listHeight, setListHeight] = React.useState(LOADING_HEIGHT);
-	const popupRef = React.useRef<HTMLDivElement>(null);
-	/** The menu's tallest since it opened. A menu above [+] stays that tall, so the search at its
-	 * top doesn't move while the list gets shorter. */
-	const [tallest, setTallest] = React.useState(0);
+	React.useLayoutEffect(() => {
+		if (listRef.current) listRef.current.scrollTop = 0;
+	}, [query, shownGroup]);
 	/** Called just before the rows change, while the menu still shows the old ones. */
-	const measureMenu = () => {
+	const measureList = () => {
 		if (listRef.current?.offsetHeight) setListHeight(listRef.current.offsetHeight);
-		setTallest((current) => Math.max(current, popupRef.current?.offsetHeight ?? 0));
 	};
 
 	/** Where the focus goes once a removed chip is gone, by its place among the chips. */
@@ -537,9 +585,45 @@ function EditableTokens({
 		if (stop === triggerRef.current) setFocusedId(null);
 	}, [focusedId, ids]);
 
+	const showGroup = (group: string | null) => {
+		if (group === shownGroup) return;
+		measureList();
+		setShownGroup(group);
+		setResetting(true);
+		startRef.current = needle !== "";
+	};
+	/** Shows the group before or after this one. Returns whether the key asks for that. */
+	const stepGroup = (event: React.KeyboardEvent): boolean => {
+		const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+		if (!groups || !step) return false;
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return false;
+		event.preventDefault();
+		const order = [null, ...groups.map(({ id }) => id)];
+		const next = order[order.indexOf(shownGroup) + (anchor?.dir === "rtl" ? -step : step)];
+		if (next === undefined) return true;
+		showGroup(next);
+		// On the filter itself, the choice that takes the focus says so.
+		if (event.target === inputRef.current) {
+			const name = groups.find(({ id }) => id === next)?.label;
+			setMessage(name === undefined ? t`Showing all` : t`Showing ${name}`);
+		}
+		return true;
+	};
+	const onFilterKeyDown = (event: React.KeyboardEvent) => {
+		if (stepGroup(event) || event.altKey || event.ctrlKey || event.metaKey) return;
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			inputRef.current?.focus();
+			highlightFirst();
+		} else if (event.key.length === 1 && event.key !== " ") {
+			// The search has the focus by the time the character is put in.
+			inputRef.current?.focus();
+		}
+	};
+
 	/** Starts a new search, with nothing highlighted that another Enter would pick. */
 	const clearSearch = () => {
-		measureMenu();
+		measureList();
 		setQuery("");
 		setResetting(true);
 	};
@@ -562,14 +646,14 @@ function EditableTokens({
 
 	/** What a name typed before the options were read adds, now that `found` are the ones there are. */
 	const additionFor = useStableCallback(
-		(name: string, found: readonly TokenOption[]): TokenAddition => {
+		(name: string, found: readonly TokenOption[], group: string | null): TokenAddition => {
 			const alike = found.filter((option) => termMatches(option, name));
 			const [match, ...others] = alike.filter((option) => termExactMatches(option, name));
 			if (match && others.length === 0) {
 				if (ids.includes(match.id)) sayAlreadyAdded(match.label);
 				return { ids: [match.id] };
 			}
-			const [row] = alike.length === 0 ? planFor(name, found) : [];
+			const row = alike.length === 0 ? creationOf(name, found, group) : null;
 			if (row && !("openForm" in row.place)) {
 				return { ids: row.plan.ids, names: row.plan.names, place: row.place };
 			}
@@ -583,7 +667,7 @@ function EditableTokens({
 		},
 	);
 
-	/** Whether the last press was on a create row, whose place another row has taken by now. */
+	/** Whether the last press was on the create row, whose place another row has taken by now. */
 	const pressedCreateRef = React.useRef(false);
 	const pick = (next: string[], details: { event: Event; cancel: () => void }) => {
 		const { event } = details;
@@ -592,11 +676,11 @@ function EditableTokens({
 			details.cancel();
 			return;
 		}
-		const row = createRows.get(next.find((id) => createRows.has(id)) ?? "");
-		pressedCreateRef.current = row !== undefined && pointed;
-		if (row) {
+		const created = next.includes(CREATE) ? creation : null;
+		pressedCreateRef.current = created !== null && pointed;
+		if (created) {
 			details.cancel();
-			runCreate(row);
+			runCreate(created);
 			return;
 		}
 		if (pointed || !needle) {
@@ -621,8 +705,8 @@ function EditableTokens({
 		if (next && rowRef.current && triggerRef.current) {
 			setAnchor(menuAnchor(rowRef.current, triggerRef.current, CHIP_ROW_INSET[variant]));
 			setQuery("");
+			setShownGroup(null);
 			setFailures([]);
-			setTallest(0);
 			setMounted(true);
 			onOpen?.();
 		}
@@ -643,7 +727,7 @@ function EditableTokens({
 			if (document.activeElement === inputRef.current) inputRef.current?.select();
 			return;
 		}
-		measureMenu();
+		measureList();
 		setQuery(next);
 	};
 
@@ -651,18 +735,22 @@ function EditableTokens({
 		event: React.KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void },
 	) => {
 		if (event.nativeEvent.isComposing || event.which === 229) return;
+		// With nothing typed, the arrow keys have no caret to move.
+		if (query === "" && stepGroup(event)) return;
 		if (event.key === "Enter" && highlightedRef.current === undefined) {
 			// With nothing highlighted, Base UI would close the menu.
 			event.preventDefault();
 			event.preventBaseUIHandler();
 			// A name that couldn't be created comes back without its row's highlight.
-			const failure = failures.find(({ name, returned }) => returned && name === needle);
-			const row = failure?.place && createRows.get(`${CREATE_ROWS}:${failure.place.id}`);
-			if (row) runCreate(row);
+			const failed = failures.some(
+				({ name, place, returned }) =>
+					returned && name === needle && place?.id === creation?.place.id,
+			);
+			if (failed && creation) runCreate(creation);
 			else if (isBeingAdded) clearSearch();
 			else if (needle && waiting && find) {
 				clearSearch();
-				add({ names: [needle] });
+				add({ names: [needle], group: shownGroup });
 			}
 		} else if (event.key === "Backspace" && query === "" && !event.repeat && pending.length === 0) {
 			const last = ids.at(-1);
@@ -891,120 +979,137 @@ function EditableTokens({
 						className="z-[100]"
 					>
 						<ComboboxPrimitive.Popup
-							ref={popupRef}
+							ref={keepMenuHeight}
 							aria-label={label}
 							data-emdash-token-menu=""
-							style={{ "--tallest": `${tallest}px` } as React.CSSProperties}
-							className={cn(
-								"flex max-h-(--available-height) data-[side=top]:min-h-[min(var(--tallest),var(--available-height))] w-72 max-w-(--available-width) flex-col overflow-hidden rounded-lg bg-kumo-base text-kumo-default shadow-lg ring ring-kumo-line outline-none",
-								animated &&
-									"origin-(--transform-origin) transition-[scale,opacity] duration-150 ease-emdash data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:data-starting-style:scale-100",
-							)}
+							className={cn(LAYER_MENU, "w-80", animated && LAYER_MENU_MOTION)}
 						>
-							<div className="relative shrink-0 border-b border-kumo-hairline">
+							{groups && (
+								<GroupFilter
+									label={t`Filter ${label}`}
+									groups={groups}
+									shown={shownGroup}
+									onShow={showGroup}
+									onKeyDown={onFilterKeyDown}
+								/>
+							)}
+							<div className={cn(LAYER_MENU_SEARCH, !cardOpen && LAYER_MENU_SEARCH_ALONE)}>
 								<Combobox.Input
 									ref={inputRef}
 									aria-label={addLabel}
 									placeholder={create?.length ? t`Search or create…` : t`Search…`}
 									enterKeyHint="done"
-									className="mt-0 h-10 rounded-none bg-transparent px-3 pe-9 text-[13px] leading-5 ring-0 first:mb-0 focus:ring-0 pointer-coarse:text-base"
+									className={cn(LAYER_MENU_INPUT, "mt-0 first:mb-0")}
 									onKeyDown={onInputKeyDown}
 									onFocus={onSearchFocus}
 									onPaste={onPaste}
 								/>
 								{waiting && (
-									<span className="pointer-events-none absolute inset-y-0 end-3 flex items-center">
+									<span className="pointer-events-none absolute end-3 top-0 flex h-10 items-center">
 										<Loader size={14} aria-hidden="true" />
 									</span>
 								)}
 							</div>
-							<div className="flex min-h-0 grow flex-col">
-								<ComboboxPrimitive.Empty className="empty:hidden">
-									{(waiting || settled) && (
-										<p
-											className="px-3 py-2.5 text-[13px] leading-5 text-pretty text-kumo-subtle"
-											style={waiting ? { minHeight: listHeight } : undefined}
+							{!cardOpen && (
+								<p className={cn(LAYER_MENU_BODY, LAYER_MENU_WORDS, LAYER_MENU_BODY_SPARE)}>
+									{settled && t`No matches`}
+								</p>
+							)}
+							<ComboboxPrimitive.Empty className={cn(LAYER_MENU_BODY, "shrink-0 empty:hidden")}>
+								{saysEmpty && (
+									<p
+										className={LAYER_MENU_WORDS}
+										style={waiting ? { minHeight: listHeight } : undefined}
+									>
+										{waiting
+											? t`Loading…`
+											: isBeingAdded
+												? t`Adding…`
+												: needle
+													? t`No matches`
+													: create?.length
+														? t`Type a name to create one`
+														: t`Nothing to choose from yet`}
+									</p>
+								)}
+							</ComboboxPrimitive.Empty>
+							<ComboboxPrimitive.List
+								aria-label={label}
+								className={cn(
+									"flex min-h-0 flex-col outline-none data-empty:hidden",
+									cardOpen && "grow",
+								)}
+							>
+								{optionGroups.length > 0 && (
+									<div className={LAYER_MENU_BODY}>
+										<div
+											ref={listRef}
+											// Browsers make a scrolling box a Tab stop, which would keep Tab from what follows it.
+											tabIndex={-1}
+											className={cn(LAYER_MENU_LIST, hasHeadings && "scroll-pt-8 pt-0")}
 										>
-											{waiting
-												? t`Loading…`
-												: isBeingAdded
-													? t`Adding…`
-													: needle
-														? t`No matches`
-														: create?.length
-															? t`Type a name to create one`
-															: t`Nothing to choose from yet`}
-										</p>
-									)}
-								</ComboboxPrimitive.Empty>
-								<Combobox.List
-									ref={listRef}
-									aria-label={label}
-									className={cn(
-										"emdash-auto-scrollbar max-h-70 scroll-py-1 p-1 data-empty:hidden",
-										hasHeadings && "scroll-pt-8 pt-0",
-									)}
-								>
-									{(group: RowGroup) => (
-										<ComboboxPrimitive.Group
-											key={group.id}
-											items={group.items}
-											className={cn(
-												group.id === CREATE_ROWS &&
-													"-mx-1 mt-1 border-t border-kumo-hairline px-1 pt-1 first:mt-0 first:border-t-0 first:pt-0",
-											)}
-										>
-											{group.label !== null && (
-												<Combobox.GroupLabel className="sticky top-0 z-10 mx-0 flex h-8 items-end bg-kumo-base px-2 py-0 pb-1 text-xs leading-4 font-medium">
-													<bdi className="truncate">{group.label}</bdi>
-												</Combobox.GroupLabel>
-											)}
-											<Combobox.Collection>
-												{(id: string) => {
-													const plan = createRows.get(id)?.plan;
-													const option = optionById.get(id);
-													if (!plan && !option) return null;
-													const hint = option?.hint ?? (needle ? option?.parent : undefined);
-													const slug =
-														option && sharedNames.has(rowName(option)) ? option.slug : undefined;
-													return (
-														<Combobox.Item
-															key={id}
-															value={id}
-															title={
-																plan?.label ??
-																[option?.label, hint, slug].filter(Boolean).join(" · ")
-															}
-															className={cn(
-																"mx-0 min-h-8 grid-cols-[minmax(0,1fr)_16px] items-center rounded px-2 py-1.5 text-[13px] leading-5 pointer-coarse:min-h-10",
-																// It never has a check mark, so its text takes that column too.
-																plan && "grid-cols-[minmax(0,1fr)]",
-															)}
-														>
-															{plan ? (
-																<CreateRow label={plan.label} />
-															) : (
-																option && (
-																	<OptionRow
+											{optionGroups.map((group) => (
+												<ComboboxPrimitive.Group key={group.id} items={group.items}>
+													{group.label !== null && (
+														<Combobox.GroupLabel className="sticky top-0 z-10 mx-0 flex h-8 items-end bg-kumo-base px-2 py-0 pb-1 text-xs leading-4 font-medium">
+															<bdi className="truncate">{group.label}</bdi>
+														</Combobox.GroupLabel>
+													)}
+													<Combobox.Collection>
+														{(id: string) => {
+															const option = optionById.get(id);
+															if (!option) return null;
+															const hint = option.hint ?? (needle ? option.parent : undefined);
+															const slug = sharedNames.has(rowName(option))
+																? option.slug
+																: undefined;
+															return (
+																<Combobox.Item
+																	key={id}
+																	value={id}
+																	title={[option.label, hint, slug].filter(Boolean).join(" · ")}
+																	className={LAYER_MENU_ITEM}
+																>
+																	<LayerMenuValue
 																		label={option.label}
 																		hint={hint}
 																		slug={slug}
 																		depth={needle ? 0 : option.depth}
 																		lead={leadOf(option)}
 																	/>
-																)
-															)}
-														</Combobox.Item>
-													);
-												}}
-											</Combobox.Collection>
-										</ComboboxPrimitive.Group>
-									)}
-								</Combobox.List>
-							</div>
+																</Combobox.Item>
+															);
+														}}
+													</Combobox.Collection>
+												</ComboboxPrimitive.Group>
+											))}
+										</div>
+									</div>
+								)}
+								{createGroup && creation && (
+									<ComboboxPrimitive.Group items={createGroup.items} className="shrink-0">
+										<ComboboxPrimitive.Item
+											value={CREATE}
+											title={creation.plan.label}
+											className={cn(
+												LAYER_MENU_ACTION,
+												"cursor-pointer select-none data-highlighted:bg-kumo-fill/50",
+											)}
+										>
+											<span className="line-clamp-2 min-w-0 wrap-anywhere">
+												<bdi>{creation.plan.label}</bdi>
+											</span>
+											<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
+										</ComboboxPrimitive.Item>
+									</ComboboxPrimitive.Group>
+								)}
+							</ComboboxPrimitive.List>
 							{failures.length > 0 && (
-								<MenuNote role="alert" tone="error">
-									<span className="flex max-h-24 min-w-0 flex-1 flex-col gap-1 overflow-y-auto">
+								<LayerMenuNote role="alert" tone="error">
+									<span
+										tabIndex={-1}
+										className="flex max-h-24 min-w-0 flex-1 flex-col gap-1 overflow-y-auto"
+									>
 										{failures.map(({ key, name, detail }) => (
 											<span key={key}>
 												{t`Couldn’t add “${name}”`}
@@ -1012,28 +1117,37 @@ function EditableTokens({
 											</span>
 										))}
 									</span>
-								</MenuNote>
+								</LayerMenuNote>
 							)}
 							{search?.status === "error" && (
-								<MenuNote role="alert" tone="error">
+								<LayerMenuNote role="alert" tone="error">
 									<span className="flex-1">{t`Couldn’t search`}</span>
 									<Button size="xs" variant="secondary" onClick={search.onRetry}>
 										{t`Retry`}
 									</Button>
-								</MenuNote>
+								</LayerMenuNote>
 							)}
 							{truncated && (
-								<MenuNote>
+								<LayerMenuNote>
 									{needle ? t`Keep typing to narrow the list` : t`Type to find more`}
-								</MenuNote>
+								</LayerMenuNote>
 							)}
-							{footer != null && (
-								<div
-									className="shrink-0 border-t border-kumo-hairline p-1"
-									onClick={() => setOpen(false)}
+							{link && (
+								<Button
+									variant="ghost"
+									className={cn(LAYER_MENU_ACTION, "hover:bg-kumo-fill/50")}
+									onClick={() => {
+										link.onClick();
+										setOpen(false);
+									}}
 								>
-									{footer}
-								</div>
+									<span className="truncate">{link.label}</span>
+									<CaretRight
+										// The menu can read the other way from the page around it.
+										className={cn(LAYER_MENU_ACTION_ICON, "[&:dir(rtl)]:-scale-x-100")}
+										aria-hidden="true"
+									/>
+								</Button>
 							)}
 						</ComboboxPrimitive.Popup>
 					</ComboboxPrimitive.Positioner>
@@ -1046,77 +1160,61 @@ function EditableTokens({
 	);
 }
 
-function OptionRow({
+/** Shows every group or one of them. The arrow keys move along it and show what they reach. */
+function GroupFilter({
 	label,
-	hint,
-	slug,
-	depth,
-	lead,
+	groups,
+	shown,
+	onShow,
+	onKeyDown,
 }: {
 	label: string;
-	hint?: string;
-	slug?: string;
-	depth?: number;
-	lead: React.ReactNode;
+	groups: readonly TokenGroup[];
+	shown: string | null;
+	onShow: (group: string | null) => void;
+	onKeyDown: (event: React.KeyboardEvent) => void;
 }) {
-	return (
-		<span
-			className="flex min-w-0 items-start gap-2"
-			style={depth ? { paddingInlineStart: `${depth}rem` } : undefined}
-		>
-			{lead != null && <span className="flex h-5 shrink-0 items-center">{lead}</span>}
-			<span className="min-w-0 wrap-anywhere">
-				<span className="line-clamp-2">
-					<bdi>{label}</bdi>
-					{hint && (
-						<span className="text-kumo-subtle">
-							<span aria-hidden="true"> · </span>
-							<bdi>{hint}</bdi>
-						</span>
-					)}
-				</span>
-				{slug && (
-					<span className="block text-xs leading-4 text-kumo-subtle">
-						<bdi>{slug}</bdi>
-					</span>
-				)}
-			</span>
-		</span>
-	);
-}
-
-function CreateRow({ label }: { label: string }) {
-	return (
-		<span className="flex min-w-0 items-start gap-2">
-			<span className="flex h-5 shrink-0 items-center">
-				<Plus className="size-3.5" aria-hidden="true" />
-			</span>
-			<span className="line-clamp-2 min-w-0 wrap-anywhere">
-				<bdi>{label}</bdi>
-			</span>
-		</span>
-	);
-}
-
-function MenuNote({
-	tone,
-	role,
-	children,
-}: {
-	tone?: "error";
-	role?: "alert";
-	children: React.ReactNode;
-}) {
+	const { t } = useLingui();
+	const rowRef = React.useRef<HTMLDivElement>(null);
+	React.useLayoutEffect(() => {
+		const row = rowRef.current;
+		const current = row?.querySelector<HTMLElement>('[aria-checked="true"]');
+		if (row?.contains(document.activeElement)) current?.focus();
+		current?.scrollIntoView({ block: "nearest", inline: "center" });
+	}, [shown]);
 	return (
 		<div
-			role={role}
-			className={cn(
-				"flex shrink-0 items-center gap-2 border-t border-kumo-hairline px-3 py-2 text-xs leading-4 text-pretty wrap-anywhere",
-				tone === "error" ? "text-kumo-danger" : "text-kumo-subtle",
-			)}
+			ref={rowRef}
+			role="radiogroup"
+			aria-label={label}
+			className="emdash-menu-groups flex shrink-0 gap-0.5 overflow-x-auto overscroll-contain px-1.25 pt-0.5 pb-1.5"
+			onKeyDown={onKeyDown}
 		>
-			{tone === "error" && <WarningCircle className="size-3.5 shrink-0" aria-hidden="true" />}
-			{children}
+			{[{ id: null, label: t`All` }, ...groups].map((group) => {
+				const checked = group.id === shown;
+				return (
+					<Button
+						key={group.id ?? ""}
+						role="radio"
+						aria-checked={checked}
+						tabIndex={checked ? 0 : -1}
+						variant="ghost"
+						size="xs"
+						title={group.label}
+						className={cn(
+							"h-6 max-w-40 shrink-0 rounded-md px-2 text-xs font-medium pointer-coarse:h-9",
+							checked
+								? "bg-kumo-fill text-kumo-default hover:bg-kumo-fill"
+								: "text-kumo-subtle hover:bg-kumo-fill/50 hover:text-kumo-default",
+						)}
+						// The search keeps the focus, and with it a phone's keyboard.
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={() => onShow(group.id)}
+					>
+						<bdi className="truncate">{group.label}</bdi>
+					</Button>
+				);
+			})}
 		</div>
 	);
 }

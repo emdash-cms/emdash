@@ -1,4 +1,3 @@
-import { Button } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
@@ -147,16 +146,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 				readOnly={!canEdit}
 				create={create}
 				onChange={change}
-				footer={
-					<Button
-						variant="ghost"
-						size="sm"
-						className="h-8 w-full justify-start rounded px-2 text-[13px] font-normal text-kumo-subtle hover:text-kumo-default"
-						onClick={onOpenSettings}
-					>
-						{t`Roles and profiles`}
-					</Button>
-				}
+				link={{ label: t`Roles and profiles`, onClick: onOpenSettings }}
 			/>
 			{onQuickCreate && canEdit && (
 				<BylineFormDialog

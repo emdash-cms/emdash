@@ -21,6 +21,8 @@ interface Pending {
 	readonly name: string;
 	/** Where it's created. Without one, it's looked up first. */
 	readonly place: TokenCreate | undefined;
+	/** The only group to look it up in, or null for all of them. */
+	readonly group: string | null;
 	/** Taken back before it arrived. */
 	dropped: boolean;
 	/** The new value's id, once it exists. */
@@ -38,9 +40,11 @@ type Step = (Change | Pending)[];
 export interface TokenAddition {
 	/** Values to choose. */
 	ids?: readonly string[];
-	/** Names to create in `place`, or to look up when there is none. */
+	/** Names to create in `place`, or to look up in `group` when there is none. */
 	names?: readonly string[];
 	place?: TokenCreate;
+	/** By `TokenGroup.id`, or null for every group. */
+	group?: string | null;
 }
 
 /** Puts `id` in `list` beside the neighbour it has in `like`: the one before it, if that's there. */
@@ -77,7 +81,10 @@ export interface TokenChangesOptions {
 	 * What a name turns out to add, which only counts while `wanted` still says so: Undo can take it
 	 * back meanwhile. It rejects with why it can't be told, as a failure to add it.
 	 */
-	lookUp: (name: string, wanted: () => boolean) => Promise<TokenAddition>;
+	lookUp: (
+		pending: Readonly<Pick<Pending, "name" | "group">>,
+		wanted: () => boolean,
+	) => Promise<TokenAddition>;
 	/** After a change made here shows. */
 	onChanged: (change: { added: string[]; removed: string[] }) => void;
 	/** After a change made elsewhere shows, such as a failed save that took one back. */
@@ -190,7 +197,7 @@ export function useTokenChanges({
 
 	/** Starts an addition and returns the step it is. It takes the place of `found`, whose lookup it answers. */
 	const begin = useStableCallback(
-		({ ids: more = [], names = [], place }: TokenAddition, found?: Pending): Step => {
+		({ ids: more = [], names = [], place, group = null }: TokenAddition, found?: Pending): Step => {
 			const missing = more.filter((id) => !ids.includes(id));
 			const made = missing.length > 0 ? choose([...ids, ...missing]) : null;
 			const running = runningRef.current;
@@ -206,7 +213,7 @@ export function useTokenChanges({
 					return running;
 				}
 				const key = index === 0 && found ? found.key : ++lastKeyRef.current;
-				return { key, name, place, dropped: false };
+				return { key, name, place, group, dropped: false };
 			});
 			const queued = entries.filter((entry) => entry !== running);
 			if (found) {
@@ -247,7 +254,7 @@ export function useTokenChanges({
 					});
 				} else {
 					// oxlint-disable-next-line no-await-in-loop -- one at a time
-					const addition = await answerTo(entry.name, () => !entry.dropped);
+					const addition = await answerTo(entry, () => !entry.dropped);
 					// The next name adds to what this one leaves, so that has to show first.
 					if (!entry.dropped)
 						settle(

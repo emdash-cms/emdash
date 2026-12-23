@@ -776,16 +776,17 @@ describe("HeaderTerms", () => {
 			).toHaveLength(1);
 		});
 
-		it("says where each new term goes, flat taxonomies first", async () => {
+		it("says where a new term goes, the flat taxonomy unless another one is shown", async () => {
 			const server = serve(site);
 			const screen = await render(<Editor />);
 			const input = await openMenu(screen, "Add category or tag");
 			await expect.element(screen.getByRole("option", { name: "Beta" })).toBeInTheDocument();
 			await input.fill("Paris");
-			const options = screen.getByRole("option");
-			await expect.element(options.first()).toHaveAccessibleName("Create “Paris” in Tags");
-			await expect.element(options.nth(1)).toHaveAccessibleName("Create “Paris” in Categories");
-			await options.nth(1).click();
+			const create = screen.getByRole("option", { name: "Create “Paris”" });
+			await expect.element(create).toHaveAccessibleName("Create “Paris” in Tags");
+			await screen.getByRole("radio", { name: "Categories" }).click();
+			await expect.element(create).toHaveAccessibleName("Create “Paris” in Categories");
+			await create.click();
 			await vi.waitFor(() =>
 				expect(server.assigned.category?.map(({ label }) => label)).toEqual(["Paris"]),
 			);
@@ -794,10 +795,12 @@ describe("HeaderTerms", () => {
 			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Paris"]));
 			// A name one taxonomy has can still be new to the other.
 			await input.fill("Travel");
+			await expect.element(screen.getByRole("option", { name: "Travel" })).toBeInTheDocument();
+			expect(screen.getByRole("option", { name: /^Create/ }).query()).toBeNull();
+			await screen.getByRole("radio", { name: "Tags" }).click();
 			await expect
 				.element(screen.getByRole("option", { name: "Create “Travel” in Tags" }))
 				.toBeInTheDocument();
-			expect(screen.getByRole("option", { name: /^Create.*Categories$/ }).query()).toBeNull();
 		});
 
 		it("doesn't create a name in the next taxonomy while the first is still creating it", async () => {

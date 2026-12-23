@@ -34,6 +34,10 @@ const box = () => document.querySelector<HTMLElement>("[data-testid=box]")!;
 const chips = () => [...document.querySelectorAll<HTMLElement>("[data-token-id]")];
 const add = () => document.querySelector<HTMLElement>("[data-testid=box] [role=combobox]")!;
 const middle = ({ top, height }: DOMRect) => top + height / 2;
+const CROWD = Array.from({ length: 30 }, (_, index) => ({
+	id: `${index}`,
+	label: `Person ${index}`,
+}));
 
 /** The widths at which [+] leaves the last chip's line, or doesn't fit the box. */
 function widthsApart(): number[] {
@@ -194,13 +198,7 @@ describe("the menu on a phone", () => {
 			await page.viewport(390, 800);
 			await render(
 				<div style={{ paddingTop: top }}>
-					<Row
-						options={Array.from({ length: 30 }, (_, index) => ({
-							id: `${index}`,
-							label: `Person ${index}`,
-						}))}
-						footer={<button type="button">Roles and profiles</button>}
-					/>
+					<Row options={CROWD} link={{ label: "Roles and profiles", onClick: () => {} }} />
 				</div>,
 				{ wrapper: Toasty },
 			);
@@ -214,8 +212,62 @@ describe("the menu on a phone", () => {
 					return menu.top >= 0 && menu.bottom <= 400 && menu.height > 150;
 				})
 				.toBe(true);
-			const list = page.getByRole("listbox").element();
-			expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+			const row = page.getByRole("option", { name: "Person 29" }).element();
+			row.scrollIntoView({ block: "nearest" });
+			expect(row.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+				last.element().getBoundingClientRect().top,
+			);
+			expect(last.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
 		},
 	);
+});
+
+it("goes from the search to what's under a long list with Tab", async () => {
+	const link = { label: "Roles and profiles", onClick: () => {} };
+	await render(<Row options={CROWD} link={link} />, { wrapper: Toasty });
+	add().click();
+	await expect.element(page.getByRole("dialog").getByRole("combobox")).toHaveFocus();
+	await userEvent.keyboard("{Tab}");
+	await expect.element(page.getByRole("button", { name: "Roles and profiles" })).toHaveFocus();
+});
+
+describe("the menu above its button", () => {
+	it("keeps the search where it is while the list changes", async () => {
+		const names = (name: string) => ({ label: `Create “${name}”`, names: [name] });
+		await render(
+			<div style={{ paddingTop: 640 }}>
+				<Row
+					options={CROWD.map((person, index) => ({ ...person, group: index % 9 ? "all" : "few" }))}
+					groups={[
+						{ id: "all", label: "Everyone" },
+						{ id: "few", label: "A few" },
+					]}
+					create={[{ id: "all", plan: names, create: () => {} }]}
+				/>
+			</div>,
+			{ wrapper: Toasty },
+		);
+		add().click();
+		const search = page.getByRole("dialog").getByRole("combobox");
+		await expect.element(search).toHaveFocus();
+		const top = () => Math.round(search.element().getBoundingClientRect().top);
+		const before = top();
+		expect(before).toBeLessThan(add().getBoundingClientRect().top - 200);
+
+		for (const [text, first] of [
+			["Person 1", "Person 1"],
+			["Person 12", "Person 12"],
+			["Nobody", "Create “Nobody”"],
+		] as const) {
+			await search.fill(text);
+			await expect.element(page.getByRole("option").first()).toHaveTextContent(first);
+			await new Promise(requestAnimationFrame);
+			expect(top(), text).toBe(before);
+		}
+		await search.fill("");
+		await page.getByRole("radio", { name: "A few" }).click();
+		await expect.poll(() => page.getByRole("option").elements().length).toBe(4);
+		await new Promise(requestAnimationFrame);
+		expect(top()).toBe(before);
+	});
 });
