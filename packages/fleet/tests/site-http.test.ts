@@ -32,7 +32,8 @@ describe("isHeaderValue", () => {
 		const site = await serve((_request, response) => response.end("{}"));
 		const sent = async (value: string) => {
 			try {
-				await fetch(site.url, { headers: { "X-Value": value } });
+				const response = await fetch(site.url, { headers: { "X-Value": value } });
+				await response.text();
 				return true;
 			} catch {
 				return false;
@@ -40,7 +41,9 @@ describe("isHeaderValue", () => {
 		};
 		const values = Array.from({ length: 257 }, (_, code) => `a${String.fromCharCode(code)}b`);
 
-		const taken = await Promise.all(values.map(sent));
+		const taken: boolean[] = [];
+		// oxlint-disable-next-line no-await-in-loop -- the server refuses connections when all come at once
+		for (const value of values) taken.push(await sent(value));
 
 		expect(values.map(isHeaderValue)).toEqual(taken);
 	});
