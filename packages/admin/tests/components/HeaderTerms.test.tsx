@@ -818,6 +818,26 @@ describe("HeaderTerms", () => {
 			expect(shownInHeader()).toEqual(["Paris"]);
 		});
 
+		it("still says which taxonomy a name couldn't be added to once the other one has it", async () => {
+			const server = serve(site);
+			const answer = Promise.withResolvers<void>();
+			server.beforeCreate = () => (server.requested.length === 1 ? answer.promise : undefined);
+			const screen = await render(<Editor panel={false} />);
+			const input = await openMenu(screen, "Add category or tag");
+			for (const place of ["Tags", "Categories"]) {
+				await screen.getByRole("radio", { name: place }).click();
+				await input.fill("Paris");
+				await screen.getByRole("option", { name: `Create “Paris” in ${place}` }).click();
+			}
+			await userEvent.keyboard("Oslo");
+			answer.reject(new Error("No room"));
+
+			await vi.waitFor(() => expect(chips(screen, "header")).toEqual(["Paris"]));
+			await expect
+				.element(screen.getByRole("alert"))
+				.toHaveTextContent("Couldn’t add “Paris” to TagsNo room");
+		});
+
 		it("keeps a new term apart from one with the same name in the other taxonomy", async () => {
 			const travel = { ...term("Travel"), id: "category_travel" };
 			const server = serve({ ...site, terms: { ...site.terms, category: [travel] } });

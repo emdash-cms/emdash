@@ -164,6 +164,7 @@ export function BylineCreditsEditor({
 	const highlightedRow = activeRow ?? (searchEnabled ? 0 : null);
 	const rowProps = (index: number) => ({
 		"data-chooser-row": index,
+		"data-highlighted": highlightedRow === index || undefined,
 		onFocus: () => setActiveRow(index),
 		onMouseMove: onRowMouseMove(() => setActiveRow(index)),
 	});
@@ -368,7 +369,6 @@ export function BylineCreditsEditor({
 													className={cn(
 														LAYER_MENU_ITEM,
 														"h-auto w-full grid-cols-[minmax(0,1fr)] font-normal hover:bg-transparent focus-visible:ring-inset",
-														highlightedRow === index && "bg-kumo-tint hover:bg-kumo-tint",
 													)}
 													aria-label={t`Add ${byline.displayName}`}
 													onClick={() => addByline(byline)}
@@ -397,12 +397,7 @@ export function BylineCreditsEditor({
 									{...rowProps(availableResults.length)}
 									type="button"
 									variant="ghost"
-									className={cn(
-										LAYER_MENU_ACTION,
-										"hover:bg-transparent",
-										highlightedRow === availableResults.length &&
-											"bg-kumo-fill/50 hover:bg-kumo-fill/50",
-									)}
+									className={cn(LAYER_MENU_ACTION, "hover:bg-transparent")}
 									aria-label={t`Create ${bylineSearch.query}`}
 									onClick={openCreate}
 								>

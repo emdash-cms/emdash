@@ -421,7 +421,9 @@ describe("BylineCreditsEditor", () => {
 		await expect.element(screen.getByLabelText("Search bylines")).toHaveFocus();
 		await userEvent.keyboard("{ArrowDown}");
 		await expect.element(screen.getByRole("button", { name: "Add Mina Patel" })).toHaveFocus();
-		await screen.getByRole("button", { name: "Add Minna Virtanen" }).hover();
+		const minnasRow = screen.getByRole("button", { name: "Add Minna Virtanen" });
+		await minnasRow.hover();
+		await expect.element(minnasRow).toHaveAttribute("data-highlighted");
 		await userEvent.keyboard("{Enter}");
 		await expect
 			.element(screen.getByRole("button", { name: "More actions for Minna Virtanen" }))

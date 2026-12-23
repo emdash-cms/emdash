@@ -218,6 +218,11 @@ function inGroup(options: readonly TokenOption[], id: string | null): readonly T
 	return id === null ? options : options.filter(({ group }) => group === id);
 }
 
+/** Whether a value can be in both of these groups. Null is any group. */
+function groupsMeet(one: string | null, other: string | null): boolean {
+	return one === null || other === null || one === other;
+}
+
 /** What a row looks like in the list. Rows that share one need their slugs. */
 function rowName({ group, parent, label }: TokenOption): string {
 	return JSON.stringify([group, parent, label]);
@@ -319,6 +324,7 @@ interface Creation {
 }
 
 interface AddFailure extends PendingToken {
+	title: string;
 	detail: string;
 	/** Its name is back in the search. */
 	returned: boolean;
@@ -387,8 +393,10 @@ function EditableTokens({
 		const key = row === "create" && creation ? "ArrowUp" : "ArrowDown";
 		inputRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 		steeredRef.current = false;
+		answeredRef.current = false;
 	};
-	const keepQueryRef = React.useRef(false);
+	/** Whether a click has answered the query, which then stays until the next letter. */
+	const answeredRef = React.useRef(false);
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
 	openRef.current = open;
@@ -412,11 +420,15 @@ function EditableTokens({
 
 	const list = (names: readonly string[]) =>
 		new Intl.ListFormat(i18n.locale, { type: "conjunction" }).format(names);
-	/** Stops saying that `names` couldn't be added, now that they're asked for again or here. */
-	const forgetFailures = (names: readonly string[]) =>
+	/** Stops saying that these couldn't be added, now that they're asked for again or here. */
+	const forgetFailures = (again: readonly Pick<PendingToken, "name" | "group">[]) =>
 		setFailures((shown) => {
 			const left = shown.filter(
-				({ name }) => !names.some((again) => termExactMatches({ label: name }, again)),
+				(failure) =>
+					!again.some(
+						({ name, group }) =>
+							termExactMatches({ label: failure.name }, name) && groupsMeet(failure.group, group),
+					),
 			);
 			return left.length === shown.length ? shown : left;
 		});
@@ -431,9 +443,9 @@ function EditableTokens({
 			return wanted() ? additionFor(name, inGroup(found, group), group) : {};
 		},
 		onChanged: ({ added, removed }) => {
-			const names = list(added.length > 0 ? added : removed);
+			const names = list(added.length > 0 ? added.map((token) => token.label) : removed);
 			setMessage(added.length > 0 ? t`Added ${names}` : t`Removed ${names}`);
-			forgetFailures(added);
+			forgetFailures(added.map((token) => ({ name: token.label, group: token.group ?? null })));
 		},
 		onChangedElsewhere: () => setMessage(""),
 		onMoved: (id, order) => {
@@ -442,15 +454,16 @@ function EditableTokens({
 			const total = order.length;
 			setMessage(t`Moved ${name} to position ${position} of ${total}`);
 		},
-		onAdding: (added) => {
-			const names = list(added);
+		onAdding: (entries) => {
+			const names = list(entries.map(({ name }) => name));
 			setMessage(t`Adding ${names}`);
-			forgetFailures(added);
+			forgetFailures(entries);
 		},
 		onAddFailed: ({ key, name, place, group }, error) => {
 			let detail = error instanceof Error ? error.message : "";
 			if (isConnectionError(error)) detail = t`Check your connection.`;
-			const title = t`Couldn’t add “${name}”`;
+			const where = groups?.find(({ id }) => id === group)?.label;
+			const title = where ? t`Couldn’t add “${name}” to ${where}` : t`Couldn’t add “${name}”`;
 			const input = openRef.current ? inputRef.current : null;
 			if (!input) {
 				toasts.add({ title, description: detail || undefined, variant: "error" });
@@ -466,7 +479,7 @@ function EditableTokens({
 				return;
 			}
 			measureList();
-			setFailures((shown) => [...shown, { key, name, place, group, detail, returned }]);
+			setFailures((shown) => [...shown, { key, name, place, group, title, detail, returned }]);
 			if (!returned) return;
 			if (place && placeIn(shownGroup)?.id !== place.id) setShownGroup(place.id);
 			setQuery(name);
@@ -506,9 +519,7 @@ function EditableTokens({
 	const settled = !waiting && search?.status !== "error";
 	/** The query is on its way already, to the group shown if there's only one. */
 	const isBeingAdded = pending.some(
-		({ name, place, group }) =>
-			termExactMatches({ label: name }, needle) &&
-			(shownGroup === null || [null, shownGroup].includes(place?.id ?? group)),
+		({ name, group }) => termExactMatches({ label: name }, needle) && groupsMeet(group, shownGroup),
 	);
 	const placeIn = (group: string | null) =>
 		group === null ? create?.[0] : create?.find(({ id }) => id === group);
@@ -694,7 +705,7 @@ function EditableTokens({
 		}
 		if (pointed || !needle) {
 			// The row under the pointer stays there, so the next click lands on what it aims at.
-			keepQueryRef.current = pointed;
+			answeredRef.current = pointed;
 			change(next);
 			return;
 		}
@@ -725,12 +736,11 @@ function EditableTokens({
 
 	const changeQuery = (next: string, details: { reason: string; cancel: () => void }) => {
 		if (details.reason === "input-change") {
-			keepQueryRef.current = false;
+			answeredRef.current = false;
 			setFailures((shown) =>
 				shown.some(({ returned }) => returned) ? shown.filter(({ returned }) => !returned) : shown,
 			);
-		} else if (keepQueryRef.current && openRef.current) {
-			keepQueryRef.current = false;
+		} else if (answeredRef.current && openRef.current) {
 			details.cancel();
 			// Typing again starts a new search.
 			if (document.activeElement === inputRef.current) inputRef.current?.select();
@@ -738,6 +748,11 @@ function EditableTokens({
 		}
 		measureList();
 		setQuery(next);
+	};
+
+	/** For a row the pointer leaves: Enter still picks it, if what was typed hasn't had an answer. */
+	const keepHighlight = (event: { preventBaseUIHandler: () => void }) => {
+		if (needle && !answeredRef.current) event.preventBaseUIHandler();
 	};
 
 	const onInputKeyDown = (
@@ -1062,7 +1077,12 @@ function EditableTokens({
 																? option.slug
 																: undefined;
 															return (
-																<Combobox.Item key={id} value={id} className={LAYER_MENU_ITEM}>
+																<Combobox.Item
+																	key={id}
+																	value={id}
+																	className={LAYER_MENU_ITEM}
+																	onPointerLeave={keepHighlight}
+																>
 																	<LayerMenuValue
 																		label={option.label}
 																		hint={hint}
@@ -1084,10 +1104,8 @@ function EditableTokens({
 										<ComboboxPrimitive.Item
 											value={CREATE}
 											title={creation.plan.label}
-											className={cn(
-												LAYER_MENU_ACTION,
-												"cursor-pointer select-none data-highlighted:bg-kumo-fill/50",
-											)}
+											className={cn(LAYER_MENU_ACTION, "cursor-pointer select-none")}
+											onPointerLeave={keepHighlight}
 										>
 											<span className="line-clamp-2 min-w-0 wrap-anywhere">
 												<bdi>{creation.plan.label}</bdi>
@@ -1103,9 +1121,9 @@ function EditableTokens({
 										tabIndex={-1}
 										className="flex max-h-24 min-w-0 flex-1 flex-col gap-1 overflow-y-auto"
 									>
-										{failures.map(({ key, name, detail }) => (
+										{failures.map(({ key, title, detail }) => (
 											<span key={key}>
-												{t`Couldn’t add “${name}”`}
+												{title}
 												{detail && <span className="block text-kumo-subtle">{detail}</span>}
 											</span>
 										))}
@@ -1196,7 +1214,7 @@ function GroupFilter({
 						className={cn(
 							"h-6 max-w-40 shrink-0 rounded-md px-2 text-xs font-medium pointer-coarse:h-9",
 							checked
-								? "bg-kumo-fill text-kumo-default hover:bg-kumo-fill"
+								? "bg-kumo-fill text-kumo-default hover:bg-kumo-fill forced-colors:underline"
 								: "text-kumo-subtle hover:bg-kumo-fill/50 hover:text-kumo-default",
 						)}
 						// The search keeps the focus, and with it a phone's keyboard.

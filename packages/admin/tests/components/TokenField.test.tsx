@@ -226,6 +226,38 @@ describe("TokenField", () => {
 		await expect.poll(chipLabels).toEqual([]);
 	});
 
+	it("picks the row the pointer was on last with Enter, once it has left the list", async () => {
+		const create = vi.fn(async () => {});
+		const screen = await render(<Field create={creating(create)} />);
+		await openMenu(screen);
+		await userEvent.keyboard("a");
+		await screen.getByRole("option", { name: "Banana" }).hover();
+		await searchInput(screen).hover();
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana"]);
+
+		await userEvent.keyboard("a");
+		await screen.getByRole("option", { name: "Create “a”" }).hover();
+		await searchInput(screen).hover();
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(() => create.mock.calls.length).toBe(1);
+	});
+
+	it("changes nothing with Enter once the pointer has left, after a click or with nothing typed", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
+		await screen.getByRole("option", { name: "Banana" }).hover();
+		await searchInput(screen).hover();
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual([]);
+
+		await userEvent.keyboard("a");
+		await screen.getByRole("option", { name: "Banana" }).click();
+		await searchInput(screen).hover();
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual(["Banana"]);
+	});
+
 	it("leads with the group that has the best match, and shows a child's parent", async () => {
 		const screen = await render(
 			<Field
@@ -331,6 +363,19 @@ describe("TokenField", () => {
 			await expect
 				.element(group.getByRole("option", { name: "Lyon" }))
 				.toHaveAttribute("aria-selected", "true");
+		});
+
+		it("still picks in the one it changes to with Enter, after a click in the other", async () => {
+			const screen = await render(<Field {...props} />);
+			await openMenu(screen);
+			await show(screen, "Tags");
+			await userEvent.keyboard("ly");
+			await screen.getByRole("option", { name: "Lyon" }).click();
+			await show(screen, "Places");
+			await screen.getByRole("option", { name: "Lyon" }).hover();
+			await searchInput(screen).hover();
+			await userEvent.keyboard("{Enter}");
+			await expect.poll(chipLabels).toEqual(["Lyon", "Lyon"]);
 		});
 
 		it("gives the search what's typed on the filter", async () => {

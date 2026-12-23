@@ -410,12 +410,12 @@ function TaxonomyTermPicker({
 										ref={(node) => {
 											optionRefs.current[index] = node;
 										}}
+										data-highlighted={activeIndex === index || undefined}
 										checked={selectedIds.has(option.term.id)}
 										onCheckedChange={() => toggleTerm(option.term)}
 										className={cn(
 											LAYER_MENU_ITEM,
 											"cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
-											activeIndex === index && "bg-kumo-tint",
 										)}
 										onMouseMove={onRowMouseMove(() => setActiveIndex(index))}
 										onFocus={() => setActiveIndex(index)}
@@ -443,11 +443,8 @@ function TaxonomyTermPicker({
 							<Button
 								type="button"
 								variant="ghost"
-								className={cn(
-									LAYER_MENU_ACTION,
-									"hover:bg-kumo-fill/50",
-									createsOnEnter && "bg-kumo-fill/50",
-								)}
+								data-highlighted={createsOnEnter || undefined}
+								className={cn(LAYER_MENU_ACTION, "hover:bg-kumo-fill/50")}
 								disabled={isCreating}
 								onClick={handleCreate}
 							>

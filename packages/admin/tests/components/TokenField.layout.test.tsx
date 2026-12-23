@@ -3,7 +3,7 @@
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { cdp, page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { TokenField, type TokenFieldProps } from "../../src/components/editor-layout/TokenField.js";
@@ -229,6 +229,28 @@ it("goes from the search to what's under a long list with Tab", async () => {
 	await expect.element(page.getByRole("dialog").getByRole("combobox")).toHaveFocus();
 	await userEvent.keyboard("{Tab}");
 	await expect.element(page.getByRole("button", { name: "Roles and profiles" })).toHaveFocus();
+});
+
+it("outlines the highlighted row in forced colors, where tints aren't drawn", async () => {
+	await cdp().send("Emulation.setEmulatedMedia", {
+		features: [{ name: "forced-colors", value: "active" }],
+	});
+	try {
+		await render(<Row options={CROWD} />, { wrapper: Toasty });
+		add().click();
+		await page.getByRole("dialog").getByRole("combobox").fill("Person 1");
+		const outlined = () =>
+			page
+				.getByRole("option")
+				.elements()
+				.filter((row) => getComputedStyle(row).outlineStyle !== "none")
+				.map((row) => row.textContent);
+		await expect.poll(outlined).toEqual(["Person 1"]);
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.poll(outlined).toEqual(["Person 10"]);
+	} finally {
+		await cdp().send("Emulation.setEmulatedMedia", { features: [] });
+	}
 });
 
 describe("the menu above its button", () => {

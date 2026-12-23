@@ -21,7 +21,7 @@ interface Pending {
 	readonly name: string;
 	/** Where it's created. Without one, it's looked up first. */
 	readonly place: TokenCreate | undefined;
-	/** The only group to look it up in, or null for all of them. */
+	/** The only group it's for, or null for all of them. */
 	readonly group: string | null;
 	/** Taken back before it arrived. */
 	dropped: boolean;
@@ -70,8 +70,6 @@ function sameIds(a: readonly string[], b: readonly string[]): boolean {
 	return a.length === b.length && a.every((id, index) => id === b[index]);
 }
 
-const labelsOf = (tokens: readonly TokenOption[]) => tokens.map((token) => token.label);
-
 export interface TokenChangesOptions {
 	tokens: readonly TokenOption[];
 	/** Values shown before the first one is chosen, which it joins. */
@@ -85,12 +83,12 @@ export interface TokenChangesOptions {
 		pending: Readonly<Pick<Pending, "name" | "group">>,
 		wanted: () => boolean,
 	) => Promise<TokenAddition>;
-	/** After a change made here shows. */
-	onChanged: (change: { added: string[]; removed: string[] }) => void;
+	/** After a change made here shows, with the names of what it removed. */
+	onChanged: (change: { added: readonly TokenOption[]; removed: readonly string[] }) => void;
 	/** After a change made elsewhere shows, such as a failed save that took one back. */
 	onChangedElsewhere: () => void;
 	onMoved: (id: string, ids: readonly string[]) => void;
-	onAdding: (names: string[]) => void;
+	onAdding: (entries: readonly PendingToken[]) => void;
 	onAddFailed: (pending: PendingToken, error: unknown) => void;
 }
 
@@ -165,8 +163,8 @@ export function useTokenChanges({
 			return;
 		}
 		onChanged({
-			added: labelsOf(added),
-			removed: [...labelsOf(removed), ...(local?.dropped ?? [])],
+			added,
+			removed: [...removed.map(({ label }) => label), ...(local?.dropped ?? [])],
 		});
 	});
 
@@ -213,7 +211,7 @@ export function useTokenChanges({
 					return running;
 				}
 				const key = index === 0 && found ? found.key : ++lastKeyRef.current;
-				return { key, name, place, group, dropped: false };
+				return { key, name, place, group: place?.id ?? group, dropped: false };
 			});
 			const queued = entries.filter((entry) => entry !== running);
 			if (found) {
@@ -273,8 +271,10 @@ export function useTokenChanges({
 
 	/** Adds values as one step. */
 	const add = useStableCallback((addition: TokenAddition) => {
-		record(begin(addition));
-		if (addition.names?.length) onAdding([...addition.names]);
+		const parts = begin(addition);
+		record(parts);
+		const entries = parts.filter((part) => "key" in part);
+		if (entries.length > 0) onAdding(entries);
 		void run();
 	});
 
@@ -298,13 +298,13 @@ export function useTokenChanges({
 		const { done, undone } = historyRef.current;
 		const [source, target] = undo ? [done, undone] : [undone, done];
 		for (let parts = source.pop(); parts; parts = source.pop()) {
-			const names: string[] = [];
+			const entries: Pending[] = [];
 			const changes: Change[] = [];
 			for (const part of parts) {
 				if (!("key" in part)) changes.push(part);
 				else if (part.change) changes.push(part.change);
 				else if (undo || part.id === undefined) {
-					if (toggle(part, undo)) names.push(part.name);
+					if (toggle(part, undo)) entries.push(part);
 				} else {
 					// Created after Undo took it back, so it only has to be chosen.
 					part.change = { from: ids, to: [...ids, part.id] };
@@ -318,14 +318,15 @@ export function useTokenChanges({
 					)
 				: changes.reduce((shown, made) => applyChange(made, shown), ids);
 			const changed = !sameIds(next, ids);
-			if (!changed && names.length === 0) continue;
+			if (!changed && entries.length === 0) continue;
 			target.push(parts);
 			const moved = changes.at(-1)?.moved;
-			if (changed) commit(next, moved, undo ? names : []);
-			else if (undo) onChanged({ added: [], removed: names });
+			const dropped = undo ? entries.map(({ name }) => name) : [];
+			if (changed) commit(next, moved, dropped);
+			else if (undo) onChanged({ added: [], removed: dropped });
 			if (moved !== undefined) onMoved(moved, next);
-			if (!undo && names.length > 0) {
-				onAdding(names);
+			if (!undo && entries.length > 0) {
+				onAdding(entries);
 				void run();
 			}
 			return;

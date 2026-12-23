@@ -1089,6 +1089,9 @@ describe("TaxonomySidebar", () => {
 
 		await userEvent.keyboard("op");
 		await expect.poll(rows).toEqual(["Opera · Music", "Opinion", "Web Development"]);
+		await expect
+			.element(screen.getByRole("checkbox", { name: "Opera Music", exact: true }))
+			.toBeVisible();
 		await userEvent.keyboard("{Enter}");
 		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_opera"]);
 	});
@@ -1111,6 +1114,8 @@ describe("TaxonomySidebar", () => {
 		await userEvent.keyboard("ta");
 		await expect.element(row("Alps")).not.toBeInTheDocument();
 		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect.element(row("Beta")).toHaveAttribute("data-highlighted");
+		await expect.element(row("Zeta")).not.toHaveAttribute("data-highlighted");
 		await userEvent.keyboard("{Enter}");
 		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta"]);
 
