@@ -431,7 +431,9 @@ it("assigns a term of a taxonomy that arrived while the entry was being created"
 it("assigns terms whose names were still being looked up when the entry was saved", async () => {
 	const { screen, server, assignments, save, opened } = await openNewPost();
 	const list = hold();
+	const assignment = hold();
 	server.beforeTermList = list.held;
+	server.beforeAssignment = assignment.held;
 	await screen.getByRole("combobox", { name: "Add tag" }).click();
 	await expect.element(screen.getByRole("dialog").getByRole("combobox")).toHaveFocus();
 	await userEvent.keyboard("cuisine{Enter}Paris{Enter}{Escape}");
@@ -441,6 +443,12 @@ it("assigns terms whose names were still being looked up when the entry was save
 	expect(reloadIsBlocked()).toBe(true);
 
 	list.release();
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Cuisine" }).first())
+		.toBeInTheDocument();
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+	expect(assignments).toEqual([]);
+	assignment.release();
 	await vi.waitFor(() => expect(assignments.at(-1)).toEqual(["term_cuisine_fr", "term_paris_fr"]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Paris" }).first())

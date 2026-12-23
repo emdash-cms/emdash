@@ -149,8 +149,8 @@ function keepPlaces(shown: readonly string[], next: readonly string[]): string[]
 }
 
 let lastAddition = 0;
-/** The entry last created here, whose editor opens with its terms in the order they were chosen. */
-let lastCreated: { entryId: string; stores: ReadonlyMap<string, EntryTermsStore> } | undefined;
+/** The stores of the entry last created here, which its editor goes on with. */
+let createdStores: ReadonlyMap<string, EntryTermsStore> = new Map();
 
 /** The stores whose changes are still on their way, wherever the person has gone since. */
 const unsentStores = new Set<EntryTermsStore>();
@@ -174,7 +174,7 @@ class EntryTermsStore implements EntryTermsActions {
 	readonly #listeners = new Set<() => void>();
 	/** Every term seen on the entry, chosen or created, which names it before the lists reload. */
 	readonly #known = new Map<string, TaxonomyTerm>();
-	readonly #additions: Map<string, number>;
+	readonly #additions = new Map<string, number>();
 	#stopReading: (() => void) | null = null;
 	#latest: EntryTermsResponse | undefined;
 	#readFailed = false;
@@ -182,8 +182,8 @@ class EntryTermsStore implements EntryTermsActions {
 	/** What was shown before the change that isn't saved yet, without the ones already saved. */
 	#beforeChange: readonly string[] = [];
 	#saveError: unknown;
-	/** The terms the last failed save was refused for: they no longer exist. */
-	#deleted: ReadonlySet<string> = new Set();
+	/** The ids the last failed save sent that the taxonomy's list doesn't have. */
+	#unlisted: ReadonlySet<string> = new Set();
 	#creating = 0;
 	#saver = this.#createSaver();
 	#snapshot: EntryTerms;
@@ -193,11 +193,6 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#entry = entry;
 		this.#reports = reports;
 		this.#startedNew = entry.entryId === undefined;
-		const createdStores =
-			entry.entryId && entry.entryId === lastCreated?.entryId ? lastCreated.stores : new Map();
-		this.#additions = new Map(
-			[...createdStores.values()].flatMap((store) => [...store.getSnapshot().additions]),
-		);
 		this.#observer = this.#createObserver();
 		this.#snapshot = this.#takeSnapshot();
 		this.#read();
@@ -415,22 +410,31 @@ class EntryTermsStore implements EntryTermsActions {
 				if (isListConflict(error) && attempt < SAVE_ATTEMPTS) continue;
 				this.#saveError = error;
 				// oxlint-disable-next-line no-await-in-loop -- the last attempt
-				this.#deleted = isMissing(error) ? await this.#findDeleted(next) : new Set();
+				this.#unlisted = isMissing(error) ? await this.#findUnlisted(next) : new Set();
 				throw error;
 			}
 		}
 	}
 
-	/** Which of the terms with these ids no longer exist. */
-	async #findDeleted(ids: readonly string[]): Promise<ReadonlySet<string>> {
+	/**
+	 * Which of the terms with these ids are gone from the list the menu shows. A term that stood in
+	 * from another locale is listed by its translation once it has one.
+	 */
+	async #findUnlisted(ids: readonly string[]): Promise<ReadonlySet<string>> {
 		const { taxonomy, entryLocale } = this.#entry;
 		try {
 			const terms = await this.#queryClient.fetchQuery({
 				...termListQuery(taxonomy, entryLocale),
 				staleTime: 0,
 			});
-			const existing = new Set(flattenTerms(terms).map(({ term }) => term.id));
-			return new Set(ids.filter((id) => !existing.has(id)));
+			const listed = new Set(
+				flattenTerms(terms).flatMap(({ term }) => [term.id, term.translationGroup]),
+			);
+			return new Set(
+				ids.filter(
+					(id) => !listed.has(id) && !listed.has(this.#known.get(id)?.translationGroup ?? id),
+				),
+			);
 		} catch {
 			return new Set();
 		}
@@ -479,7 +483,8 @@ class EntryTermsStore implements EntryTermsActions {
 		const add = wanted.flatMap((id) => (before.includes(id) ? [] : (this.#known.get(id) ?? [])));
 		const remove = before.filter((id) => !wanted.includes(id));
 		this.#saver = this.#createSaver();
-		const deleted = add.filter(({ id }) => this.#deleted.has(id));
+		// An assignment this locale can't show isn't listed either, so only what was added counts.
+		const deleted = add.filter(({ id }) => this.#unlisted.has(id));
 		if (deleted.length > 0) {
 			this.#reports.failed(entryId, taxonomy, {
 				added: deleted.map(({ label }) => label),
@@ -488,7 +493,8 @@ class EntryTermsStore implements EntryTermsActions {
 				error: this.#saveError,
 			});
 			if (add.length + remove.length > deleted.length) {
-				this.#show(wanted.filter((id) => !this.#deleted.has(id)));
+				const deletedIds = new Set(deleted.map(({ id }) => id));
+				this.#show(wanted.filter((id) => !deletedIds.has(id)));
 				this.#reports.changed(taxonomy, this.#snapshot.chosen);
 				this.#saver.change(before);
 				return;
@@ -604,7 +610,7 @@ class NewEntry implements NewEntryTerms {
 			named.clear();
 		}
 		this.created = { entryId: entry.id, entryLocale: entry.locale ?? undefined };
-		lastCreated = { entryId: entry.id, stores: this.stores };
+		createdStores = this.stores;
 		for (const store of this.stores.values()) store.handOver(entry, named.get(store) ?? []);
 		return entry;
 	};
@@ -802,11 +808,12 @@ export function EntryTermsProvider({
 		const stores = entryId ? savedEntryStoresRef.current : unsaved.stores;
 		const identityOf = (taxonomy: string) =>
 			JSON.stringify([collection, entryId, taxonomy, entryLocale]);
-		// Another editor of this entry can have closed with a change still on its way.
-		for (const unsent of unsentStores) {
-			if (!entryId || !unsent.isOf(queryClient, collection, entryId)) continue;
-			const identity = identityOf(unsent.taxonomy);
-			if (!stores.has(identity)) stores.set(identity, unsent);
+		// Another editor of this entry can have closed with a change still on its way, and the page
+		// it was created on with a name still being looked up.
+		for (const kept of [...unsentStores, ...createdStores.values()]) {
+			if (!entryId || !kept.isOf(queryClient, collection, entryId)) continue;
+			const identity = identityOf(kept.taxonomy);
+			if (!stores.has(identity)) stores.set(identity, kept);
 		}
 		return {
 			newEntry: unsaved,
