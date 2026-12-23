@@ -112,6 +112,36 @@ describe("a row of chips", () => {
 	});
 });
 
+/** The words of a text in the order that they show, from left to right. */
+function shownWords(text: Text): string[] {
+	return [...text.data.matchAll(/\S+/g)]
+		.map(({ 0: word, index }) => {
+			const range = document.createRange();
+			range.setStart(text, index);
+			range.setEnd(text, index + word.length);
+			return { word, left: range.getBoundingClientRect().left };
+		})
+		.toSorted((a, b) => a.left - b.left)
+		.map(({ word }) => word);
+}
+
+// The header reads the way the entry does, whatever language the admin is in.
+it.each([
+	["ltr", "إضافة category أو tag", ["tag", "أو", "category", "إضافة"]],
+	["rtl", "إضافة category أو tag", ["tag", "أو", "category", "إضافة"]],
+	["ltr", "إضافة وسم أو فئة", ["فئة", "أو", "وسم", "إضافة"]],
+	["rtl", "Add وسم or tag", ["Add", "وسم", "or", "tag"]],
+])("shows the empty field's prompt in its own order in a %s row: %s", async (dir, label, words) => {
+	await render(
+		<div dir={dir}>
+			<Row addLabel={label} tokens={[]} />
+		</div>,
+		{ wrapper: Toasty },
+	);
+	const texts = document.createTreeWalker(add(), NodeFilter.SHOW_TEXT);
+	expect(shownWords(texts.nextNode() as Text)).toEqual(words);
+});
+
 describe("a value being created", () => {
 	it.each([130, 400])("takes the room its chip will, in a row %spx wide", async (width) => {
 		let finish = () => {};

@@ -1025,6 +1025,7 @@ function EditableTokens({
 							{empty && (
 								<span
 									id={emptyLabel ? `${labelId}-empty` : undefined}
+									dir="auto"
 									className={cn(
 										"min-w-0 truncate",
 										variant === "person" ? "text-base" : "text-[13px]",
@@ -1184,7 +1185,7 @@ function EditableTokens({
 									>
 										{failures.map(({ key, title, detail }) => (
 											<span key={key}>
-												{title}
+												<bdi>{title}</bdi>
 												{detail && <span className="block text-kumo-subtle">{detail}</span>}
 											</span>
 										))}
