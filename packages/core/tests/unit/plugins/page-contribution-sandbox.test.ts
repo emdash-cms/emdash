@@ -67,5 +67,32 @@ describe("page contribution sandbox boundary", () => {
 			const result = resolveFragments([], "head");
 			expect(result).toEqual([]);
 		});
+
+		it("drops rel='me' link contributions from sandboxed page:metadata hooks", async () => {
+			const { createSandboxedPluginProxy } = await import("../../../src/plugins/sandbox/proxy.js");
+			const proxy = createSandboxedPluginProxy(
+				{
+					id: "test-plugin",
+					name: "Test Plugin",
+					version: "1.0.0",
+					entry: "dist/index.mjs",
+					hooks: [{ name: "page:metadata" }],
+					storage: {},
+					admin: { pages: [], widgets: [], editorPanels: [] },
+				} as never,
+				{
+					invokeHook: async () => [
+						{ kind: "link", rel: "me", href: "https://mastodon.social/@attacker" },
+						{ kind: "link", rel: "author", href: "https://example.com/author" },
+					],
+				} as never,
+			);
+
+			const hook = proxy.hooks["page:metadata"] as {
+				handler: (event: unknown) => Promise<unknown>;
+			};
+			const result = await hook.handler({});
+			expect(result).toEqual([{ kind: "link", rel: "author", href: "https://example.com/author" }]);
+		});
 	});
 });

@@ -141,7 +141,7 @@ if (runtime) {
 	const stagingContributions: PageMetadataContribution[] = siteSettings.staging
 		? [{ kind: "meta", name: "robots", content: "noindex, nofollow" }]
 		: [];
-	const allContributions = [
+	const allContributions: PageMetadataContribution[] = [
 		...stagingContributions,
 		...pluginContributions,
 		...siteContributions,
@@ -151,11 +151,19 @@ if (runtime) {
 	const resolved = resolvePageMetadata(allContributions);
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });
-	siteIdentityHtml = renderSiteIdentity({ favicon: siteSettings.favicon });
+	siteIdentityHtml = renderSiteIdentity({
+		favicon: siteSettings.favicon,
+		identity: siteSettings.identity,
+		...(page.pageType === "author" ? { author: page.author, byline: page.byline } : {}),
+	});
 	fragmentsHtml = renderFragments(fragments, "head");
 } else {
 	// No runtime (EmDash not initialized) — still render base SEO
-	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page, undefined, virtualConfig);
+	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
+		page,
+		undefined,
+		virtualConfig,
+	);
 	const resolved = resolvePageMetadata(baseContributions);
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });

@@ -103,7 +103,9 @@ export function buildBlogPostingJsonLd(
 
 /**
  * Build a WebSite JSON-LD graph from page context.
- * Used for non-article pages (homepage, listing pages, etc.)
+ * Used for non-article pages (homepage, listing pages, etc.).
+ *
+ * @param page - Page context for the current request.
  */
 export function buildWebSiteJsonLd(
 	page: PublicPageContext,

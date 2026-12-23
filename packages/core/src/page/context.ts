@@ -5,7 +5,47 @@
  * The resulting context is passed to EmDashHead / EmDashBodyStart / EmDashBodyEnd.
  */
 
-import type { BreadcrumbItem, PublicPageContext } from "../plugins/types.js";
+import type {
+	BreadcrumbItem,
+	BylineInfo,
+	PublicBylineInput,
+	PublicPageContext,
+} from "../plugins/types.js";
+
+function sanitizeBylineInfo(raw: Partial<BylineInfo>): Partial<BylineInfo> {
+	const clean: Partial<BylineInfo> = {};
+	if (raw.id !== undefined) clean.id = raw.id;
+	if (raw.slug !== undefined) clean.slug = raw.slug;
+	if (raw.displayName !== undefined) clean.displayName = raw.displayName;
+	if (raw.bio !== undefined) clean.bio = raw.bio;
+	if (raw.websiteUrl !== undefined) clean.websiteUrl = raw.websiteUrl;
+	if (raw.avatarMediaId !== undefined) clean.avatarMediaId = raw.avatarMediaId;
+	if (raw.locale !== undefined) clean.locale = raw.locale;
+	if (raw.translationGroup !== undefined) clean.translationGroup = raw.translationGroup;
+	if (raw.jobTitle !== undefined) clean.jobTitle = raw.jobTitle;
+	if (raw.profileLinks !== undefined) clean.profileLinks = raw.profileLinks;
+	return clean;
+}
+
+function sanitizePublicBylineEntry(entry: PublicBylineInput): PublicBylineInput {
+	if ("byline" in entry) {
+		return {
+			byline: sanitizeBylineInfo(entry.byline),
+			...(entry.sortOrder !== undefined ? { sortOrder: entry.sortOrder } : {}),
+			...(entry.roleLabel !== undefined ? { roleLabel: entry.roleLabel } : {}),
+			...(entry.source !== undefined ? { source: entry.source } : {}),
+		};
+	}
+	return sanitizeBylineInfo(entry);
+}
+
+function sanitizePublicByline(
+	value: PublicBylineInput | PublicBylineInput[] | null | undefined,
+): PublicBylineInput | PublicBylineInput[] | null | undefined {
+	if (value === null || value === undefined) return value;
+	if (Array.isArray(value)) return value.map(sanitizePublicBylineEntry);
+	return sanitizePublicBylineEntry(value);
+}
 
 /** Fields shared by both input forms */
 interface PageContextFields {
@@ -30,6 +70,10 @@ interface PageContextFields {
 		modifiedTime?: string | null;
 		author?: string | null;
 	};
+	/** Author or byline for author archive pages. */
+	author?: PublicBylineInput | PublicBylineInput[] | null;
+	/** Byline information for author archive pages. */
+	byline?: PublicBylineInput | PublicBylineInput[] | null;
 	/** Site name for structured data and og:site_name */
 	siteName?: string;
 	/**
@@ -98,6 +142,8 @@ export function createPublicPageContext(input: CreatePublicPageContextInput): Pu
 			: undefined,
 		seo: input.seo,
 		articleMeta: input.articleMeta,
+		author: sanitizePublicByline(input.author),
+		byline: sanitizePublicByline(input.byline),
 		siteName: input.siteName,
 		breadcrumbs: input.breadcrumbs,
 		siteUrl: input.siteUrl,

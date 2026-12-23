@@ -96,12 +96,6 @@ describe("generateSiteSeoContributions", () => {
 	});
 });
 
-/**
- * applySeoPanelToPageContext() overlays admin SEO panel values onto the
- * page context before base contributions and JSON-LD are generated, so
- * editor-set values apply by default and structured data stays consistent
- * with the head tags.
- */
 describe("applySeoPanelToPageContext", () => {
 	const emptySeo: ContentSeo = {
 		title: null,
@@ -320,5 +314,52 @@ describe("SEO panel request cache", () => {
 	it("returns null outside a request context instead of throwing", async () => {
 		primeSeoPanel("posts", "01NOCTX", panelSeo);
 		expect(await peekSeoPanel("posts", "01NOCTX")).toBeNull();
+	});
+});
+
+describe("buildBlogPostingJsonLd", () => {
+	it("keeps the existing author and publisher JSON-LD shape", () => {
+		const page = {
+			pageType: "article" as const,
+			canonical: "https://example.com/posts/test",
+			title: "Test Post",
+			siteName: "My Site",
+			articleMeta: {
+				author: "Alice Smith",
+				publishedTime: "2026-11-09T00:00:00Z",
+			},
+		} as PublicPageContext;
+
+		const result = buildBlogPostingJsonLd(page);
+
+		expect(result).toMatchObject({
+			"@context": "https://schema.org",
+			"@type": "BlogPosting",
+			author: {
+				"@type": "Person",
+				name: "Alice Smith",
+			},
+			publisher: {
+				"@type": "Organization",
+				name: "My Site",
+			},
+		});
+		expect(result?.publisher).not.toHaveProperty("sameAs");
+		expect(result?.author).not.toHaveProperty("sameAs");
+	});
+
+	it("preserves comma-separated article author text as a single name", () => {
+		const page = {
+			pageType: "article" as const,
+			canonical: "https://example.com/posts/test",
+			title: "Test Post",
+			articleMeta: {
+				author: "Alice Smith, Bob Jones",
+			},
+		} as PublicPageContext;
+
+		const result = buildBlogPostingJsonLd(page);
+
+		expect(result?.author).toEqual({ "@type": "Person", name: "Alice Smith, Bob Jones" });
 	});
 });
