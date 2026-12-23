@@ -853,13 +853,19 @@ export interface ContentEditorProps {
 			references?: Record<string, string[]>;
 		},
 	) => void | Promise<void>;
-	/** Callback to cancel scheduling (revert to draft) */
-	onUnschedule?: (payload?: {
-		data: Record<string, unknown>;
-		slug?: string;
-		bylines?: BylineCreditInput[];
-		references?: Record<string, string[]>;
-	}) => void | Promise<void>;
+	/**
+	 * Callback to cancel scheduling (revert to draft). The page says why it failed, unless the
+	 * caller shows that itself.
+	 */
+	onUnschedule?: (
+		payload?: {
+			data: Record<string, unknown>;
+			slug?: string;
+			bylines?: BylineCreditInput[];
+			references?: Record<string, string[]>;
+		},
+		options?: { showsFailure?: boolean },
+	) => void | Promise<void>;
 	/** Whether scheduling is in progress */
 	isScheduling?: boolean;
 	/** Whether schedule removal is in progress */
@@ -2861,18 +2867,10 @@ export function ContentEditor({
 		() => (onUnschedule ? runScheduleChange((payload) => onUnschedule(payload)) : undefined),
 		[onUnschedule, runScheduleChange],
 	);
-	const handleUnscheduleFromDialog = React.useCallback(async () => {
-		let sent = false;
-		try {
-			await runScheduleChange((payload) => {
-				sent = true;
-				return onUnschedule?.(payload);
-			});
-		} catch (error) {
-			// The page says why a request failed. Only the dialog can say why none was sent.
-			if (!sent) throw error;
-		}
-	}, [onUnschedule, runScheduleChange]);
+	const handleUnscheduleFromDialog = React.useCallback(
+		() => runScheduleChange((payload) => onUnschedule?.(payload, { showsFailure: true })),
+		[onUnschedule, runScheduleChange],
+	);
 	const handleUnpublish = React.useCallback(() => {
 		if (!onUnpublish) return;
 		const unpublish = onUnpublish;

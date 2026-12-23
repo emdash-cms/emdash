@@ -2082,14 +2082,6 @@ function ContentEditPage() {
 				description: t`Content reverted to draft`,
 			});
 		},
-		onError: (error) => {
-			if (entryLock.reportWriteError(error, id)) return;
-			toastManager.add({
-				title: t`Failed to unschedule`,
-				description: error instanceof Error ? error.message : t`An error occurred`,
-				variant: "error",
-			});
-		},
 	});
 
 	// Create translation mutation
@@ -2460,15 +2452,20 @@ function ContentEditPage() {
 		],
 	);
 	const handleUnschedule = React.useCallback(
-		async (payload?: {
-			data: Record<string, unknown>;
-			slug?: string;
-			bylines?: BylineCreditInput[];
-			references?: Record<string, string[]>;
-		}) => {
-			if (roomRef.current) {
-				await prepareRoomOperation().catch(failWithToast(t`Failed to unschedule`));
-			}
+		async (
+			payload?: {
+				data: Record<string, unknown>;
+				slug?: string;
+				bylines?: BylineCreditInput[];
+				references?: Record<string, string[]>;
+			},
+			{ showsFailure = false }: { showsFailure?: boolean } = {},
+		) => {
+			const fail = (error: unknown): never => {
+				if (showsFailure) throw error;
+				return failWithToast(t`Failed to unschedule`)(error);
+			};
+			if (roomRef.current) await prepareRoomOperation().catch(fail);
 			const savedItem = await serializeEditorSave(async () => {
 				if (!payload) return;
 				return updateMutation.mutateAsync({
@@ -2478,12 +2475,16 @@ function ContentEditPage() {
 					changes: payload,
 				});
 			});
-			const unscheduledItem = await unscheduleMutation.mutateAsync();
+			const unscheduledItem = await unscheduleMutation
+				.mutateAsync()
+				.catch((error: unknown) => (entryLock.reportWriteError(error, id) ? null : fail(error)));
+			if (!unscheduledItem) return;
 			await applyScheduleChange(unscheduledItem, savedItem, payload);
 		},
 		[
 			activeLocale,
 			applyScheduleChange,
+			entryLock.reportWriteError,
 			failWithToast,
 			id,
 			prepareRoomOperation,
