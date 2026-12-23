@@ -55,6 +55,15 @@ function encodeSearchCursor(offset: number): string {
  */
 /** Upper bound on a decoded search offset, to cap the per-collection row fetch a forged cursor can trigger. */
 const MAX_SEARCH_OFFSET = 10_000;
+const DEFAULT_SEARCH_LIMIT = 20;
+const DEFAULT_SUGGEST_LIMIT = 5;
+
+function clampLimit(limit: number | undefined, defaultLimit: number): number {
+	if (limit === undefined) return defaultLimit;
+	const integer = Math.trunc(limit);
+	if (!Number.isFinite(integer)) return defaultLimit;
+	return Math.min(Math.max(integer, 1), MAX_SEARCH_OFFSET);
+}
 
 function decodeSearchOffset(cursor: string): number {
 	const { orderValue, id } = decodeCursor(cursor);
@@ -143,14 +152,17 @@ export async function searchWithDb(
 	options: SearchOptions = {},
 ): Promise<SearchResponse> {
 	const ftsManager = new FTSManager(db);
-	const limit = options.limit ?? 20;
+	const limit = clampLimit(options.limit, DEFAULT_SEARCH_LIMIT);
 	const status = options.status ?? "published";
 	const offset = options.cursor ? decodeSearchOffset(options.cursor) : 0;
 
 	if (!escapeQuery(query)) return { items: [] };
 
-	const metadata = await ftsManager.getSearchMetadata(options.collections);
-	const collections = options.collections?.length ? options.collections : [...metadata.keys()];
+	const requestedCollections = options.collections?.length
+		? [...new Set(options.collections)]
+		: undefined;
+	const metadata = await ftsManager.getSearchMetadata(requestedCollections);
+	const collections = requestedCollections ?? [...metadata.keys()];
 
 	// To rank the merged window [offset, offset + limit) correctly, each
 	// collection must contribute its own top (offset + limit) rows — in the
@@ -192,10 +204,12 @@ export async function searchWithDb(
 	);
 
 	// Page the merged set by offset. A nextCursor is issued only when at least
-	// one result exists past this page.
+	// one result exists past this page and its start stays within MAX_SEARCH_OFFSET.
 	const items = allResults.slice(offset, offset + limit).map(toSearchResult);
-	const hasMore = allResults.length > offset + limit;
-	const nextCursor = hasMore ? encodeSearchCursor(offset + limit) : undefined;
+	const nextOffset = offset + limit;
+	const hasMore = allResults.length > nextOffset;
+	const nextCursor =
+		hasMore && nextOffset <= MAX_SEARCH_OFFSET ? encodeSearchCursor(nextOffset) : undefined;
 
 	return { items, nextCursor };
 }
@@ -222,7 +236,7 @@ export async function searchCollection(
 	query: string,
 	options: CollectionSearchOptions = {},
 ): Promise<SearchResponse> {
-	const limit = options.limit ?? 20;
+	const limit = clampLimit(options.limit, DEFAULT_SEARCH_LIMIT);
 	const offset = options.cursor ? decodeSearchOffset(options.cursor) : 0;
 	if (!escapeQuery(query)) return { items: [] };
 
@@ -249,8 +263,10 @@ export async function searchCollection(
 	);
 
 	const items = fetched.slice(offset, offset + limit).map(toSearchResult);
-	const hasMore = fetched.length > offset + limit;
-	const nextCursor = hasMore ? encodeSearchCursor(offset + limit) : undefined;
+	const nextOffset = offset + limit;
+	const hasMore = fetched.length > nextOffset;
+	const nextCursor =
+		hasMore && nextOffset <= MAX_SEARCH_OFFSET ? encodeSearchCursor(nextOffset) : undefined;
 
 	return { items, nextCursor };
 }
@@ -557,7 +573,7 @@ export async function getSuggestions(
 	query: string,
 	options: SuggestOptions = {},
 ): Promise<Suggestion[]> {
-	const limit = options.limit ?? 5;
+	const limit = clampLimit(options.limit, DEFAULT_SUGGEST_LIMIT);
 	const locale = options.locale ? resolveConfiguredLocale(options.locale) : undefined;
 
 	// escapeQuery already appends the prefix wildcard to each term.
@@ -565,8 +581,11 @@ export async function getSuggestions(
 	if (!prefixQuery) return [];
 
 	const ftsManager = new FTSManager(db);
-	const metadata = await ftsManager.getSearchMetadata(options.collections);
-	const collections = options.collections?.length ? options.collections : [...metadata.keys()];
+	const requestedCollections = options.collections?.length
+		? [...new Set(options.collections)]
+		: undefined;
+	const metadata = await ftsManager.getSearchMetadata(requestedCollections);
+	const collections = requestedCollections ?? [...metadata.keys()];
 	const trailingSlash = await getHostTrailingSlash();
 	const collectionSuggestions = await inCollectionOrder(
 		collections.map(async (collection): Promise<Suggestion[]> => {
