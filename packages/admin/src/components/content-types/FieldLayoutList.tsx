@@ -820,7 +820,7 @@ function LayoutRow({
 			)}
 		>
 			{handle}
-			<div className="min-w-0 flex-1">
+			<div className="min-w-0 flex-1 wrap-anywhere">
 				<div className="flex flex-wrap items-center gap-2">
 					<span className="font-medium">{label}</span>
 					<code dir="ltr" className="rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle">
@@ -1071,29 +1071,29 @@ function GroupBox({ group, place }: { group: EditorLayoutGroup; place: LayoutPla
 				className="flex items-center gap-2 rounded-t-lg bg-kumo-tint/40 px-2 py-1.5"
 			>
 				{handle}
-				<h4 id={headingId} className="min-w-0 truncate text-sm font-semibold">
-					{label}
-				</h4>
-				<code dir="ltr" className="rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle">
-					{group.id}
-				</code>
+				<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 wrap-anywhere">
+					<h4 id={headingId} className="text-sm leading-5 font-semibold">
+						{label}
+					</h4>
+					<code dir="ltr" className="rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle">
+						{group.id}
+					</code>
+				</div>
 				{!readOnly && (
-					<div className="ms-auto">
-						<RowMenu label={t`Actions for the ${label} group`} focusKey={boxId}>
-							<DropdownMenu.Item
-								icon={<Pencil aria-hidden="true" />}
-								onClick={() => onRenameGroup(group)}
-							>
-								{t`Rename group…`}
-							</DropdownMenu.Item>
-							<DropdownMenu.Item
-								icon={<Trash aria-hidden="true" />}
-								onClick={() => onRemoveGroup(group, place)}
-							>
-								{t`Remove group`}
-							</DropdownMenu.Item>
-						</RowMenu>
-					</div>
+					<RowMenu label={t`Actions for the ${label} group`} focusKey={boxId}>
+						<DropdownMenu.Item
+							icon={<Pencil aria-hidden="true" />}
+							onClick={() => onRenameGroup(group)}
+						>
+							{t`Rename group…`}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item
+							icon={<Trash aria-hidden="true" />}
+							onClick={() => onRemoveGroup(group, place)}
+						>
+							{t`Remove group`}
+						</DropdownMenu.Item>
+					</RowMenu>
 				)}
 			</div>
 			{group.fields.length === 0 ? (
@@ -1126,8 +1126,11 @@ function DragPreview({ label, item }: { label: string; item: LayoutDragItem }) {
 			className="flex cursor-grabbing items-center gap-2 rounded-lg bg-kumo-base px-3 py-2.5 shadow-lg ring ring-kumo-line"
 		>
 			<DotsSixVertical size={18} weight="bold" className="text-kumo-default" />
-			<span className="font-medium">{label}</span>
-			<code dir="ltr" className="rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle">
+			<span className="min-w-0 truncate font-medium">{label}</span>
+			<code
+				dir="ltr"
+				className="min-w-0 truncate rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle"
+			>
 				{code}
 			</code>
 		</div>

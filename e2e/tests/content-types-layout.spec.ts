@@ -4,7 +4,7 @@
  * own collection through the schema API.
  */
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { test, expect } from "../fixtures";
 
@@ -26,6 +26,8 @@ async function createCollection(page: Page, serverInfo: { token: string; baseUrl
 		supports: ["drafts"],
 		routable: false,
 	});
+	const addField = (field: { slug: string; label: string; type: string }) =>
+		create(`/_emdash/api/schema/collections/${collection}/fields`, field);
 	const cleanup = async () => {
 		const response = await page.request.delete(
 			`/_emdash/api/schema/collections/${collection}?force=true`,
@@ -42,7 +44,7 @@ async function createCollection(page: Page, serverInfo: { token: string; baseUrl
 			{ slug: "sku", label: "SKU", type: "string" },
 			{ slug: "featured", label: "Featured", type: "boolean" },
 		]) {
-			await create(`/_emdash/api/schema/collections/${collection}/fields`, field);
+			await addField(field);
 		}
 	} catch (error) {
 		await cleanup();
@@ -71,7 +73,7 @@ async function createCollection(page: Page, serverInfo: { token: string; baseUrl
 		});
 		expect(response.ok(), await response.text()).toBe(true);
 	};
-	return { collection, cleanup, read, setLayout };
+	return { collection, cleanup, read, addField, setLayout };
 }
 
 /** Waits for the collection update that a change in Content Types sends. */
@@ -187,6 +189,53 @@ test.describe("Content Types editor layout", () => {
 			expect((await save).ok()).toBe(true);
 			const stored = await setup.read();
 			expect(stored.editorLayout.header).toEqual(["title", "terms:missing", "excerpt", "client"]);
+		} finally {
+			await setup.cleanup();
+		}
+	});
+
+	test("keeps long names, their IDs and the buttons inside their row on a phone", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		const setup = await createCollection(page, serverInfo);
+		try {
+			const label = "Primary point of contact for partner organisations and press enquiries";
+			const id = "primary_point_of_contact_for_partner_organisations_and_press_en";
+			await setup.addField({ slug: id, label, type: "string" });
+			await setup.setLayout({ panel: [{ id, label, fields: [id] }] });
+			await admin.goto(`/content-types/${setup.collection}`);
+			await admin.waitForShell();
+			await page.setViewportSize({ width: 390, height: 844 });
+
+			// Measures a whole row at once, since the sidebar slides away for a moment after the resize.
+			const measure = (row: Locator) =>
+				row.evaluate(
+					(element, texts) => {
+						const right = (node: Element) => node.getBoundingClientRect().right;
+						const [, ...buttons] = element.querySelectorAll("button");
+						const names = [...element.querySelectorAll("h4, span, code")].filter((node) =>
+							texts.includes(node.textContent ?? ""),
+						);
+						return {
+							onScreen: right(element) <= window.innerWidth,
+							names: names.length,
+							namesBeforeButtons: names.every(
+								(node) => right(node) <= buttons[0]!.getBoundingClientRect().left,
+							),
+							buttonsInRow: buttons.every((button) => right(button) <= right(element)),
+						};
+					},
+					[label, id],
+				);
+			for (const rowId of [`group-heading:${id}`, `field:${id}`]) {
+				const row = page.locator(`[data-layout-row="${rowId}"]`);
+				await expect(row.getByText(label, { exact: true })).toBeVisible();
+				await expect
+					.poll(() => measure(row))
+					.toEqual({ onScreen: true, names: 2, namesBeforeButtons: true, buttonsInRow: true });
+			}
 		} finally {
 			await setup.cleanup();
 		}
