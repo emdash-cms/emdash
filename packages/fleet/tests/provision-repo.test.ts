@@ -607,6 +607,22 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(await test.records()).toEqual([]);
 	});
 
+	it("refuses to pass a value with a line break on, before it creates anything", async () => {
+		const error = await usageError(
+			run({
+				passEnv: ["NPM_TOKEN"],
+				env: { ...test.env, NPM_TOKEN: "registry-token-41c7\nsecond-line-9d2e" },
+			}),
+		);
+
+		expect(error.code).toBe("OPTION_INVALID");
+		expect(error.message).toContain("NPM_TOKEN");
+		expect(error.message).not.toContain("registry-token-41c7");
+		expect(error.message).not.toContain("second-line-9d2e");
+		expect(await test.records()).toEqual([]);
+		expect(Object.keys((await test.platform()).databases)).toEqual([]);
+	});
+
 	it("gives the checkout's migration the platform's token and no other credential", async () => {
 		vi.stubEnv("LOCAL_HOST_TOKEN", HOST_TOKEN);
 		vi.stubEnv("GITHUB_TOKEN", "gh-token-from-the-shell");
