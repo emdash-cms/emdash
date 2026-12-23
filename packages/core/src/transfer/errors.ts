@@ -1,10 +1,11 @@
 /**
  * Stable error codes for site transfer (export, analysis, import).
  *
- * Every code is `SCREAMING_SNAKE_CASE` with the `TRANSFER_` prefix and has a
- * fixed HTTP status. `mapErrorStatus` in `api/errors.ts` consults
- * {@link transferErrorStatus} first, so handlers can return these codes in an
- * `ApiResult` and `unwrapResult` picks the right status.
+ * Every code is `SCREAMING_SNAKE_CASE` and has a fixed HTTP status. All carry
+ * the `TRANSFER_` prefix except `SITE_READ_ONLY`, which the site write fence
+ * reports for every refused write. `mapErrorStatus` in `api/errors.ts`
+ * consults {@link transferErrorStatus} first, so handlers can return these
+ * codes in an `ApiResult` and `unwrapResult` picks the right status.
  */
 
 import { z } from "zod";
@@ -47,6 +48,7 @@ export const TransferErrorCode = {
 	TRANSFER_EXPORT_ERROR: "TRANSFER_EXPORT_ERROR",
 	TRANSFER_ANALYZE_ERROR: "TRANSFER_ANALYZE_ERROR",
 	TRANSFER_IMPORT_ERROR: "TRANSFER_IMPORT_ERROR",
+	SITE_READ_ONLY: "SITE_READ_ONLY",
 } as const;
 
 export type TransferErrorCode = (typeof TransferErrorCode)[keyof typeof TransferErrorCode];
@@ -89,6 +91,7 @@ export const TRANSFER_ERROR_STATUS: Readonly<Record<TransferErrorCode, number>> 
 	TRANSFER_EXPORT_ERROR: 500,
 	TRANSFER_ANALYZE_ERROR: 500,
 	TRANSFER_IMPORT_ERROR: 500,
+	SITE_READ_ONLY: 503,
 });
 
 export function isTransferErrorCode(code: string | undefined): code is TransferErrorCode {

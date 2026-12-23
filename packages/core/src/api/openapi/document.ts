@@ -122,6 +122,7 @@ import {
 	updateMenuBody,
 	updateMenuItemBody,
 } from "../schemas/menus.js";
+import { readOnlyBody, readOnlyStatusSchema } from "../schemas/read-only.js";
 import {
 	createRedirectBody,
 	notFoundListQuery,
@@ -2895,6 +2896,57 @@ const settingsPaths = {
 				},
 				...authErrors,
 				...standardErrors(400, 404, 413, 500),
+			},
+		},
+	},
+	"/_emdash/api/admin/read-only": {
+		get: {
+			operationId: "getReadOnlyMode",
+			summary: "Get read-only mode status",
+			description:
+				"Returns whether read-only mode is on, its message, whether older write transactions have ended, and who has entries open. Requires `settings:manage`; bearer tokens also require the `admin` scope.",
+			tags: ["Settings"],
+			responses: {
+				"200": {
+					description: "Read-only mode status",
+					content: { [JSON_CONTENT]: { schema: successEnvelope(readOnlyStatusSchema) } },
+				},
+				...authErrors,
+				...standardErrors(500),
+			},
+		},
+		put: {
+			operationId: "enableReadOnlyMode",
+			summary: "Turn read-only mode on",
+			description:
+				"Turns read-only mode on. When it is already on, replaces the message and keeps `enabledAt` and `enabledBy`. On PostgreSQL, waits up to 30 seconds for older write transactions to end and reports the result in `settled`. While the mode is on, other site writes return 503 `SITE_READ_ONLY`. Requires `settings:manage`; bearer tokens also require the `admin` scope.",
+			tags: ["Settings"],
+			requestBody: {
+				required: false,
+				content: { [JSON_CONTENT]: { schema: readOnlyBody } },
+			},
+			responses: {
+				"200": {
+					description: "Read-only mode status",
+					content: { [JSON_CONTENT]: { schema: successEnvelope(readOnlyStatusSchema) } },
+				},
+				...authErrors,
+				...standardErrors(400, 500),
+			},
+		},
+		delete: {
+			operationId: "disableReadOnlyMode",
+			summary: "Turn read-only mode off",
+			description:
+				"Turns read-only mode off. Succeeds when the mode is already off. Requires `settings:manage`; bearer tokens also require the `admin` scope.",
+			tags: ["Settings"],
+			responses: {
+				"200": {
+					description: "Read-only mode status",
+					content: { [JSON_CONTENT]: { schema: successEnvelope(readOnlyStatusSchema) } },
+				},
+				...authErrors,
+				...standardErrors(500),
 			},
 		},
 	},

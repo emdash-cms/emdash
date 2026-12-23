@@ -16,6 +16,7 @@ import type { z } from "zod";
 
 import { isPostgres } from "../../database/dialect-helpers.js";
 import type { Database } from "../../database/types.js";
+import { parseReadOnlyState, READ_ONLY_OPTION, SITE_READ_ONLY_MESSAGE } from "../../read-only.js";
 import type { Storage } from "../../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
@@ -133,6 +134,25 @@ function result(operation: TransferOperation, nextRequestInMs: number): StepResu
 }
 
 /**
+ * Throw `SITE_READ_ONLY` while read-only mode is on. Reads the row itself
+ * rather than through the site write fence, which reports a running import
+ * before read-only mode.
+ */
+export async function assertImportNotReadOnly(db: Kysely<Database>): Promise<void> {
+	const row = await db
+		.selectFrom("options")
+		.select("value")
+		.where("name", "=", READ_ONLY_OPTION)
+		.executeTakeFirst();
+	const state = parseReadOnlyState(row?.value);
+	if (state) {
+		throw new TransferError("SITE_READ_ONLY", SITE_READ_ONLY_MESSAGE, {
+			detail: { message: state.message, enabledAt: state.enabledAt },
+		});
+	}
+}
+
+/**
  * Mark a planned import for execution. Requires the digests the caller
  * reviewed; the first `advanceImport` then reserves the target. Repeating
  * the request for an import that already started returns it unchanged, with
@@ -177,6 +197,7 @@ export async function requestImportExecution(input: {
 }
 
 export async function advanceImport(options: AdvanceImportOptions): Promise<AdvanceImportResult> {
+	await assertImportNotReadOnly(options.db);
 	const ops = new TransferOperationRepository(options.db);
 	const claim = await ops.claim(options.operationId, EXECUTABLE_STATES);
 	if (claim.outcome !== "claimed") {

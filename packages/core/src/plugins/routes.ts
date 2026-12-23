@@ -18,7 +18,7 @@ import { routeNameSchema } from "@emdash-cms/plugin-types";
 import { z } from "zod";
 
 import { BodyTooLargeError, readRequestText } from "../api/request-body.js";
-import { SiteWriteBlockedError } from "../transfer/fence.js";
+import { readOnlyGuardBlockedError, SiteWriteBlockedError } from "../transfer/fence.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
 import { extractRequestMeta } from "./request-meta.js";
 import { isPluginRouteError, PluginRouteError } from "./route-error.js";
@@ -321,6 +321,15 @@ export class PluginRouteHandler {
 						details: error.details,
 					},
 					status: error.status,
+				};
+			}
+
+			const readOnly = readOnlyGuardBlockedError(error);
+			if (readOnly) {
+				return {
+					success: false,
+					error: { code: readOnly.code, message: readOnly.message },
+					status: readOnly.status,
 				};
 			}
 

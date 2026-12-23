@@ -5,7 +5,7 @@ description: Command-line interface for EmDash CMS.
 
 import { Aside } from "@astrojs/starlight/components";
 
-The EmDash CLI provides commands for database setup, type generation, creating and editing content, schema management, media, and site export and import.
+The EmDash CLI provides commands for database setup, type generation, creating and editing content, schema management, media, site export and import, and read-only mode.
 
 ## Installation
 
@@ -613,13 +613,13 @@ Returns the menu with all its items.
 
 ### `emdash site`
 
-Export a whole site to a `.emdash` site package, and import a package into an empty site. The [site transfer guide](/guides/site-transfer/) explains what a package contains, what the target site needs, and how to read an import plan.
+Export a whole site to a `.emdash` site package, import a package into an empty site, and turn read-only mode on or off. The [site transfer guide](/guides/site-transfer/) explains what a package contains, what the target site needs, and how to read an import plan.
 
-The token needs the `admin` scope, which the `emdash login` token has, or the matching transfer scopes: `transfer:export` to export, and `transfer:analyze` and `transfer:execute` to import. A token without them fails with `INSUFFICIENT_SCOPE`.
+The token needs the `admin` scope, which the `emdash login` token has, or the matching transfer scopes: `transfer:export` to export, and `transfer:analyze` and `transfer:execute` to import. A token without them fails with `INSUFFICIENT_SCOPE`. `site read-only` accepts only the `admin` scope, and only for an administrator.
 
-Progress messages always go to stderr, and the result goes to stdout. With `--json`, or when stdout is not a terminal, stdout contains only the JSON result. An error is written as `{ "error": { "code": "…", "message": "…" } }`. The codes are the server's error codes, plus `INVALID_ARGUMENT` for bad flags, `PACKAGE_FILE_REQUIRED` when a resumed import still needs the package file, and `UNKNOWN_ERROR`.
+Progress messages always go to stderr, and the result goes to stdout. With `--json`, or when stdout is not a terminal, stdout contains only the JSON result. An error is written as `{ "error": { "code": "…", "message": "…" } }`. The codes are the server's error codes, plus `INVALID_ARGUMENT` for bad flags, `PACKAGE_FILE_REQUIRED` when a resumed import still needs the package file, `READ_ONLY_TURNED_OFF` when read-only mode is turned off while `site read-only on` waits, and `UNKNOWN_ERROR`.
 
-The commands retry network failures and `408`, `429`, and `5xx` responses with backoff.
+The commands retry network failures and `408`, `429`, and `5xx` responses with backoff. They don't retry `TRANSFER_IMPORT_IN_PROGRESS` or `SITE_READ_ONLY`, which last until someone acts. For `SITE_READ_ONLY`, the error message includes the message that the administrator set.
 
 #### `site export`
 
@@ -686,6 +686,48 @@ The import commands exit with these codes:
 | `0` | Success. For `status`, an import that is in progress or complete |
 | `1` | An error, a declined prompt, an import that ended without a receipt, or a receipt whose digest does not match. For `status`, an import that failed, was cancelled or abandoned, or expired |
 | `2` | Analysis finished, but the plan has blockers |
+
+#### `site read-only`
+
+Turn [read-only mode](/guides/read-only-mode/) on or off, or show its status. The commands need an administrator's token with the `admin` scope, which the `emdash login` token has.
+
+With `--json`, each command prints the [read-only status object](/reference/rest-api/#read-only-mode). The commands exit with `0` on success and `1` on an error.
+
+#### `site read-only on`
+
+Turn read-only mode on, or change its message, and wait until writes that started earlier have finished:
+
+```bash
+npx emdash site read-only on --message "The site is moving to a new account."
+```
+
+| Option      | Alias | Description                                                         |
+| ----------- | ----- | ------------------------------------------------------------------- |
+| `--message` | `-m`  | Message shown to signed-in users (plain text, up to 500 characters) |
+
+The command returns once the status reports `settled`. On PostgreSQL, the server first waits up to 30 seconds for writes that started earlier. If any are still running, the command checks the status every two seconds and prints a notice to stderr every 10 seconds until they finish. On other databases, it returns immediately. If the mode is turned off while it waits, the command fails with `READ_ONLY_TURNED_OFF`.
+
+Running the command while the mode is on replaces the message and keeps the original start time. Without `--message`, it clears the message.
+
+#### `site read-only off`
+
+Turn read-only mode off:
+
+```bash
+npx emdash site read-only off
+```
+
+The command succeeds when the mode is already off.
+
+#### `site read-only status`
+
+Show whether read-only mode is on and which entries are open in the editor:
+
+```bash
+npx emdash site read-only status
+```
+
+The command prints when and by whom the mode was turned on, the message, and each entry open in the editor with its locale, title, editor, and lock time. It warns when writes that started before the mode turned on are still running.
 
 ### `emdash cache`
 

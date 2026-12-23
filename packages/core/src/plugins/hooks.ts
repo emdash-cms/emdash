@@ -16,6 +16,7 @@ import type { z } from "zod";
 
 import { applyCommentBeforeCreateResult } from "../comments/before-create.js";
 import type { BylineSummary } from "../database/repositories/types.js";
+import { readOnlyGuardBlockedError } from "../transfer/fence.js";
 import { toBylineInfo } from "./byline-access.js";
 import { inspectContentPolicyDecision } from "./content-policy.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
@@ -397,6 +398,8 @@ export class HookPipeline {
 		);
 		try {
 			return await Promise.race([fn(), timeoutPromise]);
+		} catch (error) {
+			throw readOnlyGuardBlockedError(error) ?? error;
 		} finally {
 			clearTimeout(timer!);
 		}

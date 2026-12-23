@@ -1,0 +1,223 @@
+---
+title: Read-only mode
+description: Stop every write to an EmDash site except sign-in, exports, and backups, while the public site and the admin stay readable.
+---
+
+import { Aside, Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+
+Read-only mode stops every write to a site except the writes that signing in, removing access, exports, and backups need. The public site and the admin stay readable, and the mode stays on until an administrator turns it off. EmDash refuses every other write, whether it comes from the admin, the REST API, MCP, a plugin, the scheduler, or site code that writes EmDash's tables directly. A refused API request fails with `503 SITE_READ_ONLY`.
+
+Use read-only mode in situations like these:
+
+- moving a site to another account or host, where edits made after the export or backup would be lost;
+- restoring from a backup or recovering from a bad import;
+- investigating an incident, such as a compromised account, a misbehaving plugin, or a wave of spam;
+- a legal hold, an audit, or a content embargo;
+- keeping a retired site online as an archive.
+
+Visitors keep seeing the public site. To show them a maintenance page instead, configure one at your host or proxy.
+
+EmDash enforces the mode with database triggers on its own tables, so the mode also stops writes that were already running when it turned on. Tables that a site or a trusted plugin creates for itself are not covered.
+
+## Before you start
+
+Turn read-only mode on and off with the [CLI](/reference/cli/#site-read-only) or the [REST API](/reference/rest-api/#read-only-mode). The admin has no switch for it.
+
+Both need an administrator. When an administrator runs `emdash login`, the CLI gets the access it needs. An API token also needs the `admin` scope. A token that holds only the `settings:manage` scope receives `403 INSUFFICIENT_SCOPE`.
+
+## Turn read-only mode on
+
+<Steps>
+
+1. Check which entries are open in the editor:
+
+   ```bash
+   npx emdash site read-only status --url https://example.com
+   ```
+
+   The list comes from [edit locks](/guides/working-with-content/#edit-locks). It leaves out people [co-editing](/guides/working-with-content/#edit-with-other-people) an entry, new entries that haven't been saved yet, and collections with edit locking turned off, so an empty list does not mean that nobody is editing. Ask the people listed to save their work.
+
+2. Turn the mode on with a message for signed-in users:
+
+   ```bash
+   npx emdash site read-only on --url https://example.com \
+     --message "The site is moving to a new account. Editing reopens on the new site."
+   ```
+
+   The command returns when every write that started before the switch has finished. From then on, the site's content and settings can't change, so a backup or export taken next has their final state.
+
+</Steps>
+
+Running `on` again while the mode is on replaces the message and keeps the original start time. Running it without `--message` clears the message.
+
+The message is plain text of up to 500 characters. It can contain line breaks, but not tabs, other control characters, or bidirectional formatting characters. Signed-in users receive it with refused writes: in `error.details` of an API response, and in the CLI's error output. Anonymous visitors never see it.
+
+### Turn it on with the REST API
+
+The following request turns the mode on. `$EMDASH_TOKEN` is an administrator's API token with the `admin` scope:
+
+```bash
+curl -X PUT https://example.com/_emdash/api/admin/read-only \
+  -H "Authorization: Bearer $EMDASH_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"The site is moving to a new account. Editing reopens on the new site."}'
+```
+
+The response contains the [read-only status](/reference/rest-api/#read-only-mode). Wait until `settled` is `true` before you take a backup or start an export. It is always `true` except on PostgreSQL, where [turning the mode on waits for earlier writes](#postgresql-waits-for-earlier-writes).
+
+## Check the status
+
+`emdash site read-only status` prints whether the mode is on, when it was turned on and by whom, the message, and the entries open in the editor. Add `--json` to print the status object that `GET /_emdash/api/admin/read-only` returns.
+
+## Turn read-only mode off
+
+Turn the mode off with the following command:
+
+```bash
+npx emdash site read-only off --url https://example.com
+```
+
+`DELETE /_emdash/api/admin/read-only` does the same. Both succeed when the mode is already off.
+
+Writes resume immediately. Scheduled publishing and plugin cron tasks catch up as described in [Scheduled publishing and plugin cron](#scheduled-publishing-and-plugin-cron).
+
+## What keeps working
+
+These keep working while the mode is on:
+
+- every `GET` and `HEAD` request, including the public site, admin pages, search, previews, and media;
+- signing in and out with a passkey, a magic link, or `emdash login`, and with an OAuth provider or [Atmosphere account](/guides/atmosphere-auth/) that is already linked to a user;
+- removing access: revoking OAuth tokens, deleting API tokens, OAuth clients, and passkeys, and disabling users;
+- disabling a plugin, so you can stop a misbehaving plugin during an incident;
+- site exports, and the rest of the [transfer API](/guides/site-transfer/) except executing or advancing an import;
+- **Back up now**, and scheduled backups, which take one archive after the mode turns on and then skip until it is off;
+- preview links, theme previews, and cache invalidation;
+- plugin routes, including the panels that plugins add to the content editor, and plugin MCP tools. Plugins read over `POST`, so their routes stay reachable, and EmDash refuses the writes they attempt;
+- bookkeeping that visitors' reads cause, such as redirect hit counts, the 404 log, and API token last-used times.
+
+Sign-in through an external auth provider, such as Cloudflare Access, still creates users and updates each user's name and role, because that provider decides who has access.
+
+Sign-in routes that other auth provider packages add are refused while the mode is on. Only passkeys, magic links, `emdash login`, GitHub, Google, and Microsoft OAuth, and Atmosphere accounts keep working. If you sign in only through another provider, set up one of these methods before you turn the mode on, or you can't sign in to turn it off.
+
+## What read-only mode refuses
+
+EmDash refuses every other write, and a refused API request fails with `503 SITE_READ_ONLY`. The refused writes include:
+
+- changes to content, media, the schema, settings, menus, taxonomies, widgets, sections, redirects, comments, editorial comments, and revisions, and WordPress imports;
+- taking or releasing an entry edit lock, and joining a co-editing session;
+- installing, updating, enabling, or uninstalling a plugin, and saving plugin settings;
+- invites and sign-ups, and linking a new OAuth or Atmosphere account during sign-in, which returns to the sign-in page with a `site_read_only` error;
+- registering or renaming a passkey, sending a recovery link, changing a user's role or profile, enabling a user, and saving admin preferences;
+- creating API tokens, creating or changing OAuth clients, OAuth dynamic client registration, and changing allowed sign-up domains;
+- executing or advancing a [site import](/guides/site-transfer/#writes-are-blocked-during-an-import);
+- public comment and form submissions;
+- core MCP tools that write, except the `site_*` transfer tools. They return the code in their usual tool error;
+- plugin writes, whether they go through the plugin context, the sandbox, or direct database access, and scheduling or cancelling plugin cron tasks;
+- scheduled publishing and plugin cron tasks, which [pause](#scheduled-publishing-and-plugin-cron);
+- site code that writes EmDash's tables through `getDb()`, such as a view counter on a public page, which gets a database error.
+
+The [REST API reference](/reference/rest-api/#site_read_only-responses) describes the error response.
+
+## Writes already in progress
+
+The database refuses the remaining writes of a request that started before the mode turned on. On SQLite, libSQL, and PostgreSQL, the refused transaction rolls back. D1 has no transactions, so a write made of several statements can stop partway, as it would if the Worker were evicted. The site and any backup taken afterwards hold the same state.
+
+A request refused this way fails with `SITE_READ_ONLY` or with its operation's own error, such as `500 CONTENT_UPDATE_ERROR`. The client's next write receives `SITE_READ_ONLY`.
+
+An executing site import stops at its next step and stays incomplete. Resume it after you turn the mode off.
+
+### PostgreSQL waits for earlier writes
+
+On PostgreSQL, a transaction that wrote before the mode turned on can still commit afterwards. Turning the mode on therefore waits up to 30 seconds for every write transaction that started earlier to end. The status reports the result as `settled`:
+
+- `true` means every earlier write transaction has ended, and a backup taken now contains all of their writes.
+- `false` means one was still open when the wait ended. A backup taken now can miss its writes.
+
+`emdash site read-only on` keeps checking until `settled` is `true` and prints a notice while it waits. With the REST API, repeat `GET /_emdash/api/admin/read-only` until `settled` is `true`.
+
+Transactions that only read do not delay the wait. The check covers every database on the PostgreSQL server, so on a server shared with other applications, a long write transaction in another database can also delay it.
+
+## Upgrade EmDash while the site is read-only
+
+EmDash's migrations run while the mode is on, so you can upgrade a read-only site, for example to apply a security fix, without turning the mode off. This includes migrations that [`emdash migrate`](/reference/cli/#emdash-migrate) applies.
+
+- On PostgreSQL, only the migration's own database connection can write past the triggers, and only until its transaction ends.
+- On SQLite, libSQL, and D1, the migration runner writes an `emdash:read_only_bypass` row to the `options` table while it applies pending migrations. The triggers let writes through while the row's 15-minute expiry is in the future. The runner renews the row during a long run and deletes it at the end. If a run crashes, the triggers apply again once the expiry passes.
+
+During a run on SQLite, libSQL, or D1, plugin writes other than content writes, and code that writes EmDash's tables directly, can also write. Writes through EmDash's API and MCP, and plugin content writes, stay refused.
+
+## Start-up while read-only
+
+A site starts and serves pages while the mode is on, but it defers two kinds of work that write EmDash's tables:
+
+- Plugins newly added to the site's configuration stay disabled, because installing and activating them writes plugin data.
+- The repair that updates entries' locale codes to match the letter case of the configured locales waits.
+
+Both run at the first start-up after the mode is off. On Node.js, that is the next process start.
+
+## Scheduled publishing and plugin cron
+
+Scheduled publishing and plugin cron tasks pause while the mode is on. Cron tasks that only call external services wait too. The hourly cleanup keeps running, except that it doesn't remove abandoned uploads or prune revisions.
+
+When the mode turns off, scheduled entries that came due publish on the next scheduler runs, up to 100 per collection in each run. Overdue plugin cron tasks run once.
+
+## Restore a backup taken while read-only
+
+A raw database backup includes the read-only state. A site restored from a SQL dump, a `pg_dump` archive, a SQLite backup, or a D1 Time Travel bookmark taken while the mode was on starts read-only. Check the restored site, then turn the mode off.
+
+Signing in and removing access still write while the mode is on. A raw backup misses such changes made after it, such as a revoked token or a disabled user. Repeat them on the restored site.
+
+A [site package](/guides/site-transfer/) never carries the read-only state, and an import never changes the state of the site it imports into. The imported site accepts edits as soon as the import completes.
+
+## Turn read-only mode off with SQL
+
+Use SQL only when neither the CLI nor the REST API can reach the site, or after a [downgrade](#downgrades). The following statement turns the mode off. It writes no audit log entry:
+
+```sql
+DELETE FROM options WHERE name = 'emdash:read_only';
+```
+
+Run it against the site's database:
+
+<Tabs>
+<TabItem label="SQLite">
+
+```bash
+sqlite3 data.db "DELETE FROM options WHERE name = 'emdash:read_only';"
+```
+
+Replace `data.db` with the path configured by the database adapter.
+
+</TabItem>
+<TabItem label="Cloudflare D1">
+
+```bash
+npx wrangler d1 execute my-database --remote \
+  --command "DELETE FROM options WHERE name = 'emdash:read_only'"
+```
+
+Replace `my-database` with the name of the site's D1 database.
+
+</TabItem>
+<TabItem label="PostgreSQL">
+
+```bash
+psql "$DATABASE_URL" -c "DELETE FROM options WHERE name = 'emdash:read_only'"
+```
+
+For Hyperdrive, set `DATABASE_URL` to the direct connection to the PostgreSQL origin.
+
+</TabItem>
+</Tabs>
+
+Writes resume with the next request.
+
+## Downgrades
+
+The guard triggers stay in the database after a downgrade. An older EmDash version can't turn read-only mode off, and while the mode is on, every write it makes to a guarded table fails with a database error.
+
+<Aside type="caution">
+	Turn read-only mode off before you downgrade EmDash. If the site already runs an older version,
+	[turn the mode off with SQL](#turn-read-only-mode-off-with-sql). While the mode is off, the
+	triggers don't change how an older version behaves.
+</Aside>
