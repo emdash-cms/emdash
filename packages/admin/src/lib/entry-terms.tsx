@@ -531,7 +531,7 @@ class NewEntry implements NewEntryTerms {
 		// The server looks each slug up in the new entry's locale, so a term that stands in from
 		// another locale is saved by its id once the entry exists.
 		const named = new Map(
-			[...this.stores.values()].map((store) => [
+			Array.from(this.stores.values(), (store) => [
 				store,
 				store.getSnapshot().chosen.filter((term) => !isFallbackTerm(term, this.#locale)),
 			]),
@@ -550,7 +550,7 @@ class NewEntry implements NewEntryTerms {
 		}
 		this.created = { entryId: entry.id, entryLocale: entry.locale ?? undefined };
 		const saved = Promise.all(
-			[...this.stores.values()].map((store) =>
+			Array.from(this.stores.values(), (store) =>
 				store.handOver(
 					entry,
 					(named.get(store) ?? []).map((term) => term.id),
