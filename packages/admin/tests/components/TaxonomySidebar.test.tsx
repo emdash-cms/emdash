@@ -1070,6 +1070,34 @@ describe("TaxonomySidebar", () => {
 		).toBeNull();
 	});
 
+	it("picks what's highlighted, wherever the pointer rests", async () => {
+		const onChange = vi.fn();
+		const terms = ["Alps", "Beta", "Etna", "Zeta"].map((label) => makeTerm(`term_${label}`, label));
+		mockApiFetch({ taxonomies: [categoriesTaxonomy], terms });
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" onChange={onChange} />,
+			{ wrapper: Wrapper },
+		);
+		await screen.getByRole("button", { name: "Choose Categories" }).click();
+		const search = screen.getByRole("searchbox");
+		await expect.element(search).toHaveFocus();
+		const row = (name: string) => screen.getByRole("checkbox", { name });
+
+		// Etna takes the place of Beta, under the pointer, while the first match is Beta.
+		await row("Beta").hover();
+		await userEvent.keyboard("et");
+		await expect.element(row("Alps")).not.toBeInTheDocument();
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta"]);
+
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(row("Beta")).toHaveFocus();
+		await row("Zeta").hover();
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta", "term_Zeta"]);
+	});
+
 	it("keeps selected chips inside the control and scrolls after three rows", async () => {
 		const selectedTerms = Array.from({ length: 8 }, (_, index) =>
 			makeTerm(`term_${index}`, `Long category ${index + 1}`),

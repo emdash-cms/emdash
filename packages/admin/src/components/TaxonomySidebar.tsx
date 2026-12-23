@@ -56,6 +56,7 @@ import {
 	LAYER_MENU_WORDS,
 	LayerMenuNote,
 	keepMenuHeight,
+	onRowMouseMove,
 } from "./LayerMenu.js";
 
 interface TaxonomySidebarProps {
@@ -421,7 +422,7 @@ function TaxonomyTermPicker({
 											"cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
 											activeIndex === index && "bg-kumo-tint",
 										)}
-										onMouseEnter={() => setActiveIndex(index)}
+										onMouseMove={onRowMouseMove(() => setActiveIndex(index))}
 										onFocus={() => setActiveIndex(index)}
 										onKeyDown={(event) => handleOptionKeyDown(event, index, option.term)}
 									>

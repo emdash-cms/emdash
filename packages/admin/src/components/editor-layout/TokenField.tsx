@@ -3,6 +3,7 @@ import { Combobox as ComboboxPrimitive } from "@cloudflare/kumo/primitives/combo
 import { useLingui } from "@lingui/react/macro";
 import { CaretRight, Plus } from "@phosphor-icons/react";
 import * as React from "react";
+import { flushSync } from "react-dom";
 
 import { isConnectionError } from "../../lib/api/client.js";
 import { useStableCallback } from "../../lib/hooks.js";
@@ -205,8 +206,8 @@ const MAX_ROWS = 100;
 const NOTHING: string[] = [];
 const NO_VALUES: NonNullable<TokenFieldProps["automatic"]> = [];
 const PASTED_LINES = /\s*[\r\n]+\s*/g;
-/** The id of the row, and of its group, that creates what was typed. */
-const CREATE = "create";
+/** The id of the row, and of its group, that creates what was typed. No value or group has it. */
+const CREATE = ":create";
 /** How tall the menu's list is before it has any rows to measure: five of them. */
 const LOADING_HEIGHT = 168;
 /** The space between [+] and the menu, and the least there is around the menu, in px. */
@@ -363,15 +364,15 @@ function EditableTokens({
 	const [failures, setFailures] = React.useState<readonly AddFailure[]>([]);
 	/** Shows no rows for a moment nobody sees, which is what makes Base UI let go of its highlight. */
 	const [resetting, setResetting] = React.useState(false);
-	/** Whether the first row is highlighted once the rows are back. */
-	const startRef = React.useRef(false);
+	/** The row to highlight once the rows are back, if any. */
+	const startRef = React.useRef<"first" | "create" | null>(null);
 	React.useLayoutEffect(() => {
 		if (resetting) {
 			setResetting(false);
-		} else if (startRef.current) {
-			startRef.current = false;
-			highlightFirst();
+			return;
 		}
+		if (startRef.current) highlight(startRef.current);
+		startRef.current = null;
 	}, [resetting]);
 	const [message, setMessage] = React.useState("");
 	/** The chip that holds the control's Tab stop, or null for [+]. */
@@ -381,10 +382,10 @@ function EditableTokens({
 	/** Whether the arrow keys chose the highlighted row. Otherwise it's the first match. */
 	const steeredRef = React.useRef(false);
 	/** Does what Base UI does after typing. Nothing else but a key moves its highlight. */
-	const highlightFirst = () => {
-		inputRef.current?.dispatchEvent(
-			new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }),
-		);
+	const highlight = (row: "first" | "create") => {
+		// The create row is the last one.
+		const key = row === "create" && creation ? "ArrowUp" : "ArrowDown";
+		inputRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
 		steeredRef.current = false;
 	};
 	const keepQueryRef = React.useRef(false);
@@ -446,7 +447,7 @@ function EditableTokens({
 			setMessage(t`Adding ${names}`);
 			forgetFailures(added);
 		},
-		onAddFailed: ({ key, name, place }, error) => {
+		onAddFailed: ({ key, name, place, group }, error) => {
 			let detail = error instanceof Error ? error.message : "";
 			if (isConnectionError(error)) detail = t`Check your connection.`;
 			const title = t`Couldn’t add “${name}”`;
@@ -458,17 +459,19 @@ function EditableTokens({
 			const returned = input.value === "";
 			if (returned && !place) {
 				// The list shows why, with the first match highlighted as it is after typing.
+				setShownGroup(group);
 				input.focus();
 				document.execCommand("insertText", false, name);
 				setMessage(title);
 				return;
 			}
 			measureList();
-			setFailures((shown) => [...shown, { key, name, place, detail, returned }]);
+			setFailures((shown) => [...shown, { key, name, place, group, detail, returned }]);
 			if (!returned) return;
 			if (place && placeIn(shownGroup)?.id !== place.id) setShownGroup(place.id);
 			setQuery(name);
 			setResetting(true);
+			startRef.current = "create";
 		},
 	});
 
@@ -501,7 +504,12 @@ function EditableTokens({
 	const searching = search?.status === "loading";
 	const waiting = loading || searching;
 	const settled = !waiting && search?.status !== "error";
-	const isBeingAdded = pending.some(({ name }) => termExactMatches({ label: name }, needle));
+	/** The query is on its way already, to the group shown if there's only one. */
+	const isBeingAdded = pending.some(
+		({ name, place, group }) =>
+			termExactMatches({ label: name }, needle) &&
+			(shownGroup === null || [null, shownGroup].includes(place?.id ?? group)),
+	);
 	const placeIn = (group: string | null) =>
 		group === null ? create?.[0] : create?.find(({ id }) => id === group);
 	const creationOf = (
@@ -590,7 +598,7 @@ function EditableTokens({
 		measureList();
 		setShownGroup(group);
 		setResetting(true);
-		startRef.current = needle !== "";
+		startRef.current = needle ? "first" : null;
 	};
 	/** Shows the group before or after this one. Returns whether the key asks for that. */
 	const stepGroup = (event: React.KeyboardEvent): boolean => {
@@ -614,7 +622,8 @@ function EditableTokens({
 		if (event.key === "ArrowDown") {
 			event.preventDefault();
 			inputRef.current?.focus();
-			highlightFirst();
+			// With something typed, the first match is highlighted already.
+			if (highlightedRef.current === undefined) highlight("first");
 		} else if (event.key.length === 1 && event.key !== " ") {
 			// The search has the focus by the time the character is put in.
 			inputRef.current?.focus();
@@ -741,13 +750,7 @@ function EditableTokens({
 			// With nothing highlighted, Base UI would close the menu.
 			event.preventDefault();
 			event.preventBaseUIHandler();
-			// A name that couldn't be created comes back without its row's highlight.
-			const failed = failures.some(
-				({ name, place, returned }) =>
-					returned && name === needle && place?.id === creation?.place.id,
-			);
-			if (failed && creation) runCreate(creation);
-			else if (isBeingAdded) clearSearch();
+			if (isBeingAdded) clearSearch();
 			else if (needle && waiting && find) {
 				clearSearch();
 				add({ names: [needle], group: shownGroup });
@@ -758,20 +761,16 @@ function EditableTokens({
 		}
 	};
 
-	/** What was typed on [+], until the menu it opened gives the search the focus. */
-	const typedRef = React.useRef("");
 	const onTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
 		if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
-		// On a closed menu, Space presses the button.
-		if (!open && event.key === " ") return;
-		event.preventDefault();
-		if (!open) changeOpen(true, { event: event.nativeEvent });
-		typedRef.current += event.key;
-	};
-	const onSearchFocus = () => {
-		const typed = typedRef.current;
-		typedRef.current = "";
-		if (typed) document.execCommand("insertText", false, typed);
+		if (!open) {
+			// On a closed menu, Space presses the button.
+			if (event.key === " ") return;
+			flushSync(() => changeOpen(true, { event: event.nativeEvent }));
+		}
+		// The search has the focus by the time the character is put in. Base UI gives it a frame later,
+		// and the Enter of someone who types fast would close the menu.
+		inputRef.current?.focus({ preventScroll: true });
 	};
 
 	const onPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
@@ -1001,7 +1000,6 @@ function EditableTokens({
 									enterKeyHint="done"
 									className={cn(LAYER_MENU_INPUT, "mt-0 first:mb-0")}
 									onKeyDown={onInputKeyDown}
-									onFocus={onSearchFocus}
 									onPaste={onPaste}
 								/>
 								{waiting && (
@@ -1064,12 +1062,7 @@ function EditableTokens({
 																? option.slug
 																: undefined;
 															return (
-																<Combobox.Item
-																	key={id}
-																	value={id}
-																	title={[option.label, hint, slug].filter(Boolean).join(" · ")}
-																	className={LAYER_MENU_ITEM}
-																>
+																<Combobox.Item key={id} value={id} className={LAYER_MENU_ITEM}>
 																	<LayerMenuValue
 																		label={option.label}
 																		hint={hint}
@@ -1200,7 +1193,6 @@ function GroupFilter({
 						tabIndex={checked ? 0 : -1}
 						variant="ghost"
 						size="xs"
-						title={group.label}
 						className={cn(
 							"h-6 max-w-40 shrink-0 rounded-md px-2 text-xs font-medium pointer-coarse:h-9",
 							checked
@@ -1211,7 +1203,9 @@ function GroupFilter({
 						onMouseDown={(event) => event.preventDefault()}
 						onClick={() => onShow(group.id)}
 					>
-						<bdi className="truncate">{group.label}</bdi>
+						<bdi title={group.label} className="truncate">
+							{group.label}
+						</bdi>
 					</Button>
 				);
 			})}

@@ -27,6 +27,17 @@ export function keepMenuHeight(menu: HTMLElement | null) {
 export const LAYER_MENU_MOTION =
 	"origin-(--transform-origin) transition-[scale,opacity] duration-150 ease-emdash data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-97 data-starting-style:opacity-0 motion-reduce:data-starting-style:scale-100";
 
+/** Highlights the row the pointer moves to, for rows that take the focus and then call `highlight`. */
+export function onRowMouseMove(highlight: () => void) {
+	return ({ movementX, movementY, currentTarget }: React.MouseEvent<HTMLElement>) => {
+		// Safari says so too when the list scrolls under a pointer that rests.
+		if (movementX === 0 && movementY === 0) return;
+		// Enter presses the row with the focus, unless the search has it.
+		if (document.activeElement instanceof HTMLInputElement) highlight();
+		else currentTarget.focus({ preventScroll: true });
+	};
+}
+
 /** The top of the card, around its search. */
 export const LAYER_MENU_SEARCH =
 	"relative shrink-0 rounded-t-lg border border-kumo-hairline bg-kumo-base";
@@ -78,6 +89,7 @@ export function LayerMenuValue({
 }) {
 	return (
 		<span
+			title={[label, hint, slug].filter(Boolean).join(" · ")}
 			className="flex min-w-0 items-start gap-2"
 			style={depth ? { paddingInlineStart: `${depth}rem` } : undefined}
 		>

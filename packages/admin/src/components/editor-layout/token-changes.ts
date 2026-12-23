@@ -31,7 +31,7 @@ interface Pending {
 	change?: Change;
 }
 
-export type PendingToken = Readonly<Pick<Pending, "key" | "name" | "place">>;
+export type PendingToken = Readonly<Pick<Pending, "key" | "name" | "place" | "group">>;
 
 /** What one action did, which one Undo takes back. */
 type Step = (Change | Pending)[];

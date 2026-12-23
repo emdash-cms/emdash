@@ -413,6 +413,45 @@ describe("BylineCreditsEditor", () => {
 		await expect.element(added("Minna Virtanen")).toHaveFocus();
 	});
 
+	it("adds the person the pointer moved to after the arrow keys", async () => {
+		const mina = makeByline();
+		const minna = makeByline({ id: "minna", slug: "minna", displayName: "Minna Virtanen" });
+		const screen = await renderControlled({ bylines: [mina, minna] });
+		await screen.getByRole("button", { name: "Choose bylines" }).click();
+		await expect.element(screen.getByLabelText("Search bylines")).toHaveFocus();
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(screen.getByRole("button", { name: "Add Mina Patel" })).toHaveFocus();
+		await screen.getByRole("button", { name: "Add Minna Virtanen" }).hover();
+		await userEvent.keyboard("{Enter}");
+		await expect
+			.element(screen.getByRole("button", { name: "More actions for Minna Virtanen" }))
+			.toHaveFocus();
+	});
+
+	it("closes from a row with one Escape", async () => {
+		const screen = await renderControlled({
+			bylines: [makeByline()],
+			onQuickCreate: quickCreateByline,
+		});
+		const trigger = screen.getByRole("button", { name: "Choose bylines" });
+		const search = screen.getByLabelText("Search bylines");
+		await trigger.click();
+		await expect.element(search).toHaveFocus();
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(screen.getByRole("button", { name: "Add Mina Patel" })).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(search).not.toBeInTheDocument();
+		await expect.element(trigger).toHaveFocus();
+
+		await trigger.click();
+		await search.fill("Rebekah");
+		await expect.element(screen.getByRole("button", { name: "Create Rebekah" })).toBeVisible();
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(screen.getByRole("button", { name: "Create Rebekah" })).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(search).not.toBeInTheDocument();
+	});
+
 	it("opens the form with Enter when nobody has the name", async () => {
 		const screen = await renderControlled({ onQuickCreate: quickCreateByline });
 		await screen.getByRole("button", { name: "Choose bylines" }).click();

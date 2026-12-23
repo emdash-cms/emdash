@@ -64,6 +64,7 @@ import {
 	LayerMenuNote,
 	LayerMenuValue,
 	keepMenuHeight,
+	onRowMouseMove,
 } from "./LayerMenu.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
@@ -164,10 +165,7 @@ export function BylineCreditsEditor({
 	const rowProps = (index: number) => ({
 		"data-chooser-row": index,
 		onFocus: () => setActiveRow(index),
-		// The rows also move under a pointer that rests on the list while someone types.
-		onMouseMove: ({ movementX, movementY }: React.MouseEvent) => {
-			if (movementX !== 0 || movementY !== 0) setActiveRow(index);
-		},
+		onMouseMove: onRowMouseMove(() => setActiveRow(index)),
 	});
 
 	const sensors = useSensors(
@@ -367,7 +365,6 @@ export function BylineCreditsEditor({
 													{...rowProps(index)}
 													type="button"
 													variant="ghost"
-													title={byline.displayName}
 													className={cn(
 														LAYER_MENU_ITEM,
 														"h-auto w-full grid-cols-[minmax(0,1fr)] font-normal hover:bg-transparent focus-visible:ring-inset",
@@ -400,7 +397,6 @@ export function BylineCreditsEditor({
 									{...rowProps(availableResults.length)}
 									type="button"
 									variant="ghost"
-									title={bylineSearch.query}
 									className={cn(
 										LAYER_MENU_ACTION,
 										"hover:bg-transparent",
@@ -410,7 +406,7 @@ export function BylineCreditsEditor({
 									aria-label={t`Create ${bylineSearch.query}`}
 									onClick={openCreate}
 								>
-									<span className="line-clamp-2 min-w-0 wrap-anywhere">
+									<span title={bylineSearch.query} className="line-clamp-2 min-w-0 wrap-anywhere">
 										<bdi>{t`Create “${bylineSearch.query}”`}</bdi>
 									</span>
 									<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
