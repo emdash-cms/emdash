@@ -28,7 +28,7 @@ export type { TokenSource };
 export interface StatusSite extends SiteResult {
 	url: string;
 	layout: SiteLayout;
-	/** Whether the health request got an HTTP response. */
+	/** Whether the site answered the health request. An answer that breaks off counts as none. */
 	reachable: boolean;
 	/** The health response's HTTP status. */
 	httpStatus?: number;
