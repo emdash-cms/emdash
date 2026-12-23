@@ -24,6 +24,8 @@ export interface BylineSummary {
 	displayName: string;
 	bio: string | null;
 	avatarMediaId: string | null;
+	/** Storage key of the avatar's media file, when the server joined it. */
+	avatarStorageKey?: string | null;
 	websiteUrl: string | null;
 	userId: string | null;
 	isGuest: boolean;

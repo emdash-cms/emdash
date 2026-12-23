@@ -158,19 +158,17 @@ type Simplify<T> = { [K in keyof T]: T[K] } & {};
  */
 export type PayloadOf<D extends HookDeclaration> = Simplify<
 	{
-		-readonly [K in keyof D["payload"] as IsRequiredField<
-			D["payload"][K],
-			D["register"]
-		> extends true
-			? K
-			: never]: FieldValue<D["payload"][K]>;
+		-readonly [
+			K in keyof D["payload"] as IsRequiredField<D["payload"][K], D["register"]> extends true
+				? K
+				: never
+		]: FieldValue<D["payload"][K]>;
 	} & {
-		-readonly [K in keyof D["payload"] as IsRequiredField<
-			D["payload"][K],
-			D["register"]
-		> extends true
-			? never
-			: K]?: Exclude<FieldValue<D["payload"][K]>, undefined>;
+		-readonly [
+			K in keyof D["payload"] as IsRequiredField<D["payload"][K], D["register"]> extends true
+				? never
+				: K
+		]?: Exclude<FieldValue<D["payload"][K]>, undefined>;
 	}
 >;
 

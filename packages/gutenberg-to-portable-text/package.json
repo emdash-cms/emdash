@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@wordpress/block-serialization-default-parser": "^5.13.0",
-    "parse5": "^7.2.1"
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

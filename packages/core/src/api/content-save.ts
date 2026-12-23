@@ -54,6 +54,8 @@ export interface ContentSaveInput {
 	body: ContentSaveBody;
 	/** Users whose edits this save holds, latest first. Defaults to the actor alone. */
 	editedBy?: readonly string[];
+	/** The channel the actor saves through, passed to save hooks as `actor.source`. */
+	source?: "api" | "mcp" | "visual-editor";
 	/**
 	 * Apply the site-write fence, as plugin writes do. A refusal fails the save.
 	 * Leave it off where request middleware already applies the fence.
@@ -138,7 +140,7 @@ export async function saveContent(
 		...writeBody,
 		locale,
 		_rev: rev,
-		actor: { id: user.id, role: user.role },
+		actor: { id: user.id, role: user.role, ...(input.source ? { source: input.source } : {}) },
 		editedBy: input.editedBy,
 	});
 	if (result.success) await recordWrite?.();
