@@ -762,8 +762,13 @@ function EditableTokens({
 	const onInputKeyDown = (
 		event: React.KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void },
 	) => {
-		// Android keyboards compose whole words, so `isComposing` would leave their Enter to Base UI.
 		if (event.keyCode === 229) return;
+		// `query` gets a composed word once it's done, and until then the key is the input method's.
+		// On Android, where keyboards compose every word, `query` has it as it's typed.
+		if (event.nativeEvent.isComposing && event.currentTarget.value !== query) {
+			event.preventBaseUIHandler();
+			return;
+		}
 		// With nothing typed, the arrow keys have no caret to move.
 		if (query === "" && stepGroup(event)) return;
 		if (event.key === "Enter" && event.repeat) {
