@@ -377,7 +377,10 @@ function EditableTokens({
 			setResetting(false);
 			return;
 		}
-		if (startRef.current) highlight(startRef.current);
+		if (startRef.current) {
+			highlight(startRef.current);
+			enterRef.current = "add";
+		}
 		startRef.current = null;
 	}, [resetting]);
 	const [message, setMessage] = React.useState("");
@@ -385,18 +388,14 @@ function EditableTokens({
 	const [focusedId, setFocusedId] = React.useState<string | null>(null);
 	const [drag, setDrag] = React.useState<ChipDrag | null>(null);
 	const highlightedRef = React.useRef<string | undefined>(undefined);
-	/** Whether the arrow keys chose the highlighted row. Otherwise it's the first match. */
-	const steeredRef = React.useRef(false);
-	/** Does what Base UI does after typing. Nothing else but a key moves its highlight. */
+	/** What Enter does: adds the match, toggles the row that the arrow keys are on, or closes after a click. */
+	const enterRef = React.useRef<"add" | "toggle" | "close">("add");
+	/** Presses an arrow key, since nothing else moves Base UI's highlight. */
 	const highlight = (row: "first" | "create") => {
 		// The create row is the last one.
 		const key = row === "create" && creation ? "ArrowUp" : "ArrowDown";
 		inputRef.current?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
-		steeredRef.current = false;
-		answeredRef.current = false;
 	};
-	/** Whether a click has answered the query, which then stays until the next letter. */
-	const answeredRef = React.useRef(false);
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
 	openRef.current = open;
@@ -609,7 +608,7 @@ function EditableTokens({
 		measureList();
 		setShownGroup(group);
 		setResetting(true);
-		startRef.current = needle ? "first" : null;
+		startRef.current = needle && enterRef.current !== "close" ? "first" : null;
 	};
 	/** Shows the group before or after this one. Returns whether the key asks for that. */
 	const stepGroup = (event: React.KeyboardEvent): boolean => {
@@ -696,6 +695,7 @@ function EditableTokens({
 			details.cancel();
 			return;
 		}
+		if (pointed) enterRef.current = "close";
 		const created = next.includes(CREATE) ? creation : null;
 		pressedCreateRef.current = created !== null && pointed;
 		if (created) {
@@ -703,21 +703,21 @@ function EditableTokens({
 			runCreate(created);
 			return;
 		}
-		if (pointed || !needle) {
-			// The row under the pointer stays there, so the next click lands on what it aims at.
-			answeredRef.current = pointed;
-			change(next);
+		const removed = optionById.get(ids.find((id) => !next.includes(id)) ?? "");
+		if (removed && event instanceof KeyboardEvent && enterRef.current === "add") {
+			// Typing asks for a value. Only a click or a row the arrow keys chose takes one back.
+			details.cancel();
+			if (termExactMatches(removed, needle)) clearSearch();
+			else inputRef.current?.select();
+			sayAlreadyAdded(removed.label);
 			return;
 		}
-		details.cancel();
-		clearSearch();
-		const removed = optionById.get(ids.find((id) => !next.includes(id)) ?? "");
-		// A name typed in full asks for the value, whether it's here already or not.
-		if (removed && !steeredRef.current && termExactMatches(removed, needle)) {
-			sayAlreadyAdded(removed.label);
-		} else {
-			change(next);
+		if (needle && !pointed) {
+			details.cancel();
+			clearSearch();
 		}
+		// After a click the matches stay, so the next one lands on what it aims at.
+		change(next);
 	};
 
 	const changeOpen = (next: boolean, details: { event: Event }) => {
@@ -728,6 +728,7 @@ function EditableTokens({
 			setShownGroup(null);
 			setFailures([]);
 			setMounted(true);
+			enterRef.current = "add";
 			onOpen?.();
 		}
 		focusReturnedRef.current = !next;
@@ -735,12 +736,13 @@ function EditableTokens({
 	};
 
 	const changeQuery = (next: string, details: { reason: string; cancel: () => void }) => {
-		if (details.reason === "input-change") {
-			answeredRef.current = false;
+		// The end of a composition reports its text even if nothing was typed since.
+		if (details.reason === "input-change" && next !== query) {
+			enterRef.current = "add";
 			setFailures((shown) =>
 				shown.some(({ returned }) => returned) ? shown.filter(({ returned }) => !returned) : shown,
 			);
-		} else if (answeredRef.current && openRef.current) {
+		} else if (enterRef.current === "close" && openRef.current) {
 			details.cancel();
 			// Typing again starts a new search.
 			if (document.activeElement === inputRef.current) inputRef.current?.select();
@@ -752,16 +754,26 @@ function EditableTokens({
 
 	/** For a row the pointer leaves: Enter still picks it, if what was typed hasn't had an answer. */
 	const keepHighlight = (event: { preventBaseUIHandler: () => void }) => {
-		if (needle && !answeredRef.current) event.preventBaseUIHandler();
+		if (needle && enterRef.current !== "close") event.preventBaseUIHandler();
 	};
 
 	const onInputKeyDown = (
 		event: React.KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void },
 	) => {
-		if (event.nativeEvent.isComposing || event.which === 229) return;
+		// Android keyboards compose whole words, so `isComposing` would leave their Enter to Base UI.
+		if (event.which === 229) return;
 		// With nothing typed, the arrow keys have no caret to move.
 		if (query === "" && stepGroup(event)) return;
-		if (event.key === "Enter" && highlightedRef.current === undefined) {
+		if (event.key === "Enter" && event.repeat) {
+			// Held down, the key would take back what it just picked.
+			event.preventDefault();
+			event.preventBaseUIHandler();
+		} else if (event.key === "Enter" && enterRef.current === "close") {
+			// A phone calls the key Done, and after a click it is.
+			event.preventDefault();
+			event.preventBaseUIHandler();
+			changeOpen(false, { event: event.nativeEvent });
+		} else if (event.key === "Enter" && highlightedRef.current === undefined) {
 			// With nothing highlighted, Base UI would close the menu.
 			event.preventDefault();
 			event.preventBaseUIHandler();
@@ -777,6 +789,8 @@ function EditableTokens({
 	};
 
 	const onTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+		// Held down, the Enter that closed the menu would open it again.
+		if (event.key === "Enter" && event.repeat) event.preventDefault();
 		if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
 		if (!open) {
 			// On a closed menu, Space presses the button.
@@ -916,7 +930,8 @@ function EditableTokens({
 				onInputValueChange={changeQuery}
 				onItemHighlighted={(id, { reason }) => {
 					highlightedRef.current = id;
-					steeredRef.current = reason === "keyboard";
+					if (reason === "keyboard") enterRef.current = "toggle";
+					else if (enterRef.current === "toggle") enterRef.current = "add";
 				}}
 				open={open}
 				onOpenChange={changeOpen}

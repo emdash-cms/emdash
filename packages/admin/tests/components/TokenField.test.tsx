@@ -1,7 +1,7 @@
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { cdp, userEvent } from "vitest/browser";
 
 import {
 	type TokenCreate,
@@ -156,7 +156,7 @@ describe("TokenField", () => {
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
-	it("keeps a chosen value when its name is typed in full, unless the arrow keys chose its row", async () => {
+	it("takes a value back with Enter only from a row that the arrow keys chose", async () => {
 		const screen = await render(
 			<Field chosen={["apple", "banana"]} create={creating(async () => {})} />,
 		);
@@ -164,12 +164,43 @@ describe("TokenField", () => {
 		await userEvent.keyboard("banana{Enter}");
 		await expect.element(screen.getByText("Banana is already added")).toBeInTheDocument();
 		await expect.element(searchInput(screen)).toHaveValue("");
+
+		// This one can be a new name too, so it stays until the next letter.
+		await userEvent.keyboard("app{Enter}");
+		await expect.element(screen.getByText("Apple is already added")).toBeInTheDocument();
+		await expect.element(searchInput(screen)).toHaveValue("app");
+		expect(chipLabels()).toEqual(["Apple", "Banana"]);
+
+		// Typing on takes the row back from the arrow keys.
+		await userEvent.keyboard("ap{ArrowDown}{ArrowUp}p{Enter}");
+		await expect.element(searchInput(screen)).toHaveValue("app");
 		expect(chipLabels()).toEqual(["Apple", "Banana"]);
 
 		await userEvent.keyboard("banana");
 		await expect.poll(optionLabels).toEqual(["Banana", "Create “banana”"]);
 		await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
 		await expect.poll(chipLabels).toEqual(["Apple"]);
+	});
+
+	it("keeps a value with Enter when the pointer moves to its row from the arrow keys' one", async () => {
+		const screen = await render(<Field chosen={["banana"]} />);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}");
+		await screen.getByRole("option", { name: "Banana" }).hover();
+		await expect.poll(() => highlighted(screen)).toBe("Banana");
+		await userEvent.keyboard("{Enter}");
+		await expect.element(screen.getByText("Banana is already added")).toBeInTheDocument();
+		expect(chipLabels()).toEqual(["Banana"]);
+	});
+
+	it("takes a value back when assistive technology presses its row", async () => {
+		const screen = await render(<Field chosen={["banana"]} />);
+		await openMenu(screen);
+		await userEvent.keyboard("banana");
+		const row = screen.getByRole("option", { name: "Banana" });
+		await expect.element(row).toBeVisible();
+		(row.element() as HTMLElement).click();
+		await expect.poll(chipLabels).toEqual([]);
 	});
 
 	it("picks a match with Enter when the list arrives after the typing", async () => {
@@ -243,19 +274,94 @@ describe("TokenField", () => {
 		await expect.poll(() => create.mock.calls.length).toBe(1);
 	});
 
-	it("changes nothing with Enter once the pointer has left, after a click or with nothing typed", async () => {
+	it("picks nothing with Enter when the pointer only passed over the list", async () => {
 		const screen = await render(<Field />);
 		await openMenu(screen);
 		await screen.getByRole("option", { name: "Banana" }).hover();
 		await searchInput(screen).hover();
 		await userEvent.keyboard("{Enter}");
+		await expect.element(screen.getByRole("listbox")).toBeVisible();
 		expect(chipLabels()).toEqual([]);
+	});
 
+	it("closes with Enter after a click, and leaves what it picked", async () => {
+		const create = vi.fn(async () => {});
+		const screen = await render(<Field create={creating(create)} />);
+		for (const [typed, row] of [
+			["{Shift}", "Cherry"],
+			["a", "Banana"],
+			["Durian", "Create “Durian”"],
+		] as const) {
+			await openMenu(screen);
+			await userEvent.keyboard(typed);
+			await screen.getByRole("option", { name: row }).click();
+			await userEvent.keyboard("{Enter}");
+			await expect.element(trigger(screen)).toHaveFocus();
+		}
+		expect(chipLabels()).toEqual(["Cherry", "Banana"]);
+		expect(create).toHaveBeenCalledOnce();
+	});
+
+	it("closes with Enter after a click on the row that the arrow keys are on", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.poll(() => highlighted(screen)).toBe("Apple");
+		await screen.getByRole("option", { name: "Apple" }).click();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(trigger(screen)).toHaveFocus();
+		expect(chipLabels()).toEqual(["Apple"]);
+	});
+
+	it("closes after a tap with the Enter of a keyboard that is still composing the word", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
 		await userEvent.keyboard("a");
 		await screen.getByRole("option", { name: "Banana" }).click();
-		await searchInput(screen).hover();
-		await userEvent.keyboard("{Enter}");
+		const input = searchInput(screen).element();
+		input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true, data: "a" }));
+		input.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Enter",
+				keyCode: 13,
+				isComposing: true,
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+		await expect.element(trigger(screen)).toHaveFocus();
 		expect(chipLabels()).toEqual(["Banana"]);
+	});
+
+	it("does one thing with an Enter that's held down", async () => {
+		const onOpen = vi.fn();
+		const screen = await render(<Field onOpen={onOpen} />);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}{Enter>4/}");
+		expect(chipLabels()).toEqual(["Apple"]);
+
+		await screen.getByRole("option", { name: "Cherry" }).click();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(trigger(screen)).toHaveFocus();
+		const enter = { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 };
+		await cdp().send("Input.dispatchKeyEvent", {
+			type: "keyDown",
+			...enter,
+			text: "\r",
+			autoRepeat: true,
+		});
+		await cdp().send("Input.dispatchKeyEvent", { type: "keyUp", ...enter });
+		expect(onOpen).toHaveBeenCalledOnce();
+		expect(chipLabels()).toEqual(["Apple", "Cherry"]);
+	});
+
+	it("picks the row that the arrow keys reach after a click", async () => {
+		const screen = await render(<Field />);
+		await openMenu(screen);
+		await userEvent.keyboard("a");
+		await screen.getByRole("option", { name: "Apple" }).click();
+		await userEvent.keyboard("{ArrowDown}{Enter}");
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
 	});
 
 	it("leads with the group that has the best match, and shows a child's parent", async () => {
@@ -365,17 +471,17 @@ describe("TokenField", () => {
 				.toHaveAttribute("aria-selected", "true");
 		});
 
-		it("still picks in the one it changes to with Enter, after a click in the other", async () => {
+		it("closes with Enter after a click, also when another one shows since", async () => {
 			const screen = await render(<Field {...props} />);
 			await openMenu(screen);
 			await show(screen, "Tags");
 			await userEvent.keyboard("ly");
 			await screen.getByRole("option", { name: "Lyon" }).click();
 			await show(screen, "Places");
-			await screen.getByRole("option", { name: "Lyon" }).hover();
-			await searchInput(screen).hover();
+			await expect.element(screen.getByRole("option", { name: "Lyon" })).toBeVisible();
 			await userEvent.keyboard("{Enter}");
-			await expect.poll(chipLabels).toEqual(["Lyon", "Lyon"]);
+			await expect.element(trigger(screen)).toHaveFocus();
+			expect(chipLabels()).toEqual(["Lyon"]);
 		});
 
 		it("gives the search what's typed on the filter", async () => {
