@@ -33,7 +33,7 @@ function buildContext(opts: {
 		request: new Request(url),
 		url,
 		routePattern: opts.routePattern ?? url.pathname,
-		cache: { set: vi.fn() },
+		cache: { enabled: true, set: vi.fn() },
 		cookies: {
 			get: vi.fn((name: string) =>
 				name === "emdash-edit-mode" && opts.editCookie ? { value: "true" } : undefined,

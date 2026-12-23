@@ -40,7 +40,7 @@ function buildContext(opts: {
 	return {
 		request: new Request(url),
 		url,
-		cache: { set: vi.fn() },
+		cache: { enabled: true, set: vi.fn() },
 		cookies: {
 			get: vi.fn((name: string) =>
 				name === "emdash-edit-mode" && opts.editCookie ? { value: "true" } : undefined,
