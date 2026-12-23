@@ -397,7 +397,7 @@ describe("TaxonomySidebar", () => {
 	});
 
 	it.each([tagsTaxonomy, categoriesTaxonomy])(
-		"guides empty-name creation for $label and enables creation after typing",
+		"says how to create in $label, and offers to once there's a new name",
 		async (taxonomy) => {
 			mockApiFetch({ taxonomies: [taxonomy] });
 			const onChange = vi.fn();
@@ -406,28 +406,27 @@ describe("TaxonomySidebar", () => {
 				{ wrapper: Wrapper },
 			);
 			const input = await openPicker(screen, taxonomy.label);
-			const create = screen.getByRole("button", { name: `Create a new ${taxonomy.labelSingular}` });
+			const create = screen.getByRole("button", { name: /^Create/ });
 			const hint = `Type a name above to create a new ${taxonomy.labelSingular}.`;
 
-			await expect.element(create).toBeDisabled();
 			await expect.element(screen.getByText(hint)).toBeVisible();
 			await expect.element(input).toHaveAccessibleDescription(hint);
 			await input.fill("   ");
-			await expect.element(create).toBeDisabled();
+			expect(create.query()).toBeNull();
 			expect(onChange).not.toHaveBeenCalled();
 			expect(vi.mocked(apiFetch).mock.calls.some(([, init]) => init?.method === "POST")).toBe(
 				false,
 			);
 
 			await input.fill("Alpha");
-			await expect.element(screen.getByRole("button", { name: 'Create "Alpha"' })).toBeDisabled();
+			await expect.element(screen.getByRole("checkbox", { name: "Beta" })).not.toBeInTheDocument();
+			expect(create.query()).toBeNull();
 			await input.fill("Gamma");
-			const createNamed = screen.getByRole("button", { name: 'Create "Gamma"' });
-			await expect.element(createNamed).toBeEnabled();
-			await createNamed.click();
+			await expect.element(create).toHaveAccessibleName("Create “Gamma”");
+			await create.click();
 			await expect.element(screen.getByLabelText("Remove Gamma")).toBeVisible();
 			expect(onChange).toHaveBeenCalledWith(taxonomy.name, ["term_created"]);
-			await expect.element(create).toBeDisabled();
+			await expect.element(create).not.toBeInTheDocument();
 		},
 	);
 
@@ -584,7 +583,7 @@ describe("TaxonomySidebar", () => {
 		await expect.element(input).toHaveAttribute("placeholder", "Search or create SEO Tags…");
 		await expect.element(screen.getByText("No SEO Tags found.")).toBeInTheDocument();
 		await expect
-			.element(screen.getByRole("button", { name: "Create a new SEO Tag" }))
+			.element(screen.getByText("Type a name above to create a new SEO Tag."))
 			.toBeInTheDocument();
 	});
 
@@ -951,6 +950,34 @@ describe("TaxonomySidebar", () => {
 		await expect.element(screen.getByLabelText("Remove Child")).toBeInTheDocument();
 	});
 
+	it("keeps the focus among the chips while terms are removed with the keyboard", async () => {
+		const [alpha, beta, gamma] = ["Alpha", "Beta", "Gamma"].map((label) => ({
+			...alphaTerm,
+			id: `term_${label}`,
+			slug: label.toLowerCase(),
+			label,
+		}));
+		mockApiFetch({
+			taxonomies: [categoriesTaxonomy],
+			terms: [alpha!, beta!, gamma!],
+			entryTerms: [alpha!, beta!, gamma!],
+		});
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies />,
+			{ wrapper: Wrapper },
+		);
+		const remove = (label: string) => screen.getByRole("button", { name: `Remove ${label}` });
+		await expect.element(remove("Beta")).toBeInTheDocument();
+		remove("Beta").element().focus();
+
+		await userEvent.keyboard("{Enter}");
+		await expect.element(remove("Beta")).not.toBeInTheDocument();
+		await expect.element(remove("Gamma")).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(remove("Alpha")).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(screen.getByRole("button", { name: "Edit Categories" })).toHaveFocus();
+	});
 	it("removes a selected category from its chip", async () => {
 		const onChange = vi.fn();
 		mockApiFetch({
@@ -1010,6 +1037,60 @@ describe("TaxonomySidebar", () => {
 		).toBeNull();
 	});
 
+	it("puts terms that start with the text first, and names a match's parent", async () => {
+		const onChange = vi.fn();
+		const opera = { ...makeTerm("term_opera", "Opera"), parentId: "term_music" };
+		const terms = [
+			makeTerm("term_web", "Web Development"),
+			{ ...makeTerm("term_music", "Music"), children: [opera] },
+			makeTerm("term_opinion", "Opinion"),
+		];
+		mockApiFetch({ taxonomies: [categoriesTaxonomy], terms });
+		const screen = await render(<TaxonomySidebar collection="products" onChange={onChange} />, {
+			wrapper: Wrapper,
+		});
+		await openPicker(screen, "Categories", false);
+		const rows = () =>
+			Array.from(document.querySelectorAll("[role=checkbox]"), (row) => row.textContent);
+		expect(rows()).toEqual(["Web Development", "Music", "Opera", "Opinion"]);
+
+		await userEvent.keyboard("op");
+		await expect.poll(rows).toEqual(["Opera · Music", "Opinion", "Web Development"]);
+		await expect
+			.element(screen.getByRole("checkbox", { name: "Opera Music", exact: true }))
+			.toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_opera"]);
+	});
+	it("picks what's highlighted, wherever the pointer rests", async () => {
+		const onChange = vi.fn();
+		const terms = ["Alps", "Beta", "Etna", "Zeta"].map((label) => makeTerm(`term_${label}`, label));
+		mockApiFetch({ taxonomies: [categoriesTaxonomy], terms });
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" onChange={onChange} />,
+			{ wrapper: Wrapper },
+		);
+		await screen.getByRole("button", { name: "Choose Categories" }).click();
+		const search = screen.getByRole("searchbox");
+		await expect.element(search).toHaveFocus();
+		const row = (name: string) => screen.getByRole("checkbox", { name });
+
+		// Zeta takes the place of Beta, under the pointer, while the first match is Beta.
+		await row("Beta").hover();
+		await userEvent.keyboard("ta");
+		await expect.element(row("Alps")).not.toBeInTheDocument();
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		await expect.element(row("Beta")).toHaveAttribute("data-highlighted");
+		await expect.element(row("Zeta")).not.toHaveAttribute("data-highlighted");
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta"]);
+
+		await userEvent.keyboard("{ArrowDown}");
+		await expect.element(row("Beta")).toHaveFocus();
+		await row("Zeta").hover();
+		await userEvent.keyboard("{Enter}");
+		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta", "term_Zeta"]);
+	});
 	it("keeps selected chips inside the control and scrolls after three rows", async () => {
 		const selectedTerms = Array.from({ length: 8 }, (_, index) =>
 			makeTerm(`term_${index}`, `Long category ${index + 1}`),

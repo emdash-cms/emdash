@@ -6,9 +6,10 @@ import {
 	Input,
 	LayerCard,
 	Loader,
-	Popover,
 	Text,
+	cn,
 } from "@cloudflare/kumo";
+import { Popover } from "@cloudflare/kumo/primitives/popover";
 import {
 	closestCenter,
 	DndContext,
@@ -36,14 +37,31 @@ import {
 	Plus,
 	Tag,
 	UserMinus,
-	X,
 } from "@phosphor-icons/react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { fetchBylines, type BylineCreditInput, type BylineSummary } from "../lib/api";
-import { useDebouncedValue } from "../lib/hooks.js";
-import { BylineFormDialog, toBylineSlug, type BylineFormValues } from "./BylineFormDialog.js";
+import type { BylineCreditInput, BylineSummary } from "../lib/api";
+import { useBylineDirectory, useBylineSearch } from "../lib/byline-directory.js";
+import { BylineFormDialog, isSameByline, type BylineFormValues } from "./BylineFormDialog.js";
+import { BylineAvatar } from "./ContentBylines.js";
+import {
+	LAYER_MENU,
+	LAYER_MENU_ACTION,
+	LAYER_MENU_ACTION_ICON,
+	LAYER_MENU_BODY,
+	LAYER_MENU_BODY_SPARE,
+	LAYER_MENU_INPUT,
+	LAYER_MENU_ITEM,
+	LAYER_MENU_LIST,
+	LAYER_MENU_MOTION,
+	LAYER_MENU_SEARCH,
+	LAYER_MENU_SEARCH_ALONE,
+	LAYER_MENU_WORDS,
+	LayerMenuNote,
+	LayerMenuValue,
+	keepMenuHeight,
+	onRowMouseMove,
+} from "./LayerMenu.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
 const restrictToBylineList: Modifier = ({ activeNodeRect, containerNodeRect, transform }) => {
@@ -56,8 +74,6 @@ const restrictToBylineList: Modifier = ({ activeNodeRect, containerNodeRect, tra
 		y: Math.min(maxY, Math.max(minY, transform.y)),
 	};
 };
-
-type BylineOption = { type: "byline"; byline: BylineSummary } | { type: "create"; label: string };
 
 /** The byline the form dialog opened for: an existing one, or a new one with a starting name. */
 interface BylineFormTarget {
@@ -94,7 +110,8 @@ export function BylineCreditsEditor({
 	const { t } = useLingui();
 	const [chooserOpen, setChooserOpen] = React.useState(false);
 	const [search, setSearch] = React.useState("");
-	const [knownBylines, setKnownBylines] = React.useState<Record<string, BylineSummary>>({});
+	/** The row Enter adds, once one was pointed at or moved to. Until then it's the first match. */
+	const [activeRow, setActiveRow] = React.useState<number | null>(null);
 	const [announcement, setAnnouncement] = React.useState("");
 	const [activeDragId, setActiveDragId] = React.useState<string | null>(null);
 	const [roleEditorId, setRoleEditorId] = React.useState<string | null>(null);
@@ -102,69 +119,46 @@ export function BylineCreditsEditor({
 	const [formTarget, setFormTarget] = React.useState<BylineFormTarget | null>(null);
 	const [formOpen, setFormOpen] = React.useState(false);
 	const [formPendingOpen, setFormPendingOpen] = React.useState(false);
-	const chooserRef = React.useRef<HTMLDivElement>(null);
+	const searchRef = React.useRef<HTMLInputElement>(null);
+	/** The [+] and the space beside it, which is as wide as the cards the chooser lines up with. */
+	const triggerRowRef = React.useRef<HTMLSpanElement>(null);
 	const chooserTriggerRef = React.useRef<HTMLButtonElement | null>(null);
 	const pendingRowFocusRef = React.useRef<string | null>(null);
 	const rowRefs = React.useRef(new Map<string, HTMLDivElement>());
 	const creditsRef = React.useRef(credits);
 	creditsRef.current = credits;
 
-	const debouncedSearch = useDebouncedValue(search, 300);
-	const currentSearch = search.trim();
-	const trimmedSearch = debouncedSearch.trim();
-	const searchIsDebouncing = chooserOpen && currentSearch !== trimmedSearch;
-	const searchEnabled = chooserOpen && trimmedSearch.length > 0;
-	const searchResults = useQuery({
-		queryKey: ["bylines", "credit-picker", entryLocale ?? null, trimmedSearch],
-		queryFn: () =>
-			fetchBylines({ search: trimmedSearch, locale: entryLocale ?? undefined, limit: 20 }),
-		enabled: searchEnabled,
-		placeholderData: keepPreviousData,
-	});
+	const directory = useBylineDirectory(bylines, selectedBylineDetails);
+	const { remember } = directory;
 
-	const bylineMap = React.useMemo(() => {
-		const map = new Map<string, BylineSummary>();
-		for (const byline of selectedBylineDetails ?? []) map.set(byline.id, byline);
-		for (const byline of bylines) map.set(byline.id, byline);
-		for (const byline of searchResults.data?.items ?? []) map.set(byline.id, byline);
-		for (const byline of Object.values(knownBylines)) map.set(byline.id, byline);
-		return map;
-	}, [bylines, knownBylines, searchResults.data?.items, selectedBylineDetails]);
-
-	const resultPool = searchIsDebouncing
-		? []
-		: searchEnabled
-			? searchResults.isError
-				? []
-				: (searchResults.data?.items ?? [])
-			: bylines;
+	const bylineSearch = useBylineSearch(chooserOpen ? search : "", entryLocale);
+	const searchEnabled = chooserOpen && search.trim().length > 0;
+	const searchBusy = searchEnabled && bylineSearch.status === "loading";
+	const resultPool = !searchEnabled
+		? bylines
+		: bylineSearch.status === "idle"
+			? bylineSearch.results
+			: [];
 	const selectedIds = React.useMemo(
 		() => new Set(credits.map((credit) => credit.bylineId)),
 		[credits],
 	);
 	const availableResults = resultPool.filter((byline) => !selectedIds.has(byline.id));
-	const normalizedSearch = trimmedSearch.toLocaleLowerCase();
-	const generatedSearchSlug = toBylineSlug(trimmedSearch);
-	const hasExactMatch = resultPool.some(
-		(byline) =>
-			byline.displayName.trim().toLocaleLowerCase() === normalizedSearch ||
-			byline.slug === generatedSearchSlug,
-	);
 	const showCreate =
 		!!onQuickCreate &&
-		!searchIsDebouncing &&
 		searchEnabled &&
-		searchResults.isSuccess &&
-		!searchResults.isFetching &&
-		!hasExactMatch;
-	const options = React.useMemo<BylineOption[]>(
-		() => [
-			...availableResults.map((byline) => ({ type: "byline" as const, byline })),
-			...(showCreate ? [{ type: "create" as const, label: trimmedSearch }] : []),
-		],
-		[availableResults, showCreate, trimmedSearch],
-	);
-	const searchBusy = chooserOpen && (searchIsDebouncing || searchResults.isFetching);
+		bylineSearch.status === "idle" &&
+		!resultPool.some((byline) => isSameByline(byline, bylineSearch.query));
+	const searchFailed = searchEnabled && bylineSearch.status === "error";
+	const truncated = searchEnabled ? bylineSearch.truncated : bylines.length >= 100;
+	const createsOnEnter = showCreate && availableResults.length === 0;
+	const highlightedRow = activeRow ?? (searchEnabled ? 0 : null);
+	const rowProps = (index: number) => ({
+		"data-chooser-row": index,
+		"data-highlighted": highlightedRow === index || undefined,
+		onFocus: () => setActiveRow(index),
+		onMouseMove: onRowMouseMove(() => setActiveRow(index)),
+	});
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -172,9 +166,7 @@ export function BylineCreditsEditor({
 	);
 
 	const focusChooser = React.useCallback(() => {
-		requestAnimationFrame(() =>
-			chooserRef.current?.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true }),
-		);
+		requestAnimationFrame(() => searchRef.current?.focus({ preventScroll: true }));
 	}, []);
 	const focusRow = React.useCallback((id: string) => {
 		requestAnimationFrame(() =>
@@ -200,6 +192,7 @@ export function BylineCreditsEditor({
 	);
 
 	const openChooser = React.useCallback(() => {
+		setActiveRow(null);
 		setChooserOpen(true);
 		focusChooser();
 	}, [focusChooser]);
@@ -210,17 +203,37 @@ export function BylineCreditsEditor({
 		if (restoreFocus) requestAnimationFrame(() => chooserTriggerRef.current?.focus());
 	}, []);
 
+	/** The arrow keys move from the search along the rows. Enter in the search picks the highlighted one. */
+	const onChooserKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (event.nativeEvent.isComposing || event.which === 229) return;
+		if (event.key === "Escape") {
+			event.preventDefault();
+			closeChooser();
+			return;
+		}
+		const rows = event.currentTarget.querySelectorAll<HTMLElement>("[data-chooser-row]");
+		const stops = [searchRef.current, ...rows];
+		const at = stops.findIndex((stop) => stop === event.target);
+		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+			event.preventDefault();
+			stops[at + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
+		} else if (event.key === "Enter" && at === 0 && highlightedRow !== null) {
+			event.preventDefault();
+			rows[highlightedRow]?.click();
+		}
+	};
+
 	const addByline = React.useCallback(
 		(byline: BylineSummary) => {
 			const current = creditsRef.current;
 			if (current.some((credit) => credit.bylineId === byline.id)) return;
 			pendingRowFocusRef.current = byline.id;
-			setKnownBylines((known) => ({ ...known, [byline.id]: byline }));
+			remember(byline);
 			changeCredits([...current, { bylineId: byline.id, roleLabel: null }]);
 			closeChooser(false);
 			setAnnouncement(t`${byline.displayName} added to this post.`);
 		},
-		[changeCredits, closeChooser, t],
+		[changeCredits, closeChooser, remember, t],
 	);
 
 	const handleDragStart = React.useCallback((event: DragStartEvent) => {
@@ -236,11 +249,11 @@ export function BylineCreditsEditor({
 			if (from < 0 || to < 0) return;
 			changeCredits(arrayMove(current, from, to));
 			const id = String(event.active.id);
-			const label = bylineMap.get(id)?.displayName ?? t`Byline`;
+			const label = directory.get(id)?.displayName ?? t`Byline`;
 			setAnnouncement(t`${label} moved to position ${to + 1}.`);
 			focusRow(id);
 		},
-		[bylineMap, changeCredits, focusRow, t],
+		[changeCredits, directory, focusRow, t],
 	);
 
 	const openCreate = React.useCallback(() => {
@@ -270,11 +283,11 @@ export function BylineCreditsEditor({
 				addByline(saved);
 				return;
 			}
-			setKnownBylines((known) => ({ ...known, [saved.id]: saved }));
+			remember(saved);
 			setAnnouncement(t`${saved.displayName} updated everywhere it appears.`);
 			focusRow(saved.id);
 		},
-		[addByline, focusRow, formTarget, t],
+		[addByline, focusRow, formTarget, remember, t],
 	);
 
 	const isMultiLocale = !!i18n && i18n.locales.length > 1;
@@ -283,7 +296,7 @@ export function BylineCreditsEditor({
 
 	return (
 		<div>
-			<Popover
+			<Popover.Root
 				open={chooserOpen}
 				onOpenChange={(open) => (open ? openChooser() : closeChooser(false))}
 				onOpenChangeComplete={(open) => {
@@ -296,165 +309,120 @@ export function BylineCreditsEditor({
 					focusPendingRow();
 				}}
 			>
-				<Popover.Content
-					align="end"
-					positionMethod="fixed"
-					className="w-80 max-h-[var(--available-height)] max-w-[calc(100vw-2rem)] overflow-hidden"
-				>
-					<div
-						ref={chooserRef}
-						className="flex min-h-0 flex-col gap-3"
-						onKeyDown={(event) => {
-							if (event.key === "Escape") {
-								event.preventDefault();
-								closeChooser();
-							}
-						}}
+				<Popover.Portal>
+					<Popover.Positioner
+						anchor={credits.length > 0 ? triggerRowRef : undefined}
+						sideOffset={6}
+						positionMethod="fixed"
+						className="z-[100]"
 					>
-						<div className="flex shrink-0 items-start justify-between gap-3">
-							<div className="min-w-0 space-y-1">
-								<Popover.Title>{t`Add byline`}</Popover.Title>
-								<Popover.Description>{t`Search reusable public profiles.`}</Popover.Description>
-							</div>
-							<Popover.Close
-								render={
-									<Button
-										type="button"
-										variant="ghost"
-										shape="square"
-										icon={<X aria-hidden="true" />}
-										aria-label={t`Close byline search`}
-									/>
-								}
-							/>
-						</div>
-
-						<div className="relative shrink-0">
-							<Input
-								size="base"
-								aria-label={t`Search bylines`}
-								placeholder={t`Search bylines to add…`}
-								className={searchBusy ? "w-full pe-10" : "w-full"}
-								value={search}
-								onChange={(event) => setSearch(event.target.value)}
-							/>
-							{searchBusy ? (
-								<span
-									className="pointer-events-none absolute end-3 top-1/2 flex -translate-y-1/2 items-center"
-									aria-hidden="true"
-								>
-									<Loader size="sm" />
-								</span>
-							) : null}
-						</div>
-
-						<div
-							role="region"
-							aria-label={t`Available bylines`}
-							aria-busy={searchBusy}
-							className="-mx-1 max-h-42 min-h-0 shrink overflow-y-auto overscroll-contain p-1"
+						<Popover.Popup
+							ref={keepMenuHeight}
+							className={cn(LAYER_MENU, LAYER_MENU_MOTION, "w-(--anchor-width)")}
+							onKeyDown={onChooserKeyDown}
 						>
-							{searchIsDebouncing ||
-							(searchEnabled && searchResults.isLoading && !searchResults.data) ? (
-								<div className="flex h-full items-center justify-center gap-2">
-									<Loader size="sm" />
-									<Text variant="secondary" size="xs">
-										{t`Searching…`}
-									</Text>
-								</div>
-							) : searchEnabled && searchResults.isError ? (
-								<div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-									<Text variant="error" size="xs">
-										{t`Couldn’t search bylines.`}
-									</Text>
-									<Button type="button" variant="secondary" onClick={() => searchResults.refetch()}>
+							<Popover.Title className="sr-only">{t`Add byline`}</Popover.Title>
+							<div className={cn(LAYER_MENU_SEARCH, createsOnEnter && LAYER_MENU_SEARCH_ALONE)}>
+								<Input
+									ref={searchRef}
+									aria-label={t`Search bylines`}
+									placeholder={t`Search bylines to add…`}
+									className={LAYER_MENU_INPUT}
+									value={search}
+									onChange={(event) => {
+										setSearch(event.target.value);
+										setActiveRow(null);
+									}}
+								/>
+								{searchBusy && (
+									<span
+										className="pointer-events-none absolute inset-y-0 end-3 flex items-center"
+										aria-hidden="true"
+									>
+										<Loader size={14} />
+									</span>
+								)}
+							</div>
+							<div
+								role="region"
+								aria-label={t`Available bylines`}
+								aria-busy={searchBusy}
+								className={cn(LAYER_MENU_BODY, createsOnEnter && LAYER_MENU_BODY_SPARE)}
+							>
+								{availableResults.length > 0 ? (
+									<ul className={LAYER_MENU_LIST}>
+										{availableResults.map((byline, index) => (
+											<li key={byline.id}>
+												<Button
+													{...rowProps(index)}
+													type="button"
+													variant="ghost"
+													className={cn(
+														LAYER_MENU_ITEM,
+														"h-auto w-full grid-cols-[minmax(0,1fr)] font-normal hover:bg-transparent focus-visible:ring-inset",
+													)}
+													aria-label={t`Add ${byline.displayName}`}
+													onClick={() => addByline(byline)}
+												>
+													<LayerMenuValue
+														label={byline.displayName}
+														slug={byline.slug}
+														lead={<BylineAvatar byline={byline} />}
+													/>
+												</Button>
+											</li>
+										))}
+									</ul>
+								) : (
+									<p className={LAYER_MENU_WORDS}>
+										{searchBusy
+											? t`Searching…`
+											: searchEnabled
+												? t`No matching bylines.`
+												: t`No bylines available.`}
+									</p>
+								)}
+							</div>
+							{showCreate && (
+								<Button
+									{...rowProps(availableResults.length)}
+									type="button"
+									variant="ghost"
+									className={cn(LAYER_MENU_ACTION, "hover:bg-transparent")}
+									aria-label={t`Create ${bylineSearch.query}`}
+									onClick={openCreate}
+								>
+									<span title={bylineSearch.query} className="line-clamp-2 min-w-0 wrap-anywhere">
+										<bdi>{t`Create “${bylineSearch.query}”`}</bdi>
+									</span>
+									<Plus className={LAYER_MENU_ACTION_ICON} aria-hidden="true" />
+								</Button>
+							)}
+							{searchFailed && (
+								<LayerMenuNote role="alert" tone="error">
+									<span className="flex-1">{t`Couldn’t search bylines.`}</span>
+									<Button type="button" size="xs" variant="secondary" onClick={bylineSearch.retry}>
 										{t`Retry`}
 									</Button>
-								</div>
-							) : options.length > 0 ? (
-								<ul className="space-y-2">
-									{options.map((option) => (
-										<li key={option.type === "byline" ? option.byline.id : "create"}>
-											<LayerCard className="flex min-h-14 items-center gap-3 px-4 py-2.5">
-												{option.type === "byline" ? (
-													<>
-														<div className="min-w-0 flex-1">
-															<Text bold as="span" DANGEROUS_className="block wrap-break-word">
-																{option.byline.displayName}
-															</Text>
-															<Text
-																as="span"
-																variant="secondary"
-																size="xs"
-																DANGEROUS_className="block wrap-break-word"
-															>
-																<bdi dir="ltr">{option.byline.slug}</bdi>
-															</Text>
-														</div>
-														<Button
-															type="button"
-															variant="ghost"
-															size="sm"
-															className="ms-auto"
-															aria-label={t`Add ${option.byline.displayName}`}
-															onClick={() => addByline(option.byline)}
-														>
-															{t`Add`}
-														</Button>
-													</>
-												) : (
-													<>
-														<span className="flex size-6 shrink-0 items-center justify-center text-kumo-subtle">
-															<Plus aria-hidden="true" />
-														</span>
-														<div className="min-w-0 flex-1">
-															<Text bold as="span" DANGEROUS_className="block wrap-break-word">
-																{t`Create “${option.label}”`}
-															</Text>
-															<Text as="span" variant="secondary" size="xs">
-																{t`New reusable profile`}
-															</Text>
-														</div>
-														<Button
-															type="button"
-															variant="ghost"
-															size="sm"
-															className="ms-auto"
-															aria-label={t`Create ${option.label}`}
-															onClick={openCreate}
-														>
-															{t`Create`}
-														</Button>
-													</>
-												)}
-											</LayerCard>
-										</li>
-									))}
-									{(searchResults.data?.nextCursor ||
-										(!searchEnabled && bylines.length >= 100)) && (
-										<li className="px-2 py-1">
-											<Text variant="secondary" size="xs">
-												{t`Keep typing to narrow the list.`}
-											</Text>
-										</li>
-									)}
-								</ul>
-							) : (
-								<div className="flex h-full items-center justify-center text-center">
-									<Text variant="secondary" size="xs">
-										{searchEnabled ? t`No matching bylines.` : t`No bylines available.`}
-									</Text>
-								</div>
+								</LayerMenuNote>
 							)}
-						</div>
-						<span className="sr-only" aria-live="polite">
-							{searchBusy ? t`Searching…` : ""}
-						</span>
-					</div>
-				</Popover.Content>
+							{truncated && !searchBusy && !searchFailed && (
+								<LayerMenuNote>{t`Keep typing to narrow the list.`}</LayerMenuNote>
+							)}
+							<span className="sr-only" aria-live="polite">
+								{searchBusy ? t`Searching…` : ""}
+							</span>
+						</Popover.Popup>
+					</Popover.Positioner>
+				</Popover.Portal>
 				<>
 					{credits.length > 0 ? (
 						<>
+							<span
+								ref={triggerRowRef}
+								aria-hidden="true"
+								className="pointer-events-none absolute inset-x-4 top-2 h-9"
+							/>
 							<Popover.Trigger
 								render={
 									<Button
@@ -484,7 +452,7 @@ export function BylineCreditsEditor({
 								>
 									<div className="space-y-2">
 										{credits.map((credit) => {
-											const byline = bylineMap.get(credit.bylineId);
+											const byline = directory.get(credit.bylineId);
 											if (!byline) return null;
 											return (
 												<SortableBylineRow
@@ -604,7 +572,7 @@ export function BylineCreditsEditor({
 						</div>
 					) : null}
 				</>
-			</Popover>
+			</Popover.Root>
 
 			<p className="sr-only" aria-live="polite">
 				{announcement}

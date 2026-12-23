@@ -1,7 +1,7 @@
 import { Tooltip } from "@cloudflare/kumo";
 import { Trans, useLingui } from "@lingui/react/macro";
 
-import type { ContentItem } from "../lib/api.js";
+import type { BylineSummary, ContentItem } from "../lib/api.js";
 import { getMediaThumbnailUrl, localMediaFileUrl } from "../lib/media-utils.js";
 import { UserAvatar } from "./UserAvatar.js";
 
@@ -30,6 +30,22 @@ export function bylineAvatarSlots(items: readonly ContentItem[]): number {
 	return Math.min(MAX_AVATARS, Math.max(0, ...items.map((item) => item.bylines?.length ?? 0)));
 }
 
+/** A byline's picture, or the one generated for it, at the size a line of text takes. */
+export function BylineAvatar({ byline }: { byline: BylineSummary }) {
+	const avatar = byline.avatarStorageKey ? avatarUrls(byline.avatarStorageKey) : null;
+	return (
+		<UserAvatar
+			size={AVATAR_PX}
+			user={{
+				id: byline.translationGroup ?? byline.id,
+				name: byline.displayName,
+				avatarUrl: avatar?.thumbnail ?? null,
+			}}
+			fallbackAvatarUrl={avatar?.original}
+		/>
+	);
+}
+
 export function ContentBylines({
 	credits,
 	slots,
@@ -55,7 +71,6 @@ export function ContentBylines({
 			>
 				{credits.slice(0, MAX_AVATARS).map(({ byline, source }, index) => {
 					const { displayName } = byline;
-					const avatar = byline.avatarStorageKey ? avatarUrls(byline.avatarStorageKey) : null;
 					return (
 						<Tooltip
 							key={byline.id}
@@ -75,15 +90,7 @@ export function ContentBylines({
 									style={index > 0 ? { marginInlineStart: -AVATAR_OVERLAP_PX } : undefined}
 								>
 									<span className="inline-flex rounded-full ring-2 ring-kumo-base [tr[data-selected]_&]:ring-kumo-tint">
-										<UserAvatar
-											size={AVATAR_PX}
-											user={{
-												id: byline.translationGroup ?? byline.id,
-												name: displayName,
-												avatarUrl: avatar?.thumbnail ?? null,
-											}}
-											fallbackAvatarUrl={avatar?.original}
-										/>
+										<BylineAvatar byline={byline} />
 									</span>
 								</span>
 							}

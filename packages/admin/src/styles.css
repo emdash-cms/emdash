@@ -1171,6 +1171,13 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	display: none;
 }
 
+/* A menu's list fades out the same way above the rows still to come. */
+.emdash-menu-list {
+	animation: emdash-toolbar-scroll-fade linear;
+	animation-timeline: scroll(self block);
+	mask-image: linear-gradient(to top, transparent, black var(--emdash-toolbar-fade-end));
+}
+
 /*
  * Text scrolling under the stuck document toolbar fades out below it instead
  * of being cut at its edge. The fade continues the band of page colour the

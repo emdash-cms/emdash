@@ -13,7 +13,7 @@ import {
 	type UserListItem,
 } from "../lib/api";
 import { listBylineFields, type BylineFieldDefinition } from "../lib/api/byline-fields.js";
-import { guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
+import { focusesFieldOnOpen, guardUnsavedInput, useSingleFlight } from "../lib/dialog-form.js";
 import { isSafeUrl } from "../lib/url.js";
 import { BylineAvatarField } from "./BylineAvatarField.js";
 import { DialogError, getMutationError } from "./DialogError.js";
@@ -53,6 +53,17 @@ export function toBylineSlug(value: string): string {
 			? `byline-${normalized}`
 			: `byline-${stableHash(value.normalize("NFKC").toLowerCase())}`;
 	return withLeadingLetter.slice(0, BYLINE_SLUG_MAX_LENGTH).replace(TRAILING_HYPHENS_PATTERN, "");
+}
+
+/** Whether a new byline called `name` would repeat this one. */
+export function isSameByline(
+	byline: Pick<BylineSummary, "displayName" | "slug">,
+	name: string,
+): boolean {
+	return (
+		byline.displayName.trim().toLocaleLowerCase() === name.trim().toLocaleLowerCase() ||
+		byline.slug === toBylineSlug(name)
+	);
 }
 
 /** The byline fields the form edits. Callers add the locale when creating. */
@@ -410,6 +421,7 @@ export function BylineFormDialog({
 								}}
 								error={formErrors.displayName}
 								aria-invalid={!!formErrors.displayName || undefined}
+								autoFocus={shownBylineId === null && focusesFieldOnOpen()}
 								required
 							/>
 							<Input
