@@ -20,6 +20,8 @@ export interface HeaderBylinesProps {
 	options: readonly BylineSummary[];
 	/** `options` is still on its way. */
 	loading?: boolean;
+	/** Reads `options` again. Set only after reading them failed. */
+	onRetry?: () => void;
 	entryLocale: string | null;
 	canEdit: boolean;
 	onChange: (next: BylineCreditInput[]) => void;
@@ -49,6 +51,7 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 	directory,
 	options,
 	loading,
+	onRetry,
 	entryLocale,
 	canEdit,
 	onChange,
@@ -60,7 +63,9 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 	const [formOpen, setFormOpen] = React.useState(false);
 	const [newName, setNewName] = React.useState("");
 	const search = useBylineSearch(query, entryLocale);
-	const searched = query.trim() !== "" && search.status === "idle";
+	const searching = query.trim() !== "";
+	const searched = searching && search.status === "idle";
+	const optionsFailed = !searching && onRetry !== undefined;
 	const listed = searched ? search.results : options;
 
 	const bylineOf = (id: string) =>
@@ -117,8 +122,8 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 				search={{
 					query,
 					onQueryChange: setQuery,
-					status: search.status,
-					onRetry: search.retry,
+					status: optionsFailed ? "error" : search.status,
+					onRetry: optionsFailed ? onRetry : search.retry,
 					truncated: searched ? search.truncated : options.length >= BYLINE_PAGE_SIZE,
 				}}
 				renderLead={(option) => {

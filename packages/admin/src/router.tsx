@@ -182,7 +182,8 @@ import {
 } from "./lib/co-editing/types.js";
 import { canDuplicateEntry, canPublishEntry, entryEditAccess } from "./lib/content-permissions";
 import { describeContentValidationError } from "./lib/content-validation-errors";
-import { newEntryTaxonomies, settleNewEntryTerms, type NewEntryTerms } from "./lib/entry-terms.js";
+import { headerTaxonomies } from "./lib/editor-layout.js";
+import { useHeaderTermsRead, type NewEntryTerms } from "./lib/entry-terms.js";
 import { invalidateContentViews } from "./lib/invalidate-content-views.js";
 import { usePluginPage } from "./lib/plugin-context";
 import { getPluginBlocks } from "./lib/pluginBlocks";
@@ -191,6 +192,7 @@ import {
 	lastAutosavedDrafts,
 	withAutosavedDraft,
 } from "./lib/revision-list-cache.js";
+import { collectionTaxonomyNames } from "./lib/taxonomy-queries.js";
 import { sanitizeRedirectUrl } from "./lib/url";
 import { usePagedQuery } from "./lib/use-paged-query";
 import { useEntryLock } from "./lib/useEntryLock";
@@ -984,7 +986,7 @@ function ContentNewPage() {
 	// the locale the byline picker was scoped to.
 	const createMutation = useMutation({
 		mutationFn: async ({
-			terms = {},
+			terms,
 			...data
 		}: {
 			data: Record<string, unknown>;
@@ -996,17 +998,9 @@ function ContentNewPage() {
 			const entry = await createContent(collection, {
 				...data,
 				locale: pickerLocale,
-				taxonomies: newEntryTaxonomies(terms, pickerLocale),
+				taxonomies: terms?.taxonomies,
 			});
-			try {
-				await settleNewEntryTerms(queryClient, collection, entry, terms, pickerLocale);
-			} catch (error) {
-				toastManager.add({
-					title: t`Failed to set entry terms`,
-					description: error instanceof Error ? error.message : t`An error occurred`,
-					variant: "error",
-				});
-			}
+			await terms?.handOver(entry);
 			return entry;
 		},
 		onSuccess: (result) => {
@@ -1038,7 +1032,13 @@ function ContentNewPage() {
 	// strict per-locale model from migration 040). Locale is part of the
 	// query key so switching locales fetches a fresh slice rather than
 	// reusing a stale cache.
-	const { data: bylinesData, isSuccess: bylinesLoaded } = useQuery({
+	const {
+		data: bylinesData,
+		isSuccess: bylinesLoaded,
+		isLoadingError: bylinesFailed,
+		isFetching: bylinesFetching,
+		refetch: refetchBylines,
+	} = useQuery({
 		queryKey: ["bylines", "picker", pickerLocale ?? null],
 		queryFn: () => fetchBylines({ locale: pickerLocale, limit: 100 }),
 		enabled: !!manifest,
@@ -1120,6 +1120,7 @@ function ContentNewPage() {
 			pluginBlocks={pluginBlocks}
 			availableBylines={bylinesData?.items}
 			availableBylinesLoaded={bylinesLoaded}
+			onRetryBylines={bylinesFailed && !bylinesFetching ? refetchBylines : undefined}
 			selectedBylines={selectedBylines}
 			onBylinesChange={setSelectedBylines}
 			onQuickCreateByline={handleQuickCreateByline}
@@ -1499,8 +1500,22 @@ function ContentEditPage() {
 		});
 	}, [t]);
 	const entryDeleted = coEditing.mode === "single-editor" && coEditing.deleted;
+	const shownTaxonomies = React.useMemo(() => {
+		const layout = manifest?.collections[collection]?.resolvedEditorLayout;
+		return layout
+			? headerTaxonomies(layout, collectionTaxonomyNames(manifest.taxonomies, collection))
+			: [];
+	}, [manifest, collection]);
+	const headerTermsRead = useHeaderTermsRead({
+		collection,
+		entryId: id,
+		entryLocale: rawItem?.locale ?? activeLocale,
+		taxonomies: shownTaxonomies,
+		entryRead: Boolean(manifest && rawItem),
+	});
 	const showsEditor =
 		Boolean(manifest?.collections[collection]) &&
+		headerTermsRead &&
 		!isLoading &&
 		!(itemError && !rawItem) &&
 		!waitingForRoom &&
@@ -1714,7 +1729,13 @@ function ContentEditPage() {
 			typeof next === "function" ? next(conflictedEntryIdRef.current) : next;
 		setConflictedEntryIdState(conflictedEntryIdRef.current);
 	}, []);
-	const { data: bylinesData, isSuccess: bylinesLoaded } = useQuery({
+	const {
+		data: bylinesData,
+		isSuccess: bylinesLoaded,
+		isLoadingError: bylinesFailed,
+		isFetching: bylinesFetching,
+		refetch: refetchBylines,
+	} = useQuery({
 		queryKey: ["bylines", "picker", itemLocale ?? null],
 		queryFn: () => fetchBylines({ locale: itemLocale, limit: 100 }),
 		enabled: !!itemLocale,
@@ -2702,6 +2723,7 @@ function ContentEditPage() {
 			onSeoChange={handleSeoChange}
 			availableBylines={bylinesData?.items}
 			availableBylinesLoaded={bylinesLoaded}
+			onRetryBylines={bylinesFailed && !bylinesFetching ? refetchBylines : undefined}
 			onQuickCreateByline={handleQuickCreateByline}
 			onQuickEditByline={handleQuickEditByline}
 			manifest={editorManifest ?? null}

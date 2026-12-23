@@ -414,6 +414,78 @@ describe("editor header", () => {
 		]);
 	});
 
+	it("names the automatic byline again once the chosen one is removed and saved", async () => {
+		const automatic = { ...credit(SAM, 0), source: "inferred" as const };
+		function Page() {
+			const [saved, setSaved] = React.useState({
+				item: makeItem({ data: { title: "My Post", year: "2025" }, bylines: [credit(LEE, 0)] }),
+				token: 0,
+			});
+			return (
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={FIELDS}
+					item={saved.item}
+					autosaveCompletionToken={saved.token}
+					onSave={vi.fn()}
+					onAutosave={() =>
+						setSaved(({ item, token }) => ({
+							item: { ...item, bylines: [automatic], _rev: "rev-2" },
+							token: token + 1,
+						}))
+					}
+					availableBylines={[SAM, LEE]}
+					availableBylinesLoaded
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(
+						resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),
+					)}
+				/>
+			);
+		}
+		await render(<Page />, { wrapper: Toasty });
+
+		await inHeader().getByRole("button", { name: "Remove Lee Chen" }).click();
+		expect(header().textContent).not.toContain("Sam Rivera");
+		await vi.waitFor(() => expect(header().textContent).toContain("Sam Rivera"), {
+			timeout: 5000,
+		});
+	});
+
+	it("offers to read the bylines again when that failed", async () => {
+		const onRetryBylines = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),
+			{ availableBylinesLoaded: false, onRetryBylines },
+		);
+
+		await inHeader().getByRole("combobox", { name: "Add byline" }).click();
+		const menu = screen.getByRole("dialog", { name: "Bylines" });
+		await menu.getByRole("button", { name: "Retry" }).click();
+		expect(onRetryBylines).toHaveBeenCalledOnce();
+		expect(menu.getByText("Loading…").query()).toBeNull();
+	});
+
+	it("saves with the keyboard shortcut from an open header menu", async () => {
+		const onSave = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),
+			{
+				onSave,
+				item: makeItem({ data: { title: "My Post", year: "2025" } }),
+				availableBylines: [SAM, LEE],
+				availableBylinesLoaded: true,
+			},
+		);
+
+		await inHeader().getByRole("combobox", { name: "Add byline" }).click();
+		await screen.getByRole("option", { name: "Lee Chen" }).click();
+		await userEvent.keyboard("{Control>}s{/Control}");
+		await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+		expect(onSave.mock.lastCall![0].bylines).toEqual([{ bylineId: "by-lee", roleLabel: null }]);
+	});
+
 	it("only names the bylines for someone who can't change them", async () => {
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", body: "content", header: ["title", "bylines"] }),

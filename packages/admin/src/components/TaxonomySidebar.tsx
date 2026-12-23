@@ -319,6 +319,9 @@ function TaxonomyTermPicker({
 										aria-label={t`Remove ${term.label}`}
 										onClick={(event) => {
 											event.stopPropagation();
+											const chip = event.currentTarget.closest('[role="listitem"]');
+											const neighbour = chip?.nextElementSibling ?? chip?.previousElementSibling;
+											(neighbour?.querySelector("button") ?? fieldTriggerRef.current)?.focus();
 											onChange({ remove: [term.id] });
 										}}
 										icon={<X size={10} aria-hidden="true" />}

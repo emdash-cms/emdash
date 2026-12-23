@@ -325,9 +325,11 @@ Consecutive bylines, date and reading time share one line, as described in [Head
 
 Every empty item except the reading time keeps its place, so adding the first value doesn't move the page.
 
+**Opening.** The editor reads the header's terms while the entry loads and opens once both are in, so the title stays where it is. When the terms take more than a second longer than the entry, the editor opens without them.
+
 **The menu.** Terms and bylines use one menu, with a search field and a list of options. It stays open while the writer picks. A chosen option stays in the list with a check mark, and picking it again removes it. Search ignores case and accents. In the terms menu, options are grouped by taxonomy and a child term is indented under its parent. The byline menu searches the server and links to the Bylines section for roles and profiles. A user who can manage taxonomies or bylines can create one from the search text. Loading, no matches, a failed search, a failed create and a list too long to show in full each have their own message.
 
-**Saving.** The header and the settings panel's Taxonomies section share one state for each entry and taxonomy, so a change in either shows in both. Terms save at once, as they do in the settings panel today. A toast says so only when the entry is live, because readers then see the change before **Publish changes**. On a new entry, chosen terms stay with the draft and go in the create request's `taxonomies`, which the API applies in the same transaction. Bylines save the way the settings panel saves them.
+**Saving.** The header and the settings panel's Taxonomies section share one state for each entry and taxonomy, so a change in either shows in both. Terms save at once, as they do in the settings panel today. A toast says so only when the entry is live, because readers then see the change before **Publish changes**. On a new entry, chosen terms stay with the draft and go in the create request's `taxonomies`, which the API applies in the same transaction. A term still being created then, or chosen while the request runs, is saved right after it. A save that takes a moment shows "Saving..." in the editor bar, and closing the tab before it finishes asks first. Bylines save the way the settings panel saves them.
 
 **Keyboard.** The Tab order follows the page. Terms and bylines are one Tab stop each. The arrow keys move between chips, Delete or Backspace removes one, and focus moves to its neighbour. The down arrow at the end of a header text field moves on to the next text or the body, and the up arrow at the start moves back. A new entry opens with the cursor in the title on wide screens with a mouse.
 
@@ -504,7 +506,7 @@ In the editor, the header and the Taxonomies section share one state for each ta
 - **Rejected write.** The stored setting is unchanged. Content Types shows the server's message and keeps the previous layout.
 - **Field deleted without pruning.** The resolver ignores the stale name and drops any group left empty. The stale name stays in the stored setting until a write replaces that key, and `export-seed` omits it.
 - **Migration retry.** The migration checks for the column before adding it, so it can run again after a lost response on D1.
-- **Failed term save.** The editor shows an error toast with the server's message.
+- **Failed term save.** The chips go back to the terms the entry has. An error toast shows the server's message and offers **Try again**.
 - **Failed term or byline create.** The menu stays open, keeps the typed name and shows the error.
 - **Blocked save.** The editor reveals the first invalid field, including one in a closed panel, a closed sheet or a hidden section.
 

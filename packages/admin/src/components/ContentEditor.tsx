@@ -95,7 +95,11 @@ import {
 	revealSection,
 	type RevealTarget,
 } from "../lib/editor-layout.js";
-import { EntryTermsProvider, type NewEntryTerms } from "../lib/entry-terms.js";
+import {
+	EntryTermsProvider,
+	type EntryTermsHandle,
+	type NewEntryTerms,
+} from "../lib/entry-terms.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import {
@@ -108,7 +112,7 @@ import {
 	lengthConstraints,
 	rangeConstraints,
 } from "../lib/field-values.js";
-import { useStableCallback } from "../lib/hooks.js";
+import { useDebouncedValue, useStableCallback } from "../lib/hooks.js";
 import { formatFileSize, getFileIcon, localMediaFileUrl } from "../lib/media-utils";
 import { usePluginAdmins, type PluginAdmins } from "../lib/plugin-context.js";
 import {
@@ -116,6 +120,7 @@ import {
 	selectEditorDraftFields,
 	type EditorDraftAccessDeclaration,
 } from "../lib/sandboxed-editor-extensions.js";
+import { collectionTaxonomyNames } from "../lib/taxonomy-queries.js";
 import { contentUrl, isSafeUrl } from "../lib/url.js";
 import { cn, slugify } from "../lib/utils";
 import { getLocaleDir } from "../locales/config.js";
@@ -273,6 +278,8 @@ const OPEN_POPUP =
 	'[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"]), [data-popup-open], [data-menu-open], [data-picker-open]';
 /** A dialog a control opens, rather than a toast. */
 const OPENED_DIALOG = ':is([role="dialog"], [role="alertdialog"]):not([aria-modal="false"])';
+/** A header menu is a dialog to assistive technology, but takes nothing over from the page. */
+const DIALOG_OVER_EDITOR = `${OPENED_DIALOG}:not([data-emdash-token-menu])`;
 
 /** Says once, in a toast, why a plugin's draft patch wasn't applied. */
 function EditorDraftErrorToast({
@@ -735,7 +742,8 @@ function buildReferencesPayload(
  */
 const EDITORIAL_COMMENT_MIN_ROLE = 20;
 const NO_BYLINES: BylineSummary[] = [];
-const NO_NEW_TERMS: NewEntryTerms = {};
+/** A save of terms that takes longer than this shows that it is under way. */
+const SHOW_SAVING_AFTER_MS = 400;
 /** A screen where giving a text field focus opens no keyboard over the page. */
 const FOCUS_WITHOUT_KEYBOARD_QUERY = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
@@ -900,6 +908,8 @@ export interface ContentEditorProps {
 	availableBylines?: BylineSummary[];
 	/** Whether the parent's byline picker query has resolved. Suppresses the empty-state flash before first fetch. */
 	availableBylinesLoaded?: boolean;
+	/** Reads `availableBylines` again. Set only after reading them failed. */
+	onRetryBylines?: () => void;
 	/** Selected byline credits (controlled for new entries) */
 	selectedBylines?: BylineCreditInput[];
 	/** Callback when byline credits are changed */
@@ -1022,6 +1032,7 @@ export function ContentEditor({
 	onAuthorChange,
 	availableBylines,
 	availableBylinesLoaded,
+	onRetryBylines,
 	selectedBylines,
 	onBylinesChange,
 	onQuickCreateByline,
@@ -1111,20 +1122,24 @@ export function ContentEditor({
 	// would wipe them.
 	const [bylinesTouched, setBylinesTouched] = React.useState(false);
 
-	const [newEntryTerms, setNewEntryTerms] = React.useState({
-		entry: editorIdentity,
-		terms: NO_NEW_TERMS,
-	});
-	const newTerms = newEntryTerms.entry === editorIdentity ? newEntryTerms.terms : NO_NEW_TERMS;
+	const entryTermsRef = React.useRef<EntryTermsHandle>(null);
+	const [termsUnsent, setTermsUnsent] = React.useState(false);
+	const [newEntryTaxonomies, setNewEntryTaxonomies] = React.useState<{
+		entry: string;
+		withTerms: readonly string[];
+	}>({ entry: editorIdentity, withTerms: [] });
 	const handleTermsChange = React.useCallback(
-		(taxonomy: string, terms: NewEntryTerms[string]) =>
-			setNewEntryTerms((current) => ({
-				entry: editorIdentity,
-				terms: {
-					...(current.entry === editorIdentity ? current.terms : NO_NEW_TERMS),
-					[taxonomy]: terms,
-				},
-			})),
+		(taxonomy: string, terms: readonly unknown[]) =>
+			setNewEntryTaxonomies((current) => {
+				const others =
+					current.entry === editorIdentity
+						? current.withTerms.filter((name) => name !== taxonomy)
+						: [];
+				return {
+					entry: editorIdentity,
+					withTerms: terms.length > 0 ? [...others, taxonomy] : others,
+				};
+			}),
 		[editorIdentity],
 	);
 
@@ -1747,7 +1762,11 @@ export function ContentEditor({
 			) {
 				const saved =
 					itemReset && !discarded && !restored
-						? (JSON.parse(lastSavedData) as { data: Record<string, unknown>; slug: string })
+						? (JSON.parse(lastSavedData) as {
+								data: Record<string, unknown>;
+								slug: string;
+								bylines: BylineCreditInput[];
+							})
 						: undefined;
 				// A save's reload can arrive behind edits made after the save went out. They stay in
 				// the form, so the next save sends them under the revision they were made on.
@@ -1785,10 +1804,15 @@ export function ContentEditor({
 					setSlug(item.slug || "");
 					setSlugTouched(!!item.slug);
 				}
-				setInternalBylines(nextBylines);
-				setBylinesTouched(false);
+				const keepBylines =
+					saved !== undefined &&
+					JSON.stringify(internalBylinesRef.current) !== JSON.stringify(saved.bylines);
+				if (!keepBylines) {
+					setInternalBylines(nextBylines);
+					setBylinesTouched(false);
+				}
 				// Retained edits still belong to the saved version, not this newer read.
-				if (!keepSlug && keepEdits(formDataRef.current) === item.data) {
+				if (!keepSlug && !keepBylines && keepEdits(formDataRef.current) === item.data) {
 					onItemAppliedRef.current?.(item);
 				}
 			}
@@ -1877,9 +1901,11 @@ export function ContentEditor({
 		() =>
 			editsNotKeptRef.current ||
 			!room?.getSaveState().covered ||
-			currentListSavers().some((saver) => saver.unsent),
+			currentListSavers().some((saver) => saver.unsent) ||
+			Boolean(entryTermsRef.current?.unsent()),
 		[room, currentListSavers],
 	);
+	const showsTermsSaving = useDebouncedValue(termsUnsent, SHOW_SAVING_AFTER_MS) && termsUnsent;
 	// A new entry is always "dirty" so it can be saved, but one nobody has
 	// touched has nothing to lose on leaving.
 	const [newEntryInitialState] = React.useState(currentData);
@@ -1947,7 +1973,8 @@ export function ContentEditor({
 			),
 		[fields],
 	);
-	const hasNewTerms = Object.values(newTerms).some((terms) => terms.length > 0);
+	const hasNewTerms =
+		newEntryTaxonomies.entry === editorIdentity && newEntryTaxonomies.withTerms.length > 0;
 	const hasUnsavedNewEntry =
 		Boolean(isNew) && (hasNewTerms || referencesDirty || currentData !== newEntryInitialState);
 	const isDirtyRef = React.useRef(isDirty);
@@ -2510,9 +2537,9 @@ export function ContentEditor({
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
-		if (isNew && hasNewTerms) payload.terms = newTerms;
+		if (isNew) payload.terms = entryTermsRef.current?.newEntryTerms();
 		return payload;
-	}, [activeBylines, bylinesTouched, hasNewTerms, isNew, newTerms, slugTouched]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -2725,7 +2752,7 @@ export function ContentEditor({
 		event.preventDefault();
 		if (
 			event.repeat ||
-			document.querySelector(OPENED_DIALOG) ||
+			document.querySelector(DIALOG_OVER_EDITOR) ||
 			isContentSaveBlocked ||
 			isAutosaving ||
 			(!onSave && !room)
@@ -3074,14 +3101,7 @@ export function ContentEditor({
 	);
 
 	const collectionTaxonomies = React.useMemo(
-		() => [
-			// The manifest lists a taxonomy once per locale.
-			...new Set(
-				(manifest?.taxonomies ?? [])
-					.filter((taxonomy) => taxonomy.collections.includes(collection))
-					.map((taxonomy) => taxonomy.name),
-			),
-		],
+		() => collectionTaxonomyNames(manifest?.taxonomies, collection),
 		[manifest?.taxonomies, collection],
 	);
 	const headerBlocks = React.useMemo(
@@ -3379,8 +3399,12 @@ export function ContentEditor({
 							saveError ||
 							hasSaveConflict,
 						)}
-						isSaving={roomSaveState ? roomSaveState.saving : Boolean(saveFeedbackActive)}
-						isAutosaving={roomSaveState ? false : autosaveFeedbackActive}
+						isSaving={
+							roomSaveState ? roomSaveState.saving || showsTermsSaving : Boolean(saveFeedbackActive)
+						}
+						isAutosaving={
+							roomSaveState ? false : autosaveFeedbackActive || (showsTermsSaving && !isDirty)
+						}
 						saveDisabled={isContentSaveBlocked}
 						sync={roomSync}
 						onCopyEdits={copyEdits}
@@ -3789,10 +3813,11 @@ export function ContentEditor({
 														dir={contentDir}
 														bylines={{
 															credits: activeBylines,
-															inferred: bylinesTouched ? null : resolvedItemBylines.inferredByline,
+															inferred: resolvedItemBylines.inferredByline,
 															directory: bylineDirectory,
 															options: availableBylines ?? NO_BYLINES,
-															loading: availableBylinesLoaded === false,
+															loading: availableBylinesLoaded === false && !onRetryBylines,
+															onRetry: onRetryBylines,
 															entryLocale: item?.locale ?? entryLocale ?? null,
 															canEdit:
 																!readOnly && hasContentPermission(currentUser, "content:edit_any"),
@@ -4041,12 +4066,12 @@ export function ContentEditor({
 						: roomSync?.kind === "not-saved" || roomSync?.kind === "not-kept"
 							? t`Not saved`
 							: roomSync !== undefined
-								? roomSaveState?.saving
+								? roomSaveState?.saving || showsTermsSaving
 									? t`Saving...`
 									: roomSaveState && !roomSaveState.covered
 										? t`Unsaved changes`
 										: t`Saved`
-								: saveFeedbackActive || autosaveFeedbackActive
+								: saveFeedbackActive || autosaveFeedbackActive || (showsTermsSaving && !isDirty)
 									? t`Saving...`
 									: saveError || hasAutosaveError || hasSaveConflict
 										? (saveError?.title ?? t`Failed to save`)
@@ -4087,7 +4112,9 @@ export function ContentEditor({
 				/>
 			) : null}
 			<UnsavedChangesGuard
-				when={isNew ? hasUnsavedNewEntry : isDirty || editsNotKept || outsideListsUnsent}
+				when={
+					isNew ? hasUnsavedNewEntry : isDirty || editsNotKept || outsideListsUnsent || termsUnsent
+				}
 				saveBeforeLeaving={isNew ? undefined : saveBeforeLeaving}
 				isUnsaved={room ? readRoomUnsaved : undefined}
 			/>
@@ -4098,6 +4125,7 @@ export function ContentEditor({
 		<SaveAttemptedContext.Provider value={saveAttempted}>
 			<EntryTermsProvider
 				collection={collection}
+				handleRef={entryTermsRef}
 				entryId={item?.id}
 				entryLocale={item?.locale ?? entryLocale ?? undefined}
 				defaultLocale={i18n?.defaultLocale}
@@ -4105,6 +4133,7 @@ export function ContentEditor({
 				canManageTaxonomies={hasContentPermission(currentUser, "taxonomies:manage")}
 				isLive={isLive}
 				onChange={isNew ? handleTermsChange : undefined}
+				onUnsentChange={setTermsUnsent}
 			>
 				<BylineDirectoryContext.Provider value={bylineDirectory}>
 					{form}

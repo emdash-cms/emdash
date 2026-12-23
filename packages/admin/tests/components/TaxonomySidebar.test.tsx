@@ -983,6 +983,35 @@ describe("TaxonomySidebar", () => {
 		await expect.element(screen.getByLabelText("Remove Child")).toBeInTheDocument();
 	});
 
+	it("keeps the focus among the chips while terms are removed with the keyboard", async () => {
+		const [alpha, beta, gamma] = ["Alpha", "Beta", "Gamma"].map((label) => ({
+			...alphaTerm,
+			id: `term_${label}`,
+			slug: label.toLowerCase(),
+			label,
+		}));
+		mockApiFetch({
+			taxonomies: [categoriesTaxonomy],
+			terms: [alpha!, beta!, gamma!],
+			entryTerms: [alpha!, beta!, gamma!],
+		});
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies />,
+			{ wrapper: Wrapper },
+		);
+		const remove = (label: string) => screen.getByRole("button", { name: `Remove ${label}` });
+		await expect.element(remove("Beta")).toBeInTheDocument();
+		remove("Beta").element().focus();
+
+		await userEvent.keyboard("{Enter}");
+		await expect.element(remove("Beta")).not.toBeInTheDocument();
+		await expect.element(remove("Gamma")).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(remove("Alpha")).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(screen.getByRole("button", { name: "Edit Categories" })).toHaveFocus();
+	});
+
 	it("removes a selected category from its chip", async () => {
 		const onChange = vi.fn();
 		mockApiFetch({

@@ -76,6 +76,17 @@ export const taxonomyDefsQuery = queryOptions({
 	},
 });
 
+/** The names of the taxonomies a collection's entries take. A manifest lists each once per locale. */
+export function collectionTaxonomyNames(
+	taxonomies: readonly Pick<TaxonomyDef, "name" | "collections">[] | undefined,
+	collection: string,
+): string[] {
+	const applicable = (taxonomies ?? []).filter(({ collections }) =>
+		collections.includes(collection),
+	);
+	return [...new Set(applicable.map(({ name }) => name))];
+}
+
 /** The taxonomies a collection's entries take, labelled for the entry's locale. */
 export function useApplicableTaxonomies(
 	collection: string,
