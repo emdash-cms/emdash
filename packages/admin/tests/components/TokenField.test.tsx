@@ -137,6 +137,35 @@ describe("TokenField", () => {
 		expect(onSubmit).not.toHaveBeenCalled();
 	});
 
+	it("picks a match with Enter when the list arrives after the typing", async () => {
+		const screen = await render(<Field options={[]} loading />);
+		await openMenu(screen);
+		await userEvent.keyboard("ban");
+		await screen.rerender(<Field />);
+		await expect.poll(optionLabels).toEqual(["Banana"]);
+
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana"]);
+	});
+
+	it("searches for what was typed while the menu was opening, or to open it", async () => {
+		const screen = await render(<Field />);
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect.element(trigger(screen)).toHaveFocus();
+		await userEvent.keyboard("{Enter}ban");
+		await expect.element(searchInput(screen)).toHaveValue("ban");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana"]);
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(trigger(screen)).toHaveFocus();
+		await userEvent.keyboard("ch");
+		await expect.element(searchInput(screen)).toHaveValue("ch");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana", "Cherry"]);
+	});
+
 	it("toggles the row the arrow keys reach", async () => {
 		const screen = await render(<Field />);
 		await openMenu(screen);

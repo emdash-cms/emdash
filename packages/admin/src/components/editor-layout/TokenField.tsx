@@ -436,6 +436,22 @@ function EditableTokens({
 		}
 	};
 
+	/** What was typed on [+], until the menu it opened gives the search the focus. */
+	const typedRef = React.useRef("");
+	const onTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+		if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
+		// On a closed menu, Space presses the button.
+		if (!open && event.key === " ") return;
+		event.preventDefault();
+		if (!open) changeOpen(true, { event: event.nativeEvent });
+		typedRef.current += event.key;
+	};
+	const onSearchFocus = () => {
+		const typed = typedRef.current;
+		typedRef.current = "";
+		if (typed) document.execCommand("insertText", false, typed);
+	};
+
 	const onPaste = (event: React.ClipboardEvent<HTMLInputElement>) => {
 		const text = event.clipboardData.getData("text").trim();
 		if (!create?.length || text.search(PASTED_LINES) === -1) return;
@@ -563,6 +579,7 @@ function EditableTokens({
 						<Combobox.Trigger
 							ref={triggerRef}
 							tabIndex={focusedId === null ? 0 : -1}
+							onKeyDown={onTriggerKeyDown}
 							// A combobox takes no name from its text. The visible word comes first, so
 							// voice control finds it.
 							{...(empty && emptyLabel
@@ -633,6 +650,7 @@ function EditableTokens({
 									enterKeyHint="done"
 									className="mt-0 h-10 rounded-none bg-transparent px-3 pe-9 text-[13px] leading-5 ring-0 first:mb-0 focus:ring-0 pointer-coarse:text-base"
 									onKeyDown={onInputKeyDown}
+									onFocus={onSearchFocus}
 									onPaste={onPaste}
 								/>
 								{waiting && (
