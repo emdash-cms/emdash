@@ -40,6 +40,15 @@ async function tableTrigger(page: Page) {
 		.getByRole("button", { name: arabic ? "جدول" : "Table", exact: true });
 }
 
+/** Waits until a menu has opened. Its items move while it grows, so an early click hits another one. */
+async function expectMenuOpen(menu: Locator) {
+	await expect(menu).toBeVisible();
+	await expect(menu).not.toHaveAttribute("data-starting-style");
+	await menu.evaluate((element) =>
+		Promise.allSettled(element.getAnimations().map((animation) => animation.finished)),
+	);
+}
+
 async function openTableMenu(page: Page) {
 	const trigger = await tableTrigger(page);
 	const menu = page.locator('[role="menu"]:visible');
@@ -47,7 +56,7 @@ async function openTableMenu(page: Page) {
 		await expect(menu).toHaveCount(0);
 		await trigger.click();
 	}
-	await expect(menu).toBeVisible();
+	await expectMenuOpen(menu);
 	return menu;
 }
 
@@ -60,8 +69,8 @@ async function runTableAction(page: Page, name: string) {
 
 async function insertTable(page: Page, rows: number, columns: number, header = true) {
 	const arabic = (await page.locator("html").getAttribute("lang")) === "ar";
-	await (await tableTrigger(page)).click();
-	await page.locator('[role="menu"]:visible').getByRole("menuitem").first().click();
+	const menu = await openTableMenu(page);
+	await menu.getByRole("menuitem").first().click();
 	const picker = page.getByRole("grid", { name: arabic ? "حجم الجدول" : "Table size" });
 	await expect(picker).toBeVisible();
 	if (!header) await page.getByRole("switch", { name: arabic ? "صف الرأس" : "Header row" }).click();
@@ -156,6 +165,7 @@ test.describe("Portable Text tables", () => {
 		await expect(table.locator("tr")).toHaveCount(3);
 
 		await runTableAction(page, "Delete table");
+		await expect(table).toHaveCount(0);
 		const trailing = editor.locator(":scope > p").last();
 		await trailing.click();
 		await page.keyboard.type("/table");
@@ -274,11 +284,7 @@ test.describe("Portable Text tables", () => {
 			const more = toolbar.getByRole("button").last();
 			await more.click();
 			const menu = page.locator('[role="menu"]:visible');
-			await expect(menu).toBeVisible();
-			await expect(menu).not.toHaveAttribute("data-starting-style");
-			await menu.evaluate((element) =>
-				Promise.all(element.getAnimations().map((animation) => animation.finished)),
-			);
+			await expectMenuOpen(menu);
 			for (const index of [0, 1, 0, 1]) {
 				const toggle = menu.getByRole("menuitemcheckbox").nth(index);
 				await toggle.scrollIntoViewIfNeeded();
