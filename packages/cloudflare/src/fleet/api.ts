@@ -109,8 +109,8 @@ export class CloudflareApi {
 			const budgetFreeAt = overBy > 0 ? this.#sent[overBy - 1]! + windowMs : time;
 			const freeAt = Math.max(budgetFreeAt, this.#blockedUntil);
 			if (freeAt <= time) break;
-			// Sites that are worked on at once wait at once, and one line covers them.
-			if (freeAt - time >= ANNOUNCED_WAIT_MS && time >= this.#announcedUntil) {
+			// Sites that are worked on at once wait at once: only a wait that ends later is news.
+			if (freeAt - Math.max(time, this.#announcedUntil) >= ANNOUNCED_WAIT_MS) {
 				this.#announcedUntil = freeAt;
 				notify?.(
 					`waiting ${Math.ceil((freeAt - time) / 1000)} seconds to stay within Cloudflare's API rate limit`,

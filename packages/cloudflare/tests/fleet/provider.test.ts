@@ -527,7 +527,7 @@ describe("the Cloudflare fleet provider", () => {
 			expect(waits).toEqual([30_000, 30_000]);
 		});
 
-		it("says once on stderr how long requests that wait together wait, and nothing about a short wait", async () => {
+		it("says on stderr how long requests wait, once for those that wait together, and nothing about a short wait", async () => {
 			const written = vi.spyOn(process.stderr, "write").mockReturnValue(true);
 			let clock = 0;
 			const api = new CloudflareApi(
@@ -559,6 +559,20 @@ describe("the Cloudflare fleet provider", () => {
 
 				expect(clock).toBe(600_000);
 				expect(written).toHaveBeenCalledOnce();
+
+				written.mockClear();
+				clock = 1_000_000;
+				await api.reserve(5);
+				clock = 1_100_000;
+				await api.reserve(5);
+				clock = 1_290_000;
+				await Promise.all([api.reserve(5), api.reserve(10)]);
+
+				expect(written.mock.calls.map(([line]) => line)).toEqual([
+					expect.stringContaining("waiting 10 seconds"),
+					expect.stringContaining("waiting 110 seconds"),
+					expect.stringContaining("waiting 200 seconds"),
+				]);
 			} finally {
 				written.mockRestore();
 			}
