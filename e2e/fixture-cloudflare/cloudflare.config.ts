@@ -3,7 +3,7 @@ import { bindings, defineConfig, exports } from "cf/config";
 export default defineConfig({
 	worker: {
 		name: "emdash-e2e-fixture-cloudflare",
-		compatibilityDate: "2026-01-14",
+		compatibilityDate: "2026-12-01",
 		compatibilityFlags: ["nodejs_compat", "disable_nodejs_process_v2"],
 		entrypoint: "./src/worker.ts",
 		env: {
