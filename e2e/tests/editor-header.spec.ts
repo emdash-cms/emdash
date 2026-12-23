@@ -243,7 +243,11 @@ test.describe("Editing in the header", () => {
 			await header(page)
 				.getByRole("button", { name: new RegExp(`^Reorder ${BYLINE_NAMES.first}`) })
 				.press("Space");
-			await page.keyboard.press("ArrowRight");
+			// The chip takes the arrow keys a moment after it's picked up.
+			await expect(async () => {
+				await page.keyboard.press("ArrowRight");
+				await expect(page.getByText(/is over position 2 of 2$/)).toBeAttached({ timeout: 500 });
+			}).toPass();
 			await page.keyboard.press("Space");
 			await page.keyboard.press("ControlOrMeta+s");
 			await expect.poll(savedOrder).toEqual([setup.bylines.second, setup.bylines.first]);
