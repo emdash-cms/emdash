@@ -1,5 +1,47 @@
 # emdash
 
+## 1.9.0
+
+### Patch Changes
+
+- [#5619](https://github.com/emdash-cms/emdash/pull/5619) [`94f5026`](https://github.com/emdash-cms/emdash/commit/94f502682356ff6ba112c5847f2b25c2bd1f7076) Thanks [@eisenbruch](https://github.com/eisenbruch)! - Records how each change was made: audit-log entries now store the actor's `source` (`api`, `mcp` or `visual-editor`) next to `userId`, so a change made through MCP can be told apart from one made in the admin or through the REST API. The REST content routes for create, update, publish, unpublish, schedule and discard-draft (and the content update, through the shared save) now pass `source: "api"` on `event.actor`, as delete, restore and unschedule already did, and MCP `content_create` and `content_update` pass `source: "mcp"` like the other MCP tools.
+
+- [#5491](https://github.com/emdash-cms/emdash/pull/5491) [`1f93537`](https://github.com/emdash-cms/emdash/commit/1f93537a4653c8635fb47eebddd318be382d3f30) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes external-auth sites returning `400 NOT_SUPPORTED` for their own provider's public login, callback, and sync routes when the auth provider ID matches the external auth type. Other providers' sign-in routes and built-in OAuth sign-in routes remain blocked.
+
+- [#5576](https://github.com/emdash-cms/emdash/pull/5576) [`c3c0bef`](https://github.com/emdash-cms/emdash/commit/c3c0bef12414b7fb4960e6947edd1c14510b26bd) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes the default `robots.txt` blocking search engines from fetching uploaded images and other public media. Crawlers can now access `/_emdash/api/media/file/`, while admin and other API routes remain disallowed. Custom `robots.txt` values are unchanged; if yours disallows `/_emdash/`, add `Allow: /_emdash/api/media/file/` to let search engines fetch public media.
+
+- [#5623](https://github.com/emdash-cms/emdash/pull/5623) [`1734870`](https://github.com/emdash-cms/emdash/commit/1734870cb9f3159d1c84bbab537765b21c701619) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes duplicate cron task execution when multiple processes share a PostgreSQL database and try to claim the same due tasks concurrently.
+
+- [#5543](https://github.com/emdash-cms/emdash/pull/5543) [`848dba2`](https://github.com/emdash-cms/emdash/commit/848dba29be8f50322f371062ba0f73ab927e30a5) Thanks [@swissky](https://github.com/swissky)! - Fixes image optimization, route-cache tagging, and `publicUrl` rewriting for media stored under nested storage keys (keys containing `/`, such as S3 folder prefixes). Previously, nested keys were skipped by the image components, returned `404` from `/_image`, and bypassed media route caching.
+
+- [#5651](https://github.com/emdash-cms/emdash/pull/5651) [`848b01d`](https://github.com/emdash-cms/emdash/commit/848b01d9a438e79334b54bfb21e3dc07a9bc9294) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes MCP `search` returning empty results when a collection's full-text search index is missing, such as after a D1 export/import. MCP search now attempts the same automatic index repair as REST search before querying.
+
+- [#5540](https://github.com/emdash-cms/emdash/pull/5540) [`9fbe2a0`](https://github.com/emdash-cms/emdash/commit/9fbe2a0205d1b8aab396cc312fccc4363a8fc7c6) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes Portable Text bodies disappearing when visual editing is enabled in the dev server. The inline editor now shares a single ProseMirror instance instead of failing with a duplicate keyed-plugin error.
+
+- [#5509](https://github.com/emdash-cms/emdash/pull/5509) [`63289d1`](https://github.com/emdash-cms/emdash/commit/63289d12a5ddfb6273dddd90e1f743b210f7c687) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes site exports restarting or failing with `TRANSFER_EXPORT_CONCURRENT_WRITES` when redirects receive traffic but no site content or configuration changes.
+
+- [#5663](https://github.com/emdash-cms/emdash/pull/5663) [`1a4f796`](https://github.com/emdash-cms/emdash/commit/1a4f796e8f7ae78b5a9df9a4c22e63bed0c93ded) Thanks [@jigar9998](https://github.com/jigar9998)! - Fixes sitemap `<lastmod>` values for timestamps stored with an hour-only UTC offset, such as `2024-01-01 10:00:00.123456+00` from a PostgreSQL `CURRENT_TIMESTAMP` default. The sitemap now outputs these as W3C dates (`2024-01-01T10:00:00.123Z`) instead of the raw value, which search engines reject as an invalid date.
+
+- [#5614](https://github.com/emdash-cms/emdash/pull/5614) [`c6f31bb`](https://github.com/emdash-cms/emdash/commit/c6f31bbc1f26bdd35f5d183bfbf4badb63290f3a) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes WordPress imports so newly created entries receive local media IDs, dimensions, and low-quality placeholders, allowing responsive images to generate `srcset`. A media-only WXR import copies attachments without changing existing entries, while continuing a split import updates only unchanged entries created by that split import.
+  
+  Use **Continue This Split Import** on the same page for the next part of a split WXR export; **Import Another File** starts an independent import. Imports with URL rewrite failures report errors on completion and retain acknowledged counts and warnings. A split WXR part containing only attachments can be imported for its media without importing its menus or taxonomy terms. Upgrading does not repair previous imports or reconstruct missing cross-part featured-image associations.
+  
+  Media-only parts do not run the site-wide URL localization pass. After reloading the page or starting an independent import, earlier entries keep their WordPress URLs. To localize those URLs deliberately, use the authenticated `/_emdash/api/import/wordpress/rewrite-urls` API with a reviewed URL map and explicit collection list. This repairs URLs only, not missing image metadata.
+
+- [#5465](https://github.com/emdash-cms/emdash/pull/5465) [`809a08a`](https://github.com/emdash-cms/emdash/commit/809a08ad6043fdd343e1d84a22cb482606e849aa) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes native plugin admin pages and widgets with TypeScript or JSX entries served as source (such as `.tsx`) failing to find the admin's Lingui and React Query providers during `astro dev`.
+  
+  Native plugin authors: source admin code using React Query v5 can share the admin's v5 client without a plugin-local provider. Plugins using another major retain their own dependency, API and provider.
+  
+  Compiled `.js`, `.mjs` and `.cjs` admin entries in `node_modules` are not included in this React Query sharing fix. If they bundle or resolve a separate copy of React Query, they still need a plugin-local `QueryClientProvider`. Bundled private Lingui copies likewise still need their own `I18nProvider`.
+  
+  Site components keep their own React Query dependency and provider, including when a site component and a source plugin admin page import the same source module.
+- Updated dependencies [[`9c82392`](https://github.com/emdash-cms/emdash/commit/9c82392d8981e669356ae925874c79309c0a186b), [`de751e1`](https://github.com/emdash-cms/emdash/commit/de751e159afe10583ba2ed4f665126d6bdff472b), [`5759ae9`](https://github.com/emdash-cms/emdash/commit/5759ae9e72a54c51edbdf9464e714c51d5acef05), [`28feed5`](https://github.com/emdash-cms/emdash/commit/28feed59be41159f2c9f6bc725e2ebee8f2ed83c), [`0fe541d`](https://github.com/emdash-cms/emdash/commit/0fe541d47ab6fce4f26ac0e0146b2c07c6ca046d), [`70c43da`](https://github.com/emdash-cms/emdash/commit/70c43dabca93deeb16678c1fe21061eac754e516), [`43af837`](https://github.com/emdash-cms/emdash/commit/43af8375983405e82a06bc90521e5873223ad14c), [`ac0af6d`](https://github.com/emdash-cms/emdash/commit/ac0af6d7192f49ea57b7ff7d67b2efe17ef14f54), [`80df98f`](https://github.com/emdash-cms/emdash/commit/80df98ffbbffd4e7a74a3fae5fbeda7d2a2717fd), [`62ff818`](https://github.com/emdash-cms/emdash/commit/62ff81824cd237790340314d0c21c46b2821790e), [`3bccb42`](https://github.com/emdash-cms/emdash/commit/3bccb42a5ee4e2744acfd7f487b87078e8b7e815), [`61489da`](https://github.com/emdash-cms/emdash/commit/61489daa25a140d56d3163f7ae2a354ee3fa4de7), [`da961b6`](https://github.com/emdash-cms/emdash/commit/da961b6cb2e811e850bfaeb1ea59f314c14db186), [`d9fc005`](https://github.com/emdash-cms/emdash/commit/d9fc005242341cd863be74c839a2c8c59cefd613), [`7d83924`](https://github.com/emdash-cms/emdash/commit/7d83924ada44ad4025a676bf99577b8af33c1934), [`1d80ba6`](https://github.com/emdash-cms/emdash/commit/1d80ba66d953cef6035e7197954ed8348a5204e8), [`c69b2d7`](https://github.com/emdash-cms/emdash/commit/c69b2d70617678a28b2a3ab47c8fafb40b11266c), [`e1db82a`](https://github.com/emdash-cms/emdash/commit/e1db82a608810f358cdae1783f82a4366540eee1), [`c6f31bb`](https://github.com/emdash-cms/emdash/commit/c6f31bbc1f26bdd35f5d183bfbf4badb63290f3a), [`9df0b99`](https://github.com/emdash-cms/emdash/commit/9df0b9911794b61842da1bc06fabb7f1143cf174), [`b4dc02c`](https://github.com/emdash-cms/emdash/commit/b4dc02c85022f651b80d723f33c3cea5ffdb8a45), [`a983965`](https://github.com/emdash-cms/emdash/commit/a983965419a29b9c2864cbbb48d4fd18eb207533)]:
+  - @emdash-cms/admin@1.9.0
+  - @emdash-cms/registry-verification@0.5.0
+  - @emdash-cms/gutenberg-to-portable-text@1.9.0
+  - @emdash-cms/auth@1.9.0
+  - @emdash-cms/blocks@1.9.0
+
 <!-- emdash-changelog-archive: ./changelog/1.6.0-to-1.7.0.md -->
 
 ## 1.8.0

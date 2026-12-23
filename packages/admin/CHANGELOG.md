@@ -1,5 +1,55 @@
 # @emdash-cms/admin
 
+## 1.9.0
+
+### Minor Changes
+
+- [#5639](https://github.com/emdash-cms/emdash/pull/5639) [`5759ae9`](https://github.com/emdash-cms/emdash/commit/5759ae9e72a54c51edbdf9464e714c51d5acef05) Thanks [@noah-pham](https://github.com/noah-pham)! - Adds a Bylines column to the admin content list. Each entry shows up to three byline avatars, the first byline's name, and a count of the others. An entry with no credited bylines shows its author's byline, if the author has one, and marks it as automatic. On narrow screens the name and count appear under the entry's title.
+
+### Patch Changes
+
+- [#5615](https://github.com/emdash-cms/emdash/pull/5615) [`9c82392`](https://github.com/emdash-cms/emdash/commit/9c82392d8981e669356ae925874c79309c0a186b) Thanks [@DavidPivert](https://github.com/DavidPivert)! - Updates the French translation so every string in the admin catalog is translated, including revisions, editorial comments, menus, cache settings and email settings. The button that confirms a media choice now reads “Sélectionner” instead of “Liste déroulante”.
+
+- [#5641](https://github.com/emdash-cms/emdash/pull/5641) [`de751e1`](https://github.com/emdash-cms/emdash/commit/de751e159afe10583ba2ed4f665126d6bdff472b) Thanks [@CacheMeOwside](https://github.com/CacheMeOwside)! - Updates the Hindi (`hi`) translation, including the menu editor, cache settings, dark mode image variants, and the EmDash update banner.
+
+- [#5558](https://github.com/emdash-cms/emdash/pull/5558) [`28feed5`](https://github.com/emdash-cms/emdash/commit/28feed59be41159f2c9f6bc725e2ebee8f2ed83c) Thanks [@noah-pham](https://github.com/noah-pham)! - Updates the EmDash update banner on the admin dashboard to show the `npx upgrade-emdash@latest` command with a copy button, with links to the new version's release notes and the updating guide.
+
+- [#5626](https://github.com/emdash-cms/emdash/pull/5626) [`0fe541d`](https://github.com/emdash-cms/emdash/commit/0fe541d47ab6fce4f26ac0e0146b2c07c6ca046d) Thanks [@DavidPivert](https://github.com/DavidPivert)! - Corrects existing French admin translations. Passkey messages no longer say “mot de passe” (password), mistranslated buttons and status labels now match what they do, and terms such as “autorisation” and “place de marché” are used consistently.
+
+- [#5523](https://github.com/emdash-cms/emdash/pull/5523) [`70c43da`](https://github.com/emdash-cms/emdash/commit/70c43dabca93deeb16678c1fe21061eac754e516) Thanks [@onvarga](https://github.com/onvarga)! - Adds Czech translations for the editor, publishing calendar, imports and site settings. Fixes Czech plural forms in media imports and file counts.
+
+- [#5317](https://github.com/emdash-cms/emdash/pull/5317) [`ac0af6d`](https://github.com/emdash-cms/emdash/commit/ac0af6d7192f49ea57b7ff7d67b2efe17ef14f54) Thanks [@theshubh77](https://github.com/theshubh77)! - Updates Hindi (`hi`) admin UI translations to use transliterated `इम्पोर्ट` and `एक्सपोर्ट` across site transfer and WordPress import screens, and fixes the standalone `Users` label plural form.
+
+- [#5660](https://github.com/emdash-cms/emdash/pull/5660) [`80df98f`](https://github.com/emdash-cms/emdash/commit/80df98ffbbffd4e7a74a3fae5fbeda7d2a2717fd) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates the Indonesian (`id`) admin catalog to translate automatic byline labels in content lists.
+
+- [#5524](https://github.com/emdash-cms/emdash/pull/5524) [`62ff818`](https://github.com/emdash-cms/emdash/commit/62ff81824cd237790340314d0c21c46b2821790e) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates the Indonesian (`id`) admin catalog to translate the cache settings screen, cache invalidation messages, and admin shell load-failure notices.
+
+- [#5573](https://github.com/emdash-cms/emdash/pull/5573) [`3bccb42`](https://github.com/emdash-cms/emdash/commit/3bccb42a5ee4e2744acfd7f487b87078e8b7e815) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the menu editor, the cache settings page, the admin load error screen, and dark mode image variants in rich text.
+
+- [#5649](https://github.com/emdash-cms/emdash/pull/5649) [`61489da`](https://github.com/emdash-cms/emdash/commit/61489daa25a140d56d3163f7ae2a354ee3fa4de7) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes passkey sign-in and registration with 1Password when the server omits credential restrictions or authenticator hints, avoiding timeouts or an unexpected fallback to Chrome's passkey prompt.
+
+- [#5568](https://github.com/emdash-cms/emdash/pull/5568) [`da961b6`](https://github.com/emdash-cms/emdash/commit/da961b6cb2e811e850bfaeb1ea59f314c14db186) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes content-list date filters to use browser-local calendar days, matching the dates shown in the list instead of excluding entries near midnight in non-UTC time zones.
+
+- [#5634](https://github.com/emdash-cms/emdash/pull/5634) [`d9fc005`](https://github.com/emdash-cms/emdash/commit/d9fc005242341cd863be74c839a2c8c59cefd613) Thanks [@arjen-mediasoep](https://github.com/arjen-mediasoep)! - Updates the Dutch (nl) admin translation so every string in the catalog is translated, including editorial comments, co-editing, revisions, sidebars, menus, cache settings and email settings, which previously appeared in English. Byline labels now consistently use “auteursvermelding”, and editorial comments use “opmerking” so they are not confused with visitor comments (“reactie”).
+
+- [#5588](https://github.com/emdash-cms/emdash/pull/5588) [`1d80ba6`](https://github.com/emdash-cms/emdash/commit/1d80ba66d953cef6035e7197954ed8348a5204e8) Thanks [@kegren](https://github.com/kegren)! - Translates the Swedish admin strings added in 1.8, including the redesigned menu editor, the Cache settings page, dark mode image variants, the admin loading screen and the core update banner.
+
+- [#5569](https://github.com/emdash-cms/emdash/pull/5569) [`c69b2d7`](https://github.com/emdash-cms/emdash/commit/c69b2d70617678a28b2a3ab47c8fafb40b11266c) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes content lists showing datetime fields on a different calendar day from the editor when the browser and site timezones differ. Custom datetime columns and datetime fields used as the Date column now use the site timezone; system timestamps keep their existing display behavior.
+
+- [#5633](https://github.com/emdash-cms/emdash/pull/5633) [`e1db82a`](https://github.com/emdash-cms/emdash/commit/e1db82a608810f358cdae1783f82a4366540eee1) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes image settings closing instead of opening the Replace, Edit asset, or dark mode variant dialog when the document contains a code block.
+
+- [#5614](https://github.com/emdash-cms/emdash/pull/5614) [`c6f31bb`](https://github.com/emdash-cms/emdash/commit/c6f31bbc1f26bdd35f5d183bfbf4badb63290f3a) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes WordPress imports so newly created entries receive local media IDs, dimensions, and low-quality placeholders, allowing responsive images to generate `srcset`. A media-only WXR import copies attachments without changing existing entries, while continuing a split import updates only unchanged entries created by that split import.
+  
+  Use **Continue This Split Import** on the same page for the next part of a split WXR export; **Import Another File** starts an independent import. Imports with URL rewrite failures report errors on completion and retain acknowledged counts and warnings. A split WXR part containing only attachments can be imported for its media without importing its menus or taxonomy terms. Upgrading does not repair previous imports or reconstruct missing cross-part featured-image associations.
+  
+  Media-only parts do not run the site-wide URL localization pass. After reloading the page or starting an independent import, earlier entries keep their WordPress URLs. To localize those URLs deliberately, use the authenticated `/_emdash/api/import/wordpress/rewrite-urls` API with a reviewed URL map and explicit collection list. This repairs URLs only, not missing image metadata.
+
+- [#5572](https://github.com/emdash-cms/emdash/pull/5572) [`b4dc02c`](https://github.com/emdash-cms/emdash/commit/b4dc02c85022f651b80d723f33c3cea5ffdb8a45) Thanks [@zaochih](https://github.com/zaochih)! - Adds Simplified Chinese (zh-CN) translations for the menu editor, the cache settings page, dark mode image variants, the update banner and the admin loading screen, fixes mistranslated and awkward zh-CN strings, and makes the wording consistent: the admin now addresses you as 你 instead of 您, and terms such as collection and taxonomy are translated the same way everywhere.
+
+- [#5657](https://github.com/emdash-cms/emdash/pull/5657) [`a983965`](https://github.com/emdash-cms/emdash/commit/a983965419a29b9c2864cbbb48d4fd18eb207533) Thanks [@PeterDaveHello](https://github.com/PeterDaveHello)! - Adds Traditional Chinese (zh-TW) translations for the menu editor, cache settings, and editorial comments that previously appeared in English. Clarifies publishing prompts and media labels for editors in Taiwan.
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.9.0
+
 ## 1.8.0
 
 ### Minor Changes
