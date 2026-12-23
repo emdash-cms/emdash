@@ -10,6 +10,7 @@ import {
 	navPathId,
 	parseAdminLayout,
 	resolveEditor,
+	resolveEditorTabs,
 	resolveNav,
 	setHidden,
 	toStoredAdminLayout,
@@ -204,6 +205,45 @@ describe("arrangeEditor and resolveEditor", () => {
 			"taxonomies",
 		]);
 		expect(arrangeEditor(input, saved).find((row) => row.id === "taxonomies")?.hidden).toBe(true);
+	});
+});
+
+describe("resolveEditorTabs", () => {
+	const tabIds = (rendered: string[], layout: ListLayout) =>
+		resolveEditorTabs(sections(...rendered), layout).map((tab) => tab.id);
+
+	it("places each tab where the user ordered its section, and Details at the first of its own", () => {
+		const rendered = ["publish", "taxonomies", "outline", "seo", "revisions"];
+		expect(tabIds(rendered, EMPTY_LIST_LAYOUT)).toEqual(["details", "outline", "seo", "revisions"]);
+		expect(tabIds(rendered, list(["seo", "taxonomies", "revisions", "publish"]))).toEqual([
+			"seo",
+			"details",
+			"revisions",
+			"outline",
+		]);
+		expect(tabIds(rendered, list(["seo"]))).toEqual(["seo", "details", "outline", "revisions"]);
+	});
+
+	it("keeps Details in place while the section that places it isn't rendered", () => {
+		expect(tabIds(["publish", "seo"], list(["taxonomies", "seo", "publish"]))).toEqual([
+			"details",
+			"seo",
+		]);
+		expect(
+			tabIds(["url-language", "outline"], list(["publish", "outline", "url-language"])),
+		).toEqual(["details", "outline"]);
+	});
+
+	it("doesn't place Details by a section the user hid", () => {
+		const rendered = ["publish", "bylines", "seo"];
+		expect(tabIds(rendered, list(["bylines", "seo", "publish"], ["bylines"]))).toEqual([
+			"seo",
+			"details",
+		]);
+		expect(tabIds(rendered, list(["publish", "seo", "bylines"], ["publish"]))).toEqual([
+			"details",
+			"seo",
+		]);
 	});
 });
 

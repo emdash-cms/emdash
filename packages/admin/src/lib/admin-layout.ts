@@ -304,24 +304,32 @@ export function editorTabOf(sectionId: string): EditorTabId {
 }
 
 /**
- * The settings panel's tabs, each at the place of its first section in the resolved order.
- * Details is always there, first when it has no section to place it.
+ * The settings panel's tabs in the user's order. Details sits where the saved order first lists a
+ * visible section that isn't a tab, rendered or not: sections come and go as they load, and the
+ * first tab is the one that opens.
  */
 export function resolveEditorTabs<T extends { id: string }>(
 	sections: readonly T[],
 	list: ListLayout,
 	shown?: ReadonlySet<string>,
 ): EditorTab<T>[] {
-	const tabs = new Map<EditorTabId, T[]>();
-	const resolved = resolveEditor(sections, list, shown);
-	if (resolved.every((section) => isTabEditorSection(section.id))) tabs.set("details", []);
-	for (const section of resolved) {
+	const hidden = new Set(list.hidden);
+	const detailsPosition = list.order.findIndex(
+		(id) => !isTabEditorSection(id) && !(canHide("editor", id) && hidden.has(id)),
+	);
+	const listedFirst = new Set(
+		detailsPosition === -1 ? list.order : list.order.slice(0, detailsPosition),
+	);
+
+	const details: T[] = [];
+	const before: EditorTab<T>[] = [];
+	const after: EditorTab<T>[] = [];
+	for (const section of resolveEditor(sections, list, shown)) {
 		const id = editorTabOf(section.id);
-		const members = tabs.get(id);
-		if (members) members.push(section);
-		else tabs.set(id, [section]);
+		if (id === "details") details.push(section);
+		else (listedFirst.has(id) ? before : after).push({ id, sections: [section] });
 	}
-	return Array.from(tabs, ([id, members]) => ({ id, sections: members }));
+	return [...before, { id: "details", sections: details }, ...after];
 }
 
 function navEntryId<T extends { id: string }>(entry: NavEntry<T>): string {

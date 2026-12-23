@@ -204,6 +204,29 @@ describe("ContentSettingsSections", () => {
 		await expect.element(title).toHaveAttribute("data-shown", "true");
 	});
 
+	it("keeps the open tab, and its focus, while a Details section comes and goes", async () => {
+		const panel = (loaded: boolean) => (
+			<Panel layout={{ order: ["taxonomies", "seo", "publish"], hidden: [] }}>
+				{loaded && sections("taxonomies")}
+				{sections("publish", "seo")}
+				<ContentSettingsSection id="url-language">
+					<input aria-label="Slug" />
+				</ContentSettingsSection>
+			</Panel>
+		);
+		const screen = await render(panel(false));
+		expect(tabNames(screen)).toEqual(["Details", "SEO"]);
+		await screen.getByLabelText("Slug").click();
+
+		await screen.rerender(panel(true));
+		await expect.element(screen.getByText("taxonomies")).toBeVisible();
+		await expect.element(screen.getByLabelText("Slug")).toHaveFocus();
+
+		await screen.rerender(panel(false));
+		await expect.element(screen.getByLabelText("Slug")).toHaveFocus();
+		expect(tabNames(screen)).toEqual(["Details", "SEO"]);
+	});
+
 	it("opens each entry on its first tab, unless a reveal asks for another", async () => {
 		const panel = (entry: string, reveal: SettingsReveal | null = null) => (
 			<Panel entry={entry} reveal={reveal}>
