@@ -396,7 +396,8 @@ describe("ContentEditPage revision token handling", () => {
 				),
 			).toHaveLength(1);
 		});
-		await vi.advanceTimersByTimeAsync(0);
+		// Unpublish confirms itself before Publish takes its place.
+		await vi.advanceTimersByTimeAsync(1500);
 
 		const publishTrigger = await vi.waitFor(() =>
 			screen.getByRole("button", { name: "Publish now", exact: true }),

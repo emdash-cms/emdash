@@ -40,6 +40,7 @@ import { MediaPickerModal } from "../MediaPickerModal";
 import { SaveButton } from "../SaveButton.js";
 import { ChangeDomainDialog } from "./ChangeDomainDialog.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
+import { useSettingsForm } from "./useSettingsForm.js";
 
 const ROLE_ADMIN = 50;
 
@@ -171,21 +172,13 @@ export function GeneralSettings() {
 			: null;
 	const handoverHost = siteDomain?.siteOrigin !== window.location.origin ? siteHost : null;
 
-	const [formData, setFormData] = React.useState<SiteSettingsUpdate>({});
-	const [savedFormData, setSavedFormData] = React.useState<SiteSettingsUpdate>({});
+	const { formData, setFormData, savedFormData, setSavedFormData } = useSettingsForm(settings);
 	const [logoPickerOpen, setLogoPickerOpen] = React.useState(false);
 	const [faviconPickerOpen, setFaviconPickerOpen] = React.useState(false);
 	const [domainDialogOpen, setDomainDialogOpen] = React.useState(false);
 	const [notifyDialogOpen, setNotifyDialogOpen] = React.useState(false);
 	const [showTimezoneError, setShowTimezoneError] = React.useState(false);
 	const dateLocale = useDateLocale();
-
-	React.useEffect(() => {
-		if (settings) {
-			setFormData(settings);
-			setSavedFormData(settings);
-		}
-	}, [settings]);
 
 	const isDirty = React.useMemo(
 		() => generalSettingsSnapshot(formData) !== generalSettingsSnapshot(savedFormData),
