@@ -410,16 +410,16 @@ When deploying to Cloudflare, you can use [Cloudflare Access](https://developers
 
 ### Set up Access
 
-1. Create a Cloudflare Access application and an Allow policy for your site's `/_emdash/*` path. Protecting only `/_emdash/admin/*` leaves the REST API without the JWT that EmDash expects.
-2. Create a second Access application for the EmDash routes that site visitors use, with a **Bypass** policy that includes **Everyone**. Add these paths on your site's hostname:
+1. Create a Cloudflare Access self-hosted application and an Allow policy for your site's `/_emdash/*` path. Protecting only `/_emdash/admin/*` leaves the REST API without the JWT that EmDash expects.
+2. Open that application's **Destinations** tab, select **Manage public paths** under **Public path overrides**, and add the EmDash routes that site visitors use (see Cloudflare's [public path overrides guide](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/#make-specific-paths-public)):
 
-   - `/_emdash/api/media/file`, which serves images and other uploaded files when your storage has no `publicUrl`
-   - `/_emdash/api/comments`, which lists and accepts comments
-   - `/_emdash/api/search`, which answers the live search box
-   - each plugin route that a plugin marks as public, such as `/_emdash/api/plugins/emdash-forms/submit` for the forms plugin
+   - `/_emdash/api/media/file/*`, which serves images and other uploaded files when your storage has no `publicUrl`
+   - `/_emdash/api/comments/*`, which lists and accepts comments and reactions
+   - `/_emdash/api/search` and `/_emdash/api/search/suggest`, which answer the live search box and suggestions
+   - each plugin route that a plugin marks as public, such as `/_emdash/api/plugins/emdash-forms/submit` and `/_emdash/api/plugins/emdash-forms/definition` for the forms plugin, or `/_emdash/api/plugins/ai-search/search` for the AI Search plugin
    - `/_emdash/api/health`, if an uptime monitor checks it
 
-   Access uses the application with the more specific path, so these routes stay open to visitors while the rest of `/_emdash/*` requires a login. Without this application, a visitor's request to one of these routes redirects to the Access login page, so images don't load and comments and search fail. A path also covers the routes below it, such as the admin-only `/_emdash/api/search/stats`. EmDash still rejects requests to those admin-only routes from anyone who isn't signed in.
+   Select **Apply**, then save the application. Public path overrides do not add an implicit wildcard: exact patterns such as `/_emdash/api/search` keep admin-only sibling routes like `/_emdash/api/search/stats` behind Access, while `/*` patterns cover subpaths under that prefix. Without these overrides, visitor requests to those routes redirect to the Access login page, so images don't load and comments and search fail.
 
 3. Copy the **Application Audience (AUD) Tag** of the application from step 1.
 4. Store the tag in the `CF_ACCESS_AUDIENCE` runtime environment variable. Follow the [EmDash secrets guide](/deployment/secrets/) for local and deployed values.
@@ -556,7 +556,7 @@ Access policies decide who reaches EmDash. EmDash still owns local roles, conten
 
 Visitors see broken images, the live search box shows no results, or the comment form reports **Network error. Please try again.** In the browser's developer tools, requests to `/_emdash/api/media/file/...`, `/_emdash/api/search`, or `/_emdash/api/comments/...` redirect to your `<team>.cloudflareaccess.com` login page, and the console shows CORS errors for the search and comment requests.
 
-The Access application that protects `/_emdash/*` also covers these routes. Add the second Access application with a Bypass policy from [Set up Access](#set-up-access), step 2.
+The Access application that protects `/_emdash/*` also covers these routes. Add the public path overrides from [Set up Access](#set-up-access), step 2, and save the application.
 
 #### "No Access JWT present"
 
