@@ -112,6 +112,66 @@ describe("a row of chips", () => {
 	});
 });
 
+describe("a chip dragged with the mouse", () => {
+	const order = () => chips().map(({ dataset }) => dataset.tokenId);
+	const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
+	/** Drags the start of one chip by some distance, and drops it. */
+	async function drag(id: string, x: number, y: number) {
+		const handle = document.querySelector<HTMLElement>(`[aria-label="Reorder ${id}"]`)!;
+		const { left, top, height } = handle.getBoundingClientRect();
+		const fire = (type: string, part: number) =>
+			(part === 0 ? handle : document).dispatchEvent(
+				new MouseEvent(type, {
+					clientX: left + 8 + x * part,
+					clientY: top + height / 2 + y * part,
+					bubbles: true,
+					cancelable: true,
+				}),
+			);
+		fire("mousedown", 0);
+		for (const part of [0.25, 0.5, 0.75, 1]) {
+			fire("mousemove", part);
+			// dnd-kit measures the chips after the drag starts, and follows the pointer as it renders.
+			await nextFrame();
+			await nextFrame();
+		}
+		fire("mouseup", 1);
+		// dnd-kit swallows clicks for 50ms after a drop.
+		await new Promise((resolve) => setTimeout(resolve, 60));
+	}
+
+	it("lands in front of the wider one straight under it", async () => {
+		await render(<Row variant="person" sortable />, { wrapper: Toasty });
+		box().style.width = "260px";
+		const [from, to] = [chips()[0]!, chips()[2]!].map((chip) => chip.getBoundingClientRect());
+		expect(to!.top).toBeGreaterThan(from!.bottom);
+		await drag("Noor Haddad", 0, to!.top - from!.top);
+		await expect.poll(order).toEqual(["Li Na", "Bartholomew Fitzgerald", "Noor Haddad", "Jo"]);
+	});
+
+	it("stays when it hardly moves above a wide one in the next line", async () => {
+		const names = [
+			"Bartholomew Fitzgerald",
+			"Li Na",
+			"Noor Haddad",
+			"Jo",
+			"Anastasia Konstantinopoulou",
+		];
+		function People() {
+			const [ids, setIds] = React.useState(names);
+			const tokens = ids.map((id) => ({ id, label: id }));
+			return <Row variant="person" sortable tokens={tokens} onChange={setIds} />;
+		}
+		await render(<People />, { wrapper: Toasty });
+		box().style.width = "440px";
+		const [first, last] = [chips()[0]!, chips()[4]!].map((chip) => chip.getBoundingClientRect());
+		expect(last!.top).toBeGreaterThan(first!.bottom);
+		await drag("Bartholomew Fitzgerald", 40, 0);
+		expect(order()).toEqual(names);
+	});
+});
+
 /** The words of a text in the order that they show, from left to right. */
 function shownWords(text: Text): string[] {
 	return [...text.data.matchAll(/\S+/g)]

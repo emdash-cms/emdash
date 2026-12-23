@@ -1,10 +1,12 @@
 import { Button, Loader, Tooltip } from "@cloudflare/kumo";
 import {
 	closestCenter,
+	type CollisionDetection,
 	DndContext,
 	KeyboardSensor,
 	type Modifier,
 	MouseSensor,
+	pointerWithin,
 	TouchSensor,
 	useSensor,
 	useSensors,
@@ -22,6 +24,7 @@ import { X } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { cn } from "../../lib/utils.js";
+import { ignoreHeldEnter } from "../LayerMenu.js";
 import { useDragAnnouncements } from "../useDragAnnouncements.js";
 import type { TokenOption } from "./TokenField.js";
 
@@ -167,10 +170,7 @@ function RemoveButton({
 			className="size-4 text-kumo-subtle/80 hover:bg-transparent hover:text-kumo-default focus-visible:text-kumo-default focus-visible:ring-0 pointer-coarse:size-8"
 			icon={<X className="size-3" aria-hidden="true" />}
 			onClick={onRemove}
-			onKeyDown={(event) => {
-				// Held down, the key would go on to the neighbour that takes the focus.
-				if (event.key === "Enter" && event.repeat) event.preventDefault();
-			}}
+			onKeyDown={ignoreHeldEnter}
 			{...stop}
 		/>
 	);
@@ -356,6 +356,22 @@ const restrictToRows: Modifier = ({ activeNodeRect, containerNodeRect, transform
 	};
 };
 
+/**
+ * Finds the chip under the pointer. Chips differ in width, so the one with the nearest middle can be
+ * in another line, or be the dragged chip's own old place. That one counts only between chips, and
+ * within the pointer's line if it's on one. The arrow keys have no pointer and go by it alone.
+ */
+const underPointer: CollisionDetection = (args) => {
+	const others = pointerWithin(args).filter(({ id }) => id !== args.active.id);
+	if (others.length > 0) return others;
+	const y = args.pointerCoordinates?.y;
+	const line = args.droppableContainers.filter(({ id }) => {
+		const rect = args.droppableRects.get(id);
+		return y !== undefined && rect !== undefined && rect.top <= y && y <= rect.bottom;
+	});
+	return closestCenter(line.length > 0 ? { ...args, droppableContainers: line } : args);
+};
+
 /** A chip on the move. From pick-up to drop, the arrow keys move it instead of the focus. */
 export interface ChipDrag {
 	/** How much taller the row gets if the chip drops here, in px. */
@@ -421,7 +437,7 @@ export function SortableChips({
 		<DndContext
 			{...drag}
 			sensors={sensors}
-			collisionDetection={closestCenter}
+			collisionDetection={underPointer}
 			modifiers={[restrictToRows]}
 			onDragStart={(event) => {
 				const element = rowRef.current;

@@ -59,6 +59,7 @@ import {
 	LAYER_MENU_WORDS,
 	LayerMenuNote,
 	LayerMenuValue,
+	ignoreHeldEnter,
 	keepMenuHeight,
 	onRowMouseMove,
 } from "./LayerMenu.js";
@@ -432,6 +433,7 @@ export function BylineCreditsEditor({
 									<Button
 										ref={chooserTriggerRef}
 										data-settings-field="bylines"
+										onKeyDown={ignoreHeldEnter}
 										type="button"
 										variant="ghost"
 										shape="square"
@@ -533,6 +535,7 @@ export function BylineCreditsEditor({
 									<Button
 										ref={chooserTriggerRef}
 										data-settings-field="bylines"
+										onKeyDown={ignoreHeldEnter}
 										type="button"
 										variant="secondary"
 										className="w-full"
@@ -549,6 +552,7 @@ export function BylineCreditsEditor({
 								<Button
 									ref={chooserTriggerRef}
 									data-settings-field="bylines"
+									onKeyDown={ignoreHeldEnter}
 									type="button"
 									variant="secondary"
 									className="w-full"

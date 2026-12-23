@@ -766,6 +766,23 @@ describe("TokenField", () => {
 		expect(screen.getByRole("alert").query()).toBeNull();
 	});
 
+	it("adds the value with Enter when it arrives after its create failed", async () => {
+		const create = creating(vi.fn().mockRejectedValue(new Error("No answer.")));
+		const plan: TokenCreate["plan"] = (name, options) =>
+			options.some(({ label }) => label === name) ? null : { names: [name] };
+		const props = { create: create.map((place) => ({ ...place, plan })) };
+		const screen = await render(<Field {...props} />);
+		await openMenu(screen);
+		await userEvent.keyboard("Banana split{Enter}");
+		await expect.poll(() => highlighted(screen)).toBe("Create “Banana split”");
+
+		const split = { id: "split", label: "Banana split" };
+		await screen.rerender(<Field {...props} options={[...FRUIT, split]} />);
+		await expect.poll(() => highlighted(screen)).toBe("Banana split");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana split"]);
+	});
+
 	it("shows a failed create in a toast once the menu is closed", async () => {
 		let fail = (_error: Error) => {};
 		const create = creating(

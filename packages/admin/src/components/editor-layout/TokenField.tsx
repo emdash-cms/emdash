@@ -24,6 +24,7 @@ import {
 	LAYER_MENU_WORDS,
 	LayerMenuNote,
 	LayerMenuValue,
+	ignoreHeldEnter,
 	keepMenuHeight,
 } from "../LayerMenu.js";
 import { type PendingToken, type TokenAddition, useTokenChanges } from "./token-changes.js";
@@ -418,6 +419,8 @@ function EditableTokens({
 		const row = [...rows].find((element) => element.dataset.tokenRow === chosen);
 		if (!row) {
 			resetRows();
+			// What it would have created is among the matches by now.
+			if (chosen === CREATE) startRef.current = "first";
 			return;
 		}
 		const enter = enterRef.current;
@@ -827,8 +830,7 @@ function EditableTokens({
 	};
 
 	const onTriggerKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
-		// Held down, the Enter that closed the menu would open it again.
-		if (event.key === "Enter" && event.repeat) event.preventDefault();
+		ignoreHeldEnter(event);
 		if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;
 		if (!open) {
 			// On a closed menu, Space presses the button.
