@@ -260,7 +260,7 @@ function TermsRow({
 			<div
 				className={cn(
 					PROPERTY_CONTROL_CELL,
-					"flex min-h-8 flex-wrap items-center gap-1.5 px-2 py-1",
+					"flex min-h-8 flex-wrap items-center gap-1.5 self-start px-2 py-1",
 				)}
 			>
 				{entryTerms.length > 0 ? (

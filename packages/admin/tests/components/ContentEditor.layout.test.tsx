@@ -486,6 +486,25 @@ describe("header rhythm", () => {
 		expect(gaps[2]).toBeGreaterThan(gaps[1]!);
 	});
 
+	it("keeps a terms row's chips level with the first line of a label that takes two", async () => {
+		const label = "Disciplines this project draws on";
+		mockFetch.on("GET", "/_emdash/api/taxonomies", {
+			data: { taxonomies: [{ ...TAG_TAXONOMY, label }] },
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
+		);
+		const chip = screen.getByRole("group", { name: label }).getByRole("button", { name: "Design" });
+		await expect.element(chip).toBeVisible();
+
+		const lines = document.createRange();
+		lines.selectNodeContents(screen.getByText(label, { exact: true }).element());
+		const [first, second] = lines.getClientRects();
+		expect(second).toBeDefined();
+		const middle = ({ top, bottom }: DOMRect) => (top + bottom) / 2;
+		expect(Math.abs(middle(box(chip.element())) - middle(first!))).toBeLessThan(2);
+	});
+
 	it("takes no space for a terms line with no terms", async () => {
 		noTerms();
 		const layout = (items: string[]) =>
