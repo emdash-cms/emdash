@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { chmodSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FleetUsageError } from "../src/errors.js";
 import {
 	makeTemporaryDirectory,
+	ownTemporaryVariables,
 	removeTree,
 	sharedAncestor,
 	type SharedDirectory,
@@ -133,6 +134,54 @@ describe.skipIf(process.platform === "win32")("makeTemporaryDirectory", () => {
 
 		expect(message).toContain(`every user can write to ${cacheHome}`);
 		expect(message).not.toContain("write permission away");
+	});
+
+	it.each([
+		["is empty", ""],
+		["is a relative path", "."],
+	])(
+		"stops when XDG_CACHE_HOME names no cache directory and the home directory %s, and makes none in the working directory",
+		(_name, home) => {
+			const cwd = process.cwd();
+			process.chdir(own);
+			let error: unknown;
+			try {
+				vi.stubEnv("XDG_CACHE_HOME", "");
+				vi.stubEnv("HOME", home);
+				vi.stubEnv("TMPDIR", shared);
+				made.push(makeTemporaryDirectory("test"));
+			} catch (caught) {
+				error = caught;
+			} finally {
+				process.chdir(cwd);
+			}
+
+			expect(error).toBeInstanceOf(FleetUsageError);
+			expect(error).toMatchObject({ code: "TEMPORARY_DIRECTORY_SHARED" });
+			expect((error as Error).message).toContain(
+				`The cache directory isn't: it has no place (the home directory is ${JSON.stringify(home)}, no absolute path`,
+			);
+			expect(readdirSync(own)).toEqual([]);
+		},
+	);
+
+	it("gives a run's processes a temporary directory of their own in the run's directory, when other users can write above the system's", () => {
+		const run = makeIn(directory(join(shared, "tmp"), 0o700));
+
+		const variables = ownTemporaryVariables(run);
+
+		expect(Object.keys(variables).toSorted()).toEqual(["TEMP", "TMP", "TMPDIR"]);
+		expect(new Set(Object.values(variables)).size).toBe(1);
+		expect(dirname(variables.TMPDIR!)).toBe(run);
+		expect(statSync(variables.TMPDIR!).mode & 0o777).toBe(0o700);
+		expect(ownTemporaryVariables(run)).toEqual(variables);
+	});
+
+	it("leaves a run's processes the system's temporary directory when no other user can write there or above it", () => {
+		const run = makeIn(directory(join(own, "tmp"), 0o755));
+
+		expect(ownTemporaryVariables(run)).toEqual({});
+		expect(readdirSync(run)).toEqual([]);
 	});
 
 	it("makes a directory that needs no place of the operator's own in the temporary directory, wherever that is", () => {

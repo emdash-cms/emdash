@@ -729,10 +729,21 @@ describe("the provider of a command run", () => {
 		expect(error.message).toContain("LOCAL_PLATFORM_TOKEN isn't set");
 	});
 
+	it("counts a credential of only whitespace as not set", () => {
+		const error = usageError(() =>
+			requireProvider(fleet(), "provision", context({ LOCAL_PLATFORM_TOKEN: " \t\r\n" })),
+		);
+
+		expect(error.code).toBe("CREDENTIAL_MISSING");
+		expect(error.message).toContain("LOCAL_PLATFORM_TOKEN isn't set");
+	});
+
 	it("returns the provider with the credential values to redact", () => {
 		const run = requireProvider(fleet(), "provision", context({ LOCAL_PLATFORM_TOKEN: TOKEN }));
+		const padded = context({ LOCAL_PLATFORM_TOKEN: `\t${TOKEN}\r\n` });
 
 		expect(run.credentials).toEqual([TOKEN]);
+		expect(requireProvider(fleet(), "provision", padded).credentials).toEqual([TOKEN]);
 		expect(run.provider.name).toBe(fleet().provider?.name);
 	});
 
@@ -751,6 +762,14 @@ describe("the provider of a command run", () => {
 		expect(child).not.toHaveProperty("EMDASH_TOKEN_BAKERY");
 		expect(child).not.toHaveProperty("BAKERY_KEY");
 		expect(child).not.toHaveProperty("FROM_ENV_FILE");
+	});
+
+	it("gives a process a credential without the whitespace a request wouldn't send", () => {
+		const child = childEnvironment(fleet(), { LOCAL_PLATFORM_TOKEN: `\t${TOKEN}\r\n` }, [
+			"LOCAL_PLATFORM_TOKEN",
+		]);
+
+		expect(child.LOCAL_PLATFORM_TOKEN).toBe(TOKEN);
 	});
 });
 

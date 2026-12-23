@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 
 import { saveCredentials } from "emdash/internal/cli/credentials";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -1445,6 +1445,19 @@ describe("update: waves and selection", () => {
 		await expect(run(elsewhere)).rejects.toMatchObject({ code: "REPOSITORY_HOST_MISSING" });
 		expect(await registry.calls()).toEqual([]);
 	});
+
+	it("stops before the first site when the repository host's token holds only whitespace", async () => {
+		const test = await oneSite();
+
+		await expect(
+			run(test, { env: { ...test.env, LOCAL_HOST_TOKEN: " \n" } }),
+		).rejects.toMatchObject({
+			code: "CREDENTIAL_MISSING",
+			message: expect.stringContaining("LOCAL_HOST_TOKEN isn't set"),
+		});
+		expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
+		expect(await registry.calls()).toEqual([]);
+	});
 });
 
 describe("update: a host without pull requests", () => {
@@ -1523,6 +1536,41 @@ describe("update: the code of a site's repository", () => {
 			expect(env).not.toHaveProperty("EMDASH_FLEET_GIT_PASSWORD");
 			expect(env.PATH.endsWith(process.env.PATH!)).toBe(true);
 			expect(env.HOME).toBe(process.env.HOME);
+		}
+	});
+
+	it("fails a site whose repository host's token holds a line break, asks the server nothing and names the variable only", async () => {
+		const token = "git-server-token-3f8a1c6e92";
+		const test = testFleet(root, { harbour: {} });
+		await test.git.createRepository("agency/harbour", siteFiles());
+		const server = await serveGitOverHttp(join(root, "repositories"), {
+			username: "deploy",
+			password: token,
+		});
+		try {
+			const host = git({ origin: server.origin, tokenEnv: "GIT_SERVER_TOKEN", username: "deploy" });
+			const served = testFleet(
+				root,
+				{ harbour: { repository: `${server.origin}/agency/harbour.git` } },
+				{ config: { repositoryHosts: [host] } },
+			);
+			served.running.set("harbour", "1.5.0");
+
+			const result = await run(served, {
+				noWait: true,
+				env: { GIT_SERVER_TOKEN: `${token}\nOTHER_TOKEN=madeup-6a1d3f58` },
+			});
+
+			expect(result.sites[0]).toMatchObject({
+				status: "failed",
+				error: { code: "CREDENTIAL_UNSENDABLE" },
+			});
+			expect(result.sites[0]?.error?.message).toContain("GIT_SERVER_TOKEN holds a line break");
+			expect(server.authorizations).toEqual([]);
+			expect(JSON.stringify(result)).not.toContain(token);
+			expect(JSON.stringify(result)).not.toContain("madeup-6a1d3f58");
+		} finally {
+			await server.close();
 		}
 	});
 
@@ -1671,6 +1719,51 @@ describe("update: the code of a site's repository", () => {
 			message: "--pass-env NPM_TOKN: NPM_TOKN isn't set in the environment or in an env file.",
 		});
 		expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
+	});
+
+	it.each([
+		["a line break", "registry-token-1f4a\nSECOND=madeup-7c2e"],
+		[
+			"the markers of a paste",
+			`${String.fromCharCode(27)}[200~registry-token-1f4a7d9b88${String.fromCharCode(27)}[201~`,
+		],
+		["a bell", `registry-token-1f4a${String.fromCharCode(7)}7d9b88`],
+		["a zero byte", `registry-token-1f4a${String.fromCharCode(0)}7d9b88`],
+	])(
+		"stops before the first site when a variable named with passEnv holds %s, and doesn't quote it",
+		async (_case, value) => {
+			const test = await oneSite();
+
+			const error = await run(test, {
+				passEnv: ["NPM_TOKEN"],
+				env: { ...test.env, NPM_TOKEN: value },
+			}).then(
+				() => undefined,
+				(thrown: unknown) => thrown,
+			);
+
+			expect(error).toBeInstanceOf(FleetUsageError);
+			expect(error).toMatchObject({ code: "OPTION_INVALID" });
+			expect((error as Error).message).toContain("--pass-env NPM_TOKEN: NPM_TOKEN holds");
+			expect((error as Error).message).not.toContain("registry-token");
+			expect((error as Error).message).not.toContain("madeup");
+			expect(await test.git.branch("agency/harbour", BRANCH)).toBeUndefined();
+		},
+	);
+
+	it("passes a variable on without the line break at the end of its value", async () => {
+		const test = await oneSite({ postinstall: dumpEnv(join(root, "install-env.json")) });
+
+		await run(test, {
+			noWait: true,
+			passEnv: ["NPM_TOKEN"],
+			env: { ...test.env, NPM_TOKEN: "registry-token-1f4a7d9b88\r\n" },
+		});
+
+		expect(JSON.parse(await readFile(join(root, "install-env.json"), "utf8")).NPM_TOKEN).toBe(
+			"registry-token-1f4a7d9b88",
+		);
+		expect((await registry.calls())[0]?.env.NPM_TOKEN).toBe("registry-token-1f4a7d9b88");
 	});
 
 	it("keeps a passed variable's value out of the output", async () => {
@@ -1836,6 +1929,35 @@ chmodSync("locked", 0o555);
 				expect(await readFile(join(root, "checkout-path"), "utf8")).toContain(
 					join(own, "cache", "emdash-fleet"),
 				);
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+				await rm(own, { recursive: true, force: true });
+			}
+		},
+	);
+
+	it.skipIf(process.platform === "win32")(
+		"gives the install and upgrade-emdash a temporary directory in the run's own, when other users can write to the system's",
+		async () => {
+			const shared = sharedDirectory();
+			const own = privateDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(own, "cache"));
+				const test = await oneSite({
+					postinstall: `import { mkdtempSync, writeFileSync } from "node:fs";\nimport { tmpdir } from "node:os";\nimport { join } from "node:path";\nmkdtempSync(join(tmpdir(), "install-"));\nwriteFileSync(${JSON.stringify(join(root, "install.json"))}, JSON.stringify({ cwd: process.cwd(), tmpdir: tmpdir(), TMP: process.env.TMP, TEMP: process.env.TEMP }));\n`,
+				});
+
+				const result = await run(test, { noWait: true });
+
+				expect(result.sites[0]?.status).toBe("waiting");
+				const install = JSON.parse(await readFile(join(root, "install.json"), "utf8"));
+				expect(install.cwd).toContain(join(own, "cache", "emdash-fleet"));
+				expect(dirname(install.tmpdir)).toBe(dirname(dirname(install.cwd)));
+				expect([install.TMP, install.TEMP]).toEqual([install.tmpdir, install.tmpdir]);
+				const calls = await registry.calls();
+				expect(calls.map((call) => call.env.TMPDIR)).toEqual([install.tmpdir, install.tmpdir]);
+				expect(existsSync(install.tmpdir)).toBe(false);
 			} finally {
 				await rm(shared, { recursive: true, force: true });
 				await rm(own, { recursive: true, force: true });

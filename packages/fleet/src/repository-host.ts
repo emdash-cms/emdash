@@ -2,6 +2,7 @@ import type { FleetSite, LoadedFleet } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import type { SiteSpec } from "./provider.js";
+import { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 
 export interface RepositoryRef {
 	repository: string;
@@ -75,6 +76,8 @@ export type RepositoryHostErrorCode =
 	/** The Git host refused the token, or the token may not do this. */
 	| "CREDENTIAL_REFUSED"
 	| "CREDENTIAL_MISSING"
+	/** The token holds a line break or another character that no header can carry. */
+	| "CREDENTIAL_UNSENDABLE"
 	| "REPOSITORY_INVALID"
 	| "HOST_ERROR";
 
@@ -91,6 +94,23 @@ export class RepositoryHostError extends Error {
 		super(message, options?.cause === undefined ? undefined : { cause: options.cause });
 		this.retryAfterSeconds = options?.retryAfterSeconds;
 	}
+}
+
+/**
+ * A repository host's token as a header and Git's credential helper can carry
+ * it: the value of the variable `name` without the whitespace at its ends, or
+ * `undefined` when the variable is unset or holds nothing else. Throws when
+ * the value holds a line break inside or another character that no header
+ * can carry.
+ */
+export function sendableToken(env: FleetEnv, name: string): string | undefined {
+	const token = trimHttpWhitespace(env[name] ?? "");
+	if (!token) return undefined;
+	if (isHeaderValue(token)) return token;
+	throw new RepositoryHostError(
+		"CREDENTIAL_UNSENDABLE",
+		`${name} holds a line break or another character that no token has. Check its value, and its quotes if it comes from an env file.`,
+	);
 }
 
 function httpOrigin(repository: string): string | undefined {
@@ -156,8 +176,8 @@ export function requireRepositoryHosts(
 		if (!run) {
 			const credentials: string[] = [];
 			for (const name of host.credentialEnv) {
-				const value = context.env[name];
-				if (!value) {
+				const value = context.env[name] ?? "";
+				if (!trimHttpWhitespace(value)) {
 					throw new FleetUsageError(
 						"CREDENTIAL_MISSING",
 						`${name} isn't set. \`${command}\` needs it for the ${host.name} repository host: set it in the environment or in .env beside ${fleet.configPath}.`,

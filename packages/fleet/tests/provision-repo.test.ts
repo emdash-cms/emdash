@@ -13,7 +13,6 @@ import {
 } from "../src/conformance/index.js";
 import { EXPORT_TOKEN } from "../src/conformance/remove.js";
 import { FleetUsageError } from "../src/errors.js";
-import { createGitRunner } from "../src/git.js";
 import { github } from "../src/hosts/github.js";
 import { cliMigrator, type Migrator } from "../src/migrate.js";
 import {
@@ -30,7 +29,6 @@ import { remove } from "../src/remove.js";
 import { RepositoryHostError } from "../src/repository-host.js";
 import { restore } from "../src/restore.js";
 import { readSiteDatabase } from "../src/site-database.js";
-import { gigetTemplates } from "../src/template.js";
 import { privateDirectory, sharedDirectory } from "./helpers/private-directory.js";
 import {
 	ADMIN,
@@ -41,7 +39,6 @@ import {
 	TEMPLATE_COMMIT,
 	type RepoTest,
 } from "./helpers/repo-sites.js";
-import { serveTemplates } from "./helpers/template-server.js";
 
 const REPOSITORY = "agency/harbour";
 const CONFIG = "emdash-local.json";
@@ -301,37 +298,24 @@ describe("provision, repo layout: a new site", () => {
 		]);
 	});
 
-	it("keeps the template host's token out of the result when the download can't send it", async () => {
-		// `fetch` names the header value it refuses without the whitespace at its ends.
+	it("stops before it creates anything at a template host's token that no header can carry", async () => {
 		const token = "github_pat_11AAAAFIRSTPART\ngithub_pat_11BBBBSECONDPART \n";
-		const server = await serveTemplates(join(root, "templates"));
-		try {
-			await server.git.createRepository("agency/templates", { "package.json": "{}\n" });
-			for (const [name, value] of Object.entries(server.env)) vi.stubEnv(name, value);
-			const commit = await server.commit("agency/templates", "main");
-			await test.git.createRepository(REPOSITORY);
-			const options = test.options({
-				env: { ...test.env, GITHUB_TOKEN: token },
-				template: `github:agency/templates#${commit}`,
-			});
+		await test.git.createRepository(REPOSITORY);
 
-			const result = await provision(
-				test.fleet({ harbour: {} }, { repositoryHosts: [github()] }),
-				"harbour",
-				{
-					...options,
-					dependencies: { ...options.dependencies, templates: gigetTemplates(createGitRunner()) },
-				},
-			);
+		const result = await provision(
+			test.fleet({ harbour: {} }, { repositoryHosts: [github()] }),
+			"harbour",
+			test.options({ env: { ...test.env, GITHUB_TOKEN: token } }),
+		);
 
-			const [site] = result.sites;
-			expect(statuses(site)).toMatchObject({ checkout: "failed" });
-			expect(detail(site, "checkout")).toContain("[redacted]");
-			expect(JSON.stringify(site)).not.toContain("FIRSTPART");
-			expect(JSON.stringify(site)).not.toContain("SECONDPART");
-		} finally {
-			await server.close();
-		}
+		const [site] = result.sites;
+		expect(statuses(site)).toEqual({ checkout: "failed" });
+		expect(detail(site, "checkout")).toContain("GITHUB_TOKEN");
+		expect(test.templates.resolved).toEqual([]);
+		expect(test.templates.downloaded).toEqual([]);
+		expect(Object.keys((await test.platform()).databases)).toEqual([]);
+		expect(JSON.stringify(site)).not.toContain("FIRSTPART");
+		expect(JSON.stringify(site)).not.toContain("SECONDPART");
 	});
 
 	it("lists what the operator sets up for later deploys, and says when the template brings a pipeline", async () => {

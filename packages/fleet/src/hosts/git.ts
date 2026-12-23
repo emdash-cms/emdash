@@ -3,6 +3,7 @@ import { createGitRunner, GitError } from "../git.js";
 import type { SiteSpec } from "../provider.js";
 import {
 	RepositoryHostError,
+	sendableToken,
 	type GitCredentials,
 	type RepositoryHost,
 	type RepositoryHostContext,
@@ -79,7 +80,7 @@ class PlainGitHost implements RepositoryHost {
 
 	gitCredentials(): GitCredentials | undefined {
 		const name = this.#options.tokenEnv;
-		const token = name ? this.#bound().env[name] : undefined;
+		const token = name ? sendableToken(this.#bound().env, name) : undefined;
 		return token ? { username: this.#options.username ?? "git", password: token } : undefined;
 	}
 

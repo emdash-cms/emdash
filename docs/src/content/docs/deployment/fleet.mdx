@@ -652,7 +652,9 @@ When `update` sets a pull request's text again, a description that someone edite
 
 `update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
 
-Where other users of the machine can write to the temporary directory or above it, as with `/tmp` on Linux, the checkouts go to `emdash-fleet` in your cache directory instead, which is `$XDG_CACHE_HOME` or `~/.cache`. A package manager reads the directories above a checkout, and a file another user puts there would run as you. When other users can write to the cache directory or above it too, `update` stops with exit code 2 before the first site, and names the directory and who can write to it. When that is a directory of yours that its group can write, take the group's write permission away from it. Otherwise set `TMPDIR`, in the shell that starts the command, to a directory that only you can write and that is below no directory other users can write, so not to one in `/tmp`. `deploy --dry-run` makes its scratch directory by the same rule.
+Where other users of the machine can write to the temporary directory or above it, as with `/tmp` on Linux, the checkouts go to `emdash-fleet` in your cache directory instead, which is `$XDG_CACHE_HOME` or `~/.cache`. A package manager reads the directories above a checkout, and a file another user puts there would run as you. The install and `upgrade-emdash` then also get a temporary directory of their own inside the run's directory, because Node and package managers load cached code from the temporary directory.
+
+When other users can write to the cache directory or above it too, `update` stops with exit code 2 before the first site, and names the directory and who can write to it. When that is a directory of yours that its group can write, take the group's write permission away from it. Otherwise set `TMPDIR`, in the shell that starts the command, to a directory that only you can write and that is below no directory other users can write, so not to one in `/tmp`.
 
 <Aside type="caution">
 	Run `update` only for repositories whose code you would run in your own CI. The install and
@@ -668,7 +670,7 @@ A repository that installs from a private registry needs that registry's token. 
 npx emdash-fleet update --all --pass-env NPM_TOKEN
 ```
 
-The command stops before the first site when the variable isn't set.
+The command stops before the first site when the variable isn't set, or when its value holds a line break or another control character. A passed value is one line, so a private key can't be passed this way.
 
 Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone. Git runs with hooks turned off and outside the clone. `update` only starts a Git in a directory that `PATH` names by its absolute path. When only a relative `PATH` entry leads to Git, the command stops with exit code 2 before the first site.
 

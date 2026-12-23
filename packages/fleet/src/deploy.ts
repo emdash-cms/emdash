@@ -380,8 +380,8 @@ export async function deploy(fleet: LoadedFleet, options: DeployOptions): Promis
 	// A dry run reads the pending migrations through a deployment config, which
 	// it writes outside the fleet's directory. The provider that writes it isn't
 	// in dry-run mode, or it would only log the file: `writeDeployConfig` reads
-	// the platform and changes nothing on it.
-	const scratchDir = dryRun ? makeTemporaryDirectory("dry-run") : undefined;
+	// the platform and changes nothing on it. No process runs in that directory.
+	const scratchDir = dryRun ? makeTemporaryDirectory("dry-run", { private: false }) : undefined;
 	let run;
 	try {
 		const deployment: Deployment = {

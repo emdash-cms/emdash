@@ -148,20 +148,26 @@ describe("status: the update pull request of a repo site", () => {
 		expect(api.calls).toEqual([]);
 	});
 
-	it("stops before it asks any site when the host's token variable is set but empty", async () => {
-		const api = new FakeGitHub();
-		const fleet = fleetOf(
-			{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
-			[createGitHubHost({}, { fetch: api.fetch })],
-		);
+	it.each([
+		["is empty", "", "GITHUB_TOKEN is set but empty"],
+		["holds only whitespace", " \n", "GITHUB_TOKEN is set but holds only whitespace"],
+	])(
+		"stops before it asks any site when the host's token variable %s",
+		async (_case, value, said) => {
+			const api = new FakeGitHub();
+			const fleet = fleetOf(
+				{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
+				[createGitHubHost({}, { fetch: api.fetch })],
+			);
 
-		await expect(status(fleet, { env: { GITHUB_TOKEN: "" } })).rejects.toMatchObject({
-			code: "CREDENTIAL_MISSING",
-			message: expect.stringContaining("GITHUB_TOKEN is set but empty"),
-		});
-		expect(site.requests).toEqual([]);
-		expect(api.calls).toEqual([]);
-	});
+			await expect(status(fleet, { env: { GITHUB_TOKEN: value } })).rejects.toMatchObject({
+				code: "CREDENTIAL_MISSING",
+				message: expect.stringContaining(said),
+			});
+			expect(site.requests).toEqual([]);
+			expect(api.calls).toEqual([]);
+		},
+	);
 
 	it("reads the selected sites when only a site outside the selection is on the host with the empty token", async () => {
 		const api = new FakeGitHub();
@@ -231,6 +237,28 @@ describe("status: the update pull request of a repo site", () => {
 		});
 		expect(result.sites[0]!.steps.at(-1)!.detail).toContain("no access for [redacted]");
 		expect(JSON.stringify(result)).not.toContain(GITHUB_TOKEN);
+	});
+
+	it("leaves a site waiting whose host's token holds a line break, asks the host nothing and names the variable only", async () => {
+		const api = new FakeGitHub();
+		const fleet = fleetOf(
+			{ harbour: { repository: "https://github.com/example-agency/harbour-site" } },
+			[createGitHubHost({}, { fetch: api.fetch })],
+		);
+
+		const result = await status(fleet, {
+			env: { GITHUB_TOKEN: `${GITHUB_TOKEN}\nOTHER_TOKEN=madeup-8c3e1f72` },
+		});
+
+		expect(result.sites[0]).toMatchObject({ status: "waiting", version: "1.5.0" });
+		expect(result.sites[0]!.steps.at(-1)).toMatchObject({
+			name: "pull-request",
+			status: "waiting",
+		});
+		expect(result.sites[0]!.steps.at(-1)!.detail).toContain("GITHUB_TOKEN holds a line break");
+		expect(JSON.stringify(result)).not.toContain("madeup-8c3e1f72");
+		expect(JSON.stringify(result)).not.toContain(GITHUB_TOKEN);
+		expect(api.calls).toEqual([]);
 	});
 
 	it("keeps a site done whose pull request can't be read for another reason, and says why", async () => {

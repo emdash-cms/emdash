@@ -350,6 +350,20 @@ describe("status with a provider", () => {
 		for (const site of Object.values(sites)) expect(site.requests).toEqual([]);
 	});
 
+	it("stops the same way when the provider's credential holds only whitespace", async () => {
+		await createDatabases();
+
+		await expect(status(fleet(), { env: { LOCAL_PLATFORM_TOKEN: " \t\n" } })).rejects.toMatchObject(
+			{
+				name: "FleetUsageError",
+				code: "CREDENTIAL_MISSING",
+				message: expect.stringContaining("LOCAL_PLATFORM_TOKEN is set but holds only whitespace"),
+			},
+		);
+
+		for (const site of Object.values(sites)) expect(site.requests).toEqual([]);
+	});
+
 	it.each([
 		["without the provider's credential", {}, {}],
 		["without a provider in the config", { provider: false }, ENV],

@@ -15,7 +15,7 @@ export type {
 	SiteEntry,
 	SiteLayout,
 } from "./config.js";
-export { envVariable, loadFleetEnv } from "./env.js";
+export { loadFleetEnv } from "./env.js";
 export type { FleetEnv, LoadedFleetEnv, LoadFleetEnvOptions } from "./env.js";
 export { FleetUsageError } from "./errors.js";
 export type { FleetUsageErrorCode } from "./errors.js";
@@ -24,7 +24,7 @@ export type { ListedSite } from "./list.js";
 export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.js";
 export { selectSites } from "./selection.js";
 export type { SelectSitesOptions, SiteSelection } from "./selection.js";
-export { isHeaderValue } from "./site-http.js";
+export { isHeaderValue, trimHttpWhitespace } from "./site-http.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusResult, StatusSite, TokenSource } from "./status.js";
 export type { SiteResources } from "./config.js";
@@ -73,7 +73,7 @@ export { git } from "./hosts/git.js";
 export type { GitHostOptions } from "./hosts/git.js";
 export { github } from "./hosts/github.js";
 export type { GitHubOptions } from "./hosts/github.js";
-export { RepositoryHostError } from "./repository-host.js";
+export { RepositoryHostError, sendableToken } from "./repository-host.js";
 export type {
 	GitCredentials,
 	PullRequestInput,

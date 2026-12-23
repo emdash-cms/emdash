@@ -31,7 +31,7 @@ import { InstallPlanError, planInstall, type InstallPlan } from "./package-manag
 import { outputTail, runProcess, shortLines } from "./process.js";
 import { siteSpec, type SiteSpec } from "./provider.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
-import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
+import { makeTemporaryDirectory, ownTemporaryVariables, removeTree } from "./remove-tree.js";
 import {
 	cloneAddressFits,
 	RepositoryHostError,
@@ -1041,7 +1041,10 @@ export async function update(
 					((milliseconds) => new Promise((done) => setTimeout(done, milliseconds))),
 				now: options.dependencies?.now ?? Date.now,
 				root,
-				codeEnv: repositoryCodeEnvironment(process.env, passed),
+				codeEnv: repositoryCodeEnvironment(process.env, {
+					...passed,
+					...ownTemporaryVariables(root),
+				}),
 				...(options.release ? { release: { version: options.release, from: "--release" } } : {}),
 			};
 			const ran = await runWaves(updatable, {

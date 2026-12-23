@@ -656,6 +656,29 @@ describe("the Cloudflare fleet provider", () => {
 	});
 
 	describe("the token", () => {
+		it("sends a token with a line break at its end without it, to the API and to Wrangler", async () => {
+			const sent = vi.spyOn(account, "fetch");
+			const cloudflare = provider({}, { env: { CLOUDFLARE_API_TOKEN: `${account.token}\r\n` } });
+
+			await deployed(cloudflare, spec());
+
+			const authorizations = sent.mock.calls.map(
+				([, init]) => (init?.headers as Record<string, string> | undefined)?.authorization,
+			);
+			expect(authorizations.length).toBeGreaterThan(0);
+			expect(new Set(authorizations)).toEqual(new Set([`Bearer ${account.token}`]));
+			expect(account.wranglerRuns[0]?.env.CLOUDFLARE_API_TOKEN).toBe(account.token);
+		});
+
+		it("takes a token of only whitespace for a missing one, and sends no request", async () => {
+			const cloudflare = provider({}, { env: { CLOUDFLARE_API_TOKEN: " \t\r\n" } });
+
+			await expect(cloudflare.ensureDatabase(spec())).rejects.toMatchObject({
+				code: "CREDENTIAL_MISSING",
+			});
+			expect(account.calls).toEqual([]);
+		});
+
 		it("refuses a token that no header can carry before it sends a request, and doesn't print it", () => {
 			let refusal: unknown;
 			try {

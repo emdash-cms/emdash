@@ -114,6 +114,44 @@ describe("the GitHub repository host", () => {
 		});
 	});
 
+	it("gives the API and Git a token without the line break at its end", async () => {
+		const bound = createGitHubHost({}, { fetch: api.fetch }).withContext({
+			env: { GITHUB_TOKEN: `${GITHUB_TOKEN}\r\n` },
+		});
+
+		expect(await bound.findRepository(site())).toMatchObject({ defaultBranch: "main" });
+		expect(bound.gitCredentials!(site())).toEqual({
+			username: "x-access-token",
+			password: GITHUB_TOKEN,
+		});
+	});
+
+	it("refuses a token that holds a line break inside before it asks GitHub or Git, and doesn't quote it", async () => {
+		const bound = createGitHubHost({}, { fetch: api.fetch }).withContext({
+			env: { GITHUB_TOKEN: `${GITHUB_TOKEN}\nCLOUDFLARE_API_TOKEN=cf-madeup-4d1e7a90` },
+		});
+
+		const error = await failure(bound.findRepository(site()));
+
+		expect(error.code).toBe("CREDENTIAL_UNSENDABLE");
+		expect(error.message).toContain("GITHUB_TOKEN holds a line break");
+		expect(error.message).not.toContain(GITHUB_TOKEN);
+		expect(error.message).not.toContain("cf-madeup");
+		expect(api.calls).toEqual([]);
+		expect(() => bound.gitCredentials!(site())).toThrow(error.message);
+	});
+
+	it("counts a token of nothing but whitespace as not set, and asks GitHub nothing", async () => {
+		const bound = createGitHubHost({}, { fetch: api.fetch }).withContext({
+			env: { GITHUB_TOKEN: " \n" },
+		});
+
+		const error = await failure(bound.findRepository(site()));
+
+		expect(error.code).toBe("CREDENTIAL_MISSING");
+		expect(api.calls).toEqual([]);
+	});
+
 	it("reads a repository URL with or without .git, and returns the address without credentials", async () => {
 		const found = await host.findRepository(site(`https://github.com/${REPOSITORY}.git`));
 

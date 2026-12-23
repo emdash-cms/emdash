@@ -5,12 +5,12 @@ import { lstat, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises
 import { dirname, join, resolve } from "node:path";
 
 import {
-	envVariable,
 	FleetProviderError,
 	FleetUsageError,
 	isHeaderValue,
 	onStopSignal,
 	otherStorageName,
+	trimHttpWhitespace,
 	type BuildInfo,
 	type FleetProvider,
 	type LimitReport,
@@ -355,8 +355,7 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	withContext(context: ProviderContext): FleetProvider {
-		const token = envVariable(context.env, TOKEN_ENV);
-		if (token.state === "set" && !isHeaderValue(token.value)) {
+		if (!isHeaderValue(trimHttpWhitespace(context.env[TOKEN_ENV] ?? ""))) {
 			throw new FleetUsageError(
 				"CREDENTIAL_UNSENDABLE",
 				`${TOKEN_ENV} holds a line break or another character that no token has. Check its value, and its quotes if it comes from an env file.`,
@@ -373,7 +372,7 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	get #token(): string {
-		const token = this.#run.env[TOKEN_ENV];
+		const token = trimHttpWhitespace(this.#run.env[TOKEN_ENV] ?? "");
 		if (!token) throw new FleetProviderError("CREDENTIAL_MISSING", `${TOKEN_ENV} isn't set.`);
 		return token;
 	}

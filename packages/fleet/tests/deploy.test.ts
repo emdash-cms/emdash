@@ -13,6 +13,7 @@ import { deploy, type DeployOptions } from "../src/deploy.js";
 import { cliMigrator } from "../src/migrate.js";
 import { FleetProviderError } from "../src/provider.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
+import { sharedDirectory } from "./helpers/private-directory.js";
 
 describe("deploy", () => {
 	const run = useConformancePlatform(localHarness());
@@ -442,6 +443,26 @@ describe("deploy", () => {
 		]);
 		expect(run.observed.calls).toEqual(["inspect"]);
 	});
+
+	it.skipIf(process.platform === "win32")(
+		"reads a dry run where other users can write above the temporary and the cache directory",
+		async () => {
+			const shared = sharedDirectory();
+			try {
+				vi.stubEnv("TMPDIR", shared);
+				vi.stubEnv("XDG_CACHE_HOME", join(shared, "cache"));
+				const loaded = run.fleet({ bakery: {} });
+				await createSites(loaded, ["bakery"]);
+
+				const result = await deploy(loaded, options({ dryRun: true }));
+
+				expect(result.sites.map((site) => [site.key, site.error])).toEqual([["bakery", undefined]]);
+				expect(result.sites[0]?.steps.map((step) => step.name)).toContain("migrate");
+			} finally {
+				await rm(shared, { recursive: true, force: true });
+			}
+		},
+	);
 });
 
 describe("deploy with a provider that names its package", () => {

@@ -5,12 +5,13 @@ import { sql, type Kysely } from "kysely";
 
 import { projectDirectory, readProjectBuild, type ProjectBuild } from "./build.js";
 import type { FleetSite, LoadedFleet } from "./config.js";
-import { envVariable, type FleetEnv } from "./env.js";
+import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { childEnvironment, FleetProviderError, siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import type { SiteStep } from "./result.js";
 import { readMarker } from "./site-database.js";
+import { trimHttpWhitespace } from "./site-http.js";
 import type { StatusSite } from "./status.js";
 
 const MIGRATIONS_TABLE = "_emdash_migrations";
@@ -56,8 +57,9 @@ async function appliedMigrations(db: Kysely<Database>): Promise<Set<string>> {
  * removed and how many of its build's core migrations its database lacks.
  * `undefined` when the config names no provider or one of the provider's
  * credentials isn't set. Throws for a credential variable that is set but
- * empty, and passes on what the provider's `withContext()` throws for a
- * credential it refuses. It writes nothing and starts no process.
+ * empty or holds only whitespace, and passes on what the provider's
+ * `withContext()` throws for a credential it refuses. It writes nothing and
+ * starts no process.
  */
 export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReader | undefined {
 	const unbound = fleet.provider;
@@ -65,15 +67,17 @@ export function platformReader(fleet: LoadedFleet, env: FleetEnv): PlatformReade
 	const credentials: string[] = [];
 	let unset = false;
 	for (const name of unbound.credentialEnv) {
-		const variable = envVariable(env, name);
-		if (variable.state === "empty") {
+		const value = env[name];
+		if (value === undefined) {
+			unset = true;
+		} else if (trimHttpWhitespace(value)) {
+			credentials.push(value);
+		} else {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
-				`${name} is set but empty. \`status\` reads each site's database with it for the ${unbound.name} provider: set it to the credential, or unset it to leave the MIGRATIONS and REMOVED columns out.`,
+				`${name} is set but ${value === "" ? "empty" : "holds only whitespace"}. \`status\` reads each site's database with it for the ${unbound.name} provider: set it to the credential, or unset it to leave the MIGRATIONS and REMOVED columns out.`,
 			);
 		}
-		if (variable.state === "set") credentials.push(variable.value);
-		else unset = true;
 	}
 	if (unset) return undefined;
 	const redact = createRedactor(credentials);

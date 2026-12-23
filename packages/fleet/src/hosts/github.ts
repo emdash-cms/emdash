@@ -4,6 +4,7 @@ import { BRANCH_NAME_PATTERN } from "../config.js";
 import type { SiteSpec } from "../provider.js";
 import {
 	RepositoryHostError,
+	sendableToken,
 	type GitCredentials,
 	type PullRequestInput,
 	type PullRequestState,
@@ -160,7 +161,7 @@ class GitHubHost implements RepositoryHost {
 
 	#token(): string {
 		if (!this.#context) throw new Error("Call withContext() before the repository host's methods.");
-		const token = this.#context.env[this.#tokenEnv];
+		const token = sendableToken(this.#context.env, this.#tokenEnv);
 		if (!token) {
 			throw new RepositoryHostError("CREDENTIAL_MISSING", `${this.#tokenEnv} isn't set.`);
 		}

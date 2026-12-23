@@ -752,7 +752,7 @@ const updateCommand = defineCommand({
 			type: "string",
 			valueHint: "name",
 			description:
-				"Pass this environment variable on to installs and upgrade-emdash, such as a private registry's token (repeatable)",
+				"Pass this environment variable on to installs and upgrade-emdash, such as a private registry's token; its value is one line (repeatable)",
 		},
 	},
 	async run({ args, data }) {

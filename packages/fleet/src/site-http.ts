@@ -51,6 +51,22 @@ export type Answer =
 			unsent?: true;
 	  };
 
+/**
+ * The value as a request sends it in a header: without the tabs, spaces and
+ * line breaks at its ends. Other whitespace, such as a no-break space, stays.
+ */
+export function trimHttpWhitespace(value: string): string {
+	let start = 0;
+	let end = value.length;
+	while (start < end && isHttpWhitespace(value.charCodeAt(start))) start++;
+	while (end > start && isHttpWhitespace(value.charCodeAt(end - 1))) end--;
+	return value.slice(start, end);
+}
+
+function isHttpWhitespace(code: number): boolean {
+	return code === 9 || code === 10 || code === 13 || code === 32;
+}
+
 /** Whether a header can carry the value: no line break, no NUL, nothing outside Latin-1. */
 export function isHeaderValue(value: string): boolean {
 	for (let index = 0; index < value.length; index++) {

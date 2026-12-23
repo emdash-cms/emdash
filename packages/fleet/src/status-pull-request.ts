@@ -1,11 +1,12 @@
 import { UPDATE_BRANCH } from "./checkout.js";
 import type { FleetSite, LoadedFleet } from "./config.js";
-import { envVariable, type FleetEnv } from "./env.js";
+import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { siteSpec } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
 import { RepositoryHostError, repositoryHostFor, type RepositoryHost } from "./repository-host.js";
 import type { SiteStep } from "./result.js";
+import { trimHttpWhitespace } from "./site-http.js";
 import type { StatusSite } from "./status.js";
 
 const STEP = "pull-request";
@@ -20,7 +21,8 @@ export interface PullRequestReader {
  * repository host and reports it while it is open. A site gets no step when
  * it has no repository, and a skipped one when its host has no pull requests
  * or no token. Throws when the host of one of `sites` has a token variable
- * that is set but empty. It changes nothing on the Git host.
+ * that is set but empty or holds only whitespace. It changes nothing on the
+ * Git host.
  */
 export function pullRequestReader(
 	fleet: LoadedFleet,
@@ -31,11 +33,14 @@ export function pullRequestReader(
 		if (site.layout !== "repo" || !site.repository) continue;
 		const host = repositoryHostFor(fleet, site);
 		if (!host?.pullRequest) continue;
-		const empty = host.credentialEnv.find((name) => envVariable(env, name).state === "empty");
-		if (empty) {
+		const blank = host.credentialEnv.find((name) => {
+			const value = env[name];
+			return value !== undefined && !trimHttpWhitespace(value);
+		});
+		if (blank) {
 			throw new FleetUsageError(
 				"CREDENTIAL_MISSING",
-				`${empty} is set but empty. \`status\` reads update pull requests with it for the ${host.name} repository host: set it to the token, or unset it to leave the PULL REQUEST column out.`,
+				`${blank} is set but ${env[blank] === "" ? "empty" : "holds only whitespace"}. \`status\` reads update pull requests with it for the ${host.name} repository host: set it to the token, or unset it to leave the PULL REQUEST column out.`,
 			);
 		}
 	}
@@ -81,7 +86,7 @@ export function pullRequestReader(
 						status.status = "failed";
 						status.error = { code, message: detail };
 					}
-				} else if (code === "CREDENTIAL_REFUSED") {
+				} else if (code === "CREDENTIAL_REFUSED" || code === "CREDENTIAL_UNSENDABLE") {
 					record({ status: "waiting", detail });
 					if (status.status === "done") status.status = "waiting";
 				} else {
