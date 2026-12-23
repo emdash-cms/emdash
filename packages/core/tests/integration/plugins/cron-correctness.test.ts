@@ -1,5 +1,5 @@
 import { sql } from "kysely";
-import { afterEach, beforeEach, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
 import { CronAccessImpl, CronExecutor } from "../../../src/plugins/cron.js";
 import {
@@ -119,5 +119,122 @@ describeEachDialect("cron correctness", (dialect) => {
 			SELECT status, enabled FROM _emdash_cron_tasks WHERE id = 'bad-data'
 		`.execute(ctx.db);
 		expect(bad.rows[0]).toEqual({ status: "idle", enabled: 0 });
+	});
+
+	describe("when the hook reschedules its own task", () => {
+		const start = new Date("2030-01-01T00:00:00.000Z");
+
+		async function runOnce(
+			first: string,
+			next: { schedule: string; data?: Record<string, unknown> },
+			options: { fail?: boolean } = {},
+		) {
+			const access = new CronAccessImpl(
+				ctx.db,
+				"plugin",
+				() => {},
+				() => new Date("2029-12-31T23:59:00.000Z"),
+			);
+			await access.schedule("poll", { schedule: first, data: { page: 1 } });
+
+			const insideHook = new CronAccessImpl(
+				ctx.db,
+				"plugin",
+				() => {},
+				() => start,
+			);
+			const executor = new CronExecutor(
+				ctx.db,
+				async () => {
+					await insideHook.schedule("poll", next);
+					if (options.fail) throw new Error("hook failed");
+				},
+				() => start,
+			);
+			expect(await executor.tick()).toBe(1);
+
+			const rows = await sql<{
+				schedule: string;
+				is_oneshot: number;
+				data: string | null;
+				next_run_at: string;
+				status: string;
+				locked_at: string | null;
+				enabled: number;
+			}>`
+				SELECT schedule, is_oneshot, data, next_run_at, status, locked_at, enabled
+				FROM _emdash_cron_tasks
+			`.execute(ctx.db);
+			return rows.rows;
+		}
+
+		it("keeps a one-shot task's next one-shot run", async () => {
+			const rows = await runOnce("2030-01-01T00:00:00Z", {
+				schedule: "2030-01-01T06:00:00Z",
+				data: { page: 2 },
+			});
+
+			expect(rows).toEqual([
+				{
+					schedule: "2030-01-01T06:00:00Z",
+					is_oneshot: 1,
+					data: '{"page":2}',
+					next_run_at: "2030-01-01T06:00:00.000Z",
+					status: "idle",
+					locked_at: null,
+					enabled: 1,
+				},
+			]);
+		});
+
+		it("runs the rescheduled one-shot when it becomes due", async () => {
+			await runOnce("2030-01-01T00:00:00Z", {
+				schedule: "2030-01-01T06:00:00Z",
+				data: { page: 2 },
+			});
+			const received: unknown[] = [];
+			const later = new CronExecutor(
+				ctx.db,
+				async (_pluginId, event) => {
+					received.push(event.data);
+				},
+				() => new Date("2030-01-01T06:00:00.000Z"),
+			);
+
+			expect(await later.tick()).toBe(1);
+			expect(received).toEqual([{ page: 2 }]);
+			expect(await later.getNextDueTime()).toBeNull();
+		});
+
+		it("applies a new schedule to a recurring task", async () => {
+			const rows = await runOnce("@hourly", { schedule: "2030-01-01T06:00:00Z" });
+
+			expect(rows).toMatchObject([
+				{ is_oneshot: 1, next_run_at: "2030-01-01T06:00:00.000Z", status: "idle" },
+			]);
+		});
+
+		it("keeps the new schedule when the hook fails afterwards", async () => {
+			vi.spyOn(console, "error").mockImplementation(() => {});
+			const rows = await runOnce(
+				"2030-01-01T00:00:00Z",
+				{ schedule: "2030-01-01T06:00:00Z", data: { page: 2 } },
+				{ fail: true },
+			);
+
+			expect(rows).toMatchObject([
+				{ data: '{"page":2}', next_run_at: "2030-01-01T06:00:00.000Z", status: "idle" },
+			]);
+		});
+	});
+
+	it("leaves a task cancelled when its hook cancels it", async () => {
+		const now = () => new Date("2030-01-01T00:00:00.000Z");
+		const access = new CronAccessImpl(ctx.db, "plugin", () => {}, now);
+		await access.schedule("poll", { schedule: "2030-01-01T00:00:00Z" });
+		const executor = new CronExecutor(ctx.db, () => access.cancel("poll"), now);
+
+		expect(await executor.tick()).toBe(1);
+		expect(await access.list()).toEqual([]);
 	});
 });
