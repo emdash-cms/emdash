@@ -20,7 +20,7 @@ The role lists in this file are canonical. GitHub, Discord, publishing, infrastr
 
 - [Matt Kane (@ascorbic)](https://github.com/ascorbic)
 - [Noah Nguyen Pham (@khoinguyenpham04)](https://github.com/khoinguyenpham04)
-- [@MA2153](https://github.com/MA2153)
+- [Malek Alrewaily (@MA2153)](https://github.com/MA2153)
 - [Kevin Kyburz (@swissky)](https://github.com/swissky)
 - [Daniel Mueller (@danielmlr)](https://github.com/danielmlr)
 
