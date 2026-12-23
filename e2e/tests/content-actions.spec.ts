@@ -153,7 +153,7 @@ test.describe("Schedule content", () => {
 		// Verify we're on the edit page with our post
 		await expect(page.locator("#field-title")).toHaveValue("Schedule Test Post");
 
-		const scheduleButton = page.getByRole("button", { name: "Schedule" });
+		const scheduleButton = page.getByRole("button", { name: "Schedule", exact: true });
 		await expect(scheduleButton).toBeVisible({ timeout: 5000 });
 		await scheduleButton.click();
 
@@ -181,8 +181,8 @@ test.describe("Schedule content", () => {
 		await expect(page.getByText("First publication", { exact: true })).toBeVisible({
 			timeout: 5000,
 		});
-		const changeSchedule = page.getByRole("button", { name: "Change schedule" });
-		const removeSchedule = page.getByRole("button", { name: "Remove schedule" });
+		const changeSchedule = page.getByRole("button", { name: "Change schedule", exact: true });
+		const removeSchedule = page.getByRole("button", { name: "Remove schedule", exact: true });
 		await expect(changeSchedule).toBeVisible();
 		await expect(removeSchedule).toBeVisible();
 		const changeBox = await changeSchedule.boundingBox();
@@ -324,10 +324,10 @@ test.describe("Schedule content", () => {
 		expect(publicHtml).toContain("Schedule Test Post");
 		expect(publicHtml).not.toContain("Scheduled Draft Update");
 
-		const publicationDateTrigger = page.getByRole("button", {
+		const publishingSummary = page.getByRole("group", { name: "Publishing summary" });
+		const publicationDateTrigger = publishingSummary.getByRole("button", {
 			name: /Change publication date:/,
 		});
-		const publishingSummary = page.getByRole("group", { name: "Publishing summary" });
 		const createdAndUpdatedTrigger = publishingSummary.getByRole("button", {
 			name: "Created and updated",
 		});
@@ -388,7 +388,7 @@ test.describe("Schedule content", () => {
 
 		const publishChanges = page.getByRole("button", { name: "Publish changes", exact: true });
 		await expect(publishChanges).not.toHaveAttribute("aria-haspopup", "menu");
-		await page.getByRole("button", { name: "Schedule" }).click();
+		await page.getByRole("button", { name: "Schedule", exact: true }).click();
 		const dialog = page.getByRole("dialog", { name: "Schedule changes" });
 		await expect(
 			dialog.getByRole("button", { name: "Schedule changes", exact: true }),
@@ -405,8 +405,8 @@ test.describe("Schedule content", () => {
 		await dialog.getByRole("button", { name: "Schedule changes", exact: true }).click();
 		await scheduleResponse;
 
-		const changeSchedule = page.getByRole("button", { name: "Change schedule" });
-		const removeSchedule = page.getByRole("button", { name: "Remove schedule" });
+		const changeSchedule = page.getByRole("button", { name: "Change schedule", exact: true });
+		const removeSchedule = page.getByRole("button", { name: "Remove schedule", exact: true });
 		await expect(changeSchedule).toBeVisible({ timeout: 5000 });
 		await expect(removeSchedule).toBeVisible();
 		await expect(

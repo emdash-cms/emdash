@@ -419,9 +419,10 @@ function PublishingDateTimeDialogContent({
 						<Button
 							ref={removeRef}
 							type="button"
-							variant="ghost"
-							className="relative -mx-2 mt-3 gap-2 px-2 font-normal text-kumo-subtle not-disabled:hover:text-kumo-danger pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1 pointer-coarse:after:inset-x-0"
-							icon={<CalendarX className="size-4" aria-hidden="true" />}
+							variant="secondary-destructive"
+							size="sm"
+							className="relative mt-4 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:-inset-y-2.5"
+							icon={<CalendarX aria-hidden="true" />}
 							loading={removing}
 							disabled={pending}
 							onClick={onRemove}
