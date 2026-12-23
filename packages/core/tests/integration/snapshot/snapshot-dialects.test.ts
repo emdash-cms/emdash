@@ -1,5 +1,5 @@
 import { sql } from "kysely";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import {
 	BACKUP_STORAGE_PREFIX,
@@ -9,6 +9,7 @@ import {
 	updateBackupSettings,
 } from "../../../src/api/handlers/backup.js";
 import { generateSnapshot } from "../../../src/api/handlers/snapshot.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import type { DownloadResult, Storage } from "../../../src/storage/types.js";
 import {
@@ -105,6 +106,7 @@ describeEachDialect("snapshot generation", (dialect) => {
 	});
 
 	afterEach(async () => {
+		vi.restoreAllMocks();
 		await teardownForDialect(ctx);
 	});
 
@@ -133,6 +135,79 @@ describeEachDialect("snapshot generation", (dialect) => {
 			content: "JSON",
 			rating: "REAL",
 		});
+	});
+
+	it("records a failed attempt before upload and gates retries by the interval", async () => {
+		const now = Date.parse("2026-07-25T12:00:00.000Z");
+		const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+		const options = new OptionsRepository(ctx.db);
+		const storage = createStorage();
+		const previousSuccess = new Date(now - 24 * 60 * 60 * 1000).toISOString();
+		await updateBackupSettings(ctx.db, { enabled: true, retention: 1 });
+		await options.set("emdash:backups_last_run", previousSuccess);
+		let attemptDuringUpload: string | null | undefined;
+		vi.spyOn(storage, "upload").mockImplementationOnce(async () => {
+			attemptDuringUpload = await options.get<string>("emdash:backups_last_attempt");
+			throw new Error("upload failed");
+		});
+
+		await maybeRunScheduledBackup(ctx.db, storage);
+
+		expect(attemptDuringUpload).toBe(new Date(now).toISOString());
+		expect(await options.get<string>("emdash:backups_last_run")).toBe(previousSuccess);
+		expect(storage.upload).toHaveBeenCalledTimes(1);
+
+		clock.mockReturnValue(now + 60_000);
+		await maybeRunScheduledBackup(ctx.db, storage);
+		expect(storage.upload).toHaveBeenCalledTimes(1);
+
+		clock.mockReturnValue(now + 23 * 60 * 60 * 1000 - 1);
+		await maybeRunScheduledBackup(ctx.db, storage);
+		expect(storage.upload).toHaveBeenCalledTimes(1);
+
+		clock.mockReturnValue(now + 23 * 60 * 60 * 1000);
+		await maybeRunScheduledBackup(ctx.db, storage);
+		expect(storage.upload).toHaveBeenCalledTimes(2);
+	});
+
+	it("suppresses a backup after an invocation is killed before success bookkeeping", async () => {
+		const now = Date.parse("2026-07-25T12:00:00.000Z");
+		vi.spyOn(Date, "now").mockReturnValue(now);
+		const options = new OptionsRepository(ctx.db);
+		const storage = createStorage();
+		await updateBackupSettings(ctx.db, { enabled: true, retention: 1 });
+		await options.set("emdash:backups_last_attempt", new Date(now).toISOString());
+
+		await maybeRunScheduledBackup(ctx.db, storage);
+
+		expect(storage.files.size).toBe(0);
+	});
+
+	it("claims a scheduled backup so concurrent ticks upload only once", async () => {
+		const storage = createStorage();
+		await updateBackupSettings(ctx.db, { enabled: true, retention: 1 });
+		vi.spyOn(storage, "upload");
+
+		await Promise.all([
+			maybeRunScheduledBackup(ctx.db, storage),
+			maybeRunScheduledBackup(ctx.db, storage),
+		]);
+
+		expect(storage.upload).toHaveBeenCalledTimes(1);
+	});
+
+	it("honors a recent legacy success timestamp without an attempt marker", async () => {
+		const now = Date.parse("2026-07-25T12:00:00.000Z");
+		vi.spyOn(Date, "now").mockReturnValue(now);
+		const options = new OptionsRepository(ctx.db);
+		const storage = createStorage();
+		await updateBackupSettings(ctx.db, { enabled: true, retention: 1 });
+		await options.set("emdash:backups_last_run", new Date(now).toISOString());
+
+		await maybeRunScheduledBackup(ctx.db, storage);
+
+		expect(storage.files.size).toBe(0);
+		expect(await options.get<string>("emdash:backups_last_attempt")).toBeNull();
 	});
 
 	it("exports full backups through manual and scheduled storage paths", async () => {

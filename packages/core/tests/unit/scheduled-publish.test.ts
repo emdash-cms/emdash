@@ -1,6 +1,7 @@
 import { sql, type Kysely, type KyselyPlugin } from "kysely";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
+import { updateBackupSettings } from "../../src/api/handlers/backup.js";
 import { handleContentPublish } from "../../src/api/handlers/content.js";
 import type { EmDashConfig } from "../../src/astro/integration/runtime.js";
 import { runSystemCleanup } from "../../src/cleanup.js";
@@ -27,6 +28,7 @@ import {
 	type ScheduledPublishFn,
 } from "../../src/scheduled-publish.js";
 import { SCHEDULER_HEARTBEAT_OPTION } from "../../src/scheduler-health.js";
+import type { Storage } from "../../src/storage/types.js";
 import { createPostFixture, createPageFixture } from "../utils/fixtures.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../utils/test-db.js";
 
@@ -43,6 +45,7 @@ function buildRuntime(
 	now?: () => Date,
 	sleep?: (ms: number) => Promise<void>,
 	plugins: ReturnType<typeof definePlugin>[] = [],
+	storage: Storage | null = null,
 ): EmDashRuntime {
 	const config: EmDashConfig = {};
 	const pipelineFactoryOptions = { db } as const;
@@ -64,7 +67,7 @@ function buildRuntime(
 
 	return new EmDashRuntime({
 		db,
-		storage: null,
+		storage,
 		configuredPlugins: plugins,
 		sandboxedPlugins: new Map(),
 		sandboxedPluginEntries: [],
@@ -393,6 +396,39 @@ describe("EmDashRuntime.runScheduledTasks()", () => {
 		const heartbeat = await options.get<string>(SCHEDULER_HEARTBEAT_OPTION);
 		expect(heartbeat).not.toBeNull();
 		expect(Date.parse(heartbeat!)).toBeGreaterThanOrEqual(startedAt);
+	});
+
+	it("records the heartbeat before an enabled scheduled backup uploads", async () => {
+		await expect(updateBackupSettings(db, { enabled: true, retention: 1 })).resolves.toMatchObject({
+			success: true,
+		});
+		let heartbeatDuringUpload: string | null | undefined;
+		const storage: Storage = {
+			upload: async ({ key, body }) => {
+				if (!(body instanceof Uint8Array)) throw new Error("expected backup bytes");
+				heartbeatDuringUpload = await new OptionsRepository(db).get<string>(
+					SCHEDULER_HEARTBEAT_OPTION,
+				);
+				return { key, url: `https://storage.test/${key}`, size: body.byteLength };
+			},
+			download: async () => {
+				throw new Error("download not used");
+			},
+			delete: async () => {},
+			exists: async () => false,
+			list: async () => ({ files: [] }),
+			getSignedUploadUrl: async () => ({
+				url: "https://storage.test/upload",
+				method: "PUT",
+				headers: {},
+				expiresAt: new Date().toISOString(),
+			}),
+			getPublicUrl: (key) => `https://storage.test/${key}`,
+		};
+
+		await buildRuntime(db, undefined, undefined, [], storage).runScheduledTasks();
+
+		expect(heartbeatDuringUpload).toEqual(expect.any(String));
 	});
 
 	it("does not fail Cloudflare scheduled maintenance when the heartbeat write fails", async () => {
