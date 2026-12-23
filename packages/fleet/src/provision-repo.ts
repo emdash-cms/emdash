@@ -47,6 +47,7 @@ import {
 	type RepositoryHost,
 	type RepositoryRef,
 } from "./repository-host.js";
+import { trimHttpWhitespace } from "./site-http.js";
 import {
 	cloneRepository,
 	commitTree,
@@ -920,7 +921,7 @@ export async function provisionRepoSite(
 		const providerCredentials: Record<string, string> = {};
 		for (const name of provider.credentialEnv) {
 			const value = env[name];
-			if (value !== undefined) providerCredentials[name] = value;
+			if (value !== undefined) providerCredentials[name] = trimHttpWhitespace(value);
 		}
 		const spec = siteSpec(fleet, site);
 		return await provisionSite({

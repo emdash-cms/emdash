@@ -617,6 +617,28 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(seen[0]?.GITHUB_TOKEN).toBeUndefined();
 	});
 
+	it("gives the checkout's migration the platform's token without the whitespace at its ends", async () => {
+		const seen: Record<string, string>[] = [];
+		const migrator = test.dependencies.migrator!;
+
+		const site = await run({
+			env: { ...test.env, LOCAL_PLATFORM_TOKEN: ` ${PLATFORM_TOKEN}\n` },
+			dependencies: {
+				...test.dependencies,
+				migrator: {
+					...migrator,
+					status(migration) {
+						seen.push(migration.env);
+						return migrator.status(migration);
+					},
+				},
+			},
+		});
+
+		expect(site.error).toBeUndefined();
+		expect(seen.map((env) => env.LOCAL_PLATFORM_TOKEN)).toEqual([PLATFORM_TOKEN]);
+	});
+
 	it("doesn't run an emdash from above the site's checkout when the template installs none", async () => {
 		const ran = join(root, "the-emdash-above-ran");
 		const download = test.templates.download;
