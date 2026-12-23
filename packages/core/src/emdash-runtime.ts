@@ -62,7 +62,7 @@ import type { EmDashManifest } from "./astro/types.js";
 import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
-import type { ContentFieldFilters } from "./content-list-query.js";
+import type { ContentFieldFilters, ContentTermFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { readStagedSlug } from "./content/staged-slug.js";
@@ -4392,6 +4392,8 @@ export class EmDashRuntime {
 			bylinesNone?: boolean;
 			includeInferredBylines?: boolean;
 			fieldFilters?: ContentFieldFilters;
+			termFilters?: ContentTermFilters;
+			visibleTermsOnly?: boolean;
 		},
 	) {
 		return handleContentList(this.db, collection, params);
