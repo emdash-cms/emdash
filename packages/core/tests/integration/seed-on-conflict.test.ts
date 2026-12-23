@@ -11,8 +11,11 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { findTaxonomyStructure } from "../../src/database/repositories/taxonomy-def.js";
 import type { Database } from "../../src/database/types.js";
 import { setI18nConfig } from "../../src/i18n/config.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import { applySeed } from "../../src/seed/apply.js";
 import type { SeedFile } from "../../src/seed/types.js";
+import { validateSeed } from "../../src/seed/validate.js";
+import { getSiteSettingsWithDb, setSiteSettings } from "../../src/settings/index.js";
 import { setupTestDatabase, teardownTestDatabase } from "../utils/test-db.js";
 
 /**
@@ -132,6 +135,83 @@ describe("applySeed onConflict modes", () => {
 	afterEach(async () => {
 		setI18nConfig(null);
 		await teardownTestDatabase(db);
+	});
+
+	it.each(["", "/authors/{slug}", "/writers/{id}/"])(
+		"imports a supported author pattern %j alongside other SEO settings",
+		async (authorUrlPattern) => {
+			const seo = { authorUrlPattern, robotsTxt: "Keep" };
+			await applySeed(db, { version: "1", settings: { seo } });
+			expect((await getSiteSettingsWithDb(db, null)).seo).toMatchObject(seo);
+		},
+	);
+
+	it.each([42, "/authors/static", "/authors/{slug}/%2e%2e"])(
+		"warns and skips a legacy author pattern %j without losing other settings",
+		async (authorUrlPattern) => {
+			const seed: SeedFile = {
+				version: "1",
+				// @ts-expect-error Legacy JSON may contain a non-string pattern.
+				settings: { seo: { authorUrlPattern, robotsTxt: "Keep" } },
+			};
+			const validation = validateSeed(seed);
+			expect(validation.errors).toEqual([]);
+			expect(validation.warnings).toContainEqual(
+				expect.stringContaining("settings.seo.authorUrlPattern"),
+			);
+			await applySeed(db, seed);
+			expect((await getSiteSettingsWithDb(db, null)).seo).toEqual({ robotsTxt: "Keep" });
+			await setSiteSettings({ seo: { authorUrlPattern: "/writers/{slug}", robotsTxt: "Old" } }, db);
+			await applySeed(db, seed, { onConflict: "update" });
+			expect((await getSiteSettingsWithDb(db, null)).seo).toEqual({
+				authorUrlPattern: "/writers/{slug}",
+				robotsTxt: "Keep",
+			});
+			expect(seed.settings?.seo?.authorUrlPattern).toBe(authorUrlPattern);
+		},
+	);
+
+	it.each([false, { schemaType: "Product" }])(
+		"warns about legacy collection SEO %j and imports sibling admin options",
+		async (seo) => {
+			const seed = createTestSeed();
+			const posts = seed.collections![0]!;
+			// @ts-expect-error Legacy JSON may contain unsupported collection metadata.
+			posts.admin = { quickCreate: false, seo };
+			const validation = validateSeed(seed);
+			expect(validation.errors).toEqual([]);
+			expect(validation.warnings).toContainEqual(
+				expect.stringContaining("collections[0].admin.seo"),
+			);
+			await applySeed(db, seed);
+			const registry = new SchemaRegistry(db);
+			expect((await registry.getCollection("posts"))?.admin).toEqual({ quickCreate: false });
+			await registry.updateCollection("posts", {
+				admin: { quickCreate: true, seo: { schemaType: "Article" } },
+			});
+			await applySeed(db, seed, { onConflict: "update" });
+			expect((await registry.getCollection("posts"))?.admin).toEqual({
+				quickCreate: false,
+				seo: { schemaType: "Article" },
+			});
+			expect(posts.admin?.seo).toEqual(seo);
+		},
+	);
+
+	it("does not replace existing admin options or create an empty SEO setting when skipping legacy values", async () => {
+		const seed = createTestSeed();
+		const posts = seed.collections![0]!;
+		const admin = { quickCreate: false, seo: { schemaType: "Article" } } as const;
+		posts.admin = admin;
+		expect(validateSeed(seed).warnings).toEqual([]);
+		await applySeed(db, seed);
+		seed.settings = { seo: { authorUrlPattern: "/legacy" } };
+		// @ts-expect-error Legacy JSON may contain unsupported collection metadata.
+		posts.admin = { seo: false };
+		const result = await applySeed(db, seed, { onConflict: "update" });
+		expect(result.settings.applied).toBe(0);
+		expect((await getSiteSettingsWithDb(db, null)).seo).toBeUndefined();
+		expect((await new SchemaRegistry(db).getCollection("posts"))?.admin).toEqual(admin);
 	});
 
 	describe("onConflict: skip (default)", () => {

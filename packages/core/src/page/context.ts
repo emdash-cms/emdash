@@ -5,7 +5,69 @@
  * The resulting context is passed to EmDashHead / EmDashBodyStart / EmDashBodyEnd.
  */
 
-import type { BreadcrumbItem, PublicPageContext } from "../plugins/types.js";
+import type { BylineSummary, ContentBylineCredit } from "../database/repositories/types.js";
+import type { BreadcrumbItem, BylineInfo, PublicPageContext } from "../plugins/types.js";
+
+/**
+ * Author input accepted by `createPublicPageContext`.
+ *
+ * Templates can pass `BylineInfo`, `BylineSummary`, or `ContentBylineCredit`
+ * directly (for example `entry.data.bylines`). Each item is stripped down to
+ * the public `BylineInfo` projection so `userId`, `isGuest`, and custom
+ * byline fields never reach `page:metadata` hooks.
+ */
+export type PublicPageAuthorInput = BylineInfo | BylineSummary | ContentBylineCredit;
+
+function isCreditInput(author: PublicPageAuthorInput): author is ContentBylineCredit {
+	return "byline" in author && typeof author.byline === "object" && author.byline !== null;
+}
+
+function sanitizeProfileLinks(raw: unknown): NonNullable<BylineInfo["profileLinks"]> | undefined {
+	if (!Array.isArray(raw)) return undefined;
+	const links: NonNullable<BylineInfo["profileLinks"]> = [];
+	for (const entry of raw) {
+		if (!entry || typeof entry !== "object") continue;
+		const platform: unknown = Reflect.get(entry, "platform");
+		const value: unknown = Reflect.get(entry, "value");
+		const label: unknown = Reflect.get(entry, "label");
+		const relMe: unknown = Reflect.get(entry, "relMe");
+		const sameAs: unknown = Reflect.get(entry, "sameAs");
+		if (typeof platform !== "string" || typeof value !== "string") continue;
+		links.push({
+			platform,
+			value,
+			...(typeof label === "string" ? { label } : {}),
+			...(typeof relMe === "boolean" ? { relMe } : {}),
+			...(typeof sameAs === "boolean" ? { sameAs } : {}),
+		});
+	}
+	return links;
+}
+
+/**
+ * Strip a `BylineInfo`, `BylineSummary`, or `ContentBylineCredit` down to the
+ * public `BylineInfo` shape. Never retains `userId`, `isGuest`, or custom fields.
+ */
+export function sanitizePublicAuthor(author: PublicPageAuthorInput): BylineInfo {
+	const raw = isCreditInput(author) ? author.byline : author;
+	const rawJobTitle: unknown = Reflect.get(raw, "jobTitle");
+	const jobTitle =
+		typeof rawJobTitle === "string" ? rawJobTitle : rawJobTitle === null ? null : undefined;
+	const profileLinks = sanitizeProfileLinks(Reflect.get(raw, "profileLinks"));
+
+	return {
+		id: raw.id,
+		slug: raw.slug,
+		displayName: raw.displayName,
+		bio: raw.bio ?? null,
+		websiteUrl: raw.websiteUrl ?? null,
+		avatarMediaId: raw.avatarMediaId ?? null,
+		locale: raw.locale,
+		translationGroup: raw.translationGroup ?? raw.id,
+		...(jobTitle !== undefined ? { jobTitle } : {}),
+		...(profileLinks !== undefined ? { profileLinks } : {}),
+	};
+}
 
 /** Fields shared by both input forms */
 interface PageContextFields {
@@ -40,6 +102,27 @@ interface PageContextFields {
 	breadcrumbs?: BreadcrumbItem[];
 	/** Public-facing site URL (origin) for structured data */
 	siteUrl?: string;
+	/**
+	 * Query parameters that identify distinct pages (for example `["cursor"]`
+	 * on paginated archives). All other query parameters are stripped from
+	 * canonical URLs.
+	 */
+	canonicalQueryParams?: string[];
+	/**
+	 * Public author profiles credited on this page (or the subject of an
+	 * author archive). Accepts `BylineInfo`, `BylineSummary`, or
+	 * `ContentBylineCredit` (such as `entry.data.bylines`) and strips every
+	 * entry to `BylineInfo`.
+	 */
+	authors?: PublicPageAuthorInput[];
+	/**
+	 * Paywalled or subscription-gated content metadata for Schema.org
+	 * `isAccessibleForFree` / `hasPart` markup.
+	 */
+	access?: {
+		free: boolean;
+		selector?: string;
+	};
 }
 
 /** Input with Astro global -- used in .astro files */
@@ -78,6 +161,29 @@ export function createPublicPageContext(input: CreatePublicPageContextInput): Pu
 		locale = input.locale ?? null;
 	}
 
+	const canonicalQueryParams = input.canonicalQueryParams
+		? [...input.canonicalQueryParams]
+		: undefined;
+	const authors = input.authors?.map((author, index) => {
+		const projected = sanitizePublicAuthor(author);
+		if (index !== 0 || (input.pageType !== "author" && input.pageType !== "profile"))
+			return projected;
+		const subject = isCreditInput(author) ? author.byline : author;
+		if (
+			!("createdAt" in subject) ||
+			typeof subject.createdAt !== "string" ||
+			typeof subject.updatedAt !== "string"
+		)
+			return projected;
+		return { ...projected, createdAt: subject.createdAt, updatedAt: subject.updatedAt };
+	});
+	const access = input.access
+		? {
+				free: input.access.free,
+				...(input.access.selector ? { selector: input.access.selector } : {}),
+			}
+		: undefined;
+
 	return {
 		url,
 		path,
@@ -101,5 +207,8 @@ export function createPublicPageContext(input: CreatePublicPageContextInput): Pu
 		siteName: input.siteName,
 		breadcrumbs: input.breadcrumbs,
 		siteUrl: input.siteUrl,
+		...(canonicalQueryParams !== undefined ? { canonicalQueryParams } : {}),
+		...(authors !== undefined ? { authors } : {}),
+		...(access !== undefined ? { access } : {}),
 	};
 }

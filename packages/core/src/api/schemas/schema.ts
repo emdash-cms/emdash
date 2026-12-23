@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+	COLLECTION_SEO_SCHEMA_TYPES,
 	MAX_COLLECTION_GROUP_LENGTH,
 	MAX_COLLECTION_ICON_LENGTH,
 	MAX_COLLECTION_LIST_COLUMNS,
@@ -34,6 +35,10 @@ const collectionDateField = z.union([
 	z.string().min(1).max(63).regex(slugPattern, "Invalid field slug format"),
 ]);
 
+const collectionAdminSeoConfig = z.object({
+	schemaType: z.enum(COLLECTION_SEO_SCHEMA_TYPES).optional(),
+});
+
 const collectionAdminInputConfig = z.object({
 	listColumns: collectionListColumns
 		.max(
@@ -42,11 +47,13 @@ const collectionAdminInputConfig = z.object({
 		)
 		.optional(),
 	quickCreate: z.boolean().optional(),
+	seo: collectionAdminSeoConfig.optional(),
 });
 
 const collectionAdminResponseConfig = z.object({
 	listColumns: collectionListColumns.optional(),
 	quickCreate: z.boolean().optional(),
+	seo: collectionAdminSeoConfig.optional(),
 });
 
 const fieldTypeValues = z.enum([

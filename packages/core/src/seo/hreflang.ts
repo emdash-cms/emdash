@@ -24,37 +24,49 @@
 
 import type { Kysely } from "kysely";
 
-import { withBasePath } from "../api/public-url.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import type { Database } from "../database/types.js";
 import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
-import { resolveLocalizedContentRoutePath } from "../i18n/resolve.js";
 import { requestCached } from "../request-cache.js";
 import { getCollectionInfoWithDb } from "../schema/query.js";
 import { getSiteSettingsWithDb } from "../settings/index.js";
+import { canonicalUrlsMatch, resolveExplicitCanonicalUrl } from "./canonical.js";
+import { resolveEntryPublicUrl } from "./public-url.js";
 
 const ABSOLUTE_URL_RE = /^https?:\/\//i;
 
+interface VariantSeoHints {
+	noindexIds: Set<string>;
+	canonicals: Map<string, string>;
+}
+
 /**
- * IDs of variants flagged `noindex` in the SEO panel. Entries without
- * an `_emdash_seo` row are indexable by default (same as the sitemap).
- * The id list is bounded by the number of configured locales, so no
- * chunking is needed.
+ * Fetch `noindex` and canonical overrides for a translation group in one query.
+ * Entries without an `_emdash_seo` row are indexable and self-canonical by
+ * default (same as the sitemap). The id list is bounded by the number of
+ * configured locales, so no chunking is needed.
  */
-async function findNoindexIds(
+async function findVariantSeoHints(
 	db: Kysely<Database>,
 	collection: string,
 	ids: string[],
-): Promise<Set<string>> {
-	if (ids.length === 0) return new Set();
+): Promise<VariantSeoHints> {
+	const noindexIds = new Set<string>();
+	const canonicals = new Map<string, string>();
+	if (ids.length === 0) return { noindexIds, canonicals };
 	const rows = await db
 		.selectFrom("_emdash_seo")
-		.select("content_id")
+		.select(["content_id", "seo_no_index", "seo_canonical"])
 		.where("collection", "=", collection)
 		.where("content_id", "in", ids)
-		.where("seo_no_index", "=", 1)
 		.execute();
-	return new Set(rows.map((r) => r.content_id));
+	for (const row of rows) {
+		if (row.seo_no_index === 1) noindexIds.add(row.content_id);
+		if (typeof row.seo_canonical === "string" && row.seo_canonical.trim()) {
+			canonicals.set(row.content_id, row.seo_canonical.trim());
+		}
+	}
+	return { noindexIds, canonicals };
 }
 
 /** A single alternate link, ready to render as `<link rel="alternate">`. */
@@ -131,11 +143,10 @@ export async function getHreflangAlternatesWithDb(
 	// hreflang requires fully-qualified URLs; a relative site URL would
 	// produce invalid output (and EmDashHead's isSafeHref would drop it).
 	if (!siteUrl || !ABSOLUTE_URL_RE.test(siteUrl) || !URL.canParse(siteUrl)) return [];
-	siteUrl = withBasePath(siteUrl, import.meta.env.BASE_URL);
 
 	const repo = new ContentRepository(db);
 	const item = await repo.findByIdOrSlug(collection, entryId);
-	if (!item) return [];
+	if (!item?.slug?.trim()) return [];
 
 	// Legacy rows imported before i18n may have no translation_group;
 	// treat them as a single-variant group.
@@ -146,12 +157,12 @@ export async function getHreflangAlternatesWithDb(
 	let published = variants.filter((v) => v.status === "published");
 	if (published.length === 0) return [];
 
-	// Exclude noindex variants, matching the sitemap's `_emdash_seo`
-	// filter so head and sitemap agree on which variants are
-	// discoverable. When the requested entry itself is noindex, emit
-	// nothing: a page opting out of indexing shouldn't announce an
-	// hreflang set.
-	const noindexIds = await findNoindexIds(
+	// Exclude noindex variants and variants whose canonical override points to
+	// another URL, matching the sitemap's `_emdash_seo` filter so head and
+	// sitemap agree on which variants are discoverable. When the requested entry
+	// itself is noindex or non-canonical, emit nothing: a page opting out of
+	// indexing shouldn't announce an hreflang set.
+	const { noindexIds, canonicals } = await findVariantSeoHints(
 		db,
 		collection,
 		published.map((v) => v.id),
@@ -162,22 +173,39 @@ export async function getHreflangAlternatesWithDb(
 	const info = await getCollectionInfoWithDb(db, collection);
 	const urlPattern = info?.urlPattern ?? null;
 
-	const resolved: Array<{ locale: string; href: string }> = [];
+	const resolved: Array<{ id: string; locale: string; href: string }> = [];
+	const routable = info?.routable ?? true;
+	const basePath = import.meta.env.BASE_URL;
 	for (const variant of published) {
 		const locale = variant.locale || "en";
-		const path = await resolveLocalizedContentRoutePath({
-			pattern: urlPattern,
+		const href = await resolveEntryPublicUrl({
 			collection,
-			slug: variant.slug || variant.id,
 			id: variant.id,
-			date: variant.publishedAt,
+			slug: variant.slug,
+			status: variant.status,
+			publishedAt: variant.publishedAt,
 			locale,
+			urlPattern,
+			routable,
+			siteUrl,
+			basePath,
 			trailingSlash: options.trailingSlash,
 		});
-		if (path === null) continue;
-		resolved.push({ locale, href: `${siteUrl}${path}` });
+		if (href === null) continue;
+		const canonicalOverride = canonicals.get(variant.id);
+		if (canonicalOverride) {
+			const resolvedOverride = resolveExplicitCanonicalUrl(canonicalOverride, siteUrl);
+			if (
+				resolvedOverride &&
+				!canonicalUrlsMatch(resolvedOverride, href, { trailingSlash: options.trailingSlash })
+			) {
+				if (variant.id === item.id) return [];
+				continue;
+			}
+		}
+		resolved.push({ id: variant.id, locale, href });
 	}
-	if (resolved.length === 0) return [];
+	if (!resolved.some((variant) => variant.id === item.id)) return [];
 
 	resolved.sort((a, b) => a.locale.localeCompare(b.locale));
 	const alternates: HreflangAlternate[] = resolved.map((r) => ({

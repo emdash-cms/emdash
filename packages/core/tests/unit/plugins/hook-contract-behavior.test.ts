@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { HOOK_DECLARATIONS } from "../../../src/plugins/hook-declarations.js";
+import { runWithContext } from "../../../src/request-context.js";
 import {
 	HOST_PARAMETER_VALUE,
 	DELIVERY_KINDS,
@@ -90,6 +91,131 @@ describe("hook payloads", () => {
 			expect(page.url).toBe("https://example.com/posts/hello?ref=home&_preview=#top");
 			expect(new URL(page.url).searchParams.has("_preview")).toBe(true);
 			expect(page.preview).toBe(false);
+		},
+	);
+
+	it.each(
+		DELIVERY_KINDS.flatMap((kind) =>
+			(["page:metadata", "page:fragments"] as const)
+				.filter((name) => kind === "native" || name !== "page:fragments")
+				.map((name) => ({ kind, name })),
+		),
+	)(
+		"$kind $name: projects page.authors to public BylineInfo fields and redacts host credentials from page.canonical",
+		async ({ kind, name }) => {
+			const unsanitizedPage = {
+				...hostPage(),
+				canonical: `https://example.com/posts/hello?cursor=2&_preview=${HOST_PARAMETER_VALUE}`,
+				graphIds: {
+					webpage: `https://example.com/posts/hello?cursor=2&_preview=${HOST_PARAMETER_VALUE}#webpage`,
+					publisher: "https://example.com/#organization",
+				},
+				authors: [
+					{
+						id: "byline-1",
+						slug: "ada",
+						displayName: "Ada",
+						bio: "Bio",
+						websiteUrl: "https://ada.example",
+						avatarMediaId: "media-1",
+						locale: "en",
+						translationGroup: "tg-ada",
+						userId: "secret-user-id",
+						isGuest: false,
+						customFields: { internalNote: "do-not-leak" },
+						profileLinks: [
+							{
+								platform: "github",
+								value: "https://github.com/ada",
+								label: "GitHub",
+								sameAs: true,
+								secretTag: "leak",
+							},
+						],
+					},
+				],
+			};
+
+			const run = await runHookCase(kind, hookCase(name), {
+				event: { page: unsanitizedPage },
+			});
+			expect(run.error).toBeUndefined();
+			const delivered = run.delivered as {
+				page: {
+					canonical: string;
+					graphIds: Record<string, string>;
+					authors: Array<Record<string, unknown>>;
+				};
+			};
+			expect(JSON.stringify(delivered)).not.toContain(HOST_PARAMETER_VALUE);
+			expect(JSON.stringify(delivered)).not.toContain("secret-user-id");
+			expect(JSON.stringify(delivered)).not.toContain("do-not-leak");
+			expect(JSON.stringify(delivered)).not.toContain("secretTag");
+			expect(delivered.page.canonical).toBe("https://example.com/posts/hello?cursor=2&_preview=");
+			expect(delivered.page.graphIds.webpage).toBe(
+				"https://example.com/posts/hello?cursor=2&_preview=#webpage",
+			);
+			expect(delivered.page.authors).toEqual([
+				{
+					id: "byline-1",
+					slug: "ada",
+					displayName: "Ada",
+					bio: "Bio",
+					websiteUrl: "https://ada.example",
+					avatarMediaId: "media-1",
+					locale: "en",
+					translationGroup: "tg-ada",
+					profileLinks: [
+						{
+							platform: "github",
+							value: "https://github.com/ada",
+							label: "GitHub",
+							sameAs: true,
+						},
+					],
+				},
+			]);
+		},
+	);
+
+	it.each(
+		DELIVERY_KINDS.flatMap((kind) => [
+			{ kind, editMode: false, preview: { collection: "posts", id: "entry-1" } },
+			{ kind, editMode: true, preview: undefined },
+		]),
+	)(
+		"$kind page:metadata with editMode=$editMode and preview=$preview omits draft credits",
+		async ({ kind, ...context }) => {
+			const page = {
+				...hostPage(),
+				authors: [
+					{
+						id: "byline-1",
+						slug: "ada",
+						displayName: "Ada",
+						locale: "en",
+						translationGroup: "tg-ada",
+					},
+				],
+				graphIds: {
+					webpage: "https://example.com/posts/hello#webpage",
+					"author:tg-ada": "https://example.com/authors/ada#person",
+				},
+			};
+			const original = structuredClone(page);
+			const dispatch = () => runHookCase(kind, hookCase("page:metadata"), { event: { page } });
+			const draft = await runWithContext(context, dispatch);
+			expect(draft.error).toBeUndefined();
+			expect(draft.delivered).not.toHaveProperty("page.authors");
+			expect(draft.delivered).not.toHaveProperty("page.articleMeta.author");
+			expect(draft.delivered).toHaveProperty("page.graphIds", { webpage: page.graphIds.webpage });
+			expect(draft.delivered).toHaveProperty("page.preview", Boolean(context.preview));
+			expect(page).toEqual(original);
+
+			const live = await runWithContext({ editMode: false }, dispatch);
+			expect(live.delivered).toMatchObject({
+				page: { authors: page.authors, graphIds: page.graphIds, articleMeta: page.articleMeta },
+			});
 		},
 	);
 

@@ -23,10 +23,13 @@ import * as React from "react";
 
 import {
 	fetchSettings,
+	fetchSiteDomain,
 	updateSettings,
 	type MediaItem,
 	type SiteSettingsUpdate,
 } from "../../lib/api";
+import { ApiResponseError } from "../../lib/api/client.js";
+import { IndexNowSettings } from "../IndexNow.js";
 import { MediaPickerModal } from "../MediaPickerModal";
 import { SaveButton } from "../SaveButton.js";
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
@@ -35,6 +38,7 @@ function seoSettingsSnapshot(settings: SiteSettingsUpdate) {
 	return JSON.stringify({
 		titleSeparator: settings.seo?.titleSeparator ?? "",
 		defaultOgImage: settings.seo?.defaultOgImage ?? null,
+		authorUrlPattern: settings.seo?.authorUrlPattern ?? "",
 		googleVerification: settings.seo?.googleVerification ?? "",
 		bingVerification: settings.seo?.bingVerification ?? "",
 		robotsTxt: settings.seo?.robotsTxt ?? "",
@@ -55,6 +59,10 @@ export function SeoSettings() {
 		queryKey: ["settings"],
 		queryFn: fetchSettings,
 		staleTime: Infinity,
+	});
+	const { data: siteDomain, isSuccess: siteDomainLoaded } = useQuery({
+		queryKey: ["site-domain"],
+		queryFn: fetchSiteDomain,
 	});
 
 	const [formData, setFormData] = React.useState<SiteSettingsUpdate>({});
@@ -83,7 +91,14 @@ export function SeoSettings() {
 		onError: (error) => {
 			toastManager.add({
 				title: t`Failed to save settings`,
-				description: error instanceof Error ? error.message : t`An error occurred`,
+				description:
+					error instanceof ApiResponseError &&
+					error.code === "VALIDATION_ERROR" &&
+					error.details?.field === "seo.authorUrlPattern"
+						? t`Use a path like ${"/authors/{slug}/"} or ${"/authors/{id}/"}, or leave the field empty.`
+						: error instanceof Error
+							? error.message
+							: t`An error occurred`,
 				variant: "error",
 				timeout: 3000,
 			});
@@ -166,6 +181,13 @@ export function SeoSettings() {
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="seo-settings-form" onSubmit={handleSubmit} className="grid gap-8">
+				{!formData.url?.trim() && siteDomainLoaded && !siteDomain?.configuredUrl && (
+					<Banner
+						variant="alert"
+						title={t`Site URL is not set`}
+						description={t`Canonical links, sitemaps, and structured data fall back to the request host until a Site URL is configured in General Settings.`}
+					/>
+				)}
 				<SettingsSection title={t`Search Engine Optimization`}>
 					<SettingRow>
 						<Input
@@ -174,6 +196,16 @@ export function SeoSettings() {
 							placeholder="|"
 							onChange={(e) => handleSeoChange("titleSeparator", e.target.value)}
 							description={t`Character between page title and site name (e.g., "My Post | My Site")`}
+						/>
+					</SettingRow>
+					<SettingRow>
+						<Input
+							dir="ltr"
+							label={t`Author Archive URL Pattern`}
+							value={formData.seo?.authorUrlPattern ?? ""}
+							placeholder="/authors/{slug}/"
+							onChange={(e) => handleSeoChange("authorUrlPattern", e.target.value)}
+							description={t`Public path pattern for author archive pages used in structured data (supports ${"{slug}"} and ${"{id}"}). Leave empty to use each byline's website URL.`}
 						/>
 					</SettingRow>
 					<SettingRow>
@@ -257,6 +289,7 @@ export function SeoSettings() {
 					</SettingRow>
 				</SettingsSection>
 
+				<IndexNowSettings />
 				<SettingsSection title={t`robots.txt`}>
 					<SettingRow>
 						<InputArea

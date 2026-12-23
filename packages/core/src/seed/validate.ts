@@ -4,12 +4,15 @@
  * Validates a seed file structure before applying it.
  */
 
+import { isValidAuthorUrlPattern } from "../api/schemas/settings.js";
 import { getI18nConfig, resolveConfiguredLocale } from "../i18n/config.js";
 import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
 import {
+	COLLECTION_SEO_SCHEMA_TYPES,
 	FIELD_TYPES,
+	isCollectionSeoSchemaType,
 	isIndexableFieldType,
 	MAX_COLLECTION_GROUP_LENGTH,
 	MAX_COLLECTION_ICON_LENGTH,
@@ -32,6 +35,21 @@ const CRLF_PATTERN = /[\r\n]/;
 /** Type guard for Record<string, unknown> */
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Version 1 accepted both keys before they controlled public metadata.
+export function authorPatternWarning(value: unknown): string | undefined {
+	if (value !== undefined && !isValidAuthorUrlPattern(value)) {
+		return "Skipping invalid settings.seo.authorUrlPattern: expected an empty string or a root-relative path using {slug} or {id}";
+	}
+}
+
+export function collectionSeoWarning(value: unknown, prefix: string): string | undefined {
+	if (value === undefined) return;
+	if (!isRecord(value)) return `Skipping invalid ${prefix}.admin.seo: expected an object`;
+	if (value.schemaType !== undefined && !isCollectionSeoSchemaType(value.schemaType)) {
+		return `Skipping invalid ${prefix}.admin.seo.schemaType: expected one of ${COLLECTION_SEO_SCHEMA_TYPES.join(", ")}`;
+	}
 }
 
 function isValidRedirectPath(path: string): boolean {
@@ -110,6 +128,9 @@ export function validateSeed(
 	const defaultLocale =
 		getI18nConfig()?.defaultLocale ??
 		(typeof seed.defaultLocale === "string" ? seed.defaultLocale : "en");
+
+	const patternWarning = authorPatternWarning(seed.settings?.seo?.authorUrlPattern);
+	if (patternWarning) warnings.push(patternWarning);
 
 	// Required fields
 	if (!seed.version) {
@@ -286,6 +307,10 @@ export function validateSeed(
 						typeof collection.admin.quickCreate !== "boolean"
 					) {
 						errors.push(`${prefix}.admin.quickCreate: must be a boolean`);
+					}
+					if (isRecord(collection.admin)) {
+						const warning = collectionSeoWarning(collection.admin.seo, prefix);
+						if (warning) warnings.push(warning);
 					}
 				}
 

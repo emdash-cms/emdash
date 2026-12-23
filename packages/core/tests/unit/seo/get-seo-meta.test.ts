@@ -7,7 +7,28 @@ import { setEntryTitleField } from "../../../src/seo/title-field.js";
 // These don't touch the DB — they exercise the URL-building logic
 // directly via getSeoMeta's ogImage output.
 
+it.each(["mailto:author@example.com", "https://", "  "])(
+	"falls back to the entry path for invalid canonical %s",
+	(canonical) => {
+		const meta = getSeoMeta(
+			{ seo: { canonical }, data: {} },
+			{ siteUrl: "https://example.com/site", path: "/site/post" },
+		);
+		expect(meta.canonical).toBe("https://example.com/site/post");
+	},
+);
+
 describe("getSeoMeta ogImage URL building", () => {
+	it.each(["01KS", "/_emdash/api/media/file/01KS"])(
+		"keeps media %s at the origin under a site path",
+		(image) => {
+			const meta = getSeoMeta(
+				{ seo: { image }, data: {} },
+				{ siteUrl: "https://example.com/site" },
+			);
+			expect(meta.ogImage).toBe("https://example.com/_emdash/api/media/file/01KS");
+		},
+	);
 	const SITE = "https://example.com";
 
 	it("returns absolute URLs as-is (no prefix doubling)", () => {

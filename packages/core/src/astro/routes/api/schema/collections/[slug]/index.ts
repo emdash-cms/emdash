@@ -17,6 +17,7 @@ import {
 } from "#api/handlers/schema.js";
 import { parseBody, parseQuery, isParseError } from "#api/parse.js";
 import { collectionGetQuery, updateCollectionBody } from "#api/schemas.js";
+import { invalidateRouteCache } from "#cache/route-cache.js";
 
 export const prerender = false;
 
@@ -40,7 +41,7 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
 	return unwrapResult(result);
 };
 
-export const PUT: APIRoute = async ({ params, request, locals }) => {
+export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	const { emdash, user } = locals;
 	const slug = params.slug!;
 
@@ -56,6 +57,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 
 	const result = await handleSchemaCollectionUpdate(emdash.db, slug, body);
 	emdash.invalidateUrlPatternCache();
+	if (result.success) await invalidateRouteCache(cache, result.cacheTags ?? []);
 	return unwrapResult(result);
 };
 

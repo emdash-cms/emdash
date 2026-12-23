@@ -319,6 +319,10 @@ export type {
 	PluginManifest,
 } from "./types.js";
 
+// Graph node ID helper for page:metadata plugins
+export { graphId } from "../page/jsonld-graph.js";
+export type { CoreGraphNodeKey, GraphIdContext } from "../page/jsonld-graph.js";
+
 // Capability normalization (legacy → canonical alias layer)
 export {
 	CAPABILITY_RENAMES,

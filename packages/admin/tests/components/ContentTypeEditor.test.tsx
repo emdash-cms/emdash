@@ -1265,4 +1265,85 @@ describe("ContentTypeEditor", () => {
 				.toBeInTheDocument();
 		});
 	});
+
+	describe("SEO structured data type", () => {
+		it("saves the selected structured data schemaType in admin.seo while preserving other admin fields", async () => {
+			const onSave = vi.fn();
+			const screen = await render(
+				<ContentTypeEditor
+					{...defaultProps({
+						collection: makeCollection({
+							admin: { quickCreate: false, listColumns: ["title", "status"] },
+						}),
+						onSave,
+					})}
+				/>,
+			);
+
+			await screen.getByRole("combobox", { name: "Structured data type" }).click();
+			await screen.getByRole("option", { name: "NewsArticle" }).click();
+			await screen.getByRole("button", { name: "Save", exact: true }).last().click();
+
+			expect(onSave).toHaveBeenCalledWith(
+				expect.objectContaining({
+					admin: expect.objectContaining({
+						quickCreate: false,
+						listColumns: ["title", "status"],
+						seo: { schemaType: "NewsArticle" },
+					}),
+				}),
+			);
+		});
+
+		it("omits admin when saving an unrelated field without changing quickCreate or schemaType", async () => {
+			const onSave = vi.fn();
+			const screen = await render(
+				<ContentTypeEditor
+					{...defaultProps({
+						collection: makeCollection({
+							admin: { seo: { schemaType: "Article" } },
+						}),
+						onSave,
+					})}
+				/>,
+			);
+
+			await screen.getByLabelText("Label (Plural)").fill("Articles");
+			await screen.getByRole("button", { name: "Save", exact: true }).last().click();
+
+			expect(onSave).toHaveBeenCalledWith(
+				expect.objectContaining({
+					label: "Articles",
+					admin: undefined,
+				}),
+			);
+		});
+
+		it("clears admin.seo when structured data type is reset to default", async () => {
+			const onSave = vi.fn();
+			const screen = await render(
+				<ContentTypeEditor
+					{...defaultProps({
+						collection: makeCollection({
+							admin: { quickCreate: false, seo: { schemaType: "Article" } },
+						}),
+						onSave,
+					})}
+				/>,
+			);
+
+			await screen.getByRole("combobox", { name: "Structured data type" }).click();
+			await screen.getByRole("option", { name: "BlogPosting (default)" }).click();
+			await screen.getByRole("button", { name: "Save", exact: true }).last().click();
+
+			expect(onSave).toHaveBeenCalledWith(
+				expect.objectContaining({
+					admin: {
+						quickCreate: false,
+						seo: undefined,
+					},
+				}),
+			);
+		});
+	});
 });

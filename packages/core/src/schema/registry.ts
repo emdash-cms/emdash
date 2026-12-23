@@ -70,6 +70,7 @@ import {
 	type FieldType,
 	FIELD_TYPE_TO_COLUMN,
 	REPEATER_SUB_FIELD_TYPES,
+	isCollectionSeoSchemaType,
 	isIndexableFieldType,
 	isStoragelessField,
 	RESERVED_FIELD_SLUGS,
@@ -216,11 +217,16 @@ function parseCollectionAdmin(raw: string | null | undefined): CollectionAdminCo
 	const parsed: unknown = JSON.parse(raw);
 	if (!isRecord(parsed)) return undefined;
 	const listColumns = parsed.listColumns;
+	const seo =
+		isRecord(parsed.seo) && isCollectionSeoSchemaType(parsed.seo.schemaType)
+			? { schemaType: parsed.seo.schemaType }
+			: undefined;
 	return {
 		listColumns: Array.isArray(listColumns)
 			? listColumns.filter((value): value is string => typeof value === "string")
 			: undefined,
 		quickCreate: typeof parsed.quickCreate === "boolean" ? parsed.quickCreate : undefined,
+		...(seo ? { seo } : {}),
 	};
 }
 
@@ -1082,8 +1088,12 @@ export class SchemaRegistry {
 	/**
 	 * Update a collection
 	 */
-	async updateCollection(slug: string, input: UpdateCollectionInput): Promise<Collection> {
-		let titleFieldChanged = false;
+	async updateCollection(
+		slug: string,
+		input: UpdateCollectionInput,
+		onHeadMetadataChanged?: () => void,
+	): Promise<Collection> {
+		let headMetadataChanged = false;
 		const updated = await withTransaction(this.db, async (trx) => {
 			const existingRow = await trx
 				.selectFrom("_emdash_collections")
@@ -1154,7 +1164,12 @@ export class SchemaRegistry {
 			if (!row) {
 				throw new SchemaError("Failed to update collection", "UPDATE_FAILED");
 			}
-			titleFieldChanged = row.title_field !== existingRow.title_field;
+			const collection = this.mapCollectionRow(row);
+			headMetadataChanged =
+				row.title_field !== existingRow.title_field ||
+				row.url_pattern !== existingRow.url_pattern ||
+				row.routable !== existingRow.routable ||
+				collection.admin?.seo?.schemaType !== existing.admin?.seo?.schemaType;
 
 			// Sync FTS state when the supports array changes (e.g. search toggled on/off)
 			if (input.supports !== undefined) {
@@ -1165,10 +1180,12 @@ export class SchemaRegistry {
 				}
 			}
 
-			return this.mapCollectionRow(row);
+			return collection;
 		});
-		// Cached entries carry the collection's titleField, which getSeoMeta() reads.
-		if (titleFieldChanged) invalidateCollectionCache(slug);
+		if (headMetadataChanged) {
+			invalidateCollectionCache(slug);
+			onHeadMetadataChanged?.();
+		}
 		this.notifyTypegen();
 		return updated;
 	}

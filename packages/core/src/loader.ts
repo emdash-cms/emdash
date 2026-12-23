@@ -14,6 +14,13 @@
 import type { LiveLoader } from "astro/loaders";
 import { Kysely, type RawBuilder, sql, type Dialect, type SqlBool } from "kysely";
 
+import {
+	bylineGroupTag,
+	bylineTag,
+	bylineUserTag,
+	collectionSchemaTag,
+	translationGroupTag,
+} from "./cache/chrome-tags.js";
 import { readStagedSlug } from "./content/staged-slug.js";
 import { buildStatusCondition, isPostgres } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
@@ -25,7 +32,12 @@ import {
 import type { BylineSummary, ContentBylineCredit } from "./database/repositories/types.js";
 import { decodeCursor, encodeCursor, InvalidCursorError } from "./database/repositories/types.js";
 import { validateIdentifier } from "./database/validate.js";
-import { getI18nConfig, getLocaleCandidates, type I18nConfig } from "./i18n/config.js";
+import {
+	getI18nConfig,
+	getLocaleCandidates,
+	isI18nEnabled,
+	type I18nConfig,
+} from "./i18n/config.js";
 import {
 	canonicalLocaleColumn,
 	defaultLocaleFirst,
@@ -34,8 +46,14 @@ import {
 	localeOrder,
 } from "./i18n/query.js";
 import type { Database } from "./index.js";
+import {
+	type EntryHeadMetadata,
+	primeEntryHeadMetadata,
+	setEntryHeadMetadata,
+} from "./page/entry-head-metadata.js";
 import { primeSeoPanel } from "./page/seo-panel.js";
 import { getRequestContext } from "./request-context.js";
+import { isCollectionSeoSchemaType, type CollectionSeoSchemaType } from "./schema/types.js";
 import { setEntryTitleField } from "./seo/title-field.js";
 import { chunks, SQL_BATCH_SIZE } from "./utils/chunks.js";
 import {
@@ -168,13 +186,6 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 	const agg = (inner: RawBuilder<unknown>) =>
 		pg ? sql`coalesce(json_agg(${inner}), '[]'::json)` : sql`json_group_array(${inner})`;
 
-	// Pin the byline join order on SQLite (#1722). Taxonomy hydration uses
-	// LEFT JOINs below, whose order is already fixed by SQL semantics. SQLite
-	// honours `CROSS JOIN` ordering, forcing the byline subquery to drive from
-	// its pivot by content reference and probe by translation_group. Postgres
-	// keeps statistics and rejects `CROSS JOIN … ON`, so it stays a plain JOIN.
-	const foldJoin = pg ? sql`JOIN` : sql`CROSS JOIN`;
-
 	const defaultLocale = getI18nConfig()?.defaultLocale ?? "en";
 	const hasLocaleAliases = Object.keys(getI18nConfig()?.localeAliases ?? {}).length > 0;
 	const exactTermJoin = hasLocaleAliases
@@ -230,13 +241,15 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 				"json_build_object('roleLabel', cb.role_label, 'sortOrder', cb.sort_order, 'byline', ",
 			)
 		: sql.raw("json_object('roleLabel', cb.role_label, 'sortOrder', cb.sort_order, 'byline', ");
-	const credit = sql`${creditObj}${bylineInner})`;
+	// A missing translation still depends on the credit's group. Keep the
+	// group id in the fold without exposing a placeholder in public credits.
+	const credit = sql`CASE WHEN b.id IS NULL THEN ${obj("'missingGroup', cb.byline_id")} ELSE ${creditObj}${bylineInner}) END`;
 	// The locale match differs with locale aliases: a row's locale may be any
 	// of its configured locale's codes, so both subqueries compare canonical
 	// locales and pick one byline per match, as the query path does.
 	const credits = hasLocaleAliases
 		? sql`(SELECT ${agg(credit)} FROM ${sql.ref("_emdash_content_bylines")} AS cb
-		${foldJoin} ${sql.ref("_emdash_bylines")} AS b ON b.id = (
+		LEFT JOIN ${sql.ref("_emdash_bylines")} AS b ON b.id = (
 			SELECT candidate.id FROM _emdash_bylines AS candidate
 			WHERE candidate.translation_group = cb.byline_id
 				AND ${canonicalLocaleColumn("candidate.locale")} = ${canonicalLocaleColumn(`${outer}.locale`)}
@@ -244,7 +257,7 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 		)
 		LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id
 		WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id)`
-		: sql`(SELECT ${agg(credit)} FROM ${sql.ref("_emdash_content_bylines")} AS cb ${foldJoin} ${sql.ref("_emdash_bylines")} AS b ON b.translation_group = cb.byline_id LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id AND b.locale = ${o}.locale)`;
+		: sql`(SELECT ${agg(credit)} FROM ${sql.ref("_emdash_content_bylines")} AS cb LEFT JOIN ${sql.ref("_emdash_bylines")} AS b ON b.translation_group = cb.byline_id AND b.locale = ${o}.locale LEFT JOIN ${sql.ref("media")} AS m ON m.id = b.avatar_media_id WHERE cb.collection_slug = ${type} AND cb.content_id = ${o}.id)`;
 	// The author fallback for an entry with no explicit credit: the byline
 	// linked to its author in its locale. Without aliases `(user_id, locale)`
 	// is unique, so this is one index probe per row and matches
@@ -374,7 +387,11 @@ export function creditFromFoldedAuthorByline(raw: Record<string, unknown>): Cont
  * Stash folded hydration JSON (non-enumerable) for the query.ts fast paths.
  * SQLite returns a JSON string (parse it); Postgres returns already-parsed JSON.
  */
-function stashFolded(data: Record<string, unknown>, row: Record<string, unknown>): void {
+function stashFolded(
+	data: Record<string, unknown>,
+	row: Record<string, unknown>,
+	tags?: string[],
+): void {
 	for (const [col, sym] of [
 		["_emdash_terms", FOLDED_TERMS],
 		["_emdash_bylines", FOLDED_BYLINES],
@@ -412,7 +429,13 @@ function stashFolded(data: Record<string, unknown>, row: Record<string, unknown>
 					configurable: true,
 				});
 			}
-			value = credits;
+			value = Array.isArray(credits)
+				? credits.filter((credit) => {
+						if (!isPlainObject(credit) || typeof credit.missingGroup !== "string") return true;
+						tags?.push(bylineGroupTag(credit.missingGroup));
+						return false;
+					})
+				: credits;
 		}
 		if (!Array.isArray(value)) continue;
 		Object.defineProperty(data, sym, { value, enumerable: false, configurable: true });
@@ -433,6 +456,15 @@ function stashFolded(data: Record<string, unknown>, row: Record<string, unknown>
 	const credits = creditsFromFoldedBylines(foldedBylines);
 	data.bylines = credits;
 	data.byline = credits[0]?.byline ?? null;
+	if (!tags) return;
+	for (const { byline } of credits) tags.push(bylineTag(byline.id));
+	if (!credits.length && !row.primary_byline_id) {
+		const author = Reflect.get(data, FOLDED_AUTHOR_BYLINE);
+		if (isPlainObject(author) && typeof author.id === "string") tags.push(bylineTag(author.id));
+		else if (typeof row.author_id === "string" && typeof row.locale === "string") {
+			tags.push(bylineUserTag(row.author_id, row.locale));
+		}
+	}
 }
 
 /** Resolved SEO shape attached to `entry.data.seo`. Mirrors `ContentSeo`. */
@@ -2222,16 +2254,22 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 				const booleanFieldsSelect = foldedBooleanFieldsSelect(db, type);
 				// Keep collection-wide metadata in one result column for wide D1 collections.
 				const jsonObject = isPostgres(db) ? sql`json_build_object` : sql`json_object`;
-				const titleFieldSelect = sql`(
-					SELECT title_field FROM ${sql.ref("_emdash_collections")} WHERE slug = ${type}
-				) AS _emdash_title_field`;
+				const collectionMetaSelect = sql`(
+					SELECT ${jsonObject}(
+						'titleField', title_field,
+						'urlPattern', url_pattern,
+						'routable', routable,
+						'adminConfig', admin_config
+					)
+					FROM ${sql.ref("_emdash_collections")} WHERE slug = ${type}
+				) AS _emdash_collection_meta`;
 				const metadataSelect = sql`(
 					SELECT ${jsonObject}(
 						'bylinesExist', _emdash_bylines_exist,
 						'booleanFields', _emdash_boolean_fields,
-						'titleField', _emdash_title_field
+						'collectionMeta', _emdash_collection_meta
 					)
-					FROM (SELECT ${bylinesExistSelect}, ${booleanFieldsSelect}, ${titleFieldSelect}) AS metadata
+					FROM (SELECT ${bylinesExistSelect}, ${booleanFieldsSelect}, ${collectionMetaSelect}) AS metadata
 				) AS _emdash_entry_metadata`;
 				const slugVisibility = filter?.publishedOnly ? sql`AND c.status = ${"published"}` : sql``;
 				const result = locale
@@ -2262,10 +2300,58 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					typeof rawMetadata === "string" ? JSON.parse(rawMetadata) : rawMetadata;
 				delete row._emdash_entry_metadata;
 				let titleField: string | undefined;
+				let urlPattern: string | null = null;
+				let routable = true;
+				let schemaType: CollectionSeoSchemaType | undefined;
 				if (isPlainObject(metadata)) {
 					row._emdash_bylines_exist = metadata.bylinesExist;
 					row[BOOLEAN_FIELDS_FOLDED_COLUMN] = metadata.booleanFields;
-					if (typeof metadata.titleField === "string") titleField = metadata.titleField;
+					let rawColMeta: unknown = metadata.collectionMeta;
+					if (typeof rawColMeta === "string") {
+						try {
+							rawColMeta = JSON.parse(rawColMeta);
+						} catch {
+							rawColMeta = null;
+						}
+					}
+					if (isPlainObject(rawColMeta)) {
+						if (typeof rawColMeta.titleField === "string") titleField = rawColMeta.titleField;
+						if (typeof rawColMeta.urlPattern === "string") urlPattern = rawColMeta.urlPattern;
+						if (rawColMeta.routable !== undefined && rawColMeta.routable !== null) {
+							routable = rawColMeta.routable !== 0 && rawColMeta.routable !== false;
+						}
+						let rawAdminConfig: unknown = rawColMeta.adminConfig;
+						if (typeof rawAdminConfig === "string") {
+							try {
+								rawAdminConfig = JSON.parse(rawAdminConfig);
+							} catch {
+								rawAdminConfig = null;
+							}
+						}
+						if (
+							isPlainObject(rawAdminConfig) &&
+							isPlainObject(rawAdminConfig.seo) &&
+							isCollectionSeoSchemaType(rawAdminConfig.seo.schemaType)
+						) {
+							schemaType = rawAdminConfig.seo.schemaType;
+						}
+					}
+				}
+
+				const rowId = rowStr(row, "id");
+				const headMetadata: EntryHeadMetadata = {
+					collection: type,
+					id: rowId,
+					slug: typeof row.slug === "string" && row.slug ? row.slug : null,
+					status: rowStr(row, "status", "draft"),
+					publishedAt: typeof row.published_at === "string" ? row.published_at : null,
+					locale: rowStr(row, "locale", "en"),
+					urlPattern,
+					routable,
+					...(schemaType ? { schemaType } : {}),
+				};
+				if (rowId) {
+					primeEntryHeadMetadata(type, rowId, headMetadata);
 				}
 
 				// Expand the folded SEO JSON column onto SEO_COLUMN_ALIASES so
@@ -2274,6 +2360,10 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 				expandFoldedSeo(row);
 
 				const entryId = entryIdForRow(row);
+				const tags = [rowId, collectionSchemaTag(type)];
+				if (isI18nEnabled()) {
+					tags.push(translationGroupTag(type, rowStr(row, "translation_group") || rowId));
+				}
 
 				// Preview mode: override content fields with revision data,
 				// keeping system metadata from the content table row.
@@ -2301,8 +2391,10 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 							// valid for the entry regardless of the revision shown.
 							primeSeoPanel(type, rowStr(row, "id"), revSeo);
 						}
-						stashFolded(revEntry.data, row);
+						stashFolded(revEntry.data, row, tags);
 						if (titleField) setEntryTitleField(revEntry.data, titleField);
+						setEntryHeadMetadata(revEntry.data, headMetadata);
+						revEntry.cacheHint.tags = tags;
 						return revEntry;
 					}
 				}
@@ -2317,16 +2409,15 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					// page.content.id.
 					primeSeoPanel(type, rowStr(row, "id"), entrySeo);
 				}
-				stashFolded(entryData, row);
+				stashFolded(entryData, row, tags);
 				if (titleField) setEntryTitleField(entryData, titleField);
+				setEntryHeadMetadata(entryData, headMetadata);
 				return {
 					id: entryId,
 					slug: rowStr(row, "slug"),
 					status: rowStr(row, "status", "draft"),
 					data: entryData,
-					cacheHint: {
-						tags: [rowStr(row, "id")],
-					},
+					cacheHint: { tags },
 				};
 			} catch (error) {
 				// Handle missing table gracefully - return undefined (not found).

@@ -126,6 +126,23 @@ const settingsCache: SiteSettingsCache =
 		return c;
 	})();
 
+/** Read already-loaded site settings without triggering a database query. @internal */
+export async function peekLoadedSiteSettings(): Promise<Partial<SiteSettings> | null> {
+	const cached = peekRequestCache<Partial<SiteSettings>>("siteSettings");
+	if (cached) {
+		const data = await cached;
+		const snapshot = await peekRequestCache<CachedSiteSettings>("siteSettingsSnapshot");
+		if (snapshot) getRequestContext()?.siteSettings?.onRead(snapshot.version);
+		return data;
+	}
+	const ctx = getRequestContext();
+	if (ctx?.routeCacheFill || ctx?.dbIsIsolated) return null;
+	const snapshot = ctx?.siteSettings?.snapshot ?? settingsCache.snapshot;
+	if (!snapshot) return null;
+	ctx?.siteSettings?.onRead(snapshot.version);
+	return withPublicMediaUrls(snapshot.data);
+}
+
 /** Capture the resolved snapshot before route-cache headers are finalized. @internal */
 export function peekSiteSettingsSnapshot(): CachedSiteSettings | null {
 	return settingsCache.snapshot;
@@ -449,6 +466,7 @@ async function loadSiteSettingsSnapshot(
 	const settings: Record<string, unknown> = {};
 
 	for (const [key, value] of allOptions) {
+		if (key === "site:indexnow") continue;
 		const settingKey = key.replace(SETTINGS_PREFIX, "");
 		settings[settingKey] = value.value;
 	}

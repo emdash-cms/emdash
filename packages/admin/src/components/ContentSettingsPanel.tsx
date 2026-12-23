@@ -47,6 +47,7 @@ import {
 	type ContentEditorDraft,
 	useVisibleContentEditorPanels,
 } from "../lib/content-editor-panels.js";
+import { canPublishEntry } from "../lib/content-permissions.js";
 import {
 	getContentPublishingState,
 	type ContentPublishingState,
@@ -74,6 +75,7 @@ import type { GalleryAttributes } from "./editor/GalleryNode";
 import { ImageDetailPanel } from "./editor/ImageDetailPanel";
 import type { ImageAttributes } from "./editor/ImageDetailPanel";
 import { HelpTooltip } from "./FieldHelpLabel.js";
+import { SubmitIndexNow } from "./IndexNow.js";
 import type { BlockSidebarPanel } from "./PortableTextEditor";
 import { FieldPresence } from "./presence/FieldPresence.js";
 import { PublicationDateDialog } from "./PublishingDateTimeEditor.js";
@@ -1301,6 +1303,12 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 								}
 								textBridge={seoTextBridge}
 							/>
+							{item?.status === "published" &&
+								!item.seo?.noIndex &&
+								currentUser &&
+								canPublishEntry(currentUser, { authorId: item.authorId ?? null }) && (
+									<SubmitIndexNow key={item.id} collection={collection} id={item.id} />
+								)}
 						</div>
 					</ContentSettingsSection>
 				)}

@@ -1,7 +1,10 @@
 ---
 import { getMenuWithCacheHint, getSiteSettingsWithCacheHint } from "emdash";
 import { EmDashBodyEnd, EmDashBodyStart, EmDashHead } from "emdash/ui";
-import { createPublicPageContext } from "emdash/page";
+import {
+	createPublicPageContext,
+	type PublicPageAuthorInput,
+} from "emdash/page";
 import { Font } from "astro:assets";
 import { getSocialLinks } from "../utils/social";
 import "../styles/tokens.css";
@@ -15,7 +18,10 @@ interface Props {
 	image?: string | null;
 	canonical?: string | null;
 	robots?: string | null;
-	type?: "website" | "article";
+	type?: "website" | "article" | "archive";
+	authors?: PublicPageAuthorInput[];
+	articleMeta?: { publishedTime: string | null; modifiedTime: string };
+	canonicalQueryParams?: string[];
 	content?: { collection: string; id: string; slug?: string | null };
 }
 
@@ -27,6 +33,8 @@ const {
 	canonical,
 	robots,
 	type = "website",
+	authors,
+	canonicalQueryParams,
 	content,
 } = Astro.props;
 const [settingsResult, menuResult, footerMenuResult] = await Promise.all([
@@ -54,8 +62,6 @@ const fullTitle = !title
 		? title
 		: `${title} ${separator} ${siteTitle}`;
 const siteLogo = settings?.logo?.url ? settings.logo : null;
-const canonicalUrl =
-	canonical ?? new URL(Astro.url.pathname, Astro.url.origin).href;
 
 const pageCtx = createPublicPageContext({
 	Astro,
@@ -64,10 +70,13 @@ const pageCtx = createPublicPageContext({
 	title: fullTitle,
 	pageTitle: pageTitle ?? title ?? siteTitle,
 	description: description || settings?.tagline || undefined,
-	canonical: canonicalUrl,
+	canonical,
+	canonicalQueryParams,
 	image,
 	content,
 	seo: { ogImage: image, robots },
+	authors,
+	articleMeta: Astro.props.articleMeta,
 	siteName: siteTitle,
 });
 

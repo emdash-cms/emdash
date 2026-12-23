@@ -84,6 +84,7 @@ import {
 	runWithContext,
 } from "../request-context.js";
 import type { PublishedRef } from "../scheduled-publish.js";
+import { batchIndexNow, keyResponse } from "../seo/indexnow-runtime.js";
 import { parseCollectionSitemapName } from "../seo/sitemap-name.js";
 import { EmDashStorageError } from "../storage/types.js";
 import { isMissingTableError } from "../utils/db-errors.js";
@@ -607,6 +608,7 @@ function pushMetricsTimings(
 }
 
 /** Public routes that require the runtime (sitemap, robots.txt, etc.) */
+const keyPath = /^\/[a-f0-9]{32}\.txt$/;
 const PUBLIC_RUNTIME_ROUTES = new Set(["/sitemap.xml", "/robots.txt"]);
 const SITEMAP_COLLECTION_RE = /^\/sitemap-([^/]+)\.xml$/;
 
@@ -821,7 +823,9 @@ function getPublicPageSignals(context: APIContext) {
 		publicPath,
 		isEmDashRoute: publicPath.startsWith("/_emdash"),
 		isPublicRuntimeRoute:
-			PUBLIC_RUNTIME_ROUTES.has(publicPath) || isCollectionSitemapPath(publicPath),
+			keyPath.test(url.pathname) ||
+			PUBLIC_RUNTIME_ROUTES.has(publicPath) ||
+			isCollectionSitemapPath(publicPath),
 		hasEditCookie: !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true",
 		hasPreviewToken: url.searchParams.has("_preview"),
 		hasSessionCookie: !context.isPrerendered && cookies.get(sessionCookieName()) !== undefined,
@@ -1418,7 +1422,18 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					}
 				}
 				const t0 = performance.now();
-				const response = await next();
+				if (
+					keyPath.test(url.pathname) &&
+					(context.request.method === "GET" || context.request.method === "HEAD") &&
+					locals.emdash?.db
+				) {
+					const key = await keyResponse(locals.emdash.db, url.pathname);
+					if (key) return finalizeResponse(key);
+				}
+				const response =
+					locals.emdash?.db && context.request.method !== "GET" && context.request.method !== "HEAD"
+						? await batchIndexNow(locals.emdash.db, next)
+						: await next();
 				timings.push({ name: "render", dur: performance.now() - t0, desc: "Page render" });
 				timings.push({ name: "mw", dur: performance.now() - mwStart, desc: "Total middleware" });
 				pushMetricsTimings(timings, metrics);
@@ -1471,7 +1486,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const response = withResponseBaseline(
 			context,
 			await runWithContext(
-				{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
+				{
+					editMode: false,
+					queryRecorder,
+					metrics,
+					hostWaitUntil: () => localsWaitUntil(locals),
+					invalidateContentCache:
+						!context.isPrerendered && context.cache?.enabled
+							? (tags) => context.cache.invalidate({ tags })
+							: undefined,
+				},
 				run,
 			),
 		);

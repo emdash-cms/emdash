@@ -61,6 +61,7 @@ import type {
 import type { EmDashManifest } from "./astro/types.js";
 import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
+import { contentUpdateTags } from "./cache/route-cache.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
@@ -360,6 +361,7 @@ import { getRequestContext } from "./request-context.js";
 import { notifyRoom } from "./rooms/notifications.js";
 import { roomId, RoomSaveError, type EntryRef, type RuntimeRoomHost } from "./rooms/types.js";
 import {
+	scheduledCacheInvalidator,
 	sweepScheduledContent,
 	type PublishedRef,
 	type ScheduledSweepResult,
@@ -367,6 +369,7 @@ import {
 import { normalizeBlocksData, resolveBlockTypes } from "./schema/block-values.js";
 import { SchemaError, SchemaRegistry } from "./schema/registry.js";
 import { FTSManager } from "./search/fts-manager.js";
+import { batchIndexNow, beforeIndexNow, notifyIndexNow } from "./seo/indexnow-runtime.js";
 import { invalidateSiteSettingsCache } from "./settings/index.js";
 import type { Storage } from "./storage/types.js";
 import { assertSiteWriteAllowed } from "./transfer/fence.js";
@@ -1242,21 +1245,18 @@ export class EmDashRuntime {
 	): Promise<ScheduledSweepResult> {
 		const recordWrite = await assertSiteWriteAllowed(this.db);
 		const invalidate = this.pluginContentCacheInvalidator;
-		const result = await sweepScheduledContent(this.db, {
-			publish: (collection, id, options) =>
-				this.handleContentPublish(collection, id, {
-					...options,
-					origin: { source: "scheduler" },
-				}),
-			onPublished:
-				onPublished ??
-				(invalidate
-					? (refs) =>
-							invalidate([...new Set(refs.flatMap(({ collection, id }) => [collection, id]))])
-					: undefined),
-			currentTime,
-			upcomingUntil,
-		});
+		const result = await batchIndexNow(this.db, () =>
+			sweepScheduledContent(this.db, {
+				publish: (collection, id, options) =>
+					this.handleContentPublish(collection, id, {
+						...options,
+						origin: { source: "scheduler" },
+					}),
+				onPublished: onPublished ?? scheduledCacheInvalidator(invalidate),
+				currentTime,
+				upcomingUntil,
+			}),
+		);
 		if (result.published.length > 0) await recordWrite();
 		return result;
 	}
@@ -1348,7 +1348,11 @@ export class EmDashRuntime {
 		const [processed, { published }] = await Promise.all([
 			this.runCronTick(),
 			this.runScheduledMaintenanceTick(
-				{ onPublished: options.onPublished, upcomingUntil },
+				{
+					onPublished:
+						options.onPublished ?? scheduledCacheInvalidator(options.invalidateContentCache),
+					upcomingUntil,
+				},
 				currentTime,
 			),
 		]);
@@ -2707,17 +2711,15 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			const siteUrl = resolveSiteOrigin({
-				config: deps.config,
-				siteUrlSetting: siteOpts.get("site:url"),
-				setupUrl: siteOpts.get("emdash:site_url"),
-			});
+			const origins = { config: deps.config, setupUrl: siteOpts.get("emdash:site_url") };
+			const siteUrl = resolveSiteOrigin({ ...origins, siteUrlSetting: siteOpts.get("site:url") });
 			const locale = siteOpts.get("emdash:locale");
 			const repairVersion = siteOpts.get(LOCALE_CASING_REPAIR_OPTION);
 			return {
 				siteInfo: {
 					siteName: deps.siteInfo?.name ?? siteTitle,
 					siteUrl: deps.siteInfo?.url ?? siteUrl,
+					publicSiteUrl: deps.siteInfo?.url ?? resolveSiteOrigin(origins) ?? "",
 					locale: deps.siteInfo?.locale ?? (typeof locale === "string" ? locale : undefined),
 					// trailingSlash is a build-time Astro routing decision, not a
 					// user-editable setting, so it comes from the Astro config
@@ -4710,6 +4712,8 @@ export class EmDashRuntime {
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.item.id]);
 		}
 
+		if (result.success && result.data.item.status === "published")
+			notifyIndexNow(this.db, { collection, id: result.data.item.id });
 		// Run afterSave hooks (fire-and-forget)
 		if (!options.skipSaveHooks && result.success && result.data) {
 			this.runAfterSaveHooks(
@@ -5248,6 +5252,13 @@ export class EmDashRuntime {
 			([key, value]) => value !== undefined && !DRAFT_ONLY_UPDATE_KEYS.has(key),
 		);
 
+		const previousUrl =
+			!usesDraftRevisions &&
+			resolvedItem?.status === "published" &&
+			bodyWithoutRev.slug !== undefined &&
+			bodyWithoutRev.slug !== resolvedItem.slug
+				? await beforeIndexNow(this.db, collection, resolvedId)
+				: null;
 		// Update the content table:
 		// - If collection uses draft revisions: only update metadata (no data fields, no slug)
 		// - Otherwise: update everything as before
@@ -5285,6 +5296,8 @@ export class EmDashRuntime {
 					liveMetaTouched,
 				);
 
+		if (result.success && liveContentChanged && result.data.item.status === "published")
+			notifyIndexNow(this.db, { collection, id: resolvedId, previous: previousUrl });
 		// Hydrate draft data BEFORE firing afterSave hooks so the hook sees
 		// the same effective data the response surfaces — for revision-
 		// supporting collections, that's the just-saved draft, not the live
@@ -5330,7 +5343,11 @@ export class EmDashRuntime {
 			if (stagedWrite && !liveMetaTouched) {
 				return { ...hydrated, liveContentChanged, saved: stagedWrite };
 			}
-			return { ...hydrated, liveContentChanged };
+			const liveSlugChanged =
+				!usesDraftRevisions &&
+				bodyWithoutRev.slug !== undefined &&
+				bodyWithoutRev.slug !== resolvedItem?.slug;
+			return { ...hydrated, liveContentChanged, liveSlugChanged };
 		}
 		return hydrated;
 	}
@@ -5368,6 +5385,7 @@ export class EmDashRuntime {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 
 		// Delete the content
+		const previousUrl = await beforeIndexNow(this.db, collection, id, !options.exactId);
 		const result = await handleContentDelete(this.db, collection, id, {
 			exactId: options.exactId === true,
 		});
@@ -5376,6 +5394,13 @@ export class EmDashRuntime {
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.id]);
 		}
 
+		if (result.success)
+			notifyIndexNow(this.db, {
+				collection,
+				id: result.data.id,
+				previous: previousUrl,
+				remove: true,
+			});
 		// Run afterDelete hooks (deferred past the response via after())
 		if (!options.skipHooks && !options.skipAfterDelete && result.success) {
 			this.runAfterDeleteHooks(id, collection, false, options.actor);
@@ -5393,6 +5418,11 @@ export class EmDashRuntime {
 		currentRuntime: () => EmDashRuntime | null = requireRuntime,
 	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
 		const contentActions: ContentActionCallbacks = {
+			invalidateContentCache: async (tags) =>
+				(
+					getRequestContext()?.invalidateContentCache ??
+					currentRuntime()?.pluginContentCacheInvalidator
+				)?.(tags),
 			begin: (pluginId, invocationId, invalidateContentCache, hookName) =>
 				requireRuntime().beginPluginInvocation(
 					pluginId,
@@ -5502,15 +5532,14 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Whether a sandboxed plugin's write target exists by ID. Plugin writes
-	 * address entries by ID only, never by slug. A missing collection counts
-	 * as present so the write reports it the way the REST API does.
+	 * Plugin writes address entries by ID only. Return null for a missing entry
+	 * and undefined for a missing collection so the REST handler reports it.
 	 */
-	private async pluginWriteTargetExists(collection: string, id: string): Promise<boolean> {
+	private async pluginWriteTarget(collection: string, id: string) {
 		try {
-			return (await new ContentRepository(this.db).findById(collection, id)) !== null;
+			return await new ContentRepository(this.db).findById(collection, id);
 		} catch (error) {
-			if (isMissingTableError(error)) return true;
+			if (isMissingTableError(error)) return undefined;
 			throw error;
 		}
 	}
@@ -5528,7 +5557,7 @@ export class EmDashRuntime {
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
 		refusePluginStatusWrite(input);
-		if (!(await this.pluginWriteTargetExists(collection, id))) {
+		if ((await this.pluginWriteTarget(collection, id)) === null) {
 			throw Object.assign(new Error(`Content item not found: ${id}`), {
 				name: "NOT_FOUND",
 				code: "NOT_FOUND",
@@ -5550,6 +5579,13 @@ export class EmDashRuntime {
 				code: result.error.code,
 			});
 		}
+		if (slug !== undefined && result.liveContentChanged) {
+			await this.invalidatePluginContent(
+				collection,
+				id,
+				contentUpdateTags(collection, id, result.data),
+			);
+		}
 		return result.data.item;
 	}
 
@@ -5567,12 +5603,24 @@ export class EmDashRuntime {
 		id: string,
 		invocationId?: string,
 	): Promise<boolean> {
-		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const item = await this.pluginWriteTarget(collection, id);
+		if (item === null) return false;
+		const invalidator = invocationId
+			? this.pluginInvocationCacheInvalidators.get(this.pluginInvocationKey(pluginId, invocationId))
+			: undefined;
 		const skipHooks = isContentDeleteHook(this.pluginInvocationHook(pluginId, invocationId));
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
 			this.trashEntry(collection, id, { skipHooks, skipAfterDelete: true, exactId: true }),
 		);
-		if (result.success) return true;
+		if (result.success) {
+			await this.invalidatePluginContent(
+				collection,
+				id,
+				contentUpdateTags(collection, id, { item }),
+				invalidator,
+			);
+			return true;
+		}
 		if (result.error.code === "NOT_FOUND") return false;
 		throw Object.assign(new Error(result.error.message), {
 			name: result.error.code,
@@ -5606,6 +5654,8 @@ export class EmDashRuntime {
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.item.id]);
 		}
 
+		if (result.success && result.data.item.status === "published")
+			notifyIndexNow(this.db, { collection, id: result.data.item.id });
 		// Run afterRestore hooks (fire-and-forget)
 		if (result.success) {
 			this.runAfterRestoreHooks(
@@ -5664,6 +5714,26 @@ export class EmDashRuntime {
 		return { item: toPluginContentItem(result.data.item), _rev: result.data._rev };
 	}
 
+	private async invalidatePluginContent(
+		collection: string,
+		id: string,
+		tags: string[],
+		invalidateContentCache?: PluginContentCacheInvalidator,
+	): Promise<void> {
+		const invalidator =
+			invalidateContentCache ??
+			getRequestContext()?.invalidateContentCache ??
+			this.pluginContentCacheInvalidator;
+		try {
+			await invalidator?.(tags);
+		} catch (error) {
+			console.error(
+				`[plugin-content-action] Cache invalidation failed for ${collection}/${id}:`,
+				error,
+			);
+		}
+	}
+
 	private async runPluginContentAction<T>(
 		pluginId: string,
 		action: string,
@@ -5709,18 +5779,14 @@ export class EmDashRuntime {
 		try {
 			const result = await fn(resolvedId);
 			await recordWrite();
-			const invalidator =
-				invalidateContentCache ?? invocationInvalidator ?? this.pluginContentCacheInvalidator;
-			if (invalidator) {
-				try {
-					await invalidator([collection, resolvedId]);
-				} catch (error) {
-					console.error(
-						`[plugin-content-action] Cache invalidation failed for ${collection}/${resolvedId}:`,
-						error,
-					);
-				}
-			}
+			await this.invalidatePluginContent(
+				collection,
+				resolvedId,
+				action === "schedule" || action === "unschedule"
+					? [collection, resolvedId]
+					: contentUpdateTags(collection, resolvedId, { item }),
+				invalidateContentCache ?? invocationInvalidator,
+			);
 			return result;
 		} finally {
 			this.releasePluginContentAction(key);
@@ -6187,6 +6253,7 @@ export class EmDashRuntime {
 			pluginInvocationId: _pluginInvocationId,
 			...handlerOptions
 		} = options;
+		const previousUrl = await beforeIndexNow(this.db, collection, id, true);
 		const result = await handleContentPublish(this.db, collection, id, {
 			...handlerOptions,
 			_rev: policy.revision,
@@ -6213,6 +6280,13 @@ export class EmDashRuntime {
 			]);
 		}
 
+		if (result.success)
+			notifyIndexNow(this.db, {
+				collection,
+				id: result.data.item.id,
+				previous: previousUrl,
+				remove: false,
+			});
 		// Run afterPublish hooks (fire-and-forget)
 		if (result.success && result.data) {
 			this.runAfterPublishHooks(
@@ -6251,6 +6325,7 @@ export class EmDashRuntime {
 			"CONTENT_UNPUBLISH_ERROR",
 		);
 		if (!policy.allowed) return { success: false as const, error: policy.error };
+		const previousUrl = await beforeIndexNow(this.db, collection, id, true);
 		const result = await handleContentUnpublish(this.db, collection, id, {
 			_rev: policy.revision,
 		});
@@ -6258,6 +6333,13 @@ export class EmDashRuntime {
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.item.id]);
 		}
 
+		if (result.success)
+			notifyIndexNow(this.db, {
+				collection,
+				id: result.data.item.id,
+				previous: previousUrl,
+				remove: true,
+			});
 		// Run afterUnpublish hooks (deferred past the response via after())
 		if (result.success && result.data) {
 			this.runAfterUnpublishHooks(
@@ -7449,6 +7531,7 @@ export class EmDashRuntime {
 		if (!actions || !invalidateContentCache) return actions;
 		return {
 			...actions,
+			invalidateContentCache,
 			begin: (pluginId, invocationId, invocationInvalidator, hookName) =>
 				actions.begin?.(
 					pluginId,
