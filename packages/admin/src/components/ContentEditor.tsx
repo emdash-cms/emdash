@@ -2861,6 +2861,18 @@ export function ContentEditor({
 		() => (onUnschedule ? runScheduleChange((payload) => onUnschedule(payload)) : undefined),
 		[onUnschedule, runScheduleChange],
 	);
+	const handleUnscheduleFromDialog = React.useCallback(async () => {
+		let sent = false;
+		try {
+			await runScheduleChange((payload) => {
+				sent = true;
+				return onUnschedule?.(payload);
+			});
+		} catch (error) {
+			// The page says why a request failed. Only the dialog can say why none was sent.
+			if (!sent) throw error;
+		}
+	}, [onUnschedule, runScheduleChange]);
 	const handleUnpublish = React.useCallback(() => {
 		if (!onUnpublish) return;
 		const unpublish = onUnpublish;
@@ -4029,6 +4041,7 @@ export function ContentEditor({
 				isPending={isScheduling}
 				onOpenChange={setScheduleDialogOpen}
 				onSchedule={supportsScheduling && onSchedule ? handleSchedule : undefined}
+				onUnschedule={onUnschedule ? handleUnscheduleFromDialog : undefined}
 			/>
 			{pendingEditorDraftPatch?.response.patch ? (
 				<EditorDraftPatchPreview
