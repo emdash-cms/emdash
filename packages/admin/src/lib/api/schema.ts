@@ -6,7 +6,13 @@ import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 import { apiPath, withQuery } from "../../api-path.js";
-import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import {
+	API_BASE_PATH,
+	apiFetch,
+	ApiResponseError,
+	parseApiResponse,
+	throwResponseError,
+} from "./client.js";
 
 export type FieldType =
 	| "string"
@@ -408,7 +414,7 @@ export async function fetchCollection(
 	const response = await apiFetch(url);
 	if (!response.ok) {
 		if (response.status === 404) {
-			throw new Error(i18n._(msg`Collection "${slug}" not found`));
+			throw new ApiResponseError(404, "NOT_FOUND", i18n._(msg`Collection "${slug}" not found`));
 		}
 		await throwResponseError(response, i18n._(msg`Failed to fetch collection`));
 	}

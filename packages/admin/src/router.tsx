@@ -3841,6 +3841,7 @@ const contentTypesEditRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content-types/$slug",
 	component: ContentTypesEditPage,
+	remountDeps: ({ params }) => params,
 	staticData: {
 		pageTitle: msg`Edit content type`,
 		breadcrumb: { parent: "/content-types", dynamic: true },
@@ -3865,9 +3866,8 @@ function useEarlierLayoutUpdates(slug: string): boolean {
 			predicate: ({ state }) =>
 				(state.variables as LayoutUpdateInput | undefined)?.collection === slug,
 		}) > 0;
-	const [visit, setVisit] = React.useState({ slug, waiting: isUpdating });
-	const waiting = visit.slug === slug ? visit.waiting && isUpdating : isUpdating;
-	if (visit.slug !== slug || visit.waiting !== waiting) setVisit({ slug, waiting });
+	const [waiting, setWaiting] = React.useState(isUpdating);
+	if (waiting && !isUpdating) setWaiting(false);
 	return waiting;
 }
 
@@ -4047,7 +4047,8 @@ function ContentTypesEditPage() {
 		},
 	});
 
-	if (error && !collection) {
+	// A reload that fails for now keeps the page, which can hold unsaved settings.
+	if (error && (!collection || isTerminalRequestError(error))) {
 		return <ErrorScreen error={error.message} />;
 	}
 

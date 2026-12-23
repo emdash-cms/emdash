@@ -85,8 +85,8 @@ const failure = (status: number, message: string) =>
 	json(status, { success: false, error: { code: "TEST", message } });
 
 /**
- * A server with one collection. Layout updates wait until the test accepts or refuses them, and
- * collection reads fail while `down` is set.
+ * A server with a Posts and a Pages collection. Layout updates to Posts wait until the test accepts
+ * or refuses them. Reading Posts fails while `down` is set, and finds nothing once it's `deleted`.
  */
 function fakeServer() {
 	let editorLayout: CollectionEditorLayout = {};
@@ -97,6 +97,7 @@ function fakeServer() {
 	});
 	const server = {
 		down: false,
+		deleted: false,
 		layout: () => resolved,
 		updates: [] as {
 			accept: () => void;
@@ -115,7 +116,8 @@ function fakeServer() {
 		}
 		if (url.includes("/schema/collections/posts")) {
 			if (init?.method === "PUT") {
-				const update = (JSON.parse(String(init.body)) as { editorLayout: CollectionEditorLayout })
+				if (typeof init.body !== "string") throw new Error("Expected a JSON body");
+				const update = (JSON.parse(init.body) as { editorLayout: CollectionEditorLayout })
 					.editorLayout;
 				return new Promise<Response>((resolve) => {
 					server.updates.push({
@@ -130,7 +132,14 @@ function fakeServer() {
 				});
 			}
 			if (server.down) return failure(503, "Server unavailable");
+			if (server.deleted) return failure(404, "Collection not found");
 			return json(200, { data: { item: { ...item(), fields: FIELDS } } });
+		}
+		if (url.includes("/schema/collections/pages")) {
+			const pages = { ...COLLECTION, id: "col-2", slug: "pages", label: "Pages" };
+			return json(200, {
+				data: { item: { ...pages, resolvedEditorLayout: resolvedLayout({}), fields: FIELDS } },
+			});
 		}
 		return json(200, { data: { items: [], taxonomies: [], collections: [] } });
 	}) as typeof fetch;
@@ -211,6 +220,18 @@ describe("saving an editor layout from Content Types", () => {
 		await expect.element(singular).toHaveValue("Article");
 	});
 
+	it("shows that the content type is gone when a change fails because someone deleted it", async () => {
+		const server = fakeServer();
+		await openPosts();
+		await moveToPanel("SKU");
+		await vi.waitFor(() => expect(server.updates).toHaveLength(1));
+		server.deleted = true;
+		server.updates[0]!.refuse(404, "Collection not found");
+
+		await expect.element(page.getByText('Collection "posts" not found')).toBeInTheDocument();
+		await expect.element(page.getByRole("button", { name: "Show SKU in" })).not.toBeInTheDocument();
+	});
+
 	it("reports a server that doesn't support editor layouts instead of showing the change as saved", async () => {
 		const server = fakeServer();
 		await openPosts();
@@ -253,5 +274,23 @@ describe("saving an editor layout from Content Types", () => {
 
 		await vi.waitFor(() => expect(areaFields("panel")).toEqual(["sku", "client"]));
 		expect(server.layout().page).toEqual(["content"]);
+	});
+
+	it("waits for them too after going straight to another content type and back", async () => {
+		const server = fakeServer();
+		const router = await openPosts();
+		await moveToPanel("SKU");
+		await vi.waitFor(() => expect(server.updates).toHaveLength(1));
+
+		await router.navigate({ to: "/content-types/$slug", params: { slug: "pages" } });
+		await expect
+			.element(page.getByRole("heading", { name: "Pages", level: 1 }))
+			.toBeInTheDocument();
+		await expect.element(page.getByLabelText("Label (Plural)")).toHaveValue("Pages");
+		await router.navigate({ to: "/content-types/$slug", params: { slug: "posts" } });
+		await expect.element(page.getByText("Loading configuration...")).toBeInTheDocument();
+
+		server.updates[0]!.accept();
+		await vi.waitFor(() => expect(areaFields("panel")).toEqual(["sku"]));
 	});
 });
