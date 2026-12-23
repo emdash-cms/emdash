@@ -63,7 +63,7 @@ describe("a row of chips", () => {
 			"an automatic value",
 			{
 				tokens: [],
-				locked: [{ id: "long", label: "A name too long for any row", note: "Automatic" }],
+				automatic: [{ id: "long", label: "A name too long for any row", note: "Automatic" }],
 			},
 		],
 	] satisfies [string, Partial<TokenFieldProps>][])(

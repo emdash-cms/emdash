@@ -937,6 +937,7 @@ describe("ContentEditPage publish and autosave ordering", () => {
 				),
 			).toHaveLength(1);
 		});
+		await vi.waitFor(() => expect(dialog.query()).toBeNull());
 
 		fireEvent.click(screen.getByRole("button", { name: "Remove schedule" }).element());
 		await vi.waitFor(() => {
