@@ -4,6 +4,11 @@ import { ulid } from "ulidx";
 import { isPostgres, tableExists } from "../../database/dialect-helpers.js";
 import type { Database, MediaUsageActivationTable } from "../../database/types.js";
 import {
+	clearRequestCacheEntry,
+	scopedRequestCacheKey,
+	setRequestCacheEntry,
+} from "../../request-cache.js";
+import {
 	installMediaUsageCaptureTriggers,
 	verifyMediaUsageCaptureTriggers,
 } from "./capture-triggers.js";
@@ -11,6 +16,21 @@ import {
 const ACTIVATION_KEY = "incremental_capture";
 const ACTIVATION_ERROR_CODE = "MEDIA_USAGE_ACTIVATION_FAILED";
 export const MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION = 1;
+
+export function getIncrementalCaptureActiveCacheKey(db: Kysely<Database>): string {
+	return scopedRequestCacheKey(db, "mediaUsage:incrementalCaptureActive");
+}
+
+export function seedIncrementalCaptureActive(db: Kysely<Database>, active: boolean): void {
+	const key = getIncrementalCaptureActiveCacheKey(db);
+	// Another request can finish activation between the write fence and the write.
+	if (active) setRequestCacheEntry(key, true);
+	else clearRequestCacheEntry(key);
+}
+
+export function invalidateIncrementalCaptureActive(db: Kysely<Database>): void {
+	clearRequestCacheEntry(getIncrementalCaptureActiveCacheKey(db));
+}
 
 export class MediaUsageActivationVersionMismatchError extends Error {}
 
@@ -473,7 +493,9 @@ async function claimActivation(
 				]),
 			);
 	}
-	return (await claim.returningAll().executeTakeFirst()) ?? null;
+	const claimed = await claim.returningAll().executeTakeFirst();
+	if (claimed) invalidateIncrementalCaptureActive(db);
+	return claimed ?? null;
 }
 
 async function activationClaimLoss(
@@ -707,7 +729,9 @@ async function finalizeActivation(
 			)`,
 		)
 		.executeTakeFirst();
-	return Number(result.numUpdatedRows ?? 0) > 0;
+	const updated = Number(result.numUpdatedRows ?? 0) > 0;
+	if (updated) invalidateIncrementalCaptureActive(db);
+	return updated;
 }
 
 async function recordActivationFailure(db: Kysely<Database>, leaseToken: string): Promise<void> {
@@ -724,6 +748,7 @@ async function recordActivationFailure(db: Kysely<Database>, leaseToken: string)
 		.where("runtime_generation", "=", MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION)
 		.where("lease_token", "=", leaseToken)
 		.execute();
+	invalidateIncrementalCaptureActive(db);
 }
 
 function activeActivationLease(db: Kysely<Database>, leaseToken: string): RawBuilder<boolean> {

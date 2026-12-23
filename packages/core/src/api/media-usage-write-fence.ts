@@ -2,6 +2,7 @@ import type { Kysely } from "kysely";
 
 import { tableExists } from "../database/dialect-helpers.js";
 import type { Database } from "../database/types.js";
+import { seedIncrementalCaptureActive } from "../media/usage/activation.js";
 
 export interface MediaUsageActivationWriteFenceError {
 	code: "MEDIA_USAGE_ACTIVATION_IN_PROGRESS" | "MEDIA_USAGE_ACTIVATION_CHECK_FAILED";
@@ -31,6 +32,7 @@ export async function findMediaUsageActivationWriteFenceError(
 				status: 503,
 			};
 		}
+		seedIncrementalCaptureActive(db, row?.state === "active");
 	} catch (error) {
 		console.error("[media-usage] Failed to check the activation write fence:", error);
 		return {

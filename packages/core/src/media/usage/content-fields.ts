@@ -66,7 +66,7 @@ export class MediaUsageFieldDiscoveryError extends Error {
 	}
 }
 
-interface FieldDiscoveryRow {
+export interface ContentMediaUsageFieldRow {
 	slug: string;
 	type: string;
 	validation: string | null;
@@ -76,6 +76,46 @@ const DISPLAY_FIELD_SLUGS = ["title", "name"] as const;
 const SUPPORTED_TOP_LEVEL_TYPES = ["file", "image", "portableText", "string", "url"] as const;
 
 type SupportedTopLevelType = (typeof SUPPORTED_TOP_LEVEL_TYPES)[number];
+
+/**
+ * Verify which collection identities still exist and load their raw field rows
+ * in one LEFT JOIN query, so work processing avoids separate collection and
+ * field lookups.
+ */
+export async function loadCurrentCollectionMediaUsageFieldRows(
+	db: Kysely<Database>,
+	collectionIds: readonly string[],
+): Promise<Map<string, ContentMediaUsageFieldRow[]>> {
+	const uniqueIds = [...new Set(collectionIds)];
+	const byIdentity = new Map<string, ContentMediaUsageFieldRow[]>();
+	for (let index = 0; index < uniqueIds.length; index += 50) {
+		const batch = uniqueIds.slice(index, index + 50);
+		const rows = await db
+			.selectFrom("_emdash_collections as collection")
+			.leftJoin("_emdash_fields as field", "field.collection_id", "collection.id")
+			.select([
+				"collection.id as collection_id",
+				"collection.slug as collection_slug",
+				"field.slug as slug",
+				"field.type as type",
+				"field.validation as validation",
+			])
+			.where("collection.id", "in", batch)
+			.execute();
+		for (const row of rows) {
+			const identityKey = `${row.collection_id}\u0000${row.collection_slug}`;
+			let fields = byIdentity.get(identityKey);
+			if (!fields) {
+				fields = [];
+				byIdentity.set(identityKey, fields);
+			}
+			if (row.slug !== null && row.type !== null) {
+				fields.push({ slug: row.slug, type: row.type, validation: row.validation });
+			}
+		}
+	}
+	return byIdentity;
+}
 
 export async function loadContentMediaUsageFields(
 	db: Kysely<Database>,
@@ -90,10 +130,17 @@ export async function loadContentMediaUsageFields(
 		.select(["_emdash_fields.slug", "_emdash_fields.type", "_emdash_fields.validation"])
 		.where("_emdash_collections.slug", "=", collectionSlug);
 	if (collectionId !== undefined) query = query.where("_emdash_collections.id", "=", collectionId);
-	const rows = (await query.execute()).filter((row) => !isStoragelessFieldRow(row));
+	return buildContentMediaUsageFieldDiscovery(db, await query.execute());
+}
+
+export async function buildContentMediaUsageFieldDiscovery(
+	db: Kysely<Database>,
+	rawRows: readonly ContentMediaUsageFieldRow[],
+): Promise<ContentMediaUsageFieldDiscovery> {
+	const rows = rawRows.filter((row) => !isStoragelessFieldRow(row));
 
 	const extractionFields: ContentMediaUsageField[] = [];
-	const rowBySlug = new Map<string, FieldDiscoveryRow>();
+	const rowBySlug = new Map<string, ContentMediaUsageFieldRow>();
 	const allBlockTypes = rows.some((row) => row.type === "blocks")
 		? await new BlockTypeRegistry(db).listBlockTypes()
 		: [];
