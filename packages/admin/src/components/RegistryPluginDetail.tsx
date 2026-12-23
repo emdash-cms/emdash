@@ -13,8 +13,7 @@
  * legacy DID-based links for backward compatibility.
  */
 
-import { Badge, Button, LinkButton, Select, Tabs } from "@cloudflare/kumo";
-import type { TabsItem } from "@cloudflare/kumo";
+import { Badge, Button, LinkButton, Select } from "@cloudflare/kumo";
 import { declaredAccessToCapabilities, type DeclaredAccess } from "@emdash-cms/plugin-types";
 import { checkEnvCompatibility } from "@emdash-cms/registry-client/env";
 import { evaluateRegistryReleaseWithdrawal } from "@emdash-cms/registry-client/withdrawal";
@@ -61,6 +60,7 @@ import { formatDate } from "../lib/utils.js";
 import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";
 import { CapabilityConsentDialog } from "./CapabilityConsentDialog.js";
 import { getMutationError } from "./DialogError.js";
+import { PageTabs } from "./PageTabs.js";
 import { PublisherIdentity } from "./PublisherHandle.js";
 import { RegistryPluginIdentity } from "./RegistryPluginIdentity.js";
 
@@ -860,14 +860,10 @@ export function RegistryPluginDetail({ pluginId, config }: RegistryPluginDetailP
 			{sections.length > 0 && activePane ? (
 				<section aria-label={t`Plugin details`}>
 					{sections.length > 1 ? (
-						<Tabs
-							variant="underline"
-							value={activeSection}
-							onValueChange={(v) => setSelectedSection(v as SectionKey)}
-							tabs={sections.map((s): TabsItem => ({
-								value: s.key,
-								label: t(SECTION_LABELS[s.key]),
-							}))}
+						<PageTabs
+							value={activePane.key}
+							onValueChange={setSelectedSection}
+							tabs={sections.map((s) => ({ value: s.key, label: t(SECTION_LABELS[s.key]) }))}
 						/>
 					) : (
 						<h2 className="text-sm font-semibold text-kumo-subtle">

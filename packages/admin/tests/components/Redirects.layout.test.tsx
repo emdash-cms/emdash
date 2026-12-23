@@ -247,20 +247,11 @@ describe("Redirects loading layout", () => {
 		);
 		const notFoundTab = screen.getByRole("tab", { name: "404 Errors" });
 		await expect.element(notFoundTab).toBeInTheDocument();
-		const redirectsIcon = () =>
-			screen
-				.getByRole("tab", { name: /^Redirects/ })
-				.element()
-				.querySelector("svg")!;
+		const redirectsTab = screen.getByRole("tab", { name: /^Redirects/ });
 		const box = () => {
 			const tab = notFoundTab.element().getBoundingClientRect();
-			return [
-				tab.left,
-				tab.top,
-				tab.width,
-				tab.height,
-				redirectsIcon().getBoundingClientRect().left,
-			].map(Math.round);
+			const first = redirectsTab.element().getBoundingClientRect();
+			return [tab.left, tab.top, tab.width, tab.height, first.left, first.width].map(Math.round);
 		};
 		const loadingBox = box();
 
