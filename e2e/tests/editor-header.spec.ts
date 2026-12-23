@@ -102,6 +102,11 @@ function header(page: Page) {
 	return page.locator("[data-emdash-editor-header]");
 }
 
+/** The remove button of a topic or byline in the header, which is there as long as it's chosen. */
+function chosen(page: Page, name: string) {
+	return header(page).getByRole("button", { name: new RegExp(`^Remove ${name}`) });
+}
+
 async function savedTerms(setup: Setup, entryId = setup.entryId): Promise<string[]> {
 	const data = await setup.send(
 		"get",
@@ -136,17 +141,17 @@ test.describe("Editing in the header", () => {
 			);
 			await search.fill("Night trains");
 			await page.getByRole("option", { name: /Create .Night trains./ }).click();
-			await expect(header(page).getByText("Night trains")).toBeVisible();
+			await expect(chosen(page, "Night trains")).toBeVisible();
 			await page.keyboard.press("Escape");
 			await expect(header(page).getByRole("combobox", { name: "Add topic" })).toBeFocused();
 			await expect.poll(() => savedTerms(setup)).toEqual(["Climate", "Night trains"]);
 
-			await header(page).getByRole("button", { name: "Remove Climate" }).click();
+			await chosen(page, "Climate").click();
 			await expect.poll(() => savedTerms(setup)).toEqual(["Night trains"]);
 
 			await page.reload();
-			await expect(header(page).getByText("Night trains")).toBeVisible();
-			await expect(header(page).getByText("Climate")).toHaveCount(0);
+			await expect(chosen(page, "Night trains")).toBeVisible();
+			await expect(chosen(page, "Climate")).toHaveCount(0);
 		} finally {
 			await setup.cleanup();
 		}
@@ -163,7 +168,7 @@ test.describe("Editing in the header", () => {
 
 			await expect(panel.getByText("Transport")).toBeVisible();
 			await panel.getByRole("button", { name: "Remove Transport" }).click();
-			await expect(header(page).getByText("Transport")).toHaveCount(0);
+			await expect(chosen(page, "Transport")).toHaveCount(0);
 			await expect.poll(() => savedTerms(setup)).toEqual([]);
 		} finally {
 			await setup.cleanup();
@@ -190,12 +195,12 @@ test.describe("Editing in the header", () => {
 			await expect(page.getByRole("option", { name: "Climate" })).toBeVisible();
 			await page.keyboard.press("Enter");
 			await page.keyboard.press("Escape");
-			await expect(header(page).getByText("Climate")).toBeVisible();
+			await expect(chosen(page, "Climate")).toBeVisible();
 
 			await page.keyboard.press("ControlOrMeta+s");
 			await expect(page).toHaveURL(new RegExp(`/content/${setup.collection}/[0-9A-Z]{26}`));
 			const entryId = new URL(page.url()).pathname.split("/").at(-1)!;
-			await expect(header(page).getByText("Climate")).toBeVisible();
+			await expect(chosen(page, "Climate")).toBeVisible();
 			expect(await savedTerms(setup, entryId)).toEqual(["Climate"]);
 			const { item } = await setup.send(
 				"get",
@@ -231,7 +236,7 @@ test.describe("Editing in the header", () => {
 				await page.getByRole("option", { name: new RegExp(name) }).click();
 			}
 			await page.keyboard.press("Escape");
-			await expect(header(page).getByText(BYLINE_NAMES.second)).toBeVisible();
+			await expect(chosen(page, BYLINE_NAMES.second)).toBeVisible();
 			await page.keyboard.press("ControlOrMeta+s");
 			await expect.poll(savedOrder).toEqual([setup.bylines.first, setup.bylines.second]);
 
