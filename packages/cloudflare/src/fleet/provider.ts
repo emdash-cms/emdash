@@ -92,6 +92,8 @@ const BOX_DRAWING_PATTERN = /[\u2500-\u257f]/g;
 const D1_QUERY_TIMEOUT_MS = 30_000;
 const SECRETS_FILE_PATTERN = /^\.secrets-.+\.json$/;
 const WRANGLER_ENV_FILE = "wrangler.env";
+/** Ignores case, as Windows does in variable names. */
+const TOOL_SETTING_PATTERN = /^(?:CLOUDFLARE|CF|WRANGLER)_/i;
 
 export interface CloudflareFleetOptions {
 	/** The account the fleet's sites live in. */
@@ -941,22 +943,25 @@ class CloudflareProvider implements FleetProvider {
 			if (hasSecrets) {
 				await writeFile(secretsPath, JSON.stringify(secrets), { mode: 0o600, flag: "wx" });
 			}
-			// Wrangler deploys to the Worker that WRANGLER_CI_OVERRIDE_NAME names, and fails
-			// when it is empty. A global API key with its email would win over the token.
-			const { WRANGLER_CI_OVERRIDE_NAME: _ciWorker, ...processEnv } = this.#run.processEnv;
+			// The tools get only the Cloudflare and Wrangler variables set here: the
+			// operator's own can pick another Worker, API host or credential.
 			const env = {
-				...processEnv,
+				...Object.fromEntries(
+					Object.entries(this.#run.processEnv).filter(([name]) => !TOOL_SETTING_PATTERN.test(name)),
+				),
 				[TOKEN_ENV]: this.#token,
 				CLOUDFLARE_ACCOUNT_ID: this.#options.accountId,
-				CLOUDFLARE_API_KEY: "",
-				CLOUDFLARE_EMAIL: "",
+				WRANGLER_LOG_SANITIZE: "true",
+				WRANGLER_HIDE_BANNER: "true",
+				WRANGLER_SEND_METRICS: "false",
+				DO_NOT_TRACK: "1",
 			};
 			if (prebuilt) {
 				await this.#dependencies.runCf({
 					args,
 					projectDir,
 					cwd: secretsDir,
-					env: { ...env, CI: "1", DO_NOT_TRACK: "1" },
+					env: { ...env, CI: "1" },
 					signal: running.signal,
 				});
 			} else {
