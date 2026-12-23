@@ -1221,8 +1221,9 @@ const plugin: SandboxedPlugin = {
 					};
 				}
 				const where = isStringList(input.types) ? { type: { in: input.types } } : undefined;
+				const cursor = typeof input.cursor === "string" ? input.cursor : undefined;
 				return {
-					events: await ctx.storage.events.query({ where, limit: 100 }),
+					events: await ctx.storage.events.query({ where, limit: 100, cursor }),
 					lifecycle: await ctx.storage.lifecycle.query({ limit: 100 }),
 				};
 			},

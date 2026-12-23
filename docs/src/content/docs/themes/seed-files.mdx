@@ -300,7 +300,7 @@ Seed validation checks `editorLayout` against the collection's declared fields a
 
 Applying a seed sets `editorLayout` after the collection's fields exist. A declared `editorLayout` replaces the collection's whole layout setting, including when `onConflict: "update"` updates an existing collection. In that case, applying the seed also checks the layout against the collection's stored `titleField` and fields, and stops before changing the collection if the check fails. A seed that omits `editorLayout` leaves the setting unchanged. [`emdash export-seed`](/reference/cli/#emdash-export-seed) writes the setting without names that no longer match a field.
 
-To change the layout of a running site, send `editorLayout` to the [collection update endpoint](/reference/rest-api/#editor-layout), the `schema_update_collection` MCP tool, or [`emdash schema update`](/reference/cli/#schema-update-collection). Sending `null` as `editorLayout` returns the collection to its default layout.
+To change the layout of a running site, arrange the collection's fields under **Content Types** in the admin panel, as [Collections and fields](/concepts/collections/#editor-layout) describes. Scripts and agents can send `editorLayout` to the [collection update endpoint](/reference/rest-api/#editor-layout), the `schema_update_collection` MCP tool, or [`emdash schema update`](/reference/cli/#schema-update-collection). Sending `null` as `editorLayout` returns the collection to its default layout.
 
 ### Field properties
 
