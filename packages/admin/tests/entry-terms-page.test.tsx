@@ -69,6 +69,13 @@ function hold() {
 	return { held, release };
 }
 
+/** Whether closing or reloading the tab now would ask first. */
+function reloadIsBlocked(): boolean {
+	const event = new Event("beforeunload", { cancelable: true });
+	window.dispatchEvent(event);
+	return event.defaultPrevented;
+}
+
 /** Answers for a site whose default language is English, with one French post, `post_1`. */
 function serve({ assigned = [] as string[], taxonomies = [TAGS] } = {}) {
 	const manifest = manifestWith(taxonomies);
@@ -306,6 +313,30 @@ it("assigns a term that was still being created when the entry was saved", async
 		.toBeInTheDocument();
 });
 
+it("asks before a reload while a new entry's term is still being created, wherever the person is", async () => {
+	const { screen, router, server, assignments, openMenu, save } = await openNewPost();
+	const paris = hold();
+	server.beforeTermCreate = paris.held;
+	const input = await openMenu();
+	await input.fill("Paris");
+	await screen.getByRole("option", { name: "Create “Paris”" }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	// The saved entry opens without waiting any longer for the term.
+	await vi.waitFor(() => expect(router.state.location.pathname).toContain("/post_1"), {
+		timeout: 4000,
+	});
+	await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
+	expect(reloadIsBlocked()).toBe(true);
+
+	await router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
+	expect(reloadIsBlocked()).toBe(true);
+
+	paris.release();
+	await vi.waitFor(() => expect(assignments).toEqual([["term_paris_fr"]]));
+	await expect.poll(reloadIsBlocked).toBe(false);
+});
+
 it("assigns a term chosen while the entry was being created", async () => {
 	const { screen, server, creates, assignments, openMenu, save, opened } = await openNewPost();
 	const entry = hold();
@@ -389,11 +420,6 @@ it("opens an entry whose terms are slow without them", async () => {
 it("shows a slow save of a term, and asks before a reload that would lose it", async () => {
 	const { screen, router, server, title, removeCuisine } = await openSavedPost();
 	await expect.element(title).toBeVisible();
-	const reloadIsBlocked = () => {
-		const event = new Event("beforeunload", { cancelable: true });
-		window.dispatchEvent(event);
-		return event.defaultPrevented;
-	};
 	expect(reloadIsBlocked()).toBe(false);
 
 	const save = hold();
@@ -406,6 +432,30 @@ it("shows a slow save of a term, and asks before a reload that would lose it", a
 	await router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
 	expect(router.state.location.pathname).toMatch(/\/content\/posts$/);
 	expect(screen.getByText("Leave without saving?").query()).toBeNull();
+	expect(reloadIsBlocked()).toBe(true);
 	save.release();
 	await vi.waitFor(() => expect(server.assignments).toEqual([[]]));
+});
+
+it.each([
+	["a quick press", 0],
+	["a slow one", 400],
+])("gives the focus back to the terms when %s of Try again closes their menu", async (_, delay) => {
+	const { screen, server, removeCuisine } = await openSavedPost();
+	await expect.element(removeCuisine).toBeVisible();
+	server.refuseAssignment = true;
+	const add = screen
+		.getByRole("toolbar", { name: "Tags" })
+		.getByRole("combobox", { name: "Add tag" });
+	await add.click();
+	await screen.getByRole("option", { name: /Travel/ }).click();
+	await expect.element(screen.getByText("Couldn’t add Travel")).toBeVisible();
+	server.refuseAssignment = false;
+	await screen.getByRole("button", { name: "Try again" }).click({ delay });
+
+	await vi.waitFor(() =>
+		expect(server.assignments).toEqual([["term_cuisine_fr", "term_travel_en"]]),
+	);
+	await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+	await expect.element(add).toHaveFocus();
 });

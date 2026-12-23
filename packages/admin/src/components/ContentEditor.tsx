@@ -1915,8 +1915,7 @@ export function ContentEditor({
 		() =>
 			editsNotKeptRef.current ||
 			!room?.getSaveState().covered ||
-			currentListSavers().some((saver) => saver.unsent) ||
-			Boolean(entryTermsRef.current?.unsent()),
+			currentListSavers().some((saver) => saver.unsent),
 		[room, currentListSavers],
 	);
 	const showsTermsSaving = useDebouncedValue(termsUnsent, SHOW_SAVING_AFTER_MS) && termsUnsent;
@@ -4125,9 +4124,7 @@ export function ContentEditor({
 				/>
 			) : null}
 			<UnsavedChangesGuard
-				when={
-					isNew ? hasUnsavedNewEntry : isDirty || editsNotKept || outsideListsUnsent || termsUnsent
-				}
+				when={isNew ? hasUnsavedNewEntry : isDirty || editsNotKept || outsideListsUnsent}
 				saveBeforeLeaving={isNew ? undefined : saveBeforeLeaving}
 				isUnsaved={room ? readRoomUnsaved : undefined}
 			/>

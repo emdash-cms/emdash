@@ -1,6 +1,7 @@
 import { Toasty } from "@cloudflare/kumo";
 import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { EntryTermsProvider, useEntryTerms } from "../../src/lib/entry-terms";
 import type { TaxonomyTerm } from "../../src/lib/taxonomy-queries";
@@ -11,7 +12,7 @@ vi.mock("../../src/lib/api/client.js", async () => {
 	return { ...actual, apiFetch: vi.fn() };
 });
 
-import { apiFetch } from "../../src/lib/api/client.js";
+import { ApiResponseError, apiFetch } from "../../src/lib/api/client.js";
 
 const TAGS = {
 	id: "tax_tag",
@@ -33,7 +34,7 @@ const TERMS = ["Alpha", "Beta", "Gamma"].map((label): TaxonomyTerm => ({
 	translationGroup: null,
 }));
 
-/** The entry `post_1`, which has every term, answering as the content routes do. */
+/** Any entry, which has every term, answering as the content routes do. */
 function serve() {
 	const server = {
 		assigned: TERMS.map(({ id }) => id),
@@ -63,44 +64,71 @@ function serve() {
 	return server;
 }
 
-/** The entry's tags, each a button that removes it. */
-function Tags() {
+/** The entry's tags, each a button that removes it, and a button to change several at once. */
+function Tags({ add = [], remove = [] }: Partial<Record<"add" | "remove", string[]>>) {
 	const { chosen, change } = useEntryTerms("tag");
+	const named = (labels: string[]) => TERMS.filter(({ label }) => labels.includes(label));
 	return (
-		<ul aria-label="Tags">
-			{chosen.map((term) => (
-				<li key={term.id}>
-					<button type="button" onClick={() => change({ remove: [term.id] })}>
-						{term.label}
-					</button>
-				</li>
-			))}
-		</ul>
+		<>
+			<button
+				type="button"
+				onClick={() => change({ add: named(add), remove: named(remove).map(({ id }) => id) })}
+			>
+				Change several
+			</button>
+			<ul aria-label="Tags">
+				{chosen.map((term) => (
+					<li key={term.id}>
+						<button type="button" onClick={() => change({ remove: [term.id] })}>
+							{term.label}
+						</button>
+					</li>
+				))}
+			</ul>
+		</>
 	);
 }
 
-async function renderTags(onUnsentChange?: (unsent: boolean) => void) {
-	const screen = await render(
+async function renderTags({
+	initial = ["Alpha", "Beta", "Gamma"],
+	isLive = false,
+	onUnsentChange,
+	several,
+}: {
+	initial?: string[];
+	isLive?: boolean;
+	onUnsentChange?: (unsent: boolean) => void;
+	several?: React.ComponentProps<typeof Tags>;
+} = {}) {
+	const editor = (shownId: string, shownLive: boolean) => (
 		<Toasty>
 			<EntryTermsProvider
 				collection="posts"
-				entryId="post_1"
+				entryId={shownId}
 				canEdit
 				canManageTaxonomies
-				isLive={false}
+				isLive={shownLive}
 				onUnsentChange={onUnsentChange}
 			>
-				<Tags />
+				<Tags {...several} />
+				<input aria-label="Title" />
 			</EntryTermsProvider>
-		</Toasty>,
+		</Toasty>
 	);
+	const screen = await render(editor("post_1", isLive));
 	const tags = screen.getByRole("list", { name: "Tags" });
 	const expectTags = (labels: string[]) =>
 		vi.waitFor(() =>
 			expect(Array.from(tags.element().children, (tag) => tag.textContent)).toEqual(labels),
 		);
-	await expectTags(["Alpha", "Beta", "Gamma"]);
-	return { screen, expectTags, remove: (label: string) => tags.getByText(label).click() };
+	await expectTags(initial);
+	return {
+		screen,
+		expectTags,
+		remove: (label: string) => tags.getByText(label).click(),
+		/** Shows another entry in the same editor. */
+		open: (id: string, live: boolean) => screen.rerender(editor(id, live)),
+	};
 }
 
 function hold() {
@@ -135,7 +163,7 @@ describe("an entry's terms after a failed save", () => {
 		};
 		first.release();
 
-		await expect.element(screen.getByText("Failed to fetch")).toBeInTheDocument();
+		await expect.element(screen.getByText("Couldn’t remove Beta")).toBeInTheDocument();
 		server.before = undefined;
 		await expectTags(["Beta", "Gamma"]);
 		expect(server.assigned).toEqual(["term_beta", "term_gamma"]);
@@ -151,7 +179,7 @@ describe("an entry's terms after a failed save", () => {
 		};
 		await remove("Alpha");
 
-		await expect.element(screen.getByText("Failed to fetch")).toBeInTheDocument();
+		await expect.element(screen.getByText("Couldn’t remove Alpha")).toBeInTheDocument();
 		await expectTags(["Beta", "Gamma"]);
 	});
 
@@ -172,7 +200,7 @@ describe("an entry's terms after a failed save", () => {
 
 		await vi.waitFor(() => expect(server.assigned).toEqual(["term_gamma"]));
 		await expectTags(["Gamma"]);
-		expect(screen.getByText("Failed to fetch").query()).toBeNull();
+		expect(screen.getByText(/^Couldn’t/).query()).toBeNull();
 	});
 
 	it("makes the change again on request", async () => {
@@ -186,14 +214,124 @@ describe("an entry's terms after a failed save", () => {
 
 		await vi.waitFor(() => expect(server.assigned).toEqual(["term_beta", "term_gamma"]));
 		await expectTags(["Beta", "Gamma"]);
-		await expect.element(screen.getByText("Failed to update tags")).not.toBeInTheDocument();
+		await expect.element(screen.getByText("Couldn’t remove Alpha")).not.toBeInTheDocument();
+	});
+
+	it.each([
+		[{ add: ["Alpha", "Beta"] }, "Couldn’t add Alpha and Beta"],
+		[{ remove: ["Gamma"] }, "Couldn’t remove Gamma"],
+		[{ add: ["Alpha"], remove: ["Gamma"] }, "Couldn’t update tags"],
+	])("says what wasn't saved: %o", async (several, title) => {
+		const server = serve();
+		server.assigned = ["term_gamma"];
+		const { screen } = await renderTags({ initial: ["Gamma"], several });
+		server.before = offline;
+		await screen.getByRole("button", { name: "Change several" }).click();
+
+		await expect.element(screen.getByText(title)).toBeInTheDocument();
+		await expect.element(screen.getByText("Check your connection.")).toBeInTheDocument();
+		expect(screen.getByText("Failed to fetch").query()).toBeNull();
+	});
+
+	it("says nothing about a failed change that was taken back meanwhile", async () => {
+		const server = serve();
+		const { screen, remove, expectTags } = await renderTags({ several: { add: ["Alpha"] } });
+		const first = hold();
+		server.before = async () => {
+			await first.held;
+			offline();
+		};
+		await remove("Alpha");
+		await expectTags(["Beta", "Gamma"]);
+		await screen.getByRole("button", { name: "Change several" }).click();
+		first.release();
+
+		await expectTags(["Alpha", "Beta", "Gamma"]);
+		await new Promise((resolve) => {
+			setTimeout(resolve, 100);
+		});
+		expect(screen.getByText(/^Couldn’t/).query()).toBeNull();
+	});
+
+	it("shows the server's own words when it refused the change", async () => {
+		const server = serve();
+		const { screen, remove } = await renderTags();
+		server.before = () => {
+			throw new ApiResponseError(422, "VALIDATION_ERROR", "Tags are locked this week");
+		};
+		await remove("Alpha");
+
+		await expect.element(screen.getByText("Tags are locked this week")).toBeInTheDocument();
+	});
+
+	it.each(["mouse", "keyboard"])("gives the focus back after Try again by %s", async (by) => {
+		const server = serve();
+		const { screen, remove, expectTags } = await renderTags();
+		server.before = offline;
+		await remove("Alpha");
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.click();
+		const again = screen.getByRole("button", { name: "Try again" });
+		await expect.element(again).toBeVisible();
+		server.before = undefined;
+		if (by === "mouse") {
+			await again.click();
+		} else {
+			while (document.activeElement !== again.element()) await userEvent.tab();
+			await userEvent.keyboard("{Enter}");
+		}
+
+		await expectTags(["Beta", "Gamma"]);
+		await expect.element(again).not.toBeInTheDocument();
+		await expect.element(title).toHaveFocus();
+	});
+});
+
+describe("the confirmation that terms save at once", () => {
+	const confirmations = (screen: Awaited<ReturnType<typeof render>>) =>
+		screen.getByText(/^Saved immediately/).elements().length;
+
+	it("shows for each live entry, however soon after another one's", async () => {
+		const server = serve();
+		const { screen, remove, open, expectTags } = await renderTags({ isLive: true });
+		await remove("Alpha");
+		await expect.poll(() => confirmations(screen)).toBe(1);
+		await remove("Beta");
+		await vi.waitFor(() => expect(server.assigned).toEqual(["term_gamma"]));
+
+		await open("post_2", true);
+		await expectTags(["Gamma"]);
+		expect(confirmations(screen)).toBe(1);
+		await remove("Gamma");
+		await expect.poll(() => confirmations(screen)).toBe(2);
+	});
+
+	it.each([
+		["a live entry's", true, 1],
+		["a draft's", false, 0],
+	])("goes by the entry when %s save finishes after another one opened", async (_, live, count) => {
+		const server = serve();
+		const unsent = vi.fn();
+		const { screen, remove, open } = await renderTags({ isLive: live, onUnsentChange: unsent });
+		const save = hold();
+		server.before = (method) => (method === "POST" ? save.held : undefined);
+		await remove("Alpha");
+		await vi.waitFor(() => expect(server.saves).toBe(1));
+		await open("post_2", !live);
+		save.release();
+
+		await vi.waitFor(() => expect(unsent).toHaveBeenLastCalledWith(false));
+		await new Promise((resolve) => {
+			setTimeout(resolve, 100);
+		});
+		expect(confirmations(screen)).toBe(count);
 	});
 });
 
 it("reports a change until it is saved", async () => {
 	const server = serve();
 	const unsent = vi.fn();
-	const { remove } = await renderTags(unsent);
+	const { remove } = await renderTags({ onUnsentChange: unsent });
 	const save = hold();
 	server.before = (method) => (method === "POST" ? save.held : undefined);
 	await remove("Alpha");

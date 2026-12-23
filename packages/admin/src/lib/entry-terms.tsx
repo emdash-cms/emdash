@@ -18,7 +18,7 @@ import {
 } from "@tanstack/react-query";
 import * as React from "react";
 
-import { isListConflict } from "./api/client.js";
+import { isConnectionError, isListConflict } from "./api/client.js";
 import type { ContentItem } from "./api/content.js";
 import { createTerm, createTermTranslation } from "./api/taxonomies.js";
 import { ListSaver } from "./co-editing/outside-lists.js";
@@ -97,8 +97,6 @@ export interface NewEntryTerms {
 
 export interface EntryTermsHandle {
 	readonly newEntryTerms: () => NewEntryTerms;
-	/** Whether a change to any entry's terms is still on its way. */
-	readonly unsent: () => boolean;
 }
 
 interface EntryIdentity {
@@ -109,11 +107,23 @@ interface EntryIdentity {
 	readonly entryLocale: string | undefined;
 }
 
+/** A change that was taken back because it couldn't be saved. */
+interface FailedChange {
+	/** The labels of the terms it added and removed, without any the entry's locale can't name. */
+	readonly added: readonly string[];
+	readonly removed: readonly string[];
+	/** How many terms it changed, named or not. */
+	readonly size: number;
+	readonly error: unknown;
+	/** Makes the change again. */
+	readonly retry: () => void;
+}
+
+/** What happened to a saved entry's terms names the entry, which may no longer be the open one. */
 interface EntryTermsReports {
 	changed: (taxonomy: string, terms: readonly TaxonomyTerm[]) => void;
-	saved: (taxonomy: string) => void;
-	/** A change that was taken back because it couldn't be saved. `retry` makes it again. */
-	failed: (taxonomy: string, error: unknown, retry: () => void) => void;
+	saved: (entryId: string, taxonomy: string) => void;
+	failed: (entryId: string, taxonomy: string, change: FailedChange) => void;
 	/** Whenever `unsent` may have changed. */
 	unsentChanged: () => void;
 }
@@ -139,7 +149,14 @@ function keepPlaces(shown: readonly string[], next: readonly string[]): string[]
 
 let lastAddition = 0;
 /** The entry last created here, whose editor opens with its terms in the order they were chosen. */
-let created: { entryId: string; additions: ReadonlyMap<string, number> } | undefined;
+let lastCreated: { entryId: string; additions: ReadonlyMap<string, number> } | undefined;
+
+/** The stores whose changes are still on their way, wherever the person has gone since. */
+const unsentStores = new Set<EntryTermsStore>();
+
+function askBeforeUnload(event: BeforeUnloadEvent): void {
+	event.preventDefault();
+}
 
 /**
  * One entry's terms in one taxonomy. It outlives the components that show it, so a save on its
@@ -159,7 +176,7 @@ class EntryTermsStore implements EntryTermsActions {
 	#latest: EntryTermsResponse | undefined;
 	#readFailed = false;
 	#shown: readonly string[] = [];
-	/** What was shown before the change that isn't saved yet. */
+	/** What was shown before the change that isn't saved yet, without the ones already saved. */
 	#beforeChange: readonly string[] = [];
 	#saveError: unknown;
 	readonly #creating = new Set<Promise<void>>();
@@ -171,7 +188,9 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#entry = entry;
 		this.#reports = reports;
 		const { collection, entryId, taxonomy, entryLocale } = entry;
-		this.#additions = new Map(entryId && entryId === created?.entryId ? created.additions : []);
+		this.#additions = new Map(
+			entryId && entryId === lastCreated?.entryId ? lastCreated.additions : [],
+		);
 		this.#observer = entryId
 			? new QueryObserver<EntryTermsResponse>(queryClient, {
 					queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
@@ -207,6 +226,15 @@ class EntryTermsStore implements EntryTermsActions {
 		return this.#entry.entryId !== undefined && (this.#saver.unsent || this.#creating.size > 0);
 	}
 
+	/** Closing or reloading the tab asks first for as long as a change is on its way. */
+	#unsentChanged(): void {
+		if (this.unsent) unsentStores.add(this);
+		else unsentStores.delete(this);
+		if (unsentStores.size > 0) window.addEventListener("beforeunload", askBeforeUnload);
+		else window.removeEventListener("beforeunload", askBeforeUnload);
+		this.#reports.unsentChanged();
+	}
+
 	readonly change: EntryTermsActions["change"] = ({ add = NO_TERMS, remove = [] }) => {
 		const removed = new Set(remove);
 		const next = this.#shown.filter((id) => !removed.has(id));
@@ -228,12 +256,12 @@ class EntryTermsStore implements EntryTermsActions {
 		const creating = this.#create(names, options);
 		const settled = creating.catch(() => undefined);
 		this.#creating.add(settled);
-		this.#reports.unsentChanged();
+		this.#unsentChanged();
 		try {
 			await creating;
 		} finally {
 			this.#creating.delete(settled);
-			this.#reports.unsentChanged();
+			this.#unsentChanged();
 		}
 	};
 
@@ -283,6 +311,7 @@ class EntryTermsStore implements EntryTermsActions {
 	 */
 	async handOver(entry: ContentItem, assigned: readonly string[]): Promise<void> {
 		this.#entry = { ...this.#entry, entryId: entry.id, entryLocale: entry.locale ?? undefined };
+		this.#unsentChanged();
 		const shown = new Set(this.#shown);
 		if (shown.size !== assigned.length || !assigned.every((id) => shown.has(id))) {
 			this.#beforeChange = assigned;
@@ -339,13 +368,14 @@ class EntryTermsStore implements EntryTermsActions {
 			shown: () => [...this.#shown],
 			save: (build) => this.#save(build),
 			settled: (saved) => (saved ? this.#keepSaved(saved) : this.#rollBack()),
-			changed: () => this.#reports.unsentChanged(),
+			changed: () => this.#unsentChanged(),
 		});
 	}
 
 	async #save(build: (latest: readonly string[], complete: boolean) => string[]): Promise<void> {
 		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
 		if (!entryId) throw new Error("No entry ID");
+		const sent = this.#shown;
 		for (let attempt = 1; ; attempt++) {
 			try {
 				// oxlint-disable-next-line no-await-in-loop -- a retry rebases on a fresh read
@@ -360,6 +390,7 @@ class EntryTermsStore implements EntryTermsActions {
 				// oxlint-disable-next-line no-await-in-loop -- one attempt at a time
 				await setEntryTerms(collection, entryId, taxonomy, next, latestIds);
 				this.#cacheSaved(latest, next);
+				this.#beforeChange = sent;
 				return;
 			} catch (error) {
 				if (isListConflict(error) && attempt < SAVE_ATTEMPTS) continue;
@@ -397,12 +428,13 @@ class EntryTermsStore implements EntryTermsActions {
 		void this.#queryClient.invalidateQueries({
 			queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
 		});
-		this.#reports.saved(taxonomy);
+		this.#reports.saved(entryId, taxonomy);
 	}
 
 	/** Shows the entry's terms again after a failed save, with nothing left to send. */
 	#rollBack(): void {
 		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
+		if (!entryId) return;
 		const wanted = this.#shown;
 		const before = this.#beforeChange;
 		const add = wanted.flatMap((id) => (before.includes(id) ? [] : (this.#known.get(id) ?? [])));
@@ -410,9 +442,17 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#saver = this.#createSaver();
 		this.#show(this.#latest ? keepPlaces(before, assignedIds(this.#latest)) : before);
 		this.#reports.changed(taxonomy, this.#snapshot.chosen);
-		this.#reports.failed(taxonomy, this.#saveError, () => this.change({ add, remove }));
+		// A change taken back before it could be saved leaves nothing to report.
+		if (add.length + remove.length > 0) {
+			this.#reports.failed(entryId, taxonomy, {
+				added: add.map(({ label }) => label),
+				removed: remove.flatMap((id) => this.#known.get(id)?.label ?? []),
+				size: add.length + remove.length,
+				error: this.#saveError,
+				retry: () => this.change({ add, remove }),
+			});
+		}
 		// The save can have reached the server without its answer reaching the editor.
-		if (!entryId) return;
 		void this.#queryClient.invalidateQueries({
 			queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
 		});
@@ -469,6 +509,40 @@ class EntryTermsStore implements EntryTermsActions {
 	}
 }
 
+/** What a report about an entry's terms says of the entry. */
+interface ReportedEntry {
+	readonly isLive: boolean;
+	readonly taxonomyLabel: (taxonomy: string) => string;
+}
+
+/**
+ * Follows the focus until `forget`, to find where it was before a toast took it. The toast's
+ * button goes away with the toast, which would leave the focus nowhere.
+ */
+function rememberFocus() {
+	const focused: Element[] = [];
+	const remember = (element: EventTarget | null) => {
+		if (!(element instanceof Element)) return;
+		// A menu closes when the toast is pressed, and what opened it stays.
+		const menu = element.closest('[role="dialog"][id]');
+		const opener = menu && document.querySelector(`[aria-controls="${CSS.escape(menu.id)}"]`);
+		if (opener) focused.push(opener);
+		focused.push(element);
+	};
+	const onFocusIn = (event: FocusEvent) => remember(event.target);
+	remember(document.activeElement);
+	document.addEventListener("focusin", onFocusIn);
+	return {
+		forget: () => document.removeEventListener("focusin", onFocusIn),
+		/** The last element still on the page that had the focus outside `toasts`. */
+		outside: (toasts: Element | null) =>
+			focused.findLast(
+				(element): element is HTMLElement =>
+					element instanceof HTMLElement && element.isConnected && !toasts?.contains(element),
+			),
+	};
+}
+
 interface EntryTermsContextValue {
 	/** The taxonomies the entry's collection takes, labelled for its locale. */
 	readonly taxonomies: readonly TaxonomyDef[];
@@ -522,19 +596,32 @@ export function EntryTermsProvider({
 	const toastManager = useKumoToastManager();
 	const taxonomies = useApplicableTaxonomies(collection, entryLocale, defaultLocale);
 	const taxonomiesLoaded = !useQuery(taxonomyDefsQuery).isPending;
-	const taxonomyLabel = (name: string) =>
-		taxonomies.find((taxonomy) => taxonomy.name === name)?.label ?? name;
+	const shownEntry: ReportedEntry = {
+		isLive,
+		taxonomyLabel: (name) => taxonomies.find((taxonomy) => taxonomy.name === name)?.label ?? name,
+	};
+	/** Each entry as it was last open here, for a save that finishes once another one is. */
+	const entriesRef = React.useRef(new Map<string, ReportedEntry>());
+	if (entryId) entriesRef.current.set(entryId, shownEntry);
+	const reportedEntry = (id: string) => entriesRef.current.get(id) ?? shownEntry;
 
 	const changed = useStableCallback((taxonomy: string, terms: readonly TaxonomyTerm[]) =>
 		onChange?.(taxonomy, terms),
 	);
-	const burstRef = React.useRef({ lastSave: -Infinity, taxonomies: [] as string[], toast: "" });
-	const saved = useStableCallback((taxonomy: string) => {
+	const burstRef = React.useRef({
+		entryId: "",
+		lastSave: -Infinity,
+		taxonomies: [] as string[],
+		toast: "",
+	});
+	const saved = useStableCallback((savedId: string, taxonomy: string) => {
 		const burst = burstRef.current;
+		const { isLive: savedLive, taxonomyLabel } = reportedEntry(savedId);
 		const now = Date.now();
-		if (now - burst.lastSave >= BURST_MS) burst.taxonomies = [];
+		if (burst.entryId !== savedId || now - burst.lastSave >= BURST_MS) burst.taxonomies = [];
+		burst.entryId = savedId;
 		burst.lastSave = now;
-		if (!isLive || burst.taxonomies.includes(taxonomy)) return;
+		if (!savedLive || burst.taxonomies.includes(taxonomy)) return;
 		burst.taxonomies.push(taxonomy);
 		const labels = new Intl.ListFormat(lingui.locale, { type: "conjunction" });
 		const title = t`${labels.format(burst.taxonomies.map(taxonomyLabel))} updated`;
@@ -547,31 +634,44 @@ export function EntryTermsProvider({
 			description: t`Saved immediately; term changes do not wait for Publish changes.`,
 		});
 	});
-	const failed = useStableCallback((taxonomy: string, error: unknown, retry: () => void) => {
-		const id: string = toastManager.add({
-			title: t`Failed to update ${inlineLabel(taxonomyLabel(taxonomy), lingui.locale)}`,
-			description: error instanceof Error ? error.message : t`An error occurred`,
-			variant: "error",
-			actions: [
-				{
-					children: t`Try again`,
-					variant: "secondary",
-					size: "sm",
-					onClick: () => {
-						toastManager.close(id);
-						retry();
+	const failed = useStableCallback(
+		(failedId: string, taxonomy: string, { added, removed, size, error, retry }: FailedChange) => {
+			const names = new Intl.ListFormat(lingui.locale, { type: "conjunction" });
+			const label = inlineLabel(reportedEntry(failedId).taxonomyLabel(taxonomy), lingui.locale);
+			let title = t`Couldn’t update ${label}`;
+			if (added.length === size) title = t`Couldn’t add ${names.format(added)}`;
+			else if (removed.length === size) title = t`Couldn’t remove ${names.format(removed)}`;
+			let description = t`An error occurred`;
+			if (isConnectionError(error)) description = t`Check your connection.`;
+			else if (error instanceof Error) description = error.message;
+			const focus = rememberFocus();
+			const id: string = toastManager.add({
+				title,
+				description,
+				variant: "error",
+				onRemove: focus.forget,
+				actions: [
+					{
+						children: t`Try again`,
+						variant: "secondary",
+						size: "sm",
+						onClick: ({ currentTarget }: React.MouseEvent) => {
+							const before = focus.outside(currentTarget.closest('[role="region"]'));
+							toastManager.close(id);
+							retry();
+							before?.focus({ preventScroll: true });
+						},
 					},
-				},
-			],
-		});
-	});
+				],
+			});
+		},
+	);
 
 	/** Kept across entries, so returning to one whose save is still on its way shows its change. */
 	const savedEntryStoresRef = React.useRef(new Map<string, EntryTermsStore>());
-	const unsent = useStableCallback(() =>
-		[...savedEntryStoresRef.current.values()].some((entry) => entry.unsent),
+	const unsentChanged = useStableCallback(() =>
+		onUnsentChange?.([...savedEntryStoresRef.current.values()].some((entry) => entry.unsent)),
 	);
-	const unsentChanged = useStableCallback(() => onUnsentChange?.(unsent()));
 	const { store, newEntryStores } = React.useMemo(() => {
 		const unsaved = new Map<string, EntryTermsStore>();
 		const stores = entryId ? savedEntryStoresRef.current : unsaved;
@@ -596,10 +696,9 @@ export function EntryTermsProvider({
 	React.useImperativeHandle(
 		handleRef,
 		() => ({
-			unsent,
 			newEntryTerms: () => newEntryTerms([...newEntryStores.values()], entryLocale),
 		}),
-		[unsent, newEntryStores, entryLocale],
+		[newEntryStores, entryLocale],
 	);
 
 	const value = React.useMemo<EntryTermsContextValue>(
@@ -760,7 +859,7 @@ function newEntryTerms(
 				}),
 			]);
 			const additions = stores.flatMap((store) => [...store.getSnapshot().additions]);
-			created = { entryId: entry.id, additions: new Map(additions) };
+			lastCreated = { entryId: entry.id, additions: new Map(additions) };
 		},
 	};
 }
