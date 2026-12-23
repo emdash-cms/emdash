@@ -4,7 +4,8 @@ import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { userEvent } from "vitest/browser";
 
-import { TaxonomySidebar } from "../../src/components/TaxonomySidebar";
+import { TaxonomySidebar as TaxonomySection } from "../../src/components/TaxonomySidebar";
+import { EntryTermsProvider, type EntryTermsProviderProps } from "../../src/lib/entry-terms";
 import { render } from "../utils/render.tsx";
 
 vi.mock("../../src/lib/api/client.js", async () => {
@@ -219,6 +220,34 @@ function mockApiFetch({
 			currentEntryTerms = next;
 		},
 	};
+}
+
+/** The section with the entry's terms around it, as in the editor. */
+function TaxonomySidebar({
+	canManageTaxonomies = false,
+	isLive = false,
+	onChange,
+	...entry
+}: Pick<EntryTermsProviderProps, "collection" | "entryId" | "entryLocale" | "defaultLocale"> &
+	Partial<Pick<EntryTermsProviderProps, "canManageTaxonomies" | "isLive">> & {
+		onChange?: (taxonomy: string, termIds: string[]) => void;
+	}) {
+	return (
+		<EntryTermsProvider
+			{...entry}
+			canEdit
+			canManageTaxonomies={canManageTaxonomies}
+			isLive={isLive}
+			onChange={(taxonomy, terms) =>
+				onChange?.(
+					taxonomy,
+					terms.map((term) => term.id),
+				)
+			}
+		>
+			<TaxonomySection />
+		</EntryTermsProvider>
+	);
 }
 
 function Wrapper({ children }: { children: React.ReactNode }) {

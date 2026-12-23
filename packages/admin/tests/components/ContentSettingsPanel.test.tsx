@@ -41,11 +41,7 @@ vi.mock("../../src/components/RevisionHistory", () => ({
 }));
 
 vi.mock("../../src/components/TaxonomySidebar", () => ({
-	TaxonomySidebar: ({ canManageTaxonomies }: { canManageTaxonomies: boolean }) => (
-		<div data-testid="taxonomy-sidebar" data-can-manage={String(canManageTaxonomies)}>
-			Taxonomy
-		</div>
-	),
+	TaxonomySidebar: () => <div data-testid="taxonomy-sidebar">Taxonomy</div>,
 	useHasApplicableTaxonomies: () => true,
 }));
 
@@ -478,18 +474,6 @@ describe("ContentSettingsPanel", () => {
 		});
 		history.element().blur();
 		await screen.unmount();
-	});
-
-	it("only grants inline taxonomy management to editors", async () => {
-		const screen = await render(<SettingsPanel {...makePanelProps()} />);
-		await expect
-			.element(screen.getByTestId("taxonomy-sidebar"))
-			.toHaveAttribute("data-can-manage", "true");
-
-		await screen.rerender(<SettingsPanel {...makePanelProps({ currentUser: AUTHOR_ROLE })} />);
-		await expect
-			.element(screen.getByTestId("taxonomy-sidebar"))
-			.toHaveAttribute("data-can-manage", "false");
 	});
 
 	it("shows the stored content locale separately from the admin language", async () => {

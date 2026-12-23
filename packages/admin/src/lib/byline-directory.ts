@@ -1,7 +1,7 @@
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
-import { fetchBylines, type BylineSummary } from "./api";
+import { fetchBylines, type BylineSummary } from "./api.js";
 import { useDebouncedValue } from "./hooks.js";
 
 /** The bylines the content editor can name, wherever it learned about them. */

@@ -797,6 +797,26 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		});
 	});
 
+	it("shows a failed removal once, in the dialog or as a toast", async () => {
+		server = createMockServer({
+			initialScheduledAt: "2030-01-01T09:00:00.000Z",
+			onUnschedule: () => errorResponse("CONTENT_UNSCHEDULE_ERROR", "The database is locked", 500),
+		});
+		const screen = await renderEditPage("Publish changes");
+		const toast = screen.getByText("Failed to unschedule");
+
+		await screen.getByRole("button", { name: "Change schedule" }).click();
+		const dialog = screen.getByRole("dialog", { name: "Change schedule" });
+		dialog.getByRole("button", { name: "Remove schedule" }).element().click();
+		await expect.element(dialog.getByText("The database is locked")).toBeVisible();
+		expect(toast.query()).toBeNull();
+
+		dialog.getByRole("button", { name: "Cancel" }).element().click();
+		await vi.waitFor(() => expect(dialog.query()).toBeNull());
+		fireEvent.click(screen.getByRole("button", { name: "Remove schedule" }).element());
+		await expect.element(toast).toBeVisible();
+	});
+
 	it("flushes the current payload before saving a publication date", async () => {
 		server = createMockServer();
 		let queryClient: ReturnType<typeof createTestQueryClient> | undefined;

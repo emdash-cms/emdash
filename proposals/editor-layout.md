@@ -513,6 +513,7 @@ In the editor, the header and the Taxonomies section share one state for each ta
 - **Failed term save.** The chips go back to the terms the entry has. An error toast names the terms that weren't added or removed, or the taxonomy when the change did both. It shows the server's message, or "Check your connection." when the server couldn't be reached. **Try again** makes the change again and gives the focus back to where it was.
 - **Failed term create.** The chip with the spinner goes away. The open menu names the term and shows the server's message or "Check your connection.", and puts the name back in the search field unless the writer is typing another one. Once the menu is closed, a toast shows the same.
 - **Failed byline create.** The form stays open with its values and shows the error.
+- **Failed date change.** The dialog stays open with its values and shows the error, and the focus returns to the button that was pressed.
 - **Blocked save.** The editor reveals the first invalid field, including one in a closed panel, a closed sheet or a hidden section.
 
 ## Verification

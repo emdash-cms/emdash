@@ -214,7 +214,7 @@ export function BylineCreditsEditor({
 
 	/** The arrow keys move from the search along the rows. Enter in the search picks the highlighted one. */
 	const onChooserKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-		if (event.nativeEvent.isComposing || event.which === 229) return;
+		if (event.nativeEvent.isComposing || event.keyCode === 229) return;
 		if (event.key === "Escape") {
 			event.preventDefault();
 			closeChooser();

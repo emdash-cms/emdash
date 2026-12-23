@@ -117,6 +117,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 			})),
 		);
 
+	/** Its answer can come once another entry is open. `handleChange` still changes this one's terms. */
 	const find = async () => {
 		const read = await Promise.all(
 			taxonomies.map(({ name }) =>

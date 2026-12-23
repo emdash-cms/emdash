@@ -128,7 +128,8 @@ export interface TokenFieldProps {
 	search?: TokenSearch;
 	/**
 	 * Reads the options a name can be among, so Enter pressed before `options` has them still adds
-	 * the right one.
+	 * the right one. It's added even once the control is gone, so this has to reject when `onChange`
+	 * is about something else by then.
 	 */
 	find?: (name: string) => Promise<readonly TokenOption[]>;
 	sortable?: boolean;
@@ -399,15 +400,13 @@ function EditableTokens({
 	const focusReturnedRef = React.useRef(false);
 	const openRef = React.useRef(open);
 	openRef.current = open;
-	/** Whether the control is on the page. Names on their way outlive it. */
-	const presentRef = React.useRef(false);
-	React.useLayoutEffect(() => {
-		presentRef.current = true;
-		return () => {
-			presentRef.current = false;
+	// A name that can't be added once the control is gone says so in a toast, as with a closed menu.
+	React.useLayoutEffect(
+		() => () => {
 			openRef.current = false;
-		};
-	}, []);
+		},
+		[],
+	);
 	const formRef = React.useRef<(() => Promise<void>) | null>(null);
 	React.useEffect(() => {
 		const showForm = formRef.current;
@@ -437,8 +436,6 @@ function EditableTokens({
 		onChange,
 		lookUp: async ({ name, group }, wanted) => {
 			const found = (await find?.(name)) ?? options;
-			// What was typed for one entry must not land on the next.
-			if (!presentRef.current) throw new Error();
 			return wanted() ? additionFor(name, inGroup(found, group), group) : {};
 		},
 		onChanged: ({ added, removed }) => {
@@ -766,7 +763,7 @@ function EditableTokens({
 		event: React.KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void },
 	) => {
 		// Android keyboards compose whole words, so `isComposing` would leave their Enter to Base UI.
-		if (event.which === 229) return;
+		if (event.keyCode === 229) return;
 		// With nothing typed, the arrow keys have no caret to move.
 		if (query === "" && stepGroup(event)) return;
 		if (event.key === "Enter" && event.repeat) {

@@ -19,13 +19,7 @@ import { Check, Plus, X } from "@phosphor-icons/react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
-import {
-	EntryTermsProvider,
-	isFallbackTerm,
-	useEntryTaxonomies,
-	useEntryTerms,
-	useHasEntryTerms,
-} from "../lib/entry-terms.js";
+import { isFallbackTerm, useEntryTaxonomies, useEntryTerms } from "../lib/entry-terms.js";
 import {
 	matchTermNames,
 	rankTermMatches,
@@ -61,17 +55,6 @@ import {
 } from "./LayerMenu.js";
 
 interface TaxonomySidebarProps {
-	collection: string;
-	entryId?: string;
-	canManageTaxonomies: boolean;
-	/** Locale of the entry being edited. Scopes term reads/writes so only the
-	 * matching translation variants are shown. */
-	entryLocale?: string;
-	/** Site default used when this logical taxonomy has no entry-locale definition. */
-	defaultLocale?: string;
-	/** Whether the entry is on the site, where a saved change shows without a publish. */
-	isLive?: boolean;
-	onChange?: (taxonomyName: string, termIds: string[]) => void;
 	/** Applied to the root when the section renders. Omitted when the section
 	 * is empty so the caller doesn't need to guess whether to draw chrome. */
 	className?: string;
@@ -565,7 +548,8 @@ function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
 	);
 }
 
-function TaxonomySections({ className }: { className?: string }) {
+/** The taxonomies of the `EntryTermsProvider`'s entry, each with its terms and their picker. */
+export function TaxonomySidebar({ className }: TaxonomySidebarProps) {
 	const { t } = useLingui();
 	const { taxonomies } = useEntryTaxonomies();
 
@@ -584,42 +568,5 @@ function TaxonomySections({ className }: { className?: string }) {
 				))}
 			</div>
 		</div>
-	);
-}
-
-/**
- * The entry's taxonomies in the settings panel. Inside an `EntryTermsProvider` it shows and
- * changes that provider's terms; on its own it holds them itself.
- */
-export function TaxonomySidebar({
-	collection,
-	entryId,
-	entryLocale,
-	defaultLocale,
-	canManageTaxonomies,
-	isLive = false,
-	onChange,
-	className,
-}: TaxonomySidebarProps) {
-	const shared = useHasEntryTerms();
-	if (shared) return <TaxonomySections className={className} />;
-	return (
-		<EntryTermsProvider
-			collection={collection}
-			entryId={entryId}
-			entryLocale={entryLocale}
-			defaultLocale={defaultLocale}
-			canEdit
-			canManageTaxonomies={canManageTaxonomies}
-			isLive={isLive}
-			onChange={(taxonomyName, terms) =>
-				onChange?.(
-					taxonomyName,
-					terms.map((term) => term.id),
-				)
-			}
-		>
-			<TaxonomySections className={className} />
-		</EntryTermsProvider>
 	);
 }

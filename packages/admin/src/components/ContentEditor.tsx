@@ -95,11 +95,7 @@ import {
 	revealSection,
 	type RevealTarget,
 } from "../lib/editor-layout.js";
-import {
-	EntryTermsProvider,
-	type EntryTermsHandle,
-	type NewEntryTerms,
-} from "../lib/entry-terms.js";
+import { EntryTermsProvider, type NewEntryTerms } from "../lib/entry-terms.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import {
@@ -871,13 +867,19 @@ export interface ContentEditorProps {
 			references?: Record<string, string[]>;
 		},
 	) => void | Promise<void>;
-	/** Callback to cancel scheduling (revert to draft) */
-	onUnschedule?: (payload?: {
-		data: Record<string, unknown>;
-		slug?: string;
-		bylines?: BylineCreditInput[];
-		references?: Record<string, string[]>;
-	}) => void | Promise<void>;
+	/**
+	 * Callback to cancel scheduling (revert to draft). The page says why it failed, unless the
+	 * caller shows that itself.
+	 */
+	onUnschedule?: (
+		payload?: {
+			data: Record<string, unknown>;
+			slug?: string;
+			bylines?: BylineCreditInput[];
+			references?: Record<string, string[]>;
+		},
+		options?: { showsFailure?: boolean },
+	) => void | Promise<void>;
 	/** Whether scheduling is in progress */
 	isScheduling?: boolean;
 	/** Whether schedule removal is in progress */
@@ -1134,7 +1136,7 @@ export function ContentEditor({
 	// would wipe them.
 	const [bylinesTouched, setBylinesTouched] = React.useState(false);
 
-	const entryTermsRef = React.useRef<EntryTermsHandle>(null);
+	const newEntryTermsRef = React.useRef<NewEntryTerms>(null);
 	const [termsUnsent, setTermsUnsent] = React.useState(false);
 	const [newEntryTaxonomies, setNewEntryTaxonomies] = React.useState<{
 		entry: string;
@@ -2559,7 +2561,7 @@ export function ContentEditor({
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
-		if (isNew) payload.terms = entryTermsRef.current?.newEntryTerms();
+		if (isNew) payload.terms = newEntryTermsRef.current ?? undefined;
 		return payload;
 	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
@@ -2935,18 +2937,10 @@ export function ContentEditor({
 		() => (onUnschedule ? runScheduleChange((payload) => onUnschedule(payload)) : undefined),
 		[onUnschedule, runScheduleChange],
 	);
-	const handleUnscheduleFromDialog = React.useCallback(async () => {
-		let sent = false;
-		try {
-			await runScheduleChange((payload) => {
-				sent = true;
-				return onUnschedule?.(payload);
-			});
-		} catch (error) {
-			// The page says why a request failed. Only the dialog can say why none was sent.
-			if (!sent) throw error;
-		}
-	}, [onUnschedule, runScheduleChange]);
+	const handleUnscheduleFromDialog = React.useCallback(
+		() => runScheduleChange((payload) => onUnschedule?.(payload, { showsFailure: true })),
+		[onUnschedule, runScheduleChange],
+	);
 	const handleUnpublish = React.useCallback(() => {
 		if (!onUnpublish) return;
 		const unpublish = onUnpublish;
@@ -4157,7 +4151,7 @@ export function ContentEditor({
 		<SaveAttemptedContext.Provider value={saveAttempted}>
 			<EntryTermsProvider
 				collection={collection}
-				handleRef={entryTermsRef}
+				newEntryRef={newEntryTermsRef}
 				entryId={item?.id}
 				entryLocale={item?.locale ?? entryLocale ?? undefined}
 				defaultLocale={i18n?.defaultLocale}
