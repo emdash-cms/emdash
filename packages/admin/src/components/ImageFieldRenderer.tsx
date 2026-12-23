@@ -845,7 +845,7 @@ export function ImageFieldRenderer({
 					<div
 						{...(disabled ? undefined : coverDrop.dropProps)}
 						className={cn(
-							"-mx-1.5 rounded-md",
+							"-ms-1.5 rounded-md",
 							coverDrop.dragActive && "bg-kumo-tint ring ring-kumo-brand",
 						)}
 					>
