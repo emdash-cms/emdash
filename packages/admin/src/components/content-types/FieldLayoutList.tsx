@@ -257,7 +257,8 @@ export function FieldLayoutList({
 			}
 		}
 	};
-	// A row the group dialog moved has remounted, so the dialog can't return focus to it.
+	// Where focus goes once the group dialog closes, when the dialog can't return it by itself: its
+	// label field takes focus before it notes what had it, and a row it moved has remounted.
 	const focusAfterDialog = React.useRef<string | null>(null);
 
 	const commit = (next: LayoutArrangement) => {
@@ -551,7 +552,11 @@ export function FieldLayoutList({
 			if (first === undefined) focusAfterChange("data-layout-add", place);
 			else focusAfterChange("data-layout-menu", first);
 			const name = group.label;
-			setAnnouncement(t`Removed the ${name} group. Its fields stay where it was.`);
+			setAnnouncement(
+				first === undefined
+					? t`Removed the ${name} group.`
+					: t`Removed the ${name} group. Its fields stay where it was.`,
+			);
 		},
 	};
 
@@ -561,7 +566,7 @@ export function FieldLayoutList({
 		<LayoutContext.Provider value={context}>
 			<div ref={containerRef} onFocus={rememberFocus}>
 				{error && (
-					<div role="alert" className="border-b p-4">
+					<div role="alert" className="border-b p-4 wrap-anywhere">
 						<Banner
 							variant="error"
 							title={t`The editor layout wasn't changed`}
@@ -628,13 +633,14 @@ export function FieldLayoutList({
 									<AddGroupButton
 										place={place}
 										area={placeLabel(place)}
-										onClick={() =>
+										onClick={() => {
+											focusAfterDialog.current = controlSelector("data-layout-add", place);
 											setGroupRequest({
 												mode: "create",
 												label: "",
 												target: { kind: "area", place },
-											})
-										}
+											});
+										}}
 									/>
 								)
 							}
@@ -1121,18 +1127,19 @@ function GroupBox({ group, place }: { group: EditorLayoutGroup; place: LayoutPla
 function DragPreview({ label, item }: { label: string; item: LayoutDragItem }) {
 	const code = item.kind === "field" ? item.slug : item.kind === "part" ? item.part : item.id;
 	return (
-		<div
-			aria-hidden="true"
-			className="flex cursor-grabbing items-center gap-2 rounded-lg bg-kumo-base px-3 py-2.5 shadow-lg ring ring-kumo-line"
-		>
-			<DotsSixVertical size={18} weight="bold" className="text-kumo-default" />
-			<span className="min-w-0 truncate font-medium">{label}</span>
-			<code
-				dir="ltr"
-				className="min-w-0 truncate rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle"
-			>
-				{code}
-			</code>
+		// As tall as the row, whose middle picks the drop slot. That keeps the card level with the
+		// row's handle, and so with the pointer.
+		<div aria-hidden="true" className="flex h-full cursor-grabbing items-center">
+			<div className="flex w-full items-center gap-2 rounded-lg bg-kumo-base px-3 py-2.5 shadow-lg ring ring-kumo-line">
+				<DotsSixVertical size={18} weight="bold" className="text-kumo-default" />
+				<span className="min-w-0 truncate font-medium">{label}</span>
+				<code
+					dir="ltr"
+					className="min-w-0 truncate rounded bg-kumo-tint px-1.5 py-0.5 text-xs text-kumo-subtle"
+				>
+					{code}
+				</code>
+			</div>
 		</div>
 	);
 }

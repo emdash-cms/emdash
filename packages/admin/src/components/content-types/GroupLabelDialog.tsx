@@ -2,7 +2,7 @@ import { Input, LayerDialog } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
-import { guardUnsavedInput, revealErrors } from "../../lib/dialog-form.js";
+import { focusesFieldOnOpen, guardUnsavedInput, revealErrors } from "../../lib/dialog-form.js";
 
 const MAX_LABEL_LENGTH = 100;
 
@@ -88,7 +88,7 @@ export function GroupLabelDialog({ request, onClose, onClosed, onSubmit }: Group
 							error={labelError}
 							aria-invalid={labelError ? true : undefined}
 							required
-							autoFocus
+							autoFocus={focusesFieldOnOpen()}
 						/>
 					</form>
 				</LayerDialog.Body>

@@ -534,6 +534,7 @@ There is no feature flag. The editor layout applies to every collection once the
 - The title always shows in the header, even for templates that show it only in the page's `<title>`, such as the marketing template.
 - A collection has two related properties: `editorLayout` and `resolvedEditorLayout`. Writing `resolvedEditorLayout` fails with a message that names `editorLayout`.
 - Once a layout is set, the editor's display order and the collection's field order can differ.
+- Each area is saved whole. When two people arrange the same area of a collection at once, the later save replaces the earlier one, as with menu and taxonomy order.
 - `titleField` is documented as the content list's Title column, and it also decides the editor's heading (as the editor already does today).
 - Below 1680px, a panel field and its comment thread can't be seen at the same time.
 

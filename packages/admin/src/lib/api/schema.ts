@@ -436,19 +436,19 @@ export async function createCollection(input: CreateCollectionInput): Promise<Sc
 }
 
 /**
- * Update a collection
+ * Update a collection. A server from before editor layouts leaves out `resolvedEditorLayout`.
  */
 export async function updateCollection(
 	slug: string,
 	input: UpdateCollectionInput,
-): Promise<SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout }> {
+): Promise<SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout }> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
 	const data = await parseApiResponse<{
-		item: SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout };
+		item: SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout };
 	}>(response, i18n._(msg`Failed to update collection`));
 	return data.item;
 }
