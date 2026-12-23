@@ -663,7 +663,7 @@ export function ContentTypeEditor({
 										onValueChange={(value) => setDateField(value ?? "")}
 										items={Object.fromEntries([
 											["", t`Last updated (default)`],
-											["publishedAt", t`Published`],
+											["publishedAt", t({ message: "Published", context: "date field" })],
 											["createdAt", t`Created`],
 											["updatedAt", t`Updated`],
 											...fields

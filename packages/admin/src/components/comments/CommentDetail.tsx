@@ -159,7 +159,7 @@ export function CommentDetail({
 								disabled={isStatusPending}
 								className="flex-1"
 							>
-								{t`Spam`}
+								{t({ message: "Spam", context: "comment action" })}
 							</Button>
 						)}
 						{comment.status !== "trash" && (
@@ -170,7 +170,7 @@ export function CommentDetail({
 								disabled={isStatusPending}
 								className="flex-1"
 							>
-								{t`Trash`}
+								{t({ message: "Trash", context: "comment action" })}
 							</Button>
 						)}
 					</div>

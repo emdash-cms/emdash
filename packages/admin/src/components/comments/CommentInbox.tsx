@@ -308,7 +308,7 @@ export function CommentInbox({
 							disabled={isStatusPending}
 							onClick={() => handleBulk("spam")}
 						>
-							{t`Spam`}
+							{t({ message: "Spam", context: "comment action" })}
 						</Button>
 					)}
 					{activeStatus !== "trash" && (
@@ -319,7 +319,7 @@ export function CommentInbox({
 							disabled={isStatusPending}
 							onClick={() => handleBulk("trash")}
 						>
-							{t`Trash`}
+							{t({ message: "Trash", context: "comment action" })}
 						</Button>
 					)}
 					{isAdmin && (
@@ -597,7 +597,7 @@ function CommentRow({
 								disabled={isStatusPending}
 								onClick={() => onStatusChange(comment.id, "trash")}
 							>
-								{t`Trash`}
+								{t({ message: "Trash", context: "comment action" })}
 							</DropdownMenu.Item>
 						)}
 						{isAdmin && (
