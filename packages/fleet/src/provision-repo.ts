@@ -940,7 +940,10 @@ export async function provisionRepoSite(
 			templateCredentials(template) {
 				const origin = templateOrigin(template);
 				const templateHost = fleet.repositoryHosts.find((candidate) => candidate.origin === origin);
-				if (!templateHost || templateHost.credentialEnv.some((name) => !env[name])) {
+				if (
+					!templateHost ||
+					templateHost.credentialEnv.some((name) => !trimHttpWhitespace(env[name] ?? ""))
+				) {
 					return undefined;
 				}
 				return templateHost.withContext({ env }).gitCredentials?.(spec);

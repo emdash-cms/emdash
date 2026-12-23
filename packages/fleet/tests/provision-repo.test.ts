@@ -298,6 +298,21 @@ describe("provision, repo layout: a new site", () => {
 		]);
 	});
 
+	it("downloads the template without signing in when its host's token holds only whitespace", async () => {
+		const result = await provision(
+			test.fleet({ harbour: {} }, { repositoryHosts: [github()] }),
+			"harbour",
+			test.options({ env: { ...test.env, GITHUB_TOKEN: " \t\n" } }),
+		);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(statuses(result.sites[0])).toMatchObject({ checkout: "done" });
+		expect(test.templates.downloaded).toHaveLength(1);
+		expect(test.templates.credentials.filter((credentials) => credentials !== undefined)).toEqual(
+			[],
+		);
+	});
+
 	it("stops before it creates anything at a template host's token that no header can carry", async () => {
 		const token = "github_pat_11AAAAFIRSTPART\ngithub_pat_11BBBBSECONDPART \n";
 		await test.git.createRepository(REPOSITORY);
