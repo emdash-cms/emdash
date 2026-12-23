@@ -174,13 +174,12 @@ describe("a chip dragged with the mouse", () => {
 
 /** The words of a text in the order that they show, from left to right. */
 function shownWords(text: Text): string[] {
-	return [...text.data.matchAll(/\S+/g)]
-		.map(({ 0: word, index }) => {
-			const range = document.createRange();
-			range.setStart(text, index);
-			range.setEnd(text, index + word.length);
-			return { word, left: range.getBoundingClientRect().left };
-		})
+	return Array.from(text.data.matchAll(/\S+/g), ({ 0: word, index }) => {
+		const range = document.createRange();
+		range.setStart(text, index);
+		range.setEnd(text, index + word.length);
+		return { word, left: range.getBoundingClientRect().left };
+	})
 		.toSorted((a, b) => a.left - b.left)
 		.map(({ word }) => word);
 }
