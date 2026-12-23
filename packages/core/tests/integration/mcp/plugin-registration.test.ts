@@ -10,8 +10,11 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 import { WorkerdSandboxRunner } from "../../../../workerd/src/sandbox/runner.js";
 import { GET as getPlugin } from "../../../src/astro/routes/api/admin/plugins/[id]/index.js";
 import { GET as listPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
+import { GET as getAuthorizationServer } from "../../../src/astro/routes/api/well-known/oauth-authorization-server.js";
+import { GET as getProtectedResource } from "../../../src/astro/routes/api/well-known/oauth-protected-resource.js";
 import { EmDashRuntime, type SandboxedPluginEntry } from "../../../src/emdash-runtime.js";
 import { adaptSandboxEntry } from "../../../src/plugins/adapt-sandbox-entry.js";
+import { PluginStateRepository } from "../../../src/plugins/state.js";
 
 function pluginEntry(): SandboxedPluginEntry {
 	return {
@@ -99,6 +102,46 @@ describe.each(["sandboxed", "built"] as const)("%s plugin MCP registration", (fo
 			expect(warn).toHaveBeenCalled();
 		},
 	);
+
+	it.each([
+		["protected resource", getProtectedResource],
+		["authorization server", getAuthorizationServer],
+	] as const)("limits %s discovery to enabled, consented tools", async (_name, handler) => {
+		const entry = { ...pluginEntry(), id: "internal-calendar" };
+		const runtime = await runtimeFor(entry);
+		const states = new PluginStateRepository(runtime.db);
+		const tools = await runtime.getPluginMcpTools();
+		expect(tools).toHaveLength(2);
+		const consent = runtime.serializePluginMcpConsent(tools, entry.id);
+		const context = {
+			url: new URL("https://example.test/.well-known/discovery"),
+			locals: { emdash: runtime },
+		} as unknown as APIContext;
+		const pluginScopes = async () => {
+			const response = await handler(context);
+			expect(response.status).toBe(200);
+			const body = (await response.json()) as { scopes_supported: string[] };
+			return body.scopes_supported.filter((scope) => scope.startsWith("mcp:tools:"));
+		};
+
+		expect(await pluginScopes()).toEqual([]);
+		await states.upsert(entry.id, entry.version, "active", {
+			mcpToolsEnabled: true,
+			mcpToolsConsent: consent,
+		});
+		expect(await pluginScopes()).toEqual(["mcp:tools:internal-calendar"]);
+
+		await states.upsert(entry.id, entry.version, "active", { mcpToolsEnabled: false });
+		expect(await pluginScopes()).toEqual([]);
+		await states.upsert(entry.id, entry.version, "inactive", { mcpToolsEnabled: true });
+		expect(await pluginScopes()).toEqual([]);
+		await states.upsert(entry.id, entry.version, "active", { mcpToolsConsent: "stale" });
+		expect(await pluginScopes()).toEqual([]);
+		await states.upsert(entry.id, entry.version, "active", { mcpToolsConsent: null });
+		expect(await pluginScopes()).toEqual([]);
+		await runtime.db.deleteFrom("_plugin_state").where("plugin_id", "=", entry.id).execute();
+		expect(await pluginScopes()).toEqual([]);
+	});
 
 	it("includes the generated MCP name in both admin plugin responses", async () => {
 		const runtime = await runtimeFor(pluginEntry());

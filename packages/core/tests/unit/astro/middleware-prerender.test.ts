@@ -100,7 +100,7 @@ const {
 			getPluginEditorDraftSchema: async () => null,
 			handlePluginApiRoute,
 			getPluginMcpTools: async () => [],
-			getEnabledPluginMcpTools: async () => [],
+			getEnabledPluginMcpTools: vi.fn(async (): Promise<Array<{ pluginId: string }>> => []),
 			serializePluginMcpConsent: () => "[]",
 			handlePluginMcpTool: ok,
 			handlePluginMcpDenied: async () => undefined,
@@ -160,6 +160,13 @@ vi.mock(
 	{ virtual: true },
 );
 
+const buildModule = vi.hoisted(() => ({ devServer: true }));
+vi.mock("virtual:emdash/build", () => ({
+	get devServer() {
+		return buildModule.devServer;
+	},
+}));
+
 vi.mock("virtual:emdash/media-providers", () => ({ mediaProviders: [] }), { virtual: true });
 vi.mock("virtual:emdash/plugins", () => ({ plugins: [] }), { virtual: true });
 vi.mock(
@@ -204,6 +211,8 @@ import { createRequestScopedDb } from "virtual:emdash/dialect";
 
 import onRequest from "../../../src/astro/middleware.js";
 import { GET as getPluginRoute } from "../../../src/astro/routes/api/plugins/[pluginId]/[...path].js";
+import { GET as getAuthorizationServer } from "../../../src/astro/routes/api/well-known/oauth-authorization-server.js";
+import { GET as getProtectedResource } from "../../../src/astro/routes/api/well-known/oauth-protected-resource.js";
 import { EmDashConfigurationError } from "../../../src/config/errors.js";
 import { getDb } from "../../../src/loader.js";
 import { getRequestContext } from "../../../src/request-context.js";
@@ -561,6 +570,23 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 	});
 
+	it.each([
+		["/.well-known/oauth-protected-resource", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
+		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
+	] as const)("advertises plugin scopes on anonymous discovery at %s", async (path, handler) => {
+		MOCK_RUNTIME.getEnabledPluginMcpTools.mockResolvedValueOnce([{ pluginId: "calendar" }]);
+		const { context } = createRequestContext({ url: `https://example.com${path}` });
+		const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
+			handler(context as Parameters<typeof handler>[0]),
+		);
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			scopes_supported: expect.arrayContaining(["mcp:tools:calendar"]),
+		});
+	});
+
 	it("exposes only restricted public runtime helpers to anonymous public pages", async () => {
 		const locals: Record<string, unknown> = {};
 		const { context, sessionGet } = createAnonymousPublicPageContext(locals);
@@ -574,6 +600,9 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 		const emdash = locals.emdash as Record<string, unknown>;
 		expect(typeof emdash.handlePublicPluginApiRoute).toBe("function");
+		expect(typeof emdash.getEnabledPluginMcpTools).toBe("function");
+		expect("getPluginMcpTools" in emdash).toBe(false);
+		expect("handlePluginMcpTool" in emdash).toBe(false);
 		expect(typeof emdash.collectPageMetadata).toBe("function");
 		expect(typeof emdash.collectPageFragments).toBe("function");
 		expect(typeof emdash.getPublicMediaUrl).toBe("function");
@@ -964,6 +993,87 @@ describe("astro middleware request-scoped db", () => {
 		mockGetPluginRouteMeta.mockClear();
 		mockHandlePluginApiRoute.mockClear();
 		mockGetPublicUrl.mockClear();
+	});
+
+	it.each([
+		["/.well-known/oauth-protected-resource", getProtectedResource],
+		["/.well-known/oauth-protected-resource/", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp/", getProtectedResource],
+		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
+		["/.well-known/oauth-authorization-server/_emdash/", getAuthorizationServer],
+		["/.well-known/%6Fauth-protected-resource", getProtectedResource],
+		["/.well-known/%6Fauth-authorization-server/_emdash", getAuthorizationServer],
+	] as const)("uses a primary request database for discovery at %s", async (path, handler) => {
+		DB_DESCRIPTOR_MARKER.needsLastContentWriteAt = true;
+		for (const authenticated of [false, true]) {
+			const scopedDb = { _marker: "discovery-primary" };
+			vi.mocked(createRequestScopedDb)
+				.mockClear()
+				.mockReturnValue({
+					db: scopedDb as never,
+					commit: vi.fn(),
+				});
+			let dbSeenByRegistry: unknown;
+			MOCK_RUNTIME.getEnabledPluginMcpTools.mockImplementationOnce(async () => {
+				dbSeenByRegistry = getRequestContext()?.db;
+				return [{ pluginId: "calendar" }];
+			});
+			const { context } = createRequestContext({
+				url: `https://example.com${path}`,
+				cookieValues: authenticated ? { "astro-session": "session-id" } : {},
+				sessionUser: authenticated ? { id: "user-id" } : null,
+			});
+			if (path.includes("%6F")) context.routePattern = path.replaceAll("%6F", "o");
+			const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
+				handler(context as Parameters<typeof handler>[0]),
+			);
+			expect(response.status).toBe(200);
+			expect(dbSeenByRegistry).toBe(scopedDb);
+			expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+			expect(vi.mocked(createRequestScopedDb).mock.calls[0]?.[0]).toMatchObject({
+				requirePrimary: true,
+				canUseCachedBinding: false,
+				isWrite: false,
+			});
+		}
+		expect(mockGetLastContentWriteAt).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		"/.well-known/oauth-protected-resource",
+		"/.well-known/oauth-protected-resource/",
+		"/.well-known/oauth-authorization-server/_emdash",
+		"/.well-known/oauth-authorization-server/_emdash/",
+		"/.well-known/%6Fauth-protected-resource",
+		"/.well-known/%6Fauth-authorization-server/_emdash",
+	])("only exposes discovery timings in astro dev at %s", async (path) => {
+		for (const authenticated of [false, true]) {
+			for (const mode of ["production", "dev", "build with DEV set"] as const) {
+				vi.stubEnv("DEV", mode !== "production");
+				buildModule.devServer = mode !== "build with DEV set";
+				try {
+					const { context } = createRequestContext({
+						url: `https://example.com${path}`,
+						cookieValues: authenticated ? { "astro-session": "session-id" } : {},
+						sessionUser: authenticated ? { id: "user-id" } : null,
+					});
+					if (path.includes("%6F")) context.routePattern = path.replaceAll("%6F", "o");
+					const response = await onRequest(
+						context as Parameters<typeof onRequest>[0],
+						async () => new Response("{}", { headers: { "Server-Timing": "db.count;dur=1" } }),
+					);
+					expect(response.status).toBe(200);
+					if (mode === "dev") {
+						expect(response.headers.get("Server-Timing")).toContain("render");
+					} else {
+						expect(response.headers.get("Server-Timing")).toBeNull();
+					}
+				} finally {
+					buildModule.devServer = true;
+				}
+			}
+		}
 	});
 
 	it("does not read the content-write marker when the adapter does not request it", async () => {
