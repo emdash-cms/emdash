@@ -853,13 +853,19 @@ export interface ContentEditorProps {
 			references?: Record<string, string[]>;
 		},
 	) => void | Promise<void>;
-	/** Callback to cancel scheduling (revert to draft) */
-	onUnschedule?: (payload?: {
-		data: Record<string, unknown>;
-		slug?: string;
-		bylines?: BylineCreditInput[];
-		references?: Record<string, string[]>;
-	}) => void | Promise<void>;
+	/**
+	 * Callback to cancel scheduling (revert to draft). The page says why it failed, unless the
+	 * caller shows that itself.
+	 */
+	onUnschedule?: (
+		payload?: {
+			data: Record<string, unknown>;
+			slug?: string;
+			bylines?: BylineCreditInput[];
+			references?: Record<string, string[]>;
+		},
+		options?: { showsFailure?: boolean },
+	) => void | Promise<void>;
 	/** Whether scheduling is in progress */
 	isScheduling?: boolean;
 	/** Whether schedule removal is in progress */
@@ -2861,6 +2867,10 @@ export function ContentEditor({
 		() => (onUnschedule ? runScheduleChange((payload) => onUnschedule(payload)) : undefined),
 		[onUnschedule, runScheduleChange],
 	);
+	const handleUnscheduleFromDialog = React.useCallback(
+		() => runScheduleChange((payload) => onUnschedule?.(payload, { showsFailure: true })),
+		[onUnschedule, runScheduleChange],
+	);
 	const handleUnpublish = React.useCallback(() => {
 		if (!onUnpublish) return;
 		const unpublish = onUnpublish;
@@ -4029,6 +4039,7 @@ export function ContentEditor({
 				isPending={isScheduling}
 				onOpenChange={setScheduleDialogOpen}
 				onSchedule={supportsScheduling && onSchedule ? handleSchedule : undefined}
+				onUnschedule={onUnschedule ? handleUnscheduleFromDialog : undefined}
 			/>
 			{pendingEditorDraftPatch?.response.patch ? (
 				<EditorDraftPatchPreview

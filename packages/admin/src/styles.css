@@ -1150,7 +1150,8 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	}
 }
 
-.emdash-editor-toolbar {
+.emdash-editor-toolbar,
+.emdash-menu-groups {
 	scrollbar-width: none;
 	animation: emdash-toolbar-scroll-fade linear;
 	animation-timeline: scroll(self inline);
@@ -1163,12 +1164,21 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	);
 }
 
-[dir="rtl"] .emdash-editor-toolbar {
+[dir="rtl"] .emdash-editor-toolbar,
+.emdash-menu-groups:dir(rtl) {
 	--emdash-toolbar-fade-direction: left;
 }
 
-.emdash-editor-toolbar::-webkit-scrollbar {
+.emdash-editor-toolbar::-webkit-scrollbar,
+.emdash-menu-groups::-webkit-scrollbar {
 	display: none;
+}
+
+/* A menu's list fades out the same way above the rows still to come. */
+.emdash-menu-list {
+	animation: emdash-toolbar-scroll-fade linear;
+	animation-timeline: scroll(self block);
+	mask-image: linear-gradient(to top, transparent, black var(--emdash-toolbar-fade-end));
 }
 
 /*

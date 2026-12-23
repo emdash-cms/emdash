@@ -1,6 +1,6 @@
 import * as React from "react";
-import { describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
 import {
@@ -13,7 +13,14 @@ import { render } from "../utils/render.tsx";
 // Both dialogs open from a button in the top corner of the page, so the tests press
 // outside them in the bottom corner. A release over the button would open the dialog
 // again once it had closed.
-function ScheduleHarness({ onSchedule }: { onSchedule: (scheduledAt: string) => Promise<void> }) {
+function ScheduleHarness({
+	onSchedule,
+	...props
+}: {
+	onSchedule: (scheduledAt: string) => Promise<void>;
+	scheduledAt?: string;
+	onUnschedule?: () => Promise<void>;
+}) {
 	const [open, setOpen] = React.useState(false);
 	return (
 		<>
@@ -26,10 +33,18 @@ function ScheduleHarness({ onSchedule }: { onSchedule: (scheduledAt: string) => 
 				isLive={false}
 				onOpenChange={setOpen}
 				onSchedule={onSchedule}
+				{...props}
 			/>
 		</>
 	);
 }
+
+/** A request that fails once the browser has taken the focus from the button it disabled. */
+const failing = (message: string) =>
+	vi.fn(async () => {
+		await new Promise((resolve) => setTimeout(resolve, 100));
+		throw new Error(message);
+	});
 
 async function openSchedule(onSchedule: (scheduledAt: string) => Promise<void> = vi.fn()) {
 	const screen = await render(<ScheduleHarness onSchedule={onSchedule} />);
@@ -62,6 +77,96 @@ async function openPublicationDate(
 }
 
 describe("PublishingScheduleDialog", () => {
+	const scheduledAt = new Date(2035, 5, 15, 9, 0).toISOString();
+
+	it("opens on the scheduled day, and gives the focus back to what opened it", async () => {
+		const screen = await render(<ScheduleHarness onSchedule={vi.fn()} scheduledAt={scheduledAt} />);
+		const opener = screen.getByRole("button", { name: "Open" });
+		await opener.click();
+		const dialog = screen.getByRole("dialog", { name: "Change schedule" });
+		await expect.element(dialog.getByRole("button", { name: /June 15th, 2035/ })).toHaveFocus();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(dialog).not.toBeInTheDocument();
+		await expect.element(opener).toHaveFocus();
+	});
+
+	it("opens on today when the scheduled day has passed", async () => {
+		vi.useFakeTimers({ toFake: ["Date"] });
+		onTestFinished(() => {
+			vi.useRealTimers();
+		});
+		vi.setSystemTime(new Date(2035, 5, 20, 12, 0));
+		const screen = await render(<ScheduleHarness onSchedule={vi.fn()} scheduledAt={scheduledAt} />);
+		await screen.getByRole("button", { name: "Open" }).click();
+		await expect.element(screen.getByRole("button", { name: /June 20th, 2035/ })).toHaveFocus();
+	});
+
+	it("scrolls to the scheduled day in a window too short for the calendar", async () => {
+		await page.viewport(1000, 380);
+		onTestFinished(() => page.viewport(1280, 800));
+		const screen = await render(
+			<ScheduleHarness
+				onSchedule={vi.fn()}
+				scheduledAt={new Date(2035, 5, 30, 9, 0).toISOString()}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Open" }).click();
+		const day = screen.getByRole("button", { name: /June 30th, 2035/ });
+		await expect.element(day).toHaveFocus();
+		await expect.element(day).toBeInViewport({ ratio: 1 });
+	});
+
+	it("puts the focus back on the button that saved when the save fails", async () => {
+		const { dialog } = await openSchedule(failing("Entry is locked"));
+		const save = dialog.getByRole("button", { name: "Schedule", exact: true });
+		await save.click();
+		await expect.element(dialog.getByText("Entry is locked")).toBeVisible();
+		await expect.element(save).toHaveFocus();
+	});
+
+	it("removes the schedule, and closes", async () => {
+		const onUnschedule = vi.fn(async () => undefined);
+		const onSchedule = vi.fn();
+		const screen = await render(<ScheduleHarness {...{ onSchedule, scheduledAt, onUnschedule }} />);
+		await screen.getByRole("button", { name: "Open" }).click();
+		const dialog = screen.getByRole("dialog", { name: "Change schedule" });
+		await dialog.getByRole("button", { name: "Remove schedule" }).click();
+		await expect.element(dialog).not.toBeInTheDocument();
+		expect(onUnschedule).toHaveBeenCalledOnce();
+		expect(onSchedule).not.toHaveBeenCalled();
+	});
+
+	it("says why the schedule can't be removed, with the focus back on its button", async () => {
+		const screen = await render(
+			<ScheduleHarness
+				onSchedule={vi.fn()}
+				scheduledAt={scheduledAt}
+				onUnschedule={failing("Fix invalid fields")}
+			/>,
+		);
+		await screen.getByRole("button", { name: "Open" }).click();
+		const remove = screen.getByRole("button", { name: "Remove schedule" });
+		await remove.click();
+		await expect.element(screen.getByText("Fix invalid fields")).toBeVisible();
+		await expect.element(remove).toHaveFocus();
+	});
+
+	it("offers to remove only a schedule there is, to someone who may", async () => {
+		const screen = await render(<ScheduleHarness onSchedule={vi.fn()} onUnschedule={vi.fn()} />);
+		await screen.getByRole("button", { name: "Open" }).click();
+		await expect
+			.element(screen.getByRole("dialog", { name: "Schedule publication" }))
+			.toBeVisible();
+		expect(screen.getByRole("button", { name: "Remove schedule" }).query()).toBeNull();
+		await screen.unmount();
+
+		const mayNot = await render(<ScheduleHarness onSchedule={vi.fn()} scheduledAt={scheduledAt} />);
+		await mayNot.getByRole("button", { name: "Open" }).click();
+		await expect.element(mayNot.getByRole("dialog", { name: "Change schedule" })).toBeVisible();
+		expect(mayNot.getByRole("button", { name: "Remove schedule" }).query()).toBeNull();
+	});
+
 	it("shows a refused request in the dialog's error banner, not on the time", async () => {
 		const { dialog } = await openSchedule(vi.fn().mockRejectedValue(new Error("Entry is locked")));
 		await dialog.getByRole("button", { name: "Schedule", exact: true }).click();
@@ -115,10 +220,13 @@ describe("PublishingScheduleDialog", () => {
 });
 
 describe("PublicationDateDialog", () => {
+	it("opens on the publication date", async () => {
+		const { dialog } = await openPublicationDate();
+		await expect.element(dialog.getByRole("button", { name: /June 15th, 2035/ })).toHaveFocus();
+	});
+
 	it("shows a refused save in the dialog's error banner, not on the time", async () => {
-		const { dialog } = await openPublicationDate(
-			vi.fn().mockRejectedValue(new Error("Entry is locked")),
-		);
+		const { dialog } = await openPublicationDate(failing("Entry is locked"));
 		await dialog.getByRole("textbox", { name: "Minute" }).fill("45");
 		await dialog.getByRole("button", { name: "Save date" }).click();
 
@@ -131,7 +239,7 @@ describe("PublicationDateDialog", () => {
 			.element(time.getByRole("textbox", { name: "Minute" }))
 			.not.toHaveAttribute("aria-invalid");
 		// Every control was disabled while the save ran, so focus has to be brought back.
-		await vi.waitFor(() => expect(dialog.element().contains(document.activeElement)).toBe(true));
+		await expect.element(dialog.getByRole("button", { name: "Save date" })).toHaveFocus();
 	});
 
 	it("refuses to close while the date is being saved", async () => {

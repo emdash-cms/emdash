@@ -14,8 +14,8 @@ export const bylineSummarySchema = z
 		avatarMediaId: z.string().nullable(),
 		/**
 		 * Avatar media storage key + alt, folded in by the media join on the
-		 * content byline hydration path and the single-row byline finders.
-		 * Null on `findMany`, which doesn't join media.
+		 * content byline hydration path, the single-row byline finders and
+		 * `findMany`.
 		 */
 		avatarStorageKey: z.string().nullish(),
 		avatarAlt: z.string().nullish(),
