@@ -204,7 +204,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 			data-emdash-outside="terms"
 			role={labelledBy ? "group" : undefined}
 			aria-labelledby={labelledBy}
-			className={cn("min-w-0", unresolved > 0 && "flex flex-wrap items-center gap-x-1.5")}
+			className={cn("min-w-0", unresolved > 0 && "flex flex-wrap items-center gap-1.5")}
 		>
 			<TokenField
 				label={
@@ -249,7 +249,7 @@ export const HeaderTerms = React.memo(function HeaderTerms({
 					className="-ms-1.5 h-6 w-auto max-w-[calc(100%+0.375rem)] rounded-md px-1.5 text-[13px] leading-5 font-normal text-kumo-subtle hover:text-kumo-default pointer-coarse:h-8"
 					onClick={entry.showInSettings}
 				>
-					<span className="min-w-0 truncate">
+					<span dir="auto" className="min-w-0 truncate">
 						{plural(unresolved, {
 							one: "# term in another language",
 							other: "# terms in other languages",

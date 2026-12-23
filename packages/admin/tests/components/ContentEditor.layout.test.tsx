@@ -82,6 +82,21 @@ const DESIGN_TERM = {
 	translationGroup: null,
 };
 
+/** The answer for an entry whose only term has no translation it can show. */
+const SPANISH_TERM_ONLY = {
+	terms: [],
+	unresolved: [
+		{
+			translationGroup: "tg_diseno",
+			availableLocales: ["es"],
+			translations: [{ id: "term_diseno", slug: "diseno", locale: "es" }],
+		},
+	],
+	entryLocale: "en",
+	defaultLocale: "en",
+	implicitDefaultLocale: false,
+};
+
 const SAM: BylineSummary = {
 	id: "by-sam",
 	slug: "by-sam",
@@ -316,19 +331,7 @@ describe("editor header", () => {
 
 	it("doesn't call a terms row empty when its term is in another language, and leads to it", async () => {
 		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
-			data: {
-				terms: [],
-				unresolved: [
-					{
-						translationGroup: "tg_diseno",
-						availableLocales: ["es"],
-						translations: [{ id: "term_diseno", slug: "diseno", locale: "es" }],
-					},
-				],
-				entryLocale: "en",
-				defaultLocale: "en",
-				implicitDefaultLocale: false,
-			},
+			data: SPANISH_TERM_ONLY,
 		});
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", body: "content", header: ["title", "client", "terms:tag"] }),
@@ -344,6 +347,28 @@ describe("editor header", () => {
 		await expect.element(screen.getByTestId("taxonomy-picker")).not.toBeVisible();
 		await elsewhere.click();
 		await expect.element(screen.getByTestId("taxonomy-picker")).toBeVisible();
+	});
+
+	it("reads the count of terms in other languages in order in a right-to-left entry", async () => {
+		mockFetch.on("GET", "/_emdash/api/content/posts/item-1/terms/tag", {
+			data: { ...SPANISH_TERM_ONLY, entryLocale: "ar" },
+		});
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+			{ item: makeItem({ locale: "ar" }) },
+		);
+
+		const count = screen.getByText("1 term in another language");
+		await expect.element(count).toBeVisible();
+		expect(getComputedStyle(header()).direction).toBe("rtl");
+		const text = count.element().firstChild!;
+		const range = document.createRange();
+		range.setStart(text, 0);
+		range.setEnd(text, 1);
+		const digit = range.getBoundingClientRect();
+		range.setStart(text, 2);
+		range.setEnd(text, text.textContent!.length);
+		expect(digit.left).toBeLessThan(range.getBoundingClientRect().left);
 	});
 
 	it.each([false, true])(
