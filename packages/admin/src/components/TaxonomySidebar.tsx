@@ -14,26 +14,27 @@ import { Text } from "@cloudflare/kumo/components/text";
 import { useKumoToastManager } from "@cloudflare/kumo/components/toast";
 import { Checkbox as CheckboxPrimitive } from "@cloudflare/kumo/primitives/checkbox";
 import { Popover as PopoverPrimitive } from "@cloudflare/kumo/primitives/popover";
-import { i18n } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { Check, Plus, X } from "@phosphor-icons/react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
-import { apiPath, withQuery } from "../api-path.js";
 import {
-	apiFetch,
-	isListConflict,
-	parseApiResponse,
-	throwResponseError,
-} from "../lib/api/client.js";
-import { createTerm, createTermTranslation, withLocale } from "../lib/api/taxonomies.js";
-import { ListSaver } from "../lib/co-editing/outside-lists.js";
-import { inlineLabel } from "../lib/inline-label.js";
-import { foldForMatch, rankTermMatches, termExactMatches } from "../lib/taxonomy-match.js";
+	EntryTermsProvider,
+	isFallbackTerm,
+	useEntryTaxonomies,
+	useEntryTerms,
+	useHasEntryTerms,
+} from "../lib/entry-terms.js";
 import {
-	fetchEntryTerms,
+	matchTermNames,
+	rankTermMatches,
+	splitTermNames,
+	termExactMatches,
+} from "../lib/taxonomy-match.js";
+import {
+	flattenTerms,
+	termListQuery,
 	useApplicableTaxonomies,
 	type TaxonomyDef,
 	type TaxonomyTerm,
@@ -64,10 +65,12 @@ interface TaxonomySidebarProps {
 	entryId?: string;
 	canManageTaxonomies: boolean;
 	/** Locale of the entry being edited. Scopes term reads/writes so only the
-	 * matching translation variants are shown — see issue #1218. */
+	 * matching translation variants are shown. */
 	entryLocale?: string;
 	/** Site default used when this logical taxonomy has no entry-locale definition. */
 	defaultLocale?: string;
+	/** Whether the entry is on the site, where a saved change shows without a publish. */
+	isLive?: boolean;
 	onChange?: (taxonomyName: string, termIds: string[]) => void;
 	/** Applied to the root when the section renders. Omitted when the section
 	 * is empty so the caller doesn't need to guess whether to draw chrome. */
@@ -75,25 +78,9 @@ interface TaxonomySidebarProps {
 }
 
 const EMPTY_TERMS: TaxonomyTerm[] = [];
-const EMPTY_UNRESOLVED_ASSIGNMENTS: UnresolvedAssignment[] = [];
-const TERM_VALUE_SEPARATOR = /[,\r\n]+/;
 const TERM_VALUE_DISPLAY_SEPARATOR = /[,\r\n]+/g;
 const PASTED_LINE_BREAK = /[\r\n]/;
 const MAX_VISIBLE_TERM_OPTIONS = 100;
-
-interface FlatTaxonomyTerm {
-	term: TaxonomyTerm;
-	depth: number;
-	parent?: TaxonomyTerm;
-}
-
-/** Every term in a tree, each right after its parent. */
-function flattenTerms(terms: TaxonomyTerm[], depth = 0, parent?: TaxonomyTerm): FlatTaxonomyTerm[] {
-	return terms.flatMap((term) => [
-		{ term, depth, parent },
-		...flattenTerms(term.children, depth + 1, term),
-	]);
-}
 
 /** Whether the editor should include a taxonomy settings section. */
 export function useHasApplicableTaxonomies(
@@ -104,61 +91,9 @@ export function useHasApplicableTaxonomies(
 	return useApplicableTaxonomies(collection, activeLocale, defaultLocale).length > 0;
 }
 
-/**
- * Fetch terms for a taxonomy, scoped to the entry's locale so only the matching
- * translation variants are offered. The picker shows no usage counts, so it
- * opts out of the per-collection count aggregate the endpoint runs by default.
- */
-async function fetchTerms(taxonomyName: string, locale?: string): Promise<TaxonomyTerm[]> {
-	const path = withQuery(apiPath`/_emdash/api/taxonomies/${taxonomyName}/terms`, {
-		includeCounts: "false",
-		resolveFallback: locale ? "true" : undefined,
-	});
-	const res = await apiFetch(withLocale(path, locale));
-	const data = await parseApiResponse<{ terms: TaxonomyTerm[] }>(
-		res,
-		i18n._(msg`Failed to fetch terms`),
-	);
-	return data.terms;
-}
-
-/** The entry's terms as the picker selects them: an unresolved assignment by its first translation. */
-function assignedTermIds(terms: TaxonomyTerm[], unresolved: UnresolvedAssignment[]): string[] {
-	const ids = terms.map((term) => term.id);
-	for (const assignment of unresolved) {
-		const source = assignment.translations[0];
-		if (source) ids.push(source.id);
-	}
-	return ids;
-}
-
-/** How many times a change is rebased on the entry's latest terms before its failure shows. */
-const TERM_SAVE_ATTEMPTS = 3;
-
-/**
- * Set entry terms. With `expected`, the terms the change was based on, the server refuses it
- * when the entry's terms differ.
- */
-async function setEntryTerms(
-	collection: string,
-	entryId: string,
-	taxonomy: string,
-	termIds: string[],
-	expected?: string[],
-): Promise<void> {
-	const res = await apiFetch(
-		apiPath`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`,
-		{
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(expected ? { termIds, expected } : { termIds }),
-		},
-	);
-	if (!res.ok) await throwResponseError(res, i18n._(msg`Failed to set entry terms`));
-}
-
 function TaxonomyTermPicker({
 	terms,
+	chosen,
 	selectedIds,
 	onChange,
 	onCreate,
@@ -171,9 +106,11 @@ function TaxonomyTermPicker({
 	singularLabel,
 }: {
 	terms: TaxonomyTerm[];
-	selectedIds: Set<string>;
-	onChange: (termIds: string[]) => void;
-	onCreate: (labels: string[], matchedIds: string[]) => void;
+	/** The chosen terms, in order. */
+	chosen: readonly TaxonomyTerm[];
+	selectedIds: ReadonlySet<string>;
+	onChange: (change: { add?: TaxonomyTerm[]; remove?: string[] }) => void;
+	onCreate: (names: string[], matched: TaxonomyTerm[]) => void;
 	isCreating: boolean;
 	createError?: Error | null;
 	label: string;
@@ -199,10 +136,6 @@ function TaxonomyTermPicker({
 	const createHintId = React.useId();
 	const trimmedInput = input.trim();
 	const flatTerms = React.useMemo(() => flattenTerms(terms), [terms]);
-	const selectedOptions = React.useMemo(
-		() => flatTerms.filter(({ term }) => selectedIds.has(term.id)),
-		[flatTerms, selectedIds],
-	);
 	const visibleOptions = React.useMemo(() => {
 		const options = trimmedInput
 			? rankTermMatches(
@@ -216,7 +149,6 @@ function TaxonomyTermPicker({
 	const canCreateInput = canCreate && Boolean(trimmedInput) && !hasExactMatch;
 	/** Enter creates what was typed, since it matches nothing. */
 	const createsOnEnter = canCreateInput && visibleOptions.length === 0;
-	const selectedTermIds = selectedOptions.map((option) => option.term.id);
 
 	React.useEffect(() => {
 		setActiveIndex((current) => Math.min(current, Math.max(visibleOptions.length - 1, 0)));
@@ -239,11 +171,8 @@ function TaxonomyTermPicker({
 		setIsOpen(true);
 	};
 
-	const toggleTerm = (termId: string) => {
-		const nextSelected = new Set(selectedTermIds);
-		if (nextSelected.has(termId)) nextSelected.delete(termId);
-		else nextSelected.add(termId);
-		onChange([...nextSelected]);
+	const toggleTerm = (term: TaxonomyTerm) => {
+		onChange(selectedIds.has(term.id) ? { remove: [term.id] } : { add: [term] });
 	};
 
 	const handleCreate = () => {
@@ -253,34 +182,12 @@ function TaxonomyTermPicker({
 		}
 		if (isCreating) return;
 
-		const creationInput = pastedDelimitedInputRef.current ?? trimmedInput;
-		const seenValues = new Set<string>();
-		const inputValues = (
-			allowDelimitedValues ? creationInput.split(TERM_VALUE_SEPARATOR) : [creationInput]
-		)
-			.map((value) => value.trim())
-			.filter((value) => {
-				const identity = foldForMatch(value).trim();
-				if (!identity || seenValues.has(identity)) return false;
-				seenValues.add(identity);
-				return true;
-			});
-		const matchedIds: string[] = [];
-		const newLabels: string[] = [];
-
-		for (const value of inputValues) {
-			const matchingTerm = flatTerms.find(({ term }) => termExactMatches(term, value));
-			if (matchingTerm) {
-				if (!selectedIds.has(matchingTerm.term.id)) matchedIds.push(matchingTerm.term.id);
-			} else if (canCreate) {
-				newLabels.push(value);
-			}
-		}
-
-		if (newLabels.length > 0) onCreate(newLabels, matchedIds);
-		else if (matchedIds.length > 0) {
-			onChange([...new Set([...selectedTermIds, ...matchedIds])]);
-		}
+		const { existing, missing } = matchTermNames(
+			splitTermNames(pastedDelimitedInputRef.current ?? trimmedInput, allowDelimitedValues),
+			flatTerms.map(({ term }) => term),
+		);
+		if (canCreate && missing.length > 0) onCreate(missing, existing);
+		else onChange({ add: existing });
 		setInput("");
 		setActiveIndex(0);
 		pastedDelimitedInputRef.current = null;
@@ -301,7 +208,7 @@ function TaxonomyTermPicker({
 		if (event.key === "Enter") {
 			event.preventDefault();
 			const activeOption = visibleOptions[activeIndex];
-			if (activeOption) toggleTerm(activeOption.term.id);
+			if (activeOption) toggleTerm(activeOption.term);
 			else if (canCreateInput) handleCreate();
 			return;
 		}
@@ -311,17 +218,17 @@ function TaxonomyTermPicker({
 			requestAnimationFrame(() => lastTriggerRef.current?.focus());
 			return;
 		}
-		if (event.key === "Backspace" && !input && selectedOptions.length > 0) {
+		const lastChosen = chosen.at(-1);
+		if (event.key === "Backspace" && !input && lastChosen) {
 			event.preventDefault();
-			const lastSelected = selectedOptions.at(-1);
-			if (lastSelected) toggleTerm(lastSelected.term.id);
+			onChange({ remove: [lastChosen.id] });
 		}
 	};
 
 	const handleOptionKeyDown = (
 		event: React.KeyboardEvent<HTMLElement>,
 		index: number,
-		termId: string,
+		term: TaxonomyTerm,
 	) => {
 		if (event.key === "ArrowDown" || event.key === "ArrowUp") {
 			event.preventDefault();
@@ -333,7 +240,7 @@ function TaxonomyTermPicker({
 			optionRefs.current[nextIndex]?.focus();
 		} else if (event.key === "Enter") {
 			event.preventDefault();
-			toggleTerm(termId);
+			toggleTerm(term);
 		} else if (event.key === "Escape") {
 			event.preventDefault();
 			closePicker();
@@ -393,7 +300,7 @@ function TaxonomyTermPicker({
 					>
 						<span className="sr-only">{t`Edit ${label}`}</span>
 					</Button>
-					{selectedOptions.length > 0 ? (
+					{chosen.length > 0 ? (
 						<div
 							role="list"
 							aria-label={t`Selected ${label}`}
@@ -410,14 +317,14 @@ function TaxonomyTermPicker({
 								openPicker(fieldTriggerRef.current);
 							}}
 						>
-							{selectedOptions.map((option) => (
+							{chosen.map((term) => (
 								<span
-									key={option.term.id}
+									key={term.id}
 									role="listitem"
 									className="flex h-6 max-w-full min-w-0 items-center gap-1 rounded-sm bg-kumo-tint ps-2 text-base ring-1 ring-inset ring-kumo-hairline"
 								>
-									<span className="min-w-0 truncate">{option.term.label}</span>
-									<TermLocaleBadge term={option.term} entryLocale={entryLocale} />
+									<span className="min-w-0 truncate">{term.label}</span>
+									<TermLocaleBadge term={term} entryLocale={entryLocale} />
 									<Button
 										type="button"
 										variant="ghost"
@@ -425,13 +332,13 @@ function TaxonomyTermPicker({
 										shape="square"
 										className="h-6 w-6 min-w-6 bg-transparent"
 										disabled={isCreating}
-										aria-label={t`Remove ${option.term.label}`}
+										aria-label={t`Remove ${term.label}`}
 										onClick={(event) => {
 											event.stopPropagation();
 											const chip = event.currentTarget.closest('[role="listitem"]');
 											const neighbour = chip?.nextElementSibling ?? chip?.previousElementSibling;
 											(neighbour?.querySelector("button") ?? fieldTriggerRef.current)?.focus();
-											toggleTerm(option.term.id);
+											onChange({ remove: [term.id] });
 										}}
 										icon={<X size={10} aria-hidden="true" />}
 									/>
@@ -505,14 +412,14 @@ function TaxonomyTermPicker({
 										}}
 										data-highlighted={activeIndex === index || undefined}
 										checked={selectedIds.has(option.term.id)}
-										onCheckedChange={() => toggleTerm(option.term.id)}
+										onCheckedChange={() => toggleTerm(option.term)}
 										className={cn(
 											LAYER_MENU_ITEM,
 											"cursor-pointer select-none focus-visible:ring-2 focus-visible:ring-kumo-brand focus-visible:ring-inset",
 										)}
 										onMouseMove={onRowMouseMove(() => setActiveIndex(index))}
 										onFocus={() => setActiveIndex(index)}
-										onKeyDown={(event) => handleOptionKeyDown(event, index, option.term.id)}
+										onKeyDown={(event) => handleOptionKeyDown(event, index, option.term)}
 									>
 										<span className="flex min-w-0 items-center gap-2">
 											<LayerMenuValue
@@ -572,227 +479,24 @@ function TaxonomyTermPicker({
 
 function TermLocaleBadge({ term, entryLocale }: { term: TaxonomyTerm; entryLocale?: string }) {
 	const { t } = useLingui();
-	if (!entryLocale || term.locale === entryLocale) return null;
+	if (!isFallbackTerm(term, entryLocale)) return null;
 	return <Badge variant="secondary">{t`${term.locale.toUpperCase()} fallback`}</Badge>;
 }
 
-/** One entry's term saver, with the selection that entry shows. */
-interface EntryTermSaver {
-	identity: string;
-	shown: string[];
-	saver: ListSaver<string>;
-}
-
-/**
- * Single taxonomy section
- */
-function TaxonomySection({
-	taxonomy,
-	collection,
-	entryId,
-	entryLocale,
-	canManageTaxonomies,
-	onChange,
-}: {
-	taxonomy: TaxonomyDef;
-	collection: string;
-	entryId?: string;
-	entryLocale?: string;
-	canManageTaxonomies: boolean;
-	onChange?: (termIds: string[]) => void;
-}) {
-	const { t, i18n: lingui } = useLingui();
-	const queryClient = useQueryClient();
+function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
+	const { t } = useLingui();
 	const toastManager = useKumoToastManager();
+	const { entryLocale, canManageTaxonomies } = useEntryTaxonomies();
+	const entryTerms = useEntryTerms(taxonomy.name);
+	const { data: terms = EMPTY_TERMS } = useQuery(termListQuery(taxonomy.name, entryLocale));
 
-	// The count mode belongs in the key: the Taxonomies settings page reads the
-	// same endpoint with counts and must not be served this count-free list.
-	const { data: terms = EMPTY_TERMS } = useQuery({
-		queryKey: ["taxonomy-terms", taxonomy.name, entryLocale, { includeCounts: false }],
-		queryFn: () => fetchTerms(taxonomy.name, entryLocale),
+	const createTerms = useMutation({
+		mutationFn: ({ names, matched }: { names: string[]; matched: TaxonomyTerm[] }) =>
+			entryTerms.create(names, { matched }),
 	});
-
-	const { data: entryTermsData } = useQuery({
-		queryKey: ["entry-terms", collection, entryId, taxonomy.name, entryLocale],
-		queryFn: () => {
-			if (!entryId) return null;
-			return fetchEntryTerms(collection, entryId, taxonomy.name);
-		},
-		enabled: !!entryId,
-	});
-	const entryTerms = entryTermsData?.terms ?? EMPTY_TERMS;
-	const unresolved = entryTermsData?.unresolved ?? EMPTY_UNRESOLVED_ASSIGNMENTS;
-	const resolvedEntryLocale = entryTermsData?.entryLocale ?? entryLocale;
-	const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set());
-	const [partialCreateError, setPartialCreateError] = React.useState<Error | null>(null);
-	const selectedIdsRef = React.useRef(selectedIds);
-
-	// Another editor can change the terms at any time, so each change is rebased on the entry's
-	// latest terms and sent one at a time.
-	const context = {
-		collection,
-		entryId,
-		taxonomyName: taxonomy.name,
-		entryLocale,
-		failedTitle: t`Failed to update ${inlineLabel(taxonomy.label, lingui.locale)}`,
-		failedFallback: t`An error occurred`,
-		savedTitle: t`${taxonomy.label} updated`,
-		savedDescription: t`Saved immediately; term changes do not wait for Publish changes.`,
-	};
-	const contextRef = React.useRef(context);
-	contextRef.current = context;
-	// A saver keeps the selection of its own entry, which a change still queued after a switch to
-	// another entry sends.
-	const saverRef = React.useRef<EntryTermSaver | null>(null);
-	const identity = `${collection}:${entryId ?? "new"}:${taxonomy.name}:${entryLocale ?? "default"}`;
-	const termSaver = (): EntryTermSaver => {
-		if (saverRef.current?.identity === identity) return saverRef.current;
-		const {
-			collection: entryCollection,
-			entryId: entry,
-			taxonomyName,
-			entryLocale: locale,
-		} = contextRef.current;
-		const entryTermsKey = ["entry-terms", entryCollection, entry, taxonomyName, locale];
-		const record: EntryTermSaver = {
-			identity,
-			shown: [...selectedIdsRef.current],
-			saver: new ListSaver<string>({
-				key: (termId) => termId,
-				shown: () => record.shown,
-				save: async (build) => {
-					if (!entry) throw new Error("No entry ID");
-					for (let attempt = 1; ; attempt++) {
-						try {
-							// oxlint-disable-next-line no-await-in-loop -- a retry rebases on a fresh read
-							const latest = await queryClient.fetchQuery({
-								queryKey: entryTermsKey,
-								queryFn: () => fetchEntryTerms(entryCollection, entry, taxonomyName),
-								staleTime: 0,
-							});
-							const latestIds = assignedTermIds(
-								latest.terms,
-								latest.unresolved ?? EMPTY_UNRESOLVED_ASSIGNMENTS,
-							);
-							// oxlint-disable-next-line no-await-in-loop -- one attempt at a time
-							await setEntryTerms(
-								entryCollection,
-								entry,
-								taxonomyName,
-								build(latestIds, true),
-								latestIds,
-							);
-							return;
-						} catch (error) {
-							if (isListConflict(error) && attempt < TERM_SAVE_ATTEMPTS) continue;
-							const { failedTitle, failedFallback } = contextRef.current;
-							toastManager.add({
-								title: failedTitle,
-								description: error instanceof Error ? error.message : failedFallback,
-								variant: "error",
-							});
-							throw error;
-						}
-					}
-				},
-				settled: (saved) => {
-					if (!saved) return;
-					void queryClient.invalidateQueries({ queryKey: entryTermsKey });
-					const { savedTitle, savedDescription } = contextRef.current;
-					toastManager.add({ title: savedTitle, description: savedDescription });
-				},
-			}),
-		};
-		saverRef.current = record;
-		return record;
-	};
-	const updateSelection = (newSelected: Set<string>) => {
-		const before = [...selectedIdsRef.current];
-		selectedIdsRef.current = newSelected;
-		setSelectedIds(newSelected);
-		onChange?.([...newSelected]);
-		if (!entryId) return;
-		const record = termSaver();
-		record.shown = [...newSelected];
-		record.saver.change(before);
-	};
-
-	const createTermMutation = useMutation({
-		mutationFn: async ({ labels, matchedIds }: { labels: string[]; matchedIds: string[] }) => {
-			const settled: PromiseSettledResult<TaxonomyTerm>[] = [];
-			for (const label of labels) {
-				try {
-					const term = await createTerm(taxonomy.name, {
-						label,
-						// Create the term in the entry's locale so it resolves on this entry.
-						...(entryLocale ? { locale: entryLocale } : {}),
-					});
-					settled.push({ status: "fulfilled", value: term });
-				} catch (reason) {
-					settled.push({ status: "rejected", reason });
-				}
-			}
-			const newTerms: TaxonomyTerm[] = [];
-			const failedLabels: string[] = [];
-			let firstError: unknown;
-
-			settled.forEach((result, index) => {
-				if (result.status === "fulfilled") {
-					newTerms.push({ ...result.value, children: result.value.children ?? [] });
-					return;
-				}
-				const label = labels[index];
-				if (label) failedLabels.push(label);
-				firstError ??= result.reason;
-			});
-
-			if (newTerms.length === 0 && matchedIds.length === 0 && firstError) {
-				throw firstError instanceof Error ? firstError : new Error(t`Failed to create term`);
-			}
-			return { newTerms, failedLabels };
-		},
-		onMutate: () => setPartialCreateError(null),
-		onSuccess: ({ newTerms, failedLabels }, { matchedIds }) => {
-			queryClient.setQueryData<TaxonomyTerm[]>(
-				["taxonomy-terms", taxonomy.name, entryLocale, { includeCounts: false }],
-				(current = []) => [
-					...current.filter((term) => !newTerms.some((newTerm) => newTerm.id === term.id)),
-					...newTerms,
-				],
-			);
-			void queryClient.invalidateQueries({
-				queryKey: ["taxonomy-terms", taxonomy.name, entryLocale],
-			});
-			const newSelected = new Set(selectedIdsRef.current);
-			matchedIds.forEach((termId) => newSelected.add(termId));
-			newTerms.forEach((term) => newSelected.add(term.id));
-			updateSelection(newSelected);
-			if (failedLabels.length > 0) {
-				setPartialCreateError(new Error(t`Failed to create ${failedLabels.join(", ")}`));
-			}
-		},
-	});
-
-	const createTranslationMutation = useMutation({
-		mutationFn: async (assignment: UnresolvedAssignment) => {
-			const source = assignment.translations[0];
-			if (!source || !resolvedEntryLocale) {
-				throw new Error(t`A source and target locale are required`);
-			}
-			return createTermTranslation(
-				taxonomy.name,
-				source.slug,
-				{ locale: resolvedEntryLocale },
-				{ locale: source.locale },
-			);
-		},
+	const createTranslation = useMutation({
+		mutationFn: (assignment: UnresolvedAssignment) => entryTerms.translate(assignment),
 		onSuccess: () => {
-			void queryClient.invalidateQueries({
-				queryKey: ["taxonomy-terms", taxonomy.name, entryLocale],
-			});
-			void queryClient.invalidateQueries({
-				queryKey: ["entry-terms", collection, entryId, taxonomy.name, entryLocale],
-			});
 			toastManager.add({ title: t`Translation created` });
 		},
 		onError: (error) => {
@@ -803,54 +507,25 @@ function TaxonomySection({
 			});
 		},
 	});
-
-	// Sync selected IDs from entry terms, with a change still on its way on top
-	React.useEffect(() => {
-		const latest = assignedTermIds(entryTerms, unresolved);
-		const record = saverRef.current?.identity === identity ? saverRef.current : null;
-		const next = new Set(record ? record.saver.adopt(latest, record.shown) : latest);
-		if (record) record.shown = [...next];
-		selectedIdsRef.current = next;
-		setSelectedIds(next);
-	}, [entryTerms, unresolved]);
-
-	const activeUnresolved = unresolved.filter((assignment) => {
-		const source = assignment.translations[0];
-		return source ? selectedIds.has(source.id) : false;
-	});
-
-	const handleToggle = (termId: string) => {
-		const newSelected = new Set(selectedIdsRef.current);
-		if (newSelected.has(termId)) newSelected.delete(termId);
-		else newSelected.add(termId);
-		updateSelection(newSelected);
-	};
-
-	const handlePickerChange = (termIds: string[]) => {
-		const availableIds = new Set(flattenTerms(terms).map(({ term }) => term.id));
-		const newSelected = new Set(
-			[...selectedIdsRef.current].filter((termId) => !availableIds.has(termId)),
-		);
-		termIds.forEach((termId) => newSelected.add(termId));
-		updateSelection(newSelected);
-	};
+	const translationLocale = entryTerms.locale;
 
 	return (
 		<div className="grid min-w-0 gap-2">
 			<TaxonomyTermPicker
 				terms={terms}
-				selectedIds={selectedIds}
-				onChange={handlePickerChange}
-				onCreate={(labels, matchedIds) => createTermMutation.mutate({ labels, matchedIds })}
-				isCreating={createTermMutation.isPending}
-				createError={canManageTaxonomies ? (partialCreateError ?? createTermMutation.error) : null}
+				chosen={entryTerms.chosen}
+				selectedIds={entryTerms.selectedIds}
+				onChange={entryTerms.change}
+				onCreate={(names, matched) => createTerms.mutate({ names, matched })}
+				isCreating={createTerms.isPending}
+				createError={canManageTaxonomies ? createTerms.error : null}
 				label={taxonomy.label}
-				entryLocale={resolvedEntryLocale}
+				entryLocale={entryTerms.locale}
 				canCreate={canManageTaxonomies}
 				allowDelimitedValues={!taxonomy.hierarchical}
 				singularLabel={taxonomy.labelSingular || taxonomy.label}
 			/>
-			{activeUnresolved.map((assignment) => {
+			{entryTerms.unresolved.map((assignment) => {
 				const source = assignment.translations[0];
 				if (!source) return null;
 				return (
@@ -863,22 +538,22 @@ function TaxonomySection({
 							{t`Available in ${assignment.availableLocales.map((locale) => locale.toUpperCase()).join(", ")}`}
 						</p>
 						<div className="flex flex-wrap gap-2">
-							{canManageTaxonomies && resolvedEntryLocale ? (
+							{canManageTaxonomies && translationLocale ? (
 								<Button
 									type="button"
 									size="sm"
 									variant="outline"
-									onClick={() => createTranslationMutation.mutate(assignment)}
-									loading={createTranslationMutation.isPending}
+									onClick={() => createTranslation.mutate(assignment)}
+									loading={createTranslation.isPending}
 								>
-									{t`Create ${resolvedEntryLocale.toUpperCase()} translation`}
+									{t`Create ${translationLocale.toUpperCase()} translation`}
 								</Button>
 							) : null}
 							<Button
 								type="button"
 								size="sm"
 								variant="ghost"
-								onClick={() => handleToggle(source.id)}
+								onClick={() => entryTerms.change({ remove: [source.id] })}
 							>
 								{t`Remove assignment`}
 							</Button>
@@ -890,22 +565,11 @@ function TaxonomySection({
 	);
 }
 
-/**
- * Main TaxonomySidebar component
- */
-export function TaxonomySidebar({
-	collection,
-	entryId,
-	entryLocale,
-	defaultLocale,
-	canManageTaxonomies,
-	onChange,
-	className,
-}: TaxonomySidebarProps) {
+function TaxonomySections({ className }: { className?: string }) {
 	const { t } = useLingui();
-	const applicableTaxonomies = useApplicableTaxonomies(collection, entryLocale, defaultLocale);
+	const { taxonomies } = useEntryTaxonomies();
 
-	if (applicableTaxonomies.length === 0) {
+	if (taxonomies.length === 0) {
 		return null;
 	}
 
@@ -915,18 +579,47 @@ export function TaxonomySidebar({
 				{t`Taxonomies`}
 			</Text>
 			<div className="grid gap-4">
-				{applicableTaxonomies.map((taxonomy) => (
-					<TaxonomySection
-						key={taxonomy.name}
-						taxonomy={taxonomy}
-						collection={collection}
-						entryId={entryId}
-						entryLocale={entryLocale}
-						canManageTaxonomies={canManageTaxonomies}
-						onChange={(termIds) => onChange?.(taxonomy.name, termIds)}
-					/>
+				{taxonomies.map((taxonomy) => (
+					<TaxonomySection key={taxonomy.name} taxonomy={taxonomy} />
 				))}
 			</div>
 		</div>
+	);
+}
+
+/**
+ * The entry's taxonomies in the settings panel. Inside an `EntryTermsProvider` it shows and
+ * changes that provider's terms; on its own it holds them itself.
+ */
+export function TaxonomySidebar({
+	collection,
+	entryId,
+	entryLocale,
+	defaultLocale,
+	canManageTaxonomies,
+	isLive = false,
+	onChange,
+	className,
+}: TaxonomySidebarProps) {
+	const shared = useHasEntryTerms();
+	if (shared) return <TaxonomySections className={className} />;
+	return (
+		<EntryTermsProvider
+			collection={collection}
+			entryId={entryId}
+			entryLocale={entryLocale}
+			defaultLocale={defaultLocale}
+			canEdit
+			canManageTaxonomies={canManageTaxonomies}
+			isLive={isLive}
+			onChange={(taxonomyName, terms) =>
+				onChange?.(
+					taxonomyName,
+					terms.map((term) => term.id),
+				)
+			}
+		>
+			<TaxonomySections className={className} />
+		</EntryTermsProvider>
 	);
 }

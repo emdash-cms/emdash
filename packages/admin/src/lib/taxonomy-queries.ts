@@ -1,9 +1,11 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import * as React from "react";
 
-import { apiPath } from "../api-path.js";
-import { apiFetch, parseApiResponse } from "./api/client.js";
+import { apiPath, withQuery } from "../api-path.js";
+import { apiFetch, parseApiResponse, throwResponseError } from "./api/client.js";
+import { withLocale } from "./api/taxonomies.js";
 import { resolveTaxonomyDefinitions } from "./taxonomy-definitions.js";
 
 export interface TaxonomyTerm {
@@ -42,15 +44,47 @@ export interface TaxonomyDef {
 	translationGroup?: string | null;
 }
 
-const EMPTY_TERMS: TaxonomyTerm[] = [];
+const EMPTY_TAXONOMIES: TaxonomyDef[] = [];
 
-async function fetchTaxonomyDefs(): Promise<TaxonomyDef[]> {
-	const res = await apiFetch(apiPath`/_emdash/api/taxonomies`);
-	const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
-		res,
-		"Failed to fetch taxonomies",
+export interface FlatTaxonomyTerm {
+	readonly term: TaxonomyTerm;
+	readonly depth: number;
+	readonly parent?: TaxonomyTerm;
+}
+
+/** Every term in a tree, each right after its parent. */
+export function flattenTerms(
+	terms: readonly TaxonomyTerm[],
+	depth = 0,
+	parent?: TaxonomyTerm,
+): FlatTaxonomyTerm[] {
+	return terms.flatMap((term) => [
+		{ term, depth, parent },
+		...flattenTerms(term.children, depth + 1, term),
+	]);
+}
+
+export const taxonomyDefsQuery = queryOptions({
+	queryKey: ["taxonomy-defs"],
+	queryFn: async (): Promise<TaxonomyDef[]> => {
+		const res = await apiFetch(apiPath`/_emdash/api/taxonomies`);
+		const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
+			res,
+			"Failed to fetch taxonomies",
+		);
+		return data.taxonomies;
+	},
+});
+
+/** The names of the taxonomies a collection's entries take. A manifest lists each once per locale. */
+export function collectionTaxonomyNames(
+	taxonomies: readonly Pick<TaxonomyDef, "name" | "collections">[] | undefined,
+	collection: string,
+): string[] {
+	const applicable = (taxonomies ?? []).filter(({ collections }) =>
+		collections.includes(collection),
 	);
-	return data.taxonomies;
+	return [...new Set(applicable.map(({ name }) => name))];
 }
 
 /** The taxonomies a collection's entries take, labelled for the entry's locale. */
@@ -59,13 +93,46 @@ export function useApplicableTaxonomies(
 	activeLocale?: string,
 	defaultLocale?: string,
 ): TaxonomyDef[] {
-	const { data: taxonomies = [] } = useQuery({
-		queryKey: ["taxonomy-defs"],
-		queryFn: fetchTaxonomyDefs,
-	});
-	return resolveTaxonomyDefinitions(taxonomies, activeLocale, defaultLocale).filter((taxonomy) =>
-		taxonomy.collections.includes(collection),
+	const { data: taxonomies = EMPTY_TAXONOMIES } = useQuery(taxonomyDefsQuery);
+	return React.useMemo(
+		() =>
+			resolveTaxonomyDefinitions(taxonomies, activeLocale, defaultLocale).filter((taxonomy) =>
+				taxonomy.collections.includes(collection),
+			),
+		[taxonomies, activeLocale, defaultLocale, collection],
 	);
+}
+
+/**
+ * Every term an entry in `locale` can take, falling back to the default locale's term where one
+ * isn't translated. The count mode is part of the key: the taxonomy pages read the same endpoint
+ * with counts and must not be served this list.
+ */
+export function termListQuery(taxonomy: string, locale: string | undefined) {
+	return queryOptions({
+		queryKey: ["taxonomy-terms", taxonomy, locale, { includeCounts: false }],
+		queryFn: async (): Promise<TaxonomyTerm[]> => {
+			const path = withQuery(apiPath`/_emdash/api/taxonomies/${taxonomy}/terms`, {
+				includeCounts: "false",
+				resolveFallback: locale ? "true" : undefined,
+			});
+			const res = await apiFetch(withLocale(path, locale));
+			const data = await parseApiResponse<{ terms: TaxonomyTerm[] }>(
+				res,
+				i18n._(msg`Failed to fetch terms`),
+			);
+			return data.terms;
+		},
+	});
+}
+
+export function entryTermsKey(
+	collection: string,
+	entryId: string,
+	taxonomy: string,
+	entryLocale: string | undefined,
+) {
+	return ["entry-terms", collection, entryId, taxonomy, entryLocale] as const;
 }
 
 export async function fetchEntryTerms(
@@ -84,22 +151,23 @@ export async function fetchEntryTerms(
 }
 
 /**
- * An entry's terms in one taxonomy. Shares its request with the Taxonomies section's picker for
- * that taxonomy, which keeps it current.
+ * Set entry terms. With `expected`, the terms the change was based on, the server refuses it
+ * when the entry's terms differ.
  */
-export function useEntryTerms(
+export async function setEntryTerms(
 	collection: string,
-	entryId: string | undefined,
+	entryId: string,
 	taxonomy: string,
-	entryLocale: string | undefined,
-): readonly TaxonomyTerm[] {
-	const { data } = useQuery({
-		queryKey: ["entry-terms", collection, entryId, taxonomy, entryLocale],
-		queryFn: () => {
-			if (!entryId) return null;
-			return fetchEntryTerms(collection, entryId, taxonomy);
+	termIds: readonly string[],
+	expected?: readonly string[],
+): Promise<void> {
+	const res = await apiFetch(
+		apiPath`/_emdash/api/content/${collection}/${entryId}/terms/${taxonomy}`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(expected ? { termIds, expected } : { termIds }),
 		},
-		enabled: !!entryId,
-	});
-	return data?.terms ?? EMPTY_TERMS;
+	);
+	if (!res.ok) await throwResponseError(res, i18n._(msg`Failed to set entry terms`));
 }

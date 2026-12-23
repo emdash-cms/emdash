@@ -16,6 +16,7 @@ import { ThemeProvider } from "../../src/components/ThemeProvider";
 import type { AdminManifest, ContentItem, EntryRef } from "../../src/lib/api";
 import { RoomSaveError, type CoEditing, type RoomEvent } from "../../src/lib/co-editing/types";
 import { createAdminRouter } from "../../src/router";
+import { resolvedLayout } from "../utils/editor-layout.ts";
 import { render } from "../utils/render.tsx";
 import { createRoom, SAVED, type FakeRoom } from "./fake-room";
 
@@ -144,6 +145,17 @@ function entry(overrides: Partial<ContentItem> = {}): ContentItem {
 	};
 }
 
+const TAGS = {
+	id: "tag",
+	name: "tag",
+	label: "Tags",
+	labelSingular: "Tag",
+	hierarchical: false,
+	collections: ["posts"],
+	locale: "en",
+	translationGroup: "tag",
+};
+
 interface RecordedRequest {
 	method: string;
 	url: string;
@@ -233,6 +245,15 @@ function createServer(initial: ContentItem) {
 					_rev: "rev-server",
 				},
 			});
+		}
+		if (method === "GET" && path === "/_emdash/api/taxonomies") {
+			return json({ data: { taxonomies: [TAGS] } });
+		}
+		if (method === "GET" && path === "/_emdash/api/taxonomies/tag/terms") {
+			return json({ data: { terms: [] } });
+		}
+		if (method === "GET" && path === "/_emdash/api/content/posts/post_1/terms/tag") {
+			return json({ data: { terms: [], unresolved: [], entryLocale: "en" } });
 		}
 		if (path === "/_emdash/api/content/posts/post_1/lock") return json({ data: server.lock });
 		if (method === "POST" && path === "/_emdash/api/content/posts/post_1/revisions") {
@@ -513,6 +534,74 @@ describe("the editor in a room", () => {
 		await expect
 			.element(screen.getByRole("textbox", { name: "Title", exact: true }))
 			.toHaveValue("First post");
+	});
+});
+
+describe("the header's terms in a room", () => {
+	const HEADER_MANIFEST: AdminManifest = {
+		...MANIFEST,
+		collections: {
+			posts: {
+				...MANIFEST.collections.posts!,
+				resolvedEditorLayout: resolvedLayout({ title: "title", header: ["terms", "title"] }),
+			},
+		},
+		taxonomies: [TAGS],
+	};
+	const headerRoom = () => ({
+		...(roomView(createRoom({ title: "First post", slug: "post-one" })) as Extract<
+			CoEditing,
+			{ mode: "room" }
+		>),
+		manifest: HEADER_MANIFEST,
+	});
+
+	async function openHeader(view: CoEditing) {
+		const { screen } = await openInRoom(entry(), {
+			view,
+			prepare(server) {
+				server.manifest = HEADER_MANIFEST;
+			},
+		});
+		return { screen, title: screen.getByRole("textbox", { name: "Title", exact: true }) };
+	}
+
+	it("holds still, with its menu open, while the room takes no edits for a moment", async () => {
+		const view = headerRoom();
+		const { screen, title } = await openHeader(view);
+		const summaryOf = () => ({
+			top: title.element().getBoundingClientRect().top,
+			prompts: screen
+				.getByRole("combobox", { name: /^Add / })
+				.elements()
+				.map((prompt) => prompt.getAttribute("aria-label")),
+		});
+		await screen.getByRole("combobox", { name: "Add tag" }).click();
+		const search = screen.getByRole("dialog").getByRole("combobox");
+		await search.fill("Astro");
+		const before = summaryOf();
+
+		show({ ...view, editable: false });
+		await expect.element(title).toBeDisabled();
+		await new Promise((resolve) => setTimeout(resolve, 300));
+
+		expect(summaryOf()).toEqual(before);
+		await expect.element(search).toHaveValue("Astro");
+		await expect.element(search).toHaveFocus();
+		show(view);
+		await expect.element(title).toBeEnabled();
+		expect(summaryOf()).toEqual(before);
+		await expect.element(search).toHaveFocus();
+	});
+	it("turns read-only for someone the room no longer lets edit", async () => {
+		const view = headerRoom();
+		const { screen, title } = await openHeader(view);
+		await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
+
+		show({ ...view, access: "view", editable: false });
+
+		await expect.element(title).toBeDisabled();
+		expect(screen.getByRole("combobox", { name: "Add tag" }).query()).toBeNull();
 	});
 });
 

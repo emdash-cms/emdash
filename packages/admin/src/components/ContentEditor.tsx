@@ -94,6 +94,11 @@ import {
 	revealSection,
 	type RevealTarget,
 } from "../lib/editor-layout.js";
+import {
+	EntryTermsProvider,
+	type EntryTermsHandle,
+	type NewEntryTerms,
+} from "../lib/entry-terms.js";
 import { getEntryTitle } from "../lib/entryTitle.js";
 import { getFieldLabel } from "../lib/field-label.js";
 import {
@@ -106,7 +111,7 @@ import {
 	lengthConstraints,
 	rangeConstraints,
 } from "../lib/field-values.js";
-import { useStableCallback } from "../lib/hooks.js";
+import { useDebouncedValue, useStableCallback } from "../lib/hooks.js";
 import { formatFileSize, getFileIcon, localMediaFileUrl } from "../lib/media-utils";
 import { usePluginAdmins, type PluginAdmins } from "../lib/plugin-context.js";
 import {
@@ -114,6 +119,7 @@ import {
 	selectEditorDraftFields,
 	type EditorDraftAccessDeclaration,
 } from "../lib/sandboxed-editor-extensions.js";
+import { collectionTaxonomyNames } from "../lib/taxonomy-queries.js";
 import { contentUrl, isSafeUrl } from "../lib/url.js";
 import { cn, slugify } from "../lib/utils";
 import { getLocaleDir } from "../locales/config.js";
@@ -274,6 +280,8 @@ const OPEN_POPUP =
 	'[aria-expanded="true"]:is([aria-haspopup]:not([aria-haspopup="false"]), [role="combobox"]), [data-popup-open], [data-menu-open], [data-picker-open]';
 /** A dialog a control opens, rather than a toast. */
 const OPENED_DIALOG = ':is([role="dialog"], [role="alertdialog"]):not([aria-modal="false"])';
+/** A header menu is a dialog to assistive technology, but takes nothing over from the page. */
+const DIALOG_OVER_EDITOR = `${OPENED_DIALOG}:not([data-emdash-token-menu])`;
 
 /** Says once, in a toast, why a plugin's draft patch wasn't applied. */
 function EditorDraftErrorToast({
@@ -735,6 +743,8 @@ function buildReferencesPayload(
  * commenting needs: someone who can't edit the entry may still comment on it.
  */
 const EDITORIAL_COMMENT_MIN_ROLE = 20;
+/** A save of terms that takes longer than this shows that it is under way. */
+const SHOW_SAVING_AFTER_MS = 400;
 /** Narrower than this, the comments margin and the settings panel leave too little room to write. */
 const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
 
@@ -785,6 +795,8 @@ export interface ContentEditorProps {
 		slug?: string;
 		bylines?: BylineCreditInput[];
 		references?: Record<string, string[]>;
+		/** The terms chosen for a new entry. An entry that exists saves its terms by itself. */
+		terms?: NewEntryTerms;
 	}) => void | Promise<unknown>;
 	/** Callback for autosave (debounced, skips revision creation) */
 	onAutosave?: (payload: {
@@ -937,6 +949,11 @@ export interface ContentEditorProps {
 	room?: RoomEditing | null;
 	/** A reset is replacing the room's replica: values outside the document save as in the room. */
 	roomResetting?: boolean;
+	/**
+	 * With `readOnly`: the room takes no edits for a moment, from someone who can still edit the
+	 * entry. The header's terms stay editable, since they don't save through the room.
+	 */
+	roomPaused?: boolean;
 	/** Shows a loading state in place of the fields, at the height they last had. */
 	fieldsLoading?: boolean;
 	/**
@@ -1036,6 +1053,7 @@ export function ContentEditor({
 	timezone = "UTC",
 	room = null,
 	roomResetting = false,
+	roomPaused = false,
 	fieldsLoading = false,
 	roomSync,
 	unkeptEdits = false,
@@ -1055,6 +1073,7 @@ export function ContentEditor({
 	const hasBlocksField = Object.values(fields).some((field) => field.kind === "blocks");
 	const unsupportedFields = Object.entries(fields).filter(([, field]) => field.unsupportedType);
 	const readOnly = readOnlyProp || unsupportedFields.length > 0;
+	const canEditEntry = !readOnly || (roomPaused && unsupportedFields.length === 0);
 	const itemLabel = collectionLabel;
 	const settingsPanelId = React.useId();
 	// Kumo Sidebar's `side` is physical, not logical.
@@ -1105,6 +1124,27 @@ export function ContentEditor({
 	// empty for entries with credits at other locales, and sending `[]`
 	// would wipe them.
 	const [bylinesTouched, setBylinesTouched] = React.useState(false);
+
+	const entryTermsRef = React.useRef<EntryTermsHandle>(null);
+	const [termsUnsent, setTermsUnsent] = React.useState(false);
+	const [newEntryTaxonomies, setNewEntryTaxonomies] = React.useState<{
+		entry: string;
+		withTerms: readonly string[];
+	}>({ entry: editorIdentity, withTerms: [] });
+	const handleTermsChange = React.useCallback(
+		(taxonomy: string, terms: readonly unknown[]) =>
+			setNewEntryTaxonomies((current) => {
+				const others =
+					current.entry === editorIdentity
+						? current.withTerms.filter((name) => name !== taxonomy)
+						: [];
+				return {
+					entry: editorIdentity,
+					withTerms: terms.length > 0 ? [...others, taxonomy] : others,
+				};
+			}),
+		[editorIdentity],
+	);
 
 	// Staged reference-field selections, keyed by field slug.
 	// Seeded from the hydrated first page; the picker fills titles for
@@ -1858,6 +1898,7 @@ export function ContentEditor({
 			currentListSavers().some((saver) => saver.unsent),
 		[room, currentListSavers],
 	);
+	const showsTermsSaving = useDebouncedValue(termsUnsent, SHOW_SAVING_AFTER_MS) && termsUnsent;
 	// A new entry is always "dirty" so it can be saved, but one nobody has
 	// touched has nothing to lose on leaving.
 	const [newEntryInitialState] = React.useState(currentData);
@@ -1925,8 +1966,10 @@ export function ContentEditor({
 			),
 		[fields],
 	);
+	const hasNewTerms =
+		newEntryTaxonomies.entry === editorIdentity && newEntryTaxonomies.withTerms.length > 0;
 	const hasUnsavedNewEntry =
-		Boolean(isNew) && (referencesDirty || currentData !== newEntryInitialState);
+		Boolean(isNew) && (hasNewTerms || referencesDirty || currentData !== newEntryInitialState);
 	const isDirtyRef = React.useRef(isDirty);
 	isDirtyRef.current = isDirty;
 	const onDirtyChangeRef = React.useRef(onDirtyChange);
@@ -2479,6 +2522,7 @@ export function ContentEditor({
 			slug?: string;
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
+			terms?: NewEntryTerms;
 		} = {
 			data: formDataRef.current,
 			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
@@ -2486,6 +2530,7 @@ export function ContentEditor({
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
+		if (isNew) payload.terms = entryTermsRef.current?.newEntryTerms();
 		return payload;
 	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
@@ -2700,7 +2745,7 @@ export function ContentEditor({
 		event.preventDefault();
 		if (
 			event.repeat ||
-			document.querySelector(OPENED_DIALOG) ||
+			document.querySelector(DIALOG_OVER_EDITOR) ||
 			isContentSaveBlocked ||
 			isAutosaving ||
 			(!onSave && !room)
@@ -3058,14 +3103,7 @@ export function ContentEditor({
 	);
 
 	const collectionTaxonomies = React.useMemo(
-		() => [
-			// The manifest lists a taxonomy once per locale.
-			...new Set(
-				(manifest?.taxonomies ?? [])
-					.filter((taxonomy) => taxonomy.collections.includes(collection))
-					.map((taxonomy) => taxonomy.name),
-			),
-		],
+		() => collectionTaxonomyNames(manifest?.taxonomies, collection),
 		[manifest?.taxonomies, collection],
 	);
 	const headerBlocks = React.useMemo(
@@ -3363,8 +3401,12 @@ export function ContentEditor({
 							saveError ||
 							hasSaveConflict,
 						)}
-						isSaving={roomSaveState ? roomSaveState.saving : Boolean(saveFeedbackActive)}
-						isAutosaving={roomSaveState ? false : autosaveFeedbackActive}
+						isSaving={
+							roomSaveState ? roomSaveState.saving || showsTermsSaving : Boolean(saveFeedbackActive)
+						}
+						isAutosaving={
+							roomSaveState ? false : autosaveFeedbackActive || (showsTermsSaving && !isDirty)
+						}
 						saveDisabled={isContentSaveBlocked}
 						sync={roomSync}
 						onCopyEdits={copyEdits}
@@ -3785,10 +3827,7 @@ export function ContentEditor({
 														blocks={headerBlocks}
 														renderField={renderField}
 														dir={contentDir}
-														collection={collection}
-														entryId={item?.id}
-														entryLocale={item?.locale ?? entryLocale ?? undefined}
-														defaultLocale={i18n?.defaultLocale}
+														entryKey={scheduleEntryKey}
 														bylines={headerBylines}
 														bylinesLinked={hasContentPermission(currentUser, "content:edit_any")}
 														date={headerDate}
@@ -4014,12 +4053,12 @@ export function ContentEditor({
 						: roomSync?.kind === "not-saved" || roomSync?.kind === "not-kept"
 							? t`Not saved`
 							: roomSync !== undefined
-								? roomSaveState?.saving
+								? roomSaveState?.saving || showsTermsSaving
 									? t`Saving...`
 									: roomSaveState && !roomSaveState.covered
 										? t`Unsaved changes`
 										: t`Saved`
-								: saveFeedbackActive || autosaveFeedbackActive
+								: saveFeedbackActive || autosaveFeedbackActive || (showsTermsSaving && !isDirty)
 									? t`Saving...`
 									: saveError || hasAutosaveError || hasSaveConflict
 										? (saveError?.title ?? t`Failed to save`)
@@ -4069,7 +4108,22 @@ export function ContentEditor({
 	);
 
 	return (
-		<SaveAttemptedContext.Provider value={saveAttempted}>{form}</SaveAttemptedContext.Provider>
+		<SaveAttemptedContext.Provider value={saveAttempted}>
+			<EntryTermsProvider
+				collection={collection}
+				handleRef={entryTermsRef}
+				entryId={item?.id}
+				entryLocale={item?.locale ?? entryLocale ?? undefined}
+				defaultLocale={i18n?.defaultLocale}
+				canEdit={canEditEntry}
+				canManageTaxonomies={hasContentPermission(currentUser, "taxonomies:manage")}
+				isLive={isLive}
+				onChange={isNew ? handleTermsChange : undefined}
+				onUnsentChange={setTermsUnsent}
+			>
+				{form}
+			</EntryTermsProvider>
+		</SaveAttemptedContext.Provider>
 	);
 }
 

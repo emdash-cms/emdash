@@ -1,0 +1,461 @@
+import { Toasty } from "@cloudflare/kumo";
+import { i18n } from "@lingui/core";
+import { I18nProvider } from "@lingui/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { RouterProvider } from "@tanstack/react-router";
+import * as React from "react";
+import { afterEach, expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
+
+import { ThemeProvider } from "../src/components/ThemeProvider.js";
+import type { AdminManifest } from "../src/lib/api.js";
+import { createAdminRouter } from "../src/router.js";
+import { layoutManifest, resolvedLayout } from "./utils/editor-layout.js";
+import { render } from "./utils/render.js";
+import { createTestQueryClient } from "./utils/test-helpers.js";
+
+const TAGS = {
+	id: "tag",
+	name: "tag",
+	label: "Tags",
+	labelSingular: "Tag",
+	hierarchical: false,
+	collections: ["posts"],
+	locale: "fr",
+	translationGroup: "tag",
+};
+
+const CATEGORIES = {
+	...TAGS,
+	id: "category",
+	name: "category",
+	label: "Categories",
+	labelSingular: "Category",
+	translationGroup: "category",
+};
+
+function term(slug: string, label: string, locale: string, name = "tag") {
+	return {
+		id: `term_${slug}_${locale}`,
+		name,
+		slug,
+		label,
+		parentId: null,
+		children: [],
+		locale,
+		translationGroup: `group_${slug}`,
+	};
+}
+
+const manifestWith = (taxonomies: (typeof TAGS)[]): AdminManifest => ({
+	...layoutManifest(resolvedLayout({ title: "title", header: ["terms", "title"] }), {
+		taxonomies,
+		extra: { fields: { title: { kind: "string", label: "Title", required: true } } },
+	}),
+	i18n: { defaultLocale: "en", locales: ["en", "fr"] },
+});
+
+const originalFetch = globalThis.fetch;
+afterEach(() => {
+	globalThis.fetch = originalFetch;
+});
+
+/** Holds a request until `release`. */
+function hold() {
+	let release: () => void = () => undefined;
+	const held = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	return { held, release };
+}
+
+/** Whether closing or reloading the tab now would ask first. */
+function reloadIsBlocked(): boolean {
+	const event = new Event("beforeunload", { cancelable: true });
+	window.dispatchEvent(event);
+	return event.defaultPrevented;
+}
+
+/** Answers for a site whose default language is English, with one French post, `post_1`. */
+function serve({ assigned = [] as string[], taxonomies = [TAGS] } = {}) {
+	const manifest = manifestWith(taxonomies);
+	const server = {
+		refuseAssignment: false,
+		/** Awaited before a request of that kind is answered. */
+		beforeTermCreate: Promise.resolve(),
+		beforeEntryCreate: Promise.resolve(),
+		beforeAssignment: Promise.resolve(),
+		beforeAssignedRead: Promise.resolve(),
+		entryReads: 0,
+	};
+	i18n.loadAndActivate({ locale: "en", messages: {} });
+	let terms = [
+		term("cuisine", "Cuisine", "fr"),
+		term("travel", "Travel", "en"),
+		term("guides", "Guides", "fr", "category"),
+	];
+	const termsIn = (name: string) => terms.filter((candidate) => candidate.name === name);
+	const creates: Record<string, unknown>[] = [];
+	const assignments: string[][] = [];
+	const json = (data: unknown, status = 200) =>
+		Promise.resolve(
+			new Response(JSON.stringify(status < 400 ? { data } : { error: data }), {
+				status,
+				headers: { "Content-Type": "application/json" },
+			}),
+		);
+	const entry = {
+		id: "post_1",
+		type: "posts",
+		slug: "bonjour",
+		status: "draft",
+		locale: "fr",
+		data: { title: "Bonjour" },
+		authorId: "admin",
+		createdAt: "2026-01-01T00:00:00Z",
+		updatedAt: "2026-01-01T00:00:00Z",
+	};
+	globalThis.fetch = vi.fn(async (input: string | URL | Request, init?: RequestInit) => {
+		const path = String(input instanceof Request ? input.url : input).split("?")[0];
+		const body = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
+		const method = init?.method ?? "GET";
+		if (path === "/_emdash/api/manifest") return json(manifest);
+		if (path === "/_emdash/api/taxonomies") return json({ taxonomies });
+		if (path === "/_emdash/api/auth/me") return json({ id: "admin", role: 50 });
+		if (path === "/_emdash/api/admin/comments/counts") return json({ pending: 0 });
+		const listed = /^\/_emdash\/api\/taxonomies\/(\w+)\/terms$/.exec(path!)?.[1];
+		if (listed) {
+			if (method !== "POST") return json({ terms: termsIn(listed) });
+			await server.beforeTermCreate;
+			const created = term(body.label.toLowerCase(), body.label, body.locale, listed);
+			terms = [...terms, created];
+			return json({ term: created });
+		}
+		if (path === "/_emdash/api/content/posts" && method === "POST") {
+			creates.push(body);
+			await server.beforeEntryCreate;
+			// As the server does, look each slug up in the new entry's locale only.
+			assigned = Object.entries<string[]>(body.taxonomies ?? {}).flatMap(([name, slugs]) =>
+				slugs.map(
+					(slug) =>
+						termsIn(name).find(
+							(candidate) => candidate.slug === slug && candidate.locale === body.locale,
+						)!.id,
+				),
+			);
+			return json({ item: entry });
+		}
+		if (path === "/_emdash/api/content/posts/post_1") {
+			server.entryReads++;
+			return json({ item: entry });
+		}
+		const chosenIn = /^\/_emdash\/api\/content\/posts\/post_1\/terms\/(\w+)$/.exec(path!)?.[1];
+		if (chosenIn) {
+			await (method === "POST" ? server.beforeAssignment : server.beforeAssignedRead);
+			if (method === "POST") {
+				if (server.refuseAssignment)
+					return json({ code: "TERMS_SET_ERROR", message: "No room" }, 500);
+				assigned = body.termIds;
+				assignments.push(assigned);
+			}
+			return json({
+				terms: termsIn(chosenIn).filter(({ id }) => assigned.includes(id)),
+				unresolved: [],
+				entryLocale: "fr",
+			});
+		}
+		return json({ items: [], translations: [], threads: [] });
+	}) as typeof fetch;
+	return Object.assign(server, { creates, assignments });
+}
+
+function renderAdmin(
+	router: ReturnType<typeof createAdminRouter>,
+	queryClient: ReturnType<typeof createTestQueryClient>,
+) {
+	return render(
+		<I18nProvider i18n={i18n}>
+			<ThemeProvider defaultTheme="light">
+				<Toasty>
+					<QueryClientProvider client={queryClient}>
+						<RouterProvider router={router} />
+					</QueryClientProvider>
+				</Toasty>
+			</ThemeProvider>
+		</I18nProvider>,
+	);
+}
+
+/** Opens the page for a new French post. */
+async function openNewPost(options?: Parameters<typeof serve>[0]) {
+	const server = serve(options);
+	const queryClient = createTestQueryClient();
+	const router = createAdminRouter(queryClient);
+	await router.navigate({
+		to: "/content/$collection/new",
+		params: { collection: "posts" },
+		search: { locale: "fr" },
+	});
+	const screen = await renderAdmin(router, queryClient);
+	const openMenu = async () => {
+		await screen.getByRole("combobox", { name: /^Add (tag|category or tag)$/ }).click();
+		const input = screen.getByRole("dialog").getByRole("combobox");
+		await expect.element(input).toHaveFocus();
+		await expect.element(screen.getByRole("option", { name: /Cuisine/ })).toBeInTheDocument();
+		return input;
+	};
+	const save = async () => {
+		await screen.getByRole("textbox", { name: "Title" }).fill("Bonjour");
+		await screen.getByRole("button", { name: "Save", exact: true }).click();
+	};
+	const opened = () =>
+		vi.waitFor(() => expect(router.state.location.pathname).toContain("/post_1"));
+	const { creates, assignments } = server;
+	return { screen, router, server, creates, assignments, openMenu, save, opened };
+}
+
+/** Opens the page of the French post, which has the term "Cuisine". */
+async function openSavedPost(prepare?: (server: ReturnType<typeof serve>) => void) {
+	const server = serve({ assigned: ["term_cuisine_fr"] });
+	prepare?.(server);
+	const queryClient = createTestQueryClient();
+	const router = createAdminRouter(queryClient);
+	await router.navigate({
+		to: "/content/$collection/$id",
+		params: { collection: "posts", id: "post_1" },
+		search: { locale: "fr" },
+	});
+	const screen = await renderAdmin(router, queryClient);
+	return {
+		screen,
+		router,
+		server,
+		title: screen.getByRole("textbox", { name: "Title" }),
+		removeCuisine: screen
+			.getByRole("toolbar", { name: "Tags" })
+			.getByRole("button", { name: "Remove Cuisine" }),
+	};
+}
+
+it("creates an entry with the terms chosen and created before its first save", async () => {
+	const { screen, creates, assignments, openMenu, save, opened } = await openNewPost();
+	const input = await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await input.fill("Paris");
+	await screen.getByRole("option", { name: "Create “Paris”" }).click();
+	await expect.element(input).toHaveValue("");
+	await userEvent.keyboard("{Escape}");
+	await save();
+	await opened();
+
+	expect(creates).toEqual([
+		expect.objectContaining({ locale: "fr", taxonomies: { tag: ["cuisine", "paris"] } }),
+	]);
+	expect(assignments).toEqual([]);
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
+		.toBeInTheDocument();
+});
+
+it("keeps terms of two taxonomies in the order they were chosen through the first save", async () => {
+	const { screen, server, creates, openMenu, save, opened } = await openNewPost({
+		taxonomies: [CATEGORIES, TAGS],
+	});
+	const line = screen.getByRole("toolbar", { name: "Categories and Tags" });
+	const chosen = () =>
+		line
+			.getByRole("button", { name: /^Remove / })
+			.elements()
+			.map((remove) => remove.getAttribute("aria-label"));
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await screen.getByRole("option", { name: /Guides/ }).click();
+	await userEvent.keyboard("{Escape}");
+	expect(chosen()).toEqual(["Remove Cuisine", "Remove Guides"]);
+	await save();
+	await opened();
+
+	expect(creates[0]?.taxonomies).toEqual({ category: ["guides"], tag: ["cuisine"] });
+	await vi.waitFor(() => expect(server.entryReads).toBeGreaterThan(0));
+	await expect.element(line).toBeVisible();
+	expect(chosen()).toEqual(["Remove Cuisine", "Remove Guides"]);
+});
+
+it("assigns a term the entry's language doesn't have once the entry exists", async () => {
+	const { screen, creates, assignments, openMenu, save, opened } = await openNewPost();
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await screen.getByRole("option", { name: /Travel/ }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	await opened();
+
+	expect(creates).toEqual([expect.objectContaining({ taxonomies: { tag: ["cuisine"] } })]);
+	expect(assignments).toEqual([["term_cuisine_fr", "term_travel_en"]]);
+});
+
+it("assigns a term that was still being created when the entry was saved", async () => {
+	const { screen, server, creates, assignments, openMenu, save, opened } = await openNewPost();
+	const paris = hold();
+	server.beforeTermCreate = paris.held;
+	const input = await openMenu();
+	await input.fill("Paris");
+	await screen.getByRole("option", { name: "Create “Paris”" }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	await vi.waitFor(() => expect(creates).toHaveLength(1));
+	paris.release();
+	await opened();
+
+	expect(assignments).toEqual([["term_paris_fr"]]);
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
+		.toBeInTheDocument();
+});
+
+it("asks before a reload while a new entry's term is still being created, wherever the person is", async () => {
+	const { screen, router, server, assignments, openMenu, save } = await openNewPost();
+	const paris = hold();
+	server.beforeTermCreate = paris.held;
+	const input = await openMenu();
+	await input.fill("Paris");
+	await screen.getByRole("option", { name: "Create “Paris”" }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	// The saved entry opens without waiting any longer for the term.
+	await vi.waitFor(() => expect(router.state.location.pathname).toContain("/post_1"), {
+		timeout: 4000,
+	});
+	await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
+	expect(reloadIsBlocked()).toBe(true);
+
+	await router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
+	expect(reloadIsBlocked()).toBe(true);
+
+	paris.release();
+	await vi.waitFor(() => expect(assignments).toEqual([["term_paris_fr"]]));
+	await expect.poll(reloadIsBlocked).toBe(false);
+});
+
+it("assigns a term chosen while the entry was being created", async () => {
+	const { screen, server, creates, assignments, openMenu, save, opened } = await openNewPost();
+	const entry = hold();
+	server.beforeEntryCreate = entry.held;
+	await save();
+	await vi.waitFor(() => expect(creates).toHaveLength(1));
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	entry.release();
+	await opened();
+
+	expect(assignments).toEqual([["term_cuisine_fr"]]);
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Cuisine" }).first())
+		.toBeInTheDocument();
+});
+
+it("opens the created entry without a term that couldn't be assigned, and offers to try again", async () => {
+	const { screen, server, creates, assignments, openMenu, save, opened } = await openNewPost();
+	server.refuseAssignment = true;
+	await openMenu();
+	await screen.getByRole("option", { name: /Travel/ }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	await opened();
+
+	await expect.element(screen.getByText("No room")).toBeInTheDocument();
+	expect(creates).toHaveLength(1);
+	await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeInTheDocument();
+	expect(screen.getByRole("button", { name: "Remove Travel" }).query()).toBeNull();
+
+	server.refuseAssignment = false;
+	await screen.getByRole("button", { name: "Try again" }).click();
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Travel" }).first())
+		.toBeInTheDocument();
+	expect(assignments).toEqual([["term_travel_en"]]);
+	expect(screen.getByText("No room").query()).toBeNull();
+});
+
+it("asks before leaving a new entry that has only terms", async () => {
+	const { screen, router, openMenu } = await openNewPost();
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await userEvent.keyboard("{Escape}");
+	void router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
+	await expect.element(screen.getByText("Leave without saving?")).toBeInTheDocument();
+	expect(router.state.location.pathname).toContain("/new");
+});
+
+it("opens an entry with its header's terms already in place", async () => {
+	const terms = hold();
+	const { server, title, removeCuisine } = await openSavedPost((prepared) => {
+		prepared.beforeAssignedRead = terms.held;
+	});
+	await vi.waitFor(() => expect(server.entryReads).toBeGreaterThan(0));
+	await new Promise((resolve) => {
+		setTimeout(resolve, 200);
+	});
+	expect(title.query()).toBeNull();
+
+	terms.release();
+	await expect.element(title).toBeVisible();
+	expect(removeCuisine.query()).not.toBeNull();
+});
+
+it("opens an entry whose terms are slow without them", async () => {
+	const terms = hold();
+	const { title, removeCuisine } = await openSavedPost((prepared) => {
+		prepared.beforeAssignedRead = terms.held;
+	});
+	await expect.element(title).toBeVisible();
+	expect(removeCuisine.query()).toBeNull();
+
+	await title.fill("Bonsoir");
+	terms.release();
+	await expect.element(removeCuisine).toBeVisible();
+	await expect.element(title).toHaveValue("Bonsoir");
+});
+
+it("shows a slow save of a term, and asks before a reload that would lose it", async () => {
+	const { screen, router, server, title, removeCuisine } = await openSavedPost();
+	await expect.element(title).toBeVisible();
+	expect(reloadIsBlocked()).toBe(false);
+
+	const save = hold();
+	server.beforeAssignment = save.held;
+	await removeCuisine.click();
+	await expect.poll(reloadIsBlocked).toBe(true);
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+
+	// The save goes on when only the page changes.
+	await router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
+	expect(router.state.location.pathname).toMatch(/\/content\/posts$/);
+	expect(screen.getByText("Leave without saving?").query()).toBeNull();
+	expect(reloadIsBlocked()).toBe(true);
+	save.release();
+	await vi.waitFor(() => expect(server.assignments).toEqual([[]]));
+});
+
+it.each([
+	["a quick press", 0],
+	["a slow one", 400],
+])("gives the focus back to the terms when %s of Try again closes their menu", async (_, delay) => {
+	const { screen, server, removeCuisine } = await openSavedPost();
+	await expect.element(removeCuisine).toBeVisible();
+	server.refuseAssignment = true;
+	const add = screen
+		.getByRole("toolbar", { name: "Tags" })
+		.getByRole("combobox", { name: "Add tag" });
+	await add.click();
+	await screen.getByRole("option", { name: /Travel/ }).click();
+	await expect.element(screen.getByText("Couldn’t add Travel")).toBeVisible();
+	server.refuseAssignment = false;
+	await screen.getByRole("button", { name: "Try again" }).click({ delay });
+
+	await vi.waitFor(() =>
+		expect(server.assignments).toEqual([["term_cuisine_fr", "term_travel_en"]]),
+	);
+	await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+	await expect.element(add).toHaveFocus();
+});

@@ -113,7 +113,7 @@ function mockApiFetch({
 	entryTerms?: TestTerm[];
 	createdTerm?: TestTermMutationResponse;
 	createError?: string;
-	createErrorFor?: string;
+	createErrorFor?: string[];
 	createTermRequest?: (label: string) => Promise<Response>;
 	unresolved?: TestUnresolvedAssignment[];
 	saveEntryTerms?: (init?: RequestInit) => Promise<Response>;
@@ -194,7 +194,7 @@ function mockApiFetch({
 			if (typeof requestedLabel === "string" && createTermRequest) {
 				return createTermRequest(requestedLabel);
 			}
-			if (createError || requestedLabel === createErrorFor) {
+			if (createError || createErrorFor?.includes(requestedLabel)) {
 				return Promise.resolve(
 					new Response(
 						JSON.stringify({
@@ -235,6 +235,19 @@ function Wrapper({ children }: { children: React.ReactNode }) {
 			<Toasty>{children}</Toasty>
 		</QueryClientProvider>
 	);
+}
+
+/** Waits for `count` saves and the read that follows the last, which a confirmation comes before. */
+async function savesSettled(count: number) {
+	await vi.waitFor(() => {
+		const methods = vi
+			.mocked(apiFetch)
+			.mock.calls.filter(([url]) => requestUrl(url).includes("/content/products/entry_1/terms/"))
+			.map(([, init]) => init?.method ?? "GET");
+		expect(methods.filter((method) => method === "POST")).toHaveLength(count);
+		expect(methods.at(-1)).toBe("GET");
+	});
+	await new Promise(requestAnimationFrame);
 }
 
 type TestScreen = Awaited<ReturnType<typeof render>>;
@@ -483,16 +496,35 @@ describe("TaxonomySidebar", () => {
 		await expect.element(screen.getByLabelText("Remove Alpha")).toBeInTheDocument();
 	});
 
-	it("explains when saved term changes affect published content", async () => {
+	it("explains once per burst that a live entry's term changes are already on the site", async () => {
+		mockApiFetch();
+		const screen = await render(
+			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies isLive />,
+			{ wrapper: Wrapper },
+		);
+		await (await openPicker(screen, "Tags")).fill("Alpha");
+		await userEvent.keyboard("{Enter}");
+		const explanation = screen.getByText(
+			"Saved immediately; term changes do not wait for Publish changes.",
+		);
+		await expect.element(explanation).toBeInTheDocument();
+
+		await screen.getByRole("searchbox").fill("Beta");
+		await userEvent.keyboard("{Enter}");
+		await savesSettled(2);
+		expect(explanation.elements()).toHaveLength(1);
+	});
+
+	it("saves a draft's terms without a confirmation", async () => {
+		mockApiFetch();
 		const screen = await render(
 			<TaxonomySidebar collection="products" entryId="entry_1" canManageTaxonomies />,
 			{ wrapper: Wrapper },
 		);
 		await (await openPicker(screen, "Tags")).fill("Alpha");
 		await userEvent.keyboard("{Enter}");
-		await expect
-			.element(screen.getByText("Saved immediately; term changes do not wait for Publish changes."))
-			.toBeInTheDocument();
+		await savesSettled(1);
+		expect(screen.getByText("Tags updated").query()).toBeNull();
 	});
 
 	it("assigns comma-separated existing terms together", async () => {
@@ -851,19 +883,19 @@ describe("TaxonomySidebar", () => {
 
 	it("selects successful terms and reports failed labels from a partial batch", async () => {
 		const onChange = vi.fn();
-		mockApiFetch({ terms: [], createErrorFor: "Second" });
+		mockApiFetch({ terms: [], createErrorFor: ["Second", "Third"] });
 		const screen = await render(
 			<TaxonomySidebar collection="products" canManageTaxonomies onChange={onChange} />,
 			{ wrapper: Wrapper },
 		);
 
-		await (await openPicker(screen, "Tags")).fill("First, Second");
+		await (await openPicker(screen, "Tags")).fill("First, Second, Third");
 		await userEvent.keyboard("{Enter}");
 
 		await vi.waitFor(() => {
 			expect(onChange).toHaveBeenCalledWith("tags", ["term_created"]);
 		});
-		await expect.element(screen.getByText("Failed to create Second")).toBeInTheDocument();
+		await expect.element(screen.getByText("Failed to create Second and Third")).toBeInTheDocument();
 		expect(
 			vi
 				.mocked(apiFetch)
@@ -871,12 +903,12 @@ describe("TaxonomySidebar", () => {
 					([url, init]) =>
 						requestUrl(url).endsWith("/taxonomies/tags/terms") && init?.method === "POST",
 				),
-		).toHaveLength(2);
+		).toHaveLength(3);
 	});
 
 	it("keeps an existing match when the new label in its batch fails", async () => {
 		const onChange = vi.fn();
-		mockApiFetch({ terms: [alphaTerm], createErrorFor: "Second" });
+		mockApiFetch({ terms: [alphaTerm], createErrorFor: ["Second"] });
 		const screen = await render(
 			<TaxonomySidebar collection="products" canManageTaxonomies onChange={onChange} />,
 			{ wrapper: Wrapper },
@@ -978,6 +1010,7 @@ describe("TaxonomySidebar", () => {
 		await userEvent.keyboard("{Enter}");
 		await expect.element(screen.getByRole("button", { name: "Edit Categories" })).toHaveFocus();
 	});
+
 	it("removes a selected category from its chip", async () => {
 		const onChange = vi.fn();
 		mockApiFetch({
@@ -1062,6 +1095,7 @@ describe("TaxonomySidebar", () => {
 		await userEvent.keyboard("{Enter}");
 		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_opera"]);
 	});
+
 	it("picks what's highlighted, wherever the pointer rests", async () => {
 		const onChange = vi.fn();
 		const terms = ["Alps", "Beta", "Etna", "Zeta"].map((label) => makeTerm(`term_${label}`, label));
@@ -1091,6 +1125,7 @@ describe("TaxonomySidebar", () => {
 		await userEvent.keyboard("{Enter}");
 		expect(onChange).toHaveBeenLastCalledWith("categories", ["term_Beta", "term_Zeta"]);
 	});
+
 	it("keeps selected chips inside the control and scrolls after three rows", async () => {
 		const selectedTerms = Array.from({ length: 8 }, (_, index) =>
 			makeTerm(`term_${index}`, `Long category ${index + 1}`),

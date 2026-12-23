@@ -61,6 +61,15 @@ function termsTaxonomy(item: string): string | null | undefined {
 	return undefined;
 }
 
+/** Which of a collection's `taxonomies` the header shows terms from. */
+export function headerTaxonomies(
+	layout: ResolvedEditorLayout,
+	taxonomies: readonly string[],
+): string[] {
+	const parts = new Set(layout.header.map(termsTaxonomy));
+	return taxonomies.filter((name) => parts.has(null) || parts.has(name));
+}
+
 export function isHeaderPart(item: string): boolean {
 	return metaPart(item) !== undefined || termsTaxonomy(item) !== undefined;
 }
