@@ -901,17 +901,17 @@ describe("Site Settings caching", () => {
 			await getSiteSettings();
 		});
 
-		const original = OptionsRepository.prototype.setMany;
-		OptionsRepository.prototype.setMany = async () => {
-			throw new Error("simulated partial-write failure");
+		const original = OptionsRepository.prototype.writeMany;
+		OptionsRepository.prototype.writeMany = async () => {
+			throw new Error("simulated settings-write failure");
 		};
 
 		try {
 			await expect(setSiteSettings({ title: "Updated" }, db)).rejects.toThrow(
-				"simulated partial-write failure",
+				"simulated settings-write failure",
 			);
 		} finally {
-			OptionsRepository.prototype.setMany = original;
+			OptionsRepository.prototype.writeMany = original;
 		}
 
 		reset();

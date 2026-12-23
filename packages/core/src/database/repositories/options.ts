@@ -1,4 +1,4 @@
-import { sql, type Insertable, type Kysely, type SqlBool } from "kysely";
+import { sql, type Compilable, type Insertable, type Kysely, type SqlBool } from "kysely";
 
 import {
 	assertStorageKey,
@@ -10,7 +10,12 @@ import type {
 	ConditionalWriteResult,
 	ConditionalDeleteResult,
 } from "../../plugins/types.js";
+import { executeAtomicBatchIfSupported } from "../dialect-helpers.js";
 import type { Database, OptionTable } from "../types.js";
+
+interface OptionWriteStatement extends Compilable {
+	execute(): Promise<unknown>;
+}
 
 function escapeLike(value: string): string {
 	return value.replaceAll("\\", "\\\\").replaceAll("%", "\\%").replaceAll("_", "\\_");
@@ -208,11 +213,40 @@ export class OptionsRepository {
 	 * Set multiple options at once
 	 */
 	async setMany<T = unknown>(options: Record<string, T>): Promise<void> {
-		const entries = Object.entries(options);
-		if (entries.length === 0) return;
+		await this.writeMany(options);
+	}
 
-		for (const [name, value] of entries) {
-			await this.set(name, value);
+	/**
+	 * Set and delete options as one atomic batch on adapters that support it.
+	 */
+	async writeMany<T = unknown>(
+		options: Record<string, T>,
+		deletions: string[] = [],
+	): Promise<void> {
+		const statements: OptionWriteStatement[] = Object.entries(options).map(([name, value]) => {
+			const row: Insertable<OptionTable> = {
+				name,
+				value: JSON.stringify(value),
+				revision: crypto.randomUUID(),
+			};
+			return this.db
+				.insertInto("options")
+				.values(row)
+				.onConflict((oc) =>
+					oc.column("name").doUpdateSet({ value: row.value, revision: row.revision }),
+				);
+		});
+
+		if (deletions.length > 0) {
+			statements.push(this.db.deleteFrom("options").where("name", "in", deletions));
+		}
+		if (statements.length === 0) return;
+
+		const results = await executeAtomicBatchIfSupported(this.db, statements);
+		if (results !== null) return;
+
+		for (const statement of statements) {
+			await statement.execute();
 		}
 	}
 

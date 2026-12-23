@@ -676,8 +676,7 @@ export async function setSiteSettings(
 	try {
 		await withTransaction(db, async (trx) => {
 			const transactionOptions = new OptionsRepository(trx);
-			await transactionOptions.setMany(updates);
-			await transactionOptions.deleteMany(deletions);
+			await transactionOptions.writeMany(updates, deletions);
 
 			for (const [key, patch] of nestedPatches) {
 				const optionName = `${SETTINGS_PREFIX}${key}`;
@@ -691,17 +690,17 @@ export async function setSiteSettings(
 					if (currentIdentity && typeof currentIdentity === "object") {
 						const currentLinks = Array.isArray(currentIdentity.links) ? currentIdentity.links : [];
 						const mergedLinks = mergeLegacySocialPatchIntoIdentityLinks(currentLinks, patch);
-						await transactionOptions.set(`${SETTINGS_PREFIX}identity`, {
-							...currentIdentity,
-							links: mergedLinks,
-						});
-						await transactionOptions.delete(`${SETTINGS_PREFIX}socialLinks`);
 						const syncedSocial = profileLinksToLegacySocial(mergedLinks);
-						if (Object.keys(syncedSocial).length === 0) {
-							await transactionOptions.delete(optionName);
-						} else {
-							await transactionOptions.set(optionName, syncedSocial);
-						}
+						const identityUpdates = {
+							[`${SETTINGS_PREFIX}identity`]: {
+								...currentIdentity,
+								links: mergedLinks,
+							},
+							...(Object.keys(syncedSocial).length > 0 ? { [optionName]: syncedSocial } : {}),
+						};
+						const optionsToDelete = [`${SETTINGS_PREFIX}socialLinks`];
+						if (Object.keys(syncedSocial).length === 0) optionsToDelete.push(optionName);
+						await transactionOptions.writeMany(identityUpdates, optionsToDelete);
 						continue;
 					}
 
