@@ -19,7 +19,9 @@ import { Check, Plus, X } from "@phosphor-icons/react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import * as React from "react";
 
+import { isConnectionError } from "../lib/api/client.js";
 import { isFallbackTerm, useEntryTaxonomies, useEntryTerms } from "../lib/entry-terms.js";
+import { inlineLabel } from "../lib/inline-label.js";
 import {
 	matchTermNames,
 	rankTermMatches,
@@ -87,6 +89,7 @@ function TaxonomyTermPicker({
 	canCreate,
 	allowDelimitedValues,
 	singularLabel,
+	openRef,
 }: {
 	terms: TaxonomyTerm[];
 	/** The chosen terms, in order. */
@@ -101,6 +104,8 @@ function TaxonomyTermPicker({
 	canCreate: boolean;
 	allowDelimitedValues: boolean;
 	singularLabel: string;
+	/** Whether the menu, which shows `createError`, is open. */
+	openRef: React.RefObject<boolean>;
 }) {
 	const { t } = useLingui();
 	const [input, setInput] = React.useState("");
@@ -136,6 +141,13 @@ function TaxonomyTermPicker({
 	React.useEffect(() => {
 		setActiveIndex((current) => Math.min(current, Math.max(visibleOptions.length - 1, 0)));
 	}, [visibleOptions.length]);
+
+	React.useEffect(() => {
+		openRef.current = isOpen;
+		return () => {
+			openRef.current = false;
+		};
+	}, [isOpen, openRef]);
 
 	React.useEffect(() => {
 		if (!isOpen) return;
@@ -467,8 +479,9 @@ function TermLocaleBadge({ term, entryLocale }: { term: TaxonomyTerm; entryLocal
 }
 
 function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const toastManager = useKumoToastManager();
+	const pickerOpenRef = React.useRef(false);
 	const { entryLocale, canManageTaxonomies } = useEntryTaxonomies();
 	const entryTerms = useEntryTerms(taxonomy.name);
 	const { data: terms = EMPTY_TERMS } = useQuery(termListQuery(taxonomy.name, entryLocale));
@@ -476,6 +489,15 @@ function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
 	const createTerms = useMutation({
 		mutationFn: ({ names, matched }: { names: string[]; matched: TaxonomyTerm[] }) =>
 			entryTerms.create(names, { matched }),
+		onError: (error, { names }) => {
+			if (pickerOpenRef.current) return;
+			const label = inlineLabel(taxonomy.label, i18n.locale);
+			toastManager.add({
+				title: names.length === 1 ? t`Couldn’t add “${names[0]!}”` : t`Couldn’t update ${label}`,
+				description: isConnectionError(error) ? t`Check your connection.` : error.message,
+				variant: "error",
+			});
+		},
 	});
 	const createTranslation = useMutation({
 		mutationFn: (assignment: UnresolvedAssignment) => entryTerms.translate(assignment),
@@ -507,6 +529,7 @@ function TaxonomySection({ taxonomy }: { taxonomy: TaxonomyDef }) {
 				canCreate={canManageTaxonomies}
 				allowDelimitedValues={!taxonomy.hierarchical}
 				singularLabel={taxonomy.labelSingular || taxonomy.label}
+				openRef={pickerOpenRef}
 			/>
 			{entryTerms.unresolved.map((assignment) => {
 				const source = assignment.translations[0];

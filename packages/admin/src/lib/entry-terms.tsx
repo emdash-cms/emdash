@@ -6,7 +6,7 @@
 
 import { useKumoToastManager } from "@cloudflare/kumo/components/toast";
 import { i18n } from "@lingui/core";
-import { msg } from "@lingui/core/macro";
+import { msg, plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
 	QueryObserver,
@@ -27,6 +27,7 @@ import { inlineLabel } from "./inline-label.js";
 import {
 	entryTermsKey,
 	fetchEntryTerms,
+	flattenTerms,
 	setEntryTerms,
 	taxonomyDefsQuery,
 	termListQuery,
@@ -41,8 +42,6 @@ import {
 const SAVE_ATTEMPTS = 3;
 /** Saves closer together than this are one burst, confirmed once. */
 const BURST_MS = 5000;
-/** How long a new entry's editor waits for terms chosen while its create request ran. */
-const HAND_OVER_MS = 2000;
 /** How long an entry that has loaded waits for its header's terms before it opens without them. */
 const HEADER_TERMS_WAIT_MS = 1000;
 
@@ -88,9 +87,8 @@ export interface EntryTermsActions {
 export interface NewEntryTerms {
 	/**
 	 * Makes the entry with `create`, which takes term slugs by taxonomy as the create request does,
-	 * or undefined with none to name. Then saves the terms that request couldn't name and any chosen
-	 * or created since, and shows the ones that fail. Resolves with the entry once they are saved,
-	 * or while one still is that takes long.
+	 * or undefined with none to name. Resolves with the entry once it's made, while the terms that
+	 * request couldn't name and any chosen or created since are saved. The entry's editor shows them.
 	 */
 	readonly createEntry: (
 		create: (taxonomies: Record<string, string[]> | undefined) => Promise<ContentItem>,
@@ -113,8 +111,8 @@ interface FailedChange {
 	/** How many terms it changed, named or not. */
 	readonly size: number;
 	readonly error: unknown;
-	/** Makes the change again. */
-	readonly retry: () => void;
+	/** Makes the change again. Absent when its terms no longer exist. */
+	readonly retry?: () => void;
 }
 
 /** What happened to a saved entry's terms names the entry, which may no longer be the open one. */
@@ -137,6 +135,11 @@ function assignedIds({
 	];
 }
 
+/** Whether a request named something that no longer exists. */
+function isMissing(error: unknown): boolean {
+	return error instanceof ApiResponseError && error.status === 404;
+}
+
 /** `next` with the ids `shown` already has kept in their places, so nothing on screen moves. */
 function keepPlaces(shown: readonly string[], next: readonly string[]): string[] {
 	const wanted = new Set(next);
@@ -147,7 +150,7 @@ function keepPlaces(shown: readonly string[], next: readonly string[]): string[]
 
 let lastAddition = 0;
 /** The entry last created here, whose editor opens with its terms in the order they were chosen. */
-let lastCreated: { entryId: string; additions: ReadonlyMap<string, number> } | undefined;
+let lastCreated: { entryId: string; stores: ReadonlyMap<string, EntryTermsStore> } | undefined;
 
 /** The stores whose changes are still on their way, wherever the person has gone since. */
 const unsentStores = new Set<EntryTermsStore>();
@@ -164,8 +167,10 @@ function askBeforeUnload(event: BeforeUnloadEvent): void {
 class EntryTermsStore implements EntryTermsActions {
 	readonly #queryClient: QueryClient;
 	#entry: EntryIdentity;
-	readonly #reports: EntryTermsReports;
-	readonly #observer: QueryObserver<EntryTermsResponse> | null;
+	#reports: EntryTermsReports;
+	/** Whether it began before the entry existed, so that it knows the entry's terms unread. */
+	readonly #startedNew: boolean;
+	#observer: QueryObserver<EntryTermsResponse> | null;
 	readonly #listeners = new Set<() => void>();
 	/** Every term seen on the entry, chosen or created, which names it before the lists reload. */
 	readonly #known = new Map<string, TaxonomyTerm>();
@@ -177,7 +182,9 @@ class EntryTermsStore implements EntryTermsActions {
 	/** What was shown before the change that isn't saved yet, without the ones already saved. */
 	#beforeChange: readonly string[] = [];
 	#saveError: unknown;
-	readonly #creating = new Set<Promise<void>>();
+	/** The terms the last failed save was refused for: they no longer exist. */
+	#deleted: ReadonlySet<string> = new Set();
+	#creating = 0;
 	#saver = this.#createSaver();
 	#snapshot: EntryTerms;
 
@@ -185,18 +192,24 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#queryClient = queryClient;
 		this.#entry = entry;
 		this.#reports = reports;
-		const { collection, entryId, taxonomy, entryLocale } = entry;
+		this.#startedNew = entry.entryId === undefined;
+		const createdStores =
+			entry.entryId && entry.entryId === lastCreated?.entryId ? lastCreated.stores : new Map();
 		this.#additions = new Map(
-			entryId && entryId === lastCreated?.entryId ? lastCreated.additions : [],
+			[...createdStores.values()].flatMap((store) => [...store.getSnapshot().additions]),
 		);
-		this.#observer = entryId
-			? new QueryObserver<EntryTermsResponse>(queryClient, {
-					queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
-					queryFn: () => fetchEntryTerms(collection, entryId, taxonomy),
-				})
-			: null;
+		this.#observer = this.#createObserver();
 		this.#snapshot = this.#takeSnapshot();
 		this.#read();
+	}
+
+	#createObserver(): QueryObserver<EntryTermsResponse> | null {
+		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
+		if (!entryId) return null;
+		return new QueryObserver<EntryTermsResponse>(this.#queryClient, {
+			queryKey: entryTermsKey(collection, entryId, taxonomy, entryLocale),
+			queryFn: () => fetchEntryTerms(collection, entryId, taxonomy),
+		});
 	}
 
 	readonly subscribe = (listener: () => void): (() => void) => {
@@ -221,7 +234,21 @@ class EntryTermsStore implements EntryTermsActions {
 
 	/** Whether a change to a saved entry is still on its way. */
 	get unsent(): boolean {
-		return this.#entry.entryId !== undefined && (this.#saver.unsent || this.#creating.size > 0);
+		return this.#entry.entryId !== undefined && (this.#saver.unsent || this.#creating > 0);
+	}
+
+	/** Whether it holds the terms of the entry `entryId`, as `queryClient` reads them. */
+	isOf(queryClient: QueryClient, collection: string, entryId: string): boolean {
+		return (
+			this.#queryClient === queryClient &&
+			this.#entry.collection === collection &&
+			this.#entry.entryId === entryId
+		);
+	}
+
+	/** Reports to another editor, once that one shows the entry. */
+	reportTo(reports: EntryTermsReports): void {
+		this.#reports = reports;
 	}
 
 	/** Closing or reloading the tab asks first for as long as a change is on its way. */
@@ -251,14 +278,12 @@ class EntryTermsStore implements EntryTermsActions {
 	};
 
 	readonly create: EntryTermsActions["create"] = async (names, options = {}) => {
-		const creating = this.#create(names, options);
-		const settled = creating.catch(() => undefined);
-		this.#creating.add(settled);
+		this.#creating++;
 		this.#unsentChanged();
 		try {
-			await creating;
+			await this.#create(names, options);
 		} finally {
-			this.#creating.delete(settled);
+			this.#creating--;
 			this.#unsentChanged();
 		}
 	};
@@ -308,39 +333,33 @@ class EntryTermsStore implements EntryTermsActions {
 	 * Moves the terms chosen before the entry existed onto it. `assigned` is what its create
 	 * request gave it, so what differs from that is saved now, and each later change at once.
 	 */
-	async handOver(entry: ContentItem, assigned: readonly string[]): Promise<void> {
+	handOver(entry: ContentItem, assigned: readonly TaxonomyTerm[]): void {
 		this.#entry = { ...this.#entry, entryId: entry.id, entryLocale: entry.locale ?? undefined };
-		this.#unsentChanged();
+		this.#observer = this.#createObserver();
+		this.#cacheAssigned(assigned);
+		const before = assigned.map((term) => term.id);
 		const shown = new Set(this.#shown);
-		if (shown.size !== assigned.length || !assigned.every((id) => shown.has(id))) {
-			this.#beforeChange = assigned;
-			this.#saver.change(assigned);
+		if (shown.size !== before.length || !before.every((id) => shown.has(id))) {
+			this.#beforeChange = before;
+			this.#saver.change(before);
 		}
-		while (this.unsent) {
-			// oxlint-disable-next-line no-await-in-loop -- a term being created is saved after it exists
-			await Promise.all(this.#creating);
-			// oxlint-disable-next-line no-await-in-loop -- more can be chosen while the last ones are saved
-			await this.#saver.whenSettled();
-		}
-		this.#cacheShown();
+		this.#unsentChanged();
 	}
 
-	/** Caches the terms shown as the entry's, already stale, so its editor opens on them. */
-	#cacheShown(): void {
+	/** Caches the terms the entry was created with, already stale, so its editor opens on them. */
+	#cacheAssigned(assigned: readonly TaxonomyTerm[]): void {
 		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
-		const { chosen } = this.#snapshot;
-		if (!entryId || chosen.length === 0) return;
-		const locale = entryLocale ?? chosen[0]!.locale;
+		if (!entryId || assigned.length === 0) return;
+		const locale = entryLocale ?? assigned[0]!.locale;
 		this.#queryClient.setQueryData<EntryTermsResponse>(
 			entryTermsKey(collection, entryId, taxonomy, entryLocale),
-			(known) =>
-				known ?? {
-					terms: [...chosen],
-					unresolved: [],
-					entryLocale: locale,
-					defaultLocale: locale,
-					implicitDefaultLocale: false,
-				},
+			{
+				terms: [...assigned],
+				unresolved: [],
+				entryLocale: locale,
+				defaultLocale: locale,
+				implicitDefaultLocale: false,
+			},
 			{ updatedAt: 0 },
 		);
 	}
@@ -376,6 +395,7 @@ class EntryTermsStore implements EntryTermsActions {
 		if (!entryId) throw new Error("No entry ID");
 		const sent = this.#shown;
 		for (let attempt = 1; ; attempt++) {
+			let next: readonly string[] = [];
 			try {
 				// oxlint-disable-next-line no-await-in-loop -- a retry rebases on a fresh read
 				const latest = await this.#queryClient.fetchQuery({
@@ -385,7 +405,7 @@ class EntryTermsStore implements EntryTermsActions {
 				});
 				this.#learn(latest);
 				const latestIds = assignedIds(latest);
-				const next = build(latestIds, true);
+				next = build(latestIds, true);
 				// oxlint-disable-next-line no-await-in-loop -- one attempt at a time
 				await setEntryTerms(collection, entryId, taxonomy, next, latestIds);
 				this.#cacheSaved(latest, next);
@@ -394,8 +414,25 @@ class EntryTermsStore implements EntryTermsActions {
 			} catch (error) {
 				if (isListConflict(error) && attempt < SAVE_ATTEMPTS) continue;
 				this.#saveError = error;
+				// oxlint-disable-next-line no-await-in-loop -- the last attempt
+				this.#deleted = isMissing(error) ? await this.#findDeleted(next) : new Set();
 				throw error;
 			}
+		}
+	}
+
+	/** Which of the terms with these ids no longer exist. */
+	async #findDeleted(ids: readonly string[]): Promise<ReadonlySet<string>> {
+		const { taxonomy, entryLocale } = this.#entry;
+		try {
+			const terms = await this.#queryClient.fetchQuery({
+				...termListQuery(taxonomy, entryLocale),
+				staleTime: 0,
+			});
+			const existing = new Set(flattenTerms(terms).map(({ term }) => term.id));
+			return new Set(ids.filter((id) => !existing.has(id)));
+		} catch {
+			return new Set();
 		}
 	}
 
@@ -430,7 +467,10 @@ class EntryTermsStore implements EntryTermsActions {
 		this.#reports.saved(entryId, taxonomy);
 	}
 
-	/** Shows the entry's terms again after a failed save, with nothing left to send. */
+	/**
+	 * Shows the entry's terms again after a failed save, with nothing left to send. A term that no
+	 * longer exists fails alone, and the rest of the change is sent without it.
+	 */
 	#rollBack(): void {
 		const { collection, entryId, taxonomy, entryLocale } = this.#entry;
 		if (!entryId) return;
@@ -439,10 +479,25 @@ class EntryTermsStore implements EntryTermsActions {
 		const add = wanted.flatMap((id) => (before.includes(id) ? [] : (this.#known.get(id) ?? [])));
 		const remove = before.filter((id) => !wanted.includes(id));
 		this.#saver = this.#createSaver();
+		const deleted = add.filter(({ id }) => this.#deleted.has(id));
+		if (deleted.length > 0) {
+			this.#reports.failed(entryId, taxonomy, {
+				added: deleted.map(({ label }) => label),
+				removed: [],
+				size: deleted.length,
+				error: this.#saveError,
+			});
+			if (add.length + remove.length > deleted.length) {
+				this.#show(wanted.filter((id) => !this.#deleted.has(id)));
+				this.#reports.changed(taxonomy, this.#snapshot.chosen);
+				this.#saver.change(before);
+				return;
+			}
+		}
 		this.#show(this.#latest ? keepPlaces(before, assignedIds(this.#latest)) : before);
 		this.#reports.changed(taxonomy, this.#snapshot.chosen);
 		// A change taken back before it could be saved leaves nothing to report.
-		if (add.length + remove.length > 0) {
+		if (deleted.length === 0 && add.length + remove.length > 0) {
 			this.#reports.failed(entryId, taxonomy, {
 				added: add.map(({ label }) => label),
 				removed: remove.flatMap((id) => this.#known.get(id)?.label ?? []),
@@ -462,7 +517,7 @@ class EntryTermsStore implements EntryTermsActions {
 		const result = this.#observer?.getCurrentResult();
 		if (!result) return;
 		if (result.data && result.data !== this.#latest) {
-			const opening = this.#latest === undefined;
+			const opening = !this.#startedNew && this.#latest === undefined;
 			this.#learn(result.data);
 			const next = keepPlaces(
 				this.#shown,
@@ -503,7 +558,7 @@ class EntryTermsStore implements EntryTermsActions {
 				selectedIds.has(translations[0]?.id ?? ""),
 			),
 			locale: this.#latest?.entryLocale ?? this.#entry.entryLocale,
-			loaded: !this.#observer || this.#latest !== undefined || this.#readFailed,
+			loaded: this.#startedNew || this.#latest !== undefined || this.#readFailed,
 		};
 	}
 }
@@ -549,24 +604,8 @@ class NewEntry implements NewEntryTerms {
 			named.clear();
 		}
 		this.created = { entryId: entry.id, entryLocale: entry.locale ?? undefined };
-		const saved = Promise.all(
-			Array.from(this.stores.values(), (store) =>
-				store.handOver(
-					entry,
-					(named.get(store) ?? []).map((term) => term.id),
-				),
-			),
-		);
-		await Promise.race([
-			saved,
-			new Promise((resolve) => {
-				setTimeout(resolve, HAND_OVER_MS);
-			}),
-		]);
-		const additions = [...this.stores.values()].flatMap((store) => [
-			...store.getSnapshot().additions,
-		]);
-		lastCreated = { entryId: entry.id, additions: new Map(additions) };
+		lastCreated = { entryId: entry.id, stores: this.stores };
+		for (const store of this.stores.values()) store.handOver(entry, named.get(store) ?? []);
 		return entry;
 	};
 }
@@ -674,28 +713,39 @@ export function EntryTermsProvider({
 	const burstRef = React.useRef({
 		entryId: "",
 		lastSave: -Infinity,
-		taxonomies: [] as string[],
-		toast: "",
+		confirmed: [] as string[],
+		/** The toast on screen, with the taxonomies it names. */
+		toast: null as { id: string; taxonomies: string[] } | null,
 	});
 	const saved = useStableCallback((savedId: string, taxonomy: string) => {
 		const burst = burstRef.current;
 		const { isLive: savedLive, taxonomyLabel } = reportedEntry(savedId);
 		const now = Date.now();
-		if (burst.entryId !== savedId || now - burst.lastSave >= BURST_MS) burst.taxonomies = [];
+		if (burst.entryId !== savedId || now - burst.lastSave >= BURST_MS) {
+			burst.confirmed = [];
+			burst.toast = null;
+		}
 		burst.entryId = savedId;
 		burst.lastSave = now;
-		if (!savedLive || burst.taxonomies.includes(taxonomy)) return;
-		burst.taxonomies.push(taxonomy);
+		if (!savedLive || burst.confirmed.includes(taxonomy)) return;
+		burst.confirmed.push(taxonomy);
+		const named = [...(burst.toast?.taxonomies ?? []), taxonomy];
 		const labels = new Intl.ListFormat(lingui.locale, { type: "conjunction" });
-		const title = t`${labels.format(burst.taxonomies.map(taxonomyLabel))} updated`;
-		if (burst.taxonomies.length > 1) {
-			toastManager.update(burst.toast, { title });
+		const title = t`${labels.format(named.map(taxonomyLabel))} updated`;
+		if (burst.toast) {
+			burst.toast.taxonomies = named;
+			toastManager.update(burst.toast.id, { title, timeout: BURST_MS });
 			return;
 		}
-		burst.toast = toastManager.add({
+		const toast = { id: "", taxonomies: named };
+		toast.id = toastManager.add({
 			title,
 			description: t`Saved immediately; term changes do not wait for Publish changes.`,
+			onClose: () => {
+				if (burst.toast === toast) burst.toast = null;
+			},
 		});
+		burst.toast = toast;
 	});
 	const failed = useStableCallback(
 		(failedId: string, taxonomy: string, { added, removed, size, error, retry }: FailedChange) => {
@@ -704,6 +754,14 @@ export function EntryTermsProvider({
 			let title = t`Couldn’t update ${label}`;
 			if (added.length === size) title = t`Couldn’t add ${names.format(added)}`;
 			else if (removed.length === size) title = t`Couldn’t remove ${names.format(removed)}`;
+			if (!retry) {
+				const description = plural(size, {
+					one: "The term no longer exists.",
+					other: "The terms no longer exist.",
+				});
+				toastManager.add({ title, description, variant: "error" });
+				return;
+			}
 			let description = t`An error occurred`;
 			if (isConnectionError(error)) description = t`Check your connection.`;
 			else if (error instanceof Error) description = error.message;
@@ -735,26 +793,42 @@ export function EntryTermsProvider({
 	const unsentChanged = useStableCallback(() =>
 		onUnsentChange?.([...savedEntryStoresRef.current.values()].some((entry) => entry.unsent)),
 	);
+	const reports = React.useMemo<EntryTermsReports>(
+		() => ({ changed, saved, failed, unsentChanged }),
+		[changed, saved, failed, unsentChanged],
+	);
 	const { store, newEntry } = React.useMemo(() => {
 		const unsaved = new NewEntry(entryLocale);
 		const stores = entryId ? savedEntryStoresRef.current : unsaved.stores;
+		const identityOf = (taxonomy: string) =>
+			JSON.stringify([collection, entryId, taxonomy, entryLocale]);
+		// Another editor of this entry can have closed with a change still on its way.
+		for (const unsent of unsentStores) {
+			if (!entryId || !unsent.isOf(queryClient, collection, entryId)) continue;
+			const identity = identityOf(unsent.taxonomy);
+			if (!stores.has(identity)) stores.set(identity, unsent);
+		}
 		return {
 			newEntry: unsaved,
 			store: (taxonomy: string): EntryTermsStore => {
-				const identity = JSON.stringify([collection, entryId, taxonomy, entryLocale]);
+				const identity = identityOf(taxonomy);
 				let existing = stores.get(identity);
 				if (!existing) {
 					existing = new EntryTermsStore(
 						queryClient,
 						{ collection, taxonomy, ...(unsaved.created ?? { entryId, entryLocale }) },
-						{ changed, saved, failed, unsentChanged },
+						reports,
 					);
 					stores.set(identity, existing);
 				}
 				return existing;
 			},
 		};
-	}, [collection, entryId, entryLocale, queryClient, changed, saved, failed, unsentChanged]);
+	}, [collection, entryId, entryLocale, queryClient, reports]);
+	React.useEffect(() => {
+		for (const entry of savedEntryStoresRef.current.values()) entry.reportTo(reports);
+		unsentChanged();
+	}, [store, reports, unsentChanged]);
 	React.useImperativeHandle(newEntryRef, () => newEntry, [newEntry]);
 
 	const value = React.useMemo<EntryTermsContextValue>(

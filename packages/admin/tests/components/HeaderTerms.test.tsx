@@ -778,6 +778,21 @@ describe("HeaderTerms", () => {
 			).toHaveLength(1);
 		});
 
+		it("confirms a later change of a burst too once the first confirmation is gone", async () => {
+			serve(site);
+			const screen = await render(<Editor isLive />);
+			await openMenu(screen, "Add category or tag");
+			await screen.getByRole("option", { name: "Alpha" }).click();
+			const first = screen.getByText("Tags updated");
+			await first.hover();
+			await screen.getByRole("button", { name: "Close", includeHidden: true }).click();
+			await expect.element(first).not.toBeInTheDocument();
+
+			await openMenu(screen, "Add category or tag");
+			await screen.getByRole("option", { name: "Travel" }).click();
+			await expect.element(screen.getByText("Categories updated")).toBeVisible();
+		});
+
 		it("says where a new term goes, the flat taxonomy unless another one is shown", async () => {
 			const server = serve(site);
 			const screen = await render(<Editor />);
