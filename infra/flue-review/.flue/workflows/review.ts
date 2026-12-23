@@ -39,6 +39,7 @@ import {
 	fetchPullRequestRevision,
 	classifyPullRequestHeadMove,
 	fetchAcceptedDesign,
+	fetchFollowUpDiff,
 	fetchLinkedIssues,
 	fetchPriorReview,
 	postReview,
@@ -47,6 +48,7 @@ import {
 	updateReviewCheck,
 	POST_MODEL_PERMIT_WAIT_MS,
 	type AcceptedDesign,
+	type FollowUpDiff,
 	type GitHubToken,
 } from "../lib/github.js";
 import { followUpHead } from "../lib/rereview.js";
@@ -68,6 +70,7 @@ import {
 	type ReviewResult,
 } from "../lib/review-schema.js";
 import {
+	changedLines,
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
@@ -488,34 +491,50 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 
 			let followUpFrom = followUpHead(activePayload, priorReview);
 			let changed: ChangedLines | undefined;
-			let largeFollowUp: { lines: number; maxLines: number } | undefined;
+			let fullReviewNote: string | undefined;
 			if (followUpFrom) {
-				const followUpDiff =
-					activePayload.interHeadDiff ??
-					(await fetchUnifiedDiff(
-						activePayload.owner,
-						activePayload.repo,
-						activePayload.prNumber,
-						readToken,
-						followUpFrom,
-						revision.headSha,
-					));
 				const maxLines = followUpMaxLines(env);
-				const scope = followUpScope(diff, followUpDiff, maxLines);
+				const followUp: FollowUpDiff =
+					activePayload.interHeadDiff !== undefined
+						? { diff: activePayload.interHeadDiff }
+						: await fetchFollowUpDiff(
+								readToken,
+								activePayload.owner,
+								activePayload.repo,
+								followUpFrom,
+								revision.headSha,
+								new Set(changedLines(diff).keys()),
+								maxLines,
+							);
+				const scope =
+					followUp.diff === undefined
+						? undefined
+						: { ...followUpScope(diff, followUp.diff, maxLines), diff: followUp.diff };
+				const lines = scope
+					? scope.lines
+					: followUp.reason === "too_large"
+						? followUp.lines
+						: undefined;
 				logReviewEvent("log", activePayload, runId, "follow-up scope chosen", {
 					priorHeadSha: followUpFrom,
-					changedLines: scope.lines,
+					changedLines: lines,
 					maxLines,
-					reviewMode: scope.scoped ? "scoped" : "full",
+					reviewMode: scope?.scoped ? "scoped" : "full",
+					...(followUp.reason === "unavailable" ? { comparisonError: followUp.error } : {}),
 				});
-				if (scope.scoped) {
+				if (scope?.scoped) {
 					changed = scope.changed;
 					await context.harness.fs.writeFile(
 						FOLLOW_UP_DIFF_PATH,
-						elideLargeDiffSections(followUpDiff),
+						elideLargeDiffSections(scope.diff),
 					);
 				} else {
-					largeFollowUp = { lines: scope.lines, maxLines };
+					fullReviewNote =
+						followUp.reason === "unavailable"
+							? "The change since the last review could not be compared, so this is a full review."
+							: followUp.reason === "no_patch"
+								? "The change since the last review included changes without a text diff, so this is a full review."
+								: `The change since the last review${lines === undefined ? "" : ` (${lines} lines)`} was too large for a scoped follow-up, so this is a full review.`;
 					followUpFrom = undefined;
 				}
 			}
@@ -649,11 +668,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						{
 							...(priorReview ? { priorReview } : {}),
 							...(changed ? { changed } : {}),
-							...(largeFollowUp
-								? {
-										footerNote: `The change since the last review (${largeFollowUp.lines} lines) was too large for a scoped follow-up, so this is a full review.`,
-									}
-								: {}),
+							...(fullReviewNote ? { footerNote: fullReviewNote } : {}),
 							maxSuggestions: maxSuggestions(env),
 							signal,
 						},
