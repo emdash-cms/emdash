@@ -1985,22 +1985,35 @@ function ContentEditPage() {
 	});
 
 	const publishMutation = useMutation({
-		mutationFn: ({ revision }: { revision: string | undefined; savedReferences: boolean }) =>
+		mutationFn: ({
+			revision,
+		}: {
+			revision: string | undefined;
+			savedReferences: boolean;
+			/** The entry as the save before publishing left it. Unset when nothing had to be saved. */
+			savedItem?: ContentItem;
+		}) =>
 			publishContent(collection, id, {
 				locale: rawItem?.locale ?? activeLocale,
 				_rev: revision,
 			}),
-		onSuccess: (publishedItem, { savedReferences }) => {
+		onSuccess: (publishedItem, { savedReferences, savedItem }) => {
 			recordWriteRevision(id, publishedItem);
 			// A selection the preceding save sent is in no cached page yet, so the
 			// entry is read again instead of keeping the pages from before it.
 			queryClient.setQueriesData<ContentItem>(
 				{ queryKey: ["content", collection, id] },
-				(cached) => ({
-					...publishedItem,
-					references:
-						publishedItem.references ?? (savedReferences ? undefined : cached?.references),
-				}),
+				(cached) => {
+					// The answer to publishing has no bylines.
+					const credited = savedItem?.bylines ? savedItem : cached;
+					return {
+						...publishedItem,
+						byline: credited?.byline,
+						bylines: credited?.bylines,
+						references:
+							publishedItem.references ?? (savedReferences ? undefined : cached?.references),
+					};
+				},
 			);
 			if (savedReferences) {
 				void queryClient.invalidateQueries({ queryKey: ["content", collection, id] });
@@ -2372,6 +2385,7 @@ function ContentEditPage() {
 				await publishMutation.mutateAsync({
 					revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
 					savedReferences: Boolean(payload?.references),
+					savedItem,
 				});
 			})();
 			publishRequestRef.current = request;

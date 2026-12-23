@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 
 import { useRoomOperations } from "../../lib/co-editing/operations.js";
 import { formatPublishingInstant } from "../../lib/publishing-datetime.js";
-import { isolate } from "../../lib/utils.js";
+import { cn, isolate } from "../../lib/utils.js";
 import { PublicationDateDialog } from "../PublishingDateTimeEditor.js";
 
 export interface HeaderDateProps {
@@ -74,7 +74,7 @@ export function HeaderDate({
 		<Button
 			type="button"
 			variant="ghost"
-			className={DATE_BUTTON}
+			className={cn(DATE_BUTTON, "aria-disabled:cursor-not-allowed aria-disabled:opacity-50")}
 			title={scheduledAt ? t`Change schedule` : t`Schedule publication`}
 			aria-label={
 				scheduledAt
@@ -82,8 +82,11 @@ export function HeaderDate({
 					: t`Schedule publication: ${isolate(state)}`
 			}
 			aria-haspopup="dialog"
-			disabled={blocked}
+			// Kumo replaces a button with a title once it's disabled, and an open dialog couldn't give the
+			// focus back to it.
+			aria-disabled={blocked || undefined}
 			onClick={(event) => {
+				if (blocked) return;
 				// Safari doesn't focus a clicked button, and the dialog gives focus back to what had it.
 				event.currentTarget.focus();
 				onOpenSchedule();

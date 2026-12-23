@@ -11,6 +11,7 @@ import { page, userEvent } from "vitest/browser";
 import { ThemeProvider } from "../src/components/ThemeProvider";
 import type { AdminManifest, ContentItem } from "../src/lib/api";
 import { createAdminRouter } from "../src/router";
+import { resolvedLayout } from "./utils/editor-layout.ts";
 import { render } from "./utils/render.tsx";
 import { createTestQueryClient } from "./utils/test-helpers.tsx";
 
@@ -33,6 +34,21 @@ const MANIFEST: AdminManifest = {
 	plugins: {},
 	taxonomies: [],
 	i18n: undefined,
+};
+
+const ADA: NonNullable<ContentItem["bylines"]>[number]["byline"] = {
+	id: "byline-1",
+	slug: "ada",
+	displayName: "Ada Lovelace",
+	bio: null,
+	avatarMediaId: null,
+	websiteUrl: null,
+	userId: null,
+	isGuest: true,
+	createdAt: "2026-01-01T00:00:00Z",
+	updatedAt: "2026-01-01T00:00:00Z",
+	locale: "en",
+	translationGroup: null,
 };
 
 type RevisionedContentItem = ContentItem & { _rev: string };
@@ -876,22 +892,8 @@ describe("ContentEditPage publish and autosave ordering", () => {
 	});
 
 	it("keeps existing bylines after scheduling", async () => {
-		const byline = {
-			id: "byline-1",
-			slug: "ada",
-			displayName: "Ada Lovelace",
-			bio: null,
-			avatarMediaId: null,
-			websiteUrl: null,
-			userId: null,
-			isGuest: true,
-			createdAt: "2026-01-01T00:00:00Z",
-			updatedAt: "2026-01-01T00:00:00Z",
-			locale: "en",
-			translationGroup: null,
-		};
 		server = createMockServer({
-			initialBylines: [{ byline, sortOrder: 0, roleLabel: "Author" }],
+			initialBylines: [{ byline: ADA, sortOrder: 0, roleLabel: "Author" }],
 		});
 		let queryClient: ReturnType<typeof createTestQueryClient> | undefined;
 		const screen = await renderEditPage("Publish changes", (client) => {
@@ -911,7 +913,69 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		expect(
 			queryClient?.getQueryData<ContentItem>(["content", "posts", "post_1", { locale: undefined }])
 				?.bylines,
-		).toEqual([{ byline, sortOrder: 0, roleLabel: "Author" }]);
+		).toEqual([{ byline: ADA, sortOrder: 0, roleLabel: "Author" }]);
+	});
+
+	describe("the header's bylines after publishing", () => {
+		const manifest: AdminManifest = {
+			...MANIFEST,
+			collections: {
+				posts: {
+					...MANIFEST.collections.posts!,
+					resolvedEditorLayout: resolvedLayout({ title: "title", header: ["title", "bylines"] }),
+				},
+			},
+		};
+
+		it.each(["explicit", "inferred"] as const)(
+			"shows an %s one still, and saves nothing",
+			async (source) => {
+				server = createMockServer({
+					manifest,
+					initialBylines: [{ byline: ADA, sortOrder: 0, roleLabel: null, source }],
+				});
+				const screen = await renderEditPage();
+				const bylines = screen.getByRole("toolbar", { name: "Bylines" });
+				await expect.element(bylines).toHaveTextContent("Ada Lovelace");
+
+				await publishNow(screen);
+				await expect.element(screen.getByText("Content is now live")).toBeVisible();
+				await vi.advanceTimersByTimeAsync(3000);
+
+				await expect.element(bylines).toHaveTextContent("Ada Lovelace");
+				expect(contentMutations(server.requests).map(({ method }) => method)).toEqual(["POST"]);
+			},
+		);
+
+		it("names the automatic one after the last credit is removed, before the entry is read again", async () => {
+			const grace = { ...ADA, id: "byline-2", slug: "grace", displayName: "Grace Hopper" };
+			const automatic = { byline: ADA, sortOrder: 0, roleLabel: null, source: "inferred" as const };
+			const reread = deferredResponse();
+			server = createMockServer({
+				manifest,
+				onContentGet: (_request, index) =>
+					index === 0
+						? contentResponse(
+								makeItem({ bylines: [{ ...automatic, byline: grace, source: "explicit" }] }),
+							)
+						: reread.promise,
+				onPut: () => contentResponse(makeItem({ _rev: "rev-save-1", bylines: [automatic] })),
+			});
+			const screen = await renderEditPage();
+			const bylines = screen.getByRole("toolbar", { name: "Bylines" });
+
+			await bylines.getByRole("button", { name: "Remove Grace Hopper" }).click();
+			await publishNow(screen);
+			await expect.element(screen.getByText("Content is now live")).toBeVisible();
+			await vi.advanceTimersByTimeAsync(3000);
+
+			await expect.element(bylines).toHaveTextContent("Ada Lovelace");
+			expect(contentMutations(server.requests).map(({ method }) => method)).toEqual([
+				"PUT",
+				"POST",
+			]);
+			reread.resolve(contentResponse(makeItem({ _rev: "rev-publish-1", bylines: [automatic] })));
+		});
 	});
 
 	it("keeps the schedule result when the preceding save refetch resolves late", async () => {

@@ -61,6 +61,7 @@ function Editor({
 	canEdit = true,
 	panel = false,
 	page = PAGE,
+	named,
 	onQuickCreate,
 	onSubmit,
 }: {
@@ -70,11 +71,13 @@ function Editor({
 	canEdit?: boolean;
 	panel?: boolean;
 	page?: BylineSummary[];
+	/** The people the saved entry names. */
+	named?: BylineSummary[];
 	onQuickCreate?: (values: BylineFormValues) => Promise<BylineSummary>;
 	onSubmit?: () => void;
 }) {
 	const [credits, setCredits] = React.useState(initial);
-	const directory = useBylineDirectory(page, undefined);
+	const directory = useBylineDirectory(page, named);
 	const change = React.useCallback((next: BylineCreditInput[]) => {
 		onCredits(next);
 		setCredits(next);
@@ -181,6 +184,16 @@ describe("HeaderBylines", () => {
 		expect(onCredits).toHaveBeenLastCalledWith([editor]);
 		await userEvent.keyboard("{Control>}z{/Control}");
 		await expect.poll(() => onCredits.mock.lastCall).toEqual([[writer, editor]]);
+	});
+
+	it("still names someone Undo brings back after a save, whom the first page of bylines leaves out", async () => {
+		const initial = [{ bylineId: "zoe", roleLabel: null }];
+		const screen = await render(<Editor initial={initial} named={[ZOE]} />);
+		await header(screen).getByRole("button", { name: "Remove Zoë Lindqvist" }).click();
+		await expect.poll(names).toEqual([]);
+		await screen.rerender(<Editor initial={initial} named={[]} />);
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(names).toEqual(["Zoë Lindqvist"]);
 	});
 
 	it("tells people with the same name apart before anyone searches", async () => {

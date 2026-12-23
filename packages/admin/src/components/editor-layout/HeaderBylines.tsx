@@ -89,9 +89,10 @@ export const HeaderBylines = React.memo(function HeaderBylines({
 	for (const credit of credits) creditedRef.current.set(credit.bylineId, credit);
 
 	const change = (ids: string[]) => {
-		const current = new Set(credits.map((credit) => credit.bylineId));
-		for (const id of ids) {
-			const byline = current.has(id) ? undefined : bylineOf(id);
+		const before = credits.map((credit) => credit.bylineId);
+		// Undo can bring back someone who leaves, once nothing else on the page names them.
+		for (const id of new Set([...before, ...ids])) {
+			const byline = before.includes(id) && ids.includes(id) ? undefined : bylineOf(id);
 			if (byline) directory.remember(byline);
 		}
 		onChange(ids.map((id) => creditedRef.current.get(id) ?? { bylineId: id, roleLabel: null }));

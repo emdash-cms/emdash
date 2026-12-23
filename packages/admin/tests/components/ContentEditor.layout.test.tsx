@@ -101,6 +101,7 @@ function makeByline(id: string, displayName: string): BylineSummary {
 
 const SAM = makeByline("by-sam", "Sam Rivera");
 const LEE = makeByline("by-lee", "Lee Chen");
+const KIM = makeByline("by-kim", "Kim Park");
 
 const credit = (byline: BylineSummary, sortOrder: number) => ({
 	byline,
@@ -499,6 +500,60 @@ describe("editor header", () => {
 		await vi.waitFor(() => expect(header().textContent).toContain("Sam Rivera"), {
 			timeout: 5000,
 		});
+	});
+
+	it("keeps the automatic byline when a saved addition is undone and someone else is added", async () => {
+		const automatic = { ...credit(SAM, 0), source: "inferred" as const };
+		const autosaved = vi.fn();
+		function Page() {
+			const [saved, setSaved] = React.useState({
+				item: makeItem({ bylines: [automatic] }),
+				token: 0,
+			});
+			return (
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={FIELDS}
+					item={saved.item}
+					autosaveCompletionToken={saved.token}
+					onSave={vi.fn()}
+					onAutosave={({ bylines = [] }) => {
+						autosaved(bylines.map(({ bylineId }) => bylineId));
+						const people = bylines.map(({ bylineId }, index) =>
+							credit(
+								[SAM, LEE, KIM].find(({ id }) => id === bylineId)!,
+								index,
+							),
+						);
+						setSaved(({ item, token }) => ({
+							item: { ...item, bylines: people.length > 0 ? people : [automatic] },
+							token: token + 1,
+						}));
+					}}
+					availableBylines={[SAM, LEE, KIM]}
+					availableBylinesLoaded
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(
+						resolvedLayout({ title: "title", header: ["title", "bylines"] }),
+					)}
+				/>
+			);
+		}
+		const screen = await render(<Page />, { wrapper: Toasty });
+		const add = inHeader().getByRole("combobox", { name: "Add byline" });
+
+		await add.click();
+		await screen.getByRole("option", { name: "Lee Chen" }).click();
+		await vi.waitFor(() => expect(autosaved).toHaveBeenCalledTimes(1), { timeout: 5000 });
+		expect(autosaved).toHaveBeenLastCalledWith([SAM.id, LEE.id]);
+
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect.poll(() => header().textContent).toContain("Removed Lee Chen");
+		expect(header().textContent).toContain("Automatic, from the entry's owner.");
+		await screen.getByRole("option", { name: "Kim Park" }).click();
+		await vi.waitFor(() => expect(autosaved).toHaveBeenCalledTimes(2), { timeout: 5000 });
+		expect(autosaved).toHaveBeenLastCalledWith([SAM.id, KIM.id]);
 	});
 
 	it("offers to read the bylines again when that failed", async () => {
@@ -1846,6 +1901,38 @@ describe("the date in the header", () => {
 			await expect.element(dialog).not.toBeInTheDocument();
 			await expect.element(headerDate()).toHaveFocus();
 		});
+	});
+
+	it("takes the focus back from a schedule that a newer version of the entry stopped", async () => {
+		function Harness() {
+			const [conflict, setConflict] = React.useState(false);
+			return (
+				<ContentEditor
+					collection="posts"
+					collectionLabel="Post"
+					fields={FIELDS}
+					item={makeItem()}
+					onSave={vi.fn()}
+					currentUser={{ id: "u-1", role: 50 }}
+					manifest={layoutManifest(layout, { extra: { supports: ["drafts"] } })}
+					hasSaveConflict={conflict}
+					onSchedule={async () => {
+						setConflict(true);
+						throw new Error("This entry changed somewhere else.");
+					}}
+				/>
+			);
+		}
+		const screen = await render(<Harness />, { wrapper: Toasty });
+		const date = inHeader().getByRole("button", { name: "Not published yet" });
+		await date.click();
+		const dialog = screen.getByRole("dialog", { name: "Schedule publication" });
+		await dialog.getByRole("button", { name: "Schedule", exact: true }).click();
+		await expect.element(dialog.getByText("This entry changed somewhere else.")).toBeVisible();
+
+		await userEvent.keyboard("{Escape}");
+		await expect.element(dialog).not.toBeInTheDocument();
+		await expect.element(date).toHaveFocus();
 	});
 
 	it("is text where the entry can't be scheduled", async () => {

@@ -550,6 +550,22 @@ function resolveEditorBylines(item?: ContentItem | null): {
 	};
 }
 
+/**
+ * The byline from the entry's owner, shown while nobody is credited. An entry with credits comes
+ * without it, so the last one is remembered for when they're all taken back, until the owner changes.
+ */
+function useAutomaticByline(
+	item: ContentItem | null | undefined,
+	{ explicitCredits, inferredByline }: ReturnType<typeof resolveEditorBylines>,
+): BylineSummary | null {
+	const lastRef = React.useRef<{ owner: string; byline: BylineSummary | null } | null>(null);
+	const owner = JSON.stringify([item?.id, item?.locale, item?.authorId]);
+	if (explicitCredits.length === 0 || lastRef.current?.owner !== owner) {
+		lastRef.current = { owner, byline: inferredByline };
+	}
+	return lastRef.current.byline;
+}
+
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
@@ -1127,6 +1143,7 @@ export function ContentEditor({
 	const [slugTouched, setSlugTouched] = React.useState(!!item?.slug);
 	const [status, setStatus] = React.useState(item?.status || "draft");
 	const resolvedItemBylines = resolveEditorBylines(item);
+	const rememberedByline = useAutomaticByline(item, resolvedItemBylines);
 	const [internalBylines, setInternalBylines] = React.useState<BylineCreditInput[]>(
 		resolvedItemBylines.explicitCredits,
 	);
@@ -3501,6 +3518,9 @@ export function ContentEditor({
 		[item?.bylines],
 	);
 	const bylineDirectory = useBylineDirectory(availableBylines, creditedBylines);
+	// The directory has the name someone was given since.
+	const automaticByline =
+		rememberedByline && (bylineDirectory.get(rememberedByline.id) ?? rememberedByline);
 	const showBylineSettings = React.useCallback(() => revealField("bylines"), [revealField]);
 	// A room keeps its title out of `formData`, and only a change of direction re-renders the editor.
 	const contentDir = useRoomFieldSelection(room, documentTitleField ?? null, (roomTitle) =>
@@ -3839,7 +3859,7 @@ export function ContentEditor({
 														dir={contentDir}
 														bylines={{
 															credits: activeBylines,
-															inferred: resolvedItemBylines.inferredByline,
+															inferred: automaticByline,
 															directory: bylineDirectory,
 															options: availableBylines ?? NO_BYLINES,
 															loading: availableBylinesLoaded === false && !onRetryBylines,
@@ -3857,15 +3877,14 @@ export function ContentEditor({
 															publishedAt: item?.publishedAt ?? null,
 															scheduledAt: item?.scheduledAt ?? null,
 															onPublishedAtChange:
-																!readOnly &&
+																canEditEntry &&
 																onPublishedAtChange &&
 																hasContentPermission(currentUser, "content:publish_any")
 																	? handlePublishedAtChange
 																	: undefined,
 															isUpdatingPublishedAt,
 															onOpenSchedule:
-																!readOnly &&
-																!hasSaveConflict &&
+																canEditEntry &&
 																supportsScheduling &&
 																onSchedule &&
 																(canSchedule || hasSchedule)
@@ -4044,7 +4063,7 @@ export function ContentEditor({
 										users={users}
 										onAuthorChange={onAuthorChange}
 										activeBylines={activeBylines}
-										inferredByline={resolvedItemBylines.inferredByline}
+										inferredByline={automaticByline}
 										availableBylines={availableBylines}
 										availableBylinesLoaded={availableBylinesLoaded}
 										onBylinesChange={handleBylinesChange}

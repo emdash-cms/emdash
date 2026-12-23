@@ -4,6 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { HeaderDate, type HeaderDateProps } from "../../src/components/editor-layout/HeaderDate.js";
+import { RoomOperationsContext } from "../../src/lib/co-editing/operations.js";
 import { whenOutsideValuesUnfocused } from "../../src/lib/co-editing/outside-values.js";
 import { render } from "../utils/render.tsx";
 
@@ -50,6 +51,38 @@ describe("HeaderDate", () => {
 		await expect
 			.element(scheduled.getByRole("button"))
 			.toHaveAccessibleName(/^Change schedule: .*Scheduled for .*Jan 5, 2027/);
+	});
+
+	it("keeps the focus while the room can't be reached, and opens nothing until it can", async () => {
+		const onOpenSchedule = vi.fn();
+		const inRoom = (blocked: boolean) => (
+			<Toasty>
+				<RoomOperationsContext.Provider
+					value={{ prepare: () => Promise.resolve(), blocked, inRoom: true }}
+				>
+					<HeaderDate
+						entryKey="post_1"
+						publishedAt={null}
+						scheduledAt={null}
+						onOpenSchedule={onOpenSchedule}
+					/>
+				</RoomOperationsContext.Provider>
+			</Toasty>
+		);
+		const screen = await render(inRoom(false));
+		const date = screen.getByRole("button");
+		await userEvent.tab();
+		await expect.element(date).toHaveFocus();
+
+		await screen.rerender(inRoom(true));
+		await expect.element(screen.getByRole("button", { disabled: true })).toBeVisible();
+		await userEvent.keyboard("{Enter}");
+		expect(onOpenSchedule).not.toHaveBeenCalled();
+
+		await screen.rerender(inRoom(false));
+		await expect.element(date).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		expect(onOpenSchedule).toHaveBeenCalledOnce();
 	});
 
 	it("shows a schedule's time, and only the day an entry was published", async () => {

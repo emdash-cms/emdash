@@ -575,7 +575,7 @@ describe("the editor in a room", () => {
 	});
 });
 
-describe("the header's terms and bylines in a room", () => {
+describe("the header's terms, bylines and date in a room", () => {
 	const HEADER_MANIFEST: AdminManifest = {
 		...MANIFEST,
 		collections: {
@@ -583,7 +583,7 @@ describe("the header's terms and bylines in a room", () => {
 				...MANIFEST.collections.posts!,
 				resolvedEditorLayout: resolvedLayout({
 					title: "title",
-					header: ["terms", "bylines", "title"],
+					header: ["terms", "bylines", "publishedAt", "title"],
 				}),
 			},
 		},
@@ -767,6 +767,26 @@ describe("the header's terms and bylines in a room", () => {
 		await expect.element(title).toBeEnabled();
 		expect(summaryOf()).toEqual(before);
 		await expect.element(search).toHaveFocus();
+	});
+
+	it("keeps the date's dialog and what's typed in it while the room takes no edits for a moment", async () => {
+		const view = headerRoom();
+		const { screen, title } = await openHeader(view);
+		const titleInput = title.element();
+		await page
+			.elementLocator(document.querySelector("[data-emdash-editor-header]")!)
+			.getByRole("button", { name: /^Change publication date/ })
+			.click();
+		const minute = screen
+			.getByRole("dialog", { name: "Change publication date" })
+			.getByRole("textbox", { name: "Minute" });
+		await minute.fill("17");
+
+		show({ ...view, editable: false });
+		await expect.poll(() => titleInput.matches(":disabled")).toBe(true);
+
+		await expect.element(minute).toHaveValue("17");
+		await expect.element(minute).toHaveFocus();
 	});
 
 	it("turns read-only for someone the room no longer lets edit", async () => {
