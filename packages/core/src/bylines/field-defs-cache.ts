@@ -117,6 +117,21 @@ export function primeBylineFieldsVersion(version: number): void {
 }
 
 /**
+ * Prime the per-isolate cache from a single-snapshot cold-start read so the
+ * first byline hydration on an isolate avoids a serial `_emdash_byline_fields`
+ * round trip. Ignores isolated requests, dirty (odd) versions, and older
+ * snapshots than the version already cached.
+ */
+export function primeBylineFieldDefs(version: number, defs: BylineFieldDefinition[]): void {
+	if (getRequestContext()?.dbIsIsolated === true) return;
+	if (!Number.isInteger(version) || version < 0 || version % 2 !== 0) return;
+	if (holder.hasValue && version <= holder.cachedVersion) return;
+	holder.value = defs;
+	holder.hasValue = true;
+	holder.cachedVersion = version;
+}
+
+/**
  * Resolve registered byline custom-field definitions. Two-tier cache:
  * per-request via `requestCached`, then per-isolate via the global
  * holder.
