@@ -146,6 +146,30 @@ describe("renderSiteIdentity", () => {
 		);
 	});
 
+	it("keeps links with matching IDs from different authors", () => {
+		const html = renderSiteIdentity({
+			author: [
+				{
+					byline: {
+						profileLinks: [{ id: "link-github", platform: "github", value: "alice", relMe: true }],
+					},
+				},
+				{
+					byline: {
+						profileLinks: [{ id: "link-github", platform: "github", value: "bob", relMe: true }],
+					},
+				},
+			],
+		});
+
+		expect(html).toBe(
+			[
+				'<link rel="me" href="https://github.com/alice">',
+				'<link rel="me" href="https://github.com/bob">',
+			].join("\n"),
+		);
+	});
+
 	it('escapes rel="me" href values and drops invalid stored links', () => {
 		const html = renderSiteIdentity({
 			identity: {

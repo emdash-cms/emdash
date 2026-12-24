@@ -42,21 +42,21 @@ export interface SiteIdentityInput {
 	byline?: PublicBylineInput | PublicBylineInput[] | null;
 }
 
-function collectBylineLinks(
+function collectBylineLinkLists(
 	value: PublicBylineInput | PublicBylineInput[] | null | undefined,
-): unknown[] {
+): unknown[][] {
 	if (!value) return [];
 	const entries = Array.isArray(value) ? value : [value];
-	const links: unknown[] = [];
+	const linkLists: unknown[][] = [];
 	for (const entry of entries) {
 		if (!entry || typeof entry !== "object") continue;
 		if ("byline" in entry && entry.byline && typeof entry.byline === "object") {
-			if (Array.isArray(entry.byline.profileLinks)) links.push(...entry.byline.profileLinks);
+			if (Array.isArray(entry.byline.profileLinks)) linkLists.push(entry.byline.profileLinks);
 		} else if ("profileLinks" in entry && Array.isArray(entry.profileLinks)) {
-			links.push(...entry.profileLinks);
+			linkLists.push(entry.profileLinks);
 		}
 	}
-	return links;
+	return linkLists;
 }
 
 function collectRelMeUrls(input: SiteIdentityInput): string[] {
@@ -78,10 +78,12 @@ function collectRelMeUrls(input: SiteIdentityInput): string[] {
 		addLinks(input.identity.links, "site:identity");
 	}
 	if (input.author !== undefined || input.byline !== undefined) {
-		addLinks(
-			[...collectBylineLinks(input.author), ...collectBylineLinks(input.byline)],
-			"author profile links",
-		);
+		for (const links of collectBylineLinkLists(input.author)) {
+			addLinks(links, "author profile links");
+		}
+		for (const links of collectBylineLinkLists(input.byline)) {
+			addLinks(links, "author profile links");
+		}
 	}
 
 	return urls;
