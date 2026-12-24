@@ -96,9 +96,10 @@ export function portableTextToMarkdown(blocks: PortableTextBlock[]): string {
 			if (i > 0) lines.push("");
 			const lang = (block.language as string) || "";
 			const code = (block.code as string) || "";
-			lines.push("```" + lang);
+			const fence = backtickFence(code, 3);
+			lines.push(fence + lang);
 			lines.push(code);
-			lines.push("```");
+			lines.push(fence);
 			prevWasList = false;
 		} else if (block._type === "image") {
 			if (i > 0) lines.push("");
@@ -287,6 +288,13 @@ function wrapMark(text: string, delimiter: string): string {
 	return `${text.slice(0, start)}${delimiter}${trimmed}${delimiter}${text.slice(start + trimmed.length)}`;
 }
 
+/** Returns a run of backticks longer than any run in `code`, so the code can't close it. */
+function backtickFence(code: string, minLength: number): string {
+	let length = minLength;
+	for (const [run] of code.matchAll(/`+/g)) length = Math.max(length, run.length + 1);
+	return "`".repeat(length);
+}
+
 function coalesceSpans(spans: PortableTextSpan[]): PortableTextSpan[] {
 	const runs: PortableTextSpan[] = [];
 	for (const span of spans) {
@@ -317,8 +325,7 @@ function renderSpans(spans: PortableTextSpan[], markDefs: MarkDef[]): string {
 		const value = marks.includes("code") ? normalized.replaceAll("\n", " ") : normalized;
 		let text: string;
 		if (marks.includes("code")) {
-			const runs = value.match(/`+/g) ?? [];
-			const fence = "`".repeat(runs.reduce((max, run) => Math.max(max, run.length), 0) + 1);
+			const fence = backtickFence(value, 1);
 			const padding =
 				CODE_EDGE_PATTERN.test(value) || (PADDED_CODE_PATTERN.test(value) && value.trim())
 					? " "
