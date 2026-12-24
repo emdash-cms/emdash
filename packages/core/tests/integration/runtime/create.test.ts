@@ -1021,6 +1021,32 @@ describe("EmDashRuntime.create — cold boot", () => {
 			}
 		});
 
+		it("treats a missing byline fields table as non-fatal during manual-mode priming", async () => {
+			resetBylineFieldDefsCacheForTests();
+			const sqlite = sharedDatabase();
+			const setupDb = new Kysely<EmDashDatabase>({
+				dialect: new SqliteDialect({ database: sqlite }),
+			});
+			await runMigrations(setupDb);
+			await new OptionsRepository(setupDb).set("emdash:setup_complete", true);
+			await sql`DROP TABLE _emdash_byline_fields`.execute(setupDb);
+			const coalescingSql: string[] = [];
+
+			const runtime = await EmDashRuntime.create({
+				...createDeps(),
+				migrationMode: "manual",
+				createDialect: () => new SqliteDialect({ database: sqlite }),
+				createCoalescingDialect: () =>
+					new SqliteDialect({ database: recordingHandle(sqlite, coalescingSql) }),
+			});
+			try {
+				expect(coalescingSql.some((s) => s.includes("_emdash_byline_fields"))).toBe(true);
+			} finally {
+				resetBylineFieldDefsCacheForTests();
+				await runtime.stopCron();
+			}
+		});
+
 		it("skips eager byline field-definitions priming when no coalescing dialect is configured", async () => {
 			resetBylineFieldDefsCacheForTests();
 			const sqlite = sharedDatabase();

@@ -2830,8 +2830,7 @@ export class EmDashRuntime {
 								reads.bylineFieldDefs = await new BylineSchemaRegistry(
 									readDb,
 								).listFieldsWithVersion();
-							} catch (error) {
-								captureMissingManualSchema(error);
+							} catch {
 								// _emdash_byline_fields may not exist yet on a pre-migration db.
 							}
 						}),

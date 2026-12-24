@@ -274,13 +274,16 @@ describe("getBylineFieldDefs — dirty-version bypass (#1174 BUG 1)", () => {
 		await insertFieldDirect(db, "current_field");
 		const currentSnapshot = await new BylineSchemaRegistry(db).listFieldsWithVersion();
 
-		primeBylineFieldDefs(1, []);
 		runWithContext({ editMode: false, dbIsIsolated: true }, () => {
 			primeBylineFieldDefs(2, []);
 		});
 
 		const listSpy = vi.spyOn(BylineSchemaRegistry.prototype, "listFields");
 		try {
+			expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toEqual(["current_field"]);
+			expect(listSpy).toHaveBeenCalledTimes(1);
+
+			primeBylineFieldDefs(3, []);
 			expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toEqual(["current_field"]);
 			expect(listSpy).toHaveBeenCalledTimes(1);
 
