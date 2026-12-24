@@ -365,8 +365,8 @@ export function BylineFormDialog({
 			isGuest: form.isGuest,
 			avatarMediaId: form.avatarMediaId,
 		};
-		if (form.jobTitle?.trim()) {
-			values.jobTitle = form.jobTitle.trim();
+		if (!customFieldDefs.some((field) => field.slug === "job_title")) {
+			values.jobTitle = form.jobTitle.trim() || null;
 		}
 		if (!form.userId) {
 			values.profileLinks = form.profileLinks ?? [];
