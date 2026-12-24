@@ -87,7 +87,7 @@ export async function publishContent(
 	const result = await emdash.handleContentPublish(collection, resolvedId, {
 		publishedAt,
 		_rev: body?._rev,
-		actor: { id: user!.id, role: user!.role },
+		actor: { id: user!.id, role: user!.role, source: originSource },
 		origin: { source: originSource },
 	});
 

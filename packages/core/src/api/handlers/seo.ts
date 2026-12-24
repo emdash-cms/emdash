@@ -80,13 +80,16 @@ export const SITEMAP_PAGE_SIZE = 2000;
 
 /** Matches a trailing timezone designator (`Z` or `±HH`, `±HHMM`, `±HH:MM`). */
 const TZ_SUFFIX_RE = /([zZ]|[+-]\d{2}(:?\d{2})?)$/;
+/** Matches a time followed by an hour-only offset (`±HH`), which `Date.parse` rejects. */
+const HOUR_ONLY_OFFSET_RE = /(T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?[+-]\d{2})$/;
 
 /**
  * Normalize a stored timestamp to W3C Datetime (ISO 8601) for sitemaps.
  *
  * `updated_at` is not guaranteed to be ISO: the column default is
- * `datetime('now')` on SQLite and `CURRENT_TIMESTAMP` on Postgres, both of
- * which store a space-separated `YYYY-MM-DD HH:MM:SS` string (and imported
+ * `datetime('now')` on SQLite, which stores `YYYY-MM-DD HH:MM:SS`, and
+ * `CURRENT_TIMESTAMP` on Postgres, which stores microseconds and an
+ * hour-only offset, such as `2024-01-01 10:00:00.123456+00` (and imported
  * content can carry other shapes). The sitemap `<lastmod>` field requires
  * W3C Datetime, and Google Search Console rejects the space-separated form
  * as "Invalid date". Normalize defensively, assuming UTC when no offset is
@@ -101,6 +104,8 @@ function toW3CDate(value: string): string {
 	}
 	if (!TZ_SUFFIX_RE.test(normalized)) {
 		normalized += "Z";
+	} else {
+		normalized = normalized.replace(HOUR_ONLY_OFFSET_RE, "$1:00");
 	}
 	const parsed = Date.parse(normalized);
 	return Number.isNaN(parsed) ? value : new Date(parsed).toISOString();

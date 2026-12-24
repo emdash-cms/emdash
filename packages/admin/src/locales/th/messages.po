@@ -162,6 +162,10 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
+#: packages/admin/src/components/ContentBylines.tsx:115
+msgid "(automatic)"
+msgstr ""
+
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
@@ -213,7 +217,7 @@ msgid "{0, plural, one {# collection} other {# collections}}"
 msgstr "{0, plural, one {# คอลเลกชัน} other {# คอลเลกชัน}}"
 
 #. placeholder {0}: result.comments.imported
-#: packages/admin/src/components/WordPressImport.tsx:2342
+#: packages/admin/src/components/WordPressImport.tsx:2436
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {นำเข้าความคิดเห็น # รายการแล้ว} other {นำเข้าความคิดเห็น # รายการแล้ว}}"
 
@@ -228,12 +232,12 @@ msgid "{0, plural, one {# comment} other {# comments}}"
 msgstr "{0, plural, one {# ความคิดเห็น} other {# ความคิดเห็น}}"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2353
+#: packages/admin/src/components/WordPressImport.tsx:2447
 msgid "{0, plural, one {# content error} other {# content errors}}"
 msgstr "{0, plural, one {ข้อผิดพลาดเนื้อหา # รายการ} other {ข้อผิดพลาดเนื้อหา # รายการ}}"
 
 #. placeholder {0}: result.imported
-#: packages/admin/src/components/WordPressImport.tsx:2284
+#: packages/admin/src/components/WordPressImport.tsx:2378
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
 msgstr "{0, plural, one {นำเข้าเนื้อหา # รายการแล้ว} other {นำเข้าเนื้อหา # รายการแล้ว}}"
 
@@ -299,27 +303,27 @@ msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# เครื่องมือ MCP} other {# เครื่องมือ MCP}}"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2358
+#: packages/admin/src/components/WordPressImport.tsx:2452
 msgid "{0, plural, one {# media error} other {# media errors}}"
 msgstr "{0, plural, one {ข้อผิดพลาดมีเดีย # รายการ} other {ข้อผิดพลาดมีเดีย # รายการ}}"
 
 #. placeholder {0}: mediaResult.imported.length
-#: packages/admin/src/components/WordPressImport.tsx:2300
+#: packages/admin/src/components/WordPressImport.tsx:2394
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
 msgstr "{0, plural, one {นำเข้าไฟล์มีเดีย # ไฟล์แล้ว} other {นำเข้าไฟล์มีเดีย # ไฟล์แล้ว}}"
 
 #. placeholder {0}: result.menus.created
-#: packages/admin/src/components/WordPressImport.tsx:2325
+#: packages/admin/src/components/WordPressImport.tsx:2419
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
 msgstr "{0, plural, one {นำเข้าเมนู # รายการแล้ว} other {นำเข้าเมนู # รายการแล้ว}}"
 
 #. placeholder {0}: result.menus.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2333
+#: packages/admin/src/components/WordPressImport.tsx:2427
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
 msgstr ""
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1972
+#: packages/admin/src/components/WordPressImport.tsx:2053
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
 msgstr "{0, plural, one {จะนำเข้าเมนู # รายการ} other {จะนำเข้าเมนู # รายการ}}"
 
@@ -345,7 +349,7 @@ msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
 #. placeholder {0}: mapping.postCount
-#: packages/admin/src/components/WordPressImport.tsx:2597
+#: packages/admin/src/components/WordPressImport.tsx:2701
 msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# โพสต์} other {# โพสต์}}"
 
@@ -375,17 +379,17 @@ msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} oth
 msgstr "เลือก {0, plural, one {# แถว} other {# แถว}} × {1, plural, one {# คอลัมน์} other {# คอลัมน์}} แล้ว"
 
 #. placeholder {0}: result.skipped
-#: packages/admin/src/components/WordPressImport.tsx:2292
+#: packages/admin/src/components/WordPressImport.tsx:2386
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
 msgstr "{0, plural, one {ข้ามไป # รายการ (มีอยู่แล้ว)} other {ข้ามไป # รายการ (มีอยู่แล้ว)}}"
 
 #. placeholder {0}: result.taxonomyAssignments
-#: packages/admin/src/components/WordPressImport.tsx:2316
+#: packages/admin/src/components/WordPressImport.tsx:2410
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
 msgstr "{0, plural, one {การกำหนดอนุกรมวิธาน # รายการ} other {การกำหนดอนุกรมวิธาน # รายการ}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
-#: packages/admin/src/components/WordPressImport.tsx:2308
+#: packages/admin/src/components/WordPressImport.tsx:2402
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {สร้างอนุกรมวิธาน # รายการแล้ว} other {สร้างอนุกรมวิธาน # รายการแล้ว}}"
 
@@ -497,7 +501,7 @@ msgid "{0} can't be moved here — its parent has no translation in this locale,
 msgstr "ย้าย {0} มาที่นี่ไม่ได้ — รายการแม่ไม่มีคำแปลในภาษานี้ รายการนี้จึงไม่ใช่กลุ่มที่ถูกต้อง"
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
-#: packages/admin/src/components/WordPressImport.tsx:1378
+#: packages/admin/src/components/WordPressImport.tsx:1452
 msgid "{0} detected"
 msgstr "ตรวจพบ {0}"
 
@@ -533,12 +537,12 @@ msgstr "ขณะนี้ {0} เปิดใช้งานอยู่"
 
 #. placeholder {0}: postType.count
 #. placeholder {1}: postType.suggestedCollection
-#: packages/admin/src/components/WordPressImport.tsx:2042
+#: packages/admin/src/components/WordPressImport.tsx:2126
 msgid "{0} items → {1}"
 msgstr "{0} รายการ → {1}"
 
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
-#: packages/admin/src/components/WordPressImport.tsx:1965
+#: packages/admin/src/components/WordPressImport.tsx:2046
 msgid "{0} items will be imported"
 msgstr "จะนำเข้า {0} รายการ"
 
@@ -655,7 +659,7 @@ msgstr "{base} เป็น: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# อักขระ} other {# อักขระ}}"
 
-#: packages/admin/src/components/ContentList.tsx:963
+#: packages/admin/src/components/ContentList.tsx:969
 msgid "{collectionLabel} pagination"
 msgstr ""
 
@@ -689,13 +693,13 @@ msgstr ""
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2141
+#: packages/admin/src/components/WordPressImport.tsx:2227
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# ไฟล์} other {# ไฟล์}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
-#: packages/admin/src/components/WordPressImport.tsx:2430
+#: packages/admin/src/components/WordPressImport.tsx:2524
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# รายการ} other {# รายการ}}"
 
@@ -712,7 +716,7 @@ msgstr ""
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2212
+#: packages/admin/src/components/WordPressImport.tsx:2304
 msgid "{current} of {total}"
 msgstr "{current} จาก {total}"
 
@@ -742,7 +746,7 @@ msgstr "{filesMissing, plural, one {ยังต้องอัปโหลด�
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1515
+#: packages/admin/src/components/ContentList.tsx:1521
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} รายการ} other {#{1} รายการ}}"
 
@@ -856,15 +860,15 @@ msgstr "ล่าช้า {lateness}"
 msgid "{list} +{more}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1510
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# รายการที่ตรงกับ \"{searchQuery}\"} other {# รายการที่ตรงกับ \"{searchQuery}\"}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2584
+#: packages/admin/src/components/WordPressImport.tsx:2688
 msgid "{matchedCount} of {totalCount} assigned"
 msgstr "กำหนดแล้ว {matchedCount} จาก {totalCount}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2572
+#: packages/admin/src/components/WordPressImport.tsx:2676
 msgid "{matchedCount} of {totalCount} authors matched by email"
 msgstr "จับคู่ผู้เขียนตามอีเมลแล้ว {matchedCount} จาก {totalCount}"
 
@@ -978,11 +982,15 @@ msgstr ""
 msgid "{name}: this site already has some"
 msgstr "{name}: ไซต์นี้มีอยู่แล้วบางส่วน"
 
-#: packages/admin/src/components/WordPressImport.tsx:1948
+#: packages/admin/src/components/ContentBylines.tsx:106
+msgid "{names} (automatic)"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2029
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
 msgstr "{needsNewCollections, plural, one {จะมีการสร้างคอลเลกชันใหม่ # รายการ} other {จะมีการสร้างคอลเลกชันใหม่ # รายการ}}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1957
+#: packages/admin/src/components/WordPressImport.tsx:2038
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
 msgstr "{needsNewFields, plural, one {จะมีการเพิ่มฟิลด์ไปยังคอลเลกชันที่มีอยู่ # รายการ} other {จะมีการเพิ่มฟิลด์ไปยังคอลเลกชันที่มีอยู่ # รายการ}}"
 
@@ -1078,31 +1086,31 @@ msgstr "วางตาราง {rows} × {columns} แล้ว"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {เลือกแล้ว # รายการ} other {เลือกแล้ว # รายการ}}"
 
-#: packages/admin/src/components/ContentList.tsx:743
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {ย้าย # รายการไปถังขยะหรือไม่? คุณกู้คืนได้ภายหลัง} other {ย้าย # รายการไปถังขยะหรือไม่? คุณกู้คืนได้ภายหลัง}}"
 
-#: packages/admin/src/components/ContentList.tsx:626
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:667
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:632
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:673
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:636
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:678
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1167,7 +1175,7 @@ msgstr ""
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1510
+#: packages/admin/src/components/ContentList.tsx:1516
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# รายการ} other {# รายการ}}"
 
@@ -1212,27 +1220,40 @@ msgstr "/new-page หรือ /articles/[slug]"
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page หรือ /blog/[slug]"
 
-#: packages/admin/src/components/WordPressImport.tsx:2162
+#: packages/admin/src/components/WordPressImport.tsx:2252
+msgid "• Existing content will not be changed"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2248
 msgid "• Files are downloaded from your WordPress site"
 msgstr "• ไฟล์จะถูกดาวน์โหลดจากเว็บไซต์ WordPress ของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2163
+#: packages/admin/src/components/WordPressImport.tsx:2254
+msgid "• Only unchanged entries created in this split import will be updated"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2249
 msgid "• Uploaded to your EmDash media storage"
 msgstr "• อัปโหลดไปยังที่จัดเก็บมีเดียของ EmDash ของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2164
+#: packages/admin/src/components/WordPressImport.tsx:2255
 msgid "• URLs in your content are updated automatically"
 msgstr "• URL ในเนื้อหาของคุณจะถูกอัปเดตโดยอัตโนมัติ"
 
 #: packages/admin/src/components/SetupWizard.tsx:293
 #: packages/admin/src/components/SetupWizard.tsx:344
-#: packages/admin/src/components/WordPressImport.tsx:1677
+#: packages/admin/src/components/WordPressImport.tsx:1751
 msgid "← Back"
 msgstr "← กลับ"
 
+#: packages/admin/src/components/ContentBylines.tsx:115
 #: packages/admin/src/components/presence/FieldPresence.tsx:50
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
+msgstr ""
+
+#: packages/admin/src/components/ContentBylines.tsx:64
+msgid "<0>{displayName}</0> (automatic)"
 msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:418
@@ -1278,11 +1299,11 @@ msgstr "อัปเดตโพสต์ 1 รายการแล้ว"
 msgid "1 year"
 msgstr "1 ปี"
 
-#: packages/admin/src/components/WordPressImport.tsx:1598
+#: packages/admin/src/components/WordPressImport.tsx:1672
 msgid "1. Log into your WordPress admin"
 msgstr "1. เข้าสู่ระบบ WordPress admin ของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1350
+#: packages/admin/src/components/WordPressImport.tsx:1424
 msgid "1. Log into your WordPress admin dashboard"
 msgstr "1. เข้าสู่ระบบแดชบอร์ด WordPress admin ของคุณ"
 
@@ -1290,11 +1311,11 @@ msgstr "1. เข้าสู่ระบบแดชบอร์ด WordPress a
 msgid "16:9"
 msgstr "16:9"
 
-#: packages/admin/src/components/WordPressImport.tsx:81
+#: packages/admin/src/components/WordPressImport.tsx:82
 msgid "2. Go to <0>Tools → Export</0>"
 msgstr "2. ไปที่ <0>Tools → Export</0>"
 
-#: packages/admin/src/components/WordPressImport.tsx:1599
+#: packages/admin/src/components/WordPressImport.tsx:1673
 msgid "2. Go to Users → Profile"
 msgstr "2. ไปที่ Users → Profile"
 
@@ -1302,11 +1323,11 @@ msgstr "2. ไปที่ Users → Profile"
 msgid "3:2"
 msgstr "3:2"
 
-#: packages/admin/src/components/WordPressImport.tsx:1600
+#: packages/admin/src/components/WordPressImport.tsx:1674
 msgid "3. Scroll to \"Application Passwords\""
 msgstr "3. เลื่อนไปที่ \"Application Passwords\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1354
+#: packages/admin/src/components/WordPressImport.tsx:1428
 msgid "3. Select \"All content\""
 msgstr "3. เลือก \"All content\""
 
@@ -1334,11 +1355,11 @@ msgstr "308 ถาวร (Strict)"
 msgid "4:3"
 msgstr "4:3"
 
-#: packages/admin/src/components/WordPressImport.tsx:1355
+#: packages/admin/src/components/WordPressImport.tsx:1429
 msgid "4. Click \"Download Export File\""
 msgstr "4. คลิก \"Download Export File\""
 
-#: packages/admin/src/components/WordPressImport.tsx:1601
+#: packages/admin/src/components/WordPressImport.tsx:1675
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. ป้อน \"EmDash\" แล้วคลิก \"Add New\""
 
@@ -1358,11 +1379,11 @@ msgstr "410 เนื้อหาถูกลบแล้ว (Gone)"
 msgid "451 Unavailable for legal reasons"
 msgstr "451 ไม่พร้อมใช้งานด้วยเหตุผลทางกฎหมาย"
 
-#: packages/admin/src/components/WordPressImport.tsx:1602
+#: packages/admin/src/components/WordPressImport.tsx:1676
 msgid "5. Copy the generated password"
 msgstr "5. คัดลอกรหัสผ่านที่สร้างขึ้น"
 
-#: packages/admin/src/components/WordPressImport.tsx:1356
+#: packages/admin/src/components/WordPressImport.tsx:1430
 msgid "5. Upload the file here"
 msgstr "5. อัปโหลดไฟล์ที่นี่"
 
@@ -1557,14 +1578,14 @@ msgstr "มีบัญชีอยู่แล้ว"
 msgid "Account Info"
 msgstr "ข้อมูลบัญชี"
 
-#: packages/admin/src/components/WordPressImport.tsx:1229
+#: packages/admin/src/components/WordPressImport.tsx:1303
 msgid "ACF Fields"
 msgstr "ฟิลด์ ACF"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:839
-#: packages/admin/src/components/ContentList.tsx:983
+#: packages/admin/src/components/ContentList.tsx:844
+#: packages/admin/src/components/ContentList.tsx:989
 #: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:363
 #: packages/admin/src/components/Redirects.tsx:856
@@ -1591,8 +1612,8 @@ msgstr ""
 msgid "Actions for {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1655
-#: packages/admin/src/components/ContentList.tsx:1854
+#: packages/admin/src/components/ContentList.tsx:1668
+#: packages/admin/src/components/ContentList.tsx:1867
 msgid "Actions for {title}"
 msgstr ""
 
@@ -1630,7 +1651,7 @@ msgstr "เพิ่ม"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1739,7 +1760,7 @@ msgstr "เพิ่มคอลัมน์ก่อนหน้า"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:412
-#: packages/admin/src/components/ImageFieldRenderer.tsx:619
+#: packages/admin/src/components/ImageFieldRenderer.tsx:627
 msgid "Add dark mode variant"
 msgstr "เพิ่มรูปแบบสำหรับโหมดมืด"
 
@@ -1754,7 +1775,7 @@ msgstr "เพิ่มโดเมน"
 msgid "Add Field"
 msgstr "เพิ่มฟิลด์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2053
+#: packages/admin/src/components/WordPressImport.tsx:2137
 msgid "Add fields"
 msgstr "เพิ่มฟิลด์"
 
@@ -1823,7 +1844,7 @@ msgstr "เพิ่มลิงก์"
 msgid "Add MIME type or extension"
 msgstr "เพิ่มประเภท MIME หรือนามสกุลไฟล์"
 
-#: packages/admin/src/components/ContentList.tsx:546
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "เพิ่มใหม่"
 
@@ -1888,7 +1909,7 @@ msgstr "เพิ่มฟิลด์ย่อย"
 msgid "Add tag"
 msgstr "เพิ่มแท็ก"
 
-#: packages/admin/src/components/ContentList.tsx:718
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "เพิ่มเทอม"
 
@@ -1988,7 +2009,7 @@ msgstr "กำลังเพิ่ม..."
 msgid "Adding…"
 msgstr "กำลังเพิ่ม…"
 
-#: packages/admin/src/components/WordPressImport.tsx:1825
+#: packages/admin/src/components/WordPressImport.tsx:1900
 msgid "Additional data to import."
 msgstr "ข้อมูลเพิ่มเติมที่จะนำเข้า"
 
@@ -2000,7 +2021,7 @@ msgstr "รายละเอียดเพิ่มเติม"
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1559
+#: packages/admin/src/components/WordPressImport.tsx:1633
 msgid "admin"
 msgstr "admin"
 
@@ -2088,7 +2109,7 @@ msgstr ""
 msgid "Alignment"
 msgstr "การจัดตำแหน่ง"
 
-#: packages/admin/src/components/ContentList.tsx:558
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "ทั้งหมด"
 
@@ -2103,8 +2124,8 @@ msgstr ""
 msgid "All {label}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1136
 #: packages/admin/src/components/ContentList.tsx:1142
+#: packages/admin/src/components/ContentList.tsx:1148
 msgid "All authors"
 msgstr "ผู้เขียนทั้งหมด"
 
@@ -2125,7 +2146,7 @@ msgstr "คอลเลกชันทั้งหมด"
 msgid "All comments require approval"
 msgstr "ความคิดเห็นทั้งหมดต้องได้รับการอนุมัติ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2629
+#: packages/admin/src/components/WordPressImport.tsx:2733
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
 msgstr "เนื้อหาที่นำเข้าทั้งหมดจะไม่ถูกกำหนดผู้เขียน คุณสามารถกำหนดผู้เขียนใหม่ได้ภายหลังจากตัวแก้ไขเนื้อหา"
 
@@ -2142,7 +2163,7 @@ msgstr "ทุกบทบาท"
 msgid "All sources"
 msgstr "ทุกแหล่งที่มา"
 
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/ContentList.tsx:1080
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "ทุกสถานะ"
@@ -2244,7 +2265,7 @@ msgstr "ข้อความ Alt ใช้กับโฟลเดอร์ไ�
 msgid "Alt text set"
 msgstr "ตั้งค่าข้อความ Alt แล้ว"
 
-#: packages/admin/src/components/WordPressImport.tsx:1470
+#: packages/admin/src/components/WordPressImport.tsx:1544
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
 msgstr "หรืออีกทางหนึ่ง คุณสามารถส่งออกจาก WordPress (Tools → Export) และอัปโหลดไฟล์ได้"
 
@@ -2329,11 +2350,11 @@ msgstr "เกิดข้อผิดพลาดที่ไม่คาดค
 msgid "An unknown error occurred"
 msgstr "เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1651
+#: packages/admin/src/components/WordPressImport.tsx:1725
 msgid "Analyzing export file..."
 msgstr "กำลังวิเคราะห์ไฟล์ส่งออก..."
 
-#: packages/admin/src/components/WordPressImport.tsx:876
+#: packages/admin/src/components/WordPressImport.tsx:946
 msgid "Analyzing WordPress site..."
 msgstr "กำลังวิเคราะห์เว็บไซต์ WordPress..."
 
@@ -2423,7 +2444,7 @@ msgstr "API Tokens"
 msgid "Appears on posts and pages"
 msgstr "ปรากฏบนโพสต์และหน้า"
 
-#: packages/admin/src/components/WordPressImport.tsx:1566
+#: packages/admin/src/components/WordPressImport.tsx:1640
 msgid "Application Password"
 msgstr "Application Password"
 
@@ -2469,7 +2490,7 @@ msgstr "อนุมัติการส่งออกนี้หรือไ
 msgid "Approve this import?"
 msgstr "อนุมัติการนำเข้านี้หรือไม่?"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:649
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
 msgstr "อนุมัติด้วยใบหน้า ลายนิ้วมือ PIN หรือรหัสผ่านของอุปกรณ์นั้น"
 
@@ -2489,7 +2510,7 @@ msgstr "กำลังอนุมัติ…"
 msgid "Arbitrary JSON data"
 msgstr "ข้อมูล JSON ตามต้องการ"
 
-#: packages/admin/src/components/ContentList.tsx:1078
+#: packages/admin/src/components/ContentList.tsx:1084
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "เก็บถาวรแล้ว"
@@ -2522,7 +2543,7 @@ msgstr "คุณแน่ใจหรือไม่ว่าต้องกา
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "ในฐานะผู้ดูแลระบบ คุณสามารถเชิญผู้ใช้คนอื่นได้จากส่วนผู้ใช้"
 
-#: packages/admin/src/components/ContentList.tsx:1419
+#: packages/admin/src/components/ContentList.tsx:1425
 msgid "Ascending"
 msgstr ""
 
@@ -2534,7 +2555,7 @@ msgstr "ให้ผู้ดูแลระบบตั้งค่านี้
 msgid "Aspect ratio"
 msgstr "อัตราส่วนภาพ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2567
+#: packages/admin/src/components/WordPressImport.tsx:2671
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
 msgstr "กำหนดผู้เขียน WordPress ให้กับผู้ใช้ EmDash โพสต์จะถูกระบุว่าเป็นของผู้ใช้ที่เลือก"
 
@@ -2574,8 +2595,8 @@ msgid "Audio"
 msgstr "เสียง"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:276
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:440
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:278
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:441
 msgid "Authentication error: {0}"
 msgstr "ข้อผิดพลาดในการยืนยันตัวตน: {0}"
 
@@ -2583,7 +2604,7 @@ msgstr "ข้อผิดพลาดในการยืนยันตัว
 msgid "Authentication error: {error}"
 msgstr "ข้อผิดพลาดในการยืนยันตัวตน: {error}"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:253
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:255
 msgid "Authentication failed"
 msgstr "การยืนยันตัวตนล้มเหลว"
 
@@ -2592,7 +2613,7 @@ msgstr "การยืนยันตัวตนล้มเหลว"
 msgid "Authentication is managed by an external provider ({0}). Passkey settings are not available when using external authentication."
 msgstr "การยืนยันตัวตนถูกจัดการโดยผู้ให้บริการภายนอก ({0}) การตั้งค่า Passkey ไม่พร้อมใช้งานเมื่อใช้การยืนยันตัวตนจากภายนอก"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:260
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:262
 msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "การยืนยันตัวตนถูกยกเลิกหรือหมดเวลา โปรดลองอีกครั้ง"
 
@@ -2604,7 +2625,7 @@ msgstr "การยืนยันตัวตนถูกยกเลิกห
 msgid "Author"
 msgstr "ผู้เขียน"
 
-#: packages/admin/src/components/WordPressImport.tsx:2582
+#: packages/admin/src/components/WordPressImport.tsx:2686
 msgid "Author Mapping"
 msgstr "การแม็พผู้เขียน"
 
@@ -2719,15 +2740,15 @@ msgstr "รูปประจำตัว"
 msgid "visualEditing.back"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:630
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:667
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:631
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:668
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:705
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:751
 #: packages/admin/src/components/BulkTagDialog.tsx:501
 #: packages/admin/src/components/FieldEditor.tsx:1844
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
-#: packages/admin/src/components/WordPressImport.tsx:1586
-#: packages/admin/src/components/WordPressImport.tsx:2638
+#: packages/admin/src/components/WordPressImport.tsx:1660
+#: packages/admin/src/components/WordPressImport.tsx:2742
 msgid "Back"
 msgstr "ย้อนกลับ"
 
@@ -2880,7 +2901,7 @@ msgstr "ตัวหนา"
 msgid "Boolean"
 msgstr "บูลีน"
 
-#: packages/admin/src/components/WordPressImport.tsx:1335
+#: packages/admin/src/components/WordPressImport.tsx:1409
 msgid "Bot protection blocked the connection"
 msgstr ""
 
@@ -2912,8 +2933,8 @@ msgstr "เรียกดูและติดตั้งปลั๊กอิ
 msgid "Browse files"
 msgstr "เลือกไฟล์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1195
-#: packages/admin/src/components/WordPressImport.tsx:1670
+#: packages/admin/src/components/WordPressImport.tsx:1269
+#: packages/admin/src/components/WordPressImport.tsx:1744
 msgid "Browse Files"
 msgstr "เรียกดูไฟล์"
 
@@ -3001,6 +3022,7 @@ msgstr "อัปเดตชื่อผู้เขียนแล้ว"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/ContentList.tsx:810
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
@@ -3107,7 +3129,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomyManager.tsx:1021
 #: packages/admin/src/components/users/InviteUserModal.tsx:232
 #: packages/admin/src/components/Widgets.tsx:532
-#: packages/admin/src/components/WordPressImport.tsx:1986
+#: packages/admin/src/components/WordPressImport.tsx:2067
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:14
 msgid "Cancel"
 msgstr "ยกเลิก"
@@ -3186,11 +3208,11 @@ msgid "Categories"
 msgstr "หมวดหมู่"
 
 #. placeholder {0}: analysis.categories
-#: packages/admin/src/components/WordPressImport.tsx:1854
+#: packages/admin/src/components/WordPressImport.tsx:1929
 msgid "Categories ({0})"
 msgstr "หมวดหมู่ ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1217
+#: packages/admin/src/components/WordPressImport.tsx:1291
 msgid "Categories & Tags"
 msgstr "หมวดหมู่และแท็ก"
 
@@ -3338,7 +3360,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:918
+#: packages/admin/src/components/RegistryPluginDetail.tsx:919
 msgid "Changelog"
 msgstr "บันทึกการเปลี่ยนแปลง"
 
@@ -3386,7 +3408,7 @@ msgstr "ตรวจสอบ registry.policy.minimumReleaseAge ใน astro.con
 msgid "Check registry.policy.minimumReleaseAgeExclude in astro.config.mjs, then restart EmDash."
 msgstr "ตรวจสอบ registry.policy.minimumReleaseAgeExclude ใน astro.config.mjs แล้วรีสตาร์ท EmDash"
 
-#: packages/admin/src/components/WordPressImport.tsx:1166
+#: packages/admin/src/components/WordPressImport.tsx:1240
 msgid "Check Site"
 msgstr "ตรวจสอบเว็บไซต์"
 
@@ -3408,7 +3430,7 @@ msgstr "ตรวจสอบการเชื่อมต่อแล้วล
 msgid "Check your email"
 msgstr "ตรวจสอบอีเมลของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:842
+#: packages/admin/src/components/WordPressImport.tsx:912
 msgid "Checking {urlInput}..."
 msgstr "กำลังตรวจสอบ {urlInput}..."
 
@@ -3445,7 +3467,7 @@ msgstr "กำลังตรวจสอบการอ้างอิง"
 msgid "Checking the package"
 msgstr "กำลังตรวจสอบแพ็กเกจ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:495
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:496
 msgid "Checking this device for passkey support..."
 msgstr "กำลังตรวจสอบว่าอุปกรณ์นี้รองรับ Passkey หรือไม่..."
 
@@ -3472,7 +3494,7 @@ msgstr ""
 msgid "Choose a content type."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:579
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:580
 msgid "Choose a credential manager on this device, another device, or a security key."
 msgstr "เลือกตัวจัดการข้อมูลรับรองบนอุปกรณ์นี้ อุปกรณ์อื่น หรือคีย์ความปลอดภัย"
 
@@ -3480,8 +3502,8 @@ msgstr "เลือกตัวจัดการข้อมูลรับร
 msgid "Choose a date"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1264
 #: packages/admin/src/components/ContentList.tsx:1270
+#: packages/admin/src/components/ContentList.tsx:1276
 msgid "Choose a date range"
 msgstr "เลือกช่วงวันที่"
 
@@ -3522,7 +3544,7 @@ msgstr ""
 msgid "Choose an image from the library or upload a new one."
 msgstr "เลือกรูปภาพจากไลบรารีหรืออัปโหลดรูปภาพใหม่"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:569
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:570
 msgid "Choose another option"
 msgstr "เลือกตัวเลือกอื่น"
 
@@ -3608,7 +3630,7 @@ msgstr "เลือก…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "การเลือกชื่อผู้เขียนจะแทนที่เครดิตอัตโนมัตินี้"
 
-#: packages/admin/src/components/ContentList.tsx:1278
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "ล้าง"
@@ -3620,7 +3642,7 @@ msgstr "ล้างรายการที่เสร็จแล้ว"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1183
+#: packages/admin/src/components/ContentList.tsx:1189
 #: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3730,7 +3752,7 @@ msgstr "ปิดแผง"
 msgid "Close settings"
 msgstr "ปิดการตั้งค่า"
 
-#: packages/admin/src/components/WordPressImport.tsx:97
+#: packages/admin/src/components/WordPressImport.tsx:98
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr ""
 
@@ -3746,7 +3768,7 @@ msgstr "โค้ด"
 msgid "Code Block"
 msgstr "บล็อกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:237
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:238
 msgid "Code block actions"
 msgstr "การดำเนินการกับบล็อกโค้ด"
 
@@ -3801,7 +3823,7 @@ msgstr "คอลเลกชัน"
 msgid "Collections and fields, all content with drafts, revisions, scheduled posts, and trash, translations, taxonomies, bylines, media files, menus, widgets, sections, redirects, SEO, and site settings."
 msgstr "คอลเลกชันและฟิลด์ เนื้อหาทั้งหมดพร้อมฉบับร่าง รุ่นแก้ไข โพสต์ที่กำหนดเวลา และถังขยะ คำแปล อนุกรมวิธาน ชื่อผู้เขียน ไฟล์มีเดีย เมนู วิดเจ็ต ส่วน การเปลี่ยนเส้นทาง SEO และการตั้งค่าไซต์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2406
+#: packages/admin/src/components/WordPressImport.tsx:2500
 msgid "Collections created:"
 msgstr "คอลเลกชันที่สร้าง:"
 
@@ -4012,17 +4034,17 @@ msgstr "ยืนยันด้วย Face ID, Touch ID หรือรหั�
 msgid "Confirm with your fingerprint, face, or PIN."
 msgstr "ยืนยันด้วยลายนิ้วมือ ใบหน้า หรือ PIN"
 
-#: packages/admin/src/components/WordPressImport.tsx:758
-#: packages/admin/src/components/WordPressImport.tsx:1123
+#: packages/admin/src/components/WordPressImport.tsx:828
+#: packages/admin/src/components/WordPressImport.tsx:1197
 msgid "Connect"
 msgstr "เชื่อมต่อ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1583
+#: packages/admin/src/components/WordPressImport.tsx:1657
 msgid "Connect & Analyze"
 msgstr "เชื่อมต่อและวิเคราะห์"
 
 #. placeholder {0}: siteTitle || "WordPress"
-#: packages/admin/src/components/WordPressImport.tsx:1532
+#: packages/admin/src/components/WordPressImport.tsx:1606
 msgid "Connect to {0}"
 msgstr "เชื่อมต่อกับ {0}"
 
@@ -4036,7 +4058,7 @@ msgstr "เชื่อมต่อกับโฮสต์เครือข่
 msgid "Connect to network hosts and load external plugin admin images"
 msgstr "เชื่อมต่อกับโฮสต์เครือข่ายและโหลดรูปภาพผู้ดูแลระบบของปลั๊กอินจากภายนอก"
 
-#: packages/admin/src/components/WordPressImport.tsx:1448
+#: packages/admin/src/components/WordPressImport.tsx:1522
 msgid "Connect with WordPress"
 msgstr "เชื่อมต่อกับ WordPress"
 
@@ -4082,11 +4104,11 @@ msgid "Content digest"
 msgstr "Digestของเนื้อหา"
 
 #. placeholder {0}: result.errors.length
-#: packages/admin/src/components/WordPressImport.tsx:2491
+#: packages/admin/src/components/WordPressImport.tsx:2585
 msgid "Content Errors ({0})"
 msgstr "ข้อผิดพลาดของเนื้อหา ({0})"
 
-#: packages/admin/src/components/WordPressImport.tsx:1392
+#: packages/admin/src/components/WordPressImport.tsx:1466
 msgid "Content found:"
 msgstr "พบเนื้อหา:"
 
@@ -4143,7 +4165,7 @@ msgstr "ผลการค้นหาเนื้อหา"
 msgid "Content that credits this byline loses the credit."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1803
+#: packages/admin/src/components/WordPressImport.tsx:1878
 msgid "Content to Import"
 msgstr "เนื้อหาที่จะนำเข้า"
 
@@ -4166,7 +4188,7 @@ msgstr "ประเภทเนื้อหาที่อยู่ในกล
 msgid "Content using this media item may show a broken reference."
 msgstr "เนื้อหาที่ใช้รายการมีเดียนี้อาจแสดงการอ้างอิงที่เสีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:2389
+#: packages/admin/src/components/WordPressImport.tsx:2483
 msgid "Content was skipped because it already exists"
 msgstr "ข้ามเนื้อหาเนื่องจากมีอยู่แล้ว"
 
@@ -4185,7 +4207,7 @@ msgstr "ดำเนินการต่อ"
 msgid "Continue →"
 msgstr "ดำเนินการต่อ →"
 
-#: packages/admin/src/components/WordPressImport.tsx:2640
+#: packages/admin/src/components/WordPressImport.tsx:2744
 msgid "Continue Import"
 msgstr "ดำเนินการนำเข้าต่อ"
 
@@ -4196,6 +4218,10 @@ msgstr "นับเลขต่อ"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
+msgstr ""
+
+#: packages/admin/src/components/WordPressImport.tsx:2630
+msgid "Continue This Split Import"
 msgstr ""
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:73
@@ -4211,11 +4237,11 @@ msgstr "ดำเนินการต่อเพื่อนำเข้า"
 msgid "Continue with {0}."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:675
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:676
 msgid "Continue with another device"
 msgstr "ดำเนินการต่อด้วยอุปกรณ์อื่น"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:712
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:713
 msgid "Continue with security key"
 msgstr "ดำเนินการต่อด้วยคีย์ความปลอดภัย"
 
@@ -4226,8 +4252,8 @@ msgstr "ผู้ร่วมเขียน"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:240
 #: packages/admin/src/components/CoreUpdateBanner.tsx:154
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:576
 msgid "Copied"
@@ -4246,12 +4272,12 @@ msgstr ""
 msgid "Copy {label}"
 msgstr "คัดลอก {label}"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Copy code"
 msgstr "คัดลอกโค้ด"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:278
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:282
 msgid "Copy failed"
 msgstr "คัดลอกไม่สำเร็จ"
 
@@ -4380,7 +4406,7 @@ msgstr "ยืนยันไม่ได้ว่ารายการมีเ
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1336
+#: packages/admin/src/components/WordPressImport.tsx:1410
 msgid "Couldn't detect WordPress"
 msgstr "ตรวจไม่พบ WordPress"
 
@@ -4602,7 +4628,7 @@ msgstr "สร้าง {singularLower} ใหม่"
 msgid "Create New Token"
 msgstr "สร้างโทเค็นใหม่"
 
-#: packages/admin/src/components/WordPressImport.tsx:1577
+#: packages/admin/src/components/WordPressImport.tsx:1651
 msgid "Create one in WordPress: Users → Profile → Application Passwords"
 msgstr "สร้างใน WordPress: Users → Profile → Application Passwords"
 
@@ -4610,7 +4636,7 @@ msgstr "สร้างใน WordPress: Users → Profile → Application Passw
 msgid "Create one to let entries here link to entries in another content type."
 msgstr "สร้างความสัมพันธ์เพื่อให้รายการในที่นี้ลิงก์ไปยังรายการในประเภทเนื้อหาอื่นได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:743
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "Create passkey"
 msgstr "สร้าง Passkey"
 
@@ -4642,7 +4668,7 @@ msgstr "สร้างความสัมพันธ์"
 msgid "Create Relation"
 msgstr "สร้างความสัมพันธ์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1990
+#: packages/admin/src/components/WordPressImport.tsx:2074
 msgid "Create Schema & Import"
 msgstr "สร้างสคีมาและนำเข้า"
 
@@ -4682,7 +4708,7 @@ msgstr "สร้างบัญชีของคุณ"
 msgid "Create your first content type"
 msgstr "สร้างประเภทเนื้อหาแรกของคุณ"
 
-#: packages/admin/src/components/ContentList.tsx:875
+#: packages/admin/src/components/ContentList.tsx:880
 msgid "Create your first one"
 msgstr "สร้างรายการแรกของคุณ"
 
@@ -4707,7 +4733,7 @@ msgstr "สร้าง อัปเดต และลบเทอมอนุ�
 msgid "Create, update, delete content"
 msgstr "สร้าง อัปเดต ลบเนื้อหา"
 
-#: packages/admin/src/components/ContentList.tsx:1084
+#: packages/admin/src/components/ContentList.tsx:1090
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4742,7 +4768,7 @@ msgstr "สร้างเมื่อ"
 msgid "Creating collections and fields"
 msgstr "กำลังสร้างคอลเลกชันและฟิลด์"
 
-#: packages/admin/src/components/WordPressImport.tsx:953
+#: packages/admin/src/components/WordPressImport.tsx:1023
 msgid "Creating collections and fields..."
 msgstr "กำลังสร้างคอลเลกชันและฟิลด์..."
 
@@ -4834,7 +4860,7 @@ msgstr "เนื้อหา robots.txt แบบกำหนดเอง เ�
 msgid "Custom Section"
 msgstr "ส่วนกำหนดเอง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1218
+#: packages/admin/src/components/WordPressImport.tsx:1292
 msgid "Custom Taxonomies"
 msgstr "อนุกรมวิธานที่กำหนดเอง"
 
@@ -4853,7 +4879,7 @@ msgstr "การสำรองข้อมูลอัตโนมัติร
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1822
 #: packages/admin/src/components/FieldEditor.tsx:1825
-#: packages/admin/src/components/ImageFieldRenderer.tsx:563
+#: packages/admin/src/components/ImageFieldRenderer.tsx:571
 msgid "Dark mode variant"
 msgstr "รูปภาพสำหรับโหมดมืด"
 
@@ -4872,8 +4898,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "คำจำกัดความที่เก็บในฐานข้อมูลซึ่งใช้ได้กับฟิลด์บล็อก"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:513
-#: packages/admin/src/components/ContentList.tsx:827
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:832
 msgid "Date"
 msgstr "วันที่"
 
@@ -4890,7 +4916,7 @@ msgstr "ตัวเลือกวันที่และเวลา"
 msgid "Date column source"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1160
+#: packages/admin/src/components/ContentList.tsx:1166
 msgid "Date field to filter on"
 msgstr "ฟิลด์วันที่ที่ใช้กรอง"
 
@@ -4898,7 +4924,7 @@ msgstr "ฟิลด์วันที่ที่ใช้กรอง"
 msgid "Date Format"
 msgstr "รูปแบบวันที่"
 
-#: packages/admin/src/components/ContentList.tsx:1210
+#: packages/admin/src/components/ContentList.tsx:1216
 msgid "Date range"
 msgstr "ช่วงวันที่"
 
@@ -5122,17 +5148,17 @@ msgid "Delete menu item?"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1867
+#: packages/admin/src/components/ContentList.tsx:1880
 msgid "Delete permanently"
 msgstr "ลบถาวร"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1874
+#: packages/admin/src/components/ContentList.tsx:1887
 msgid "Delete Permanently"
 msgstr "ลบถาวร"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1872
+#: packages/admin/src/components/ContentList.tsx:1885
 msgid "Delete Permanently?"
 msgstr "ลบถาวรหรือไม่?"
 
@@ -5191,7 +5217,7 @@ msgstr "ลบพื้นที่วิดเจ็ตหรือไม่?"
 msgid "Delete widget?"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:986
 msgid "Deleted"
 msgstr "ลบแล้ว"
 
@@ -5223,7 +5249,7 @@ msgstr "การลบ \"{0}\" จะลบ{1, plural, one {ค่าที่�
 #: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1875
+#: packages/admin/src/components/ContentList.tsx:1888
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
@@ -5281,7 +5307,7 @@ msgstr "กำลังลดบทบาท..."
 msgid "Deny"
 msgstr "ปฏิเสธ"
 
-#: packages/admin/src/components/ContentList.tsx:1423
+#: packages/admin/src/components/ContentList.tsx:1429
 msgid "Descending"
 msgstr ""
 
@@ -5313,7 +5339,7 @@ msgid "Describe what this section is for..."
 msgstr "อธิบายว่าส่วนนี้มีไว้เพื่ออะไร..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:915
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:519
@@ -5565,10 +5591,10 @@ msgstr "ไม่จับคู่"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1286
+#: packages/admin/src/components/ContentList.tsx:1292
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
-#: packages/admin/src/components/WordPressImport.tsx:2197
+#: packages/admin/src/components/WordPressImport.tsx:2289
 msgid "Done"
 msgstr "เสร็จสิ้น"
 
@@ -5630,7 +5656,7 @@ msgstr "ดาวน์โหลดไซต์นี้เป็นไฟล์
 msgid "Downloaded"
 msgstr "ดาวน์โหลดแล้ว"
 
-#: packages/admin/src/components/WordPressImport.tsx:2195
+#: packages/admin/src/components/WordPressImport.tsx:2287
 msgid "Downloading"
 msgstr "กำลังดาวน์โหลด"
 
@@ -5644,7 +5670,7 @@ msgid "visualEditing.draft"
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1082
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "ฉบับร่าง"
@@ -5667,7 +5693,7 @@ msgstr "ฉบับร่าง เผยแพร่แล้ว หรือ�
 msgid "Drafts"
 msgstr "ฉบับร่าง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1237
+#: packages/admin/src/components/WordPressImport.tsx:1311
 msgid "Drafts & Private"
 msgstr "ฉบับร่างและส่วนตัว"
 
@@ -5675,7 +5701,7 @@ msgstr "ฉบับร่างและส่วนตัว"
 msgid "Drag and drop files here"
 msgstr "ลากและวางไฟล์ที่นี่"
 
-#: packages/admin/src/components/WordPressImport.tsx:1190
+#: packages/admin/src/components/WordPressImport.tsx:1264
 msgid "Drag and drop or click to browse (.xml)"
 msgstr "ลากแล้ววางหรือคลิกเพื่อเลือกไฟล์ (.xml)"
 
@@ -5730,7 +5756,7 @@ msgstr "วางรูปภาพครั้งละหนึ่งภาพ
 msgid "Drop to add widget"
 msgstr "วางเพื่อเพิ่มวิดเจ็ต"
 
-#: packages/admin/src/components/WordPressImport.tsx:1664
+#: packages/admin/src/components/WordPressImport.tsx:1738
 msgid "Drop your WordPress export file here"
 msgstr "วางไฟล์ส่งออก WordPress ของคุณที่นี่"
 
@@ -5751,7 +5777,7 @@ msgstr ""
 msgid "Dropped {label}."
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1704
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5781,7 +5807,7 @@ msgstr "เช่น import, blog"
 msgid "e.g., CI/CD Pipeline"
 msgstr "เช่น CI/CD Pipeline"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:767
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:768
 msgid "e.g., MacBook Pro, iPhone"
 msgstr "เช่น MacBook Pro, iPhone"
 
@@ -5802,7 +5828,7 @@ msgstr "แต่ละส่วนของพาธมีตัวยึดต
 msgid "Earliest saved version"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1667
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5858,11 +5884,11 @@ msgstr "แก้ไข {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:354
-#: packages/admin/src/components/ImageFieldRenderer.tsx:419
-#: packages/admin/src/components/ImageFieldRenderer.tsx:461
-#: packages/admin/src/components/ImageFieldRenderer.tsx:462
-#: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:594
+#: packages/admin/src/components/ImageFieldRenderer.tsx:427
+#: packages/admin/src/components/ImageFieldRenderer.tsx:469
+#: packages/admin/src/components/ImageFieldRenderer.tsx:470
+#: packages/admin/src/components/ImageFieldRenderer.tsx:533
+#: packages/admin/src/components/ImageFieldRenderer.tsx:602
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "แก้ไขแอสเซ็ต"
@@ -5895,7 +5921,7 @@ msgstr ""
 msgid "Edit content type"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:592
+#: packages/admin/src/components/ImageFieldRenderer.tsx:600
 msgid "Edit dark mode asset"
 msgstr "แก้ไขแอสเซ็ตสำหรับโหมดมืด"
 
@@ -6084,7 +6110,7 @@ msgstr ""
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "ผู้แก้ไขสามารถเลือกรูปภาพที่สองที่ไซต์จะแสดงในโหมดมืดได้"
 
-#: packages/admin/src/components/WordPressImport.tsx:1113
+#: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "em1.…"
 msgstr "em1.…"
 
@@ -6212,7 +6238,7 @@ msgstr "EmDash ไม่เก็บรูปภาพก่อนหน้า�
 msgid "EmDash does not keep the uncropped image."
 msgstr "EmDash ไม่เก็บรูปภาพที่ยังไม่ได้ครอบตัดไว้"
 
-#: packages/admin/src/components/WordPressImport.tsx:1382
+#: packages/admin/src/components/WordPressImport.tsx:1456
 msgid "EmDash Exporter plugin detected! You can import directly."
 msgstr "ตรวจพบปลั๊กอิน EmDash Exporter! คุณสามารถนำเข้าได้โดยตรง"
 
@@ -6220,7 +6246,7 @@ msgstr "ตรวจพบปลั๊กอิน EmDash Exporter! คุณส
 msgid "EmDash is scanning existing content."
 msgstr "EmDash กำลังสแกนเนื้อหาที่มีอยู่"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:746
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:747
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash ไม่เคยได้รับ PIN รหัสผ่าน หรือข้อมูลชีวมิติของคุณ"
 
@@ -6467,7 +6493,7 @@ msgstr ""
 msgid "Enter an email address."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1455
+#: packages/admin/src/components/WordPressImport.tsx:1529
 msgid "Enter credentials manually"
 msgstr "ป้อนข้อมูลรับรองด้วยตนเอง"
 
@@ -6509,12 +6535,12 @@ msgstr "ป้อน URL..."
 msgid "Enter your handle to sign in."
 msgstr "ป้อน handle ของคุณเพื่อเข้าสู่ระบบ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1534
+#: packages/admin/src/components/WordPressImport.tsx:1608
 msgid "Enter your WordPress credentials to import content directly."
 msgstr "ป้อนข้อมูลรับรอง WordPress ของคุณเพื่อนำเข้าเนื้อหาโดยตรง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1151
-#: packages/admin/src/components/WordPressImport.tsx:1163
+#: packages/admin/src/components/WordPressImport.tsx:1225
+#: packages/admin/src/components/WordPressImport.tsx:1237
 msgid "Enter your WordPress site URL"
 msgstr "ป้อน URL ของเว็บไซต์ WordPress ของคุณ"
 
@@ -6620,7 +6646,7 @@ msgstr "{pluralLower} ที่มีอยู่จะคงไว้ตาม�
 msgid "Existing content is indexed. New changes are tracked automatically."
 msgstr "ทำดัชนีเนื้อหาที่มีอยู่แล้ว การเปลี่ยนแปลงใหม่จะถูกติดตามอัตโนมัติ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2079
+#: packages/admin/src/components/WordPressImport.tsx:2163
 msgid "Exists"
 msgstr "มีอยู่"
 
@@ -6651,7 +6677,7 @@ msgstr "วันหมดอายุ"
 msgid "Export"
 msgstr "ส่งออก"
 
-#: packages/admin/src/components/WordPressImport.tsx:1348
+#: packages/admin/src/components/WordPressImport.tsx:1422
 msgid "Export from WordPress manually"
 msgstr "ส่งออกจาก WordPress ด้วยตนเอง"
 
@@ -6667,7 +6693,7 @@ msgstr "{requester} ขอการส่งออก"
 msgid "Export site"
 msgstr "ส่งออกไซต์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1472
+#: packages/admin/src/components/WordPressImport.tsx:1546
 msgid "Export your content from WordPress to import everything including drafts."
 msgstr "ส่งออกเนื้อหาของคุณจาก WordPress เพื่อนำเข้าทุกอย่างรวมถึงฉบับร่าง"
 
@@ -6701,7 +6727,7 @@ msgstr "ล้มเหลว"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:70
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
-#: packages/admin/src/components/WordPressImport.tsx:2199
+#: packages/admin/src/components/WordPressImport.tsx:2291
 msgid "Failed"
 msgstr "ล้มเหลว"
 
@@ -6733,7 +6759,7 @@ msgstr ""
 msgid "Failed to add the comment"
 msgstr ""
 
-#: packages/admin/src/lib/api/import.ts:387
+#: packages/admin/src/lib/api/import.ts:392
 msgid "Failed to analyze file"
 msgstr ""
 
@@ -6741,8 +6767,8 @@ msgstr ""
 msgid "Failed to analyze import"
 msgstr "วิเคราะห์การนำเข้าไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:437
-#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/components/WordPressImport.tsx:486
+#: packages/admin/src/lib/api/import.ts:851
 msgid "Failed to analyze WordPress site"
 msgstr "วิเคราะห์เว็บไซต์ WordPress ไม่สำเร็จ"
 
@@ -6813,7 +6839,7 @@ msgstr "สร้างข้อมูลสำรองไม่สำเร็
 msgid "Failed to create block type"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:127
+#: packages/admin/src/lib/api/bylines.ts:129
 msgid "Failed to create byline"
 msgstr ""
 
@@ -6821,7 +6847,7 @@ msgstr ""
 msgid "Failed to create byline field"
 msgstr "สร้างฟิลด์ชื่อผู้เขียนไม่สำเร็จ"
 
-#: packages/admin/src/lib/api/bylines.ts:178
+#: packages/admin/src/lib/api/bylines.ts:180
 msgid "Failed to create byline translation"
 msgstr ""
 
@@ -6865,7 +6891,7 @@ msgstr ""
 msgid "Failed to create section"
 msgstr "สร้างส่วนไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1786
+#: packages/admin/src/components/WordPressImport.tsx:1861
 msgid "Failed to create some collections"
 msgstr "สร้างบางคอลเลกชันไม่สำเร็จ"
 
@@ -6907,7 +6933,7 @@ msgstr "ลบโดเมนที่อนุญาตไม่สำเร็
 msgid "Failed to delete backup"
 msgstr "ลบข้อมูลสำรองไม่สำเร็จ"
 
-#: packages/admin/src/lib/api/bylines.ts:146
+#: packages/admin/src/lib/api/bylines.ts:148
 msgid "Failed to delete byline"
 msgstr "ลบชื่อผู้เขียนไม่สำเร็จ"
 
@@ -7054,7 +7080,7 @@ msgstr "เปิดใช้งานการค้นหาไม่สำเ
 msgid "Failed to enable user"
 msgstr "เปิดใช้งานผู้ใช้ไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:359
+#: packages/admin/src/components/WordPressImport.tsx:371
 msgid "Failed to execute import"
 msgstr "ดำเนินการนำเข้าไม่สำเร็จ"
 
@@ -7086,15 +7112,15 @@ msgstr ""
 msgid "Failed to fetch block types"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:118
+#: packages/admin/src/lib/api/bylines.ts:120
 msgid "Failed to fetch byline"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:157
+#: packages/admin/src/lib/api/bylines.ts:159
 msgid "Failed to fetch byline translations"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:112
+#: packages/admin/src/lib/api/bylines.ts:114
 msgid "Failed to fetch bylines"
 msgstr ""
 
@@ -7340,18 +7366,18 @@ msgstr "รับตัวเลือกการลงทะเบียนไ
 msgid "Failed to get upload URL"
 msgstr "รับ URL สำหรับอัปโหลดไม่สำเร็จ"
 
-#: packages/admin/src/lib/api/import.ts:441
+#: packages/admin/src/lib/api/import.ts:446
 msgid "Failed to import"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:466
-#: packages/admin/src/lib/api/import.ts:263
+#: packages/admin/src/components/WordPressImport.tsx:516
+#: packages/admin/src/lib/api/import.ts:267
 msgid "Failed to import from WordPress"
 msgstr "นำเข้าจาก WordPress ไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:384
-#: packages/admin/src/lib/api/import.ts:543
-#: packages/admin/src/lib/api/import.ts:548
+#: packages/admin/src/components/WordPressImport.tsx:398
+#: packages/admin/src/lib/api/import.ts:549
+#: packages/admin/src/lib/api/import.ts:554
 msgid "Failed to import media"
 msgstr "นำเข้ามีเดียไม่สำเร็จ"
 
@@ -7504,12 +7530,12 @@ msgstr "ดำเนินการแบบกลุ่มไม่สำเร
 msgid "Failed to permanently delete content"
 msgstr "ลบเนื้อหาอย่างถาวรไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:338
-#: packages/admin/src/lib/api/import.ts:399
+#: packages/admin/src/components/WordPressImport.tsx:349
+#: packages/admin/src/lib/api/import.ts:404
 msgid "Failed to prepare import"
 msgstr "เตรียมการนำเข้าไม่สำเร็จ"
 
-#: packages/admin/src/lib/api/import.ts:721
+#: packages/admin/src/lib/api/import.ts:727
 msgid "Failed to probe URL"
 msgstr ""
 
@@ -7607,8 +7633,9 @@ msgstr "กู้คืนรุ่นแก้ไขไม่สำเร็จ
 msgid "Failed to revoke API token"
 msgstr "เพิกถอนโทเค็น API ไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:397
-#: packages/admin/src/lib/api/import.ts:738
+#: packages/admin/src/components/WordPressImport.tsx:446
+#: packages/admin/src/lib/api/import.ts:805
+#: packages/admin/src/lib/api/import.ts:808
 msgid "Failed to rewrite URLs"
 msgstr "เขียน URL ใหม่ไม่สำเร็จ"
 
@@ -7731,7 +7758,7 @@ msgstr "อัปเดตการตั้งค่าการสำรอง
 msgid "Failed to update block type"
 msgstr ""
 
-#: packages/admin/src/lib/api/bylines.ts:139
+#: packages/admin/src/lib/api/bylines.ts:141
 msgid "Failed to update byline"
 msgstr ""
 
@@ -7761,6 +7788,11 @@ msgstr "อัปเดตโดเมนไม่สำเร็จ"
 
 #: packages/admin/src/lib/api/schema.ts:465
 msgid "Failed to update field"
+msgstr ""
+
+#: packages/admin/src/lib/api/import.ts:777
+#: packages/admin/src/lib/api/import.ts:783
+msgid "Failed to update imported media metadata"
 msgstr ""
 
 #: packages/admin/src/lib/api/media.ts:755
@@ -7841,7 +7873,7 @@ msgstr "อัปโหลดมีเดียไม่สำเร็จ"
 msgid "Failed to upload to provider"
 msgstr "อัปโหลดไปยังผู้ให้บริการไม่สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:247
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:249
 msgid "Failed to verify authentication"
 msgstr "ยืนยันการตรวจสอบสิทธิ์ไม่สำเร็จ"
 
@@ -7849,11 +7881,11 @@ msgstr "ยืนยันการตรวจสอบสิทธิ์ไม
 msgid "Failed to verify plugin"
 msgstr "ตรวจสอบปลั๊กอินไม่สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:414
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:415
 msgid "Failed to verify registration"
 msgstr "ยืนยันการลงทะเบียนไม่สำเร็จ"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:917
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 msgid "FAQ"
 msgstr "คำถามที่พบบ่อย"
 
@@ -7863,11 +7895,11 @@ msgstr "คำถามที่พบบ่อย"
 msgid "Favicon"
 msgstr "Favicon"
 
-#: packages/admin/src/components/WordPressImport.tsx:1251
+#: packages/admin/src/components/WordPressImport.tsx:1325
 msgid "Feature"
 msgstr "คุณสมบัติ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1219
+#: packages/admin/src/components/WordPressImport.tsx:1293
 msgid "Featured Images"
 msgstr "รูปภาพเด่น"
 
@@ -7876,7 +7908,7 @@ msgstr "รูปภาพเด่น"
 msgid "Features"
 msgstr "คุณสมบัติ"
 
-#: packages/admin/src/components/WordPressImport.tsx:877
+#: packages/admin/src/components/WordPressImport.tsx:947
 msgid "Fetching content from the EmDash Exporter API."
 msgstr "กำลังดึงเนื้อหาจาก EmDash Exporter API"
 
@@ -7918,7 +7950,7 @@ msgstr ""
 msgid "Fields"
 msgstr "ฟิลด์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2412
+#: packages/admin/src/components/WordPressImport.tsx:2506
 msgid "Fields created:"
 msgstr "ฟิลด์ที่สร้าง:"
 
@@ -7927,7 +7959,7 @@ msgid "File"
 msgstr "ไฟล์"
 
 #. placeholder {0}: progress.current
-#: packages/admin/src/components/WordPressImport.tsx:2227
+#: packages/admin/src/components/WordPressImport.tsx:2319
 msgid "File {0}"
 msgstr "ไฟล์ {0}"
 
@@ -7970,7 +8002,7 @@ msgstr ""
 msgid "Filter"
 msgstr "ตัวกรอง"
 
-#: packages/admin/src/components/ContentList.tsx:1131
+#: packages/admin/src/components/ContentList.tsx:1137
 msgid "Filter by author"
 msgstr "กรองตามผู้เขียน"
 
@@ -7986,7 +8018,7 @@ msgstr "กรองตามความสามารถ"
 msgid "Filter by collection"
 msgstr "กรองตามคอลเลกชัน"
 
-#: packages/admin/src/components/ContentList.tsx:1256
+#: packages/admin/src/components/ContentList.tsx:1262
 msgid "Filter by date range: {rangeLabel}"
 msgstr "กรองตามช่วงวันที่: {rangeLabel}"
 
@@ -8002,7 +8034,7 @@ msgstr "กรองตามบทบาท"
 msgid "Filter by source"
 msgstr "กรองตามแหล่งที่มา"
 
-#: packages/admin/src/components/ContentList.tsx:1113
+#: packages/admin/src/components/ContentList.tsx:1119
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "กรองตามสถานะ"
@@ -8120,11 +8152,11 @@ msgstr "โหลดโฟลเดอร์ไม่สำเร็จ"
 msgid "Fonts"
 msgstr "แบบอักษร"
 
-#: packages/admin/src/components/WordPressImport.tsx:1473
+#: packages/admin/src/components/WordPressImport.tsx:1547
 msgid "For a complete import including drafts and all content, export from WordPress."
 msgstr "สำหรับการนำเข้าที่สมบูรณ์รวมถึงฉบับร่างและเนื้อหาทั้งหมด ให้ส่งออกจาก WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:72
+#: packages/admin/src/components/WordPressImport.tsx:73
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "เพื่อประสบการณ์การนำเข้าที่ดีที่สุด ให้ติดตั้งปลั๊กอิน <0>EmDash Exporter</0> บนเว็บไซต์ WordPress ของคุณ"
 
@@ -8141,7 +8173,7 @@ msgid "Freeform"
 msgstr "อิสระ"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1207
+#: packages/admin/src/components/ContentList.tsx:1213
 msgid "From {0}"
 msgstr "ตั้งแต่ {0}"
 
@@ -8162,7 +8194,7 @@ msgid "From URL"
 msgstr "จาก URL"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:325
-#: packages/admin/src/components/WordPressImport.tsx:1226
+#: packages/admin/src/components/WordPressImport.tsx:1300
 msgid "Full"
 msgstr "เต็ม"
 
@@ -8216,7 +8248,7 @@ msgstr ""
 msgid "Give this navigation a label and a site identifier."
 msgstr "ตั้งป้ายกำกับและตัวระบุไซต์ให้เมนูนำทางนี้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:771
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:772
 msgid "Give this passkey a name to help you identify it later."
 msgstr "ตั้งชื่อให้ Passkey นี้เพื่อช่วยให้คุณระบุได้ในภายหลัง"
 
@@ -8240,7 +8272,7 @@ msgstr "เผยแพร่ {countdown}"
 msgid "Go to block"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2529
+#: packages/admin/src/components/WordPressImport.tsx:2633
 #: packages/admin/src/router.tsx:4230
 msgid "Go to Dashboard"
 msgstr "ไปที่แดชบอร์ด"
@@ -8507,7 +8539,7 @@ msgstr "สร้าง slug อย่างไร?"
 msgid "How many"
 msgstr "จำนวน"
 
-#: packages/admin/src/components/WordPressImport.tsx:1596
+#: packages/admin/src/components/WordPressImport.tsx:1670
 msgid "How to create an Application Password"
 msgstr "วิธีสร้าง Application Password"
 
@@ -8552,7 +8584,7 @@ msgstr "https://example.com/blog/my-post"
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
-#: packages/admin/src/components/WordPressImport.tsx:1159
+#: packages/admin/src/components/WordPressImport.tsx:1233
 msgid "https://yoursite.com"
 msgstr "https://yoursite.com"
 
@@ -8560,7 +8592,7 @@ msgstr "https://yoursite.com"
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
 msgstr "ฉันทำขั้นตอนเหล่านี้เสร็จแล้ว และเข้าใจว่าปิดการติดตามไม่ได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:556
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:557
 msgid "I've set it up — check again"
 msgstr "ตั้งค่าแล้ว — ตรวจสอบอีกครั้ง"
 
@@ -8622,8 +8654,8 @@ msgstr "รูปภาพ"
 msgid "Image {0}"
 msgstr "รูปภาพ {0}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:487
-#: packages/admin/src/components/ImageFieldRenderer.tsx:502
+#: packages/admin/src/components/ImageFieldRenderer.tsx:495
+#: packages/admin/src/components/ImageFieldRenderer.tsx:510
 #: packages/admin/src/components/SeoImageField.tsx:171
 msgid "Image actions"
 msgstr "การดำเนินการกับรูปภาพ"
@@ -8641,10 +8673,10 @@ msgid "Image link"
 msgstr "ลิงก์รูปภาพ"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
-#: packages/admin/src/components/ImageFieldRenderer.tsx:640
-#: packages/admin/src/components/ImageFieldRenderer.tsx:679
-#: packages/admin/src/components/ImageFieldRenderer.tsx:886
-#: packages/admin/src/components/ImageFieldRenderer.tsx:919
+#: packages/admin/src/components/ImageFieldRenderer.tsx:648
+#: packages/admin/src/components/ImageFieldRenderer.tsx:687
+#: packages/admin/src/components/ImageFieldRenderer.tsx:894
+#: packages/admin/src/components/ImageFieldRenderer.tsx:927
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "ไม่พบรูปภาพ"
@@ -8698,12 +8730,12 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:240
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:210
 #: packages/admin/src/components/Sidebar.tsx:606
-#: packages/admin/src/components/WordPressImport.tsx:795
+#: packages/admin/src/components/WordPressImport.tsx:865
 msgid "Import"
 msgstr "นำเข้า"
 
 #. placeholder {0}: postType.name
-#: packages/admin/src/components/WordPressImport.tsx:2027
+#: packages/admin/src/components/WordPressImport.tsx:2111
 msgid "Import {0}"
 msgstr "นำเข้า {0}"
 
@@ -8715,7 +8747,7 @@ msgstr "นำเข้าแพ็กเกจไซต์"
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
 msgstr "นำเข้าแพ็กเกจไซต์เข้าสู่ไซต์นี้ขณะที่ไซต์ยังว่าง โดยเขียนทับการตั้งค่าเริ่มต้น สิทธิ์ Admin รวมสิทธิ์นี้อยู่แล้ว เลือกสิทธิ์นี้แทน Admin เพื่อให้เอเจนต์มีสิทธิ์เข้าถึงที่แคบลง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1441
+#: packages/admin/src/components/WordPressImport.tsx:1515
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
 msgstr "นำเข้าเนื้อหาทั้งหมดโดยตรง รวมถึงฉบับร่าง custom post type ฟิลด์ ACF และข้อมูล SEO โดยไม่ต้องดาวน์โหลดไฟล์"
 
@@ -8723,11 +8755,11 @@ msgstr "นำเข้าเนื้อหาทั้งหมดโดยต
 msgid "Import an existing EmDash site"
 msgstr "นำเข้าไซต์ EmDash ที่มีอยู่"
 
-#: packages/admin/src/components/WordPressImport.tsx:2527
+#: packages/admin/src/components/WordPressImport.tsx:2626
 msgid "Import Another File"
 msgstr "นำเข้าไฟล์อื่น"
 
-#: packages/admin/src/components/WordPressImport.tsx:1245
+#: packages/admin/src/components/WordPressImport.tsx:1319
 msgid "Import Capabilities"
 msgstr "ความสามารถในการนำเข้า"
 
@@ -8736,32 +8768,32 @@ msgstr "ความสามารถในการนำเข้า"
 msgid "Import complete"
 msgstr "นำเข้าเสร็จสมบูรณ์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2383
+#: packages/admin/src/components/WordPressImport.tsx:2477
 msgid "Import Complete"
 msgstr "นำเข้าเสร็จสมบูรณ์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2384
+#: packages/admin/src/components/WordPressImport.tsx:2478
 msgid "Import Completed with Errors"
 msgstr "นำเข้าเสร็จสมบูรณ์โดยมีข้อผิดพลาด"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Import failed"
 msgstr "นำเข้าไม่สำเร็จ"
 
-#: packages/admin/src/components/WordPressImport.tsx:748
+#: packages/admin/src/components/WordPressImport.tsx:818
 #: packages/admin/src/router.tsx:3548
 msgid "Import from WordPress"
 msgstr "นำเข้าจาก WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:2176
+#: packages/admin/src/components/WordPressImport.tsx:2268
 msgid "Import Media"
 msgstr "นำเข้ามีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:2129
+#: packages/admin/src/components/WordPressImport.tsx:2215
 msgid "Import Media Files"
 msgstr "นำเข้าไฟล์มีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:750
+#: packages/admin/src/components/WordPressImport.tsx:820
 msgid "Import posts, pages, and custom post types from WordPress."
 msgstr "นำเข้าโพสต์ หน้า และ custom post type จาก WordPress"
 
@@ -8769,7 +8801,7 @@ msgstr "นำเข้าโพสต์ หน้า และ custom post typ
 msgid "Import requested by {requester}"
 msgstr "{requester} ขอการนำเข้า"
 
-#: packages/admin/src/components/WordPressImport.tsx:1883
+#: packages/admin/src/components/WordPressImport.tsx:1958
 msgid "Import site configuration from WordPress."
 msgstr "นำเข้าการกำหนดค่าเว็บไซต์จาก WordPress"
 
@@ -8777,7 +8809,7 @@ msgstr "นำเข้าการกำหนดค่าเว็บไซต
 msgid "Import this package?"
 msgstr "นำเข้าแพ็กเกจนี้หรือไม่?"
 
-#: packages/admin/src/components/WordPressImport.tsx:1439
+#: packages/admin/src/components/WordPressImport.tsx:1513
 msgid "Import via EmDash Exporter"
 msgstr "นำเข้าผ่าน EmDash Exporter"
 
@@ -8785,7 +8817,7 @@ msgstr "นำเข้าผ่าน EmDash Exporter"
 msgid "Imported"
 msgstr "นำเข้าแล้ว"
 
-#: packages/admin/src/components/WordPressImport.tsx:2423
+#: packages/admin/src/components/WordPressImport.tsx:2517
 msgid "Imported by Collection"
 msgstr "นำเข้าตามคอลเลกชัน"
 
@@ -8794,7 +8826,7 @@ msgid "Importing"
 msgstr "กำลังนำเข้า"
 
 #. placeholder {0}: wpImportProgress.comments
-#: packages/admin/src/components/WordPressImport.tsx:970
+#: packages/admin/src/components/WordPressImport.tsx:1040
 msgid "Importing comments... {0}"
 msgstr "กำลังนำเข้าความคิดเห็น... {0}"
 
@@ -8802,25 +8834,25 @@ msgstr "กำลังนำเข้าความคิดเห็น... {0
 msgid "Importing content"
 msgstr "กำลังนำเข้าเนื้อหา"
 
-#: packages/admin/src/components/WordPressImport.tsx:988
+#: packages/admin/src/components/WordPressImport.tsx:1058
 msgid "Importing content..."
 msgstr "กำลังนำเข้าเนื้อหา..."
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:968
+#: packages/admin/src/components/WordPressImport.tsx:1038
 msgid "Importing content... {0}"
 msgstr "กำลังนำเข้าเนื้อหา... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
-#: packages/admin/src/components/WordPressImport.tsx:967
+#: packages/admin/src/components/WordPressImport.tsx:1037
 msgid "Importing content... {0} of {totalSelectedPosts}"
 msgstr "กำลังนำเข้าเนื้อหา... {0} จาก {totalSelectedPosts}"
 
-#: packages/admin/src/components/WordPressImport.tsx:2208
+#: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "Importing Media"
 msgstr "กำลังนำเข้ามีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:971
+#: packages/admin/src/components/WordPressImport.tsx:1041
 msgid "Importing menus and site settings..."
 msgstr "กำลังนำเข้าเมนูและการตั้งค่าเว็บไซต์..."
 
@@ -8828,7 +8860,7 @@ msgstr "กำลังนำเข้าเมนูและการตั้
 msgid "Importing menus, widgets, and settings"
 msgstr "กำลังนำเข้าเมนู วิดเจ็ต และการตั้งค่า"
 
-#: packages/admin/src/components/WordPressImport.tsx:972
+#: packages/admin/src/components/WordPressImport.tsx:1042
 msgid "Importing reusable blocks..."
 msgstr "กำลังนำเข้าบล็อกที่ใช้ซ้ำได้..."
 
@@ -8845,7 +8877,7 @@ msgstr ""
 msgid "In trash"
 msgstr "อยู่ในถังขยะ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:538
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:539
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "ในการตั้งค่า Windows ให้เปิด Accounts แล้วเลือก Sign-in options และตั้งค่า PIN การใช้ลายนิ้วมือและการจดจำใบหน้าเป็นตัวเลือกเสริม"
 
@@ -8862,7 +8894,7 @@ msgstr "รวมความคิดเห็น"
 msgid "Include inferred bylines"
 msgstr "รวมชื่อผู้เขียนที่อนุมานอัตโนมัติ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2049
+#: packages/admin/src/components/WordPressImport.tsx:2133
 msgid "Incompatible"
 msgstr "ไม่เข้ากัน"
 
@@ -8963,7 +8995,7 @@ msgstr "แทรก HTML"
 msgid "Insert image"
 msgstr "แทรกรูปภาพ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:693
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:694
 msgid "Insert or tap your security key when the browser asks."
 msgstr "เสียบหรือแตะคีย์ความปลอดภัยเมื่อเบราว์เซอร์ขอ"
 
@@ -9005,11 +9037,11 @@ msgstr "ติดตั้ง"
 msgid "Install blocked"
 msgstr "การติดตั้งถูกบล็อก"
 
-#: packages/admin/src/components/WordPressImport.tsx:1107
+#: packages/admin/src/components/WordPressImport.tsx:1181
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "ติดตั้งปลั๊กอิน EmDash Exporter บนเว็บไซต์ WordPress ของคุณ แล้วสร้างคีย์ที่ Tools → EmDash Migration"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:916
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Installation"
 msgstr "การติดตั้ง"
 
@@ -9124,7 +9156,7 @@ msgstr ""
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:509
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:510
 msgid "It is stored by the authenticator or credential manager you selected in the secure system prompt."
 msgstr "Passkey จะถูกเก็บโดยตัวยืนยันตัวตนหรือโปรแกรมจัดการข้อมูลรับรองที่คุณเลือกในหน้าต่างระบบที่ปลอดภัย"
 
@@ -9261,7 +9293,7 @@ msgstr "ใช้ค่าของไซต์นี้ (ว่าง)"
 msgid "Keep this site’s: “{targetValue}”"
 msgstr "ใช้ค่าของไซต์นี้: “{targetValue}”"
 
-#: packages/admin/src/components/WordPressImport.tsx:984
+#: packages/admin/src/components/WordPressImport.tsx:1054
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
 msgstr "เปิดแท็บนี้ไว้ การนำเข้าทำงานเป็นขั้นตอนย่อยและรันซ้ำได้อย่างปลอดภัยหากถูกขัดจังหวะ"
 
@@ -9314,7 +9346,7 @@ msgstr "ป้ายกำกับ (เอกพจน์)"
 msgid "Landscape"
 msgstr "แนวนอน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:286
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:292
 #: packages/admin/src/components/LoginPage.tsx:364
 #: packages/admin/src/components/Settings.tsx:162
 #: packages/admin/src/components/Settings.tsx:176
@@ -9393,7 +9425,7 @@ msgstr ""
 msgid "Leave empty to keep current password"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2608
+#: packages/admin/src/components/WordPressImport.tsx:2712
 msgid "Leave unassigned"
 msgstr "เว้นว่างไว้โดยไม่กำหนด"
 
@@ -9566,8 +9598,8 @@ msgstr "มุมมองสด"
 msgid "Load more"
 msgstr "โหลดเพิ่มเติม"
 
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9720,10 +9752,10 @@ msgstr "กำลังโหลดข้อมูลการใช้งาน
 msgid "Loading widgets..."
 msgstr "กำลังโหลดวิดเจ็ต..."
 
-#: packages/admin/src/components/ContentList.tsx:859
-#: packages/admin/src/components/ContentList.tsx:953
-#: packages/admin/src/components/ContentList.tsx:992
-#: packages/admin/src/components/ContentList.tsx:1016
+#: packages/admin/src/components/ContentList.tsx:864
+#: packages/admin/src/components/ContentList.tsx:959
+#: packages/admin/src/components/ContentList.tsx:998
+#: packages/admin/src/components/ContentList.tsx:1022
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9767,9 +9799,9 @@ msgstr "เวลาท้องถิ่น"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:819
-#: packages/admin/src/components/ContentList.tsx:976
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:824
+#: packages/admin/src/components/ContentList.tsx:982
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "ภาษา"
@@ -9814,7 +9846,7 @@ msgstr "ออกจากระบบ"
 msgid "Logo"
 msgstr "โลโก้"
 
-#: packages/admin/src/components/WordPressImport.tsx:1901
+#: packages/admin/src/components/WordPressImport.tsx:1976
 msgid "Logo & favicon"
 msgstr "โลโก้และ favicon"
 
@@ -9903,12 +9935,12 @@ msgstr "กำหนดเอง"
 msgid "Manually refresh cached pages after changes made outside EmDash."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:2565
+#: packages/admin/src/components/WordPressImport.tsx:2669
 msgid "Map Authors"
 msgstr "จับคู่ผู้เขียน"
 
 #. placeholder {0}: mapping.wpLogin
-#: packages/admin/src/components/WordPressImport.tsx:2613
+#: packages/admin/src/components/WordPressImport.tsx:2717
 msgid "Map WordPress user {0} to EmDash user"
 msgstr "จับคู่ผู้ใช้ WordPress {0} กับผู้ใช้ EmDash"
 
@@ -9987,9 +10019,9 @@ msgstr "MDX"
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
 #: packages/admin/src/components/Sidebar.tsx:501
-#: packages/admin/src/components/WordPressImport.tsx:809
-#: packages/admin/src/components/WordPressImport.tsx:1216
-#: packages/admin/src/components/WordPressImport.tsx:1409
+#: packages/admin/src/components/WordPressImport.tsx:879
+#: packages/admin/src/components/WordPressImport.tsx:1290
+#: packages/admin/src/components/WordPressImport.tsx:1483
 #: packages/admin/src/router.tsx:2737
 msgid "Media"
 msgstr "มีเดีย"
@@ -9999,7 +10031,7 @@ msgid "Media details"
 msgstr "รายละเอียดมีเดีย"
 
 #. placeholder {0}: mediaResult.failed.length
-#: packages/admin/src/components/WordPressImport.tsx:2509
+#: packages/admin/src/components/WordPressImport.tsx:2603
 msgid "Media Errors ({0})"
 msgstr "ข้อผิดพลาดของมีเดีย ({0})"
 
@@ -10008,15 +10040,16 @@ msgstr "ข้อผิดพลาดของมีเดีย ({0})"
 msgid "Media folders"
 msgstr "โฟลเดอร์มีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:2471
+#: packages/admin/src/components/WordPressImport.tsx:436
+#: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Media Import"
 msgstr "นำเข้ามีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:2382
+#: packages/admin/src/components/WordPressImport.tsx:2476
 msgid "Media Import Complete"
 msgstr "นำเข้ามีเดียเสร็จสมบูรณ์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2393
+#: packages/admin/src/components/WordPressImport.tsx:2487
 msgid "Media import was skipped"
 msgstr "ข้ามการนำเข้ามีเดียแล้ว"
 
@@ -10140,13 +10173,13 @@ msgstr ""
 #: packages/admin/src/components/MenuList.tsx:168
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
-#: packages/admin/src/components/WordPressImport.tsx:1220
+#: packages/admin/src/components/WordPressImport.tsx:1294
 #: packages/admin/src/router.tsx:3556
 msgid "Menus"
 msgstr "เมนู"
 
 #. placeholder {0}: navMenus.length
-#: packages/admin/src/components/WordPressImport.tsx:1837
+#: packages/admin/src/components/WordPressImport.tsx:1912
 msgid "Menus ({0})"
 msgstr "เมนู ({0})"
 
@@ -10176,7 +10209,7 @@ msgstr "เนื้อหา Meta tag สำหรับการยืนย�
 msgid "Meta tag content for Google Search Console verification"
 msgstr "เนื้อหา Meta tag สำหรับการยืนยัน Google Search Console"
 
-#: packages/admin/src/components/WordPressImport.tsx:1914
+#: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Meta titles, descriptions, and social images"
 msgstr "Meta title คำอธิบาย และรูปภาพสำหรับโซเชียล"
 
@@ -10184,7 +10217,7 @@ msgstr "Meta title คำอธิบาย และรูปภาพสำห
 msgid "Migration guide"
 msgstr "คู่มือการย้ายข้อมูล"
 
-#: packages/admin/src/components/WordPressImport.tsx:1120
+#: packages/admin/src/components/WordPressImport.tsx:1194
 msgid "Migration key"
 msgstr "คีย์การย้ายข้อมูล"
 
@@ -10267,7 +10300,7 @@ msgstr ""
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:869
+#: packages/admin/src/components/ImageFieldRenderer.tsx:877
 msgid "More information about {label}"
 msgstr "ข้อมูลเพิ่มเติมเกี่ยวกับ {label}"
 
@@ -10295,7 +10328,7 @@ msgstr "มีโพสต์มากกว่าหนึ่งรายกา
 msgid "Most Popular"
 msgstr "ยอดนิยมที่สุด"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1720
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "ย้าย \"{title}\" ไปยังถังขยะ? คุณสามารถกู้คืนได้ภายหลัง"
 
@@ -10355,21 +10388,21 @@ msgstr ""
 msgid "Move to top"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:738
-#: packages/admin/src/components/ContentList.tsx:1700
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1713
 msgid "Move to trash"
 msgstr "ย้ายไปถังขยะ"
 
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:748
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1721
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "ย้ายไปยังถังขยะ"
 
-#: packages/admin/src/components/ContentList.tsx:742
-#: packages/admin/src/components/ContentList.tsx:1706
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1719
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "ย้ายไปยังถังขยะ?"
@@ -10484,7 +10517,7 @@ msgstr "ยกเลิกการย้าย {label} แล้ว"
 msgid "Moving from another EmDash site?"
 msgstr "ย้ายมาจากเว็บไซต์ EmDash อื่นใช่หรือไม่?"
 
-#: packages/admin/src/components/ContentList.tsx:1709
+#: packages/admin/src/components/ContentList.tsx:1722
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
@@ -10591,7 +10624,7 @@ msgstr "ชื่อผู้เขียนใหม่"
 msgid "New byline field"
 msgstr "ฟิลด์ชื่อผู้เขียนใหม่"
 
-#: packages/admin/src/components/WordPressImport.tsx:2051
+#: packages/admin/src/components/WordPressImport.tsx:2135
 msgid "New collection"
 msgstr "คอลเลกชันใหม่"
 
@@ -10690,7 +10723,7 @@ msgid "Next month"
 msgstr "เดือนถัดไป"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:941
+#: packages/admin/src/components/ContentList.tsx:947
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1612
 msgid "Next page"
@@ -10701,16 +10734,16 @@ msgid "Next screenshot"
 msgstr "ภาพหน้าจอถัดไป"
 
 #. placeholder {0}: platformCopy.name
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:728
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:729
 msgid "Next, {0} will open"
 msgstr "ถัดไป {0} จะเปิดขึ้น"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:691
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:655
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:692
 msgid "Next, the browser's passkey window will open"
 msgstr "ถัดไป หน้าต่าง Passkey ของเบราว์เซอร์จะเปิดขึ้น"
 
-#: packages/admin/src/components/ContentList.tsx:1728
+#: packages/admin/src/components/ContentList.tsx:1741
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10721,7 +10754,7 @@ msgid "No (shared across translations)"
 msgstr "ไม่ (ใช้ร่วมกันทุกคำแปล)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:868
+#: packages/admin/src/components/ContentList.tsx:873
 msgid "No {0} yet."
 msgstr "ยังไม่มี{0}"
 
@@ -10758,7 +10791,7 @@ msgstr "ยังไม่มีการกำหนดประเภทบล
 msgid "No blocks yet"
 msgstr "ยังไม่มีบล็อก"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:588
 msgid "No built-in passkey authenticator found"
 msgstr "ไม่พบตัวยืนยันตัวตน Passkey ในตัวเครื่อง"
 
@@ -10858,7 +10891,7 @@ msgstr "ยังไม่ได้กำหนดค่าผู้ให้บ
 msgid "No email provider configured. Share this link manually."
 msgstr "ยังไม่ได้กำหนดค่าผู้ให้บริการอีเมล แชร์ลิงก์นี้ด้วยตนเอง"
 
-#: packages/admin/src/components/WordPressImport.tsx:2627
+#: packages/admin/src/components/WordPressImport.tsx:2731
 msgid "No EmDash users found"
 msgstr "ไม่พบผู้ใช้ EmDash"
 
@@ -10950,11 +10983,11 @@ msgstr "ไม่มีผู้ใช้ที่เชื่อมโยง"
 msgid "No loaded entries match these filters"
 msgstr "ไม่มีรายการที่โหลดแล้วที่ตรงกับตัวกรองเหล่านี้"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:324
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:330
 msgid "No matches"
 msgstr "ไม่พบรายการที่ตรงกัน"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:323
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:329
 msgid "No matches. Press Enter to use “{freeFormLanguage}”."
 msgstr "ไม่พบรายการที่ตรงกัน กด Enter เพื่อใช้ “{freeFormLanguage}”"
 
@@ -10979,7 +11012,7 @@ msgstr "ไม่พบเนื้อหาที่ตรงกัน"
 msgid "No matching media"
 msgstr "ไม่พบมีเดียที่ตรงกัน"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:263
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:265
 msgid "No matching passkey found for this account."
 msgstr "ไม่พบ passkey ที่ตรงกับบัญชีนี้"
 
@@ -11088,8 +11121,8 @@ msgstr "ยังไม่มีความสัมพันธ์"
 msgid "No results"
 msgstr "ไม่มีผลลัพธ์"
 
-#: packages/admin/src/components/ContentList.tsx:865
-#: packages/admin/src/components/ContentList.tsx:882
+#: packages/admin/src/components/ContentList.tsx:870
+#: packages/admin/src/components/ContentList.tsx:887
 msgid "No results for \"{activeSearch}\""
 msgstr "ไม่พบผลลัพธ์สำหรับ \"{activeSearch}\""
 
@@ -11148,7 +11181,7 @@ msgstr ""
 msgid "No widget areas yet. Create one to get started."
 msgstr "ยังไม่มีพื้นที่วิดเจ็ต สร้างขึ้นมาเพื่อเริ่มต้นใช้งาน"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:586
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:587
 msgid "No Windows Hello authenticator found"
 msgstr "ไม่พบตัวยืนยันตัวตน Windows Hello"
 
@@ -11200,7 +11233,7 @@ msgstr ""
 msgid "Not saved yet"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1727
+#: packages/admin/src/components/ContentList.tsx:1740
 #: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
@@ -11263,7 +11296,7 @@ msgstr "จำนวนโพสต์ที่จะแสดงต่อหน
 msgid "Numbered List"
 msgstr "รายการแบบมีลำดับเลข"
 
-#: packages/admin/src/components/WordPressImport.tsx:546
+#: packages/admin/src/components/WordPressImport.tsx:596
 msgid "OAuth authorization requires HTTPS. Please use manual credentials."
 msgstr "การให้สิทธิ์ OAuth ต้องใช้ HTTPS ให้ใช้ข้อมูลรับรองแบบกรอกเองแทน"
 
@@ -11345,6 +11378,10 @@ msgstr "อัปโหลดได้เฉพาะไฟล์รูปภา
 msgid "Only images and videos can be uploaded here."
 msgstr ""
 
+#: packages/admin/src/components/WordPressImport.tsx:2015
+msgid "Only media will be imported. Content, menus, categories, and tags in this file will not be imported."
+msgstr ""
+
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
 msgstr "ระบบจะยอมรับเฉพาะประเภท MIME ที่ระบุไว้สำหรับฟิลด์นี้เท่านั้น"
@@ -11415,11 +11452,11 @@ msgstr "เปิดแดชบอร์ด"
 msgid "Open the sign-in page at the new address:"
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:547
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:548
 msgid "Open Windows settings"
 msgstr "เปิดการตั้งค่า Windows"
 
-#: packages/admin/src/components/WordPressImport.tsx:1610
+#: packages/admin/src/components/WordPressImport.tsx:1684
 msgid "Open WordPress Profile"
 msgstr "เปิดโปรไฟล์ WordPress"
 
@@ -11474,11 +11511,11 @@ msgstr "ตัวเลือก (หนึ่งรายการต่อบ�
 msgid "Or browse files from your computer"
 msgstr "หรือเลือกไฟล์จากคอมพิวเตอร์ของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1666
+#: packages/admin/src/components/WordPressImport.tsx:1740
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
 msgstr "หรือคลิกเพื่อเรียกดู รองรับไฟล์ .xml ที่ส่งออกจาก WordPress"
 
-#: packages/admin/src/components/WordPressImport.tsx:1140
+#: packages/admin/src/components/WordPressImport.tsx:1214
 msgid "or connect by URL"
 msgstr "หรือเชื่อมต่อด้วย URL"
 
@@ -11488,15 +11525,15 @@ msgstr "หรือเชื่อมต่อด้วย URL"
 msgid "Or continue with"
 msgstr "หรือดำเนินการต่อด้วย"
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Or upload an export file"
 msgstr "หรืออัปโหลดไฟล์ส่งออก"
 
-#: packages/admin/src/components/WordPressImport.tsx:1178
+#: packages/admin/src/components/WordPressImport.tsx:1252
 msgid "or upload directly"
 msgstr "หรืออัปโหลดโดยตรง"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1423
 msgid "Order"
 msgstr ""
 
@@ -11606,7 +11643,7 @@ msgid "Page size"
 msgstr "จำนวนรายการต่อหน้า"
 
 #: packages/admin/src/components/PluginManager.tsx:515
-#: packages/admin/src/components/WordPressImport.tsx:1403
+#: packages/admin/src/components/WordPressImport.tsx:1477
 msgid "Pages"
 msgstr "หน้า"
 
@@ -11632,7 +11669,7 @@ msgstr "รายการแม่"
 msgid "Part of a redirect loop"
 msgstr "เป็นส่วนหนึ่งของวงวนการเปลี่ยนเส้นทาง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1224
+#: packages/admin/src/components/WordPressImport.tsx:1298
 msgid "Partial"
 msgstr "บางส่วน"
 
@@ -11644,7 +11681,7 @@ msgstr "ผ่าน"
 msgid "Passkey added successfully"
 msgstr "เพิ่ม Passkey สำเร็จ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:507
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:508
 msgid "Passkey created"
 msgstr "สร้าง Passkey แล้ว"
 
@@ -11653,11 +11690,11 @@ msgstr "สร้าง Passkey แล้ว"
 msgid "Passkey name"
 msgstr "ชื่อ Passkey"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:763
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:764
 msgid "Passkey Name (optional)"
 msgstr "ชื่อ Passkey (ไม่บังคับ)"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:786
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:787
 msgid "Passkey registered successfully!"
 msgstr "ลงทะเบียน Passkey สำเร็จ!"
 
@@ -11687,8 +11724,8 @@ msgstr "Passkey เป็นวิธีเข้าสู่ระบบบั�
 msgid "Passkeys from the old address don't work there. Sign in with an email link, then add a passkey in Security settings."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:299
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:477
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:301
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:478
 msgid "Passkeys Not Available Here"
 msgstr "ไม่สามารถใช้ Passkey ที่นี่ได้"
 
@@ -11721,7 +11758,7 @@ msgid "Password"
 msgstr ""
 
 #. placeholder {0}: result.passwordProtected.length
-#: packages/admin/src/components/WordPressImport.tsx:2442
+#: packages/admin/src/components/WordPressImport.tsx:2536
 msgid "Password-Protected Entries ({0})"
 msgstr ""
 
@@ -11733,7 +11770,7 @@ msgstr "วางโค้ดฝังหรือลิงก์ https…"
 msgid "Paste the address of what to embed."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1105
+#: packages/admin/src/components/WordPressImport.tsx:1179
 msgid "Paste your migration key"
 msgstr "วางคีย์การย้ายข้อมูลของคุณ"
 
@@ -11817,7 +11854,7 @@ msgstr "ต่อหน้า"
 msgid "Period"
 msgstr "ช่วงเวลา"
 
-#: packages/admin/src/components/ContentList.tsx:1873
+#: packages/admin/src/components/ContentList.tsx:1886
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "ลบ \"{title}\" อย่างถาวร? การดำเนินการนี้ไม่สามารถยกเลิกได้"
 
@@ -11894,7 +11931,7 @@ msgstr "โปรดป้อนที่อยู่อีเมลที่ถ
 msgid "Please enter a valid URL"
 msgstr "โปรดป้อน URL ที่ถูกต้อง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1253
+#: packages/admin/src/components/WordPressImport.tsx:1327
 #: packages/admin/src/router.tsx:4072
 msgid "Plugin"
 msgstr "ปลั๊กอิน"
@@ -12094,11 +12131,11 @@ msgstr "URL ของโพสต์ (บรรทัดละหนึ่งร
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:499
 #: packages/admin/src/components/RelationForm.tsx:369
-#: packages/admin/src/components/WordPressImport.tsx:1397
+#: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "Posts"
 msgstr "โพสต์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1215
+#: packages/admin/src/components/WordPressImport.tsx:1289
 msgid "Posts & Pages"
 msgstr "โพสต์และหน้า"
 
@@ -12110,7 +12147,7 @@ msgstr "จำนวนโพสต์ต่อหน้า"
 msgid "Pre-release"
 msgstr "รุ่นก่อนเผยแพร่"
 
-#: packages/admin/src/components/WordPressImport.tsx:964
+#: packages/admin/src/components/WordPressImport.tsx:1034
 msgid "Preparing categories and tags..."
 msgstr "กำลังเตรียมหมวดหมู่และแท็ก..."
 
@@ -12122,7 +12159,7 @@ msgstr "กำลังเตรียมการลงทะเบียน...
 msgid "Preparing this site"
 msgstr "กำลังเตรียมเว็บไซต์นี้"
 
-#: packages/admin/src/components/WordPressImport.tsx:2248
+#: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "Preparing to download files from WordPress..."
 msgstr "กำลังเตรียมดาวน์โหลดไฟล์จาก WordPress..."
 
@@ -12183,7 +12220,7 @@ msgid "Previous month"
 msgstr "เดือนก่อนหน้า"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:929
+#: packages/admin/src/components/ContentList.tsx:935
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Previous page"
@@ -12254,9 +12291,9 @@ msgstr "วันที่เผยแพร่"
 msgid "visualEditing.publish"
 msgstr "เผยแพร่"
 
-#: packages/admin/src/components/ContentList.tsx:621
-#: packages/admin/src/components/ContentList.tsx:641
-#: packages/admin/src/components/ContentList.tsx:642
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12296,8 +12333,8 @@ msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
-#: packages/admin/src/components/ContentList.tsx:1075
-#: packages/admin/src/components/ContentList.tsx:1086
+#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1092
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:694
@@ -12384,7 +12421,7 @@ msgstr "การสร้างด่วนจะตั้งชื่อคว
 msgid "Quote"
 msgstr "คำพูดอ้างอิง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1233
+#: packages/admin/src/components/WordPressImport.tsx:1307
 msgid "Raw meta"
 msgstr "ข้อมูลเมตาดิบ"
 
@@ -12476,7 +12513,7 @@ msgstr "กำลังอ่านแพ็กเกจ"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:481
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:492
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:303
-#: packages/admin/src/components/WordPressImport.tsx:2055
+#: packages/admin/src/components/WordPressImport.tsx:2139
 msgid "Ready"
 msgstr "พร้อม"
 
@@ -12642,11 +12679,11 @@ msgstr "ลงทะเบียน Passkey"
 msgid "Registered user"
 msgstr "ผู้ใช้ที่ลงทะเบียนแล้ว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:421
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:422
 msgid "Registration failed"
 msgstr "การลงทะเบียนล้มเหลว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:428
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:429
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "การลงทะเบียนถูกยกเลิกหรือหมดเวลา โปรดลองอีกครั้ง"
 
@@ -12723,10 +12760,10 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:400
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:463
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:937
-#: packages/admin/src/components/ImageFieldRenderer.tsx:431
-#: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:606
-#: packages/admin/src/components/ImageFieldRenderer.tsx:848
+#: packages/admin/src/components/ImageFieldRenderer.tsx:439
+#: packages/admin/src/components/ImageFieldRenderer.tsx:542
+#: packages/admin/src/components/ImageFieldRenderer.tsx:614
+#: packages/admin/src/components/ImageFieldRenderer.tsx:856
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12760,7 +12797,7 @@ msgstr "นำออก {entry}"
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5495
 #: packages/admin/src/components/ContentEditor.tsx:5561
-#: packages/admin/src/components/ImageFieldRenderer.tsx:835
+#: packages/admin/src/components/ImageFieldRenderer.tsx:843
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12771,7 +12808,7 @@ msgid "Remove assignment"
 msgstr "นำการกำหนดออก"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:398
-#: packages/admin/src/components/ImageFieldRenderer.tsx:604
+#: packages/admin/src/components/ImageFieldRenderer.tsx:612
 msgid "Remove dark mode variant"
 msgstr "นำตัวแปรโหมดมืดออก"
 
@@ -12788,9 +12825,9 @@ msgid "Remove from post"
 msgstr "นำออกจากโพสต์"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:710
-#: packages/admin/src/components/ImageFieldRenderer.tsx:429
-#: packages/admin/src/components/ImageFieldRenderer.tsx:477
-#: packages/admin/src/components/ImageFieldRenderer.tsx:478
+#: packages/admin/src/components/ImageFieldRenderer.tsx:437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:485
+#: packages/admin/src/components/ImageFieldRenderer.tsx:486
 msgid "Remove image"
 msgstr "นำรูปภาพออก"
 
@@ -12998,13 +13035,13 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:486
 #: packages/admin/src/components/editor/VideoNode.tsx:360
-#: packages/admin/src/components/ImageFieldRenderer.tsx:405
-#: packages/admin/src/components/ImageFieldRenderer.tsx:450
-#: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:579
-#: packages/admin/src/components/ImageFieldRenderer.tsx:741
-#: packages/admin/src/components/ImageFieldRenderer.tsx:744
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:413
+#: packages/admin/src/components/ImageFieldRenderer.tsx:458
+#: packages/admin/src/components/ImageFieldRenderer.tsx:523
+#: packages/admin/src/components/ImageFieldRenderer.tsx:587
+#: packages/admin/src/components/ImageFieldRenderer.tsx:749
+#: packages/admin/src/components/ImageFieldRenderer.tsx:752
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
 #: packages/admin/src/components/PortableTextEditor.tsx:4870
 #: packages/admin/src/components/PortableTextEditor.tsx:4952
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -13019,15 +13056,15 @@ msgstr ""
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5451
-#: packages/admin/src/components/ImageFieldRenderer.tsx:735
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:743
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "แทนที่ {label}"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:388
-#: packages/admin/src/components/ImageFieldRenderer.tsx:577
+#: packages/admin/src/components/ImageFieldRenderer.tsx:585
 msgid "Replace dark mode image"
 msgstr "แทนที่รูปภาพโหมดมืด"
 
@@ -13035,7 +13072,7 @@ msgstr "แทนที่รูปภาพโหมดมืด"
 msgid "Replace dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:732
+#: packages/admin/src/components/ImageFieldRenderer.tsx:740
 msgid "Replace dark mode variant for {label}"
 msgstr "แทนที่ตัวแปรโหมดมืดของ {label}"
 
@@ -13146,7 +13183,7 @@ msgstr "ต้องมี slug ก่อนจึงจะเผยแพร่
 msgid "Required"
 msgstr "ต้องระบุ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2068
+#: packages/admin/src/components/WordPressImport.tsx:2152
 msgid "Required fields:"
 msgstr "ฟิลด์ที่ต้องระบุ:"
 
@@ -13265,7 +13302,7 @@ msgstr "กำลังตรวจสอบ Handle ของผู้เผย�
 msgid "Restart numbering"
 msgstr "เริ่มนับเลขใหม่"
 
-#: packages/admin/src/components/ContentList.tsx:1859
+#: packages/admin/src/components/ContentList.tsx:1872
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13343,8 +13380,8 @@ msgstr "ลองใหม่ {0}"
 msgid "Retry cache refresh"
 msgstr "ลองรีเฟรชแคชใหม่"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:254
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:261
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:255
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:262
 msgid "Retry copy"
 msgstr "ลองคัดลอกใหม่"
 
@@ -13381,7 +13418,7 @@ msgstr "บล็อกเนื้อหาที่นำกลับมาใ
 msgid "Reverted to published version"
 msgstr "เปลี่ยนกลับเป็นเวอร์ชันที่เผยแพร่แล้ว"
 
-#: packages/admin/src/components/WordPressImport.tsx:781
+#: packages/admin/src/components/WordPressImport.tsx:851
 msgid "Review"
 msgstr "ตรวจสอบ"
 
@@ -13724,7 +13761,7 @@ msgstr "SBOM"
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:648
 msgid "Scan it with a nearby phone or tablet."
 msgstr "สแกนด้วยโทรศัพท์หรือแท็บเล็ตที่อยู่ใกล้"
 
@@ -13752,7 +13789,7 @@ msgstr "นำกำหนดเวลาออกแล้ว"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
-#: packages/admin/src/components/ContentList.tsx:1077
+#: packages/admin/src/components/ContentList.tsx:1083
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
 #: packages/admin/src/router.tsx:2094
 msgid "Scheduled"
@@ -13784,11 +13821,11 @@ msgstr "การเผยแพร่ตามกำหนดเวลา"
 msgid "Scheduled publishing needs attention"
 msgstr "การเผยแพร่ตามกำหนดเวลาต้องการการตรวจสอบ"
 
-#: packages/admin/src/components/WordPressImport.tsx:2401
+#: packages/admin/src/components/WordPressImport.tsx:2495
 msgid "Schema Changes"
 msgstr "การเปลี่ยนแปลงสคีมา"
 
-#: packages/admin/src/components/WordPressImport.tsx:1771
+#: packages/admin/src/components/WordPressImport.tsx:1846
 msgid "Schema preparation failed"
 msgstr "การเตรียมสคีมาล้มเหลว"
 
@@ -13852,12 +13889,12 @@ msgid "Search"
 msgstr "ค้นหา"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:580
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "ค้นหา {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "ค้นหา {0}..."
 
@@ -13943,7 +13980,7 @@ msgstr "ค้นหาไม่สำเร็จ ตรวจสอบกา�
 msgid "Search folders"
 msgstr "ค้นหาโฟลเดอร์"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:300
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:306
 msgid "Search for a language…"
 msgstr "ค้นหาภาษา…"
 
@@ -14096,7 +14133,7 @@ msgstr "ไม่สามารถโหลดส่วนต่าง ๆ ไ�
 msgid "Secure your account"
 msgstr "รักษาความปลอดภัยบัญชีของคุณ"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:919
+#: packages/admin/src/components/RegistryPluginDetail.tsx:920
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -14132,8 +14169,8 @@ msgstr "ผ่านการตรวจสอบความปลอดภั
 msgid "Security contacts"
 msgstr "ผู้ติดต่อด้านความปลอดภัย"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:269
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:437
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:271
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:438
 msgid "Security error. Make sure you're on a secure connection."
 msgstr "เกิดข้อผิดพลาดด้านความปลอดภัย ตรวจสอบให้แน่ใจว่าคุณกำลังใช้การเชื่อมต่อที่ปลอดภัย"
 
@@ -14170,13 +14207,13 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:5451
 #: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/ContentEditor.tsx:5573
-#: packages/admin/src/components/ImageFieldRenderer.tsx:736
-#: packages/admin/src/components/ImageFieldRenderer.tsx:798
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:806
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "เลือก {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1594
+#: packages/admin/src/components/ContentList.tsx:1603
 msgid "Select {title}"
 msgstr "เลือก {title}"
 
@@ -14210,7 +14247,7 @@ msgid "Select a release before verifying it"
 msgstr "เลือกรุ่นก่อนยืนยัน"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:790
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "เลือกทั้งหมดในหน้านี้"
 
@@ -14239,7 +14276,7 @@ msgstr "เลือกเนื้อหา"
 msgid "Select dark mode variant"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
 msgid "Select dark mode variant for {label}"
 msgstr "เลือกตัวแปรโหมดมืดของ {label}"
 
@@ -14265,9 +14302,9 @@ msgstr "เลือกไฟล์"
 msgid "Select gallery images"
 msgstr "เลือกรูปภาพแกลเลอรี"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:657
-#: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/ImageFieldRenderer.tsx:966
+#: packages/admin/src/components/ImageFieldRenderer.tsx:665
+#: packages/admin/src/components/ImageFieldRenderer.tsx:831
+#: packages/admin/src/components/ImageFieldRenderer.tsx:974
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3700
 msgid "Select image"
@@ -14311,7 +14348,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:723
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "เลือกได้ครั้งละไม่เกิน 50 โพสต์"
 
@@ -14320,7 +14357,7 @@ msgstr "เลือกได้ครั้งละไม่เกิน 50 �
 msgid "Select video"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1804
+#: packages/admin/src/components/WordPressImport.tsx:1879
 msgid "Select which content types to import."
 msgstr "เลือกประเภทเนื้อหาที่จะนำเข้า"
 
@@ -14339,8 +14376,8 @@ msgid "Selected {selectedItemTitle}"
 msgstr "เลือก {selectedItemTitle} แล้ว"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
-#: packages/admin/src/components/ImageFieldRenderer.tsx:367
-#: packages/admin/src/components/ImageFieldRenderer.tsx:382
+#: packages/admin/src/components/ImageFieldRenderer.tsx:375
+#: packages/admin/src/components/ImageFieldRenderer.tsx:390
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
 msgid "Selected image"
 msgstr "รูปภาพที่เลือก"
@@ -14436,7 +14473,7 @@ msgstr "SEO"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:27
 #: packages/admin/src/components/settings/transfer/labels.ts:87
-#: packages/admin/src/components/WordPressImport.tsx:1912
+#: packages/admin/src/components/WordPressImport.tsx:1987
 msgid "SEO settings"
 msgstr "การตั้งค่า SEO"
 
@@ -14467,11 +14504,11 @@ msgstr "กำหนดขนาดการแสดงผลที่กำห
 msgid "Set a custom width and height for this image in the document. Reset uses the original media dimensions. The original media file is unchanged."
 msgstr "กำหนดความกว้างและความสูงของรูปภาพนี้ในเอกสาร การรีเซ็ตจะใช้ขนาดของสื่อต้นฉบับ ไฟล์สื่อต้นฉบับไม่เปลี่ยนแปลง"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:247
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:248
 msgid "Set language"
 msgstr "ตั้งค่าภาษา"
 
-#: packages/admin/src/components/editor/CodeBlockNode.tsx:244
+#: packages/admin/src/components/editor/CodeBlockNode.tsx:245
 msgid "Set language (current: {label})"
 msgstr "ตั้งค่าภาษา (ปัจจุบัน: {label})"
 
@@ -14483,9 +14520,9 @@ msgstr "กำหนดบทบาท"
 msgid "Set to 0 to never close comments automatically."
 msgstr "ตั้งค่าเป็น 0 เพื่อไม่ปิดความคิดเห็นโดยอัตโนมัติ"
 
-#: packages/admin/src/components/ContentList.tsx:663
-#: packages/admin/src/components/ContentList.tsx:683
-#: packages/admin/src/components/ContentList.tsx:684
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "เปลี่ยนเป็นฉบับร่าง"
 
@@ -14497,8 +14534,8 @@ msgstr ""
 msgid "Set up media usage tracking"
 msgstr "ตั้งค่าการติดตามการใช้งานมีเดีย"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:604
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:537
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:605
 msgid "Set up Windows Hello"
 msgstr "ตั้งค่า Windows Hello"
 
@@ -14522,7 +14559,7 @@ msgstr "กำลังตั้งค่า..."
 #: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:48
 #: packages/admin/src/components/Sidebar.tsx:611
-#: packages/admin/src/components/WordPressImport.tsx:1880
+#: packages/admin/src/components/WordPressImport.tsx:1955
 #: packages/admin/src/router.tsx:3233
 msgid "Settings"
 msgstr "ตั้งค่า"
@@ -14762,7 +14799,7 @@ msgstr "ข้อมูลประจำตัวเว็บไซต์"
 msgid "Site Identity"
 msgstr "เอกลักษณ์เว็บไซต์"
 
-#: packages/admin/src/components/WordPressImport.tsx:2349
+#: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "site identity applied (title, tagline, logo)"
 msgstr "ใช้เอกลักษณ์เว็บไซต์แล้ว (ชื่อ คำโปรย โลโก้)"
 
@@ -14789,7 +14826,7 @@ msgstr "การตั้งค่าเว็บไซต์"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:298
 #: packages/admin/src/components/SetupWizard.tsx:410
-#: packages/admin/src/components/WordPressImport.tsx:1222
+#: packages/admin/src/components/WordPressImport.tsx:1296
 msgid "Site Settings"
 msgstr "ตั้งค่าเว็บไซต์"
 
@@ -14810,7 +14847,7 @@ msgstr "ชื่อเว็บไซต์"
 msgid "Site Title"
 msgstr "ชื่อเว็บไซต์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1892
+#: packages/admin/src/components/WordPressImport.tsx:1967
 msgid "Site title & tagline"
 msgstr "ชื่อเว็บไซต์และคำโปรย"
 
@@ -14851,11 +14888,11 @@ msgstr "ขนาดใช้กับโฟลเดอร์ไม่ได้
 msgid "Size:"
 msgstr "ขนาด:"
 
-#: packages/admin/src/components/WordPressImport.tsx:2173
+#: packages/admin/src/components/WordPressImport.tsx:2265
 msgid "Skip Media Import"
 msgstr "ข้ามการนำเข้ามีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:2198
+#: packages/admin/src/components/WordPressImport.tsx:2290
 msgid "Skipped"
 msgstr "ข้ามแล้ว"
 
@@ -14972,7 +15009,7 @@ msgstr "เนื้อหาบางส่วนลิงก์ไปยัง
 msgid "Some content may not appear here yet."
 msgstr "เนื้อหาบางส่วนอาจยังไม่ปรากฏที่นี่"
 
-#: packages/admin/src/components/WordPressImport.tsx:1929
+#: packages/admin/src/components/WordPressImport.tsx:2004
 msgid "Some content types cannot be imported"
 msgstr "เนื้อหาบางประเภทไม่สามารถนำเข้าได้"
 
@@ -15009,19 +15046,19 @@ msgstr ""
 msgid "Something went wrong"
 msgstr "เกิดข้อผิดพลาดบางอย่าง"
 
-#: packages/admin/src/components/ContentList.tsx:1379
+#: packages/admin/src/components/ContentList.tsx:1385
 msgid "Sort"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1400
+#: packages/admin/src/components/ContentList.tsx:1406
 msgid "Sort by"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1381
+#: packages/admin/src/components/ContentList.tsx:1387
 msgid "Sort by {label}, ascending"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1382
+#: packages/admin/src/components/ContentList.tsx:1388
 msgid "Sort by {label}, descending"
 msgstr ""
 
@@ -15101,12 +15138,16 @@ msgstr ""
 msgid "Start a new import"
 msgstr "เริ่มการนำเข้าใหม่"
 
+#: packages/admin/src/components/WordPressImport.tsx:2621
+msgid "Start an independent import, or continue this batch only with another part of the same trusted export."
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
 msgstr "เริ่มนำเข้า"
 
-#: packages/admin/src/components/WordPressImport.tsx:1991
+#: packages/admin/src/components/WordPressImport.tsx:2075
 msgid "Start Import"
 msgstr "เริ่มการนำเข้า"
 
@@ -15158,8 +15199,8 @@ msgstr ""
 msgid "State"
 msgstr "สถานะ"
 
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:811
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:816
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15207,11 +15248,11 @@ msgstr "จัดเก็บแยกตามภาษา — คำแปล�
 msgid "Strikethrough"
 msgstr "ขีดทับ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1824
+#: packages/admin/src/components/WordPressImport.tsx:1899
 msgid "Structure"
 msgstr "โครงสร้าง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1235
+#: packages/admin/src/components/WordPressImport.tsx:1309
 msgid "Structured"
 msgstr "มีโครงสร้าง"
 
@@ -15330,7 +15371,7 @@ msgid "Tags"
 msgstr "แท็ก"
 
 #. placeholder {0}: analysis.tags
-#: packages/admin/src/components/WordPressImport.tsx:1866
+#: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "Tags ({0})"
 msgstr "แท็ก ({0})"
 
@@ -15517,11 +15558,11 @@ msgstr "ผู้ช่วยสามารถเริ่มการส่ง
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
 msgstr "ผู้ช่วยสามารถเริ่มการนำเข้านี้ได้หนึ่งครั้งภายใน 15 นาที การนำเข้าจะแทนที่เนื้อหาเริ่มต้นของเว็บไซต์นี้ด้วยแพ็กเกจที่วิเคราะห์แล้ว"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:656
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:657
 msgid "The browser controls the exact prompt and may offer another compatible method."
 msgstr "เบราว์เซอร์จะควบคุมหน้าต่างที่แสดงจริง และอาจเสนอวิธีอื่นที่ใช้ร่วมกันได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:647
 msgid "The browser will usually show a QR code."
 msgstr "โดยปกติเบราว์เซอร์จะแสดง QR code"
 
@@ -15559,7 +15600,7 @@ msgstr "เปลี่ยนประเภทเนื้อหาและ sl
 msgid "The content types and the slug are fixed. What each side is called and how many entries it holds are not."
 msgstr "ประเภทเนื้อหาและ slug เปลี่ยนไม่ได้ แต่ชื่อของแต่ละฝั่งและจำนวนรายการที่แต่ละฝั่งเก็บได้เปลี่ยนได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:641
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:642
 msgid "The credential manager on the phone or tablet you choose saves it. EmDash does not receive the passkey."
 msgstr "ตัวจัดการข้อมูลรับรองบนโทรศัพท์หรือแท็บเล็ตที่คุณเลือกจะบันทึก Passkey ไว้ EmDash ไม่ได้รับ Passkey"
 
@@ -15575,7 +15616,7 @@ msgstr "อุปกรณ์จะไม่ได้รับสิทธิ์
 msgid "The download stopped"
 msgstr "การดาวน์โหลดหยุดลง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1931
+#: packages/admin/src/components/WordPressImport.tsx:2006
 msgid "The existing collection has fields with incompatible types."
 msgstr "คอลเลกชันที่มีอยู่มีฟิลด์ที่มีประเภทไม่เข้ากัน"
 
@@ -15615,11 +15656,11 @@ msgstr "การนำเข้าดำเนินการต่อได้
 msgid "The import can’t start until these are resolved."
 msgstr "เริ่มการนำเข้าไม่ได้จนกว่าจะแก้ไขรายการเหล่านี้"
 
-#: packages/admin/src/lib/api/import.ts:479
+#: packages/admin/src/lib/api/import.ts:484
 msgid "The import did not return a completion cursor"
 msgstr "การนำเข้าไม่ได้ส่ง cursor การเสร็จสิ้นกลับมา"
 
-#: packages/admin/src/lib/api/import.ts:464
+#: packages/admin/src/lib/api/import.ts:469
 msgid "The import did not return a preparation cursor"
 msgstr "การนำเข้าไม่ได้ส่ง cursor การเตรียมกลับมา"
 
@@ -15782,7 +15823,7 @@ msgstr "ดัชนีไฟล์ของแพ็กเกจไม่ถู
 msgid "The page you're looking for doesn't exist."
 msgstr "ไม่พบหน้าที่คุณกำลังค้นหา"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:686
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:687
 msgid "The passkey is saved on your physical security key and can be used on compatible devices."
 msgstr "Passkey จะถูกบันทึกไว้ในคีย์ความปลอดภัยแบบกายภาพของคุณ และใช้กับอุปกรณ์ที่รองรับได้"
 
@@ -15975,7 +16016,7 @@ msgstr ""
 msgid "There are too many redirects to check them for loops before importing"
 msgstr "มีการเปลี่ยนเส้นทางมากเกินกว่าจะตรวจหาการวนซ้ำก่อนนำเข้าได้"
 
-#: packages/admin/src/components/WordPressImport.tsx:2445
+#: packages/admin/src/components/WordPressImport.tsx:2539
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr ""
 
@@ -16087,7 +16128,7 @@ msgstr ""
 msgid "This device is requesting permission to use:"
 msgstr "อุปกรณ์นี้กำลังขอสิทธิ์ใช้งาน:"
 
-#: packages/admin/src/components/WordPressImport.tsx:1128
+#: packages/admin/src/components/WordPressImport.tsx:1202
 msgid "This doesn't look like a valid migration key. Generate a new one in the plugin and paste the full string starting with \"em1.\"."
 msgstr "นี่ไม่เหมือนคีย์การย้ายข้อมูลที่ถูกต้อง ให้สร้างคีย์ใหม่ในปลั๊กอิน แล้ววางสตริงเต็มที่ขึ้นต้นด้วย \"em1.\""
 
@@ -16172,7 +16213,7 @@ msgid "This field expects a list. The stored value stays unchanged until you rep
 msgstr "ฟิลด์นี้ต้องการรายการแบบลิสต์ ค่าที่จัดเก็บไว้จะไม่เปลี่ยนจนกว่าคุณจะแทนที่ด้วยลิสต์ว่าง ซึ่งจะลบค่านั้น คัดลอกสิ่งที่ต้องการออกมาก่อน"
 
 #: packages/admin/src/components/ContentEditor.tsx:5585
-#: packages/admin/src/components/ImageFieldRenderer.tsx:979
+#: packages/admin/src/components/ImageFieldRenderer.tsx:987
 msgid "This field is required"
 msgstr "ฟิลด์นี้ต้องระบุ"
 
@@ -16230,7 +16271,7 @@ msgstr "นี่เป็นส่วนที่กำหนดเอง"
 msgid "This is a typed URL for the {matchName} page. It stops working if the page's URL changes."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1383
+#: packages/admin/src/components/WordPressImport.tsx:1457
 msgid "This is a WordPress site."
 msgstr "นี่เป็นเว็บไซต์ WordPress"
 
@@ -16258,7 +16299,7 @@ msgstr "ลิงก์นี้หมดอายุใน 7 วันและ
 msgid "This link expires in 7 days."
 msgstr "ลิงก์นี้จะหมดอายุใน 7 วัน"
 
-#: packages/admin/src/components/WordPressImport.tsx:989
+#: packages/admin/src/components/WordPressImport.tsx:1059
 msgid "This may take a while for large exports."
 msgstr "การดำเนินการนี้อาจใช้เวลาสักครู่สำหรับการส่งออกขนาดใหญ่"
 
@@ -16287,7 +16328,7 @@ msgstr "แพ็กเกจนี้ต้องใช้ฟีเจอร์
 msgid "This package was made by a newer or different version of EmDash."
 msgstr "แพ็กเกจนี้สร้างโดย EmDash เวอร์ชันที่ใหม่กว่าหรือต่างออกไป"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:431
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:432
 msgid "This passkey is already registered on this device."
 msgstr "Passkey นี้ลงทะเบียนบนอุปกรณ์นี้แล้ว"
 
@@ -16514,9 +16555,9 @@ msgstr "เวลาเป็นเขตเวลา {zoneName} เบราว
 msgid "Timezone"
 msgstr "เขตเวลา"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:800
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:979
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:986
@@ -16673,11 +16714,11 @@ msgstr "ถังขยะ"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:564
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "ถังขยะ"
 
-#: packages/admin/src/components/ContentList.tsx:996
+#: packages/admin/src/components/ContentList.tsx:1002
 msgid "Trash is empty"
 msgstr "ถังขยะว่างเปล่า"
 
@@ -16685,7 +16726,7 @@ msgstr "ถังขยะว่างเปล่า"
 msgid "Trash is empty."
 msgstr "ถังขยะว่างเปล่า"
 
-#: packages/admin/src/components/ContentList.tsx:1026
+#: packages/admin/src/components/ContentList.tsx:1032
 msgid "Trash pagination"
 msgstr ""
 
@@ -16729,7 +16770,7 @@ msgstr "ลองปรับการค้นหาหรือตัวกร
 msgid "Try again"
 msgstr "ลองอีกครั้ง"
 
-#: packages/admin/src/components/WordPressImport.tsx:1658
+#: packages/admin/src/components/WordPressImport.tsx:1732
 msgid "Try Again"
 msgstr "ลองอีกครั้ง"
 
@@ -16758,8 +16799,8 @@ msgstr "ลองชื่อไฟล์อื่น หรือล้าง�
 msgid "Try another filename, or clear your search and filters."
 msgstr "ลองชื่อไฟล์อื่น หรือล้างการค้นหาและตัวกรองของคุณ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1361
-#: packages/admin/src/components/WordPressImport.tsx:1483
+#: packages/admin/src/components/WordPressImport.tsx:1435
+#: packages/admin/src/components/WordPressImport.tsx:1557
 msgid "Try Another URL"
 msgstr "ลอง URL อื่น"
 
@@ -16842,7 +16883,7 @@ msgid "Type caption for video (optional)"
 msgstr ""
 
 #. placeholder {0}: status.existingType
-#: packages/admin/src/components/WordPressImport.tsx:2087
+#: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Type mismatch ({0})"
 msgstr "ประเภทไม่ตรงกัน ({0})"
 
@@ -16952,8 +16993,8 @@ msgstr "Passkey ที่ไม่มีชื่อ"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1138
-#: packages/admin/src/components/ContentList.tsx:1145
+#: packages/admin/src/components/ContentList.tsx:1144
+#: packages/admin/src/components/ContentList.tsx:1151
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 #: packages/admin/src/components/editorial/mentions.tsx:140
@@ -17023,7 +17064,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "ประเภทองค์ประกอบวิดเจ็ตที่ไม่รองรับ: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1209
+#: packages/admin/src/components/ContentList.tsx:1215
 msgid "Until {0}"
 msgstr "จนถึง {0}"
 
@@ -17101,7 +17142,7 @@ msgstr "อัปเดตกฎการเปลี่ยนเส้นทา
 msgid "Update to v{0}"
 msgstr "อัปเดตเป็น v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1085
+#: packages/admin/src/components/ContentList.tsx:1091
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
@@ -17112,7 +17153,7 @@ msgstr "อัปเดตแล้ว"
 msgid "Updated At"
 msgstr "อัปเดตเมื่อ"
 
-#: packages/admin/src/components/WordPressImport.tsx:1014
+#: packages/admin/src/components/WordPressImport.tsx:1085
 msgid "Updating content URLs..."
 msgstr "กำลังอัปเดต URL ของเนื้อหา..."
 
@@ -17154,7 +17195,7 @@ msgstr "อัปโหลดไฟล์เพื่อเริ่มต้น
 msgid "Upload a video to get started"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1466
+#: packages/admin/src/components/WordPressImport.tsx:1540
 msgid "Upload an export file"
 msgstr "อัปโหลดไฟล์ส่งออก"
 
@@ -17171,8 +17212,8 @@ msgstr "อัปโหลดและลบมีเดีย"
 msgid "Upload and manage media"
 msgstr "อัปโหลดและจัดการมีเดีย"
 
-#: packages/admin/src/components/WordPressImport.tsx:1359
-#: packages/admin/src/components/WordPressImport.tsx:1480
+#: packages/admin/src/components/WordPressImport.tsx:1433
+#: packages/admin/src/components/WordPressImport.tsx:1554
 msgid "Upload Export File"
 msgstr "อัปโหลดไฟล์ส่งออก"
 
@@ -17229,7 +17270,7 @@ msgstr "อัปโหลดไปยัง {0}"
 msgid "Upload to {providerName}"
 msgstr "อัปโหลดไปยัง {providerName}"
 
-#: packages/admin/src/components/WordPressImport.tsx:1189
+#: packages/admin/src/components/WordPressImport.tsx:1263
 msgid "Upload WordPress export file"
 msgstr "อัปโหลดไฟล์ส่งออก WordPress"
 
@@ -17243,7 +17284,7 @@ msgstr "อัปโหลดแล้ว:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
-#: packages/admin/src/components/WordPressImport.tsx:2196
+#: packages/admin/src/components/WordPressImport.tsx:2288
 msgid "Uploading"
 msgstr "กำลังอัปโหลด"
 
@@ -17358,7 +17399,7 @@ msgstr ""
 msgid "Use 63 characters or fewer."
 msgstr ""
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:625
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:626
 msgid "Use a security key"
 msgstr "ใช้คีย์ความปลอดภัย"
 
@@ -17366,11 +17407,11 @@ msgstr "ใช้คีย์ความปลอดภัย"
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "ใช้ URL ที่ลงท้ายด้วยนามสกุลรูปภาพที่รู้จัก เช่น .jpg หรือ .png"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:615
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:616
 msgid "Use another device"
 msgstr "ใช้อุปกรณ์อื่น"
 
-#: packages/admin/src/components/ContentList.tsx:1283
+#: packages/admin/src/components/ContentList.tsx:1289
 msgid "Use as end date"
 msgstr "ใช้เป็นวันที่สิ้นสุด"
 
@@ -17400,7 +17441,7 @@ msgstr ""
 msgid "Use URL"
 msgstr "ใช้ URL"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:335
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:337
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
 msgstr "ใช้การยืนยันตัวตนด้วยข้อมูลชีวมาตรของอุปกรณ์ คีย์รักษาความปลอดภัย หรือ PIN เพื่อเข้าสู่ระบบ"
 
@@ -17537,8 +17578,8 @@ msgstr "กำลังยืนยันคำเชิญของคุณ...
 msgid "Verifying your link..."
 msgstr "กำลังยืนยันลิงก์ของคุณ..."
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:210
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:374
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:212
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:375
 #: packages/admin/src/components/RegistryPluginDetail.tsx:647
 msgid "Verifying..."
 msgstr "กำลังยืนยัน..."
@@ -17611,7 +17652,7 @@ msgstr "ดูบนเว็บไซต์จริง"
 msgid "View mode"
 msgstr "โหมดการแสดงผล"
 
-#: packages/admin/src/components/ContentList.tsx:1683
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "View published"
 msgstr ""
 
@@ -17628,7 +17669,7 @@ msgstr "ดูเว็บไซต์"
 msgid "View source"
 msgstr "ดูซอร์ส"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1011
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1012
 msgid "View the {license} license on spdx.org"
 msgstr "ดูสัญญาอนุญาต {license} บน spdx.org"
 
@@ -17703,16 +17744,16 @@ msgstr "คำเตือน"
 msgid "Was due"
 msgstr "ถึงกำหนดเมื่อ"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:590
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:591
 msgid "We checked before opening the browser's passkey prompt so you can choose what happens next."
 msgstr "เราตรวจสอบก่อนเปิดหน้าต่าง Passkey ของเบราว์เซอร์ เพื่อให้คุณเลือกได้ว่าจะทำอะไรต่อ"
 
 #. placeholder {0}: result.url
-#: packages/admin/src/components/WordPressImport.tsx:1341
+#: packages/admin/src/components/WordPressImport.tsx:1415
 msgid "We couldn't connect to a WordPress site at {0}. This could mean the site isn't WordPress, the REST API is disabled, or the site isn't accessible."
 msgstr "เราไม่สามารถเชื่อมต่อกับเว็บไซต์ WordPress ที่ {0} ได้ อาจเป็นเพราะเว็บไซต์ไม่ใช่ WordPress, REST API ถูกปิดใช้งาน หรือไม่สามารถเข้าถึงเว็บไซต์ได้"
 
-#: packages/admin/src/components/WordPressImport.tsx:1153
+#: packages/admin/src/components/WordPressImport.tsx:1227
 msgid "We'll check what import options are available for your site."
 msgstr "เราจะตรวจสอบว่ามีตัวเลือกการนำเข้าใดบ้างที่พร้อมใช้งานสำหรับเว็บไซต์ของคุณ"
 
@@ -17763,11 +17804,11 @@ msgstr "ยินดีต้อนรับสู่ EmDash!"
 msgid "What each side is called. These name the fields bound to this relationship."
 msgstr "ชื่อของแต่ละฝั่ง ชื่อเหล่านี้ใช้ตั้งชื่อฟิลด์ที่ผูกกับความสัมพันธ์นี้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:644
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:645
 msgid "What happens next?"
 msgstr "จะเกิดอะไรขึ้นต่อไป?"
 
-#: packages/admin/src/components/WordPressImport.tsx:2160
+#: packages/admin/src/components/WordPressImport.tsx:2246
 msgid "What happens when you import:"
 msgstr "สิ่งที่จะเกิดขึ้นเมื่อคุณนำเข้า:"
 
@@ -17791,7 +17832,7 @@ msgstr "สิ่งที่แพ็กเกจรวมไว้"
 msgid "What will be imported"
 msgstr "สิ่งที่จะถูกนำเข้า"
 
-#: packages/admin/src/components/WordPressImport.tsx:1943
+#: packages/admin/src/components/WordPressImport.tsx:2024
 msgid "What will happen when you import"
 msgstr "สิ่งที่จะเกิดขึ้นเมื่อคุณนำเข้า"
 
@@ -17915,7 +17956,7 @@ msgstr "อัปเดตวิดเจ็ตแล้ว"
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:464
-#: packages/admin/src/components/WordPressImport.tsx:1228
+#: packages/admin/src/components/WordPressImport.tsx:1302
 #: packages/admin/src/router.tsx:3590
 msgid "Widgets"
 msgstr "วิดเจ็ต"
@@ -17933,11 +17974,11 @@ msgstr "ความกว้าง"
 msgid "Will be cleared on save"
 msgstr "จะถูกล้างเมื่อบันทึก"
 
-#: packages/admin/src/components/WordPressImport.tsx:2083
+#: packages/admin/src/components/WordPressImport.tsx:2167
 msgid "Will create"
 msgstr "จะสร้าง"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:560
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:561
 msgid "Windows Hello still isn't available to this browser. You can try another device or a security key instead."
 msgstr "เบราว์เซอร์นี้ยังใช้ Windows Hello ไม่ได้ คุณลองใช้อุปกรณ์อื่นหรือคีย์ความปลอดภัยแทนได้"
 
@@ -17953,11 +17994,11 @@ msgstr "เมื่อใช้ Passkey คุณไม่ต้องจำร
 msgid "Without an email provider, invite links must be shared manually."
 msgstr "หากไม่มีผู้ให้บริการอีเมล ต้องแชร์ลิงก์คำเชิญด้วยตนเอง"
 
-#: packages/admin/src/components/WordPressImport.tsx:239
+#: packages/admin/src/components/WordPressImport.tsx:250
 msgid "WordPress did not approve the connection, or the approval expired."
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1551
+#: packages/admin/src/components/WordPressImport.tsx:1625
 msgid "WordPress Username"
 msgstr "ชื่อผู้ใช้ WordPress"
 
@@ -18005,7 +18046,7 @@ msgstr "เขียนเนื้อหาวิดเจ็ต..."
 msgid "Writing the file index"
 msgstr "กำลังเขียนดัชนีไฟล์"
 
-#: packages/admin/src/components/WordPressImport.tsx:1252
+#: packages/admin/src/components/WordPressImport.tsx:1326
 msgid "WXR File"
 msgstr "ไฟล์ WXR"
 
@@ -18013,7 +18054,7 @@ msgstr "ไฟล์ WXR"
 msgid "XML"
 msgstr "XML"
 
-#: packages/admin/src/components/WordPressImport.tsx:1573
+#: packages/admin/src/components/WordPressImport.tsx:1647
 msgid "xxxx xxxx xxxx xxxx xxxx xxxx"
 msgstr "xxxx xxxx xxxx xxxx xxxx xxxx"
 
@@ -18025,7 +18066,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "รายปี"
 
-#: packages/admin/src/components/ContentList.tsx:1731
+#: packages/admin/src/components/ContentList.tsx:1744
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -18036,7 +18077,7 @@ msgstr "ใช่"
 msgid "Yesterday"
 msgstr ""
 
-#: packages/admin/src/components/WordPressImport.tsx:1231
+#: packages/admin/src/components/WordPressImport.tsx:1305
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
@@ -18068,7 +18109,7 @@ msgstr "คุณยังแก้ไขฟิลด์ตายตัวด้
 msgid "You can view and contribute to the site."
 msgstr "คุณสามารถดูและมีส่วนร่วมกับเว็บไซต์ได้"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:513
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:514
 msgid "You can view, rename, or add more passkeys later in Security settings."
 msgstr "คุณดู เปลี่ยนชื่อ หรือเพิ่ม Passkey ได้ภายหลังในการตั้งค่าความปลอดภัย"
 
@@ -18139,11 +18180,11 @@ msgstr "คุณจะไม่สามารถใช้ passkey นี้เ
 msgid "You'll be joining as <0>{0}</0>"
 msgstr "คุณจะเข้าร่วมในฐานะ <0>{0}</0>"
 
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:803
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:804
 msgid "You'll be prompted to use your device's biometric authentication, security key, or PIN."
 msgstr "คุณจะได้รับการแจ้งให้ใช้การยืนยันตัวตนด้วยข้อมูลชีวมาตรของอุปกรณ์ คีย์รักษาความปลอดภัย หรือ PIN"
 
-#: packages/admin/src/components/WordPressImport.tsx:1444
+#: packages/admin/src/components/WordPressImport.tsx:1518
 msgid "You'll be redirected to WordPress to authorize the connection."
 msgstr "คุณจะถูกเปลี่ยนเส้นทางไปยัง WordPress เพื่ออนุญาตการเชื่อมต่อ"
 
@@ -18193,8 +18234,8 @@ msgstr "you@example.com"
 msgid "Your account has been created successfully."
 msgstr "สร้างบัญชีของคุณสำเร็จแล้ว"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:305
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:483
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:307
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:484
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "เบราว์เซอร์ของคุณไม่รองรับ passkey โปรดใช้เบราว์เซอร์รุ่นใหม่ เช่น Chrome, Safari, Firefox หรือ Edge"
 
@@ -18219,8 +18260,8 @@ msgstr "ตัวจัดการข้อมูลรับรอง เช�
 msgid "Your credential manager, such as iCloud Keychain, saves it and may sync it to your other devices."
 msgstr "ตัวจัดการข้อมูลรับรอง เช่น iCloud Keychain จะบันทึก Passkey และอาจซิงค์ไปยังอุปกรณ์อื่นของคุณ"
 
-#: packages/admin/src/components/auth/PasskeyLogin.tsx:266
-#: packages/admin/src/components/auth/PasskeyRegistration.tsx:434
+#: packages/admin/src/components/auth/PasskeyLogin.tsx:268
+#: packages/admin/src/components/auth/PasskeyRegistration.tsx:435
 msgid "Your device doesn't support the required security features."
 msgstr "อุปกรณ์ของคุณไม่รองรับคุณสมบัติความปลอดภัยที่จำเป็น"
 
@@ -18355,7 +18396,7 @@ msgid "Your unsaved media changes will be lost."
 msgstr "การเปลี่ยนแปลงมีเดียที่ยังไม่ได้บันทึกจะสูญหาย"
 
 #. placeholder {0}: attachments.count
-#: packages/admin/src/components/WordPressImport.tsx:2131
+#: packages/admin/src/components/WordPressImport.tsx:2217
 msgid "Your WordPress export contains {0} media files."
 msgstr "การส่งออก WordPress ของคุณมีไฟล์มีเดีย {0} ไฟล์"
 

@@ -31,7 +31,7 @@ Entering a site URL without the exporter only probes the public WordPress REST A
 
 In WordPress, open **Tools → Export**, select **All content**, and download the XML export file. A WXR file points to media on the WordPress origin; it does not contain the attachment bytes.
 
-EmDash accepts a WXR upload of up to 256 MiB, and the limit cannot be changed in configuration. A larger upload is refused with `413 PAYLOAD_TOO_LARGE`. For a larger site, [connect the EmDash Exporter](#connect-the-emdash-exporter) instead. Reading a WXR file takes about three times its size in memory, and a Cloudflare Worker has 128 MB, so on Workers use the exporter for an export larger than about 30 MB.
+EmDash accepts a WXR upload of up to 256 MiB, and the limit cannot be changed in configuration. A larger upload is refused with `413 PAYLOAD_TOO_LARGE`. For a larger site, [connect the EmDash Exporter](#connect-the-emdash-exporter) instead. Reading a WXR file takes about three times its size in memory, and a Cloudflare Worker has 128 MB, so on Workers use the exporter for an export larger than about 30 MB. If WordPress split the export into several WXR parts, import every part from the same **Import from WordPress** page. Select the next part with **Continue This Split Import** so the page retains the current import state. **Import Another File** starts an independent import instead. Closing the page clears that state, so finish the content and media steps before editing imported entries or leaving the page.
 
 ### Connect the EmDash Exporter
 
@@ -92,7 +92,7 @@ To import from a WordPress site that runs on your computer, give it a public add
 
 1. In the admin sidebar, select **Import** to open the **Import from WordPress** page, or visit `/_emdash/admin/import/wordpress`.
 
-2. Upload the WXR file, paste the exporter migration key, or enter the WordPress URL.
+2. Upload the WXR file, paste the exporter migration key, or enter the WordPress URL. For split WXR exports, upload each part from this page and use **Continue This Split Import** between explicitly selected parts. Use **Import Another File** when the next file should start an independent import.
 
 3. Review the analysis. For each WordPress post type, confirm the target collection, required fields, and compatibility with any existing fields.
 
@@ -179,7 +179,17 @@ When the EmDash taxonomy is hierarchical, a category or term keeps its WordPress
 
 Media deduplication compares a SHA-1 hash of the downloaded bytes. An existing media row with the same hash is reused. Filenames and WordPress IDs are not the deduplication key.
 
-Each new media item gets the alt text and caption from the WordPress media library. A reused media item keeps its own alt text and caption, so rerunning the media step does not change them. Edit them in the media library instead.
+Each new media item gets the alt text and caption from the WordPress media library. A reused media item keeps its own alt text and caption, so rerunning the media step does not change them. Edit them in the media library instead. The rewrite never derives an entry's display filename from a source URL.
+
+To import only media from a WXR file, deselect every content type on the review screen. Menus, categories, and tags in that file are not imported; the wizard goes directly to the media step. If this is an independent import, it copies the files without changing existing entries. If it is a continued split import, only unchanged entries created by that split import receive media metadata updates; edited entries and all other entries remain unmodified.
+
+For newly created entries, image references receive the local media ID, dimensions, and low-quality placeholder metadata during the media rewrite. Finish the content and media steps before editing imported entries. If an entry changes first, the rewrite updates its URLs only, preserves its current metadata, and reports a warning.
+
+For split WXR imports, use **Continue This Split Import** for the next part on the same page. This keeps the state needed to add metadata when an attachment arrives in a later part. Use **Import Another File** to start an independent import. Keep the page open until the content and media steps finish. A featured image whose attachment is absent from its WXR part can still lack a featured-image value; this flow does not discover attachment data that was never imported.
+
+If you reload the page or start an independent import between parts, earlier entries keep their WordPress URLs. An administrator can use the [URL recovery procedure](/migration/content-import/#recover-urls-after-losing-split-import-state) to deliberately localize a reviewed set of URLs afterwards; that does not restore missing image metadata.
+
+Review the completion errors and imported images before publishing. The [content import reference](/migration/content-import/#rewrite-media-urls) documents the rewrite endpoint and its token contract, including how it handles failed requests and URL-only rewriting.
 
 The source site must remain reachable at a public address while EmDash downloads attachments. For a site on your computer, see [Import from a local WordPress site](#import-from-a-local-wordpress-site). Redirects from an attachment URL are validated before they are followed.
 
