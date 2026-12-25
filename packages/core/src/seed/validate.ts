@@ -19,6 +19,7 @@ import {
 	RESERVED_FIELD_SLUGS,
 } from "../schema/types.js";
 import { compileUrlPattern } from "../schema/url-pattern.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
 import type { SeedFile, SeedMenuItem, SeedTaxonomy, ValidationResult } from "./types.js";
 
 const COLLECTION_FIELD_SLUG_PATTERN = /^[a-z][a-z0-9_]*$/;
@@ -86,7 +87,13 @@ function declaresDifferentStructure(a: SeedTaxonomy, b: SeedTaxonomy): boolean {
  * @param data - Unknown data to validate as a seed file
  * @returns Validation result with errors and warnings
  */
-export function validateSeed(data: unknown): ValidationResult {
+export function validateSeed(
+	data: unknown,
+	options: {
+		validateContent?: boolean;
+	} = {},
+): ValidationResult {
+	const { validateContent = true } = options;
 	const errors: string[] = [];
 	const warnings: string[] = [];
 
@@ -357,6 +364,16 @@ export function validateSeed(data: unknown): ValidationResult {
 								warnings.push(
 									`${fieldPrefix}.validation.subFields: repeater needs a non-empty array of sub-fields, so its rows have nothing to edit`,
 								);
+							} else {
+								for (const [subIndex, subField] of subFields.entries()) {
+									if (subField?.darkVariant === undefined) continue;
+									const subPrefix = `${fieldPrefix}.validation.subFields[${subIndex}].darkVariant`;
+									if (subField.type !== "image") {
+										errors.push(`${subPrefix}: is not supported for type "${subField.type}"`);
+									} else if (typeof subField.darkVariant !== "boolean") {
+										errors.push(`${subPrefix}: must be a boolean`);
+									}
+								}
 							}
 							if (Array.isArray(subFields)) {
 								for (const [index, subField] of subFields.entries()) {
@@ -902,9 +919,14 @@ export function validateSeed(data: unknown): ValidationResult {
 					errors.push(`content.${collectionSlug}: must be an array`);
 					continue;
 				}
-				const collectionRoutable =
-					seed.collections?.find((collection) => collection.slug === collectionSlug)?.routable !==
-					false;
+				const collection = Array.isArray(seed.collections)
+					? seed.collections.find((candidate) => candidate.slug === collectionSlug)
+					: undefined;
+				const collectionRoutable = collection?.routable !== false;
+				const fields =
+					validateContent && Array.isArray(collection?.fields)
+						? seedContentFields(collection.fields)
+						: undefined;
 
 				const entryIds = new Set<string>();
 
@@ -932,8 +954,18 @@ export function validateSeed(data: unknown): ValidationResult {
 						errors.push(`${prefix}: slug is required`);
 					}
 
-					if (!entry.data || typeof entry.data !== "object") {
+					if (!isRecord(entry.data)) {
 						errors.push(`${prefix}: data must be an object`);
+					} else if (validateContent && fields) {
+						errors.push(
+							...validateSeedContentData(
+								collectionSlug,
+								fields,
+								entry.data,
+								`${prefix}.data`,
+								seed.settings?.timezone ?? "UTC",
+							),
+						);
 					}
 
 					// Validate i18n fields

@@ -151,11 +151,6 @@ vi.mock("@cloudflare/kumo", () => ({
 			{customValue && <span>{customValue}</span>}
 		</div>
 	),
-	CodeBlock: ({ code, lang }: any) => (
-		<pre data-testid="code-block" data-lang={lang}>
-			<code>{code}</code>
-		</pre>
-	),
 	Empty: ({ title, description, commandLine, size, contents, icon }: any) => (
 		<div data-testid="empty" data-size={size ?? "base"}>
 			{icon}

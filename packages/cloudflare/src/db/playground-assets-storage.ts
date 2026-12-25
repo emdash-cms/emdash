@@ -1,5 +1,6 @@
 import type { Storage } from "emdash";
 import { EmDashStorageError } from "emdash";
+import { upstreamPath, upstreamSegments } from "emdash/internal/api-path";
 
 export interface PlaygroundMediaAsset {
 	id: string;
@@ -71,7 +72,7 @@ export const PLAYGROUND_MEDIA_ASSETS: readonly PlaygroundMediaAsset[] = [
 ];
 
 const assetsByKey = new Map(PLAYGROUND_MEDIA_ASSETS.map((asset) => [asset.storageKey, asset]));
-const PLAYGROUND_ASSETS_ORIGIN = "http://localhost";
+const PLAYGROUND_ASSETS_ORIGIN = upstreamPath`http://localhost`;
 
 export interface PlaygroundAssetFetcher {
 	fetch(request: Request): Promise<Response>;
@@ -91,7 +92,11 @@ export class PlaygroundAssetsStorage implements Storage {
 		let response: Response;
 		try {
 			response = await this.assets.fetch(
-				new Request(`${PLAYGROUND_ASSETS_ORIGIN}/playground-media/${asset.storageKey}`),
+				new Request(
+					String(
+						upstreamPath`${PLAYGROUND_ASSETS_ORIGIN}/playground-media/${upstreamSegments(asset.storageKey)}`,
+					),
+				),
 			);
 		} catch (error) {
 			throw new EmDashStorageError(`Failed to download file: ${key}`, "DOWNLOAD_FAILED", error);
@@ -108,7 +113,12 @@ export class PlaygroundAssetsStorage implements Storage {
 	async exists(key: string): Promise<boolean> {
 		if (!assetsByKey.has(key)) return false;
 		const response = await this.assets.fetch(
-			new Request(`${PLAYGROUND_ASSETS_ORIGIN}/playground-media/${key}`, { method: "HEAD" }),
+			new Request(
+				String(upstreamPath`${PLAYGROUND_ASSETS_ORIGIN}/playground-media/${upstreamSegments(key)}`),
+				{
+					method: "HEAD",
+				},
+			),
 		);
 		return response.ok;
 	}

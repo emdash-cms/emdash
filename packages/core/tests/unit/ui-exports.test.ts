@@ -11,29 +11,32 @@ mkdirSync(join(consumer, "node_modules"));
 symlinkSync(coreDir, join(consumer, "node_modules/emdash"), "dir");
 afterAll(() => rmSync(consumer, { recursive: true, force: true }));
 
-it.each(["emdash/ui", "emdash/ui/search", "emdash/ui/comments", "emdash/ui/webmcp-search"])(
-	"resolves %s to a declaration file",
-	(specifier) => {
-		const { resolvedModule } = ts.resolveModuleName(
-			specifier,
-			join(consumer, "index.ts"),
-			{ moduleResolution: ts.ModuleResolutionKind.Bundler },
-			ts.sys,
-		);
-		expect(resolvedModule?.extension).toBe(ts.Extension.Dmts);
-		if (!resolvedModule) throw new Error(`Could not resolve ${specifier}`);
-		const declaration = readFileSync(resolvedModule.resolvedFileName, "utf8");
-		for (const imported of ts.preProcessFile(declaration).importedFiles) {
-			expect(imported.fileName.endsWith(".astro"), imported.fileName).toBe(false);
-			if (imported.fileName.startsWith(".")) {
-				expect(
-					resolve(coreDir, "dist", imported.fileName).startsWith(join(coreDir, "src")),
-					imported.fileName,
-				).toBe(false);
-			}
+it.each([
+	"emdash/ui",
+	"emdash/ui/hooks",
+	"emdash/ui/search",
+	"emdash/ui/comments",
+	"emdash/ui/webmcp-search",
+])("resolves %s to a declaration file", (specifier) => {
+	const { resolvedModule } = ts.resolveModuleName(
+		specifier,
+		join(consumer, "index.ts"),
+		{ moduleResolution: ts.ModuleResolutionKind.Bundler },
+		ts.sys,
+	);
+	expect(resolvedModule?.extension).toBe(ts.Extension.Dmts);
+	if (!resolvedModule) throw new Error(`Could not resolve ${specifier}`);
+	const declaration = readFileSync(resolvedModule.resolvedFileName, "utf8");
+	for (const imported of ts.preProcessFile(declaration).importedFiles) {
+		expect(imported.fileName.endsWith(".astro"), imported.fileName).toBe(false);
+		if (imported.fileName.startsWith(".")) {
+			expect(
+				resolve(coreDir, "dist", imported.fileName).startsWith(join(coreDir, "src")),
+				imported.fileName,
+			).toBe(false);
 		}
-	},
-);
+	}
+});
 
 it("checks UI imports without loading EmDash implementation source", () => {
 	const astroModules = join(consumer, "env.d.ts");
@@ -45,6 +48,13 @@ it("checks UI imports without loading EmDash implementation source", () => {
 import LiveSearch from "emdash/ui/search";
 import WebMcpSearch from "emdash/ui/webmcp-search";
 import { Comments, CommentForm } from "emdash/ui/comments";
+import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui/hooks";
+const page = { url: "https://example.test/", path: "/", locale: null, kind: "custom" as const, pageType: "website", title: "Home", description: null, canonical: null, image: null };
+EmDashHead({ page });
+EmDashBodyStart({ page });
+EmDashBodyEnd({ page });
+// @ts-expect-error page context is required
+EmDashHead({});
 Image({ image: null, quality: "high" });
 LiveSearch({ locale: null, collections: ["posts"] });
 WebMcpSearch({});

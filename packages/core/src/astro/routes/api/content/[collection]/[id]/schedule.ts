@@ -81,7 +81,7 @@ export const POST: APIRoute = async ({ params, request, locals, url, cache }) =>
 		body.scheduledAt,
 		{
 			_rev: body._rev,
-			actor: { id: user!.id, role: user!.role },
+			actor: { id: user!.id, role: user!.role, source: "api" },
 			origin: { source: "api" },
 		},
 	);
@@ -132,7 +132,7 @@ export const DELETE: APIRoute = async ({ params, locals, url, cache }) => {
 	}
 
 	const result = await emdash.handleContentUnschedule(collection, resolvedId ?? id, {
-		actor: { id: user!.id, role: user!.role },
+		actor: user ? { id: user.id, role: user.role, source: "api" } : undefined,
 	});
 
 	if (!result.success) return unwrapResult(result);

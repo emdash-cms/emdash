@@ -50,9 +50,11 @@ export function getPasskeyConfig(
 		rpId = publicUrl.hostname;
 		canonicalOrigin = publicUrl.origin;
 	} else {
+		// oxlint-disable emdash/no-request-origin -- request check: WebAuthn binds the RP ID and origin to the host the browser is on
 		rpName = siteName || url.hostname;
 		rpId = url.hostname;
 		canonicalOrigin = url.origin;
+		// oxlint-enable emdash/no-request-origin
 	}
 
 	const origins = [canonicalOrigin];

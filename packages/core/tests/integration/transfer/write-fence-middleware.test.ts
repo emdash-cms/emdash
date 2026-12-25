@@ -67,7 +67,10 @@ const UNFENCED_WRITES: Array<[string, string]> = [
 	["POST", "/_emdash/api/admin/allowed-domains"],
 	["POST", "/_emdash/api/setup/dev-bypass"],
 	["POST", "/_emdash/api/typegen"],
+	["POST", "/_emdash/api/settings/cache/invalidate"],
 	["POST", "/_emdash/api/mcp"],
+	["POST", "/_emdash/api/visual-editing/action-token"],
+	["POST", "/_emdash/api/visual-editing/action-token/"],
 	["POST", "/_emdash/api/content/posts/01ABC/room"],
 	["POST", "/_emdash/api/content/posts/01ABC/threads"],
 	["PATCH", "/_emdash/api/content/posts/01ABC/threads/anchors"],
@@ -279,6 +282,21 @@ describeEachDialect("site write fence middleware", (dialect) => {
 
 		await invoke("GET", "/_emdash/api/content/posts");
 		await invoke("POST", "/_emdash/api/auth/logout");
+		expect(await writeEpoch(exportId)).toBe(1);
+	});
+
+	it("does not invalidate a running export on token renewal but still records visual editing publishes", async () => {
+		const exportId = await operationInState("export", "running");
+		queries = 0;
+		for (let renewal = 0; renewal < 3; renewal++) {
+			expect((await invoke("POST", "/_emdash/api/visual-editing/action-token")).status).toBe(204);
+		}
+		expect(await writeEpoch(exportId)).toBe(0);
+		expect(queries).toBe(0);
+
+		expect(
+			(await invoke("POST", "/_emdash/api/visual-editing/content/posts/01ABC/publish")).status,
+		).toBe(204);
 		expect(await writeEpoch(exportId)).toBe(1);
 	});
 

@@ -15,6 +15,7 @@ import { devServer } from "virtual:emdash/build";
 export const prerender = false;
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { clearSetupComplete } from "#api/setup-state.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 
 export const POST: APIRoute = async ({ locals }) => {
@@ -34,6 +35,7 @@ export const POST: APIRoute = async ({ locals }) => {
 		await options.delete("emdash:setup_complete");
 		await options.delete("emdash:setup_state");
 		await emdash.db.deleteFrom("users").execute();
+		clearSetupComplete();
 
 		return apiSuccess({ success: true });
 	} catch (error) {

@@ -252,74 +252,77 @@ describeEachDialect("content media usage snapshots", (dialect) => {
 		expect(getSnapshot(result, "columns").source.contentTitle).toBe(title);
 	});
 
-	it("builds columns and draft overlay snapshots for a pending draft revision", async () => {
-		const item = await insertPost(ctx, {
-			slug: "live-post",
-			status: "published",
-			data: {
-				title: "Live Title",
-				hero: { id: "media-live", provider: "local", mimeType: "image/webp" },
-			},
-		});
-		const draft = await revisionRepo.create({
-			collection: "posts",
-			entryId: item.id,
-			data: {
-				_slug: "draft-post",
-				title: "Draft Title",
-				hero: { id: "media-draft", provider: "local", mimeType: "image/webp" },
-			},
-		});
-		await setDraftRevision(ctx, item.id, draft.id);
+	it.each(["draft-post", null] as const)(
+		"builds columns and draft overlay snapshots for a pending draft revision: %j",
+		async (stagedSlug) => {
+			const item = await insertPost(ctx, {
+				slug: "live-post",
+				status: "published",
+				data: {
+					title: "Live Title",
+					hero: { id: "media-live", provider: "local", mimeType: "image/webp" },
+				},
+			});
+			const draft = await revisionRepo.create({
+				collection: "posts",
+				entryId: item.id,
+				data: {
+					_slug: stagedSlug,
+					title: "Draft Title",
+					hero: { id: "media-draft", provider: "local", mimeType: "image/webp" },
+				},
+			});
+			await setDraftRevision(ctx, item.id, draft.id);
 
-		const result = await loadContentMediaUsageSnapshots(ctx.db, "posts", item.id);
+			const result = await loadContentMediaUsageSnapshots(ctx.db, "posts", item.id);
 
-		expect(result.success).toBe(true);
-		if (!result.success) throw new Error(result.error);
-		expect(result.snapshots.map((snapshot) => snapshot.source.sourceVariant)).toEqual([
-			"columns",
-			"draft_overlay",
-		]);
+			expect(result.success).toBe(true);
+			if (!result.success) throw new Error(result.error);
+			expect(result.snapshots.map((snapshot) => snapshot.source.sourceVariant)).toEqual([
+				"columns",
+				"draft_overlay",
+			]);
 
-		const columns = result.snapshots.find(
-			(snapshot) => snapshot.source.sourceVariant === "columns",
-		)!;
-		const overlay = result.snapshots.find(
-			(snapshot) => snapshot.source.sourceVariant === "draft_overlay",
-		)!;
+			const columns = result.snapshots.find(
+				(snapshot) => snapshot.source.sourceVariant === "columns",
+			)!;
+			const overlay = result.snapshots.find(
+				(snapshot) => snapshot.source.sourceVariant === "draft_overlay",
+			)!;
 
-		expect(columns.source).toEqual(
-			expect.objectContaining({
-				contentSlug: "live-post",
-				contentTitle: "Live Title",
-				revisionId: null,
-				sourceKey: buildContentMediaUsageSourceKey({
-					collectionSlug: "posts",
-					contentId: item.id,
-					sourceVariant: "columns",
+			expect(columns.source).toEqual(
+				expect.objectContaining({
+					contentSlug: "live-post",
+					contentTitle: "Live Title",
+					revisionId: null,
+					sourceKey: buildContentMediaUsageSourceKey({
+						collectionSlug: "posts",
+						contentId: item.id,
+						sourceVariant: "columns",
+					}),
 				}),
-			}),
-		);
-		expect(columns.occurrences).toEqual([
-			expect.objectContaining({ fieldPath: "hero", mediaId: "media-live" }),
-		]);
+			);
+			expect(columns.occurrences).toEqual([
+				expect.objectContaining({ fieldPath: "hero", mediaId: "media-live" }),
+			]);
 
-		expect(overlay.source).toEqual(
-			expect.objectContaining({
-				contentSlug: "draft-post",
-				contentTitle: "Draft Title",
-				revisionId: draft.id,
-				sourceKey: buildContentMediaUsageSourceKey({
-					collectionSlug: "posts",
-					contentId: item.id,
-					sourceVariant: "draft_overlay",
+			expect(overlay.source).toEqual(
+				expect.objectContaining({
+					contentSlug: stagedSlug,
+					contentTitle: "Draft Title",
+					revisionId: draft.id,
+					sourceKey: buildContentMediaUsageSourceKey({
+						collectionSlug: "posts",
+						contentId: item.id,
+						sourceVariant: "draft_overlay",
+					}),
 				}),
-			}),
-		);
-		expect(overlay.occurrences).toEqual([
-			expect.objectContaining({ fieldPath: "hero", mediaId: "media-draft" }),
-		]);
-	});
+			);
+			expect(overlay.occurrences).toEqual([
+				expect.objectContaining({ fieldPath: "hero", mediaId: "media-draft" }),
+			]);
+		},
+	);
 
 	it("merges draft overlays over columns when the draft changes unrelated fields", async () => {
 		const item = await insertPost(ctx, {

@@ -5,6 +5,7 @@
  * Renders multi-column layouts from WordPress imports.
  */
 import PortableText from "./PortableText.astro";
+import { getNestedComponents } from "./portable-text-components.js";
 import { cssLength } from "../utils/css-value.js";
 
 export interface Props {
@@ -34,7 +35,7 @@ if (!columns.length) {
 			const width = cssLength(column.width);
 			return (
 				<div class="emdash-column" style={width ? `flex-basis: ${width}` : undefined}>
-					<PortableText value={column.content} />
+					<PortableText value={column.content} components={getNestedComponents(node)} />
 				</div>
 			);
 		})

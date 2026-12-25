@@ -83,10 +83,10 @@ Run the updater from the site's project directory. It reads the installed packag
 
 ## Deploy and verify
 
-Deploy the build the same way as any other change. The following command deploys a Cloudflare site; for a Node.js deployment, restart the server process with the new build.
+Deploy the build the same way as any other change. The following command deploys a Cloudflare site on `@astrojs/cloudflare` 15 (use `pnpm wrangler deploy` on `@astrojs/cloudflare` 14); for a Node.js deployment, restart the server process with the new build.
 
 ```bash
-pnpm wrangler deploy
+pnpm exec cf deploy --prebuilt
 ```
 
 With the default runtime migration mode, `auto`, the deployed site applies pending core migrations on its first request. A Cloudflare Worker leaves [large content migrations](/deployment/core-migrations/#apply-large-content-migrations-from-the-cli) to `emdash migrate` and answers with 503 until they are applied. Do not deploy a build with pending migrations until the required recovery point exists. To apply migrations before the new code receives traffic, and to verify the deployed database afterwards, follow [Manage Core Database Migrations](/deployment/core-migrations/). Its `emdash migrate --check` command exits non-zero when the deployed database has pending or unknown migrations for the installed version.

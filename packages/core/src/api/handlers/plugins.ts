@@ -8,6 +8,7 @@ import type { Database } from "../../database/types.js";
 import type { SandboxedPluginEntry } from "../../emdash-runtime.js";
 import { PluginStateRepository, type PluginState, type PluginStatus } from "../../plugins/state.js";
 import type { ResolvedPlugin } from "../../plugins/types.js";
+import { tryPath, upstreamPath } from "../../utils/api-path.js";
 import type { ApiResult } from "../types.js";
 
 export interface PluginInfo {
@@ -57,8 +58,9 @@ export interface PluginResponse {
 	item: PluginInfo;
 }
 
-function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string {
-	return `${marketplaceUrl}/api/v1/plugins/${encodeURIComponent(pluginId)}/icon`;
+function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string | undefined {
+	const path = tryPath(() => upstreamPath`/api/v1/plugins/${pluginId}/icon`);
+	return path === undefined ? undefined : `${marketplaceUrl}${path}`;
 }
 
 /**

@@ -40,7 +40,7 @@
  *   d1:     astro dev + POST /_emdash/api/setup/dev-bypass. The dev-bypass
  *           endpoint is dead-code-eliminated from prod builds, so it's
  *           only reachable via dev mode. Local D1 state persists in
- *           .wrangler/state across dev → preview.
+ *           .cloudflare/state across dev -> preview.
  *
  * Usage:
  *   node scripts/query-counts.mjs                       # sqlite, compare
@@ -198,9 +198,14 @@ function resetSqliteState() {
 
 function resetD1State() {
 	rmSync(resolve(fixtureDir, ".wrangler"), { recursive: true, force: true });
+	rmSync(resolve(fixtureDir, ".cloudflare/state"), { recursive: true, force: true });
 }
 
 const buildMarkerPath = resolve(fixtureDir, "dist/.perf-target");
+const d1PrebuiltConfigPath = resolve(
+	fixtureDir,
+	".cloudflare/output/v1/workers/default/worker.config.json",
+);
 
 function buildFixture() {
 	process.stdout.write(`$ (cd ${fixtureDir}) astro build\n`);
@@ -223,6 +228,11 @@ function assertExistingBuildMatchesTarget() {
 	if (built !== target) {
 		throw new Error(
 			`--skip-build was passed but existing build is for target "${built}", not "${target}". Drop --skip-build (or rebuild) to switch targets.`,
+		);
+	}
+	if (target === "d1" && !existsSync(d1PrebuiltConfigPath)) {
+		throw new Error(
+			`--skip-build was passed for target "d1" but .cloudflare/output/v1/workers/default/worker.config.json is missing. Run without --skip-build to rebuild.`,
 		);
 	}
 }
@@ -260,7 +270,7 @@ const astroBin = resolve(fixtureDir, "node_modules/.bin/astro");
 // D1: the CLI can't reach D1 over the Workers protocol, so we seed by
 // running astro dev once (dev-bypass is gated on import.meta.env.DEV
 // and is stripped from prod builds) and hitting the dev-bypass endpoint.
-// Local D1 state persists in .wrangler/state across dev → preview.
+// Local D1 state persists in .cloudflare/state across dev -> preview.
 async function seedD1ViaDevBypass(events) {
 	process.stdout.write(`--- seeding via astro dev + dev-bypass ---\n`);
 	await waitForPortFree(HOST, PORT);
@@ -553,16 +563,13 @@ async function runSqlite(events, streamEndSnapshots) {
 	}
 }
 
-// D1: seed via dev-bypass (dev mode only — dev-bypass is stripped from
-// prod builds), then build the worker, then for each route spin up a
-// fresh `astro preview` (cloudflare adapter runs wrangler dev). The
-// first tagged hit lands on a genuinely cold workerd isolate; the
-// second hit shares that isolate.
-//
-// Seed must precede build: `astro dev` leaves `.wrangler/deploy/`
-// without the build-time `config.json` that `astro preview` requires,
-// so building afterwards is what makes the subsequent previews work.
+// D1: seed via dev-bypass (dev mode only, stripped from prod builds),
+// then build the worker, then for each route spin up a fresh
+// `astro preview` (the Cloudflare adapter runs workerd). The first
+// tagged hit lands on a genuinely cold workerd isolate; the second hit
+// shares that isolate.
 async function runD1(events, streamEndSnapshots) {
+	if (skipBuild) assertExistingBuildMatchesTarget();
 	if (!skipSeed) {
 		resetD1State();
 		// seeding uses its own event sink; we don't want to commingle
@@ -570,8 +577,7 @@ async function runD1(events, streamEndSnapshots) {
 		// anyway, but keeping them separate is tidier).
 		await seedD1ViaDevBypass([]);
 	}
-	if (skipBuild) assertExistingBuildMatchesTarget();
-	else buildFixture();
+	if (!skipBuild) buildFixture();
 
 	for (const [m, p, accept] of ROUTES) {
 		process.stdout.write(`--- fresh isolate for ${m} ${p} ---\n`);

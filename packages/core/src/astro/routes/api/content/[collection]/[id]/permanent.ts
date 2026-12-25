@@ -36,7 +36,11 @@ export const DELETE: APIRoute = async ({ params, locals, cache, url }) => {
 	}
 	const resolvedId = existing.data.item.id;
 
-	const result = await emdash.handleContentPermanentDelete(collection, resolvedId);
+	const result = await emdash.handleContentPermanentDelete(
+		collection,
+		resolvedId,
+		user ? { id: user.id, role: user.role, source: "api" } : undefined,
+	);
 
 	if (!result.success) return unwrapResult(result);
 

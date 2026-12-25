@@ -97,3 +97,103 @@ export const siteSettingsSchema = z
 		seo: seoSettingsResponse.optional(),
 	})
 	.meta({ id: "SiteSettings" });
+
+// ---------------------------------------------------------------------------
+// Cache invalidation
+// ---------------------------------------------------------------------------
+
+export const MAX_CACHE_INVALIDATE_TARGETS = 100;
+export const MAX_CACHE_TAG_LENGTH = 1024;
+
+export const cacheInvalidateEntryInput = z.object({
+	collection: z.string().min(1),
+	id: z.string().min(1),
+	locale: z.string().min(1).optional(),
+});
+
+export type CacheInvalidateEntryInput = z.infer<typeof cacheInvalidateEntryInput>;
+
+const cacheInvalidatePath = z
+	.string()
+	.min(1)
+	.regex(/^\/(?!\/)[^?#]*$/, {
+		message: "Path must start with '/', must not start with '//', and must not contain '?' or '#'",
+	});
+
+const cacheInvalidateTag = z
+	.string()
+	.min(1)
+	.max(MAX_CACHE_TAG_LENGTH)
+	.regex(/^[^,]+$/, {
+		message: "Tag must not contain commas",
+	});
+
+const cacheInvalidateAllBody = z
+	.object({
+		all: z.literal(true),
+		entries: z.never().optional(),
+		paths: z.never().optional(),
+		tags: z.never().optional(),
+	})
+	.strict();
+
+const cacheInvalidateTargetsBase = z.object({
+	all: z.literal(false).optional(),
+	entries: z.array(cacheInvalidateEntryInput).max(MAX_CACHE_INVALIDATE_TARGETS).optional(),
+	paths: z.array(cacheInvalidatePath).max(MAX_CACHE_INVALIDATE_TARGETS).optional(),
+	tags: z.array(cacheInvalidateTag).max(MAX_CACHE_INVALIDATE_TARGETS).optional(),
+});
+
+const cacheInvalidateTargetsWithEntries = cacheInvalidateTargetsBase.extend({
+	entries: z.array(cacheInvalidateEntryInput).min(1).max(MAX_CACHE_INVALIDATE_TARGETS),
+});
+
+const cacheInvalidateTargetsWithPaths = cacheInvalidateTargetsBase.extend({
+	paths: z.array(cacheInvalidatePath).min(1).max(MAX_CACHE_INVALIDATE_TARGETS),
+});
+
+const cacheInvalidateTargetsWithTags = cacheInvalidateTargetsBase.extend({
+	tags: z.array(cacheInvalidateTag).min(1).max(MAX_CACHE_INVALIDATE_TARGETS),
+});
+
+export const cacheInvalidateBody = z
+	.union([
+		cacheInvalidateAllBody,
+		cacheInvalidateTargetsWithEntries,
+		cacheInvalidateTargetsWithPaths,
+		cacheInvalidateTargetsWithTags,
+	])
+	.superRefine((data, ctx) => {
+		if (data.all === true) {
+			return;
+		}
+		const targetCount =
+			(data.entries?.length ?? 0) + (data.paths?.length ?? 0) + (data.tags?.length ?? 0);
+		if (targetCount > MAX_CACHE_INVALIDATE_TARGETS) {
+			ctx.addIssue({
+				code: "custom",
+				message: `A request can contain at most ${MAX_CACHE_INVALIDATE_TARGETS} targets`,
+			});
+		}
+	})
+	.meta({
+		id: "CacheInvalidateBody",
+		description:
+			"Invalidate either all EmDash content and chrome caches (`all: true` on its own) or up to 100 combined entries, paths, and tags. When route caching is enabled, requests are also capped at 10 route-cache purge requests.",
+	});
+
+export type CacheInvalidateBody = z.infer<typeof cacheInvalidateBody>;
+
+export const cacheRouteLayerStatus = z.enum(["invalidated", "not_configured"]);
+export const cacheObjectLayerStatus = z.enum(["invalidated", "not_configured", "not_requested"]);
+
+export const cacheInvalidateResponseSchema = z
+	.object({
+		routeCache: cacheRouteLayerStatus,
+		objectCache: cacheObjectLayerStatus,
+		tags: z.array(z.string()),
+		paths: z.array(z.string()),
+	})
+	.meta({ id: "CacheInvalidateResponse" });
+
+export type CacheInvalidateResponse = z.infer<typeof cacheInvalidateResponseSchema>;

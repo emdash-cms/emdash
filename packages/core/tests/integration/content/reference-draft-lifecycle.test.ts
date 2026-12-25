@@ -348,6 +348,25 @@ describeEachDialect("versioned reference selections", (dialect) => {
 		expect(await liveGroups(id)).toEqual([a.translationGroup]);
 	});
 
+	it("refuses a null slug before promoting staged references without transactions", async () => {
+		const [a, b] = [await createPage("A"), await createPage("B")];
+		const id = await publishedPost("Keep live", [a.id]);
+		const saved = await runtime.handleContentUpdate("posts", id, {
+			slug: null,
+			references: { related_pages: [b.id] },
+		});
+		expect(saved.success).toBe(true);
+		const repo = new ContentRepository(ctx.db);
+		const before = await repo.findById("posts", id);
+
+		const result = await handleContentPublish(asInlineTransaction(ctx.db), "posts", id);
+
+		expect(result).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
+		expect(await repo.findById("posts", id)).toEqual(before);
+		expect(await liveGroups(id)).toEqual([a.translationGroup]);
+		expect(await stagedGroups(id)).toEqual([b.translationGroup]);
+	});
+
 	it("restores the selection an entry was first published with", async () => {
 		const [a, b] = [await createPage("A"), await createPage("B")];
 		const id = await publishedPost("Original", [a.id]);

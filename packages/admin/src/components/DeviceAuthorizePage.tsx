@@ -16,7 +16,8 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { apiFetch, API_BASE, ApiResponseError, parseApiResponse } from "../lib/api";
+import { apiPath, ApiResponseError, parseApiResponse, withQuery } from "../lib/api";
+import { apiFetch, API_BASE_PATH } from "../lib/api/client";
 import { cn } from "../lib/utils";
 import { API_TOKEN_SCOPE_VALUES } from "./settings/ApiTokenSettings.js";
 import { UserAvatar } from "./UserAvatar.js";
@@ -171,7 +172,7 @@ export function DeviceAuthorizePage() {
 	} = useQuery<UserInfo>({
 		queryKey: ["auth-me"],
 		queryFn: async () => {
-			const res = await apiFetch(`${API_BASE}/auth/me`);
+			const res = await apiFetch(apiPath`${API_BASE_PATH}/auth/me`);
 			return parseApiResponse<UserInfo>(res, "Not authenticated");
 		},
 		retry: false,
@@ -184,7 +185,9 @@ export function DeviceAuthorizePage() {
 		queryKey: ["device-code-scopes", normalizedCode],
 		queryFn: async () => {
 			const params = new URLSearchParams({ user_code: normalizedCode });
-			const res = await apiFetch(`${API_BASE}/oauth/device/authorize?${params}`);
+			const res = await apiFetch(
+				withQuery(apiPath`${API_BASE_PATH}/oauth/device/authorize`, params),
+			);
 			return parseApiResponse<DeviceCodeScopes>(res, t`Could not check this code`);
 		},
 		enabled: !!user && codeComplete && (pageState === "input" || pageState === "error"),
@@ -221,7 +224,7 @@ export function DeviceAuthorizePage() {
 		setErrorMessage("");
 
 		try {
-			const res = await apiFetch(`${API_BASE}/oauth/device/authorize`, {
+			const res = await apiFetch(apiPath`${API_BASE_PATH}/oauth/device/authorize`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ user_code: trimmed, action: "approve" }),
@@ -244,7 +247,7 @@ export function DeviceAuthorizePage() {
 		setPageState("submitting");
 
 		try {
-			await apiFetch(`${API_BASE}/oauth/device/authorize`, {
+			await apiFetch(apiPath`${API_BASE_PATH}/oauth/device/authorize`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ user_code: trimmed, action: "deny" }),

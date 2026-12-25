@@ -20,6 +20,7 @@ import { isParseError, parseBody, parseQuery } from "#api/parse.js";
 import { localeFilterQuery } from "#api/schemas.js";
 import { taxonomyTag } from "#cache/chrome-tags.js";
 import { invalidateRouteCache } from "#cache/route-cache.js";
+import { decodeSlug } from "#utils/slugify.js";
 
 export const prerender = false;
 
@@ -33,7 +34,9 @@ const createTermTranslationBody = z
 
 export const GET: APIRoute = async ({ params, request, locals }) => {
 	const { emdash, user } = locals;
-	const { name, slug } = params;
+	const { name } = params;
+	// Astro normalizes percent escapes in params; decode the original segment exactly once.
+	const slug = decodeSlug(new URL(request.url).pathname.split("/").filter(Boolean).at(-2));
 	if (!name || !slug) return apiError("VALIDATION_ERROR", "Taxonomy name and slug required", 400);
 
 	if (!emdash?.db) {
@@ -58,7 +61,9 @@ export const GET: APIRoute = async ({ params, request, locals }) => {
 
 export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 	const { emdash, user } = locals;
-	const { name, slug } = params;
+	const { name } = params;
+	// Astro normalizes percent escapes in params; decode the original segment exactly once.
+	const slug = decodeSlug(new URL(request.url).pathname.split("/").filter(Boolean).at(-2));
 	if (!name || !slug) return apiError("VALIDATION_ERROR", "Taxonomy name and slug required", 400);
 
 	if (!emdash?.db) {

@@ -2,20 +2,22 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+	findOwnUpdate,
 	hasOwnUpdate,
 	isDesignPullRequest,
 	isProposalPath,
+	notFoundData,
 	parseProposal,
 	statusTransition,
 } from "./proposal-discussions.mjs";
 
 const REPO = "emdash-cms/emdash";
 
-function proposal({ status, discussion = "null", discussions }) {
+function proposal({ status, discussion = "null", discussions, initiative = "null" }) {
 	const links = discussions
 		? `discussions:\n${discussions.map((url) => `  - ${url}`).join("\n")}`
 		: `discussion: ${discussion}`;
-	return `---\ntitle: Example\ntype: feature-plan\nstatus: ${status}\n${links}\ncreated: 2026-10-06\n---\n\n# Example\n\nSee https://github.com/${REPO}/discussions/999 for background.\n`;
+	return `---\ntitle: Example\ntype: feature-plan\nstatus: ${status}\n${links}\ninitiative: ${initiative}\ncreated: 2026-10-06\n---\n\n# Example\n\nSee https://github.com/${REPO}/discussions/999 and https://github.com/${REPO}/issues/998 for background.\n`;
 }
 
 describe("parseProposal", () => {
@@ -25,7 +27,25 @@ describe("parseProposal", () => {
 			REPO,
 		);
 
-		assert.deepEqual(parsed, { status: "accepted", discussions: [12] });
+		assert.deepEqual(parsed, { status: "accepted", discussions: [12], initiative: null });
+	});
+
+	it("reads the linked initiative", () => {
+		const parsed = parseProposal(
+			proposal({ status: "proposed", initiative: `https://github.com/${REPO}/issues/56` }),
+			REPO,
+		);
+
+		assert.equal(parsed.initiative, 56);
+	});
+
+	it("ignores an initiative in another repository", () => {
+		const parsed = parseProposal(
+			proposal({ status: "proposed", initiative: "https://github.com/someone/else/issues/56" }),
+			REPO,
+		);
+
+		assert.equal(parsed.initiative, null);
 	});
 
 	it("reads a list of discussion links", () => {
@@ -88,6 +108,7 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(before, after, REPO), {
 			status: "accepted",
 			discussions: [12],
+			initiative: null,
 			close: false,
 		});
 	});
@@ -98,6 +119,7 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(null, after, REPO), {
 			status: "accepted",
 			discussions: [12],
+			initiative: null,
 			close: false,
 		});
 	});
@@ -109,8 +131,17 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(before, after, REPO), {
 			status: "implemented",
 			discussions: [12],
+			initiative: null,
 			close: true,
 		});
+	});
+
+	it("carries the linked initiative with the transition", () => {
+		const initiative = `https://github.com/${REPO}/issues/56`;
+		const before = proposal({ status: "proposed", initiative });
+		const after = proposal({ status: "accepted", initiative });
+
+		assert.equal(statusTransition(before, after, REPO).initiative, 56);
 	});
 
 	it("does nothing when the status is unchanged", () => {
@@ -159,5 +190,73 @@ describe("hasOwnUpdate", () => {
 
 	it("ignores the marker when it does not open the comment", () => {
 		assert.equal(hasOwnUpdate([{ body: `> ${update}`, viewerDidAuthor: true }], marker), false);
+	});
+});
+
+function filler(count) {
+	return Array.from({ length: count }, (_, index) => ({
+		body: `Comment ${index}`,
+		viewerDidAuthor: false,
+	}));
+}
+
+// Serves comment pages newest first; page N after the first is fetched with cursor `cN`.
+function pages(...connections) {
+	const requested = [];
+	const byCursor = new Map(
+		connections.map((connection, index) => [index === 0 ? null : `c${index}`, connection]),
+	);
+	const fetchPage = (before) => {
+		requested.push(before);
+		return byCursor.get(before);
+	};
+	return { fetchPage, requested };
+}
+
+describe("findOwnUpdate", () => {
+	const marker = "<!-- proposal-discussions:design-pr:proposals/example.md -->";
+
+	it("finds an update older than the latest 100 comments", () => {
+		const { fetchPage, requested } = pages(
+			{ nodes: filler(100), pageInfo: { hasPreviousPage: true, startCursor: "c1" } },
+			{
+				nodes: [{ body: `${marker}\nProposed in #7.`, viewerDidAuthor: true }, ...filler(99)],
+				pageInfo: { hasPreviousPage: true, startCursor: "c2" },
+			},
+			{ nodes: filler(100), pageInfo: { hasPreviousPage: false, startCursor: "c3" } },
+		);
+		assert.equal(findOwnUpdate(fetchPage, marker), true);
+		assert.deepEqual(requested, [null, "c1"]);
+	});
+
+	it("reads every page before reporting no update", () => {
+		const { fetchPage, requested } = pages(
+			{ nodes: filler(100), pageInfo: { hasPreviousPage: true, startCursor: "c1" } },
+			{ nodes: filler(3), pageInfo: { hasPreviousPage: false, startCursor: "c2" } },
+		);
+		assert.equal(findOwnUpdate(fetchPage, marker), false);
+		assert.deepEqual(requested, [null, "c1"]);
+	});
+});
+
+describe("notFoundData", () => {
+	it("returns the data when the only error is NOT_FOUND", () => {
+		const stdout = JSON.stringify({
+			data: { repository: { issue: null } },
+			errors: [
+				{ type: "NOT_FOUND", message: "Could not resolve to an Issue with the number of 9." },
+			],
+		});
+		assert.deepEqual(notFoundData(stdout), { repository: { issue: null } });
+	});
+
+	it("returns nothing for other errors or output that is not JSON", () => {
+		const stdout = JSON.stringify({
+			data: { repository: null },
+			errors: [{ type: "NOT_FOUND" }, { type: "FORBIDDEN" }],
+		});
+		assert.equal(notFoundData(stdout), null);
+		assert.equal(notFoundData("gh: HTTP 502"), null);
+		assert.equal(notFoundData(undefined), null);
 	});
 });

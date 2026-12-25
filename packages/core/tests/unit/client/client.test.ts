@@ -2159,6 +2159,54 @@ describe("EmDashClient", () => {
 		});
 	});
 
+	describe("request paths", () => {
+		function capturingClient(): { client: EmDashClient; urls: string[] } {
+			const urls: string[] = [];
+			const client = new EmDashClient({
+				baseUrl: "http://localhost:4321/",
+				token: "test",
+				interceptors: [
+					async (req) => {
+						urls.push(req.url);
+						return jsonResponse({ item: { id: "x", data: {} } });
+					},
+				],
+			});
+			return { client, urls };
+		}
+
+		const BASE = "http://localhost:4321/_emdash/api/content/posts/";
+
+		it.each([
+			["abc123", "abc123"],
+			["c++", "c++"],
+			["a:b", "a:b"],
+			["user@host", "user@host"],
+			["a/b", "a%2Fb"],
+			["a?b#c", "a%3Fb%23c"],
+			["100%", "100%25"],
+			["über", "%C3%BCber"],
+		])("sends id %j as the segment %j", async (id, segment) => {
+			const { client, urls } = capturingClient();
+			await client.get("posts", id, { raw: true });
+			await client.get("posts", id, { raw: true, locale: "fr" });
+			await client.publish("posts", id);
+			expect(urls).toEqual([
+				`${BASE}${segment}`,
+				`${BASE}${segment}?locale=fr`,
+				`${BASE}${segment}/publish`,
+			]);
+		});
+
+		it("sends each part of a package path as its own segment", async () => {
+			const { client, urls } = capturingClient();
+			await client.transferExportFile("op 1", "records/c++/000000.ndjson");
+			expect(urls).toEqual([
+				"http://localhost:4321/_emdash/api/admin/transfer/exports/op%201/files/records/c++/000000.ndjson",
+			]);
+		});
+	});
+
 	describe("token refresh", () => {
 		it("refreshes an expired token behind a proxy that requires custom headers", async () => {
 			const server = createServer((req, res) => {

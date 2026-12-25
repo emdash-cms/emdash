@@ -398,8 +398,8 @@ function mockApiFetch(
 	defer?: ReturnType<typeof deferReorders>,
 	overrideTaxonomies?: string,
 ) {
-	vi.mocked(apiFetch).mockImplementation((url: string, init?: RequestInit) => {
-		const urlStr = typeof url === "string" ? url : "";
+	vi.mocked(apiFetch).mockImplementation((url: unknown, init?: RequestInit) => {
+		const urlStr = String(url);
 		if (defer && urlStr.includes("/reorder")) return defer.hold();
 		if (urlStr.includes("/terms") && (!init || !init.method || init.method === "GET")) {
 			return Promise.resolve(
@@ -459,9 +459,7 @@ function conflictResponse(message: string) {
 function requestsWith(method: string, path: string) {
 	return vi
 		.mocked(apiFetch)
-		.mock.calls.filter(
-			([url, init]) => typeof url === "string" && url.includes(path) && init?.method === method,
-		);
+		.mock.calls.filter(([url, init]) => String(url).includes(path) && init?.method === method);
 }
 const EDIT_TERM_REGEX = /^Edit /;
 
@@ -511,8 +509,7 @@ describe("TaxonomyManager", () => {
 			const call = vi
 				.mocked(apiFetch)
 				.mock.calls.find(
-					([url, init]) =>
-						typeof url === "string" && url.endsWith("/taxonomies") && init?.method === "POST",
+					([url, init]) => String(url).endsWith("/taxonomies") && init?.method === "POST",
 				);
 			expect(call).toBeDefined();
 			const body = typeof call?.[1]?.body === "string" ? JSON.parse(call[1].body) : undefined;
@@ -551,10 +548,7 @@ describe("TaxonomyManager", () => {
 			const call = vi
 				.mocked(apiFetch)
 				.mock.calls.find(
-					([url, init]) =>
-						typeof url === "string" &&
-						url.endsWith("/taxonomies/tag/terms") &&
-						init?.method === "POST",
+					([url, init]) => String(url).endsWith("/taxonomies/tag/terms") && init?.method === "POST",
 				);
 			expect(call).toBeDefined();
 			const body = typeof call?.[1]?.body === "string" ? JSON.parse(call[1].body) : undefined;
@@ -1294,9 +1288,7 @@ describe("TaxonomyManager", () => {
 
 	/** Parsed body of the reorder request, or undefined if none was sent. */
 	function reorderRequestBody(): unknown {
-		const call = vi
-			.mocked(apiFetch)
-			.mock.calls.find(([url]) => typeof url === "string" && url.includes("/reorder"));
+		const call = vi.mocked(apiFetch).mock.calls.find(([url]) => String(url).includes("/reorder"));
 		const body = call?.[1]?.body;
 		return typeof body === "string" ? JSON.parse(body) : undefined;
 	}
@@ -1305,7 +1297,7 @@ describe("TaxonomyManager", () => {
 	function reorderRequestBodies(): unknown[] {
 		return vi
 			.mocked(apiFetch)
-			.mock.calls.filter(([url]) => typeof url === "string" && url.includes("/reorder"))
+			.mock.calls.filter(([url]) => String(url).includes("/reorder"))
 			.map(([, init]) => (typeof init?.body === "string" ? JSON.parse(init.body) : undefined));
 	}
 
@@ -1315,9 +1307,8 @@ describe("TaxonomyManager", () => {
 			.mocked(apiFetch)
 			.mock.calls.filter(
 				([url, init]) =>
-					typeof url === "string" &&
-					url.includes("/terms") &&
-					!url.includes("/reorder") &&
+					String(url).includes("/terms") &&
+					!String(url).includes("/reorder") &&
 					(!init || !init.method || init.method === "GET"),
 			).length;
 	}

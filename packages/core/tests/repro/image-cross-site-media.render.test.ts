@@ -92,4 +92,14 @@ describe("media from another EmDash site", () => {
 			expect.objectContaining({ src: `https://site.example${OWN_MEDIA}` }),
 		);
 	});
+
+	test("this site's nested storage-key media is optimized", async () => {
+		const nested = "/_emdash/api/media/file/site/01OWN.jpg";
+		const html = await render(Image, { node: ptImage(nested) });
+
+		expect(optimized(html)).toBe(true);
+		expect(getImage).toHaveBeenCalledWith(
+			expect.objectContaining({ src: `https://site.example${nested}` }),
+		);
+	});
 });

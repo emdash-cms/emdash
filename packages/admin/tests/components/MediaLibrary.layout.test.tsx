@@ -175,8 +175,8 @@ describe("Media Library initial loading layout", () => {
 			</Toasty>
 		);
 		const screen = await render(library(true));
-		const loaderTop = () =>
-			screen.container.querySelector('[aria-label="Loading"]')!.getBoundingClientRect().top;
+		const loader = screen.getByRole("status", { name: "Loading media" });
+		const loaderTop = () => loader.element().getBoundingClientRect().top;
 		await expect.element(screen.getByRole("tab", { name: "Grid view" })).toBeInTheDocument();
 		const foldersLoadingTop = loaderTop();
 

@@ -7,6 +7,7 @@
 
 import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
 
+import { upstreamPath } from "../../utils/api-path.js";
 import { encodeBase64 } from "../../utils/base64.js";
 import type { PluginComment } from "../comments.js";
 import type { PluginMenu } from "../menus.js";
@@ -252,13 +253,13 @@ function pluginApiUrl(
 ): string {
 	if (restRoute) {
 		const url = new URL(siteUrl + "/");
-		url.searchParams.set("rest_route", `/emdash/v1/${path}`);
+		url.searchParams.set("rest_route", String(upstreamPath`/emdash/v1/${path}`));
 		for (const [key, value] of Object.entries(params)) {
 			url.searchParams.set(key, value);
 		}
 		return url.toString();
 	}
-	const url = new URL(`${siteUrl}/wp-json/emdash/v1/${path}`);
+	const url = new URL(`${siteUrl}${String(upstreamPath`/wp-json/emdash/v1/${path}`)}`);
 	for (const [key, value] of Object.entries(params)) {
 		url.searchParams.set(key, value);
 	}

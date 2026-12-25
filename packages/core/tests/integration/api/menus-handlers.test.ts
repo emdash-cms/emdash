@@ -99,6 +99,33 @@ describe("menu schemas", () => {
 			const result = updateMenuItemBody.safeParse({ custom_url: "/x" });
 			expect(result.success).toBe(false);
 		});
+
+		it("accepts a new link target and a cleared URL", () => {
+			const result = updateMenuItemBody.safeParse({
+				type: "page",
+				referenceCollection: "pages",
+				referenceId: "01PAGE",
+				customUrl: null,
+			});
+			expect(result.success).toBe(true);
+		});
+
+		it("refuses a new type without the reference it links through", () => {
+			expect(updateMenuItemBody.safeParse({ type: "page", customUrl: null }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ type: "collection", referenceId: "01X" }).success).toBe(
+				false,
+			);
+			expect(
+				updateMenuItemBody.safeParse({ type: "collection", referenceCollection: "posts" }).success,
+			).toBe(true);
+			expect(updateMenuItemBody.safeParse({ type: "custom", customUrl: "/x" }).success).toBe(true);
+		});
+
+		it("refuses a reference change without the type it belongs to", () => {
+			expect(updateMenuItemBody.safeParse({ referenceId: null }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ referenceCollection: "posts" }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ customUrl: "/x", label: "X" }).success).toBe(true);
+		});
 	});
 });
 

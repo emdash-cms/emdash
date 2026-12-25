@@ -193,6 +193,22 @@ export function resolvePageMetadata(
 	return result;
 }
 
+/** Whether contributions already override every possible core hreflang link. */
+export function hasCompleteHreflangOverrides(
+	contributions: PageMetadataContribution[],
+	locales: readonly string[],
+): boolean {
+	const overridden = new Set<string>();
+	for (const c of contributions) {
+		if (c.kind !== "link" || c.rel !== "alternate" || !c.hreflang || !isSafeHref(c.href)) {
+			continue;
+		}
+		// A custom key can leave the core link's locale key unclaimed.
+		if (c.key === undefined || c.key === c.hreflang) overridden.add(c.hreflang);
+	}
+	return overridden.has("x-default") && locales.every((locale) => overridden.has(locale));
+}
+
 // ── HTML rendering ──────────────────────────────────────────────
 
 /** Render resolved metadata to an HTML string for embedding in <head> */

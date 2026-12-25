@@ -318,7 +318,7 @@ Use one or two. If an issue spans many areas, label the primary area and explain
 
 Two other labels worth applying when they fit: `good first issue` for well-scoped bugs with a clear fix location, and `help wanted` for valid issues maintainers are unlikely to get to soon.
 
-Leave the `roadmap/*` labels alone — they are curated by maintainers as part of roadmap planning.
+When an issue is work for a roadmap initiative, give it the initiative's `theme/…` label and add it as a sub-issue of the initiative. Labelled open issues join the EmDash Kanban automatically, and pull requests that say `Part of #N` for an initiative get its theme label without help. Theme and initiative issues are filed by the Project Lead, theme leads, and champions; see [ROADMAP.md](ROADMAP.md#tracking-project-led-work). Leave `roadmap/1.0` alone: it records the 1.0 roadmap.
 
 ## Closing Issues
 

@@ -19,7 +19,7 @@ const maintenance = vi.hoisted(() => ({
 }));
 
 // What `astro build` generates, whatever NODE_ENV the build process had.
-vi.mock("virtual:emdash/build", () => ({ buildTime: 0, devServer: false }));
+vi.mock("virtual:emdash/build", () => ({ devServer: false }));
 vi.mock("../../../src/astro/middleware.js", () => maintenance);
 
 import * as authDevBypass from "../../../src/astro/routes/api/auth/dev-bypass.js";

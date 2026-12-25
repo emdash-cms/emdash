@@ -93,16 +93,24 @@ export default defineConfig({
 
 ### Configuration
 
-| Option           | Type     | Default              | Description                           |
-| ---------------- | -------- | -------------------- | ------------------------------------- |
-| `binding`        | `string` | —                    | D1 binding name from `wrangler.jsonc` |
-| `session`        | `string` | `"disabled"`         | D1 Sessions API mode (see below)      |
-| `bookmarkCookie` | `string` | `"__em_d1_bookmark"` | Cookie name for session bookmarks     |
-| `coalesce`       | `boolean` | `false`             | Experimental: batch reads issued together into one round trip (see below) |
+| Option           | Type      | Default              | Description                                                              |
+| ---------------- | --------- | -------------------- | ------------------------------------------------------------------------ |
+| `binding`        | `string`  | —                    | D1 binding name from `cloudflare.config.ts` (or `wrangler.jsonc`)        |
+| `session`        | `string`  | `"disabled"`         | D1 Sessions API mode (see below)                                         |
+| `bookmarkCookie` | `string`  | `"__em_d1_bookmark"` | Cookie name for session bookmarks                                        |
+| `coalesce`       | `boolean` | `false`              | Experimental: batch reads issued together into one round trip (see below) |
 
-### Wrangler binding
+### Cloudflare binding
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    DB: bindings.d1({
+      name: "emdash-db",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -124,7 +132,7 @@ export default defineConfig({
   </TabItem>
 </Tabs>
 
-Wrangler can provision a missing D1 database from this binding during deployment. EmDash migrations are a separate step. Follow [Deploy to Cloudflare](/deployment/cloudflare/) for the complete binding set and [Manage core database migrations](/deployment/core-migrations/) for the migration runbook.
+The Cloudflare CLI (`cf deploy`) and Wrangler can provision a missing D1 database from this binding during deployment. EmDash migrations are a separate step. Follow [Deploy to Cloudflare](/deployment/cloudflare/) for the complete binding set and [Manage core database migrations](/deployment/core-migrations/) for the migration runbook.
 
 ### Read replicas
 
@@ -148,20 +156,21 @@ export default defineConfig({
 });
 ```
 
-A session runs the queries of a request one at a time, to keep its bookmark in order. Without `coalesce`, every query of a page therefore waits for the previous one. The experimental `coalesce` option sends reads that a request issues together as one D1 batch, so they share a round trip. This pays off even without read replication, so the Cloudflare templates enable both options. It also lets EmDash batch the site settings, menus, widget areas, and taxonomy terms of an HTML page into one round trip at the start of the request; without `coalesce`, EmDash skips that preload. With `coalesce`, a read and a write started together may run write-first, so await a read before a write that must not affect it.
+A session runs the queries of a request one at a time, to keep its bookmark in order. Without `coalesce`, every query of a page therefore waits for the previous one. The experimental `coalesce` option sends reads that a request issues together as one D1 batch, so they share a round trip. This pays off even without read replication, so the Cloudflare templates enable both options. It also lets EmDash batch the site settings, menus, and widget areas of an HTML page into one round trip at the start of the request; taxonomy terms load on demand when a page requests them. Without `coalesce`, EmDash skips that preload. With `coalesce`, a read and a write started together may run write-first, so await a read before a write that must not affect it.
 
 #### Session modes
 
-| Mode             | Behavior                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| `"disabled"`     | No sessions. All queries go to primary. Default.                                                   |
-| `"auto"`         | Anonymous requests read from the nearest replica. Authenticated users get read-your-writes consistency via bookmark cookies. |
-| `"primary-first"`| Like `"auto"`, but the first query always goes to the primary. Use for sites with very frequent writes. |
+| Mode              | Behavior                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"disabled"`      | No sessions. All queries go to primary. Default.                                                                                                                           |
+| `"auto"`          | Anonymous requests and cold-start init reads use the nearest replica. Authenticated requests get read-your-writes consistency via bookmark cookies (except isolate-level init state; see below). |
+| `"primary-first"` | Like `"auto"`, but each session's first query (including cold-start init reads) goes to the primary. Use when init state must come from the primary or writes are very frequent. |
 
 #### How it works
 
 - **Anonymous visitors** get `first-unconstrained` — reads go to the nearest replica for the lowest latency. Since anonymous users never write, they don't need consistency guarantees.
-- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state.
+- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state for per-request queries.
+- **Cold-start init reads** (plugin enable/disable status, exclusive hook selections, setup flags) run in a bookmark-free session: `first-unconstrained` under `"auto"` and `first-primary` under `"primary-first"`.
 - **Write requests** (`POST`, `PUT`, `DELETE`) always start at the primary database.
 - **Build-time queries** (Astro content collections) bypass sessions entirely and use the primary directly.
 
@@ -193,6 +202,11 @@ A session runs the queries of a request one at a time, to keep its bookmark in o
 	Anonymous visitors may see data that is a few seconds stale. For a CMS this is expected — content
 	changes are not real-time, and if you have route caching enabled the response is already stale by
 	definition.
+
+	With `session: "auto"`, a new Worker isolate also loads init state (plugin status, exclusive hook
+	selections, and setup flags) from a replica without a bookmark and keeps it for the lifetime of
+	that isolate, including when serving authenticated requests. Use `session: "primary-first"` if
+	init state must come from the primary.
 </Aside>
 
 ## libSQL
@@ -380,7 +394,7 @@ export default defineConfig({
 
 ### Setup
 
-First [prepare the PostgreSQL role](#database-role-requirements). Then create the Hyperdrive configuration with that role's connection string and add the binding to your Wrangler config:
+First [prepare the PostgreSQL role](#database-role-requirements). Then create the Hyperdrive configuration with that role's connection string and add the binding to your Cloudflare config:
 
 ```sh
 wrangler hyperdrive create emdash-db \
@@ -389,6 +403,14 @@ wrangler hyperdrive create emdash-db \
 ```
 
 <Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    HYPERDRIVE: bindings.hyperdrive({
+      id: "<your-hyperdrive-id>",
+    }),
+    ```
+  </TabItem>
   <TabItem label="wrangler.jsonc">
     ```jsonc
     {
@@ -422,6 +444,11 @@ wrangler hyperdrive create emdash-db \
 
 <Aside type="tip" title="Co-locate the Worker with your database">
 	The request path makes multiple round trips, so pair the deploy with a [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement/) hint to run the Worker in the Cloudflare data center closest to your database's region:
+
+    ```ts
+    // cloudflare.config.ts (worker.placement)
+    placement: { region: "aws:us-east-1" }
+    ```
 
     ```jsonc
     // wrangler.jsonc
@@ -457,14 +484,29 @@ wrangler hyperdrive create emdash-db-cached \
   --connection-string "postgres://user:password@host/db?sslmode=verify-full"
 ```
 
-```jsonc title="wrangler.jsonc"
-{
-	"hyperdrive": [
-		{ "binding": "HYPERDRIVE", "id": "<caching-disabled-id>" },
-		{ "binding": "HYPERDRIVE_CACHED", "id": "<caching-enabled-id>" }
-	]
-}
-```
+<Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    // Add under worker.env in cloudflare.config.ts
+    HYPERDRIVE: bindings.hyperdrive({
+      id: "<caching-disabled-id>",
+    }),
+    HYPERDRIVE_CACHED: bindings.hyperdrive({
+      id: "<caching-enabled-id>",
+    }),
+    ```
+  </TabItem>
+  <TabItem label="wrangler.jsonc">
+    ```jsonc
+    {
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "<caching-disabled-id>" },
+        { "binding": "HYPERDRIVE_CACHED", "id": "<caching-enabled-id>" }
+      ]
+    }
+    ```
+  </TabItem>
+</Tabs>
 
 ```js title="astro.config.mjs"
 database: hyperdrive({ binding: "HYPERDRIVE", cachedBinding: "HYPERDRIVE_CACHED" });
@@ -492,10 +534,6 @@ This is the [two-configuration pattern](https://developers.cloudflare.com/hyperd
 
 <Aside type="note">
 	Cross-isolate post-write routing uses the configured distributed Object Cache backend to share the last-content-write timestamp. Without a distributed Object Cache, the prefer-uncached window is known only to the Worker isolate that handled the write.
-</Aside>
-
-<Aside>
-	**Sandboxed plugins are D1-only.** The sandbox plugin bridge talks to a D1 binding directly, independent of the configured adapter, so sandboxed plugins aren't available on a Hyperdrive deployment.
 </Aside>
 
 #### Optional: use a separate cached role

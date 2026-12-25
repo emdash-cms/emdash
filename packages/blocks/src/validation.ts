@@ -1,3 +1,4 @@
+import { findDarkVariantErrors } from "./dark-variant.js";
 import type { EditorDraftPatchEffect } from "./types.js";
 
 const BLOCK_TYPES = new Set([
@@ -912,6 +913,14 @@ function validateElement(
 					}
 					validateElement(sub, subPath, errors, policy);
 				}
+				for (const issue of findDarkVariantErrors(value.fields)) {
+					if (issue.kind === "sibling_action_id" || issue.kind === "duplicate_dark_action_id") {
+						errors.push({
+							path: `${path}.fields[${issue.index}].dark_action_id`,
+							message: issue.message,
+						});
+					}
+				}
 			}
 			if (value.item_label !== undefined && typeof value.item_label !== "string") {
 				errors.push({
@@ -999,6 +1008,12 @@ function validateElement(
 				errors.push({
 					path: `${path}.placeholder`,
 					message: "Field 'placeholder' must be a string",
+				});
+			}
+			for (const issue of findDarkVariantErrors([value])) {
+				errors.push({
+					path: `${path}.dark_action_id`,
+					message: issue.message,
 				});
 			}
 			break;
@@ -1449,6 +1464,14 @@ function validateBlock(
 			} else {
 				for (let i = 0; i < value.fields.length; i++) {
 					validateFormField(value.fields[i], `${path}.fields[${i}]`, errors, policy);
+				}
+				for (const issue of findDarkVariantErrors(value.fields)) {
+					if (issue.kind === "sibling_action_id" || issue.kind === "duplicate_dark_action_id") {
+						errors.push({
+							path: `${path}.fields[${issue.index}].dark_action_id`,
+							message: issue.message,
+						});
+					}
 				}
 			}
 			if (!isRecord(value.submit)) {

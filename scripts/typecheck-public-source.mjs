@@ -39,6 +39,7 @@ const pkgPath = resolve(repoRoot, "packages/core/package.json");
 const RUNTIME_COUPLED = new Set([
 	"./ui", // src/ui.ts -- re-exports Astro <Image>/<PortableText> components
 	"./ui/comments", // src/ui-comments.ts -- re-exports Astro <Comments>/<CommentForm>
+	"./ui/hooks", // src/ui-hooks.ts -- re-exports Astro head/body hooks for the consumer's build
 	"./auth/providers/github-admin", // .tsx -- admin React + @cloudflare/kumo
 	"./auth/providers/google-admin", // .tsx -- admin React + @cloudflare/kumo
 	"./auth/providers/microsoft-admin", // .tsx -- admin React + @cloudflare/kumo

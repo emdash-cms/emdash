@@ -36,6 +36,7 @@ import {
 
 const DEFAULT_WALL_TIME_MS = 30_000;
 import type { PluginManifest } from "emdash";
+import { apiPath, pathSegments } from "emdash/internal/api-path";
 
 import { createBridgeHandler } from "./bridge-handler.js";
 import { generatePluginWrapper, parseRouteTransport, stringifyRouteTransport } from "./wrapper.js";
@@ -313,32 +314,37 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 		if (!this.runner.isHealthy()) {
 			throw new SandboxUnavailableError(this.id, "development sandbox is not running");
 		}
-		return this.withWallTimeLimit(`hook:${hookName}`, async (invocationId) => {
-			const res = await this.runner
-				.dispatchToPlugin(this.id, `http://plugin/hook/${hookName}`, {
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Authorization: `Bearer ${this.runner.invokeAuthToken}`,
-					},
-					body: JSON.stringify({ event, invocationId }),
-				})
-				.catch((error: unknown) => {
-					throw new SandboxUnavailableError(
-						this.id,
-						error instanceof Error ? error.message : "hook transport failed",
-					);
-				});
-			if (!res.ok) {
-				const text = await res.text();
-				throw new Error(`Plugin ${this.id} hook ${hookName} failed: ${text}`);
-			}
-			const result: unknown = await res.json();
-			if (!isRecord(result)) {
-				throw new Error(`Plugin ${this.id} hook ${hookName} returned a non-object response`);
-			}
-			return result.value;
-		});
+		return this.withWallTimeLimit(
+			`hook:${hookName}`,
+			async (invocationId) => {
+				const res = await this.runner
+					.dispatchToPlugin(this.id, String(apiPath`http://plugin/hook/${hookName}`), {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${this.runner.invokeAuthToken}`,
+						},
+						body: JSON.stringify({ event, invocationId }),
+					})
+					.catch((error: unknown) => {
+						throw new SandboxUnavailableError(
+							this.id,
+							error instanceof Error ? error.message : "hook transport failed",
+						);
+					});
+				if (!res.ok) {
+					const text = await res.text();
+					throw new Error(`Plugin ${this.id} hook ${hookName} failed: ${text}`);
+				}
+				const result: unknown = await res.json();
+				if (!isRecord(result)) {
+					throw new Error(`Plugin ${this.id} hook ${hookName} returned a non-object response`);
+				}
+				return result.value;
+			},
+			undefined,
+			hookName,
+		);
 	}
 
 	async invokeRoute(
@@ -355,7 +361,7 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 			async (invocationId) => {
 				const res = await this.runner.dispatchToPlugin(
 					this.id,
-					`http://plugin/route/${routeName}`,
+					String(apiPath`http://plugin/route/${pathSegments(routeName)}`),
 					{
 						method: "POST",
 						headers: {
@@ -388,6 +394,7 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 		operation: string,
 		fn: (invocationId: string) => Promise<T>,
 		options?: SandboxInvocationOptions,
+		hookName?: string,
 	): Promise<T> {
 		const wallTimeMs = this.runner.wallTimeMs;
 		let timer: ReturnType<typeof setTimeout> | undefined;
@@ -396,6 +403,7 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 			this.manifest.id,
 			invocationId,
 			options?.invalidateContentCache,
+			hookName,
 		);
 
 		const timeout = new Promise<never>((_, reject) => {

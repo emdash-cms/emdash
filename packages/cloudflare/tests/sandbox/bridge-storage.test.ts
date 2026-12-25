@@ -105,7 +105,7 @@ describe("PluginBridge storagePutMany", () => {
 	beforeEach(() => {
 		db = new DatabaseSync(":memory:");
 		db.exec(
-			"CREATE TABLE _plugin_storage (plugin_id TEXT NOT NULL, collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, revision TEXT NOT NULL, updated_at TEXT, PRIMARY KEY (plugin_id, collection, id))",
+			"CREATE TABLE _plugin_storage (plugin_id TEXT NOT NULL, collection TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, revision TEXT NOT NULL, created_at TEXT, updated_at TEXT, PRIMARY KEY (plugin_id, collection, id))",
 		);
 		stats = { requests: 0, batchSizes: [] };
 	});

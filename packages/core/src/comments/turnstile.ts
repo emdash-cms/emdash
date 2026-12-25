@@ -11,7 +11,10 @@
  * core doesn't depend on plugin packages).
  */
 
+import { configuredOrigin, createGuardedFetch } from "../egress/host-fetch.js";
+
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const siteverifyFetch = createGuardedFetch(configuredOrigin(SITEVERIFY_URL));
 
 /**
  * Resolve the configured Turnstile secret key, or `""` when Turnstile
@@ -46,7 +49,7 @@ export async function verifyTurnstileToken(
 	}
 
 	try {
-		const res = await fetch(SITEVERIFY_URL, {
+		const res = await siteverifyFetch(SITEVERIFY_URL, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(body),

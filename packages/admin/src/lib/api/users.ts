@@ -5,8 +5,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery } from "../../api-path.js";
 import {
-	API_BASE,
+	API_BASE_PATH,
 	apiFetch,
 	parseApiResponse,
 	throwResponseError,
@@ -70,8 +71,7 @@ export async function fetchUsers(options?: {
 	if (options?.cursor) params.set("cursor", options.cursor);
 	if (options?.limit) params.set("limit", String(options.limit));
 
-	const url = `${API_BASE}/admin/users${params.toString() ? `?${params}` : ""}`;
-	const response = await apiFetch(url);
+	const response = await apiFetch(withQuery(apiPath`${API_BASE_PATH}/admin/users`, params));
 	return parseApiResponse<FindManyResult<UserListItem>>(
 		response,
 		i18n._(msg`Failed to fetch users`),
@@ -82,7 +82,7 @@ export async function fetchUsers(options?: {
  * Fetch a single user with details
  */
 export async function fetchUser(id: string): Promise<UserDetail> {
-	const response = await apiFetch(`${API_BASE}/admin/users/${id}`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/users/${id}`);
 
 	if (!response.ok) {
 		if (response.status === 404) {
@@ -102,7 +102,7 @@ export async function fetchUser(id: string): Promise<UserDetail> {
  * Update a user
  */
 export async function updateUser(id: string, input: UpdateUserInput): Promise<UserDetail> {
-	const response = await apiFetch(`${API_BASE}/admin/users/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/users/${id}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -118,7 +118,7 @@ export async function updateUser(id: string, input: UpdateUserInput): Promise<Us
  * Disable a user
  */
 export async function disableUser(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/users/${id}/disable`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/users/${id}/disable`, {
 		method: "POST",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to disable user`));
@@ -128,7 +128,7 @@ export async function disableUser(id: string): Promise<void> {
  * Send a recovery magic link to a user
  */
 export async function sendRecoveryLink(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/users/${id}/send-recovery`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/users/${id}/send-recovery`, {
 		method: "POST",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to send recovery link`));
@@ -138,7 +138,7 @@ export async function sendRecoveryLink(id: string): Promise<void> {
  * Enable a user
  */
 export async function enableUser(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/users/${id}/enable`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/users/${id}/enable`, {
 		method: "POST",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to enable user`));
@@ -160,7 +160,7 @@ export interface InviteResult {
  * an `inviteUrl` for manual sharing.
  */
 export async function inviteUser(email: string, role?: number): Promise<InviteResult> {
-	const response = await apiFetch(`${API_BASE}/auth/invite`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/invite`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ email, role }),
@@ -186,7 +186,7 @@ export interface InviteVerifyResult {
  */
 export async function validateInviteToken(token: string): Promise<InviteVerifyResult> {
 	const response = await apiFetch(
-		`${API_BASE}/auth/invite/accept?token=${encodeURIComponent(token)}`,
+		withQuery(apiPath`${API_BASE_PATH}/auth/invite/accept`, { token }),
 	);
 
 	if (!response.ok) {
@@ -228,7 +228,7 @@ export interface PasskeyInfo {
  * List all passkeys for the current user
  */
 export async function fetchPasskeys(): Promise<PasskeyInfo[]> {
-	const response = await apiFetch(`${API_BASE}/auth/passkey`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/passkey`);
 	const data = await parseApiResponse<{ items: PasskeyInfo[] }>(
 		response,
 		i18n._(msg`Failed to fetch passkeys`),
@@ -240,7 +240,7 @@ export async function fetchPasskeys(): Promise<PasskeyInfo[]> {
  * Rename a passkey
  */
 export async function renamePasskey(id: string, name: string): Promise<PasskeyInfo> {
-	const response = await apiFetch(`${API_BASE}/auth/passkey/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/passkey/${id}`, {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name }),
@@ -256,7 +256,7 @@ export async function renamePasskey(id: string, name: string): Promise<PasskeyIn
  * Delete a passkey
  */
 export async function deletePasskey(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/auth/passkey/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/passkey/${id}`, {
 		method: "DELETE",
 	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete passkey`));
@@ -291,7 +291,7 @@ export interface UpdateAllowedDomainInput {
  * Fetch all allowed domains
  */
 export async function fetchAllowedDomains(): Promise<AllowedDomain[]> {
-	const response = await apiFetch(`${API_BASE}/admin/allowed-domains`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/allowed-domains`);
 	const data = await parseApiResponse<{ domains: AllowedDomain[] }>(
 		response,
 		i18n._(msg`Failed to fetch allowed domains`),
@@ -303,7 +303,7 @@ export async function fetchAllowedDomains(): Promise<AllowedDomain[]> {
  * Create an allowed domain
  */
 export async function createAllowedDomain(input: CreateAllowedDomainInput): Promise<AllowedDomain> {
-	const response = await apiFetch(`${API_BASE}/admin/allowed-domains`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/allowed-domains`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -322,14 +322,11 @@ export async function updateAllowedDomain(
 	domain: string,
 	input: UpdateAllowedDomainInput,
 ): Promise<AllowedDomain> {
-	const response = await apiFetch(
-		`${API_BASE}/admin/allowed-domains/${encodeURIComponent(domain)}`,
-		{
-			method: "PATCH",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(input),
-		},
-	);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/allowed-domains/${domain}`, {
+		method: "PATCH",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(input),
+	});
 	const data = await parseApiResponse<{ domain: AllowedDomain }>(
 		response,
 		i18n._(msg`Failed to update allowed domain`),
@@ -341,12 +338,9 @@ export async function updateAllowedDomain(
  * Delete an allowed domain
  */
 export async function deleteAllowedDomain(domain: string): Promise<void> {
-	const response = await apiFetch(
-		`${API_BASE}/admin/allowed-domains/${encodeURIComponent(domain)}`,
-		{
-			method: "DELETE",
-		},
-	);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/allowed-domains/${domain}`, {
+		method: "DELETE",
+	});
 	if (!response.ok)
 		await throwResponseError(response, i18n._(msg`Failed to delete allowed domain`));
 }
@@ -367,7 +361,7 @@ export interface SignupVerifyResult {
  * Always returns success to prevent enumeration
  */
 export async function requestSignup(email: string): Promise<{ success: true; message: string }> {
-	const response = await apiFetch(`${API_BASE}/auth/signup/request`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/signup/request`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ email }),
@@ -385,7 +379,7 @@ export async function requestSignup(email: string): Promise<{ success: true; mes
  */
 export async function verifySignupToken(token: string): Promise<SignupVerifyResult> {
 	const response = await apiFetch(
-		`${API_BASE}/auth/signup/verify?token=${encodeURIComponent(token)}`,
+		withQuery(apiPath`${API_BASE_PATH}/auth/signup/verify`, { token }),
 	);
 
 	if (!response.ok) {
@@ -420,7 +414,7 @@ export async function completeSignup(
 	success: true;
 	user: { id: string; email: string; name: string | null; role: number };
 }> {
-	const response = await apiFetch(`${API_BASE}/auth/signup/complete`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/auth/signup/complete`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ token, credential, name }),

@@ -8,6 +8,7 @@ import {
 	registerContentAttributionTests,
 	seedContentAttribution,
 } from "../../utils/plugin-content-attribution.js";
+import { createSandboxTestRuntime } from "../../utils/sandbox-runtime.js";
 import {
 	type DialectTestContext,
 	describeEachDialect,
@@ -23,6 +24,7 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 	beforeEach(async () => {
 		ctx = await setupForDialect(dialect);
 		fixture = await seedContentAttribution(ctx.db);
+		const { contentCreate, contentActions } = createSandboxTestRuntime(ctx.db);
 		const handler = createBridgeHandler({
 			pluginId: "attribution-plugin",
 			version: "1.0.0",
@@ -31,6 +33,8 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 			storageCollections: [],
 			db: ctx.db,
 			emailSend: () => null,
+			contentCreate,
+			contentActions: () => contentActions,
 		});
 
 		async function invoke<T>(method: string, body: Record<string, unknown>): Promise<T> {
@@ -41,8 +45,14 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 					body: JSON.stringify({ collection: ATTRIBUTION_COLLECTION, ...body }),
 				}),
 			);
-			const envelope = (await response.json()) as { result: T; error?: string };
-			if (envelope.error) throw new Error(envelope.error);
+			const envelope = (await response.json()) as {
+				result: T;
+				error?: string | { code: string; message: string };
+			};
+			if (typeof envelope.error === "string") throw new Error(envelope.error);
+			if (envelope.error) {
+				throw Object.assign(new Error(envelope.error.message), { code: envelope.error.code });
+			}
 			return envelope.result;
 		}
 
@@ -51,7 +61,6 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 			update: (id, data) => invoke("update", { id, data }),
 			get: (id) => invoke("get", { id }),
 			list: () => invoke("list", {}),
-			createMany: (items) => invoke("createMany", { items }),
 		};
 	});
 
@@ -59,5 +68,5 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 		await teardownForDialect(ctx);
 	});
 
-	registerContentAttributionTests(() => ({ fixture, access }), true);
+	registerContentAttributionTests(() => ({ fixture, access }));
 });

@@ -161,7 +161,7 @@ A 409 does not always mean the item changed. If someone has the entry open in th
  ERROR  Ada is holding this entry
 ```
 
-The CLI prints only the error message, not the HTTP status or error code. REST API consumers can distinguish this refusal by its `ENTRY_LOCKED` code. Re-reading does not clear it: the item has not changed, so a fresh `_rev` produces the same refusal. Either wait, or pass `--override-lock` to write anyway. An editor releases the lock when they close the entry, and a lock left behind by a crashed tab lapses seven minutes after their last heartbeat.
+The CLI prints only the error message, not the HTTP status or error code. REST API consumers can distinguish this refusal by its `ENTRY_LOCKED` code. Re-reading does not clear it: the item has not changed, so a fresh `_rev` produces the same refusal. Tell the user who holds the lock and wait. Pass `--override-lock` only when the user asks you to write anyway. An editor releases the lock when they close the entry, and a lock left behind by a crashed tab lapses seven minutes after their last heartbeat.
 
 Overriding does not take the lock. The editor keeps it and their next save is rejected as a version conflict, so wait unless you know they have gone.
 

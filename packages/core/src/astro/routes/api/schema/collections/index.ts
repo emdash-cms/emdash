@@ -9,7 +9,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleSchemaCollectionList, handleSchemaCollectionCreate } from "#api/index.js";
+import { handleSchemaCollectionList, handleSchemaCollectionCreate } from "#api/handlers/schema.js";
 import { parseBody, isParseError } from "#api/parse.js";
 import { createCollectionBody } from "#api/schemas.js";
 import type { CreateCollectionInput } from "#schema/types.js";

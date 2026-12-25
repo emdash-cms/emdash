@@ -139,6 +139,8 @@ function isIconComponent(value: unknown): value is React.ComponentType<{ classNa
 	);
 }
 
+const NON_ICON_EXPORTS = new Set(["SSRBase"]);
+
 /**
  * Resolve a declared icon name while keeping uncommon Phosphor icons
  * code-split. Missing or unknown names render `fallback`.
@@ -154,6 +156,9 @@ export function resolveNavIcon(
 		return PLUGIN_NAV_ICON_MAP[name]!;
 	}
 	const componentName = toPhosphorIconName(name);
+	if (NON_ICON_EXPORTS.has(componentName)) {
+		return fallback;
+	}
 	let perFallback = lazyIconCache.get(fallback);
 	if (!perFallback) {
 		perFallback = new Map();
@@ -162,8 +167,10 @@ export function resolveNavIcon(
 	let icon = perFallback.get(componentName);
 	if (!icon) {
 		icon = React.lazy(async () => {
-			const mod = await import("@phosphor-icons/react");
-			const candidate: unknown = (mod as Record<string, unknown>)[componentName];
+			const mod = await import("@phosphor-icons/react/ssr");
+			const candidate: unknown = Object.hasOwn(mod, componentName)
+				? (mod as Record<string, unknown>)[componentName]
+				: undefined;
 			return { default: isIconComponent(candidate) ? candidate : fallback };
 		});
 		perFallback.set(componentName, icon);

@@ -62,7 +62,7 @@ import {
 	type VerificationFailureReason,
 	type VerifiedPdsRecord,
 } from "./pds-verify.js";
-import { boundFetch, isPlainObject, parseSignatureMetadataCid } from "./utils.js";
+import { isPlainObject, parseSignatureMetadataCid, publicFetch } from "./utils.js";
 
 /**
  * Deps the consumer needs at runtime. Constructed once per `processBatch` call
@@ -71,7 +71,7 @@ import { boundFetch, isPlainObject, parseSignatureMetadataCid } from "./utils.js
 export interface ConsumerDeps {
 	db: D1Database;
 	resolver: Pick<DidResolver, "resolve" | "resolveFresh">;
-	fetch?: typeof fetch;
+	fetch?: typeof globalThis.fetch;
 	now?: () => Date;
 	/**
 	 * Optional override for the PDS-verification step. Used by tests to inject
@@ -86,7 +86,7 @@ export interface ConsumerDeps {
 		collection: string;
 		rkey: string;
 		publicKey: import("@atcute/crypto").PublicKey;
-		fetch?: typeof fetch;
+		fetch?: typeof globalThis.fetch;
 	}) => Promise<VerifiedPdsRecord>;
 }
 
@@ -1276,11 +1276,8 @@ function createProductionDeps(env: Env): ConsumerDeps {
 	return {
 		db: env.DB,
 		resolver: createProductionDidResolver(env),
-		// PDS verify uses this fetch for the CAR fetch. workerd's `fetch`
-		// rejects calls made through a stored reference, so we hand off
-		// the bound wrapper rather than letting `pds-verify.ts` fall
-		// back to bare global `fetch`.
-		fetch: boundFetch,
+		// PDS verify uses this fetch for the CAR fetch.
+		fetch: publicFetch,
 	};
 }
 

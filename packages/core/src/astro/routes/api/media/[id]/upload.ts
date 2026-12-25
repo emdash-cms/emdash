@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import type { Storage } from "emdash";
 
 import { requireOwnerPerm, requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
@@ -7,6 +6,8 @@ import { MediaRepository } from "#db/repositories/media.js";
 import { normalizeMime } from "#media/mime.js";
 import { createUploadAttemptKey, removeUploadAttempt } from "#media/upload-attempts.js";
 import { computeContentHash, MAX_CONTENT_HASH_BYTES } from "#utils/hash.js";
+
+import type { Storage } from "../../../../../storage/types.js";
 
 export const prerender = false;
 

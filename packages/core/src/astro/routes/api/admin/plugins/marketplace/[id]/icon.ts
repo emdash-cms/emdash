@@ -12,6 +12,7 @@ import type { APIRoute } from "astro";
 import { requirePerm } from "#api/authorize.js";
 import { apiError } from "#api/error.js";
 import { fetchWithinOrigin, MarketplaceError, proxiedImageResponse } from "#plugins/marketplace.js";
+import { tryPath, upstreamPath } from "#utils/api-path.js";
 
 export const prerender = false;
 
@@ -32,7 +33,9 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
 	}
 
 	const width = url.searchParams.get("w");
-	const target = new URL(`/api/v1/plugins/${encodeURIComponent(id)}/icon`, marketplaceUrl);
+	const path = tryPath(() => upstreamPath`/api/v1/plugins/${id}/icon`);
+	if (!path) return apiError("NOT_FOUND", "Icon not found", 404);
+	const target = new URL(path, marketplaceUrl);
 	if (width) target.searchParams.set("w", width);
 
 	try {

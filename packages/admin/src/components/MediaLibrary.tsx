@@ -221,7 +221,8 @@ export function MediaLibrary({
 	onMoveMedia,
 }: MediaLibraryProps) {
 	const { t } = useLingui();
-	const currentUser = useCurrentUser().data;
+	const currentUserQuery = useCurrentUser();
+	const currentUser = currentUserQuery.data;
 	const isAdmin = (currentUser?.role ?? 0) >= 50;
 	const [activeProvider, setActiveProvider] = React.useState<string>("local");
 	const activationQuery = useQuery({
@@ -249,6 +250,19 @@ export function MediaLibrary({
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
 	});
+	const [setupDiscovered, setSetupDiscovered] = React.useState(false);
+	const setupLoading =
+		!setupDiscovered &&
+		activeProvider === "local" &&
+		(currentUserQuery.isPending ||
+			(isAdmin &&
+				(activationQuery.isPending ||
+					activationQuery.isFetching ||
+					(setupStatus?.state === "active" &&
+						(progressQuery.isPending || progressQuery.isFetching)))));
+	React.useEffect(() => {
+		if (!setupLoading) setSetupDiscovered(true);
+	}, [setupLoading]);
 	const setupProgress = progressQuery.data;
 	const setupIncomplete =
 		setupStatus &&
@@ -773,7 +787,9 @@ export function MediaLibrary({
 					: "space-y-4"
 			}
 			data-media-library
-			aria-busy={currentLoading || foldersPending || moveMutation.isPending || undefined}
+			aria-busy={
+				setupLoading || currentLoading || foldersPending || moveMutation.isPending || undefined
+			}
 			onClickCapture={handleRootClickCapture}
 		>
 			<Toasty toastManager={toastManager}>{null}</Toasty>
@@ -854,7 +870,7 @@ export function MediaLibrary({
 			) : null}
 
 			{/* Provider tabs (only when an external provider is configured) */}
-			{providerTabs.length > 1 && (
+			{!setupLoading && providerTabs.length > 1 && (
 				<Tabs
 					variant="underline"
 					value={activeProvider}
@@ -886,7 +902,7 @@ export function MediaLibrary({
 
 			{/* Toolbar: search + type filter (start) · view toggle (end).
 			    Local library search/filter is handled server-side. */}
-			{showToolbar && (
+			{!setupLoading && showToolbar && (
 				<TableToolbar
 					className="flex-row flex-nowrap gap-2"
 					trailing={
@@ -954,7 +970,7 @@ export function MediaLibrary({
 				</TableToolbar>
 			)}
 
-			{activeProvider === "local" && (
+			{!setupLoading && activeProvider === "local" && (
 				<span aria-live="polite" aria-atomic="true" className="sr-only">
 					{!hasFolderSurface || foldersError
 						? ""
@@ -967,7 +983,7 @@ export function MediaLibrary({
 				</span>
 			)}
 
-			{hasFolderSurface && !foldersPending && viewMode === "grid" && (
+			{!setupLoading && hasFolderSurface && !foldersPending && viewMode === "grid" && (
 				<section
 					aria-labelledby="media-folders-heading"
 					aria-busy={Boolean(foldersLoading || foldersStale || isLoadingMoreFolders) || undefined}
@@ -1025,10 +1041,11 @@ export function MediaLibrary({
 			)}
 
 			{/* Content */}
-			{(currentLoading && currentItems.length === 0 && currentProviderItems.length === 0) ||
+			{setupLoading ||
+			(currentLoading && currentItems.length === 0 && currentProviderItems.length === 0) ||
 			foldersPending ? (
 				<div className="flex items-center justify-center py-12">
-					<Loader />
+					<Loader aria-label={t`Loading media`} />
 				</div>
 			) : activeProvider === "local" && currentItems.length === 0 && !folderResultsMayFillView ? (
 				hasActiveQuery ? (
@@ -1259,7 +1276,7 @@ export function MediaLibrary({
 				</DataTable>
 			)}
 
-			{activeProvider === "local" && pagination && pagination.totalCount > 0 && (
+			{!setupLoading && activeProvider === "local" && pagination && pagination.totalCount > 0 && (
 				<ListPaginationFooter
 					pagination={pagination}
 					pageSizes={MEDIA_BROWSER_PAGE_SIZES}
@@ -1267,7 +1284,7 @@ export function MediaLibrary({
 				/>
 			)}
 
-			{activeProvider === "local" && !pagination && hasMore && onLoadMore && (
+			{!setupLoading && activeProvider === "local" && !pagination && hasMore && onLoadMore && (
 				<div className="flex justify-center">
 					<Button variant="outline" onClick={onLoadMore} disabled={isLoading}>
 						{isLoading ? t`Loading...` : t`Load More`}

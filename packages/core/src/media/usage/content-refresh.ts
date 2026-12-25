@@ -273,6 +273,8 @@ export interface ContentMediaUsageWorkRefreshInput {
 
 export interface ContentMediaUsageWorkBatchOptions {
 	shouldContinue?: () => boolean;
+	/** The caller already holds the collection lock for every item's collection. */
+	collectionLocked?: boolean;
 }
 
 export async function refreshContentMediaUsageForWorkBatch(
@@ -301,7 +303,7 @@ export async function refreshContentMediaUsageForWorkBatch(
 		validateIdentifier(first.collectionSlug, "collection slug");
 		if (!first.collectionId)
 			throw new Error("Durable media usage work requires a collection identity");
-		await withContentUsageCollectionLock(first.collectionSlug, async () => {
+		const refreshCollection = async () => {
 			const fieldDiscovery = await loadContentMediaUsageFields(
 				db,
 				first.collectionSlug,
@@ -465,7 +467,10 @@ export async function refreshContentMediaUsageForWorkBatch(
 				);
 				results.set(key, result);
 			}
-		});
+		};
+		await (options.collectionLocked
+			? refreshCollection()
+			: withContentUsageCollectionLock(first.collectionSlug, refreshCollection));
 	}
 	return results;
 }

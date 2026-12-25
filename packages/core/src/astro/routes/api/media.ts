@@ -15,6 +15,7 @@ import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
 import { GLOBAL_UPLOAD_ALLOWLIST, resolveFieldAllowlist } from "#api/handlers/media-allowlist.js";
 import { handleMediaUsageSummaries } from "#api/handlers/media-usage.js";
 import { isParseError, parseQuery } from "#api/parse.js";
+import { BodyTooLargeError, multipartBudget, readRequestFormData } from "#api/request-body.js";
 import {
 	DEFAULT_MAX_UPLOAD_SIZE,
 	formatFileSize,
@@ -28,7 +29,6 @@ import { MediaRepository } from "#db/repositories/media.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import { matchesMimeAllowlist, resolveUploadMimeType } from "#media/mime.js";
 import { computeContentHash } from "#utils/hash.js";
-import { BodyTooLargeError, readFormDataWithLimit } from "#utils/read-limited.js";
 
 import type { MediaItem } from "../../types.js";
 
@@ -139,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
 		}
 
-		const formData = await readFormDataWithLimit(request, maxUploadSize);
+		const formData = await readRequestFormData(request, multipartBudget(maxUploadSize));
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -278,24 +278,27 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		});
 
 		// Create media record
-		const result = await emdash.handleMediaCreate({
-			filename,
-			mimeType,
-			size: file.size,
-			alt: metadataResult.data.alt,
-			caption: metadataResult.data.caption,
-			// Client dimensions win over server header dimensions: the browser's
-			// naturalWidth/Height apply EXIF orientation, while image-size reports
-			// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
-			width: width ?? enriched.width,
-			height: height ?? enriched.height,
-			storageKey,
-			contentHash,
-			blurhash: enriched.blurhash,
-			dominantColor: enriched.dominantColor,
-			authorId: user?.id,
-			folderId,
-		});
+		const result = await emdash.handleMediaCreate(
+			{
+				filename,
+				mimeType,
+				size: file.size,
+				alt: metadataResult.data.alt,
+				caption: metadataResult.data.caption,
+				// Client dimensions win over server header dimensions: the browser's
+				// naturalWidth/Height apply EXIF orientation, while image-size reports
+				// raw (pre-orientation) header dims — swapped for 90°/270° JPEGs.
+				width: width ?? enriched.width,
+				height: height ?? enriched.height,
+				storageKey,
+				contentHash,
+				blurhash: enriched.blurhash,
+				dominantColor: enriched.dominantColor,
+				authorId: user?.id,
+				folderId,
+			},
+			user ? { id: user.id, role: user.role, source: "api" } : undefined,
+		);
 
 		if (!result.success) {
 			// Clean up the uploaded file on failure

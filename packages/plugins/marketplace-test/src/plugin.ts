@@ -540,6 +540,7 @@ const plugin: SandboxedPlugin = {
 								},
 							},
 							{ type: "code", code: "export default 'sandbox';", language: "ts" },
+							{ type: "code", code: "A".repeat(60), language: "bash" },
 							{ type: "meter", label: "Authority", value: 100, custom_value: "maximal" },
 							{
 								type: "banner",

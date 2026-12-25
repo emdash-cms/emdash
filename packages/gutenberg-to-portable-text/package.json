@@ -1,6 +1,6 @@
 {
   "name": "@emdash-cms/gutenberg-to-portable-text",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Convert WordPress Gutenberg blocks to Portable Text",
   "type": "module",
   "main": "dist/index.mjs",
@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@wordpress/block-serialization-default-parser": "^5.13.0",
-    "parse5": "^7.2.1"
+    "parse5": "^8.1.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

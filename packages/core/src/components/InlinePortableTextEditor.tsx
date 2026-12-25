@@ -28,6 +28,7 @@ import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import { exitSuggestion } from "@tiptap/suggestion";
 import * as React from "react";
 
+import { apiPath } from "../utils/api-path.js";
 import { InlineBubbleMenu } from "./inline-bubble-menu.js";
 import { INLINE_EDITOR_UI_STYLES, useInlineUiRoot } from "./inline-editor-ui.js";
 import {
@@ -241,16 +242,13 @@ export function InlinePortableTextEditor({
 			document.dispatchEvent(new CustomEvent("emdash:save-pending", { detail: { done } }));
 			try {
 				const blocks = getBlocks();
-				const res = await fetch(
-					`/_emdash/api/content/${encodeURIComponent(collection)}/${encodeURIComponent(entryId)}`,
-					{
-						method: "PUT",
-						credentials: "same-origin",
-						headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
-						body: JSON.stringify({ data: { [field]: blocks }, skipRevision: true }),
-						keepalive: options?.keepalive ?? false,
-					},
-				);
+				const res = await fetch(String(apiPath`/_emdash/api/content/${collection}/${entryId}`), {
+					method: "PUT",
+					credentials: "same-origin",
+					headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
+					body: JSON.stringify({ data: { [field]: blocks }, skipRevision: true }),
+					keepalive: options?.keepalive ?? false,
+				});
 
 				if (res.ok) {
 					setSaveError(null);

@@ -2,6 +2,8 @@ import { request as requestHttps } from "node:https";
 
 import type { AstroIntegrationLogger } from "astro";
 
+import { configuredOrigin, hostFetch } from "../../egress/host-fetch.js";
+
 const DEFAULT_INTERVAL_MS = 60_000;
 
 interface DevServer {
@@ -11,11 +13,11 @@ interface DevServer {
 
 interface SchedulerOptions {
 	intervalMs?: number;
-	fetch?: typeof fetch;
+	fetch?: typeof globalThis.fetch;
 }
 
 function postMaintenance(url: URL): Promise<{ ok: boolean; status: number }> {
-	if (url.protocol !== "https:") return fetch(url, { method: "POST" });
+	if (url.protocol !== "https:") return hostFetch(url, configuredOrigin(url), { method: "POST" });
 	// Dev servers commonly run on self-signed or host-mismatch certificates
 	// that Node would reject by default. This request stays inside the local
 	// dev server and the route is dev-only, so accept the certificate to keep

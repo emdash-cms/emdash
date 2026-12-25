@@ -11,7 +11,6 @@
 import * as path from "node:path";
 
 import type { APIRoute } from "astro";
-import { MediaRepository, computeContentHash } from "emdash";
 import mime from "mime/lite";
 import { ulid } from "ulidx";
 
@@ -19,9 +18,11 @@ import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpMediaImportBody, DEFAULT_MAX_UPLOAD_SIZE } from "#api/schemas.js";
+import { MediaRepository } from "#db/repositories/media.js";
 import { validateExternalUrl, ssrfSafeFetch, SsrfError } from "#import/ssrf.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import type { EmDashHandlers } from "#types";
+import { computeContentHash } from "#utils/hash.js";
 import { BodyTooLargeError, readBodyWithLimit } from "#utils/read-limited.js";
 
 import type { AttachmentInfo } from "./analyze.js";

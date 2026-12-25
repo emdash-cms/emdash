@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleOrphanedTableRegister } from "#api/index.js";
+import { handleOrphanedTableRegister } from "#api/handlers/schema.js";
 import { parseOptionalBody, isParseError } from "#api/parse.js";
 import { orphanRegisterBody } from "#api/schemas.js";
 

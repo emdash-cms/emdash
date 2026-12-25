@@ -54,5 +54,5 @@ export function getPageRuntime(locals: Record<string, unknown>): EmDashPageRunti
 	return undefined;
 }
 
-// Astro render components are exported from "emdash/ui":
-//   import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui";
+// Astro page hooks are exported from "emdash/ui/hooks":
+//   import { EmDashHead, EmDashBodyStart, EmDashBodyEnd } from "emdash/ui/hooks";

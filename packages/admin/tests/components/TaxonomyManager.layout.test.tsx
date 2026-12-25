@@ -16,7 +16,8 @@ vi.mock("../../src/lib/api/client.js", async () => {
 	const actual = await vi.importActual("../../src/lib/api/client.js");
 	return {
 		...actual,
-		apiFetch: vi.fn(async (url: string) => {
+		apiFetch: vi.fn(async (path: unknown) => {
+			const url = String(path);
 			const data = url.includes("/terms")
 				? { terms }
 				: {

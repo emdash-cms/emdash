@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleSchemaCollectionReorder } from "#api/index.js";
+import { handleSchemaCollectionReorder } from "#api/handlers/schema.js";
 import { parseBody, isParseError } from "#api/parse.js";
 import { collectionReorderBody } from "#api/schemas.js";
 

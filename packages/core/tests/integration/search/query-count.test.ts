@@ -251,6 +251,29 @@ describe("search query counts", () => {
 		expect(result.items[0]?.snippet).toContain("<mark>Farrier</mark>");
 	});
 
+	it("loads each collection's physical field order independently of schema order", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "notes", label: "Notes", supports: ["search"] });
+		for (const slug of ["body", "summary"]) {
+			await registry.createField("notes", {
+				slug,
+				label: slug,
+				type: "text",
+				searchable: true,
+			});
+		}
+		await fts.enableSearch("notes");
+		await fts.rebuildIndex("notes", ["summary", "body"]);
+		await fts.rebuildIndex("articles", ["title", "body"]);
+
+		const executeQuery = vi.spyOn(db.getExecutor(), "executeQuery");
+		const metadata = await fts.getSearchMetadata(["articles", "notes"]);
+		expect(executeQuery).toHaveBeenCalledTimes(1);
+		expect(metadata.size).toBe(2);
+		expect(metadata.get("articles")?.searchableFields).toEqual(["title", "body"]);
+		expect(metadata.get("notes")?.searchableFields).toEqual(["summary", "body"]);
+	});
+
 	it("does not retain metadata across search enablement changes", async () => {
 		const executeQuery = vi.spyOn(db.getExecutor(), "executeQuery");
 

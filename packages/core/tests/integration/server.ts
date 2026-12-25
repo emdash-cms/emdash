@@ -78,16 +78,21 @@ export interface TestServerContext {
 // ---------------------------------------------------------------------------
 
 /**
- * EmDash requires Node.js >= 22.16.0. Call from a `beforeAll` to fail the
- * suite immediately when the environment is misconfigured rather than
+ * The monorepo's Astro 7.5+ toolchain requires Node.js >= 22.23.4 on Node 22
+ * (Node 24+ bypasses Astro's Node 22 floor check). Call from a `beforeAll` to
+ * fail the suite immediately when the environment is misconfigured rather than
  * silently skipping.
  */
 export function assertNodeVersion(): void {
-	const [major, minor] = process.versions.node.split(".").map(Number) as [number, number];
-	const ok = major! > 22 || (major === 22 && minor! >= 16);
+	const [major, minor, patch] = process.versions.node.split(".").map(Number) as [
+		number,
+		number,
+		number,
+	];
+	const ok = major! > 22 || (major === 22 && (minor! > 23 || (minor === 23 && (patch ?? 0) >= 4)));
 	if (!ok) {
 		throw new Error(
-			`Integration tests require Node.js >= 22.16.0 (running ${process.versions.node}). ` +
+			`Integration tests require Node.js >= 22.23.4 (running ${process.versions.node}). ` +
 				`Update your Node version instead of skipping tests.`,
 		);
 	}

@@ -80,6 +80,7 @@ export function parseHeadersFromArgv(): string[] {
 	const argv = process.argv;
 	for (let i = 0; i < argv.length; i++) {
 		const arg = argv[i];
+		if (arg === undefined || arg === "--") break;
 		if (arg === "--header" || arg === "-H") {
 			const next = argv[i + 1];
 			if (next && !next.startsWith("-")) {

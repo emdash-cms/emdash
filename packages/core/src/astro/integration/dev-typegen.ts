@@ -1,5 +1,6 @@
 import type { AstroIntegrationLogger } from "astro";
 
+import { configuredOrigin, hostFetch } from "../../egress/host-fetch.js";
 import { DEV_TYPEGEN_REFRESH_EVENT, DEV_TYPEGEN_REFRESH_GLOBAL } from "../dev-typegen.js";
 
 interface DevServerEnvironments {
@@ -66,7 +67,7 @@ async function writeDevTypes(port: number, logger: AstroIntegrationLogger): Prom
 		const { resolve } = await import("node:path");
 		const outputPath = resolve(process.cwd(), "emdash-env.d.ts");
 
-		const response = await fetch(typegenUrl, {
+		const response = await hostFetch(typegenUrl, configuredOrigin(typegenUrl), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 		});

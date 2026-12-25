@@ -32,7 +32,10 @@ const { BUILD_TIME, MOCK_RUNTIME } = vi.hoisted(() => {
 	};
 });
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: BUILD_TIME, devServer: true }), {
+vi.mock("virtual:emdash/build", () => ({ devServer: true }), {
+	virtual: true,
+});
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: BUILD_TIME }), {
 	virtual: true,
 });
 vi.mock(
@@ -125,7 +128,7 @@ function anonymousPublicPageContext(cache: TestCache) {
 	return {
 		request: new Request("https://example.com/posts/hello"),
 		url: new URL("https://example.com/posts/hello"),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {} as Record<string, unknown>,
 		redirect: vi.fn(),
 		isPrerendered: false,
@@ -244,6 +247,7 @@ describe("astro middleware route cache sharing", () => {
 		context.cookies = {
 			get: vi.fn((name: string) => (name === "astro-session" ? { value: "s1" } : undefined)),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const locals = context.locals as Record<string, unknown>;
 		const renderPage = pageSetting(cache, { tags: ["posts"] });

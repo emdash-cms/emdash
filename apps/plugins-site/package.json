@@ -9,7 +9,7 @@
 		"prebuild": "pnpm --filter '@emdash-cms/plugins-site^...' build",
 		"build": "astro build",
 		"preview": "astro preview",
-		"deploy": "pnpm build && wrangler deploy",
+		"deploy": "pnpm build && cf deploy --prebuilt",
 		"typecheck": "astro check",
 		"test": "vitest run"
 	},
@@ -28,6 +28,7 @@
 	"devDependencies": {
 		"@astrojs/check": "catalog:",
 		"@types/sanitize-html": "^2.16.0",
+		"cf": "catalog:",
 		"vitest": "catalog:",
 		"wrangler": "catalog:"
 	}

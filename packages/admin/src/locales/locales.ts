@@ -131,7 +131,7 @@ export const LOCALES: LocaleDefinition[] = [
 	{
 		code: "fi",
 		label: "Suomi",
-		enabled: false,
+		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/fi").then((m) => m.fi),
 	},
 	// French

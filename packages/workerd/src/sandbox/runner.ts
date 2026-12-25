@@ -48,6 +48,7 @@ import {
 	getSandboxRouteErrorEnvelope,
 	SandboxUnavailableError,
 } from "emdash";
+import { apiPath, pathSegments } from "emdash/internal/api-path";
 
 import { createBackingServiceHandler } from "./backing-service.js";
 import type { BackingServiceHandler } from "./backing-service.js";
@@ -1369,33 +1370,38 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 	 */
 	async invokeHook(hookName: string, event: unknown): Promise<unknown> {
 		await this.ensureReady();
-		return this.withWallTimeLimit(`hook:${hookName}`, async (invocationId) => {
-			const res = await fetch(
-				`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Authorization: `Bearer ${this.runner.invokeAuthToken}`,
+		return this.withWallTimeLimit(
+			`hook:${hookName}`,
+			async (invocationId) => {
+				const res = await fetch(
+					String(apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`),
+					{
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+							Authorization: `Bearer ${this.runner.invokeAuthToken}`,
+						},
+						body: JSON.stringify({ event, invocationId }),
 					},
-					body: JSON.stringify({ event, invocationId }),
-				},
-			).catch((error: unknown) => {
-				throw new SandboxUnavailableError(
-					this.id,
-					error instanceof Error ? error.message : "hook transport failed",
-				);
-			});
-			if (!res.ok) {
-				const text = await res.text();
-				throw new Error(`Plugin ${this.id} hook ${hookName} failed: ${text}`);
-			}
-			const hookResult: unknown = await res.json();
-			if (!isRecord(hookResult)) {
-				throw new Error(`Plugin ${this.id} hook ${hookName} returned a non-object response`);
-			}
-			return hookResult.value;
-		});
+				).catch((error: unknown) => {
+					throw new SandboxUnavailableError(
+						this.id,
+						error instanceof Error ? error.message : "hook transport failed",
+					);
+				});
+				if (!res.ok) {
+					const text = await res.text();
+					throw new Error(`Plugin ${this.id} hook ${hookName} failed: ${text}`);
+				}
+				const hookResult: unknown = await res.json();
+				if (!isRecord(hookResult)) {
+					throw new Error(`Plugin ${this.id} hook ${hookName} returned a non-object response`);
+				}
+				return hookResult.value;
+			},
+			undefined,
+			hookName,
+		);
 	}
 
 	/**
@@ -1412,7 +1418,9 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 			`route:${routeName}`,
 			async (invocationId) => {
 				const res = await fetch(
-					`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${routeName}`,
+					String(
+						apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${pathSegments(routeName)}`,
+					),
 					{
 						method: "POST",
 						headers: {
@@ -1464,6 +1472,7 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 		operation: string,
 		fn: (invocationId: string) => Promise<T>,
 		options?: SandboxInvocationOptions,
+		hookName?: string,
 	): Promise<T> {
 		const wallTimeMs = this.limits.wallTimeMs;
 		const epoch = this.runner.currentEpoch;
@@ -1473,6 +1482,7 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 			this.manifest.id,
 			invocationId,
 			options?.invalidateContentCache,
+			hookName,
 		);
 
 		const timeout = new Promise<never>((_, reject) => {

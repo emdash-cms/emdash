@@ -168,7 +168,12 @@ import {
 	sectionsListQuery,
 	updateSectionBody,
 } from "../schemas/sections.js";
-import { settingsUpdateBody, siteSettingsSchema } from "../schemas/settings.js";
+import {
+	cacheInvalidateBody,
+	cacheInvalidateResponseSchema,
+	settingsUpdateBody,
+	siteSettingsSchema,
+} from "../schemas/settings.js";
 import {
 	createTermBody,
 	reorderTermsBody,
@@ -2872,6 +2877,27 @@ const settingsPaths = {
 			},
 		},
 	},
+	"/_emdash/api/settings/cache/invalidate": {
+		post: {
+			operationId: "invalidateCache",
+			summary: "Invalidate cached pages and object cache",
+			description:
+				"Requires the `settings:manage` permission (Admin). API tokens need `settings:manage`, plus `content:read` when the request includes at least one entry target. For `all: true`, token responses include database-derived collection tags only with `schema:read` and menu, taxonomy, and widget area tags only with `content:read`.",
+			tags: ["Settings"],
+			requestBody: {
+				required: true,
+				content: { [JSON_CONTENT]: { schema: cacheInvalidateBody } },
+			},
+			responses: {
+				"200": {
+					description: "Cache invalidation result",
+					content: { [JSON_CONTENT]: { schema: successEnvelope(cacheInvalidateResponseSchema) } },
+				},
+				...authErrors,
+				...standardErrors(400, 404, 413, 500),
+			},
+		},
+	},
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -3974,8 +4000,9 @@ export function generateOpenApiDocument(
 				session: {
 					type: "apiKey",
 					in: "cookie",
-					name: "emdash_session",
-					description: "Session cookie set by the auth endpoints",
+					name: "__Host-astro-session",
+					description:
+						"Astro session cookie set by the auth endpoints. Named `astro-session` under `astro dev`, or by the site's `session.cookie` setting.",
 				},
 				bearer: {
 					type: "http",

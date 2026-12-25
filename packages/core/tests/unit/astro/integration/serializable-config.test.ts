@@ -7,6 +7,10 @@ describe("buildSerializableConfig", () => {
 		expect(buildSerializableConfig({ updateCheck: false }).updateCheck).toBe(false);
 	});
 
+	it("passes the generator opt-out to the runtime config", () => {
+		expect(buildSerializableConfig({ generator: false }).generator).toBe(false);
+	});
+
 	it("passes the 404 log opt-out to the runtime config", () => {
 		expect(buildSerializableConfig({ notFoundLog: false }).notFoundLog).toBe(false);
 	});

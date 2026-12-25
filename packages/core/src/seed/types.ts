@@ -486,4 +486,6 @@ export interface SeedMediaReference {
 		/** Default caption stored on the library media record */
 		libraryCaption?: string | null;
 	};
+	/** Image shown in a dark color scheme, resolved the same way as the primary */
+	darkVariant?: SeedMediaReference;
 }

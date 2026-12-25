@@ -4,6 +4,7 @@ import { SignOut, Shield, Gear, ArrowSquareOut, EyeSlash } from "@phosphor-icons
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { apiFetch } from "../lib/api/client";
 import { useCurrentUser } from "../lib/api/current-user";
 import { AdminBreadcrumbs } from "./AdminBreadcrumbs.js";
@@ -23,15 +24,11 @@ async function handleLogout() {
 	} catch {
 		// ignore — flag is best-effort
 	}
-	const res = await apiFetch("/_emdash/api/auth/logout?redirect=/_emdash/admin/login", {
+	await apiFetch(apiPath`/_emdash/api/auth/logout`, {
 		method: "POST",
 		credentials: "same-origin",
 	});
-	if (res.redirected) {
-		window.location.href = res.url;
-	} else {
-		window.location.href = "/_emdash/admin/login";
-	}
+	window.location.href = "/_emdash/admin/login";
 }
 
 /**

@@ -869,6 +869,7 @@ export class MediaUsageRepository {
 			)
 		`.execute(this.db);
 
+		let publicationSucceeded = false;
 		try {
 			await this.insertBatchOccurrences(occurrenceRows);
 			const tableName = `ec_${collectionSlug}`;
@@ -938,19 +939,23 @@ export class MediaUsageRepository {
 				`.execute(this.db);
 				for (const row of result.rows) inserted.add(row.source_key);
 			}
+			publicationSucceeded = true;
 			return inserted;
 		} finally {
 			await sql`
 				WITH input AS (${leases})
 				DELETE FROM _emdash_media_usage_generation_writes AS writer
-				WHERE EXISTS (
-					SELECT 1
-					FROM input
-					WHERE input.source_key = writer.source_key
-						AND input.generation = writer.generation
-						AND input.lease_token = writer.lease_token
+				WHERE (writer.lease_token, writer.source_key, writer.generation) IN (
+					SELECT lease_token, source_key, generation FROM input
 				)
-			`.execute(this.db);
+			`
+				.execute(this.db)
+				.catch((error: unknown) => {
+					// PostgreSQL cleanup also fails after a statement aborts the transaction.
+					// Keep the publication error when it is already propagating.
+					if (publicationSucceeded) throw error;
+					console.error("[media-usage] Failed to release generation write leases:", error);
+				});
 		}
 	}
 
@@ -1053,6 +1058,7 @@ export class MediaUsageRepository {
 			)
 		`.execute(this.db);
 
+		let publicationSucceeded = false;
 		try {
 			await this.insertBatchOccurrences(occurrenceRows);
 			const tableName = `ec_${collectionSlug}`;
@@ -1141,19 +1147,23 @@ export class MediaUsageRepository {
 				`.execute(this.db);
 				for (const row of result.rows) replaced.add(row.source_key);
 			}
+			publicationSucceeded = true;
 			return replaced;
 		} finally {
 			await sql`
 				WITH input AS (${leases})
 				DELETE FROM _emdash_media_usage_generation_writes AS writer
-				WHERE EXISTS (
-					SELECT 1
-					FROM input
-					WHERE input.source_key = writer.source_key
-						AND input.generation = writer.generation
-						AND input.lease_token = writer.lease_token
+				WHERE (writer.lease_token, writer.source_key, writer.generation) IN (
+					SELECT lease_token, source_key, generation FROM input
 				)
-			`.execute(this.db);
+			`
+				.execute(this.db)
+				.catch((error: unknown) => {
+					// PostgreSQL cleanup also fails after a statement aborts the transaction.
+					// Keep the publication error when it is already propagating.
+					if (publicationSucceeded) throw error;
+					console.error("[media-usage] Failed to release generation write leases:", error);
+				});
 		}
 	}
 

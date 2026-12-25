@@ -4,10 +4,12 @@
  * For development and testing. Stores files in a local directory.
  */
 
-import { createReadStream, existsSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { createReadStream, createWriteStream, existsSync } from "node:fs";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 import mime from "mime/lite";
 
@@ -81,29 +83,28 @@ export class LocalStorage implements Storage {
 			// Ensure directory exists
 			await fs.mkdir(dir, { recursive: true });
 
-			// Convert body to buffer
-			let buffer: Buffer;
-			if (options.body instanceof ReadableStream) {
-				const chunks: Uint8Array[] = [];
-				const reader = options.body.getReader();
-				while (true) {
-					const { done, value } = await reader.read();
-					if (done) break;
-					chunks.push(value);
+			// Stage beside the target so rename publishes complete bytes on the same filesystem.
+			const stagingDir = await fs.mkdtemp(path.join(dir, `.emdash-upload-${randomUUID()}-`));
+			const stagingPath = path.join(stagingDir, "body");
+			let size: number;
+			try {
+				if (options.body instanceof ReadableStream) {
+					const output = createWriteStream(stagingPath, { flags: "wx" });
+					await pipeline(options.body, output);
+					size = output.bytesWritten;
+				} else {
+					await fs.writeFile(stagingPath, options.body, { flag: "wx" });
+					size = options.body.byteLength;
 				}
-				buffer = Buffer.concat(chunks);
-			} else if (options.body instanceof Uint8Array) {
-				buffer = Buffer.from(options.body);
-			} else {
-				buffer = options.body;
+				await fs.rename(stagingPath, filePath);
+			} finally {
+				await fs.rm(stagingDir, { recursive: true, force: true });
 			}
-
-			await fs.writeFile(filePath, buffer);
 
 			return {
 				key: options.key,
 				url: this.getPublicUrl(options.key),
-				size: buffer.length,
+				size,
 			};
 		} catch (error) {
 			throw new EmDashStorageError(`Failed to upload file: ${options.key}`, "UPLOAD_FAILED", error);
@@ -236,6 +237,7 @@ export class LocalStorage implements Storage {
 	}
 
 	getPublicUrl(key: string): string {
+		// oxlint-disable-next-line emdash/no-raw-url-path -- stored URLs and readers expect the key as stored
 		return `${this.baseUrl}/${key}`;
 	}
 }

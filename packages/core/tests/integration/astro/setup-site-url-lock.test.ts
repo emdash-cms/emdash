@@ -28,6 +28,14 @@ vi.mock("virtual:emdash/seed", () => ({
 	mediaFiles: {},
 }));
 
+const buildModule = vi.hoisted(() => ({ devServer: true }));
+vi.mock("virtual:emdash/build", () => ({
+	buildTime: 0,
+	get devServer() {
+		return buildModule.devServer;
+	},
+}));
+
 import { POST as postSetup } from "../../../src/astro/routes/api/setup/index.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database } from "../../../src/database/types.js";
@@ -102,6 +110,26 @@ describe("POST /setup — site_url write-once lock", () => {
 
 		const options = new OptionsRepository(db);
 		expect(await options.get("emdash:site_url")).toBe("http://127.0.0.1:4321");
+	});
+
+	it("requires a configured site URL in build output with DEV set", async () => {
+		vi.stubEnv("DEV", true);
+		buildModule.devServer = false;
+		try {
+			const res = await postSetup(
+				buildContext(
+					db,
+					buildRequest("127.0.0.1:4321", { title: "My Site", includeContent: false }),
+				),
+			);
+
+			expect(res.status).toBe(500);
+			expect(await res.json()).toMatchObject({
+				error: { code: "SITE_URL_REQUIRED" },
+			});
+		} finally {
+			buildModule.devServer = true;
+		}
 	});
 
 	it("stores the HTTPS request origin on Cloudflare Workers", async () => {

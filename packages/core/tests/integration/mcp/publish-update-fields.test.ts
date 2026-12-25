@@ -25,6 +25,7 @@ import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { BylineRepository } from "../../../src/database/repositories/byline.js";
+import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
 import {
 	connectMcpHarness,
@@ -298,6 +299,36 @@ describe("MCP content_update — seo / bylines / publishedAt (#621)", () => {
 	afterEach(async () => {
 		if (harness) await harness.cleanup();
 		await teardownTestDatabase(db);
+	});
+
+	it("resolves an SEO image media ID to its storage-key URL", async () => {
+		const image = await new MediaRepository(db).create({
+			filename: "share.webp",
+			mimeType: "image/webp",
+			storageKey: "different-mcp-upload-key.webp",
+		});
+		const created = await harness.client.callTool({
+			name: "content_create",
+			arguments: { collection: "post", data: { title: "Sharing image" }, status: "published" },
+		});
+		const id = extractJson<{ item: { id: string } }>(created).item.id;
+		const result = await harness.client.callTool({
+			name: "content_update",
+			arguments: {
+				collection: "post",
+				id,
+				seo: { image: image.id },
+				_rev: await currentRev(harness.client, "post", id),
+			},
+		});
+		expect(result.isError, extractText(result)).toBeFalsy();
+		const fetched = await harness.client.callTool({
+			name: "content_get",
+			arguments: { collection: "post", id },
+		});
+		expect(extractJson<{ item: { seo: { image: string } } }>(fetched).item.seo.image).toBe(
+			"/_emdash/api/media/file/different-mcp-upload-key.webp",
+		);
 	});
 
 	it("rejects SEO canonical URL with non-http scheme (XSS guard)", async () => {

@@ -178,7 +178,7 @@ function terminateRunProcess(run) {
 }
 
 function cleanFixtureState(fixtureDir) {
-	for (const name of [".astro", ".wrangler"]) {
+	for (const name of [".astro", ".wrangler", ".cloudflare"]) {
 		rmSync(join(fixtureDir, name), { recursive: true, force: true });
 	}
 

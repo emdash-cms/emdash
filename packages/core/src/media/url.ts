@@ -6,13 +6,9 @@
  * S3 CDN) or through the internal `/_emdash/api/media/file/{key}` route.
  */
 import type { Storage } from "../storage/types.js";
+import { isSafeTransformKey } from "./image-endpoint.js";
 import { INTERNAL_MEDIA_PREFIX } from "./normalize.js";
 
-// Keys accepted by the public-URL rewrite: the `{ulid}{ext}` shape produced by
-// the upload pipeline, with letters, digits, dots, dashes, and underscores.
-// Slashes, `?`, `#`, and `%` are rejected so attacker-controlled content in a
-// portable-text `asset.url` cannot traverse or reroute on the CDN origin.
-const SAFE_STORAGE_KEY = /^[A-Za-z0-9._-]+$/;
 const QUERY_OR_FRAGMENT = /[?#]/;
 const ABSOLUTE_HTTP_URL = /^https?:\/\//i;
 
@@ -112,7 +108,7 @@ export function buildRenderMediaUrl(
 	if (url) {
 		if (resolve && url.startsWith(INTERNAL_MEDIA_PREFIX)) {
 			const key = url.slice(INTERNAL_MEDIA_PREFIX.length);
-			if (SAFE_STORAGE_KEY.test(key)) return resolve(key);
+			if (isSafeTransformKey(key)) return resolve(key);
 		}
 		return url;
 	}

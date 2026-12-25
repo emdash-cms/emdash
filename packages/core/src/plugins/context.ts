@@ -43,9 +43,12 @@ import { TaxonomyRepository, type Taxonomy } from "../database/repositories/taxo
 import { UserRepository } from "../database/repositories/user.js";
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
+// oxlint-disable-next-line no-restricted-imports -- plugin HTTP access keeps its own redirect rules
+import { fetchResolvedTarget } from "../egress/host-fetch.js";
 import { getI18nConfig, resolveContentCreateLocale } from "../i18n/config.js";
 import {
-	resolveAndValidateExternalUrl,
+	resolveAndValidateExternalUrlTarget,
+	type ResolvedExternalUrlTarget,
 	SsrfError,
 	stripCredentialHeaders,
 } from "../import/ssrf.js";
@@ -1153,15 +1156,40 @@ function stripTrailingDots(value: string): string {
 	return end === value.length ? value : value.slice(0, end);
 }
 
+const HOST_LABEL = /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/;
+const IPV6_LITERAL = /^\[[0-9a-f:.]+\]$/;
+
+function isHostnameOrAddress(name: string): boolean {
+	if (IPV6_LITERAL.test(name)) return true;
+	return name.length > 0 && name.length <= 253 && name.split(".").every((l) => HOST_LABEL.test(l));
+}
+
+/**
+ * The comparable form of an allowlist entry, or null when the entry is not a
+ * hostname, an address, `*.` followed by a hostname, or `*`. A single trailing
+ * dot is ignored.
+ */
+export function normalizeHostPattern(pattern: string): string | null {
+	const lower = pattern.toLowerCase();
+	if (lower === "*") return lower;
+	const name = lower.endsWith(".") ? lower.slice(0, -1) : lower;
+	const wildcard = name.startsWith("*.");
+	const host = wildcard ? name.slice(2) : name;
+	if (!isHostnameOrAddress(host)) return null;
+	return wildcard ? `*.${host}` : host;
+}
+
 /**
  * Check if a hostname matches any pattern in the allowed list.
  * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
- * "api.example.com" matches exactly.
+ * "api.example.com" matches exactly. A malformed pattern, such as one with a
+ * scheme, path, port or whitespace, or "*." alone, matches nothing.
  */
-function isHostAllowed(host: string, allowedHosts: string[]): boolean {
+function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
 	const normalizedHost = stripTrailingDots(host.toLowerCase());
 	return allowedHosts.some((pattern) => {
-		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
+		const normalizedPattern = normalizeHostPattern(pattern);
+		if (normalizedPattern === null) return false;
 		if (normalizedPattern === "*") return true;
 		if (normalizedPattern.startsWith("*.")) {
 			const suffix = normalizedPattern.slice(1); // ".example.com"
@@ -1180,15 +1208,45 @@ function tryParsePluginHttpTarget(url: string): URL | null {
 	}
 }
 
-async function validatePluginHttpTarget(pluginId: string, url: string): Promise<URL> {
+async function validatePluginHttpTarget(
+	pluginId: string,
+	url: string,
+): Promise<ResolvedExternalUrlTarget> {
+	const target = tryParsePluginHttpTarget(url);
+	// RFC 6761 reserves .localhost and its subdomains for loopback.
+	if (target && stripTrailingDots(target.hostname.toLowerCase()).endsWith(".localhost")) {
+		throw new Error(
+			`Plugin "${pluginId}": blocked fetch to "${target.hostname}": URLs targeting internal hosts are not allowed`,
+		);
+	}
 	try {
-		return await resolveAndValidateExternalUrl(url);
+		return await resolveAndValidateExternalUrlTarget(url);
 	} catch (error) {
 		const message = error instanceof SsrfError ? error.message : "SSRF validation failed";
-		const target = tryParsePluginHttpTarget(url);
 		throw new Error(
 			`Plugin "${pluginId}": blocked fetch to "${target ? target.hostname : "invalid URL"}": ${message}`,
 			{ cause: error },
+		);
+	}
+}
+
+/** Throws unless `url` targets a host the plugin's allowlist permits. */
+export function assertPluginHttpHostAllowed(
+	pluginId: string,
+	allowedHosts: readonly string[],
+	url: string,
+): void {
+	if (allowedHosts.length === 0) {
+		throw new Error(
+			`Plugin "${pluginId}" has no allowed hosts configured. ` +
+				`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
+		);
+	}
+	const target = tryParsePluginHttpTarget(url);
+	if (target && !isHostAllowed(target.hostname, allowedHosts)) {
+		throw new Error(
+			`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
+				`Allowed hosts: ${allowedHosts.join(", ")}`,
 		);
 	}
 }
@@ -1201,41 +1259,26 @@ async function validatePluginHttpTarget(pluginId: string, url: string): Promise<
 export function createHttpAccess(
 	pluginId: string,
 	allowedHosts: string[],
-	fetchImpl: typeof fetch = globalThis.fetch,
+	fetchImpl?: typeof globalThis.fetch,
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
-			// Deny by default — plugins must declare allowed hosts
-			if (allowedHosts.length === 0) {
-				throw new Error(
-					`Plugin "${pluginId}" has no allowed hosts configured. ` +
-						`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
-				);
-			}
-
 			let currentUrl = url;
 			let currentInit = init;
 			let requestBuffered = false;
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				const target = tryParsePluginHttpTarget(currentUrl);
-				if (target && !isHostAllowed(target.hostname, allowedHosts)) {
-					throw new Error(
-						`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
-							`Allowed hosts: ${allowedHosts.join(", ")}`,
-					);
-				}
-				await validatePluginHttpTarget(pluginId, currentUrl);
+				assertPluginHttpHostAllowed(pluginId, allowedHosts, currentUrl);
+				const approved = await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);
 					requestBuffered = true;
 				}
 
-				const response = await fetchImpl(currentUrl, {
-					...currentInit,
-					redirect: "manual",
-				});
+				const response = fetchImpl
+					? await fetchImpl(currentUrl, { ...currentInit, redirect: "manual" })
+					: await fetchResolvedTarget(approved, currentInit);
 
 				const location = response.headers.get("Location");
 				if (location === null) {
@@ -1278,7 +1321,7 @@ export function createHttpAccess(
  */
 export function createUnrestrictedHttpAccess(
 	pluginId: string,
-	fetchImpl: typeof fetch = globalThis.fetch,
+	fetchImpl?: typeof globalThis.fetch,
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
@@ -1288,16 +1331,15 @@ export function createUnrestrictedHttpAccess(
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				await validatePluginHttpTarget(pluginId, currentUrl);
+				const approved = await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);
 					requestBuffered = true;
 				}
 
-				const response = await fetchImpl(currentUrl, {
-					...currentInit,
-					redirect: "manual",
-				});
+				const response = fetchImpl
+					? await fetchImpl(currentUrl, { ...currentInit, redirect: "manual" })
+					: await fetchResolvedTarget(approved, currentInit);
 
 				const location = response.headers.get("Location");
 				if (location === null) {
@@ -1576,11 +1618,15 @@ export interface PluginContextFactoryOptions {
 }
 
 export interface ContentActionCallbacks {
-	/** Register a sandbox invocation before it can call a content action. */
+	/**
+	 * Register a sandbox invocation before it can call a content action.
+	 * `hookName` is the hook the host invoked, when the invocation runs one.
+	 */
 	begin?(
 		pluginId: string,
 		invocationId: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
+		hookName?: string,
 	): void;
 	/** Release queued after-hooks; `final: false` keeps late content hooks self-scheduling after timeout. */
 	flush(pluginId: string, invocationId?: string, final?: boolean): Promise<void>;
@@ -1645,6 +1691,20 @@ export interface ContentActionCallbacks {
 		invocationId?: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
 	): Promise<VersionedContentItem>;
+	/** Save a plugin's update to an entry through the same path as the REST API. */
+	update?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		data: ContentWriteInput,
+	): Promise<ContentItem>;
+	/** Move an entry to Trash for a plugin; resolves `false` when there is no such entry. */
+	delete?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		invocationId?: string,
+	): Promise<boolean>;
 }
 
 /**

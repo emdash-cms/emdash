@@ -21,5 +21,5 @@ export type {
 	EditorialHighlight,
 	SelectionAnchorResult,
 } from "../components/editor/EditorialCommentsExtension.js";
-export { sameAnchor } from "../editorial-anchors.js";
-export type { EditorialAnchor } from "../editorial-anchors.js";
+export { sameAnchor } from "@emdash-cms/internal-utils/editorial-anchors";
+export type { EditorialAnchor } from "@emdash-cms/internal-utils/editorial-anchors";

@@ -28,6 +28,7 @@ import { msg } from "@lingui/core/macro";
 import {
 	Plug,
 	Gear,
+	Heart,
 	Trophy,
 	ClockCounterClockwise,
 	Folders,
@@ -321,6 +322,27 @@ describe("resolveNavIcon", () => {
 		expect(first).toBe(second);
 		expect(first).not.toBe(Plug);
 		expect((first as { $$typeof?: symbol }).$$typeof).toBe(Symbol.for("react.lazy"));
+	});
+
+	it("renders a real lazy Phosphor icon outside the static map", async () => {
+		const LazyHeart = resolveNavIcon("heart");
+		const screen = await render(
+			<React.Suspense fallback={<span>loading</span>}>
+				<LazyHeart data-testid="resolved" />
+				<Heart data-testid="expected" />
+				<Plug data-testid="fallback" />
+			</React.Suspense>,
+		);
+		const resolved = screen.getByTestId("resolved");
+		await expect.element(resolved).toBeInTheDocument();
+		expect(resolved.element().innerHTML).toBe(screen.getByTestId("expected").element().innerHTML);
+		expect(resolved.element().innerHTML).not.toBe(
+			screen.getByTestId("fallback").element().innerHTML,
+		);
+	});
+
+	it("renders the Plug fallback for non-icon module exports like SSRBase", () => {
+		expect(resolveNavIcon("SSRBase")).toBe(Plug);
 	});
 
 	it("renders the Plug fallback for a name that doesn't exist in Phosphor", async () => {

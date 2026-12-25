@@ -15,4 +15,8 @@ for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
 	const destDir = join(distDir, entry.name);
 	mkdirSync(destDir, { recursive: true });
 	copyFileSync(join(srcDir, entry.name, "messages.mjs"), join(destDir, "messages.mjs"));
+	copyFileSync(
+		join(srcDir, entry.name, "server-messages.mjs"),
+		join(destDir, "server-messages.mjs"),
+	);
 }

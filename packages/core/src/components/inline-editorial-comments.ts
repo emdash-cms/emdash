@@ -24,6 +24,7 @@ import type { Editor } from "@tiptap/core";
 import type { Transaction } from "@tiptap/pm/state";
 import * as React from "react";
 
+import { apiPath } from "../utils/api-path.js";
 import { EDITORIAL_HIGHLIGHT } from "./editorial-highlight.js";
 
 export const EDITORIAL_EVENTS = {
@@ -387,11 +388,14 @@ export function useInlineEditorialComments({
 				}
 			}
 			if (updates.length === 0) return true;
-			const url = `/_emdash/api/content/${encodeURIComponent(collection)}/${encodeURIComponent(entryId)}/threads/anchors`;
 			void (async () => {
 				try {
+					const url = String(
+						apiPath`/_emdash/api/content/${collection}/${entryId}/threads/anchors`,
+					);
 					for (let index = 0; index < updates.length; index += ANCHOR_BATCH_SIZE) {
 						// oxlint-disable-next-line no-await-in-loop -- a conflict stops the batches after it
+						// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 						const response = await fetch(url, {
 							method: "PATCH",
 							credentials: "same-origin",

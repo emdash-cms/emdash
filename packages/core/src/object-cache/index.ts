@@ -849,6 +849,15 @@ export async function cachedQueryWithEpochs<T>(
 	return value;
 }
 
+/**
+ * Whether an object-cache backend is configured for this runtime, regardless
+ * of per-request bypasses (such as preview or route-cache fill).
+ */
+export async function isObjectCacheConfigured(): Promise<boolean> {
+	const backend = await getBackend();
+	return backend !== null;
+}
+
 /** Whether object-cache reads are active for the current request. */
 export async function isObjectCacheActive(): Promise<boolean> {
 	const backend = await getBackend();
@@ -1147,6 +1156,7 @@ export const CacheNamespace = {
 	SETTINGS: "settings",
 	MENUS: "menus",
 	TAXONOMIES: "taxonomies",
+	TAXONOMY_TERMS: "taxonomy-terms:v1",
 	BYLINES: "bylines",
 	/** Collection schema/metadata (label, supports, commentsEnabled, fields). */
 	SCHEMA: "schema",
@@ -1199,6 +1209,12 @@ export function invalidateCollectionCache(collection: string): void {
 
 /** Invalidate cached taxonomy definitions/terms and all content that hydrates them. */
 export function invalidateTaxonomyObjectCache(): void {
+	invalidateObjectCache(CacheNamespace.TAXONOMIES);
+	invalidateObjectCache(CacheNamespace.TAXONOMY_TERMS);
+}
+
+/** Invalidate cached reads that depend on taxonomy assignments. */
+export function invalidateTaxonomyAssignmentsObjectCache(): void {
 	invalidateObjectCache(CacheNamespace.TAXONOMIES);
 }
 

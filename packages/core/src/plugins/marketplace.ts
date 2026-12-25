@@ -8,6 +8,8 @@
 
 import { createGzipDecoder, unpackTar } from "modern-tar";
 
+import { configuredOrigin, hostFetch } from "../egress/host-fetch.js";
+import { tryPath, upstreamPath, type ApiPath } from "../utils/api-path.js";
 import { BodyTooLargeError, readBodyWithLimit } from "../utils/read-limited.js";
 import { pluginManifestSchema, reconcileManifestAccess } from "./manifest-schema.js";
 import type { PluginManifest } from "./types.js";
@@ -195,6 +197,17 @@ export class MarketplaceError extends Error {
 	}
 }
 
+/**
+ * A marketplace API path for an ID, or a not-found error when the ID cannot be a path
+ * segment, which is how the marketplace answers for an ID it does not have.
+ */
+function marketplacePath(build: () => ApiPath): string {
+	const path = tryPath(build);
+	if (path === undefined)
+		throw new MarketplaceError("Marketplace item not found", 404, "NOT_FOUND");
+	return path;
+}
+
 export class MarketplaceUnavailableError extends MarketplaceError {
 	constructor(cause?: unknown) {
 		super("Plugin marketplace is unavailable", undefined, "MARKETPLACE_UNAVAILABLE");
@@ -217,8 +230,13 @@ export async function fetchWithinOrigin(
 	init?: RequestInit,
 ): Promise<Response> {
 	const origin = new URL(url).origin;
+	const policy = configuredOrigin(origin);
 	let currentUrl = url;
-	let response = await fetch(currentUrl, { ...init, redirect: "manual" });
+	let response = await hostFetch(currentUrl, policy, {
+		...init,
+		redirect: "manual",
+		timeoutMs: null,
+	});
 
 	for (let i = 0; i < MAX_REDIRECTS; i++) {
 		if (response.status < 300 || response.status >= 400) break;
@@ -235,7 +253,11 @@ export async function fetchWithinOrigin(
 			);
 		}
 		currentUrl = target.href;
-		response = await fetch(currentUrl, { ...init, redirect: "manual" });
+		response = await hostFetch(currentUrl, policy, {
+			...init,
+			redirect: "manual",
+			timeoutMs: null,
+		});
 	}
 
 	if (response.status >= 300 && response.status < 400) {
@@ -305,18 +327,18 @@ class MarketplaceClientImpl implements MarketplaceClient {
 	}
 
 	async getPlugin(id: string): Promise<MarketplacePluginDetail> {
-		const url = `${this.baseUrl}/api/v1/plugins/${encodeURIComponent(id)}`;
+		const url = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/plugins/${id}`)}`;
 		return this.fetchJson<MarketplacePluginDetail>(url);
 	}
 
 	async getVersions(id: string): Promise<MarketplaceVersionSummary[]> {
-		const url = `${this.baseUrl}/api/v1/plugins/${encodeURIComponent(id)}/versions`;
+		const url = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/plugins/${id}/versions`)}`;
 		const data = await this.fetchJson<{ items: MarketplaceVersionSummary[] }>(url);
 		return data.items;
 	}
 
 	async downloadBundle(id: string, version: string): Promise<PluginBundle> {
-		const bundleUrl = `${this.baseUrl}/api/v1/plugins/${encodeURIComponent(id)}/versions/${encodeURIComponent(version)}/bundle`;
+		const bundleUrl = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/plugins/${id}/versions/${version}/bundle`)}`;
 
 		let response: Response;
 		try {
@@ -360,10 +382,9 @@ class MarketplaceClientImpl implements MarketplaceClient {
 	async reportInstall(id: string, version: string): Promise<void> {
 		// Generate a stable site hash from the site origin (best-effort, non-identifying)
 		const siteHash = await generateSiteHash(this.siteOrigin);
-		const url = `${this.baseUrl}/api/v1/plugins/${encodeURIComponent(id)}/installs`;
-
 		try {
-			await fetch(url, {
+			const url = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/plugins/${id}/installs`)}`;
+			await hostFetch(url, configuredOrigin(this.baseUrl), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ siteHash, version }),
@@ -392,7 +413,7 @@ class MarketplaceClientImpl implements MarketplaceClient {
 	}
 
 	async getTheme(id: string): Promise<MarketplaceThemeDetail> {
-		const url = `${this.baseUrl}/api/v1/themes/${encodeURIComponent(id)}`;
+		const url = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/themes/${id}`)}`;
 		return this.fetchJson<MarketplaceThemeDetail>(url);
 	}
 

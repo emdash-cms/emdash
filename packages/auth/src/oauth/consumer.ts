@@ -6,6 +6,7 @@ import { sha256 } from "@oslojs/crypto/sha2";
 import { encodeBase64urlNoPadding } from "@oslojs/encoding";
 import { z } from "zod";
 
+import { markEmailVerified } from "../email-verified.js";
 import { completeInvite, InviteError, validateInvite } from "../invite.js";
 import { hashToken } from "../tokens.js";
 import type { AuthAdapter, NewUser, User, RoleLevel } from "../types.js";
@@ -56,6 +57,7 @@ export async function createAuthorizationUrl(
 	const state = generateState();
 	const nonce = provider.verifyIdToken ? generateState() : undefined;
 	const redirectUri = new URL(
+		// oxlint-disable-next-line emdash/no-raw-url-path -- this package cannot import the path encoder
 		`/_emdash/api/auth/oauth/${providerName}/callback`,
 		config.baseUrl,
 	).toString();
@@ -199,7 +201,7 @@ export async function acceptInviteViaOAuth(
 			);
 		}
 		await adapter.deleteToken(hashToken(inviteToken));
-		return user;
+		return markEmailVerifiedByProvider(adapter, user, profile);
 	}
 
 	// The invited email already belongs to a user (invite already accepted, or a
@@ -213,7 +215,7 @@ export async function acceptInviteViaOAuth(
 			userId: existingUser.id,
 		});
 		await adapter.deleteToken(hashToken(inviteToken));
-		return existingUser;
+		return markEmailVerifiedByProvider(adapter, existingUser, profile);
 	}
 
 	// Consume the invite: create the user with the invited role, then link.
@@ -379,7 +381,7 @@ export async function findOrCreateOAuthUser(
 		if (!user) {
 			throw new OAuthError("user_not_found", "Linked user not found");
 		}
-		return user;
+		return markEmailVerifiedByProvider(adapter, user, profile);
 	}
 
 	// Check if user with this email exists (auto-link)
@@ -398,7 +400,7 @@ export async function findOrCreateOAuthUser(
 			providerAccountId: profile.id,
 			userId: existingUser.id,
 		});
-		return existingUser;
+		return markEmailVerifiedByProvider(adapter, existingUser, profile);
 	}
 
 	// Check if self-signup is allowed
@@ -441,6 +443,15 @@ export async function findOrCreateOAuthUser(
 	}
 
 	throw new OAuthError("signup_not_allowed", "Self-signup not allowed for this email domain");
+}
+
+function markEmailVerifiedByProvider(
+	adapter: AuthAdapter,
+	user: User,
+	profile: OAuthProfile,
+): Promise<User> {
+	if (!profile.emailVerified) return Promise.resolve(user);
+	return markEmailVerified(adapter, user, profile.email);
 }
 
 function getProvider(

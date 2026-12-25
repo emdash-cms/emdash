@@ -109,6 +109,69 @@ async function dispatchWithRecorder(
 }
 
 describe("plugin storage index readiness", () => {
+	it("checks unchanged indexes for all plugins with one registry read per cold pass", async () => {
+		const plugins = Array.from({ length: 19 }, (_, i) => ({
+			id: `plugin-${i}`,
+			storage: i % 2 === 0 ? { records: { indexes: ["status"] } } : {},
+		}));
+		const runtime = await createMultiPluginRuntime(plugins);
+		runtimes.push(runtime);
+		await syncDeclaredStorageIndexes(runtime.db, plugins);
+		// An unrelated plugin's indexes must not be removed by the batched check.
+		await syncDeclaredStorageIndexes(runtime.db, [
+			{ id: "unconfigured", storage: { archive: { indexes: ["old"] } } },
+		]);
+
+		const cold = createRecorder("scheduled", "POST", "cold");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: cold }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(cold)).toHaveLength(1);
+		expect(ddlQueries(cold)).toHaveLength(0);
+
+		const warm = createRecorder("scheduled", "POST", "warm");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: warm }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(warm)).toHaveLength(0);
+		expect(
+			await runtime.db.selectFrom("_plugin_indexes").select("index_name").execute(),
+		).toHaveLength(11);
+	});
+
+	it("retries the shared registry read after a database failure", async () => {
+		const plugins = [
+			{ id: "shop", storage: { orders: { indexes: ["status"] } } },
+			{ id: "forum", storage: { threads: { indexes: ["pinned"] } } },
+		];
+		const runtime = await createMultiPluginRuntime(plugins);
+		runtimes.push(runtime);
+		await syncDeclaredStorageIndexes(runtime.db, plugins);
+		await sql`ALTER TABLE _plugin_indexes RENAME TO _plugin_indexes_unavailable`.execute(
+			runtime.db,
+		);
+		try {
+			expect(await runtime.ensureStorageIndexesSynced()).toBe(false);
+		} finally {
+			await sql`ALTER TABLE _plugin_indexes_unavailable RENAME TO _plugin_indexes`.execute(
+				runtime.db,
+			);
+		}
+
+		const retry = createRecorder("scheduled", "POST", "retry");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: retry }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(retry)).toHaveLength(1);
+		expect(ddlQueries(retry)).toHaveLength(0);
+	});
+
 	it("materializes declared indexes before a state-changing plugin route runs", async () => {
 		const runtime = await createRuntime({
 			orders: { indexes: ["status"], uniqueIndexes: ["externalId"] },
@@ -141,114 +204,120 @@ describe("plugin storage index readiness", () => {
 		);
 	});
 
-	it.each(["registry read", "index DDL"])(
-		"replaces an abandoned cross-request sync paused during %s",
-		async (pauseAt) => {
-			const storage: StorageDeclaration = {
-				orders: { indexes: ["status"], uniqueIndexes: ["externalId"] },
-			};
-			const runtime = await createRuntime(storage);
-			runtimes.push(runtime);
+	it.each([
+		["registry read", "plugin"],
+		["registry read", "all"],
+		["index DDL", "plugin"],
+		["index DDL", "all"],
+	])("replaces an abandoned cross-request sync paused during %s (%s)", async (pauseAt, target) => {
+		const storage: StorageDeclaration = {
+			orders: { indexes: ["status"], uniqueIndexes: ["externalId"] },
+		};
+		const runtime = await createRuntime(storage);
+		runtimes.push(runtime);
 
-			let releaseFirst!: () => void;
-			const firstReleased = new Promise<void>((resolve) => (releaseFirst = resolve));
-			let firstSelectStarted!: () => void;
-			const firstSelect = new Promise<void>((resolve) => (firstSelectStarted = resolve));
-			const pausedQueryIds = new Set<unknown>();
-			let pauseFirstSelect = true;
-			const firstDb = runtime.db.withPlugin({
-				transformQuery: ({ node, queryId }) => {
-					const query = runtime.db.getExecutor().compileQuery(node, queryId);
-					if (
-						pauseFirstSelect &&
-						(pauseAt === "registry read"
-							? query.sql.toLowerCase().includes("select") &&
-								query.sql.includes("_plugin_indexes") &&
-								query.parameters.includes("shop")
-							: /create\s+index/i.test(query.sql))
-					) {
-						pauseFirstSelect = false;
-						pausedQueryIds.add(queryId);
-					}
-					return node;
-				},
-				async transformResult({ queryId, result }) {
-					if (pausedQueryIds.has(queryId)) {
-						firstSelectStarted();
-						await firstReleased;
-					}
-					return result;
-				},
-			} satisfies KyselyPlugin);
-			const firstRecorder = createRecorder("abandoned-owner", "POST", "cold");
-			const now = vi.spyOn(Date, "now").mockReturnValue(3_000_000);
-			let first: Promise<Response> | undefined;
-			let second: Promise<Response> | undefined;
-			try {
-				first = runWithContext({ db: firstDb, editMode: false, queryRecorder: firstRecorder }, () =>
-					dispatchPluginApiRequest({
-						runtime,
-						pluginId: "shop",
-						path: "/checkout",
-						request: new Request("https://example.com/_emdash/api/plugins/shop/checkout", {
-							method: "POST",
+		let releaseFirst!: () => void;
+		const firstReleased = new Promise<void>((resolve) => (releaseFirst = resolve));
+		let firstSelectStarted!: () => void;
+		const firstSelect = new Promise<void>((resolve) => (firstSelectStarted = resolve));
+		const pausedQueryIds = new Set<unknown>();
+		let pauseFirstSelect = true;
+		const firstDb = runtime.db.withPlugin({
+			transformQuery: ({ node, queryId }) => {
+				const query = runtime.db.getExecutor().compileQuery(node, queryId);
+				if (
+					pauseFirstSelect &&
+					(pauseAt === "registry read"
+						? query.sql.toLowerCase().includes("select") &&
+							query.sql.includes("_plugin_indexes") &&
+							(target === "all" || query.parameters.includes("shop"))
+						: /create\s+index/i.test(query.sql))
+				) {
+					pauseFirstSelect = false;
+					pausedQueryIds.add(queryId);
+				}
+				return node;
+			},
+			async transformResult({ queryId, result }) {
+				if (pausedQueryIds.has(queryId)) {
+					firstSelectStarted();
+					await firstReleased;
+				}
+				return result;
+			},
+		} satisfies KyselyPlugin);
+		const firstRecorder = createRecorder("abandoned-owner", "POST", "cold");
+		const now = vi.spyOn(Date, "now").mockReturnValue(3_000_000);
+		let first: Promise<Response> | undefined;
+		let second: Promise<Response> | undefined;
+		try {
+			first = runWithContext({ db: firstDb, editMode: false, queryRecorder: firstRecorder }, () =>
+				target === "all"
+					? runtime
+							.ensureStorageIndexesSynced()
+							.then((ready) => new Response(null, { status: ready ? 200 : 503 }))
+					: dispatchPluginApiRequest({
+							runtime,
+							pluginId: "shop",
+							path: "/checkout",
+							request: new Request("https://example.com/_emdash/api/plugins/shop/checkout", {
+								method: "POST",
+							}),
 						}),
-					}),
-				);
-				await firstSelect;
-				now.mockReturnValue(3_015_001);
+			);
+			await firstSelect;
+			now.mockReturnValue(3_015_001);
 
-				const secondRecorder = createRecorder("replacement-owner", "POST", "cold");
-				second = dispatchWithRecorder(runtime, "POST", secondRecorder);
-				const timeout = Symbol("second request timeout");
-				let timer: ReturnType<typeof setTimeout> | undefined;
-				const secondResult = await Promise.race([
-					second,
-					new Promise<typeof timeout>((resolve) => {
-						timer = setTimeout(resolve, 1_000, timeout);
-					}),
-				]);
-				if (timer) clearTimeout(timer);
-				expect(secondResult).not.toBe(timeout);
-				expect((secondResult as Response).status).toBe(200);
-				expect(ddlQueries(secondRecorder)).toHaveLength(3);
-				expect(
-					(await runtime.db.selectFrom("_plugin_indexes").select("index_name").execute())
-						.map((row) => row.index_name)
-						.toSorted(),
-				).toEqual(
-					[
-						generateIndexName("shop", "orders", ["externalId"]),
-						generateIndexName("shop", "orders", ["status"]),
-						generateIndexName("shop", "orders", ["externalId"], { unique: true }),
-					].toSorted(),
-				);
+			const secondRecorder = createRecorder("replacement-owner", "POST", "cold");
+			second = dispatchWithRecorder(runtime, "POST", secondRecorder);
+			const timeout = Symbol("second request timeout");
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			const secondResult = await Promise.race([
+				second,
+				new Promise<typeof timeout>((resolve) => {
+					timer = setTimeout(resolve, 1_000, timeout);
+				}),
+			]);
+			if (timer) clearTimeout(timer);
+			expect(secondResult).not.toBe(timeout);
+			expect((secondResult as Response).status).toBe(200);
+			expect(ddlQueries(secondRecorder)).toHaveLength(3);
+			expect(
+				(await runtime.db.selectFrom("_plugin_indexes").select("index_name").execute())
+					.map((row) => row.index_name)
+					.toSorted(),
+			).toEqual(
+				[
+					generateIndexName("shop", "orders", ["externalId"]),
+					generateIndexName("shop", "orders", ["status"]),
+					generateIndexName("shop", "orders", ["externalId"], { unique: true }),
+				].toSorted(),
+			);
 
-				const repository = new PluginStorageRepository<{ externalId: string }>(
-					runtime.db,
-					"shop",
-					"orders",
-					["externalId"],
-				);
-				await repository.put("one", { externalId: "duplicate" });
-				await expect(repository.put("two", { externalId: "duplicate" })).rejects.toThrow();
+			const repository = new PluginStorageRepository<{ externalId: string }>(
+				runtime.db,
+				"shop",
+				"orders",
+				["externalId"],
+			);
+			await repository.put("one", { externalId: "duplicate" });
+			await expect(repository.put("two", { externalId: "duplicate" })).rejects.toThrow();
 
-				releaseFirst();
-				await expect(first).resolves.toMatchObject({
-					status: pauseAt === "registry read" ? 200 : 503,
-				});
-				const retryRecorder = createRecorder("after-superseded-owner", "POST", "retry");
-				expect((await dispatchWithRecorder(runtime, "POST", retryRecorder)).status).toBe(200);
-				expect(ddlQueries(retryRecorder)).toHaveLength(pauseAt === "registry read" ? 0 : 3);
-				expect(ddlQueries(firstRecorder)).toHaveLength(pauseAt === "registry read" ? 0 : 1);
-			} finally {
-				releaseFirst();
-				await first?.catch(() => undefined);
-				await second?.catch(() => undefined);
-				now.mockRestore();
-			}
-		},
-	);
+			releaseFirst();
+			await expect(first).resolves.toMatchObject({
+				status: pauseAt === "registry read" ? 200 : 503,
+			});
+			const retryRecorder = createRecorder("after-superseded-owner", "POST", "retry");
+			expect((await dispatchWithRecorder(runtime, "POST", retryRecorder)).status).toBe(200);
+			expect(ddlQueries(retryRecorder)).toHaveLength(pauseAt === "registry read" ? 0 : 3);
+			expect(ddlQueries(firstRecorder)).toHaveLength(pauseAt === "registry read" ? 0 : 1);
+		} finally {
+			releaseFirst();
+			await first?.catch(() => undefined);
+			await second?.catch(() => undefined);
+			now.mockRestore();
+		}
+	});
 
 	it("times out a waiter while a reclaimed owner is still running", async () => {
 		const runtime = await createRuntime({
@@ -697,12 +766,15 @@ describe("plugin storage index readiness", () => {
 
 		expect(shopReady).toBe(true);
 		expect(allReady).toBe(true);
-		for (const pluginId of ["shop", "forum"]) {
-			expect(
-				pluginIndexQueries(recorder).filter(
-					(event) => /^select/i.test(event.sql) && event.params.includes(pluginId),
-				),
-			).toHaveLength(2);
+		const registryReads = pluginIndexQueries(recorder).filter((event) =>
+			/^select/i.test(event.sql),
+		);
+		expect(registryReads.filter((event) => event.params.length === 0)).toHaveLength(1);
+		for (const [pluginId, count] of [
+			["shop", 2],
+			["forum", 1],
+		] as const) {
+			expect(registryReads.filter((event) => event.params.includes(pluginId))).toHaveLength(count);
 		}
 		expect(ddlQueries(recorder).filter((event) => /create/i.test(event.sql))).toHaveLength(4);
 

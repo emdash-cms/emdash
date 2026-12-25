@@ -409,6 +409,7 @@ const config = {
 					params.set("locale", this.config.locale);
 				}
 
+				// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 				const response = await fetch(`${endpoint}?${params}`, {
 					signal: this.abortController.signal,
 				});

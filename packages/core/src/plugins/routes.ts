@@ -17,22 +17,21 @@ import type {
 import { routeNameSchema } from "@emdash-cms/plugin-types";
 import { z } from "zod";
 
+import { BodyTooLargeError, readRequestText } from "../api/request-body.js";
 import { SiteWriteBlockedError } from "../transfer/fence.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
 import { extractRequestMeta } from "./request-meta.js";
 import { isPluginRouteError, PluginRouteError } from "./route-error.js";
-import { parseDeclaredPluginRouteInput } from "./route-wire.js";
+import { parseDeclaredPluginRouteInput, PluginRouteRequestError } from "./route-wire.js";
 import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./types.js";
 
 export { PluginRouteError };
 
 /**
- * Body-reading methods on `Request`. EmDash parses the request body once before
- * the handler runs and exposes the result as `ctx.input`, leaving the underlying
- * stream consumed. Calling any of these on `ctx.request` would re-read a spent
- * stream and throw an opaque platform error ("Body is unusable: Body has already
- * been read") with no hint about `ctx.input` — so the guard replaces them with an
- * actionable message instead.
+ * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs and
+ * exposes the result as `ctx.input`. For webhooks, declare `request.body` (`text`, `bytes`, …) and
+ * verify HMAC on `ctx.input` — undeclared JSON routes consume the stream and cannot re-read raw bytes
+ * via `ctx.request`. The guard blocks spent-stream reads with a message pointing at `ctx.input`.
  */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
@@ -121,13 +120,21 @@ export function buildRouteMeta(route: {
 const BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 
 /**
+ * Body budget for a plugin route that does not declare `request.body`. Such
+ * routes take any JSON their input schema accepts, including base64 file
+ * payloads (the forms plugin sends each file of up to 10 MiB this way), so the
+ * budget sits well above the declared-route cap.
+ */
+export const UNDECLARED_PLUGIN_ROUTE_BODY_BYTES = 100 * 1024 * 1024;
+
+/**
  * Parse a plugin route's input from the request, by method.
  *
- * Body methods (POST/PUT/PATCH) parse the JSON body as before. Bodyless
- * methods (GET/HEAD/DELETE) have no body, so `request.json()` resolves to
- * undefined and fails schema validation, so parse the query string into
- * an object instead. Repeated keys (`?tag=a&tag=b`) become an array so array
- * schemas work; a single key stays a scalar.
+ * Body methods (POST/PUT/PATCH) parse the JSON body, within
+ * `UNDECLARED_PLUGIN_ROUTE_BODY_BYTES`. Bodyless methods (GET/HEAD/DELETE)
+ * have no body, so parse the query string into an object instead. Repeated
+ * keys (`?tag=a&tag=b`) become an array so array schemas work; a single key
+ * stays a scalar.
  */
 export async function parseRouteInput(
 	request: Request,
@@ -135,8 +142,20 @@ export async function parseRouteInput(
 ): Promise<unknown> {
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
+		let text: string;
 		try {
-			return await request.json();
+			text = await readRequestText(request, UNDECLARED_PLUGIN_ROUTE_BODY_BYTES);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) {
+				throw new PluginRouteRequestError(
+					`Plugin route request body exceeds ${UNDECLARED_PLUGIN_ROUTE_BODY_BYTES} bytes`,
+					413,
+				);
+			}
+			return undefined;
+		}
+		try {
+			return JSON.parse(text);
 		} catch {
 			// No body or not JSON
 			return undefined;

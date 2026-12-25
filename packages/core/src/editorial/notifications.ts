@@ -11,6 +11,7 @@ import { RevisionRepository } from "../database/repositories/revision.js";
 import type { Database } from "../database/types.js";
 import type { EmailPipeline } from "../plugins/email.js";
 import type { EmailMessage } from "../plugins/types.js";
+import { apiPath, withQuery } from "../utils/api-path.js";
 import {
 	extractMentions,
 	findEditorialUsers,
@@ -137,7 +138,7 @@ export async function sendEditorialCommentNotifications(
 	for (const user of users.values()) names.set(user.id, user.name?.trim() || "a teammate");
 	const authorName = names.get(authorId) ?? "Someone";
 	const title = await entryTitle(db, thread.collection, thread.entryId);
-	const link = `${input.adminBaseUrl}/admin/content/${encodeURIComponent(thread.collection)}/${encodeURIComponent(thread.entryId)}?thread=${encodeURIComponent(thread.id)}`;
+	const link = `${input.adminBaseUrl}${String(withQuery(apiPath`/admin/content/${thread.collection}/${thread.entryId}`, { thread: thread.id }))}`;
 	const excerpt = renderMentions(comment.body, names);
 
 	let sent = 0;

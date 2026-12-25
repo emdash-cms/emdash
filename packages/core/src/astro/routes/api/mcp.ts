@@ -15,9 +15,20 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import type { APIRoute } from "astro";
 
 import { apiError } from "#api/error.js";
+import { boundedRequest, DEFAULT_REQUEST_BODY_BYTES } from "#api/request-body.js";
+import { DEFAULT_MAX_UPLOAD_SIZE } from "#api/schemas/media.js";
 import { createMcpServer } from "#mcp/server.js";
 
 export const prerender = false;
+
+/**
+ * `media_upload` carries the file base64-encoded inside the JSON-RPC message,
+ * so the budget leaves room for a file of the upload size limit.
+ */
+function mcpBodyBudget(maxUploadSize: number | undefined): number {
+	const fileBytes = maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE;
+	return Math.ceil(fileBytes / 3) * 4 + DEFAULT_REQUEST_BODY_BYTES;
+}
 
 export const POST: APIRoute = async ({ request, locals, cache }) => {
 	const { emdash, user } = locals;
@@ -33,6 +44,8 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 	const pluginTools = await emdash.getEnabledPluginMcpTools();
 	const server = createMcpServer(pluginTools, request);
 
+	const bounded = boundedRequest(request, mcpBodyBudget(emdash.config.maxUploadSize));
+
 	try {
 		const transport = new WebStandardStreamableHTTPServerTransport({
 			// Stateless: no session management
@@ -41,7 +54,7 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 
 		await server.connect(transport);
 
-		return await transport.handleRequest(request, {
+		const response = await transport.handleRequest(bounded.request, {
 			authInfo: {
 				token: "",
 				clientId: "emdash-admin",
@@ -57,6 +70,27 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 				},
 			},
 		});
+		// The transport answers a body it could not read as a JSON parse error;
+		// its Accept and Content-Type refusals come before any read.
+		if (bounded.exceeded() && response.status === 400) {
+			await response.body?.cancel().catch(() => {});
+			await server.close().catch(() => {});
+			return new Response(
+				JSON.stringify({
+					jsonrpc: "2.0",
+					error: { code: -32000, message: "Request body too large" },
+					id: null,
+				}),
+				{
+					status: 413,
+					headers: {
+						"Content-Type": "application/json",
+						"Cache-Control": "private, no-store",
+					},
+				},
+			);
+		}
+		return response;
 	} catch (error) {
 		console.error("[MCP]", error);
 		await server.close().catch(() => {});

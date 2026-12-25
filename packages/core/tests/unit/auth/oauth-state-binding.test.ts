@@ -41,8 +41,8 @@ function browser() {
 
 type Browser = ReturnType<typeof browser>;
 
-function stateCookieOptions(b: Browser): Record<string, unknown> | undefined {
-	const name = [...b.options.keys()].find((key) => key.startsWith(STATE_COOKIE_PREFIX));
+function stateCookieOptions(b: Browser, prefix = ""): Record<string, unknown> | undefined {
+	const name = [...b.options.keys()].find((key) => key.startsWith(prefix + STATE_COOKIE_PREFIX));
 	return name ? b.options.get(name) : undefined;
 }
 
@@ -194,6 +194,10 @@ describe("OAuth sign-in completes only in the browser that started it", () => {
 
 		const tls = browser();
 		await startSignIn(tls, "https://cms.example.com");
-		expect(stateCookieOptions(tls)).toMatchObject({ httpOnly: true, secure: true });
+		expect(stateCookieOptions(tls, "__Host-")).toMatchObject({
+			httpOnly: true,
+			secure: true,
+			path: "/",
+		});
 	});
 });

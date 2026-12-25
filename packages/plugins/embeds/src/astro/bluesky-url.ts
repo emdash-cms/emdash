@@ -14,6 +14,7 @@ export function resolveBlueskyPostUrl(postId: string): string | null {
 	const atMatch = AT_URI_POST_RE.exec(trimmed);
 	if (atMatch) {
 		const [, authority, rkey] = atMatch;
+		// oxlint-disable-next-line emdash/no-raw-url-path -- AT_URI_POST_RE limits both parts, and bsky.app expects a `did:` authority unencoded
 		return `https://bsky.app/profile/${authority}/post/${rkey}`;
 	}
 
