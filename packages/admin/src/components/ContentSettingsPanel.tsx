@@ -1043,6 +1043,8 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 								>
 									{showPublishingRelationship ? (
 										<PublishingVersionRelationship
+											// Closes an open discard confirmation when another entry opens.
+											key={publicationEntryKey}
 											publishingState={resolvedPublishingState}
 											isNew={isNew}
 											supportsDrafts={supportsDrafts}

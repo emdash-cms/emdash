@@ -285,4 +285,25 @@ describe.each([
 
 		await expect.poll(() => saves.length).toBe(1);
 	});
+
+	it("closes the confirmation when the entry now open has draft changes too", async () => {
+		const drafted = {
+			...other,
+			status: "published",
+			publishedAt: ENTRY.publishedAt,
+			liveRevisionId: "revision-other-live",
+			draftRevisionId: "revision-other-draft",
+		};
+		mockFetch
+			.on("GET", entryPath(other), { data: { item: drafted, _rev: OTHER_REV } })
+			.on("POST", `${ENTRY_PATH}/discard-draft?locale=en`, LOCKED, 409);
+
+		const { queryClient, screen } = await switchDuringDiscard();
+		await expect.poll(() => queryClient.isMutating()).toBe(0);
+
+		await expect
+			.element(screen.getByRole("button", { name: "Discard changes", exact: true }))
+			.toBeVisible();
+		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+	});
 });
