@@ -849,6 +849,34 @@ describe.each([
 				},
 			]);
 		});
+
+		it(`sends edits made after coming back to an entry whose ${action} still runs`, async () => {
+			mockFetch
+				.on("GET", ENTRY_PATH, { data: { item, _rev: "rev-1" } })
+				.on("POST", `${ENTRY_PATH}/${endpoint}?locale=en`, {
+					data: { item: landed, _rev: "rev-3" },
+				});
+			const { router, screen, title } = await renderEditor((start) => openPost(start, CREATED.id));
+			const writes = recordEntryWrites();
+			await title.fill("Edited title");
+			const save = holdPuts();
+			await act(screen);
+			await save.requested;
+			await openPost(router, other.id, other.type);
+			await expect.element(title).toHaveValue("Other title");
+			await openPost(router, CREATED.id);
+			await expect.element(title).toHaveValue("Unsaved title");
+
+			await title.fill("Edited again");
+			await act(screen);
+			save.release();
+
+			await expect.poll(() => writes.length).toBe(4);
+			expect(writes.slice(2)).toMatchObject([
+				{ method: "PUT", body: { data: { title: "Edited again" }, _rev: "rev-3" } },
+				{ method: "POST", path: `${ENTRY_PATH}/${endpoint}?locale=en`, body: { _rev: "rev-2" } },
+			]);
+		});
 	}
 
 	it("keeps the conflict notice of the entry now open when the previous entry's date change conflicts", async () => {

@@ -2384,9 +2384,11 @@ function ContentEditPage() {
 			references?: Record<string, string[]>;
 		}) => {
 			const running = publishRequestsRef.current.get(id);
-			if (running) return running;
+			if (running && !payload) return running;
 
 			const request = (async () => {
+				// Edits made since reopening the entry aren't in the running request.
+				if (running) await running.catch(() => undefined);
 				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
 					await publishMutation.mutateAsync({
@@ -2416,7 +2418,11 @@ function ContentEditPage() {
 				});
 			})();
 			publishRequestsRef.current.set(id, request);
-			void request.catch(() => undefined).finally(() => publishRequestsRef.current.delete(id));
+			void request
+				.catch(() => undefined)
+				.finally(() => {
+					if (publishRequestsRef.current.get(id) === request) publishRequestsRef.current.delete(id);
+				});
 			return request;
 		},
 		[
@@ -2439,9 +2445,11 @@ function ContentEditPage() {
 			bylines?: BylineCreditInput[];
 		}) => {
 			const running = unpublishRequestsRef.current.get(id);
-			if (running) return running;
+			if (running && !payload) return running;
 
 			const request = (async () => {
+				// Edits made since reopening the entry aren't in the running request.
+				if (running) await running.catch(() => undefined);
 				if (roomRef.current) {
 					await prepareRoomOperation().catch(failWithToast(t`Failed to unpublish`));
 					await unpublishMutation.mutateAsync({
@@ -2470,7 +2478,12 @@ function ContentEditPage() {
 				});
 			})();
 			unpublishRequestsRef.current.set(id, request);
-			void request.catch(() => undefined).finally(() => unpublishRequestsRef.current.delete(id));
+			void request
+				.catch(() => undefined)
+				.finally(() => {
+					if (unpublishRequestsRef.current.get(id) === request)
+						unpublishRequestsRef.current.delete(id);
+				});
 			return request;
 		},
 		[
