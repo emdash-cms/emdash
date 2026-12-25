@@ -5,9 +5,12 @@
  * https://webauthn.oslojs.dev/examples/registration
  */
 
-import { ECDSAPublicKey, p256 } from "@oslojs/crypto/ecdsa";
 import { RSAPublicKey } from "@oslojs/crypto/rsa";
-import { encodeBase64urlNoPadding, decodeBase64urlIgnorePadding } from "@oslojs/encoding";
+import {
+	encodeBase64urlNoPadding,
+	decodeBase64urlIgnorePadding,
+	decodeHex,
+} from "@oslojs/encoding";
 import {
 	parseAttestationObject,
 	parseClientDataJSON,
@@ -219,12 +222,16 @@ export async function verifyRegistrationResponse<Type extends string, Context>(
 		if (cosePublicKey.curve !== coseEllipticCurveP256) {
 			throw new Error("Expected P-256 curve for ES256");
 		}
-		// Encode as SEC1 uncompressed format for storage
-		encodedPublicKey = new ECDSAPublicKey(
-			p256,
-			cosePublicKey.x,
-			cosePublicKey.y,
-		).encodeSEC1Uncompressed();
+		// SEC1 uncompressed P-256 coordinates must each occupy 32 bytes, including leading zeros.
+		const x = decodeHex(cosePublicKey.x.toString(16).padStart(64, "0"));
+		const y = decodeHex(cosePublicKey.y.toString(16).padStart(64, "0"));
+		if (x.byteLength !== 32 || y.byteLength !== 32) {
+			throw new Error("Invalid P-256 coordinate size");
+		}
+		encodedPublicKey = new Uint8Array(65);
+		encodedPublicKey[0] = 0x04;
+		encodedPublicKey.set(x, 1);
+		encodedPublicKey.set(y, 33);
 	} else if (algorithm === coseAlgorithmRS256) {
 		// Verify RSA key type for RS256
 		if (credential.publicKey.type() !== COSEKeyType.RSA) {
