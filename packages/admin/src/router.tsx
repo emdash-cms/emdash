@@ -1577,7 +1577,8 @@ function ContentEditPage() {
 		handleEditorItemApplied(rawItem);
 	}, [rawItem?._rev, rawItem?.id, handleEditorItemApplied]);
 	const editorSaveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
-	const unpublishRequestRef = React.useRef<Promise<void> | null>(null);
+	/** Unpublish and publish requests still running, by entry. */
+	const unpublishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 	// Written together with the conflict state rather than on render, so a save
 	// that runs before the next render still sees the conflict.
 	const conflictedEntryIdRef = React.useRef("");
@@ -1611,7 +1612,7 @@ function ContentEditPage() {
 		},
 		[id, t],
 	);
-	const publishRequestRef = React.useRef<Promise<void> | null>(null);
+	const publishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 
 	const handleFieldFocused = React.useCallback(() => {
 		const { field: _, ...preservedSearch } = searchParams;
@@ -2382,7 +2383,8 @@ function ContentEditPage() {
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
 		}) => {
-			if (publishRequestRef.current) return publishRequestRef.current;
+			const running = publishRequestsRef.current.get(id);
+			if (running) return running;
 
 			const request = (async () => {
 				if (roomRef.current) {
@@ -2413,12 +2415,8 @@ function ContentEditPage() {
 					savedReferences: Boolean(payload?.references),
 				});
 			})();
-			publishRequestRef.current = request;
-			void request
-				.catch(() => undefined)
-				.finally(() => {
-					if (publishRequestRef.current === request) publishRequestRef.current = null;
-				});
+			publishRequestsRef.current.set(id, request);
+			void request.catch(() => undefined).finally(() => publishRequestsRef.current.delete(id));
 			return request;
 		},
 		[
@@ -2440,7 +2438,8 @@ function ContentEditPage() {
 			slug?: string;
 			bylines?: BylineCreditInput[];
 		}) => {
-			if (unpublishRequestRef.current) return unpublishRequestRef.current;
+			const running = unpublishRequestsRef.current.get(id);
+			if (running) return running;
 
 			const request = (async () => {
 				if (roomRef.current) {
@@ -2470,12 +2469,8 @@ function ContentEditPage() {
 					revision: currentToken,
 				});
 			})();
-			unpublishRequestRef.current = request;
-			void request
-				.catch(() => undefined)
-				.finally(() => {
-					if (unpublishRequestRef.current === request) unpublishRequestRef.current = null;
-				});
+			unpublishRequestsRef.current.set(id, request);
+			void request.catch(() => undefined).finally(() => unpublishRequestsRef.current.delete(id));
 			return request;
 		},
 		[

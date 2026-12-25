@@ -244,8 +244,11 @@ async function publishNow(screen: Screen) {
 }
 
 async function unpublish(screen: Screen) {
-	screen.getByRole("button", { name: "Unpublish Post", exact: true }).element().click();
-	const confirm = screen.getByRole("dialog", { name: "Unpublish Post?" });
+	screen
+		.getByRole("button", { name: /^Unpublish (Post|Page)$/ })
+		.element()
+		.click();
+	const confirm = screen.getByRole("dialog", { name: /^Unpublish (Post|Page)\?$/ });
 	await expect.element(confirm).toBeVisible();
 	confirm.getByRole("button", { name: "Unpublish", exact: true }).element().click();
 }
@@ -805,6 +808,46 @@ describe.each([
 				path: `${otherPath}?locale=en`,
 				body: { _rev: "rev-other" },
 			});
+		});
+
+		it(`sends ${action} for an entry opened while ${action} still runs on the previous one`, async () => {
+			const otherPath = `/_emdash/api/content/${other.type}/${other.id}`;
+			const opened = {
+				...item,
+				id: other.id,
+				type: other.type,
+				slug: other.slug,
+				data: other.data,
+			};
+			mockFetch
+				.on("GET", ENTRY_PATH, { data: { item, _rev: "rev-1" } })
+				.on("POST", `${ENTRY_PATH}/${endpoint}?locale=en`, { data: { item: landed } })
+				.on("GET", otherPath, { data: { item: opened, _rev: "rev-other" } })
+				.on("PUT", `${otherPath}?locale=en`, { data: { item: opened, _rev: "rev-other-2" } })
+				.on("POST", `${otherPath}/${endpoint}?locale=en`, { data: { item: opened } });
+			// The other entry isn't cached, so the editor mounts again for it.
+			const { router, screen, title } = await renderEditor((start) => openPost(start, CREATED.id));
+			const writes = recordEntryWrites();
+			await title.fill("Edited title");
+			const save = holdPuts();
+			await act(screen);
+			await save.requested;
+			await openPost(router, other.id, other.type);
+			await expect.element(title).toHaveValue("Other title");
+
+			await title.fill("Edited other title");
+			await act(screen);
+			save.release();
+
+			await expect.poll(() => writes.length).toBe(4);
+			expect(writes.slice(2)).toMatchObject([
+				{ method: "PUT", path: `${otherPath}?locale=en` },
+				{
+					method: "POST",
+					path: `${otherPath}/${endpoint}?locale=en`,
+					body: { _rev: "rev-other-2" },
+				},
+			]);
 		});
 	}
 
