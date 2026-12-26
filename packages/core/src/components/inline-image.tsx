@@ -169,6 +169,7 @@ export function replaceImage(editor: Editor, position: number, image: ChosenImag
 		tr.setNodeMarkup(position, undefined, {
 			...attrs,
 			...image,
+			caption: attrs.caption,
 			title: null,
 			...(dropsHeight ? { displayHeight: null } : {}),
 		});

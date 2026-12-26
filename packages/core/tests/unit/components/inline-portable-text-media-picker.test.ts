@@ -43,6 +43,8 @@ interface LibraryItem {
 	width: number;
 	height: number;
 	alt?: string;
+	caption?: string;
+	meta?: { caption: string };
 }
 
 // Fifteen images: a full page of nine and a page of six.
@@ -54,7 +56,7 @@ const LIBRARY: LibraryItem[] = Array.from({ length: 15 }, (_, index) => ({
 	storageKey: `photo-${index + 1}.jpg`,
 	width: 1200,
 	height: 800,
-	...(index === 1 ? { alt: "Sunrise over a ridge" } : {}),
+	...(index === 1 ? { alt: "Sunrise over a ridge", caption: "At dawn" } : {}),
 }));
 
 function block(key: string, text: string, style = "normal", listItem?: "bullet") {
@@ -391,6 +393,23 @@ describe("inline Portable Text image picker and image toolbar", () => {
 		expect(blocks[1]).not.toHaveProperty("alt");
 		expect(blocks[2]).toMatchObject({ _type: "block", children: [{ text: "After." }] });
 		expect(dialog.isConnected).toBe(false);
+	});
+
+	it.each([
+		{ caption: "At dawn", meta: undefined, expected: "At dawn" },
+		{ caption: "Updated", meta: { caption: "Old caption" }, expected: "Updated" },
+		{ caption: undefined, meta: { caption: "From metadata" }, expected: "From metadata" },
+		{ caption: "", meta: { caption: "Old caption" }, expected: "" },
+	])('inserts the chosen caption: "$expected"', async ({ caption, meta, expected }) => {
+		stubMedia({ library: [{ ...LIBRARY[0]!, caption, meta }] });
+		const editable = await mount([block("a", "Intro.")]);
+		const dialog = await typeImageCommand(editable);
+		await click(await option(dialog, "IMG_2034.jpg"));
+
+		const field = editable.querySelector<HTMLTextAreaElement>("figcaption textarea");
+		expect(field?.value).toBe(expected);
+		const blocks = await savedBlocks();
+		expect(blocks[1].caption ?? "").toBe(expected);
 	});
 
 	it("puts an image typed in a quote after the quote, which keeps only text", async () => {

@@ -28,6 +28,7 @@ import {
 } from "@phosphor-icons/react";
 import * as React from "react";
 
+import { getMediaCaption } from "../media/caption.js";
 import { INTERNAL_MEDIA_PREFIX } from "../media/normalize.js";
 import type { ApiPath } from "../utils/api-path.js";
 import { apiPath, withQuery } from "../utils/api-path.js";
@@ -65,6 +66,7 @@ const PAGE_SCROLL_KEYS = new Set([
 export interface ChosenImage {
 	src: string;
 	alt: string | null;
+	caption: string | null;
 	mediaId: string;
 	provider: string;
 	width: number | null;
@@ -165,6 +167,7 @@ function toPickerImage(item: unknown, source: Source): PickerImage | null {
 		chosen: {
 			src: original,
 			alt: text(item.alt)?.trim() ?? null,
+			caption: getMediaCaption(item) ?? null,
 			mediaId: id,
 			provider: fromLibrary ? "local" : source.id === "external-url" ? "external" : source.id,
 			width: dimension(item.width),
