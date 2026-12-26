@@ -300,7 +300,8 @@ function ImageValue({
 	const value = imageFieldValue(removed ? field.before : field.after);
 	const url = mediaDisplayUrl(value);
 	if (!value || !url) {
-		// Same footprint as the editor's empty picker, so nothing below moves between modes.
+		// Outside the header, the same footprint as the editor's empty picker, so nothing below moves
+		// between modes.
 		return (
 			<div
 				className={cn(
