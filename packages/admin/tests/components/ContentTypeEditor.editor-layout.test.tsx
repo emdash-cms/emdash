@@ -544,6 +544,35 @@ describe("Content Types editor layout", () => {
 			.toBeInTheDocument();
 	});
 
+	it("leaves a menu open that was opened while the group dialog was still closing", async () => {
+		const style = document.createElement("style");
+		style.textContent = `
+			[role="dialog"] { transition: opacity 400ms linear; }
+			[role="dialog"][data-ending-style] { opacity: 0; }
+		`;
+		document.head.append(style);
+		onTestFinished(() => style.remove());
+		renderScreen();
+
+		await chooseInGroupMenu("SKU", "New group…");
+		const dialog = page.getByRole("dialog", { name: "New group" });
+		await dialog.getByLabelText("Label").fill("Inventory");
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
+		const showFeatured = page.getByRole("button", { name: "Show Featured in" });
+		(showFeatured.element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("menu")).toBeInTheDocument();
+		expect(dialog.query()).not.toBeNull();
+
+		await expect.element(dialog).not.toBeInTheDocument();
+		await frame();
+		await frame();
+		expect(page.getByRole("menu").query()).not.toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expectFocus(showFeatured);
+	});
+
 	it("keeps a new group when the update that adds its first field fails", async () => {
 		const { updates } = renderScreen({ reject: "test rejection" });
 		await page.getByRole("button", { name: "Add group to Settings panel" }).click();

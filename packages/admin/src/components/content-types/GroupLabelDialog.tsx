@@ -15,8 +15,11 @@ export interface GroupLabelDialogProps {
 	/** What the dialog asks for, or null while it's closed. */
 	request: GroupLabelRequest | null;
 	onClose: () => void;
-	/** Runs once the dialog has finished closing. */
-	onClosed?: () => void;
+	/**
+	 * Runs once the dialog has finished closing. The page takes input while the dialog fades out, so
+	 * `focusIsFree` is false when something outside the dialog, such as an open menu, has focus.
+	 */
+	onClosed?: (focusIsFree: boolean) => void;
 	onSubmit: (label: string) => void;
 }
 
@@ -66,7 +69,10 @@ export function GroupLabelDialog({ request, onClose, onClosed, onSubmit }: Group
 		<LayerDialog.Root
 			open={request !== null}
 			onOpenChangeComplete={(open: boolean) => {
-				if (!open) onClosed?.();
+				if (open) return;
+				const focused = document.activeElement;
+				const dialog = formRef.current?.closest('[role="dialog"]');
+				onClosed?.(!focused || focused === document.body || !!dialog?.contains(focused));
 			}}
 			{...guardUnsavedInput(label !== (shown?.label ?? ""), (nextOpen) => {
 				if (!nextOpen) onClose();
