@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FieldType, ResolvedEditorLayout } from "../../src/lib/api/schema";
+import type { FieldType, ResolvedEditorLayout } from "../../src/lib/api/schema.js";
 import {
 	addGroup,
 	addHeaderPart,
@@ -25,7 +25,7 @@ import {
 	type LayoutArrangement,
 	type LayoutSlot,
 	type RowBounds,
-} from "../../src/lib/content-type-layout";
+} from "../../src/lib/content-type-layout.js";
 
 const TYPES: Record<string, FieldType> = {
 	title: "string",

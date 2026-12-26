@@ -13,16 +13,16 @@ import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
-import { ThemeProvider } from "../src/components/ThemeProvider";
-import type { AdminManifest } from "../src/lib/api";
+import { ThemeProvider } from "../src/components/ThemeProvider.js";
+import type { AdminManifest } from "../src/lib/api.js";
 import type {
 	CollectionEditorLayout,
 	ResolvedEditorLayout,
 	SchemaField,
-} from "../src/lib/api/schema";
-import { createAdminRouter } from "../src/router";
-import { resolvedLayout } from "./utils/editor-layout";
-import { render } from "./utils/render.tsx";
+} from "../src/lib/api/schema.js";
+import { createAdminRouter } from "../src/router.js";
+import { resolvedLayout } from "./utils/editor-layout.js";
+import { render } from "./utils/render.js";
 
 const MANIFEST: AdminManifest = {
 	version: "1.0.0",
