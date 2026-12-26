@@ -186,6 +186,7 @@ export default defineConfig({
 		"src/content/portable-text-lists.ts",
 		"src/i18n/config.ts",
 		"src/i18n/resolve.ts",
+		"src/media/caption.ts",
 		"src/media/focal-point.ts",
 		"src/media/normalize.ts",
 		"src/media/provider-loader.ts",
