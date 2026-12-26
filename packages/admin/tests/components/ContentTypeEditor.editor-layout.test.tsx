@@ -5,17 +5,18 @@ import { page, userEvent, type Locator } from "vitest/browser";
 import {
 	ContentTypeEditor,
 	type ContentTypeEditorProps,
-} from "../../src/components/ContentTypeEditor";
+} from "../../src/components/ContentTypeEditor.js";
 import type {
 	CollectionEditorLayout,
 	ResolvedEditorLayout,
 	SchemaCollectionWithFields,
 	SchemaField,
-} from "../../src/lib/api";
-import { render } from "../utils/render";
+} from "../../src/lib/api.js";
+import { render } from "../utils/render.js";
 
-vi.mock("../../src/lib/api", async () => {
-	const actual = await vi.importActual<typeof import("../../src/lib/api")>("../../src/lib/api");
+vi.mock("../../src/lib/api.js", async () => {
+	const actual =
+		await vi.importActual<typeof import("../../src/lib/api.js")>("../../src/lib/api.js");
 	return {
 		...actual,
 		fetchRelations: vi.fn(async () => []),
@@ -23,9 +24,9 @@ vi.mock("../../src/lib/api", async () => {
 	};
 });
 
-vi.mock("../../src/lib/taxonomy-queries", async () => {
-	const actual = await vi.importActual<typeof import("../../src/lib/taxonomy-queries")>(
-		"../../src/lib/taxonomy-queries",
+vi.mock("../../src/lib/taxonomy-queries.js", async () => {
+	const actual = await vi.importActual<typeof import("../../src/lib/taxonomy-queries.js")>(
+		"../../src/lib/taxonomy-queries.js",
 	);
 	const taxonomy = (name: string, label: string) => ({
 		id: name,
@@ -542,6 +543,35 @@ describe("Content Types editor layout", () => {
 		await expect
 			.element(page.getByText("Removed the Flags group.", { exact: true }))
 			.toBeInTheDocument();
+	});
+
+	it("leaves a menu open that was opened while the group dialog was still closing", async () => {
+		const style = document.createElement("style");
+		style.textContent = `
+			[role="dialog"] { transition: opacity 400ms linear; }
+			[role="dialog"][data-ending-style] { opacity: 0; }
+		`;
+		document.head.append(style);
+		onTestFinished(() => style.remove());
+		renderScreen();
+
+		await chooseInGroupMenu("SKU", "New group…");
+		const dialog = page.getByRole("dialog", { name: "New group" });
+		await dialog.getByLabelText("Label").fill("Inventory");
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("heading", { name: "Inventory" })).toBeInTheDocument();
+		const showFeatured = page.getByRole("button", { name: "Show Featured in" });
+		(showFeatured.element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("menu")).toBeInTheDocument();
+		expect(dialog.query()).not.toBeNull();
+
+		await expect.element(dialog).not.toBeInTheDocument();
+		await frame();
+		await frame();
+		expect(page.getByRole("menu").query()).not.toBeNull();
+		await userEvent.keyboard("{Escape}");
+		await expectFocus(showFeatured);
 	});
 
 	it("keeps a new group when the update that adds its first field fails", async () => {

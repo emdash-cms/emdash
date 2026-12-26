@@ -656,10 +656,12 @@ export function FieldLayoutList({
 				<GroupLabelDialog
 					request={groupRequest}
 					onClose={() => setGroupRequest(null)}
-					onClosed={() => {
+					onClosed={(focusIsFree) => {
 						const selector = focusAfterDialog.current;
 						focusAfterDialog.current = null;
-						if (selector) containerRef.current?.querySelector<HTMLElement>(selector)?.focus();
+						if (selector && focusIsFree) {
+							containerRef.current?.querySelector<HTMLElement>(selector)?.focus();
+						}
 					}}
 					onSubmit={submitGroupLabel}
 				/>
