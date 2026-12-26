@@ -393,6 +393,8 @@ const contentPaths = {
 		put: {
 			operationId: "updateContent",
 			summary: "Update a content item",
+			description:
+				"Send the latest _rev from a read or write to prevent overwriting concurrent edits. A stale _rev returns 409. Read the item again and reconcile changes before retrying. Omitting _rev skips the revision check.",
 			tags: ["Content"],
 			requestParams: {
 				path: z.object({
