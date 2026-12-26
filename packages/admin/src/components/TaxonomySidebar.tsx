@@ -52,6 +52,7 @@ import {
 	LAYER_MENU_WORDS,
 	LayerMenuNote,
 	LayerMenuValue,
+	ignoreHeldEnter,
 	keepMenuHeight,
 	onRowMouseMove,
 } from "./LayerMenu.js";
@@ -252,7 +253,7 @@ function TaxonomyTermPicker({
 				else closePicker();
 			}}
 		>
-			<div ref={anchorRef} className="grid min-w-0 gap-1.5">
+			<div ref={anchorRef} className="grid min-w-0 gap-1.5" onKeyDown={ignoreHeldEnter}>
 				<div className="flex min-w-0 items-center justify-between gap-2">
 					<Text bold as="span">
 						{label}

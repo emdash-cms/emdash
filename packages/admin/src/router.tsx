@@ -12,6 +12,7 @@ import {
 	keepPreviousData,
 	useQuery,
 	useInfiniteQuery,
+	useIsMutating,
 	useMutation,
 	useQueryClient,
 } from "@tanstack/react-query";
@@ -3868,14 +3869,39 @@ const contentTypesEditRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content-types/$slug",
 	component: ContentTypesEditPage,
+	remountDeps: ({ params }) => params,
 	staticData: {
 		pageTitle: msg`Edit content type`,
 		breadcrumb: { parent: "/content-types", dynamic: true },
 	},
 });
 
+const LAYOUT_MUTATION_KEY = ["editor-layout"];
+
+interface LayoutUpdateInput {
+	collection: string;
+	editorLayout: CollectionEditorLayout;
+}
+
+/**
+ * Whether layout updates from an earlier visit to a collection's page are still on their way. The
+ * cached layout lacks them, so a change made to it now would undo them.
+ */
+function useEarlierLayoutUpdates(slug: string): boolean {
+	const isUpdating =
+		useIsMutating({
+			mutationKey: LAYOUT_MUTATION_KEY,
+			predicate: ({ state }) =>
+				(state.variables as LayoutUpdateInput | undefined)?.collection === slug,
+		}) > 0;
+	const [waiting, setWaiting] = React.useState(isUpdating);
+	if (waiting && !isUpdating) setWaiting(false);
+	return waiting;
+}
+
 function ContentTypesEditPage() {
 	const { slug } = useParams({ from: "/_admin/content-types/$slug" });
+	const hasEarlierLayoutUpdates = useEarlierLayoutUpdates(slug);
 	const queryClient = useQueryClient();
 	const toastManager = useKumoToastManager();
 	const { t } = useLingui();
@@ -4008,8 +4034,17 @@ function ContentTypesEditPage() {
 	});
 
 	const layoutMutation = useMutation({
-		mutationFn: (input: { collection: string; editorLayout: CollectionEditorLayout }) =>
-			updateCollection(input.collection, { editorLayout: input.editorLayout }),
+		mutationKey: LAYOUT_MUTATION_KEY,
+		mutationFn: async (input: LayoutUpdateInput) => {
+			const updated = await updateCollection(input.collection, {
+				editorLayout: input.editorLayout,
+			});
+			// A server from before editor layouts ignores the setting and still answers with success.
+			if (!updated.resolvedEditorLayout) {
+				throw new Error(t`This site's EmDash version does not support editor layouts.`);
+			}
+			return updated;
+		},
 		// A refetch that started before the update would otherwise land after it with the old layout.
 		onMutate: (input) =>
 			queryClient.cancelQueries({ queryKey: ["schema", "collections", input.collection] }),
@@ -4027,16 +4062,25 @@ function ContentTypesEditPage() {
 			void queryClient.invalidateQueries({ queryKey: ["schema", "collections"], exact: true });
 			void queryClient.invalidateQueries({ queryKey: ["manifest"] });
 		},
+		// The list shows the message too, but it can be scrolled out of view, or the page left.
+		onError: (mutationError) => {
+			toastManager.add({
+				title: t`The editor layout wasn't changed`,
+				description: mutationError instanceof Error ? mutationError.message : t`An error occurred`,
+				variant: "error",
+			});
+		},
 		onSettled: (_updated, _error, input) => {
 			void queryClient.invalidateQueries({ queryKey: ["schema", "collections", input.collection] });
 		},
 	});
 
-	if (error) {
+	// A reload that fails for now keeps the page, which can hold unsaved settings.
+	if (error && (!collection || isTerminalRequestError(error))) {
 		return <ErrorScreen error={error.message} />;
 	}
 
-	if (isLoading) {
+	if (isLoading || hasEarlierLayoutUpdates) {
 		return <LoadingScreen />;
 	}
 

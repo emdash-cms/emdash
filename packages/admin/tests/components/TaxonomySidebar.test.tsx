@@ -1031,13 +1031,14 @@ describe("TaxonomySidebar", () => {
 		await expect.element(remove("Beta")).toBeInTheDocument();
 		remove("Beta").element().focus();
 
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter>4/}");
 		await expect.element(remove("Beta")).not.toBeInTheDocument();
 		await expect.element(remove("Gamma")).toHaveFocus();
 		await userEvent.keyboard("{Enter}");
 		await expect.element(remove("Alpha")).toHaveFocus();
-		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Enter>4/}");
 		await expect.element(screen.getByRole("button", { name: "Edit Categories" })).toHaveFocus();
+		await expect.element(screen.getByRole("searchbox")).not.toBeInTheDocument();
 	});
 
 	it("removes a selected category from its chip", async () => {

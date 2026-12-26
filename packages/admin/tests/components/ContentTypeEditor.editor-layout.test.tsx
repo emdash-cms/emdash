@@ -257,6 +257,15 @@ describe("Content Types editor layout", () => {
 		expect(areaRows("panel")).toEqual(LAYOUT.panel);
 		await expect.element(page.getByText("Taxonomies")).toBeInTheDocument();
 		await expect.element(page.getByText("Publication date")).toBeInTheDocument();
+		const badge = (row: string, name: string) =>
+			page
+				.elementLocator(document.querySelector(`[data-layout-row="field:${row}"]`)!)
+				.getByText(name, {
+					exact: true,
+				});
+		// The label and the badge.
+		await expect.poll(() => badge("title", "Title").elements()).toHaveLength(2);
+		await expect.element(badge("content", "Body")).toBeInTheDocument();
 	});
 
 	it("drags a field from the header into the settings panel with the keyboard, in one update with both areas", async () => {
@@ -512,6 +521,27 @@ describe("Content Types editor layout", () => {
 		await chooseInGroupMenu("Featured", "Flags");
 		await vi.waitFor(() => expect(updates).toHaveLength(1));
 		expect(updates[0]).toEqual({ panel: [{ id: "flags", label: "Flags", fields: ["featured"] }] });
+	});
+
+	it("returns focus to Add group when its dialog is cancelled, and to it when the empty group is removed", async () => {
+		renderScreen();
+		const addGroup = page.getByRole("button", { name: "Add group to Settings panel" });
+		await expect.element(addGroup).toBeInTheDocument();
+		(addGroup.element() as HTMLElement).focus();
+		await userEvent.keyboard("{Enter}");
+		await expect.element(page.getByRole("dialog").getByLabelText("Label")).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(page.getByRole("dialog")).not.toBeInTheDocument();
+		await expectFocus(addGroup);
+
+		await addGroup.click();
+		await nameGroup("Flags");
+		await page.getByRole("button", { name: "Actions for the Flags group" }).click();
+		await page.getByRole("menuitem", { name: "Remove group" }).click();
+		await expectFocus(addGroup);
+		await expect
+			.element(page.getByText("Removed the Flags group.", { exact: true }))
+			.toBeInTheDocument();
 	});
 
 	it("keeps a new group when the update that adds its first field fails", async () => {

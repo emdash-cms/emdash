@@ -12,7 +12,7 @@ import {
 	headerRuleIndex,
 } from "../../lib/editor-layout.js";
 import { useEntryTaxonomies } from "../../lib/entry-terms.js";
-import { cn } from "../../lib/utils.js";
+import { cn, formatDate } from "../../lib/utils.js";
 import { useEditorMetrics } from "../PortableTextEditor.js";
 import {
 	PROPERTY_CONTROL_CELL,
@@ -236,8 +236,9 @@ function MetaLine({
 }) {
 	const { t, i18n } = useLingui();
 	const minutes = useEditorMetrics(parts.includes("readingTime") ? bodyEditor : null).readingTime;
+	const formatted = formatDate(date?.value, i18n.locale, { dateStyle: "medium" });
 	const starts = parts.some(
-		(part) => (part === "bylines" && bylines.length > 0) || (part === "publishedAt" && date),
+		(part) => (part === "bylines" && bylines.length > 0) || (part === "publishedAt" && formatted),
 	);
 	if (!starts && parts.some((part) => part !== "readingTime")) return null;
 	const items: { key: string; node: React.ReactNode }[] = [];
@@ -279,8 +280,7 @@ function MetaLine({
 				key: part,
 				node: <span className="flex flex-wrap items-center">{names}</span>,
 			});
-		} else if (part === "publishedAt" && date) {
-			const formatted = i18n.date(date.value, { dateStyle: "medium" });
+		} else if (part === "publishedAt" && formatted) {
 			items.push({
 				key: part,
 				node: (
@@ -291,7 +291,7 @@ function MetaLine({
 						className="h-7 px-1 text-base leading-5 font-normal text-kumo-subtle"
 						onClick={() => onReveal("publishedAt")}
 					>
-						<bdi>{date.scheduled ? t`Scheduled for ${formatted}` : formatted}</bdi>
+						<bdi>{date?.scheduled ? t`Scheduled for ${formatted}` : formatted}</bdi>
 					</Button>
 				),
 			});

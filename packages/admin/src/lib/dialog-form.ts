@@ -32,6 +32,26 @@ export function focusesFieldOnOpen(): boolean {
 	return !window.matchMedia("(pointer: coarse)").matches;
 }
 
+/**
+ * Focuses what `find` returns once the dialog that holds `form` has opened. Call it from the form's
+ * ref callback, which has to be the same function on every render. A field with `autoFocus` takes
+ * the focus while the popup mounts, and Base UI would then return it to that field on close instead
+ * of to the opener. So this waits for Base UI to focus the popup itself.
+ */
+export function focusOnceOpen(
+	form: HTMLFormElement | null,
+	find: (popup: HTMLElement) => HTMLElement | null,
+): void {
+	const popup = form?.closest<HTMLElement>('[role="dialog"]');
+	popup?.addEventListener(
+		"focusin",
+		(event) => {
+			if (event.target === popup) find(popup)?.focus();
+		},
+		{ once: true },
+	);
+}
+
 /** Renders the errors `update` turns on, then focuses the first field that shows one. */
 export function revealErrors(form: HTMLFormElement | null, update: () => void): void {
 	flushSync(update);

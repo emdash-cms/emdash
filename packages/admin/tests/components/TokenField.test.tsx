@@ -269,6 +269,58 @@ describe("TokenField", () => {
 		await expect.poll(chipLabels).toEqual([]);
 	});
 
+	it("keeps the row the arrow keys chose when other rows arrive or leave", async () => {
+		const names = (...labels: string[]) => labels.map((label) => ({ id: label, label }));
+		const screen = await render(<Field options={names("Banana", "Cherry", "Date")} />);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+		await expect.poll(() => highlighted(screen)).toBe("Cherry");
+
+		await screen.rerender(<Field options={names("Apple", "Banana", "Cherry", "Date")} />);
+		await expect.poll(optionLabels).toEqual(["Apple", "Banana", "Cherry", "Date"]);
+		expect(highlighted(screen)).toBe("Cherry");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Cherry"]);
+
+		await screen.rerender(<Field options={names("Cherry", "Date")} />);
+		await expect.poll(optionLabels).toEqual(["Cherry", "Date"]);
+		expect(highlighted(screen)).toBe("Cherry");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual([]);
+
+		await screen.rerender(<Field options={names("Date", "Elderberry")} />);
+		await expect.poll(optionLabels).toEqual(["Date", "Elderberry"]);
+		expect(highlighted(screen)).toBeNull();
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual([]);
+	});
+
+	it("keeps the row chosen among the first matches when the server's answer adds others", async () => {
+		const names = (...labels: string[]) => labels.map((label) => ({ id: label, label }));
+		const search = { query: "jo", onQueryChange: () => {}, onRetry: () => {} };
+		const loaded = names("Joan", "John Adams", "John Brown");
+		const answer = names("Jo", "Joan", "Joe", "John Adams", "John Brown");
+		const loading = <Field options={loaded} search={{ ...search, status: "loading" }} />;
+		const answered = <Field options={answer} search={{ ...search, status: "idle" }} />;
+
+		const screen = await render(loading);
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+		await expect.poll(() => highlighted(screen)).toBe("John Adams");
+		await screen.rerender(answered);
+		await expect.poll(optionLabels).toHaveLength(5);
+		expect(highlighted(screen)).toBe("John Adams");
+
+		await screen.rerender(loading);
+		await screen.getByRole("option", { name: "John Brown" }).hover();
+		await searchInput(screen).hover();
+		await screen.rerender(answered);
+		await expect.poll(optionLabels).toHaveLength(5);
+		expect(highlighted(screen)).toBe("John Brown");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["John Brown"]);
+	});
+
 	it("picks the row the pointer was on last with Enter, once it has left the list", async () => {
 		const create = vi.fn(async () => {});
 		const screen = await render(<Field create={creating(create)} />);
@@ -714,6 +766,39 @@ describe("TokenField", () => {
 		expect(screen.getByRole("alert").query()).toBeNull();
 	});
 
+	it("adds the value with Enter when it arrives after its create failed", async () => {
+		const create = creating(vi.fn().mockRejectedValue(new Error("No answer.")));
+		const plan: TokenCreate["plan"] = (name, options) =>
+			options.some(({ label }) => label === name) ? null : { names: [name] };
+		const props = { create: create.map((place) => ({ ...place, plan })) };
+		const screen = await render(<Field {...props} />);
+		await openMenu(screen);
+		await userEvent.keyboard("Banana split{Enter}");
+		await expect.poll(() => highlighted(screen)).toBe("Create “Banana split”");
+
+		const split = { id: "split", label: "Banana split" };
+		await screen.rerender(<Field {...props} options={[...FRUIT, split]} />);
+		await expect.poll(() => highlighted(screen)).toBe("Banana split");
+		await userEvent.keyboard("{Enter}");
+		await expect.poll(chipLabels).toEqual(["Banana split"]);
+	});
+
+	it("picks nobody with Enter when the search fails under the row that creates", async () => {
+		const search = { query: "ban", onQueryChange: () => {}, onRetry: () => {} };
+		const create = creating(vi.fn());
+		const field = (status: "idle" | "error") => (
+			<Field create={create} search={{ ...search, status }} options={[FRUIT[2]!]} />
+		);
+		const screen = await render(field("idle"));
+		await openMenu(screen);
+		await userEvent.keyboard("{ArrowUp}");
+		await expect.poll(() => highlighted(screen)).toBe("Create “ban”");
+		await screen.rerender(field("error"));
+		await expect.poll(optionLabels).toEqual(["Banana"]);
+		await userEvent.keyboard("{Enter}");
+		expect(chipLabels()).toEqual([]);
+	});
+
 	it("shows a failed create in a toast once the menu is closed", async () => {
 		let fail = (_error: Error) => {};
 		const create = creating(
@@ -920,10 +1005,10 @@ describe("TokenField", () => {
 		expect(chipLabels()).toEqual([]);
 	});
 
-	it("removes one chip while Delete is held down", async () => {
+	it.each(["Delete", "Enter"])("removes one chip while %s is held down", async (key) => {
 		const screen = await render(<Field chosen={["apple", "banana", "cherry"]} />);
 		(trigger(screen).element() as HTMLElement).focus();
-		await userEvent.keyboard("{Home}{Delete>4/}");
+		await userEvent.keyboard(`{Home}{${key}>4/}`);
 		await expect.poll(focused).toBe("Remove Banana");
 		expect(chipLabels()).toEqual(["Banana", "Cherry"]);
 	});
@@ -1036,6 +1121,52 @@ describe("TokenField", () => {
 		(trigger(screen).element() as HTMLElement).focus();
 		await userEvent.keyboard(UNDO);
 		expect(onChange).toHaveBeenLastCalledWith(["cherry", "apple", "banana", "acai"]);
+	});
+
+	it("leaves an automatic value as it is when others were chosen elsewhere", async () => {
+		let setIds!: (ids: string[]) => void;
+		function Owned() {
+			const [ids, set] = React.useState<string[]>([]);
+			setIds = set;
+			const apple = { ...FRUIT[0]!, note: "Automatic" };
+			return (
+				<Field
+					tokens={ids.map((id) => FRUIT.find((option) => option.id === id)!)}
+					automatic={ids.length === 0 ? [apple] : []}
+					onChange={set}
+				/>
+			);
+		}
+		const screen = await render(<Owned />);
+		await openMenu(screen);
+		await screen.getByRole("option", { name: "Banana" }).click();
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+		await userEvent.keyboard("{Escape}");
+		await expect.element(trigger(screen)).toHaveFocus();
+
+		setIds(["apple", "banana", "cherry"]);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+		await userEvent.keyboard(UNDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Cherry"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana", "Cherry"]);
+
+		// With nobody else left, the first one chosen takes it along again.
+		setIds(["apple", "banana"]);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+		await userEvent.keyboard(UNDO);
+		await expect.element(screen.getByText("Automatic")).toBeInTheDocument();
+		expect(chipLabels()).toEqual(["Apple"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Apple", "Banana"]);
+
+		// Chosen elsewhere, it replaced the automatic one, which stays away.
+		await userEvent.keyboard(UNDO);
+		await expect.element(screen.getByText("Automatic")).toBeInTheDocument();
+		setIds(["cherry"]);
+		await expect.poll(chipLabels).toEqual(["Cherry"]);
+		await userEvent.keyboard(REDO);
+		await expect.poll(chipLabels).toEqual(["Cherry", "Banana"]);
 	});
 
 	it("has nothing to take back after a change that didn't last", async () => {
