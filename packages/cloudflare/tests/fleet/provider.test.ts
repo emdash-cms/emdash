@@ -169,6 +169,38 @@ describe("the Cloudflare fleet provider", () => {
 
 	const accountPath = () => `/accounts/${account.accountId}`;
 
+	const operatorShellKept = {
+		PATH: "/usr/bin",
+		HOME: "/home/operator",
+		HTTPS_PROXY: "http://proxy.example.com:3128",
+		CFLAGS: "-O2",
+		__CF_USER_TEXT_ENCODING: "0x1F5:0x0:0x0",
+	};
+	/** An operator's shell whose Cloudflare and Wrangler settings would redirect a deploy. */
+	const operatorShell = {
+		...operatorShellKept,
+		CLOUDFLARE_API_TOKEN: "made-up-shell-token",
+		CLOUDFLARE_CI_OVERRIDE_WORKER_NAME: "ci-project",
+		WRANGLER_CI_OVERRIDE_NAME: "ci-project",
+		CLOUDFLARE_API_BASE_URL: "https://api.example.com/client/v4",
+		cf_api_base_url: "https://api.example.com/client/v4",
+		CLOUDFLARE_API_HEADERS: '{"Authorization":"Bearer made-up-other-token"}',
+		WRANGLER_LOG_SANITIZE: "false",
+		Wrangler_Hide_Banner: "false",
+		CLOUDFLARE_ENV: "production",
+		CLOUDFLARE_API_KEY: "made-up-global-key",
+		Cloudflare_Email: "ops@example.com",
+		DO_NOT_TRACK: "0",
+	};
+	const fleetToolEnv = () => ({
+		CLOUDFLARE_API_TOKEN: account.token,
+		CLOUDFLARE_ACCOUNT_ID: account.accountId,
+		WRANGLER_LOG_SANITIZE: "true",
+		WRANGLER_HIDE_BANNER: "true",
+		WRANGLER_SEND_METRICS: "false",
+		DO_NOT_TRACK: "1",
+	});
+
 	describe("requests", () => {
 		it("creates each resource with the site's name and the configured location", async () => {
 			const cloudflare = provider({ d1Location: "weur" });
@@ -1687,55 +1719,18 @@ describe("the Cloudflare fleet provider", () => {
 	});
 
 	describe("a deploy", () => {
-		it("runs the project's Wrangler with the token, and without any site's token or key", async () => {
-			const cloudflare = provider({}, { processEnv: { PATH: "/usr/bin", HOME: "/home/operator" } });
+		it("runs the project's Wrangler with the fleet's token and account, and none of the shell's Cloudflare or Wrangler settings", async () => {
+			const cloudflare = provider({}, { processEnv: operatorShell });
 			const { config, deploymentId } = await deployed(cloudflare, spec());
 
 			expect(account.wranglerRuns).toEqual([
 				{
 					args: ["deploy", "--config", config.path, "--env", "", "--env-file", expect.any(String)],
 					cwd: join(root, "site"),
-					env: {
-						PATH: "/usr/bin",
-						HOME: "/home/operator",
-						CLOUDFLARE_API_TOKEN: account.token,
-						CLOUDFLARE_ACCOUNT_ID: account.accountId,
-						CLOUDFLARE_API_KEY: "",
-						CLOUDFLARE_EMAIL: "",
-					},
+					env: { ...operatorShellKept, ...fleetToolEnv() },
 				},
 			]);
 			expect(deploymentId).toBe(account.workers.get("emdash-bakery")?.versions.at(-1));
-		});
-
-		it("keeps the operator's Wrangler variables from choosing another Worker or credential", async () => {
-			const cloudflare = provider(
-				{},
-				{
-					processEnv: {
-						PATH: "/usr/bin",
-						CLOUDFLARE_ENV: "production",
-						WRANGLER_CI_OVERRIDE_NAME: "ci-project",
-						CLOUDFLARE_API_KEY: "made-up-global-key",
-						CLOUDFLARE_EMAIL: "ops@example.com",
-					},
-				},
-			);
-
-			const { config } = await deployed(cloudflare, spec());
-
-			const [run] = account.wranglerRuns;
-			expect(run?.args).toEqual([
-				"deploy",
-				"--config",
-				config.path,
-				"--env",
-				"",
-				"--env-file",
-				expect.any(String),
-			]);
-			expect(run?.env).not.toHaveProperty("WRANGLER_CI_OVERRIDE_NAME");
-			expect(run?.env).toMatchObject({ CLOUDFLARE_API_KEY: "", CLOUDFLARE_EMAIL: "" });
 		});
 
 		it("hands Wrangler an empty env file of the site's instead of the project's `.env` files", async () => {
@@ -2479,6 +2474,39 @@ describe("the Cloudflare fleet provider", () => {
 				name: "EMDASH_ROOMS",
 				class_name: "EmDashRoom",
 				script_name: "emdash-bakery",
+			});
+		});
+
+		it("runs cf with the fleet's token and account, and none of the shell's Cloudflare or Wrangler settings", async () => {
+			await writeBuildOutput(join(root, "site"));
+			const cf = join(root, "site", "node_modules", "cf");
+			await mkdir(join(cf, "bin"), { recursive: true });
+			await writeFile(
+				join(cf, "package.json"),
+				JSON.stringify({ name: "cf", bin: { cf: "./bin/cf" } }),
+			);
+			await writeFile(join(cf, "bin", "cf"), "console.log(JSON.stringify(process.env));");
+			let seen: unknown;
+			const cloudflare = provider(
+				{},
+				{ processEnv: operatorShell },
+				account.runWrangler,
+				async (run) => {
+					seen = JSON.parse(await defaultDependencies.runCf(run));
+					return account.runCf(run);
+				},
+			);
+			const site = spec();
+			await createStorage(cloudflare, site);
+			const config = await cloudflare.writeDeployConfig(site, build());
+
+			await cloudflare.deploy(site, config.path);
+
+			expect(seen).toEqual({
+				...operatorShellKept,
+				...fleetToolEnv(),
+				CI: "1",
+				CF_DELEGATION: "1",
 			});
 		});
 
