@@ -5,17 +5,18 @@ import { page, userEvent, type Locator } from "vitest/browser";
 import {
 	ContentTypeEditor,
 	type ContentTypeEditorProps,
-} from "../../src/components/ContentTypeEditor";
+} from "../../src/components/ContentTypeEditor.js";
 import type {
 	CollectionEditorLayout,
 	ResolvedEditorLayout,
 	SchemaCollectionWithFields,
 	SchemaField,
-} from "../../src/lib/api";
-import { render } from "../utils/render";
+} from "../../src/lib/api.js";
+import { render } from "../utils/render.js";
 
-vi.mock("../../src/lib/api", async () => {
-	const actual = await vi.importActual<typeof import("../../src/lib/api")>("../../src/lib/api");
+vi.mock("../../src/lib/api.js", async () => {
+	const actual =
+		await vi.importActual<typeof import("../../src/lib/api.js")>("../../src/lib/api.js");
 	return {
 		...actual,
 		fetchRelations: vi.fn(async () => []),
@@ -23,9 +24,9 @@ vi.mock("../../src/lib/api", async () => {
 	};
 });
 
-vi.mock("../../src/lib/taxonomy-queries", async () => {
-	const actual = await vi.importActual<typeof import("../../src/lib/taxonomy-queries")>(
-		"../../src/lib/taxonomy-queries",
+vi.mock("../../src/lib/taxonomy-queries.js", async () => {
+	const actual = await vi.importActual<typeof import("../../src/lib/taxonomy-queries.js")>(
+		"../../src/lib/taxonomy-queries.js",
 	);
 	const taxonomy = (name: string, label: string) => ({
 		id: name,
