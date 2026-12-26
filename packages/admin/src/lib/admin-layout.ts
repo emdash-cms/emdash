@@ -311,11 +311,11 @@ export function editorTabOf(sectionId: string): EditorTabId {
 export function resolveEditorTabs<T extends { id: string }>(
 	sections: readonly T[],
 	list: ListLayout,
-	shown?: ReadonlySet<string>,
+	shown: ReadonlySet<string> = new Set(),
 ): EditorTab<T>[] {
 	const hidden = new Set(list.hidden);
 	const detailsPosition = list.order.findIndex(
-		(id) => !isTabEditorSection(id) && !(canHide("editor", id) && hidden.has(id)),
+		(id) => !isTabEditorSection(id) && (shown.has(id) || !canHide("editor", id) || !hidden.has(id)),
 	);
 	const listedFirst = new Set(
 		detailsPosition === -1 ? list.order : list.order.slice(0, detailsPosition),
