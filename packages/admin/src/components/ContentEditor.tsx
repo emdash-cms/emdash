@@ -154,6 +154,7 @@ import { useSettingsTab } from "./ContentSettingsSections.js";
 import { EditorFieldRenderContext } from "./editor-layout/EditorFieldRenderContext.js";
 import { EditorLayoutHeader, type HeaderFieldRole } from "./editor-layout/EditorLayoutHeader.js";
 import {
+	describedByProps,
 	FieldFrame,
 	fieldFrameErrorId,
 	fieldFrameLabelId,
@@ -2514,7 +2515,10 @@ export function ContentEditor({
 	);
 	/** The first field, in the order the editor shows them, whose value can't be saved. */
 	const firstInvalidField = React.useCallback(
-		(data: Record<string, unknown>): { name: string; blockIssue?: FieldBlockIssue } | null => {
+		(
+			data: Record<string, unknown>,
+			stops: (issue: FieldValueIssue) => boolean = () => true,
+		): { name: string; blockIssue?: FieldBlockIssue } | null => {
 			for (const name of fieldOrder) {
 				const field = fields[name];
 				if (!field) continue;
@@ -2528,7 +2532,8 @@ export function ContentEditor({
 					if (issue) return { name, blockIssue: { name, issue } };
 					continue;
 				}
-				if (fieldIssue(field, data[name])) return { name };
+				const issue = fieldIssue(field, data[name]);
+				if (issue && stops(issue)) return { name };
 			}
 			return null;
 		},
@@ -2536,11 +2541,11 @@ export function ContentEditor({
 	);
 	/**
 	 * Stops a save or publish that `data` can't satisfy: shows every field's problem and reveals
-	 * the first one, wherever it is. True when it stopped.
+	 * the first one, or the first that `stops` counts, wherever it is. True when it stopped.
 	 */
 	const stopForInvalidFields = React.useCallback(
-		(data: Record<string, unknown>): boolean => {
-			const found = firstInvalidField(data);
+		(data: Record<string, unknown>, stops?: (issue: FieldValueIssue) => boolean): boolean => {
+			const found = firstInvalidField(data, stops);
 			if (!found) return false;
 			setSaveAttempted(true);
 			if (found.blockIssue) revealBlockIssue(found.blockIssue);
@@ -2555,14 +2560,9 @@ export function ContentEditor({
 	 * only for an invalid URL or block. True when it stopped.
 	 */
 	const stopForStatusChange = React.useCallback(
-		(sendsSave: boolean): boolean => {
-			const data = readFieldValues();
-			if (sendsSave) return stopForInvalidFields(data);
-			const blockIssue = firstBlockIssue(data);
-			if (blockIssue) revealBlockIssue(blockIssue);
-			return Boolean(blockIssue) || hasInvalidUrls(data);
-		},
-		[readFieldValues, stopForInvalidFields, firstBlockIssue, revealBlockIssue, hasInvalidUrls],
+		(sendsSave: boolean): boolean =>
+			stopForInvalidFields(readFieldValues(), sendsSave ? undefined : (issue) => issue === "url"),
+		[readFieldValues, stopForInvalidFields],
 	);
 	const createSavePayload = React.useCallback(() => {
 		const payload: {
@@ -3666,7 +3666,13 @@ export function ContentEditor({
 					disabled={readOnly && !coverComments}
 					// The document pads its first line by 0.25rem, and the empty space it ends with
 					// is all the gap the next field needs.
-					className={isDocumentBody ? "-mt-1 mb-0" : undefined}
+					className={cn(
+						isDocumentBody && "-mt-1 mb-0",
+						// Keeps the stacking of a blocks field's rows inside it, over the fade below the
+						// pinned toolbar and under the toolbar. While one is in use, its menus also cover
+						// the fields after it.
+						bodyField && field.kind === "blocks" && "relative isolate z-10 focus-within:z-25",
+					)}
 				>
 					{room ? (
 						<RoomFieldRenderer
@@ -3755,7 +3761,12 @@ export function ContentEditor({
 							// Keeps the canvas out of the Tab order, which the scroll area adds it to while it scrolls.
 							tabIndex={undefined}
 							className={cn(
-								"h-full [--emdash-editor-sticky-top:0px]",
+								"h-full",
+								// Where a field's own bars stick: under the body's pinned toolbar, whose buttons
+								// are taller for touch.
+								bodyField && !isViewing
+									? "[--emdash-editor-sticky-top:3rem] pointer-coarse:[--emdash-editor-sticky-top:3.75rem]"
+									: "[--emdash-editor-sticky-top:0px]",
 								// Focus scrolled into view from above lands below a blocks field's pinned
 								// 2.75rem head instead of under it.
 								"scroll-pt-[calc(var(--emdash-editor-sticky-top)+3.25rem)]",
@@ -4179,6 +4190,7 @@ export function ContentEditor({
 				isLive={isLive}
 				onChange={isNew ? handleTermsChange : undefined}
 				onUnsentChange={setTermsUnsent}
+				onShowInSettings={() => revealField("taxonomies")}
 			>
 				<BylineDirectoryContext.Provider value={bylineDirectory}>
 					{form}
@@ -5103,7 +5115,7 @@ function FieldRenderer({
 					rows={textareaRows(field.options, place === "panel" ? 3 : 10)}
 					maxLength={length.max}
 					aria-invalid={tooLong || Boolean(errorId) || undefined}
-					aria-describedby={errorId}
+					{...describedByProps(errorId)}
 					description={hint}
 					error={boundsError(hint, tooLong)}
 					dir={text ? "auto" : undefined}

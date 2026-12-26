@@ -381,7 +381,7 @@ Validation rules don't change, and every field is validated wherever it shows. T
 
 ### Personal sidebar layout
 
-[Customizable admin sidebars](customizable-admin-sidebars.md) lets each user order and hide settings panel sections. Details (`details`) and group sections (`group:<id>`) join them as layout sections and appear on **Settings → Personal → Sidebars**, where Details reads "Entry details" because its heading in the panel names the collection. When groups across collections share an ID, they share one row there, using the label from the first of those collections in default navigation order. Outline, SEO and Revisions keep their rows on that page, which says that they open as tabs. The user's order sets the order of the tabs, an entry opens on the first one, and hiding one of these sections removes its tab. This RFC amends three rules of that proposal in the same design pull request:
+[Customizable admin sidebars](customizable-admin-sidebars.md) lets each user order and hide settings panel sections. Details (`details`) and group sections (`group:<id>`) join them as layout sections and appear on **Settings → Personal → Sidebars**, where Details reads "Entry details" because its heading in the panel names the collection. When groups across collections share an ID, they share one row there, using the label from the first of those collections in default navigation order. Outline, SEO and Revisions keep their rows on that page, which says that they open as tabs. The user's order sets the order of the tabs, with Details in the place of the first visible section it holds. An entry opens on the first tab, and hiding one of these sections removes its tab. This RFC amends three rules of that proposal in the same design pull request:
 
 - **Order.** When a saved order omits a layout section, that section goes directly after Publish: Details first, then groups in the order `panel` lists them. Under the current rule, an unlisted section sorts after every listed section, which would put Details below Revisions for any user who has moved a section. Other sections keep the existing rule.
 - **Hiding.** A hidden layout section still shows in a collection where it holds a required field.
@@ -459,7 +459,7 @@ On write, a server rejects unknown keys and item shapes; on read, it ignores the
 - In a collection with either of those fields, the entry's terms, bylines, publication date and reading time show in the header, where writers can edit all but the reading time. In any other collection, the header shows the entry's terms and the title.
 - In a collection without a Portable Text `content` field, a Portable Text field named `body` gains the body treatment: the outline, word count and document styling.
 - The revision view lists the header's fields first.
-- Outline, SEO and Revisions are tabs in the settings panel instead of collapsible sections, in the user's order.
+- Outline, SEO and Revisions are tabs in the settings panel instead of sections, in the user's order.
 - In Content Types, the field list shows the Header, Page and Settings panel areas, and dragging arranges the editor instead of changing field order.
 
 Every field stays visible and editable under its own label, and keeps its ID, accessible name and `?field=` link. An admin can return `excerpt` or `featured_image` to the page by dragging it into the Page area. The title heading, hidden body label and pinned toolbar have no setting. [Open questions](#open-questions) covers a site-wide way back.
@@ -569,6 +569,7 @@ There is no feature flag. The editor layout applies to every collection once the
 - The title always shows in the header, even for templates that show it only in the page's `<title>`, such as the marketing template.
 - A collection has two related properties: `editorLayout` and `resolvedEditorLayout`. Writing `resolvedEditorLayout` fails with a message that names `editorLayout`.
 - Once a layout is set, the editor's display order and the collection's field order can differ.
+- Each area is saved whole. When two people arrange the same area of a collection at once, the later save replaces the earlier one, as with menu and taxonomy order.
 - `titleField` is documented as the content list's Title column, and it also decides the editor's heading (as the editor already does today).
 - Below 1680px, a panel field and its comment thread can't be seen at the same time.
 - Terms save at once, while the title and body of a live entry wait for **Publish changes**. A writer who edits them side by side in the header can publish a term before the text it belongs with.

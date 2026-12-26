@@ -795,6 +795,15 @@ describe("applyEditorLayoutUpdate", () => {
 		expect(update(stored, editorLayout)).toEqual({ ok: false, message });
 	});
 
+	it("saves the body a collection already has while a stored group still lists it", () => {
+		const page = [{ id: "main", label: "Main", fields: ["content", "year"] }];
+		expect(update({ page }, { body: "content" })).toEqual({
+			ok: true,
+			value: { page, body: "content" },
+		});
+		expect(resolve({ page, body: "content" }).page).toEqual(resolve({ page }).page);
+	});
+
 	it("counts a group label's characters, not its UTF-16 code units", () => {
 		const label = "🚩".repeat(100);
 		const flags = { id: "flags", label, fields: ["featured"] };

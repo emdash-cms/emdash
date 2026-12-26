@@ -49,6 +49,14 @@ export function useFieldScope(): React.RefObject<HTMLDivElement | null> {
 	return scope ?? fallback;
 }
 
+/**
+ * Links a Kumo `InputArea` to a message drawn outside it. Without one it passes no prop at all,
+ * because an undefined `aria-describedby` replaces the link to the text area's own hint and error.
+ */
+export function describedByProps(id: string | undefined): { "aria-describedby"?: string } {
+	return id ? { "aria-describedby": id } : {};
+}
+
 /** The id of the label a frame draws for a hidden or row label, which its control names itself by. */
 export function fieldFrameLabelId(name: string): string {
 	return `field-${name}-frame-label`;

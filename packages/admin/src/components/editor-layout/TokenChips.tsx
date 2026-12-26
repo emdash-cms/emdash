@@ -1,6 +1,7 @@
 import { Button, Loader, Tooltip } from "@cloudflare/kumo";
 import {
 	closestCenter,
+	type CollisionDetection,
 	DndContext,
 	KeyboardSensor,
 	type Modifier,
@@ -22,6 +23,7 @@ import { X } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { cn } from "../../lib/utils.js";
+import { ignoreHeldEnter } from "../LayerMenu.js";
 import { useDragAnnouncements } from "../useDragAnnouncements.js";
 import type { TokenOption } from "./TokenField.js";
 
@@ -167,6 +169,7 @@ function RemoveButton({
 			className="size-4 text-kumo-subtle/80 hover:bg-transparent hover:text-kumo-default focus-visible:text-kumo-default focus-visible:ring-0 pointer-coarse:size-8"
 			icon={<X className="size-3" aria-hidden="true" />}
 			onClick={onRemove}
+			onKeyDown={ignoreHeldEnter}
 			{...stop}
 		/>
 	);
@@ -352,6 +355,31 @@ const restrictToRows: Modifier = ({ activeNodeRect, containerNodeRect, transform
 	};
 };
 
+/** How far `at` is outside the space between two edges. */
+const outside = (from: number, to: number, at: number) => Math.max(from - at, at - to, 0);
+
+/**
+ * Finds the chip under the pointer, or the nearest one in the line nearest to it. Chips differ in
+ * width, so the one with the nearest middle can be in another line. On the dragged chip's own old
+ * place, the middles of its line decide, so a wide chip moves before the pointer has left it.
+ */
+const underPointer: CollisionDetection = (args) => {
+	const { active, droppableContainers, droppableRects, pointerCoordinates: pointer } = args;
+	// The arrow keys have none.
+	if (!pointer) return closestCenter(args);
+	const places = droppableContainers.flatMap((container) => {
+		const rect = droppableRects.get(container.id);
+		if (!rect) return [];
+		const x = outside(rect.left, rect.right, pointer.x);
+		return [{ container, top: rect.top, x, y: outside(rect.top, rect.bottom, pointer.y) }];
+	});
+	const nearest = places.toSorted((a, b) => a.y - b.y || a.x - b.x)[0];
+	if (!nearest) return [];
+	if (nearest.container.id !== active.id) return [{ id: nearest.container.id }];
+	const line = places.filter(({ top }) => top === nearest.top);
+	return closestCenter({ ...args, droppableContainers: line.map(({ container }) => container) });
+};
+
 /** A chip on the move. From pick-up to drop, the arrow keys move it instead of the focus. */
 export interface ChipDrag {
 	/** How much taller the row gets if the chip drops here, in px. */
@@ -417,7 +445,7 @@ export function SortableChips({
 		<DndContext
 			{...drag}
 			sensors={sensors}
-			collisionDetection={closestCenter}
+			collisionDetection={underPointer}
 			modifiers={[restrictToRows]}
 			onDragStart={(event) => {
 				const element = rowRef.current;

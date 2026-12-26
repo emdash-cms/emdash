@@ -327,7 +327,27 @@ it("assigns a term the entry's language doesn't have once the entry exists", asy
 	await opened();
 
 	expect(creates).toEqual([expect.objectContaining({ taxonomies: { tag: ["cuisine"] } })]);
-	expect(assignments).toEqual([["term_cuisine_fr", "term_travel_en"]]);
+	await vi.waitFor(() => expect(assignments).toEqual([["term_cuisine_fr", "term_travel_en"]]));
+});
+
+it("shows a new entry's term in its editor while that's still being saved", async () => {
+	const { screen, server, assignments, openMenu, save, opened } = await openNewPost();
+	const assignment = hold();
+	server.beforeAssignment = assignment.held;
+	await openMenu();
+	await screen.getByRole("option", { name: /Travel/ }).click();
+	await userEvent.keyboard("{Escape}");
+	await save();
+	await opened();
+
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Travel" }).first())
+		.toBeInTheDocument();
+	expect(assignments).toEqual([]);
+	assignment.release();
+	await vi.waitFor(() => expect(assignments).toEqual([["term_travel_en"]]));
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).not.toBeInTheDocument();
 });
 
 it("assigns a term that was still being created when the entry was saved", async () => {
@@ -343,14 +363,14 @@ it("assigns a term that was still being created when the entry was saved", async
 	paris.release();
 	await opened();
 
-	expect(assignments).toEqual([["term_paris_fr"]]);
+	await vi.waitFor(() => expect(assignments).toEqual([["term_paris_fr"]]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
 		.toBeInTheDocument();
 });
 
 it("asks before a reload while a new entry's term is still being created, wherever the person is", async () => {
-	const { screen, router, server, assignments, openMenu, save } = await openNewPost();
+	const { screen, router, server, assignments, openMenu, save, opened } = await openNewPost();
 	const paris = hold();
 	server.beforeTermCreate = paris.held;
 	const input = await openMenu();
@@ -358,10 +378,7 @@ it("asks before a reload while a new entry's term is still being created, wherev
 	await screen.getByRole("option", { name: "Create “Paris”" }).click();
 	await userEvent.keyboard("{Escape}");
 	await save();
-	// The saved entry opens without waiting any longer for the term.
-	await vi.waitFor(() => expect(router.state.location.pathname).toContain("/post_1"), {
-		timeout: 4000,
-	});
+	await opened();
 	await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
 	expect(reloadIsBlocked()).toBe(true);
 
@@ -384,7 +401,7 @@ it("assigns a term chosen while the entry was being created", async () => {
 	entry.release();
 	await opened();
 
-	expect(assignments).toEqual([["term_cuisine_fr"]]);
+	await vi.waitFor(() => expect(assignments).toEqual([["term_cuisine_fr"]]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Cuisine" }).first())
 		.toBeInTheDocument();
@@ -405,7 +422,7 @@ it("assigns a term of a taxonomy that arrived while the entry was being created"
 	entry.release();
 	await opened();
 
-	expect(assignments).toEqual([["term_cuisine_fr"]]);
+	await vi.waitFor(() => expect(assignments).toEqual([["term_cuisine_fr"]]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Cuisine" }).first())
 		.toBeInTheDocument();
@@ -414,7 +431,9 @@ it("assigns a term of a taxonomy that arrived while the entry was being created"
 it("assigns terms whose names were still being looked up when the entry was saved", async () => {
 	const { screen, server, assignments, save, opened } = await openNewPost();
 	const list = hold();
+	const assignment = hold();
 	server.beforeTermList = list.held;
+	server.beforeAssignment = assignment.held;
 	await screen.getByRole("combobox", { name: "Add tag" }).click();
 	await expect.element(screen.getByRole("dialog").getByRole("combobox")).toHaveFocus();
 	await userEvent.keyboard("cuisine{Enter}Paris{Enter}{Escape}");
@@ -424,6 +443,12 @@ it("assigns terms whose names were still being looked up when the entry was save
 	expect(reloadIsBlocked()).toBe(true);
 
 	list.release();
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Cuisine" }).first())
+		.toBeInTheDocument();
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+	expect(assignments).toEqual([]);
+	assignment.release();
 	await vi.waitFor(() => expect(assignments.at(-1)).toEqual(["term_cuisine_fr", "term_paris_fr"]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
@@ -441,7 +466,7 @@ it("saves an entry whose term was renamed since it was chosen, with the term", a
 	await opened();
 
 	expect(creates.map(({ taxonomies }) => taxonomies)).toEqual([{ tag: ["cuisine"] }, undefined]);
-	expect(assignments).toEqual([["term_cuisine_fr"]]);
+	await vi.waitFor(() => expect(assignments).toEqual([["term_cuisine_fr"]]));
 	await expect
 		.element(screen.getByRole("button", { name: "Remove Cooking" }).first())
 		.toBeInTheDocument();
@@ -461,6 +486,58 @@ it("saves an entry whose term was deleted since it was chosen, and says it could
 	await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
 	expect(screen.getByRole("button", { name: "Remove Cuisine" }).query()).toBeNull();
 });
+
+it("saves the terms that still exist when another one was deleted since it was chosen", async () => {
+	const { screen, server, assignments, openMenu, save, opened } = await openNewPost();
+	const paris = term("paris", "Paris", "fr");
+	server.terms = [...server.terms, paris];
+	await openMenu();
+	await screen.getByRole("option", { name: /Cuisine/ }).click();
+	await screen.getByRole("option", { name: /Paris/ }).click();
+	await userEvent.keyboard("{Escape}");
+	server.terms = [paris];
+	await save();
+	await opened();
+
+	await vi.waitFor(() => expect(assignments).toEqual([["term_paris_fr"]]));
+	await expect.element(screen.getByText("Couldn’t add Cuisine", { exact: true })).toBeVisible();
+	await expect.element(screen.getByText("The term no longer exists.")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Try again" }).query()).toBeNull();
+	await expect
+		.element(screen.getByRole("button", { name: "Remove Paris" }).first())
+		.toBeInTheDocument();
+	expect(screen.getByRole("button", { name: "Remove Cuisine" }).query()).toBeNull();
+});
+
+it.each(["before", "after"])(
+	"says so when the panel's new term is refused %s the new entry opens",
+	async (when) => {
+		const { screen, server, creates, save, opened } = await openNewPost();
+		const answer = hold();
+		const entry = hold();
+		server.beforeTermCreate = answer.held.then(() => {
+			throw new TypeError("Failed to fetch");
+		});
+		server.beforeTermCreate.catch(() => undefined);
+		if (when === "before") server.beforeEntryCreate = entry.held;
+		await screen.getByRole("button", { name: "Choose Tags" }).click();
+		await screen.getByRole("searchbox", { name: "Search or create Tags" }).fill("Paris");
+		await userEvent.keyboard("{Enter}");
+		await userEvent.keyboard("{Escape}");
+		await save();
+		await vi.waitFor(() => expect(creates).toHaveLength(1));
+		if (when === "after") {
+			await opened();
+			await expect.element(screen.getByRole("combobox", { name: "Add tag" })).toBeVisible();
+		}
+		answer.release();
+
+		await expect.element(screen.getByText("Couldn’t add “Paris”")).toBeVisible();
+		await expect.element(screen.getByText("Check your connection.")).toBeVisible();
+		entry.release();
+		await opened();
+	},
+);
 
 it("only offers to create a term to someone who can", async () => {
 	const { screen, openMenu } = await openNewPost({ role: 20 });
@@ -562,8 +639,18 @@ it("shows a slow save of a term, and asks before a reload that would lose it", a
 	expect(router.state.location.pathname).toMatch(/\/content\/posts$/);
 	expect(screen.getByText("Leave without saving?").query()).toBeNull();
 	expect(reloadIsBlocked()).toBe(true);
+
+	await router.navigate({
+		to: "/content/$collection/$id",
+		params: { collection: "posts", id: "post_1" },
+		search: { locale: "fr" },
+	});
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).toBeVisible();
+	expect(removeCuisine.query()).toBeNull();
 	save.release();
 	await vi.waitFor(() => expect(server.assignments).toEqual([[]]));
+	await expect.element(screen.getByRole("button", { name: "Saving..." })).not.toBeInTheDocument();
+	expect(removeCuisine.query()).toBeNull();
 });
 
 it.each([

@@ -119,6 +119,24 @@ describeEachDialect("collection editor layout storage", (dialect) => {
 		expect(collection?.editorLayout).toEqual({ header: ["year"] });
 	});
 
+	it("removes the title field from the page and panel when deleting titleField's field makes it the title", async () => {
+		await registry.updateCollection("projects", {
+			titleField: "client",
+			editorLayout: { page: ["content", "title"], panel: ["sku"] },
+		});
+		await registry.deleteField("projects", "client");
+		expect((await registry.getCollection("projects"))?.editorLayout).toEqual({
+			page: ["content"],
+			panel: ["sku"],
+		});
+
+		await registry.updateCollection("projects", { editorLayout: { header: ["title"] } });
+		await registry.updateField("projects", "title", { type: "text" });
+		await expect(
+			registry.updateCollection("projects", { editorLayout: { header: ["title", "year"] } }),
+		).resolves.toMatchObject({ editorLayout: { header: ["title", "year"] } });
+	});
+
 	it("removes a field from the page and panel when titleField is set to it", async () => {
 		await registry.updateCollection("projects", {
 			editorLayout: {

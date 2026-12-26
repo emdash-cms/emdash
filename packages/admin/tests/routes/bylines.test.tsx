@@ -442,6 +442,24 @@ describe("BylinesPage directory", () => {
 		);
 	});
 
+	it("starts the form on the name, and gives the focus back to the button on Escape", async () => {
+		const screen = await render(
+			<QueryWrapper>
+				<Toast.Provider>
+					<BylinesPage />
+				</Toast.Provider>
+			</QueryWrapper>,
+		);
+
+		const button = screen.getByRole("button", { name: "New byline" }).first();
+		await button.click();
+		const dialog = screen.getByRole("dialog", { name: "New byline" });
+		await expect.element(dialog.getByRole("textbox", { name: "Display name" })).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(dialog).not.toBeInTheDocument();
+		await expect.element(button).toHaveFocus();
+	});
+
 	it("stops filling the slug once it is edited and never rewrites an existing slug", async () => {
 		const screen = await render(
 			<QueryWrapper>

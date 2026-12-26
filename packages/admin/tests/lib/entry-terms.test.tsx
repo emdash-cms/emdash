@@ -5,7 +5,7 @@ import { userEvent } from "vitest/browser";
 
 import type { ContentItem } from "../../src/lib/api/content.js";
 import { EntryTermsProvider, type NewEntryTerms, useEntryTerms } from "../../src/lib/entry-terms";
-import type { TaxonomyTerm } from "../../src/lib/taxonomy-queries";
+import type { TaxonomyTerm, UnresolvedAssignment } from "../../src/lib/taxonomy-queries";
 import { render } from "../utils/render.tsx";
 
 vi.mock("../../src/lib/api/client.js", async () => {
@@ -32,13 +32,19 @@ const TERMS = ["Alpha", "Beta", "Gamma"].map((label): TaxonomyTerm => ({
 	parentId: null,
 	children: [],
 	locale: "en",
-	translationGroup: null,
+	translationGroup: `group_${label.toLowerCase()}`,
 }));
+const [, BETA, GAMMA] = TERMS;
 
 /** Any entry, which has every term, answering as the content routes do. */
 function serve() {
 	const server = {
 		assigned: TERMS.map(({ id }) => id),
+		/** What the entry can have that its locale can't show. */
+		unresolved: [] as UnresolvedAssignment[],
+		listed: TERMS,
+		/** The ids no term has any more. */
+		deleted: [] as string[],
 		saves: 0,
 		/** Runs before a request is answered, which it can hold back or fail. */
 		before: undefined as ((method: string) => Promise<void> | void) | undefined,
@@ -49,14 +55,26 @@ function serve() {
 		new Response(JSON.stringify({ data }), { headers: { "Content-Type": "application/json" } });
 	vi.mocked(apiFetch).mockImplementation(async (input: unknown, init?: RequestInit) => {
 		if (String(input) === "/_emdash/api/taxonomies") return json({ taxonomies: [TAGS] });
+		if (String(input).startsWith("/_emdash/api/taxonomies/")) return json({ terms: server.listed });
 		const method = init?.method ?? "GET";
 		if (method === "POST") server.saves++;
 		await server.before?.(method);
-		if (typeof init?.body === "string") server.assigned = JSON.parse(init.body).termIds;
+		if (typeof init?.body === "string") {
+			const { termIds } = JSON.parse(init.body);
+			if (server.deleted.some((id) => termIds.includes(id))) {
+				return new Response(
+					JSON.stringify({ error: { code: "NOT_FOUND", message: "Term not found" } }),
+					{ status: 404, headers: { "Content-Type": "application/json" } },
+				);
+			}
+			server.assigned = termIds;
+		}
 		server.after?.(method);
 		return json({
 			terms: TERMS.filter(({ id }) => server.assigned.includes(id)),
-			unresolved: [],
+			unresolved: server.unresolved.filter(({ translations }) =>
+				server.assigned.includes(translations[0]!.id),
+			),
 			entryLocale: "en",
 			defaultLocale: "en",
 			implicitDefaultLocale: true,
@@ -252,6 +270,41 @@ describe("an entry's terms after a failed save", () => {
 			setTimeout(resolve, 100);
 		});
 		expect(screen.getByText(/^Couldn’t/).query()).toBeNull();
+	});
+
+	it("keeps an assignment the entry's language can't show when a deleted term is left out", async () => {
+		const server = serve();
+		server.assigned = ["term_sol"];
+		server.unresolved = [
+			{
+				translationGroup: "group_sol",
+				availableLocales: ["es"],
+				translations: [{ id: "term_sol", slug: "sol", locale: "es" }],
+			},
+		];
+		server.listed = [BETA!, GAMMA!];
+		server.deleted = ["term_alpha"];
+		const { screen, expectTags } = await renderTags({
+			initial: [],
+			several: { add: ["Alpha", "Beta"] },
+		});
+		await screen.getByRole("button", { name: "Change several" }).click();
+
+		await expect.element(screen.getByText("Couldn’t add Alpha", { exact: true })).toBeVisible();
+		await vi.waitFor(() => expect(server.assigned).toEqual(["term_sol", "term_beta"]));
+		await expectTags(["Beta"]);
+	});
+
+	it("adds a term that was translated meanwhile when a deleted one is left out", async () => {
+		const server = serve();
+		server.assigned = [];
+		server.listed = [{ ...BETA!, id: "term_beta_translated" }, GAMMA!];
+		server.deleted = ["term_alpha"];
+		const { screen } = await renderTags({ initial: [], several: { add: ["Alpha", "Beta"] } });
+		await screen.getByRole("button", { name: "Change several" }).click();
+
+		await expect.element(screen.getByText("Couldn’t add Alpha", { exact: true })).toBeVisible();
+		await vi.waitFor(() => expect(server.assigned).toEqual(["term_beta"]));
 	});
 
 	it("shows the server's own words when it refused the change", async () => {

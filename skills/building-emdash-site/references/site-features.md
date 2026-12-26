@@ -287,9 +287,9 @@ Search requires per-collection enablement:
 > On server-rendered content pages that fetch the entry with `getEmDashEntry()`,
 > pass it to `createPublicPageContext()` as
 > `content: { collection, id: entry.data.id }`, and render `<EmDashHead>`,
-> EmDash automatically applies the SEO panel's
-> description, image, canonical URL, and noindex setting. The panel title
-> supplies the social and JSON-LD title contributions. The panel data uses the
+> EmDash automatically applies the SEO tab's
+> description, image, canonical URL, and noindex setting. The tab's title
+> supplies the social and JSON-LD title contributions. The tab's data uses the
 > entry query the page already runs, so it adds no additional query.
 >
 > `<EmDashHead>` cannot set the document `<title>`, so use `getSeoMeta()` for
@@ -324,7 +324,7 @@ Use in your layout's `<head>`:
 ### Custom title and description defaults
 
 Pass computed fallbacks through `defaultTitle` and `defaultDescription`. Values
-set in the SEO panel take precedence over these defaults:
+set in the SEO tab take precedence over these defaults:
 
 ```ts
 import { getSeoMeta } from "emdash";

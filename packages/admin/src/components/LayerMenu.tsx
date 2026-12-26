@@ -38,6 +38,14 @@ export function onRowMouseMove(highlight: () => void) {
 	};
 }
 
+/**
+ * For a button that can take the focus while Enter is held down, such as a neighbour of what the
+ * key removed or the button of a menu it closed. The key would press this one too.
+ */
+export function ignoreHeldEnter(event: React.KeyboardEvent) {
+	if (event.key === "Enter" && event.repeat) event.preventDefault();
+}
+
 /** The top of the card, around its search. */
 export const LAYER_MENU_SEARCH =
 	"relative shrink-0 rounded-t-lg border border-kumo-hairline bg-kumo-base";
