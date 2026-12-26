@@ -1242,7 +1242,7 @@ export class SchemaRegistry {
 		row: Selectable<CollectionTable>,
 		compute: (
 			row: Selectable<CollectionTable>,
-		) => Updateable<CollectionTable> | undefined | Promise<Updateable<CollectionTable>>,
+		) => Updateable<CollectionTable> | undefined | Promise<Updateable<CollectionTable> | undefined>,
 	): Promise<void> {
 		for (let attempt = 1; ; attempt++) {
 			const updates = await compute(row);
@@ -1879,14 +1879,25 @@ export class SchemaRegistry {
 					.selectAll()
 					.executeTakeFirst();
 				if (collectionRow) {
-					await this.writeFromEditorLayout(trx, collectionRow, (current) => {
+					await this.writeFromEditorLayout(trx, collectionRow, async (current) => {
 						const clearTitle = current.title_field === fieldSlug;
 						const clearDate = current.date_field === fieldSlug;
 						const stored = parseStoredEditorLayout(current.editor_layout);
-						const editorLayout = pruneEditorLayout(stored, {
+						let editorLayout = pruneEditorLayout(stored, {
 							kind: "fieldDeleted",
 							slug: fieldSlug,
 						});
+						if (clearTitle && editorLayout) {
+							const fields = await this.listLayoutFields(current.id, trx);
+							const title = fields.find((candidate) => candidate.slug === "title");
+							if (title) {
+								editorLayout = pruneEditorLayout(editorLayout, {
+									kind: "titleFieldSet",
+									slug: title.slug,
+									type: title.type,
+								});
+							}
+						}
 						const editorLayoutChanged =
 							JSON.stringify(editorLayout ?? undefined) !== JSON.stringify(stored);
 						if (!clearTitle && !clearDate && !editorLayoutChanged) return undefined;

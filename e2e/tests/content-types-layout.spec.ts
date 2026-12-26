@@ -28,6 +28,13 @@ async function createCollection(page: Page, serverInfo: { token: string; baseUrl
 	});
 	const addField = (field: { slug: string; label: string; type: string }) =>
 		create(`/_emdash/api/schema/collections/${collection}/fields`, field);
+	const deleteField = async (slug: string) => {
+		const response = await page.request.delete(
+			`/_emdash/api/schema/collections/${collection}/fields/${slug}`,
+			{ headers },
+		);
+		expect(response.ok(), await response.text()).toBe(true);
+	};
 	const cleanup = async () => {
 		const response = await page.request.delete(
 			`/_emdash/api/schema/collections/${collection}?force=true`,
@@ -73,7 +80,7 @@ async function createCollection(page: Page, serverInfo: { token: string; baseUrl
 		});
 		expect(response.ok(), await response.text()).toBe(true);
 	};
-	return { collection, cleanup, read, addField, setLayout };
+	return { collection, cleanup, read, addField, deleteField, setLayout };
 }
 
 /** Waits for the collection update that a change in Content Types sends. */
@@ -236,6 +243,14 @@ test.describe("Content Types editor layout", () => {
 					.poll(() => measure(row))
 					.toEqual({ onScreen: true, names: 2, namesBeforeButtons: true, buttonsInRow: true });
 			}
+
+			// Someone else deletes the field, so the server refuses the next change and names it.
+			await setup.deleteField(id);
+			await page.getByRole("button", { name: "Show SKU in" }).click();
+			await page.getByRole("menuitemradio", { name: "Settings panel" }).click();
+			const message = page.getByRole("alert").filter({ hasText: id });
+			await expect(message).toBeVisible();
+			expect(await message.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
 		} finally {
 			await setup.cleanup();
 		}
@@ -274,13 +289,13 @@ test.describe("Content Types editor layout", () => {
 			await moveTo(y + 8);
 			await moveTo(y + 4);
 
-			// The drop follows the middle of the drag preview, which sits above the pointer, so aim the
-			// preview just above the Settings panel.
+			// The middle of the drag preview picks the drop slot, so it has to be level with the pointer.
 			const preview = (await page
 				.locator('div[aria-hidden="true"]')
-				.filter({ hasText: "SKU" })
+				.getByText("SKU", { exact: true })
 				.boundingBox())!;
-			const target = y + panel.y - 2 - (preview.y + preview.height / 2);
+			expect(Math.abs(preview.y + preview.height / 2 - y)).toBeLessThan(3);
+			const target = panel.y - 2;
 			const start = y;
 			for (let step = 1; step <= 10; step++) await moveTo(start + ((target - start) * step) / 10);
 			// The drop takes the slot from the last drag-move event, which can trail the pointer by a render.

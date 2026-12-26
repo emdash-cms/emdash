@@ -42,8 +42,6 @@ export interface TaxonomyDef {
 	translationGroup?: string | null;
 }
 
-const EMPTY_TERMS: TaxonomyTerm[] = [];
-
 async function fetchTaxonomyDefs(): Promise<TaxonomyDef[]> {
 	const res = await apiFetch(apiPath`/_emdash/api/taxonomies`);
 	const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
@@ -84,15 +82,15 @@ export async function fetchEntryTerms(
 }
 
 /**
- * An entry's terms in one taxonomy. Shares its request with the Taxonomies section's picker for
- * that taxonomy, which keeps it current.
+ * An entry's terms in one taxonomy, undefined until they have been read. Shares its request with
+ * the Taxonomies section's picker for that taxonomy, which keeps it current.
  */
 export function useEntryTerms(
 	collection: string,
 	entryId: string | undefined,
 	taxonomy: string,
 	entryLocale: string | undefined,
-): readonly TaxonomyTerm[] {
+): readonly TaxonomyTerm[] | undefined {
 	const { data } = useQuery({
 		queryKey: ["entry-terms", collection, entryId, taxonomy, entryLocale],
 		queryFn: () => {
@@ -101,5 +99,5 @@ export function useEntryTerms(
 		},
 		enabled: !!entryId,
 	});
-	return data?.terms ?? EMPTY_TERMS;
+	return data?.terms;
 }
