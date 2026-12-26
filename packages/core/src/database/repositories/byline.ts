@@ -1395,11 +1395,17 @@ export class BylineRepository {
 	 * locale of the rows the caller supplied (i.e. the locale of the byline
 	 * each `bylineId` resolves to) — adequate for the autosave round-trip,
 	 * which then re-hydrates the entry against its own locale separately.
+	 *
+	 * Pass `readLocale` when the list was edited from a read in that locale.
+	 * Such a read leaves out people without a byline in the locale, so their
+	 * credits are kept, each at its old position, unless `inputBylines` names
+	 * them. Without it, every stored credit is replaced.
 	 */
 	async setContentBylines(
 		collectionSlug: string,
 		contentId: string,
 		inputBylines: ContentBylineInput[],
+		options: { readLocale?: string } = {},
 	): Promise<ContentBylineCredit[]> {
 		validateIdentifier(collectionSlug, "collection slug");
 		const tableName = `ec_${collectionSlug}`;
@@ -1431,7 +1437,7 @@ export class BylineRepository {
 		// occurrence so the editor's intent (which sibling appears first)
 		// is honored. `roleLabel` follows the first occurrence too.
 		const seenGroups = new Set<string>();
-		const bylines: Array<ContentBylineInput & { group: string }> = [];
+		const bylines: Array<{ group: string; roleLabel?: string | null }> = [];
 		for (const item of inputBylines) {
 			const group = idToGroup.get(item.bylineId);
 			if (!group) {
@@ -1439,7 +1445,14 @@ export class BylineRepository {
 			}
 			if (seenGroups.has(group)) continue;
 			seenGroups.add(group);
-			bylines.push({ ...item, group });
+			bylines.push({ group, roleLabel: item.roleLabel });
+		}
+
+		if (options.readLocale !== undefined) {
+			const hidden = await this.hiddenCredits(collectionSlug, contentId, options.readLocale);
+			for (const { position, group, roleLabel } of hidden) {
+				if (!seenGroups.has(group)) bylines.splice(position, 0, { group, roleLabel });
+			}
 		}
 
 		// This method is expected to be called within a transaction context
@@ -1481,6 +1494,35 @@ export class BylineRepository {
 		notifyRoom({ collection: collectionSlug, id: contentId }, ["bylines"]);
 
 		return await this.getContentBylines(collectionSlug, contentId);
+	}
+
+	/**
+	 * The credits `getContentBylines` leaves out at `locale` because the person's
+	 * byline exists only in other locales, with their positions in the full list.
+	 */
+	private async hiddenCredits(
+		collectionSlug: string,
+		contentId: string,
+		locale: string,
+	): Promise<Array<{ position: number; group: string; roleLabel: string | null }>> {
+		const credits = await this.db
+			.selectFrom("_emdash_content_bylines as cb")
+			.innerJoin("_emdash_bylines as b", "b.translation_group", "cb.byline_id")
+			.select([
+				"cb.byline_id as group",
+				"cb.role_label as role_label",
+				sql<number>`MAX(CASE WHEN ${localeMatches("b.locale", locale)} THEN 1 ELSE 0 END)`.as(
+					"shown",
+				),
+			])
+			.where("cb.collection_slug", "=", collectionSlug)
+			.where("cb.content_id", "=", contentId)
+			.groupBy(["cb.id", "cb.byline_id", "cb.role_label", "cb.sort_order"])
+			.orderBy("cb.sort_order", "asc")
+			.execute();
+		return credits.flatMap(({ group, role_label, shown }, position) =>
+			shown ? [] : [{ position, group, roleLabel: role_label }],
+		);
 	}
 
 	async deleteContentBylines(collectionSlug: string, contentId: string): Promise<number> {

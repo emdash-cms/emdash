@@ -1462,7 +1462,10 @@ export function createMcpServer(
 					.array(contentBylineInputSchema)
 					.optional()
 					.describe(
-						"Replace the byline list for this item. The first entry becomes the primary byline. Pass an empty array to clear all bylines.",
+						"Replace the byline list for this item. The first entry becomes the primary byline. " +
+							"content_get omits credits of people without a byline in the item's locale; " +
+							"those credits keep their place, which can be first. " +
+							"Pass an empty array to clear all bylines, including those.",
 					),
 				taxonomies: z
 					.record(z.string(), z.array(z.string()))
@@ -1528,6 +1531,11 @@ export function createMcpServer(
 				}
 			}
 
+			const bylineChange =
+				args.bylines?.length === 0
+					? { bylines: args.bylines, clearHiddenBylines: true }
+					: { bylines: args.bylines };
+
 			const resolvedId = extractContentId(existing.data) ?? args.id;
 
 			if (args.status !== undefined) {
@@ -1556,7 +1564,7 @@ export function createMcpServer(
 						actor,
 						locale: args.locale,
 						seo: args.seo,
-						bylines: args.bylines,
+						...bylineChange,
 						taxonomies: args.taxonomies,
 						publishedAt: args.publishedAt,
 						migrateBlocks: args.migrateBlocks,
@@ -1602,7 +1610,7 @@ export function createMcpServer(
 						actor,
 						locale: args.locale,
 						seo: args.seo,
-						bylines: args.bylines,
+						...bylineChange,
 						taxonomies: args.taxonomies,
 						publishedAt: args.publishedAt,
 						migrateBlocks: args.migrateBlocks,
@@ -1636,7 +1644,7 @@ export function createMcpServer(
 				actor,
 				locale: args.locale,
 				seo: args.seo,
-				bylines: args.bylines,
+				...bylineChange,
 				taxonomies: args.taxonomies,
 				publishedAt: args.publishedAt,
 				migrateBlocks: args.migrateBlocks,

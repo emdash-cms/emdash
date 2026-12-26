@@ -261,7 +261,10 @@ export const contentUpdateBody = z
 		slug: z.string().nullish(),
 		status: z.enum(["draft"]).optional(),
 		authorId: z.string().nullish(),
-		bylines: z.array(contentBylineInputSchema).optional(),
+		bylines: z.array(contentBylineInputSchema).optional().meta({
+			description:
+				"Replace the entry's bylines, in display order. Credits of people without a byline in the entry's locale are missing from a read of the entry, so they are kept in place.",
+		}),
 		_rev: z
 			.string()
 			.optional()
