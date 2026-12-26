@@ -383,6 +383,21 @@ describe("HeaderBylines", () => {
 		expect(onCredits).toHaveBeenLastCalledWith([{ bylineId: "mina", roleLabel: null }]);
 	});
 
+	it("keeps the owner when an addition is undone after someone else was credited", async () => {
+		const screen = await render(<Editor inferred={OMAR} />);
+		await addButton(screen).click();
+		await screen.getByRole("option", { name: "Mina Patel" }).click();
+		await userEvent.keyboard("{Escape}");
+		await expect.poll(names).toEqual(["Omar Haddad", "Mina Patel"]);
+		creditElsewhere({ bylineId: "zoe", roleLabel: null });
+		await expect.poll(() => names().length).toBe(3);
+
+		await userEvent.keyboard("{Control>}z{/Control}");
+		await expect
+			.poll(() => onCredits.mock.lastCall?.[0].map(({ bylineId }: BylineCreditInput) => bylineId))
+			.toEqual(["omar", "zoe"]);
+	});
+
 	it("creates a byline in the form without submitting the entry, and credits it", async () => {
 		const onSubmit = vi.fn();
 		const onQuickCreate = vi.fn(async (values: BylineFormValues) =>
