@@ -1690,8 +1690,8 @@ export async function handleContentUpdate(
 		status?: string;
 		authorId?: string | null;
 		bylines?: ContentBylineInput[];
-		/** Also remove the credits a read leaves out, of people without a byline in the entry's locale. */
-		clearHiddenBylines?: boolean;
+		/** Keep the credits a read leaves out, of people without a byline in the entry's locale. */
+		keepHiddenBylines?: boolean;
 		locale?: string;
 		_rev?: string;
 		seo?: ContentSeoInput;
@@ -1837,7 +1837,7 @@ export async function handleContentUpdate(
 					collection,
 					resolvedId,
 					body.bylines,
-					body.clearHiddenBylines ? {} : { readLocale: updated.locale ?? undefined },
+					body.keepHiddenBylines ? { readLocale: updated.locale ?? undefined } : {},
 				);
 				// `setContentBylines` translates wire row ids to their
 				// `translation_group` before writing. Read the in-memory

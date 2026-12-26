@@ -263,7 +263,11 @@ export const contentUpdateBody = z
 		authorId: z.string().nullish(),
 		bylines: z.array(contentBylineInputSchema).optional().meta({
 			description:
-				"Replace the entry's bylines, in display order. Credits of people without a byline in the entry's locale are missing from a read of the entry, so they are kept in place.",
+				"Replace the entry's bylines, in display order. This also removes the credits a read of the entry leaves out, unless `keepHiddenBylines` is set.",
+		}),
+		keepHiddenBylines: z.boolean().optional().meta({
+			description:
+				"With `bylines`, keep the credits a read of the entry leaves out, at their place in the order: those of people without a byline in the entry's locale. Set it when the list was edited from such a read.",
 		}),
 		_rev: z
 			.string()

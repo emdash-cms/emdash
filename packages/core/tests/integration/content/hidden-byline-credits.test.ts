@@ -1,11 +1,18 @@
 import { Role } from "@emdash-cms/auth";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { handleContentCreate } from "../../../src/api/handlers/content.js";
+import { PUT } from "../../../src/astro/routes/api/content/[collection]/[id].js";
 import { BylineRepository } from "../../../src/database/repositories/byline.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
-import { connectMcpHarness, createTestRuntime, extractText } from "../../utils/mcp-runtime.js";
+import { SchemaRegistry } from "../../../src/schema/registry.js";
+import {
+	connectMcpHarness,
+	createTestRuntime,
+	extractText,
+	handlersFromRuntime,
+} from "../../utils/mcp-runtime.js";
 import {
 	describeEachDialect,
 	setupForDialectWithCollections,
@@ -64,12 +71,32 @@ describeEachDialect("credits without a byline in the entry's language", (dialect
 		return ((await read(id)).bylines ?? []).map((credit) => credit.byline.displayName);
 	}
 
-	async function save(id: string, credits: string[]) {
-		const saved = await runtime.handleContentUpdate("post", id, {
+	async function put(id: string, body: Record<string, unknown>) {
+		const url = `http://localhost/_emdash/api/content/post/${id}`;
+		const response = await PUT({
+			params: { collection: "post", id },
+			request: new Request(url, {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(body),
+			}),
+			url: new URL(url),
+			locals: {
+				emdash: handlersFromRuntime(runtime),
+				user: { id: "user_admin", role: Role.ADMIN },
+			},
+			cache: { enabled: false, invalidate: vi.fn() },
+		} as unknown as Parameters<typeof PUT>[0]);
+		expect(response.status, await response.clone().text()).toBe(200);
+		return read(id);
+	}
+
+	/** Save a list edited from a read of the entry, as the admin does. */
+	function save(id: string, credits: string[]) {
+		return put(id, {
 			bylines: credits.map((bylineId) => ({ bylineId })),
+			keepHiddenBylines: true,
 		});
-		if (!saved.success) throw new Error(saved.error.message);
-		return saved.data.item;
 	}
 
 	it("keeps the credit, its place and its role when the shown credits change", async () => {
@@ -145,24 +172,72 @@ describeEachDialect("credits without a byline in the entry's language", (dialect
 		expect(await shown(id)).toEqual(["Sam", "Kim", "Lee"]);
 	});
 
-	it("clears every credit when an MCP client sends an empty list", async () => {
+	it("replaces every credit when a client doesn't ask to keep the hidden ones", async () => {
 		const sam = await person("Sam");
 		const lee = await person("Lee", { french: false });
+		const kim = await person("Kim");
+		const credits = [{ bylineId: sam.en }, { bylineId: lee.en }];
+		const replaced = await frenchEntry(credits);
+		const cleared = await frenchEntry(credits);
+
+		await put(replaced, { bylines: [{ bylineId: sam.fr }, { bylineId: kim.fr }] });
+		await put(cleared, { bylines: [] });
+
+		await lee.translate();
+		expect(await shown(replaced)).toEqual(["Sam", "Kim"]);
+		expect(await shown(cleared)).toEqual([]);
+		expect((await read(cleared)).primaryBylineId).toBeNull();
+	});
+
+	it("keeps the credit when an MCP client changes the list, and clears it with an empty one", async () => {
+		const sam = await person("Sam");
+		const lee = await person("Lee", { french: false });
+		const kim = await person("Kim");
 		const id = await frenchEntry([{ bylineId: sam.en }, { bylineId: lee.en }]);
 		const mcp = await connectMcpHarness({ db: ctx.db, userId: "user_admin", userRole: Role.ADMIN });
-		try {
+		const update = async (credits: string[]) => {
 			const got = await runtime.handleContentGet("post", id);
 			if (!got.success) throw new Error(got.error.message);
-			const cleared = await mcp.client.callTool({
+			const updated = await mcp.client.callTool({
 				name: "content_update",
-				arguments: { collection: "post", id, bylines: [], _rev: got.data._rev },
+				arguments: {
+					collection: "post",
+					id,
+					bylines: credits.map((bylineId) => ({ bylineId })),
+					_rev: got.data._rev,
+				},
 			});
-			expect(cleared.isError, extractText(cleared)).toBeFalsy();
+			expect(updated.isError, extractText(updated)).toBeFalsy();
+			return (await bylines.getContentBylines("post", id, { locale: "en" })).map(
+				(credit) => credit.byline.displayName,
+			);
+		};
+		try {
+			expect(await update([kim.fr])).toEqual(["Kim", "Lee"]);
+			expect(await update([])).toEqual([]);
 		} finally {
 			await mcp.cleanup();
 		}
-
 		expect((await read(id)).primaryBylineId).toBeNull();
-		expect(await bylines.getContentBylines("post", id)).toEqual([]);
+	});
+
+	it("leaves the live entry alone when a draft save carries the option without bylines", async () => {
+		const registry = new SchemaRegistry(ctx.db);
+		await registry.createCollection({
+			slug: "notes",
+			label: "Notes",
+			labelSingular: "Note",
+			supports: ["drafts", "revisions"],
+		});
+		await registry.createField("notes", { slug: "title", label: "Title", type: "string" });
+		const note = await handleContentCreate(ctx.db, "notes", { data: { title: "One" } });
+		if (!note.success) throw new Error(note.error.message);
+
+		const saved = await runtime.handleContentUpdate("notes", note.data.item.id, {
+			data: { title: "Two" },
+			keepHiddenBylines: true,
+		});
+
+		expect(saved).toMatchObject({ success: true, liveContentChanged: false });
 	});
 });

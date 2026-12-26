@@ -380,6 +380,7 @@ const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"actor",
 	"migrateBlocks",
 	"replaceBlocks",
+	"keepHiddenBylines",
 ]);
 
 function sameJsonValue(left: unknown, right: unknown): boolean {
@@ -4734,8 +4735,8 @@ export class EmDashRuntime {
 			status?: string;
 			authorId?: string | null;
 			bylines?: Array<{ bylineId: string; roleLabel?: string | null }>;
-			/** Also remove the credits a read leaves out, of people without a byline in the entry's locale. */
-			clearHiddenBylines?: boolean;
+			/** Keep the credits a read leaves out, of people without a byline in the entry's locale. */
+			keepHiddenBylines?: boolean;
 			seo?: {
 				title?: string | null;
 				description?: string | null;

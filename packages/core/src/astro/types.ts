@@ -401,8 +401,8 @@ export interface EmDashHandlers {
 			status?: string;
 			authorId?: string | null;
 			bylines?: Array<{ bylineId: string; roleLabel?: string | null }>;
-			/** Also remove the credits a read leaves out, of people without a byline in the entry's locale. */
-			clearHiddenBylines?: boolean;
+			/** Keep the credits a read leaves out, of people without a byline in the entry's locale. */
+			keepHiddenBylines?: boolean;
 			locale?: string;
 			seo?: {
 				title?: string | null;

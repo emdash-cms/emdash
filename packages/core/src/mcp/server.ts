@@ -1531,10 +1531,9 @@ export function createMcpServer(
 				}
 			}
 
-			const bylineChange =
-				args.bylines?.length === 0
-					? { bylines: args.bylines, clearHiddenBylines: true }
-					: { bylines: args.bylines };
+			const bylineChange = args.bylines?.length
+				? { bylines: args.bylines, keepHiddenBylines: true }
+				: { bylines: args.bylines };
 
 			const resolvedId = extractContentId(existing.data) ?? args.id;
 
