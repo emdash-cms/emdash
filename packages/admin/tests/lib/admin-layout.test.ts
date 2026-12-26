@@ -209,8 +209,8 @@ describe("arrangeEditor and resolveEditor", () => {
 });
 
 describe("resolveEditorTabs", () => {
-	const tabIds = (rendered: string[], layout: ListLayout) =>
-		resolveEditorTabs(sections(...rendered), layout).map((tab) => tab.id);
+	const tabIds = (rendered: string[], layout: ListLayout, shown?: ReadonlySet<string>) =>
+		resolveEditorTabs(sections(...rendered), layout, shown).map((tab) => tab.id);
 
 	it("places each tab where the user ordered its section, and Details at the first of its own", () => {
 		const rendered = ["publish", "taxonomies", "outline", "seo", "revisions"];
@@ -244,6 +244,13 @@ describe("resolveEditorTabs", () => {
 			"details",
 			"seo",
 		]);
+	});
+
+	it("places Details by a section that stays on screen though the user hid it", () => {
+		const layout = list(["bylines", "outline", "publish"], ["bylines"]);
+		const rendered = ["bylines", "outline", "publish"];
+		expect(tabIds(rendered, layout, new Set(["bylines"]))).toEqual(["details", "outline"]);
+		expect(tabIds(rendered, layout)).toEqual(["outline", "details"]);
 	});
 });
 
