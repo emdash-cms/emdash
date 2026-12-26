@@ -1179,7 +1179,7 @@ div:has(> [data-emdash-confirm-body]:empty) {
  * image's ring beside the card are covered.
  */
 [data-emdash-editor-toolbar="document"]::before,
-[data-emdash-editor-toolbar="document"]::after {
+[data-emdash-editor-toolbar-fade]::after {
 	position: absolute;
 	z-index: -1;
 	inset-inline: calc(var(--emdash-editor-gutter, 0rem) * -1);
@@ -1194,8 +1194,8 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	pointer-events: auto;
 }
 
-[data-emdash-editor-toolbar="document"]::after {
-	top: 100%;
+[data-emdash-editor-toolbar-fade]::after {
+	top: 0;
 	height: 1.5rem;
 	/* Solid at first, so the bottom of a line under the card doesn't peek out below it. */
 	background-image: linear-gradient(var(--emdash-editor-surface) 0.25rem, transparent);
@@ -1203,7 +1203,7 @@ div:has(> [data-emdash-confirm-body]:empty) {
 	transition: opacity 150ms ease-out;
 }
 
-[data-emdash-editor-toolbar="document"][data-stuck]::after {
+[data-emdash-editor-toolbar-fade][data-stuck]::after {
 	opacity: 1;
 }
 

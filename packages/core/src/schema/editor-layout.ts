@@ -427,12 +427,13 @@ export function applyEditorLayoutUpdate(input: {
 		}
 	}
 
+	const fields = new LayoutFields(input.fields, input.titleField);
 	const message = new LayoutValidator(
 		input.collection,
-		new LayoutFields(input.fields, input.titleField),
+		fields,
 		next,
 		sent,
-		update.body !== undefined,
+		fields.body(next.body) !== fields.body(input.stored?.body),
 	).validate();
 	if (message) return { ok: false, message };
 	return { ok: true, value: Object.keys(next).length > 0 ? next : null };
@@ -448,7 +449,7 @@ class LayoutValidator {
 		private readonly fields: LayoutFields,
 		private readonly layout: StoredEditorLayout,
 		private readonly sent: ReadonlySet<LayoutKey>,
-		/** True when the write sets or resets the body, so stored groups must not hold it. */
+		/** True when the write gives the collection another body, so stored groups must not hold it. */
 		private readonly bodyChanged: boolean,
 	) {}
 

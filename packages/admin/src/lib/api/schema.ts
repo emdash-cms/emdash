@@ -6,7 +6,13 @@ import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 import { apiPath, withQuery } from "../../api-path.js";
-import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import {
+	API_BASE_PATH,
+	apiFetch,
+	ApiResponseError,
+	parseApiResponse,
+	throwResponseError,
+} from "./client.js";
 
 export type FieldType =
 	| "string"
@@ -408,7 +414,7 @@ export async function fetchCollection(
 	const response = await apiFetch(url);
 	if (!response.ok) {
 		if (response.status === 404) {
-			throw new Error(i18n._(msg`Collection "${slug}" not found`));
+			throw new ApiResponseError(404, "NOT_FOUND", i18n._(msg`Collection "${slug}" not found`));
 		}
 		await throwResponseError(response, i18n._(msg`Failed to fetch collection`));
 	}
@@ -436,19 +442,19 @@ export async function createCollection(input: CreateCollectionInput): Promise<Sc
 }
 
 /**
- * Update a collection
+ * Update a collection. A server from before editor layouts leaves out `resolvedEditorLayout`.
  */
 export async function updateCollection(
 	slug: string,
 	input: UpdateCollectionInput,
-): Promise<SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout }> {
+): Promise<SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout }> {
 	const response = await apiFetch(apiPath`${API_BASE_PATH}/schema/collections/${slug}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
 	});
 	const data = await parseApiResponse<{
-		item: SchemaCollection & { resolvedEditorLayout: ResolvedEditorLayout };
+		item: SchemaCollection & { resolvedEditorLayout?: ResolvedEditorLayout };
 	}>(response, i18n._(msg`Failed to update collection`));
 	return data.item;
 }

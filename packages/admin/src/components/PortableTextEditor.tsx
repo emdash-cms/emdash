@@ -2358,7 +2358,9 @@ export function PortableTextEditor({
 		if (!toolbar) return 0;
 		const { bottom } = toolbar.getBoundingClientRect();
 		if (!toolbar.hasAttribute("data-stuck")) return bottom;
-		return bottom + (Number.parseFloat(getComputedStyle(toolbar, "::after").height) || 0);
+		const fade = toolbar.previousElementSibling;
+		if (!fade) return bottom;
+		return bottom + (Number.parseFloat(getComputedStyle(fade, "::after").height) || 0);
 	}, []);
 	const floatingRootRef = React.useRef<HTMLDivElement>(null);
 	const appendBubbleMenu = React.useCallback(() => floatingRootRef.current!, []);
@@ -5667,6 +5669,15 @@ function EditorToolbar({
 	return (
 		<TooltipProvider>
 			{isDocument && <div ref={stuckSentinelRef} aria-hidden="true" />}
+			{isDocument && (
+				<div
+					data-emdash-editor-toolbar-fade
+					data-stuck={stuck || undefined}
+					aria-hidden="true"
+					// Apart from the toolbar, so a bar that sticks under the toolbar covers it.
+					className="sticky top-12 z-5 pointer-coarse:top-15"
+				/>
+			)}
 			<div
 				ref={toolbarRef}
 				role="toolbar"
@@ -5674,13 +5685,13 @@ function EditorToolbar({
 				data-emdash-editor-toolbar={variant}
 				data-stuck={stuck || undefined}
 				className={cn(
-					"sticky z-20",
+					"sticky",
 					// The band of page colour above the card hides text scrolling under the stuck toolbar.
 					// The boxed toolbar sticks 1.5rem above its scroll container's top, past the padding
 					// most hosts give it; a host without that padding sets --emdash-editor-sticky-top.
 					isDocument
-						? "top-0 -mt-2 mb-4 bg-(--emdash-editor-surface) pt-2"
-						: "top-[var(--emdash-editor-sticky-top,-1.5rem)] border-b bg-kumo-tint",
+						? "top-0 z-30 -mt-2 mb-4 bg-(--emdash-editor-surface) pt-2"
+						: "z-20 top-[var(--emdash-editor-sticky-top,-1.5rem)] border-b bg-kumo-tint",
 				)}
 				onKeyDown={(event) => moveToolbarFocus(event, true)}
 				onFocus={(event) => {
@@ -5703,12 +5714,6 @@ function EditorToolbar({
 	);
 }
 
-/**
- * Left and Right move focus between a toolbar's enabled buttons and links,
- * flipped for right-to-left text, and Home and End go to the first and last.
- * Up and Down do the same when `vertical`; otherwise the menus and selects in
- * the toolbar keep them.
- */
 const TOOLBAR_ITEMS = 'button, [role="button"], a[href]';
 
 /** A toolbar's enabled buttons and links that are on screen. */
@@ -5720,6 +5725,12 @@ function toolbarItems(toolbar: HTMLElement): HTMLElement[] {
 	].filter((item) => item.getClientRects().length > 0);
 }
 
+/**
+ * Left and Right move focus between a toolbar's enabled buttons and links,
+ * flipped for right-to-left text, and Home and End go to the first and last.
+ * Up and Down do the same when `vertical`; otherwise the menus and selects in
+ * the toolbar keep them.
+ */
 function moveToolbarFocus(event: React.KeyboardEvent<HTMLElement>, vertical: boolean) {
 	if (event.nativeEvent.isComposing) return;
 	const toolbar = event.currentTarget;

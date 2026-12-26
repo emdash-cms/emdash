@@ -15,7 +15,7 @@ import {
 	type FieldDescriptor,
 } from "../../src/components/ContentEditor";
 import type { ContentItem } from "../../src/lib/api";
-import type { ResolvedEditorLayout } from "../../src/lib/api/schema.js";
+import type { BlockType, ResolvedEditorLayout } from "../../src/lib/api/schema.js";
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context";
 import { layoutManifest, resolvedLayout } from "../utils/editor-layout";
 import { render } from "../utils/render.tsx";
@@ -297,6 +297,21 @@ describe("editor header", () => {
 		await expect.element(terms.getByRole("button", { name: "Empty" })).toBeVisible();
 	});
 
+	it("doesn't call a terms row empty when its terms couldn't be read", async () => {
+		mockFetch.on(
+			"GET",
+			"/_emdash/api/content/posts/item-1/terms/tag",
+			{ error: { code: "TERMS_GET_ERROR", message: "Failed" } },
+			500,
+		);
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
+		);
+
+		await expect.element(screen.getByRole("group", { name: "Disciplines" })).toBeVisible();
+		expect(screen.getByText("Empty", { exact: true }).query()).toBeNull();
+	});
+
 	it("shows an empty terms row on a new entry as text, since terms are added once it exists", async () => {
 		const screen = await renderEditor(
 			resolvedLayout({ title: "title", header: ["title", "client", "terms:tag"] }),
@@ -366,6 +381,70 @@ describe("editor header", () => {
 		expect(line.contains(date.element())).toBe(true);
 		expect(line.textContent).toContain("Sam Rivera and Lee Chen");
 		await expect.poll(() => line.textContent).toContain("3 min read");
+	});
+
+	it("dates an entry whose stored time has no zone as UTC, and leaves out a date it can't read", async () => {
+		const layout = resolvedLayout({ title: "title", header: ["title", "publishedAt"] });
+		const screen = await renderEditor(layout, {
+			item: makeItem({ status: "published", publishedAt: "2025-01-15 02:00:00" }),
+		});
+		await expect.element(screen.getByRole("button", { name: "Jan 14, 2025" })).toBeVisible();
+		await screen.unmount();
+
+		const unreadable = await renderEditor(layout, {
+			item: makeItem({ status: "published", publishedAt: "soon" }),
+		});
+		await expect.element(unreadable.getByRole("textbox", { name: "Title" })).toBeVisible();
+		expect(header().textContent).not.toContain("soon");
+		expect(header().querySelectorAll("[data-header-block]:not(:empty)")).toHaveLength(1);
+	});
+
+	it("pastes text with line breaks into the title on one line, in one undo step", async () => {
+		const screen = await renderEditor(resolvedLayout({ title: "title", header: ["title"] }));
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.click();
+		await userEvent.keyboard("{End} now");
+		const source = document.createElement("textarea");
+		source.value = " first\nnew\n";
+		document.body.append(source);
+		onTestFinished(() => source.remove());
+		source.select();
+		await userEvent.copy();
+		await title.click();
+		const input = title.element() as HTMLTextAreaElement;
+		input.setSelectionRange(2, 2);
+
+		await userEvent.paste();
+
+		await expect.element(title).toHaveValue("My first new Post now");
+		expect([input.selectionStart, input.selectionEnd]).toEqual([12, 12]);
+		document.execCommand("undo");
+		await expect.element(title).toHaveValue("My Post now");
+	});
+
+	it("keeps the caret after a line break that reaches the title another way", async () => {
+		const screen = await renderEditor(resolvedLayout({ title: "title", header: ["title"] }));
+		const title = screen.getByRole("textbox", { name: "Title" });
+		await title.click();
+		const input = title.element() as HTMLTextAreaElement;
+		input.setSelectionRange(2, 2);
+
+		document.execCommand("insertText", false, " first\nnew");
+
+		await expect.element(title).toHaveValue("My first new Post");
+		expect([input.selectionStart, input.selectionEnd]).toEqual([12, 12]);
+	});
+
+	it("fits the title again when its font arrives after it was measured", async () => {
+		const screen = await renderEditor(resolvedLayout({ title: "title", header: ["title"] }));
+		const title = screen.getByRole("textbox", { name: "Title" }).element();
+		await expect.poll(() => title.scrollHeight - title.clientHeight).toBe(0);
+		title.style.letterSpacing = "20rem";
+		expect(title.scrollHeight).toBeGreaterThan(title.clientHeight);
+
+		document.fonts.dispatchEvent(new Event("loadingdone"));
+
+		expect(title.scrollHeight).toBe(title.clientHeight);
 	});
 
 	it("wraps the title and lead at the header's width", async () => {
@@ -1214,6 +1293,32 @@ describe("messages for values that stop a save", () => {
 		}
 	});
 
+	it("describes a length limit on the title, the lead and a boxed text field", async () => {
+		const limit = { validation: { maxLength: 4 } };
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title", "summary"], page: ["notes"] }),
+			{
+				fields: {
+					title: { ...FIELDS.title!, ...limit },
+					summary: { ...FIELDS.summary!, ...limit },
+					notes: { kind: "richText", label: "Notes", ...limit },
+				},
+				item: makeItem({ data: { title: "My Post", summary: "abc", notes: "abc" } }),
+			},
+		);
+
+		await expect.element(screen.getByRole("textbox", { name: "Title" })).toBeVisible();
+		for (const [name, message] of [
+			["Title", "7 of 4 characters"],
+			["Summary", "3 of 4 characters"],
+			["Notes", "3 of 4 characters"],
+		] as const) {
+			await expect
+				.poll(() => descriptionOf(screen.getByRole("textbox", { name }).element()))
+				.toContain(message);
+		}
+	});
+
 	it("says an empty required header image is required once a save is tried", async () => {
 		const onSave = vi.fn();
 		const screen = await renderEditor(
@@ -1420,6 +1525,122 @@ describe("status changes", () => {
 		confirm.element().click();
 
 		await vi.waitFor(() => expect(onUnpublish).toHaveBeenCalled());
+	});
+
+	it("shows the invalid URL that stops an unpublish", async () => {
+		const onUnpublish = vi.fn();
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", header: ["title"], panel: ["link"] }),
+			{
+				fields: { title: FIELDS.title!, link: { kind: "url", label: "Link" } },
+				item: makeItem({
+					status: "published",
+					liveRevisionId: "rev-1",
+					draftRevisionId: "rev-1",
+					data: { title: "My Post", link: "https://intranet/page" },
+				}),
+				supportsDrafts: true,
+				onUnpublish,
+			},
+		);
+
+		await screen.getByRole("button", { name: "Unpublish Post", exact: true }).click();
+		const confirm = screen
+			.getByRole("dialog", { name: "Unpublish Post?" })
+			.getByRole("button", { name: "Unpublish", exact: true });
+		await expect.element(confirm).toBeVisible();
+		confirm.element().click();
+
+		const link = screen.getByRole("textbox", { name: "Link" });
+		await expect.element(link).toHaveFocus();
+		expect(descriptionOf(link.element())).toContain("Enter a valid URL");
+		expect(onUnpublish).not.toHaveBeenCalled();
+	});
+});
+
+describe("pinned bars", () => {
+	const NOTES_BLOCK: BlockType = {
+		id: "notes-type",
+		slug: "notes",
+		label: "Notes",
+		currentVersion: 1,
+		source: "seed",
+		createdAt: "2026-01-01T00:00:00.000Z",
+		updatedAt: "2026-01-01T00:00:00.000Z",
+		versions: [
+			{
+				id: "notes-v1",
+				blockTypeId: "notes-type",
+				version: 1,
+				fields: [{ slug: "text", label: "Text", type: "portableText" }],
+				fingerprint: "notes",
+				active: true,
+				createdAt: "2026-01-01T00:00:00.000Z",
+				updatedAt: "2026-01-01T00:00:00.000Z",
+			},
+		],
+	};
+
+	it("keeps the body's toolbar clear of the bars that stick in the fields under it", async () => {
+		const lines = (key: string) =>
+			Array.from({ length: 30 }, (_, index) => paragraph(`${key}${index}`, `Line ${index}`));
+		const screen = await renderEditor(
+			resolvedLayout({ title: "title", body: "content", page: ["content", "extra", "sections"] }),
+			{
+				fields: {
+					title: FIELDS.title!,
+					content: FIELDS.content!,
+					extra: { kind: "portableText", label: "Extra" },
+					sections: { kind: "blocks", label: "Sections", blockTypes: [NOTES_BLOCK] },
+				},
+				item: makeItem({
+					data: {
+						title: "My Post",
+						content: lines("c"),
+						extra: lines("e"),
+						sections: [{ _type: "notes", _key: "block-1", _version: 1, text: lines("b") }],
+					},
+				}),
+			},
+		);
+		screen.container.style.height = "600px";
+		const query = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+		await vi.waitFor(() => query("[data-block-toggle]").click());
+		await expect
+			.poll(() => query("[data-blocks-field] [data-emdash-editor-toolbar]"))
+			.not.toBeNull();
+		const canvas = query("[data-emdash-editor-canvas]");
+		// Room to scroll the last field's end to the top.
+		query(".emdash-editor-page").style.paddingBottom = "1000px";
+		const toolbar = query('[data-emdash-editor-toolbar="document"]');
+		const bold = toolbar.querySelector<HTMLElement>('[aria-label="Bold"]')!;
+		const boldTakesClicks = () => {
+			const { left, top, width, height } = bold.getBoundingClientRect();
+			return bold.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+		};
+
+		for (const [bar, field] of [
+			[
+				query('#field-extra [data-emdash-editor-toolbar="boxed"]'),
+				query('[data-editorial-field="extra"]'),
+			],
+			[query("[data-block-head]"), query('[data-editorial-field="sections"]')],
+		] as const) {
+			const scrollPast = (edge: number) => {
+				canvas.scrollTop += edge - canvas.getBoundingClientRect().top;
+			};
+			scrollPast(field.getBoundingClientRect().top + 300);
+			expect(bar.getBoundingClientRect().top).toBeCloseTo(
+				toolbar.getBoundingClientRect().bottom,
+				0,
+			);
+			expect(boldTakesClicks()).toBe(true);
+
+			// The end of what the bar sticks in pushes it up under the toolbar.
+			scrollPast(bar.parentElement!.getBoundingClientRect().bottom - 60);
+			expect(bar.getBoundingClientRect().top).toBeLessThan(toolbar.getBoundingClientRect().bottom);
+			expect(boldTakesClicks()).toBe(true);
+		}
 	});
 });
 
