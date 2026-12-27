@@ -153,7 +153,7 @@ export default defineConfig({
 });
 ```
 
-Content types live in the database, so anyone with access can create and change collections in the admin panel without touching code. Each collection gets a real SQL table with typed columns. Generate TypeScript types from the live schema:
+Content types live in the database, so administrators can create and change collections in the admin panel without touching code. Each collection gets a real SQL table with typed columns. Generate TypeScript types from the live schema:
 
 ```bash
 npx emdash types
