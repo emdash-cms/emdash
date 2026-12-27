@@ -1038,8 +1038,8 @@ class CloudflareProvider implements FleetProvider {
 	}
 
 	pipelineSetup(site: SiteSpec): string[] {
-		const token = `The pipeline needs a Cloudflare API token of its own. Create it as an account-owned token under Manage Account > Account API Tokens, with the scope Specified Workers for ${site.names.deployment} and the role Editor, so that it can deploy that Worker and no other. A token with Account: Workers Scripts: Edit can change every Worker on the account. If the pipeline runs migrations, add Account: D1: Edit, which covers every database on the account. A workflow reads the token from the secret ${TOKEN_ENV}, and the account from CLOUDFLARE_ACCOUNT_ID (${this.#options.accountId}).`;
-		const domain = `Such a token needs no permission on the zone: it can deploy the Worker while ${site.names.domain} is attached, as long as the deploy doesn't change the domain.`;
+		const token = `The pipeline needs a Cloudflare API token of its own. Create it as an account-owned token under Manage Account > Account API Tokens, with the scope Specified Workers for ${site.names.deployment} and the role Editor. A token with Account: Workers Scripts: Edit can change every Worker on the account. If the pipeline runs migrations, add Account: D1: Edit, which covers every database on the account. A workflow reads the token from the secret ${TOKEN_ENV}, and the account from CLOUDFLARE_ACCOUNT_ID (${this.#options.accountId}).`;
+		const domain = `The token also needs Zone: Workers Routes: Edit on the zone of ${site.names.domain}, because a deploy sends the site's custom domain along. That permission covers the whole zone.`;
 		const file = this.#repositoryFiles.get(site.key);
 		if (file === CLOUDFLARE_CONFIG_FILE) {
 			return [
