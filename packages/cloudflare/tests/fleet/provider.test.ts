@@ -1319,6 +1319,16 @@ describe("the Cloudflare fleet provider", () => {
 				'{ "d1_databases": [{ "binding": "DB" }], "kv_namespaces": [{ "binding": "CACHE" }], "env": { "production": { "workers_dev": true } } }',
 				"has `env` sections",
 			],
+			[
+				"wrangler.jsonc",
+				'{ "name": "template", "d1_databases": [{ "binding": "DB" }], "name": "another-worker" }',
+				"wrangler.jsonc, line 1: The key `name` is there twice.",
+			],
+			[
+				"wrangler.jsonc",
+				'{ "d1_databases": [{ "binding": "DB", "database_id": "template-db", "database_id": "another-db" }] }',
+				"wrangler.jsonc, line 1: The key `database_id` is there twice.",
+			],
 		])(
 			"stops at a project whose config is %s: %s, before it creates anything",
 			async (file, text, message) => {

@@ -456,7 +456,7 @@ Code elsewhere in the project can still change the Worker config after the edit,
 
 The command reads `cloudflare.config.ts` without running it, so a Workflow, a queue consumer and a jurisdiction on a D1 or R2 binding show only in the build's Worker config. For such a template, the stops under [Other storage the project binds](#other-storage-the-project-binds) come at the **build** step too, with nothing pushed. With a Wrangler config, they come at **files**.
 
-A template with both a `cloudflare.config.ts` and a Wrangler config, or with a `wrangler.toml`, also fails at the **files** step. So do a deployment config that is a symbolic link and a template whose `package.json` is one: the command writes into the file itself, never through a link.
+A template with both a `cloudflare.config.ts` and a Wrangler config, or with a `wrangler.toml`, also fails at the **files** step. So do a deployment config that is a symbolic link and a template whose `package.json` is one: the command writes into the file itself, never through a link. A Wrangler config that has a key twice in one object fails that step too, because Wrangler reads the last one and the command would change the first.
 
 ### The repository holds other commits
 
