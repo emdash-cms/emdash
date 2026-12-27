@@ -148,6 +148,7 @@ import {
 	UnsupportedPortableTextMarksError,
 	findUnsupportedPortableTextMarks,
 } from "../lib/portable-text-marks.js";
+import { wordSegmenter } from "../lib/revision-diff/tokens.js";
 import { cn } from "../lib/utils";
 import { UnsafePortableTextTableError } from "../portable-text-table.js";
 import {
@@ -2037,7 +2038,8 @@ export {
 // Reading speed used for the footer metrics. CJK characters get a separate,
 // higher rate because they are denser than space-delimited words. These mirror
 // the published reading-time util (templates/blog/src/utils/reading-time.ts,
-// covered by packages/core/tests/unit/templates/blog-reading-time.test.ts) so
+// covered by packages/core/tests/unit/templates/blog-reading-time.test.ts and
+// compared with this footer in packages/admin/tests/editor/metrics.test.tsx) so
 // the editor footer and the rendered site report the same numbers.
 const WORDS_PER_MINUTE = 200;
 const CJK_CHARACTERS_PER_MINUTE = 500;
@@ -2055,13 +2057,31 @@ function countCjkCharacters(text: string): number {
 	return text.match(CJK_CHARACTER_REGEX)?.length ?? 0;
 }
 
+// Thai, Lao, Khmer and Myanmar put spaces between phrases, if at all, not
+// between words, so finding the words takes a dictionary, which Intl.Segmenter has.
+const UNSPACED_SCRIPT_REGEX = /\p{Script=Thai}|\p{Script=Lao}|\p{Script=Khmer}|\p{Script=Myanmar}/u;
+
+function countSegmentedWords(text: string): number {
+	let words = 0;
+	for (const { isWordLike } of wordSegmenter(undefined).segment(text)) {
+		if (isWordLike) words++;
+	}
+	return words;
+}
+
 function countNonCjkWords(text: string): number {
-	return text.replace(CJK_CHARACTER_REGEX, " ").split(WHITESPACE_REGEX).filter(Boolean).length;
+	const chunks = text.replace(CJK_CHARACTER_REGEX, " ").split(WHITESPACE_REGEX).filter(Boolean);
+	if (!UNSPACED_SCRIPT_REGEX.test(text)) return chunks.length;
+	// Only the chunks written in those scripts are segmented: hyphenated words,
+	// e-mail addresses and URLs next to them keep counting as one word each.
+	const unspaced = chunks.filter((chunk) => UNSPACED_SCRIPT_REGEX.test(chunk));
+	return chunks.length - unspaced.length + countSegmentedWords(unspaced.join(" "));
 }
 
 /**
  * Word count for the editor footer. CJK characters are counted individually
- * because they are not delimited by spaces; other scripts are counted by word.
+ * because they are not delimited by spaces, and Thai, Lao, Khmer and Myanmar
+ * words are found by segmenting; other scripts are counted by whitespace.
  * Used as the `wordCounter` for the CharacterCount extension, whose default
  * (`text.split(' ')`) reports a spaceless CJK paragraph as a single word.
  */
