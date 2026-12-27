@@ -72,7 +72,7 @@ function isHttpWhitespace(code: number): boolean {
 
 const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
 
-/** Whether `fetch` sends a header of this name. */
+/** Whether the name has only the characters that a header name allows. */
 export function isHeaderName(name: string): boolean {
 	return HEADER_NAME.test(name);
 }
