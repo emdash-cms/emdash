@@ -14,152 +14,149 @@
   <a href="https://github.com/emdash-cms/emdash/discussions">Discussions</a>
 </p>
 
-EmDash is a full-stack TypeScript CMS built on [Astro](https://astro.build/). It takes the ideas that made WordPress dominant (extensibility, admin UX, a plugin ecosystem) and rebuilds them on serverless, type-safe foundations. Plugins can run in isolated sandboxes, with access only to what they declare.
+# EmDash
 
-## Get started
+A full-stack TypeScript CMS built on [Astro](https://astro.build/). EmDash takes the ideas that made WordPress dominant -- extensibility, admin UX, a plugin ecosystem -- and rebuilds them on serverless, type-safe foundations. Plugins run in sandboxed Worker isolates, solving the fundamental security problem with WordPress's plugin architecture.
+
+## Get Started
 
 ```bash
 npm create emdash@latest
 ```
 
-Or deploy the blog template directly to your Cloudflare account:
+Or deploy directly to your Cloudflare account:
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/emdash-cms/templates/tree/main/blog-cloudflare)
 
-EmDash runs on Cloudflare (Workers, D1, and R2) or on any Node.js server with SQLite. The CMS deploys as part of your Astro site, with no PHP and no separate hosting tier. To build your first site step by step, follow the [getting started guide](https://docs.emdashcms.com/getting-started/).
+EmDash runs on Cloudflare (D1 + R2 + Workers) or any Node.js server with SQLite. No PHP, no separate hosting tier -- just deploy your Astro site.
 
 ## Templates
 
-Start from a complete site. Every template has light and dark modes and comes in Cloudflare and Node.js versions.
+EmDash ships with three starter templates:
 
 <table>
 <tr>
 <td width="33%" valign="top">
-<p><a href="assets/templates/blog/latest/">
+
+<a href="assets/templates/blog/latest/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/templates/blog/latest/homepage-dark-desktop.jpg">
-  <img src="assets/templates/blog/latest/homepage-light-desktop.jpg" width="100%" alt="Blog template">
+  <img src="assets/templates/blog/latest/homepage-light-desktop.jpg" alt="Blog template" width="100%">
 </picture>
-</a></p>
-<p><strong>Blog</strong><br>
-A classic blog with categories, tags, sidebar widgets, comments, full-text search, and RSS.</p>
+</a>
+
+### Blog
+
+A classic blog with sidebar widgets, search, and RSS.
+
+- Categories & tags
+- Full-text search
+- Comment-ready
+- RSS feed
+- Dark / light mode
+
 </td>
 <td width="33%" valign="top">
-<p><a href="assets/templates/marketing/latest/">
+
+<a href="assets/templates/marketing/latest/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/templates/marketing/latest/homepage-dark-desktop.jpg">
-  <img src="assets/templates/marketing/latest/homepage-light-desktop.jpg" width="100%" alt="Marketing template">
+  <img src="assets/templates/marketing/latest/homepage-light-desktop.jpg" alt="Marketing template" width="100%">
 </picture>
-</a></p>
-<p><strong>Marketing</strong><br>
-A photo-led landing page built from blocks: hero, logo wall, features, stats, pricing, and FAQ.</p>
+</a>
+
+### Marketing
+
+A photo-led landing page built from modular blocks.
+
+- Hero with photo and CTAs
+- Logo wall, features and stats
+- Text and photo sections
+- Pricing, FAQ and closing CTA
+- Dark / light mode
+
 </td>
 <td width="33%" valign="top">
-<p><a href="assets/templates/portfolio/latest/">
+
+<a href="assets/templates/portfolio/latest/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/templates/portfolio/latest/work-dark-desktop.jpg">
-  <img src="assets/templates/portfolio/latest/work-light-desktop.jpg" width="100%" alt="Portfolio template">
+  <img src="assets/templates/portfolio/latest/work-light-desktop.jpg" alt="Portfolio template" width="100%">
 </picture>
-</a></p>
-<p><strong>Portfolio</strong><br>
-A visual portfolio with a project grid, case study pages, tag filtering, and RSS.</p>
+</a>
+
+### Portfolio
+
+A visual portfolio for showcasing creative work.
+
+- Project grid
+- Tag filtering
+- Case study pages
+- RSS feed
+- Dark / light mode
+
 </td>
 </tr>
 </table>
 
-See [TEMPLATES.md](TEMPLATES.md) for the pages and features in each one. For a blank slate, `npm create emdash` also offers a minimal Starter template.
-
 ## Why EmDash?
 
-WordPress was built for a different era. Running it today means managing PHP alongside JavaScript, layering caches to get acceptable performance, and knowing that [97% of new WordPress vulnerabilities in 2023 came from plugins](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2024/). EmDash is what WordPress would look like if you started from scratch with today's tools.
+**WordPress was built for a different era.** Running WordPress today means managing PHP alongside JavaScript, layering caches to get acceptable performance, and knowing that [96% of WordPress security vulnerabilities come from plugins](https://patchstack.com/whitepaper/state-of-wordpress-security-in-2024/). EmDash is what WordPress would look like if you started from scratch with today's tools.
 
 ### Sandboxed plugins
 
-WordPress plugins have full access to the database, filesystem, and user data, so a single vulnerable plugin can compromise the entire site. A sandboxed EmDash plugin runs in its own isolate and declares the capabilities it needs in a manifest. This one asks to read content and send email, and can do nothing else:
-
-```jsonc
-// emdash-plugin.jsonc
-{
-	"slug": "notify-on-publish",
-	"capabilities": ["content:read", "email:send"],
-	// ...
-}
-```
+WordPress plugins have full access to the database, filesystem, and user data. A single vulnerable plugin can compromise the entire site. EmDash plugins run in isolated [Worker sandboxes](https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/) via Dynamic Worker Loaders, each with a declared capability manifest. A plugin that requests `content:read` and `email:send` can do exactly that and nothing else.
 
 ```typescript
-// src/plugin.ts
-import type { SandboxedPlugin } from "emdash/plugin";
-
-const plugin: SandboxedPlugin = {
-	hooks: {
-		"content:afterPublish": async (event, ctx) => {
-			await ctx.email?.send({
-				to: "editors@example.com",
-				subject: "New post published",
-				text: `${event.content.slug} is now live.`,
-			});
+export default () =>
+	definePlugin({
+		id: "notify-on-publish",
+		capabilities: ["content:read", "email:send"],
+		hooks: {
+			"content:afterSave": async (event, ctx) => {
+				if (event.content.status !== "published") return;
+				await ctx.email.send({
+					to: "editors@example.com",
+					subject: `New post: ${event.content.title}`,
+				});
+			},
 		},
-	},
-};
-
-export default plugin;
+	});
 ```
 
-### Structured content
+### Structured content, not serialized HTML
 
-WordPress stores rich text as HTML with metadata embedded in comments, which ties your content to its DOM representation. EmDash uses [Portable Text](https://www.portabletext.org/), a structured JSON format that separates content from presentation. The same content can render as a web page, a mobile app, an email, or an API response without parsing HTML.
+WordPress stores rich text as HTML with metadata embedded in comments -- tying your content to its DOM representation. EmDash uses [Portable Text](https://www.portabletext.org/), a structured JSON format that decouples content from presentation. Your content can render as a web page, a mobile app, an email, or an API response without parsing HTML.
 
 ### Built for agents
 
-- **[Agent skills](https://docs.emdashcms.com/agent-skills)** teach coding assistants how to build EmDash sites, plugins, and themes.
-- The **[CLI](https://docs.emdashcms.com/reference/cli/)** lets agents manage content and schema from the command line.
-- The built-in **[MCP server](https://docs.emdashcms.com/reference/mcp-server/)** lets AI tools like Claude and ChatGPT work with your site directly.
+EmDash publishes [agent skills](https://docs.emdashcms.com/agent-skills) that teach coding assistants its APIs, a CLI that lets agents manage content and schema programmatically, and a built-in [MCP server](https://modelcontextprotocol.io/) so AI tools like Claude and ChatGPT can interact with your site directly.
 
-### Portable by design
+### Runs anywhere
 
-EmDash runs best on Cloudflare, but it isn't locked to it. Every layer has an alternative:
+EmDash uses portable abstractions at every layer -- Kysely for SQL, S3 API for storage -- that work with SQLite, D1, Turso, PostgreSQL, R2, AWS S3, or local files. It runs best on Cloudflare, but it's not locked to it.
 
-| Layer    | Cloudflare      | Also works with                                     |
-| :------- | :-------------- | :-------------------------------------------------- |
-| Database | D1              | SQLite, Turso/libSQL, PostgreSQL                    |
-| Storage  | R2              | AWS S3, any S3-compatible service, local filesystem |
-| Sessions | KV              | Redis, file-based                                   |
-| Plugins  | Worker isolates | `workerd` child process                             |
+## How It Works
 
-Sandboxed plugins on Cloudflare need the Workers Paid plan. The [plugin sandbox guide](https://docs.emdashcms.com/deployment/plugin-sandbox/) covers setup on both platforms.
+EmDash is an Astro integration. Add it to your config and you get a complete CMS: admin panel, REST API, authentication, media library, and plugin system.
 
-## How it works
-
-EmDash is an Astro integration. Add it to your config to get an admin panel, REST API, authentication, media library, and plugin system:
-
-```js
+```typescript
 // astro.config.mjs
-import cloudflare from "@astrojs/cloudflare";
-import react from "@astrojs/react";
-import { d1, r2 } from "@emdash-cms/cloudflare";
-import { defineConfig } from "astro/config";
 import emdash from "emdash/astro";
+import { d1 } from "emdash/db";
 
 export default defineConfig({
-	output: "server",
-	adapter: cloudflare(),
-	integrations: [
-		react(),
-		emdash({
-			database: d1({ binding: "DB" }),
-			storage: r2({ binding: "MEDIA" }),
-		}),
-	],
+	integrations: [emdash({ database: d1() })],
 });
 ```
 
-Content types live in the database, so administrators can create and change collections in the admin panel without touching code. Each collection gets a real SQL table with typed columns. Generate TypeScript types from the live schema:
+Content types are defined in the database, not in code. Non-developers create and modify collections through the admin UI. Each collection gets a real SQL table with typed columns. Developers generate TypeScript types from the live schema:
 
 ```bash
 npx emdash types
 ```
 
-Then query content with Astro's live collections. Published edits appear without a rebuild:
+Query content using Astro's Live Collections -- no rebuilds, no separate API:
 
 ```astro
 ---
@@ -170,72 +167,78 @@ const { entries: posts } = await getEmDashCollection("posts");
 {posts.map((post) => <article>{post.data.title}</article>)}
 ```
 
-To add EmDash to a site you already have, follow the [existing project guide](https://docs.emdashcms.com/existing-project/).
-
 ## Features
 
-| Area                    | What's included                                                                                                                                                                           |
-| :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Content**             | Posts, pages, and custom content types. Rich text editing, revisions, drafts, scheduled publishing, full-text search, and inline visual editing.                                          |
-| **Admin**               | Visual schema builder, media library with drag-and-drop uploads, navigation menus, taxonomies, and widgets.                                                                               |
-| **Auth**                | Passkeys first, with OAuth and magic links as fallbacks. Role-based access for administrators, editors, authors, contributors, and subscribers.                                           |
-| **Plugins**             | Lifecycle hooks, storage, settings, admin pages, dashboard widgets, and API routes. Trusted native plugins can also add React admin UI and custom block types.                            |
-| **WordPress migration** | Import posts, pages, media, and taxonomies from WXR exports, the WordPress REST API, or WordPress.com. [Agent skills](https://github.com/emdash-cms/skills) help port plugins and themes. |
+| Feature                 | Details                                                                                                                                                                                                                                         |
+| :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Content**             | Blog posts, pages, custom content types. Rich text editing via TipTap with Portable Text storage. Revisions, drafts, scheduled publishing, full-text search (FTS5), inline visual editing.                                                      |
+| **Admin**               | Full admin panel with visual schema builder, media library (drag-drop uploads via signed URLs), navigation menus, taxonomies, widgets, and a WordPress import wizard.                                                                           |
+| **Auth**                | Passkey-first (WebAuthn) with OAuth and magic link fallbacks. Role-based access control: Administrator, Editor, Author, Contributor.                                                                                                            |
+| **Plugins**             | `definePlugin()` API with lifecycle hooks, KV storage, settings, admin pages, dashboard widgets, custom block types, and API routes. Sandboxed execution on Cloudflare via Dynamic Worker Loaders, and on Node.js in a `workerd` child process. |
+| **Agents**              | [Agent skills](https://github.com/emdash-cms/skills) for AI-assisted site, plugin, and theme development. CLI for programmatic site management. Built-in MCP server for direct AI tool integration.                                             |
+| **WordPress migration** | Import posts, pages, media, and taxonomies from WXR exports, the WordPress REST API, or WordPress.com. Agent skills help port plugins and themes.                                                                                               |
+
+## Portable Platforms
+
+| Layer        | Cloudflare                  | Also works with                                     |
+| :----------- | :-------------------------- | :-------------------------------------------------- |
+| **Database** | D1                          | SQLite, Turso/libSQL, PostgreSQL                    |
+| **Storage**  | R2                          | AWS S3, any S3-compatible service, local filesystem |
+| **Sessions** | KV                          | Redis, file-based                                   |
+| **Plugins**  | Worker isolates (sandboxed) | `workerd` child process (sandboxed)                 |
 
 ## Status
 
 EmDash is **stable** and ready for production. The core packages (`emdash`, `create-emdash`, and the `@emdash-cms` admin, auth, blocks, and Cloudflare packages) follow [semantic versioning](https://semver.org/): breaking changes ship only in major releases and are called out in the changelog. First-party plugins and plugin tooling are still on `0.x` and may change between minor releases.
 
-See the [roadmap](ROADMAP.md) for what's planned.
+We welcome contributions, feedback, plugins, themes, and ideas.
 
-## Contributing
+```bash
+npm create emdash@latest
+```
 
-We welcome contributions, feedback, plugins, themes, and ideas. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request, and report vulnerabilities as described in [SECURITY.md](SECURITY.md).
+See the [documentation](https://docs.emdashcms.com/) for guides, API reference, and plugin development.
 
-This is a pnpm monorepo. Clone it, build it, and run the main demo, which uses Node.js and SQLite and needs no Cloudflare account:
+## Development
+
+This is a pnpm monorepo. To contribute:
 
 ```bash
 git clone https://github.com/emdash-cms/emdash.git && cd emdash
 pnpm install
 pnpm build
+```
+
+Run the primary development demo (`demos/simple/`; Node.js + SQLite, no Cloudflare account needed):
+
+```bash
 pnpm --filter emdash-demo dev
 ```
 
-Then open the admin at [localhost:4321/\_emdash/admin](http://localhost:4321/_emdash/admin).
-
-Run these checks before you commit:
+Open the admin at [http://localhost:4321/\_emdash/admin](http://localhost:4321/_emdash/admin).
 
 ```bash
 pnpm test          # run all tests
 pnpm typecheck     # type check
-pnpm lint:quick    # fast lint
-pnpm format        # format the code
+pnpm lint:quick    # fast lint (< 1s)
+pnpm format        # format with oxfmt
 ```
 
-### Repository structure
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full contributor guide.
 
-The folders you are most likely to work in:
+## Repository Structure
 
 <pre>
 <a href="packages">packages/</a>
-├── <a href="packages/core">core/</a>                        The emdash package: Astro integration, runtime, APIs, CLI
-├── <a href="packages/admin">admin/</a>                       Admin panel
-├── <a href="packages/auth">auth/</a>                        Passkeys, OAuth, magic links, and roles
-├── <a href="packages/blocks">blocks/</a>                      Block Kit, the declarative UI for plugins
-├── <a href="packages/cloudflare">cloudflare/</a>                  D1, R2, and the plugin sandbox on Workers
-├── <a href="packages/workerd">workerd/</a>                     Plugin sandbox on Node.js
-├── <a href="packages/plugins">plugins/</a>                     First-party plugins: forms, embeds, audit log, and more
-├── <a href="packages/plugin-cli">plugin-cli/</a>                  Create, build, and publish plugins
-├── <a href="packages/create-emdash">create-emdash/</a>               The npm create emdash scaffolder
+├── <a href="packages/core">core/</a>                        Astro integration, APIs, admin UI, CLI
+├── <a href="packages/auth">auth/</a>                        Authentication library
+├── <a href="packages/blocks">blocks/</a>                      Portable Text block definitions
+├── <a href="packages/cloudflare">cloudflare/</a>                  Cloudflare adapter (D1, R2, Worker Loader)
+├── <a href="packages/plugins">plugins/</a>                     First-party plugins (forms, embeds, SEO, audit-log, etc.)
+├── <a href="packages/create-emdash">create-emdash/</a>               npm create emdash scaffolding
 └── <a href="packages/gutenberg-to-portable-text">gutenberg-to-portable-text/</a>  WordPress block converter
-<a href="apps">apps/</a>                            Plugin registry services and directory site
-<a href="templates">templates/</a>                       Starter templates
+
+<a href="templates">templates/</a>                       Starter templates (blog, marketing, portfolio, starter, blank)
 <a href="demos">demos/</a>                           Development and example sites
-<a href="docs">docs/</a>                            Documentation site
-<a href="skills">skills/</a>                          Agent skills
-<a href="e2e">e2e/</a>                             Playwright browser tests
+<a href="docs">docs/</a>                            Documentation site (Starlight)
 </pre>
-
-## License
-
-EmDash is open source under the [MIT License](LICENSE).
