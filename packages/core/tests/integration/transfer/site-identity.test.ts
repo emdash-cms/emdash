@@ -137,7 +137,7 @@ describeEachDialect("site identity transfer", (dialect) => {
 		expect(guest).not.toHaveProperty("profileLinks");
 	});
 
-	it("exports and imports identity settings, byline fields, and principal links", async () => {
+	it("transfers site and byline identity without applying principal links to mapped users", async () => {
 		const { site, storage } = await buildIdentityOrigin();
 		const exported = await runExport(source!.db, storage);
 		expect(exported.result.outcome).toBe("complete");
@@ -233,7 +233,7 @@ describeEachDialect("site identity transfer", (dialect) => {
 			.select("profile_links")
 			.where("id", "=", TARGET_ALICE)
 			.executeTakeFirstOrThrow();
-		expect(JSON.parse(alice.profile_links ?? "null")).toEqual(aliceLinks);
+		expect(alice.profile_links).toBeNull();
 
 		const bob = await target.db
 			.selectFrom("users")
