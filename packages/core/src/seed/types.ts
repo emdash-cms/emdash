@@ -474,7 +474,13 @@ export interface MediaQueueItem {
  */
 export interface SeedMediaReference {
 	$media: (
-		| { /** URL to download the media from */ url: string; file?: null }
+		| {
+				/** URL to download the media from */
+				url: string;
+				file?: null;
+				/** Allow publishing the source URL if its download fails. Use only for public URLs. */
+				fallback?: "external";
+		  }
 		| { /** Local file relative to mediaBasePath */ file: string; url?: null }
 	) & {
 		/** Alt text for the image */

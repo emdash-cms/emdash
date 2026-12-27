@@ -844,6 +844,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1586765501019-cbe3973ef8fa?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "Two floured sourdough loaves with diagonal scores, side by side on a wooden board",
 							"filename": "north-bakehouse-cover.jpg"
 						}
@@ -1086,6 +1087,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1790861286814-0fcb8ed0a4c9?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "A plain brown kraft pouch with a sealed top, lying on a white surface",
 							"filename": "lowland-coffee-cover.jpg"
 						}
@@ -1319,6 +1321,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1606607299522-14b35fc4679c?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "An open handmade booklet with deckle-edged blank pages on a wooden table in low sunlight",
 							"filename": "field-quarterly-cover.jpg"
 						}
@@ -1561,6 +1564,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1525974160448-038dacadcc71?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "A speckled white stoneware bottle and two small bowls on a white table against a grey wall",
 							"filename": "ola-ceramics-cover.jpg"
 						}
@@ -1794,6 +1798,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1625390711106-3728815ebcd9?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "A courtyard of board-marked concrete with stacked volumes, deep openings and a planted ledge",
 							"filename": "concrete-futures-cover.jpg"
 						}
@@ -2036,6 +2041,7 @@
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1621293954908-907159247fc8?w=2000&q=80&fm=jpg",
+							"fallback": "external",
 							"alt": "A hotel lobby with timber slat walls, a terrazzo floor and groups of low chairs, tables and potted plants",
 							"filename": "hotel-wilde-cover.jpg"
 						}

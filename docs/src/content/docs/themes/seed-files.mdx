@@ -525,6 +525,24 @@ When no storage adapter is supplied, `$media` references are skipped and resolve
 
 The `emdash seed` CLI has a `--skip-media` flag that sets this option. In that mode URL references remain external URLs instead of being downloaded and stored, and local file references resolve to `null`.
 
+By default, failed downloads resolve to `null`. An optional field stays empty; a required field can stop seed application. For a publicly shareable URL, set `fallback: "external"` on that reference to keep the original URL if the server returns an HTTP error, the connection fails after DNS resolution, or reading the response body fails:
+
+```json title="seed/seed.json"
+{
+  "featured_image": {
+    "$media": {
+      "url": "https://images.unsplash.com/photo-1586765501019-cbe3973ef8fa?w=2000&q=80&fm=jpg",
+      "alt": "Project cover",
+      "fallback": "external"
+    }
+  }
+}
+```
+
+This opt-in applies to both required and optional fields in the setup wizard, dev-bypass, `emdash seed`, and programmatic seed application. The fallback creates an external media value, not a media-library item or stored file. The image may stay broken until the URL recovers or you replace it. Local-file errors, missing storage, upload or database errors, and URL-policy errors do not receive this fallback. URL-policy errors include blocked hosts or addresses, DNS-resolution failures, and redirect-limit errors.
+
+Only enable external fallback for URLs you intend to publish. The full source URL, including its query string or credentials, can appear in public HTML, and visitors' browsers contact the source host directly. Do not enable it for private or signed download URLs. Without this per-reference opt-in or `skipMediaDownload`, download failures do not publish the source URL.
+
 ## Menus
 
 Menus are structural data and are applied even when `includeContent` is false:

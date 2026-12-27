@@ -529,6 +529,7 @@ describe("$media seed resolution", () => {
 								featured_image: {
 									$media: {
 										url: "https://example.com/missing.png",
+										fallback: "external",
 										alt: "Missing",
 									},
 								},
@@ -592,15 +593,15 @@ describe("$media seed resolution", () => {
 
 		const contentRepo = new ContentRepository(db);
 		const entry = await contentRepo.findBySlug("posts", "hello");
-		expect(entry?.data.featured_image).toMatchObject({
-			provider: "external",
-			src: "https://example.com/missing.png",
-			alt: "Missing",
-		});
+		expect(entry?.data.featured_image).toBeFalsy();
 	});
 
 	it("keeps the primary image when its dark variant does not resolve to media", async () => {
-		mockFetch.mockResolvedValue(createMockResponse(MOCK_PNG, "image/png"));
+		mockFetch.mockImplementation(async (url: string) =>
+			url.endsWith("/missing.png")
+				? createMockResponse(new Uint8Array(), "", false, 404)
+				: createMockResponse(MOCK_PNG, "image/png"),
+		);
 		await new BlockTypeRegistry(db).createBlockType({
 			slug: "hero",
 			label: "Hero",
@@ -627,7 +628,7 @@ describe("$media seed resolution", () => {
 								title: "Hello",
 								featured_image: {
 									...primary,
-									darkVariant: { $media: { url: "http://localhost/missing.png" } },
+									darkVariant: { $media: { url: "https://example.com/missing.png" } },
 								},
 								layout: [
 									{

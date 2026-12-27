@@ -2577,8 +2577,12 @@ async function resolveMedia(
 
 	// Check cache first. The cached caption is the library default; a reference's
 	// caption is only an override for the content value being resolved.
+	const allowExternalFallback = "fallback" in ref.$media && ref.$media.fallback === "external";
 	const cached = ctx.mediaCache.get(cacheKey);
-	if (cached) {
+	if (
+		cached &&
+		(cached.provider !== "external" || ctx.skipMediaDownload || allowExternalFallback)
+	) {
 		result.media.skipped++;
 		return {
 			...cached,
@@ -2672,7 +2676,7 @@ async function resolveMedia(
 				ext = getExtensionFromContentType(contentType) || getExtensionFromUrl(source) || ".bin";
 				body = new Uint8Array(await response.arrayBuffer());
 			} catch (error) {
-				if (error instanceof SsrfError) throw error;
+				if (error instanceof SsrfError || !allowExternalFallback) throw error;
 				console.warn(
 					`  ⚠️ Failed to download ${url}; using external reference:`,
 					error instanceof Error ? error.message : error,
