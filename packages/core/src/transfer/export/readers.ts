@@ -375,6 +375,12 @@ class TableReader implements KindReader<RecordKind> {
 
 	private decodeRaw(row: Row): Row {
 		const properties = decodeRow(this.#db, this.#columns, row);
+		if (this.kind === "byline") {
+			if (properties.jobTitle === "") delete properties.jobTitle;
+			if (Array.isArray(properties.profileLinks) && properties.profileLinks.length === 0) {
+				delete properties.profileLinks;
+			}
+		}
 		const raw: Row = { kind: this.kind, ...properties };
 		if (
 			this.kind === "content_term" ||

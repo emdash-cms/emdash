@@ -115,6 +115,28 @@ describeEachDialect("site identity transfer", (dialect) => {
 		return { site, storage };
 	}
 
+	it("omits empty byline identity fields from exports", async () => {
+		source = await setupForDialect(dialect);
+		const storage = createMemoryStorage();
+		const site = await buildOriginSite(source.db, storage);
+		await source.db
+			.updateTable("_emdash_bylines")
+			.set({ job_title: "", profile_links: "[]" })
+			.where("id", "=", site.ids.guest)
+			.execute();
+
+		const exported = await runExport(source.db, storage);
+		const manifest = await exported.reader.manifest();
+		const records = await packageRecords(exported.reader);
+		const guest = (records.get("byline") ?? []).find(
+			(record) => record.kind === "byline" && record.id === site.ids.guest,
+		);
+
+		expect(manifest.features).not.toContain("site_identity");
+		expect(guest).not.toHaveProperty("jobTitle");
+		expect(guest).not.toHaveProperty("profileLinks");
+	});
+
 	it("exports and imports identity settings, byline fields, and principal links", async () => {
 		const { site, storage } = await buildIdentityOrigin();
 		const exported = await runExport(source!.db, storage);
