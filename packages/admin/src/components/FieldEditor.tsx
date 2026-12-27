@@ -1214,7 +1214,7 @@ export function FieldEditor({
 											<Switch
 												checked={indexed}
 												onCheckedChange={(checked) => setField("indexed", checked)}
-												label={t`Indexed`}
+												label={t({ message: "Indexed", context: "database index option" })}
 											/>
 										)}
 									</div>

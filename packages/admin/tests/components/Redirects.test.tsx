@@ -1,4 +1,6 @@
 import { Toasty } from "@cloudflare/kumo";
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import * as React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -33,6 +35,7 @@ import {
 } from "../../src/lib/api/redirects.js";
 
 const TAKEN_SOURCE = "Another redirect already uses this source path. Enter a different one.";
+const TRANSLATED_REDIRECT_SOURCE_REGEX = /転送元/;
 
 function render(ui: React.ReactElement) {
 	return renderWithProviders(ui, {
@@ -118,6 +121,23 @@ describe("Redirects", () => {
 				nextCursor: "page-2",
 			};
 		});
+	});
+
+	it("translates the redirect Source header separately from other Source labels", async () => {
+		const genericSource = msg`Source`;
+		const redirectSource = msg({ message: "Source", context: "redirect source" });
+		i18n.loadAndActivate({
+			locale: "ja",
+			messages: { [genericSource.id]: "ソース", [redirectSource.id]: "転送元" },
+		});
+		try {
+			const screen = await render(<Redirects />);
+			await expect
+				.element(screen.getByRole("columnheader", { name: TRANSLATED_REDIRECT_SOURCE_REGEX }))
+				.toBeInTheDocument();
+		} finally {
+			i18n.loadAndActivate({ locale: "en", messages: {} });
+		}
 	});
 
 	it("loads redirects beyond the first page", async () => {

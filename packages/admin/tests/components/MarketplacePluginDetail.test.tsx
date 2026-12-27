@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -151,6 +153,25 @@ describe("MarketplacePluginDetail", () => {
 		);
 		await expect.element(screen.getByText("Source")).toBeInTheDocument();
 		await expect.element(screen.getByText("Website")).toBeInTheDocument();
+	});
+
+	it("translates the Source repository link separately from other Source labels", async () => {
+		const genericSource = msg`Source`;
+		const sourceCode = msg({ message: "Source", context: "source code" });
+		i18n.loadAndActivate({
+			locale: "de",
+			messages: { [genericSource.id]: "Quelle", [sourceCode.id]: "Quellcode" },
+		});
+		try {
+			const screen = await render(
+				<Wrapper>
+					<MarketplacePluginDetail pluginId="seo-helper" />
+				</Wrapper>,
+			);
+			await expect.element(screen.getByRole("link", { name: "Quellcode" })).toBeInTheDocument();
+		} finally {
+			i18n.loadAndActivate({ locale: "en", messages: {} });
+		}
 	});
 
 	it("renders README content", async () => {

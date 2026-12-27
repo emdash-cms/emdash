@@ -94,7 +94,7 @@ export function AllowedTypesEditor({
 		pdf: t`PDF`,
 		documents: t`Documents`,
 		spreadsheets: t`Spreadsheets`,
-		archives: t`Archives`,
+		archives: t({ message: "Archives", context: "file type" }),
 		audio: t`Audio`,
 		video: t`Video`,
 		captions: t`Captions / Subtitles`,

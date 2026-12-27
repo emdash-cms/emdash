@@ -184,6 +184,28 @@ describe("FieldEditor", () => {
 			await expect.element(screen.getByText("Indexed")).toBeInTheDocument();
 		});
 
+		it("translates the Indexed switch separately from other Indexed labels", async () => {
+			const genericIndexed = msg`Indexed`;
+			const indexOption = msg({ message: "Indexed", context: "database index option" });
+			i18n.loadAndActivate({
+				locale: "ja",
+				messages: {
+					[genericIndexed.id]: "インデックス済み",
+					[indexOption.id]: "インデックスを作成",
+				},
+			});
+			try {
+				const screen = await renderInRouter(
+					<FieldEditor {...defaultProps} field={makeField({ type: "string" })} />,
+				);
+				await expect
+					.element(screen.getByRole("switch", { name: "インデックスを作成" }))
+					.toBeInTheDocument();
+			} finally {
+				i18n.loadAndActivate({ locale: "en", messages: {} });
+			}
+		});
+
 		it("shows min/max length validation for string type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={stringField} />);
 			await expect.element(screen.getByText("Validation")).toBeInTheDocument();
@@ -752,6 +774,26 @@ describe("FieldEditor", () => {
 		it("shows AllowedTypesEditor for file type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={fileField} />);
 			await expect.element(screen.getByText("Allowed types")).toBeInTheDocument();
+		});
+
+		it("translates the Archives file type separately from other Archives labels", async () => {
+			const genericArchives = msg`Archives`;
+			const fileArchives = msg({ message: "Archives", context: "file type" });
+			i18n.loadAndActivate({
+				locale: "pt-BR",
+				messages: {
+					[genericArchives.id]: "Arquivos",
+					[fileArchives.id]: "Arquivos compactados",
+				},
+			});
+			try {
+				const screen = await renderInRouter(<FieldEditor {...defaultProps} field={fileField} />);
+				await expect
+					.element(screen.getByRole("button", { name: "Arquivos compactados" }))
+					.toBeInTheDocument();
+			} finally {
+				i18n.loadAndActivate({ locale: "en", messages: {} });
+			}
 		});
 
 		it("shows AllowedTypesEditor for image type", async () => {
