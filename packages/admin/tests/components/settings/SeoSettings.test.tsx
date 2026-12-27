@@ -369,6 +369,81 @@ describe("SeoSettings", () => {
 		});
 	});
 
+	it("edits and saves organization service areas and identifiers", async () => {
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			identity: {
+				type: "Organization",
+				areaServed: ["United States", "Europe"],
+				identifiers: [{ propertyID: "LEI", value: "12345" }],
+				links: [],
+			},
+		});
+		const screen = await renderSeoSettings();
+
+		await userEvent.click(screen.getByText("Advanced Publisher Details"));
+		const areasServed = screen.getByLabelText("Areas Served");
+		await expect.element(areasServed).toHaveValue("United States\nEurope");
+		await areasServed.fill(" United States \n Europe \n ");
+		await expect.element(screen.getByLabelText("Identifier Type")).toHaveValue("LEI");
+		await screen.getByLabelText("Identifier Value").fill("67890");
+		await userEvent.click(screen.getByRole("button", { name: "Add Identifier" }));
+
+		const identifierTypes = screen.getByLabelText("Identifier Type").all();
+		const identifierValues = screen.getByLabelText("Identifier Value").all();
+		expect(identifierTypes).toHaveLength(2);
+		await identifierTypes[1]!.fill("DUNS");
+		await identifierValues[1]!.fill("112233");
+
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).first());
+		await vi.waitFor(() => {
+			expect(mockUpdateSettings).toHaveBeenCalledWith(
+				expect.objectContaining({
+					identity: expect.objectContaining({
+						areaServed: ["United States", "Europe"],
+						identifiers: [
+							{ propertyID: "LEI", value: "67890" },
+							{ propertyID: "DUNS", value: "112233" },
+						],
+					}),
+				}),
+			);
+		});
+	});
+
+	it("edits the Person publisher byline and omits organization identifiers", async () => {
+		mockFetchSettings.mockResolvedValue({
+			...defaultSettings,
+			identity: {
+				type: "Organization",
+				areaServed: ["United States"],
+				identifiers: [{ propertyID: "LEI", value: "12345" }],
+				links: [],
+			},
+		});
+		const screen = await renderSeoSettings();
+
+		await screen.getByRole("combobox", { name: "Publisher Type" }).click();
+		await screen.getByRole("option", { name: "Person (Individual, Creator, Portfolio)" }).click();
+		await userEvent.click(screen.getByText("Advanced Publisher Details"));
+		const personBylineId = screen.getByLabelText("Person Byline ID");
+		await personBylineId.fill("byline_01");
+
+		await userEvent.click(screen.getByRole("button", { name: "Save", exact: true }).first());
+		await vi.waitFor(() => {
+			expect(mockUpdateSettings).toHaveBeenCalledWith(
+				expect.objectContaining({
+					identity: expect.objectContaining({
+						type: "Person",
+						bylineId: "byline_01",
+						areaServed: ["United States"],
+					}),
+				}),
+			);
+			expect(mockUpdateSettings.mock.calls[0]?.[0].identity).not.toHaveProperty("identifiers");
+		});
+	});
+
 	it("warns without blocking save when publisher logo is smaller than 112x112", async () => {
 		mockFetchSettings.mockResolvedValue({
 			...defaultSettings,

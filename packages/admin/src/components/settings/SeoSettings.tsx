@@ -21,7 +21,7 @@ import {
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { CaretDown, Upload, WarningCircle, X } from "@phosphor-icons/react";
+import { CaretDown, Plus, Upload, WarningCircle, X } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
@@ -106,6 +106,14 @@ export function sanitizeSiteIdentity(identity: SiteIdentity): SiteIdentity {
 		if (jobTitle) sanitized.jobTitle = jobTitle;
 		const bylineId = trimOptional(identity.bylineId);
 		if (bylineId) sanitized.bylineId = bylineId;
+	} else if (identity.identifiers?.length) {
+		const identifiers = identity.identifiers
+			.map(({ propertyID, value }) => ({
+				propertyID: propertyID.trim(),
+				value: value.trim(),
+			}))
+			.filter(({ propertyID, value }) => propertyID && value);
+		if (identifiers.length > 0) sanitized.identifiers = identifiers;
 	}
 
 	if (identity.logo?.mediaId) {
@@ -117,11 +125,9 @@ export function sanitizeSiteIdentity(identity: SiteIdentity): SiteIdentity {
 	if (policies) {
 		sanitized.policies = policies;
 	}
-	if (identity.identifiers?.length) {
-		sanitized.identifiers = identity.identifiers;
-	}
-	if (identity.areaServed?.length) {
-		sanitized.areaServed = identity.areaServed;
+	const areaServed = (identity.areaServed ?? []).map((area) => area.trim()).filter(Boolean);
+	if (areaServed.length > 0) {
+		sanitized.areaServed = areaServed;
 	}
 	if (identity.parentOrganization?.name?.trim()) {
 		sanitized.parentOrganization = {
@@ -607,16 +613,29 @@ export function SeoSettings() {
 										}
 									/>
 									{identityView.type === "Person" ? (
-										<Input
-											label={t`Job Title`}
-											value={identityView.jobTitle ?? ""}
-											onChange={(e) =>
-												updateIdentity((current) => ({
-													...current,
-													jobTitle: e.target.value,
-												}))
-											}
-										/>
+										<>
+											<Input
+												label={t`Job Title`}
+												value={identityView.jobTitle ?? ""}
+												onChange={(e) =>
+													updateIdentity((current) => ({
+														...current,
+														jobTitle: e.target.value,
+													}))
+												}
+											/>
+											<Input
+												label={t`Person Byline ID`}
+												description={t`The byline record used to represent this publisher.`}
+												value={identityView.bylineId ?? ""}
+												onChange={(e) =>
+													updateIdentity((current) => ({
+														...current,
+														bylineId: e.target.value,
+													}))
+												}
+											/>
+										</>
 									) : (
 										<Input
 											dir="ltr"
@@ -641,6 +660,19 @@ export function SeoSettings() {
 										updateIdentity((current) => ({
 											...current,
 											description: e.target.value,
+										}))
+									}
+								/>
+
+								<InputArea
+									label={t`Areas Served`}
+									description={t`Enter one area per line, such as a country, region, or city.`}
+									rows={3}
+									value={(identityView.areaServed ?? []).join("\n")}
+									onChange={(e) =>
+										updateIdentity((current) => ({
+											...current,
+											areaServed: e.target.value.split(/\r?\n/),
 										}))
 									}
 								/>
@@ -725,6 +757,77 @@ export function SeoSettings() {
 
 								{identityView.type !== "Person" && (
 									<div>
+										<div className="mb-4 grid gap-3">
+											<div className="flex flex-wrap items-center justify-between gap-2">
+												<h4 className="font-semibold text-kumo-strong">{t`Organization Identifiers`}</h4>
+												<Button
+													type="button"
+													variant="secondary"
+													size="sm"
+													icon={<Plus aria-hidden="true" />}
+													onClick={() =>
+														updateIdentity((current) => ({
+															...current,
+															identifiers: [
+																...(current.identifiers ?? []),
+																{ propertyID: "", value: "" },
+															],
+														}))
+													}
+												>
+													{t`Add Identifier`}
+												</Button>
+											</div>
+											{(identityView.identifiers ?? []).map((identifier, index) => (
+												<div
+													key={`identifier-${index}`}
+													className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]"
+												>
+													<Input
+														label={t`Identifier Type`}
+														value={identifier.propertyID}
+														onChange={(e) =>
+															updateIdentity((current) => ({
+																...current,
+																identifiers: (current.identifiers ?? []).map((item, itemIndex) =>
+																	itemIndex === index
+																		? { ...item, propertyID: e.target.value }
+																		: item,
+																),
+															}))
+														}
+													/>
+													<Input
+														label={t`Identifier Value`}
+														value={identifier.value}
+														onChange={(e) =>
+															updateIdentity((current) => ({
+																...current,
+																identifiers: (current.identifiers ?? []).map((item, itemIndex) =>
+																	itemIndex === index ? { ...item, value: e.target.value } : item,
+																),
+															}))
+														}
+													/>
+													<Button
+														type="button"
+														variant="outline"
+														size="sm"
+														aria-label={t`Remove identifier ${index + 1}`}
+														onClick={() =>
+															updateIdentity((current) => ({
+																...current,
+																identifiers: (current.identifiers ?? []).filter(
+																	(_item, itemIndex) => itemIndex !== index,
+																),
+															}))
+														}
+													>
+														<X aria-hidden="true" />
+													</Button>
+												</div>
+											))}
+										</div>
 										<h4 className="font-semibold text-kumo-strong">{t`Organization Policies`}</h4>
 										<div className="mt-2 grid gap-3 sm:grid-cols-2">
 											<Input
