@@ -17,6 +17,25 @@
 import { describe, it, expect } from "vitest";
 
 import { renderSiteIdentity } from "../../../src/page/site-identity.js";
+import type { BylineInfo } from "../../../src/plugins/types.js";
+
+function author(
+	id: string,
+	displayName: string,
+	profileLinks: NonNullable<BylineInfo["profileLinks"]>,
+) {
+	return {
+		id,
+		slug: id,
+		displayName,
+		bio: null,
+		websiteUrl: null,
+		avatarMediaId: null,
+		locale: "en",
+		translationGroup: id,
+		profileLinks,
+	};
+}
 
 describe("renderSiteIdentity", () => {
 	it("returns empty string when no input provided", () => {
@@ -125,16 +144,12 @@ describe("renderSiteIdentity", () => {
 			identity: {
 				links: [{ id: "site", platform: "github", value: "acme", relMe: true }],
 			},
-			author: [
-				{
-					byline: {
-						profileLinks: [
-							{ id: "author", platform: "github", value: "alice", relMe: true },
-							{ id: "site-duplicate", platform: "github", value: "acme", relMe: true },
-							{ id: "unverified", platform: "twitter", value: "alice", relMe: false },
-						],
-					},
-				},
+			authors: [
+				author("alice", "Alice", [
+					{ id: "author", platform: "github", value: "alice", relMe: true },
+					{ id: "site-duplicate", platform: "github", value: "acme", relMe: true },
+					{ id: "unverified", platform: "twitter", value: "alice", relMe: false },
+				]),
 			],
 		});
 
@@ -148,17 +163,13 @@ describe("renderSiteIdentity", () => {
 
 	it("keeps links with matching IDs from different authors", () => {
 		const html = renderSiteIdentity({
-			author: [
-				{
-					byline: {
-						profileLinks: [{ id: "link-github", platform: "github", value: "alice", relMe: true }],
-					},
-				},
-				{
-					byline: {
-						profileLinks: [{ id: "link-github", platform: "github", value: "bob", relMe: true }],
-					},
-				},
+			authors: [
+				author("alice", "Alice", [
+					{ id: "link-github", platform: "github", value: "alice", relMe: true },
+				]),
+				author("bob", "Bob", [
+					{ id: "link-github", platform: "github", value: "bob", relMe: true },
+				]),
 			],
 		});
 

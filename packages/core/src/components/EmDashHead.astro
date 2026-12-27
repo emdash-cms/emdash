@@ -154,7 +154,7 @@ if (runtime) {
 	siteIdentityHtml = renderSiteIdentity({
 		favicon: siteSettings.favicon,
 		identity: siteSettings.identity,
-		...(page.pageType === "author" ? { author: page.author, byline: page.byline } : {}),
+		...(page.pageType === "author" ? { authors: page.authors } : {}),
 	});
 	fragmentsHtml = renderFragments(fragments, "head");
 } else {

@@ -159,20 +159,38 @@ describe("createPublicPageContext", () => {
 			url: "https://example.com/authors/alice",
 			kind: "custom",
 			pageType: "author",
-			author: {
-				id: "byline-1",
-				displayName: "Alice",
-				profileLinks: [{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true }],
-				userId: "user-1",
-				isGuest: false,
-				customFields: { privateNote: "private" },
-			} as never,
+			authors: [
+				{
+					id: "byline-1",
+					slug: "alice",
+					displayName: "Alice",
+					bio: null,
+					websiteUrl: null,
+					avatarMediaId: null,
+					locale: "en",
+					translationGroup: "group-1",
+					profileLinks: [
+						{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true },
+					],
+					userId: "user-1",
+					isGuest: false,
+					customFields: { privateNote: "private" },
+				} as never,
+			],
 		});
 
-		expect(result.author).toEqual({
-			id: "byline-1",
-			displayName: "Alice",
-			profileLinks: [{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true }],
-		});
+		expect(result.authors).toEqual([
+			{
+				id: "byline-1",
+				slug: "alice",
+				displayName: "Alice",
+				bio: null,
+				websiteUrl: null,
+				avatarMediaId: null,
+				locale: "en",
+				translationGroup: "group-1",
+				profileLinks: [{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: true }],
+			},
+		]);
 	});
 });

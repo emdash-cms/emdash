@@ -424,23 +424,31 @@ describe("EmDashHead", () => {
 		expect(html).not.toContain("https://x.com/acme");
 	});
 
-	it('renders author archive rel="me" links from author and byline contexts', async () => {
+	it('renders author archive rel="me" links from the authors context', async () => {
 		const html = await render({}, runtimeWithPluginMetadata([]), {
 			pageType: "author",
-			author: {
-				profileLinks: [{ id: "author-gh", platform: "github", value: "alice-dev", relMe: true }],
-			},
-			byline: {
-				profileLinks: [
-					{
-						id: "author-masto",
-						platform: "mastodon",
-						value: "https://mastodon.social/@alice",
-						relMe: true,
-					},
-					{ id: "not-me", platform: "twitter", value: "alice", relMe: false },
-				],
-			},
+			authors: [
+				{
+					id: "alice",
+					slug: "alice",
+					displayName: "Alice",
+					bio: null,
+					websiteUrl: null,
+					avatarMediaId: null,
+					locale: "en",
+					translationGroup: "alice",
+					profileLinks: [
+						{ id: "author-gh", platform: "github", value: "alice-dev", relMe: true },
+						{
+							id: "author-masto",
+							platform: "mastodon",
+							value: "https://mastodon.social/@alice",
+							relMe: true,
+						},
+						{ id: "not-me", platform: "twitter", value: "alice", relMe: false },
+					],
+				},
+			],
 		});
 
 		expect(html).toContain('<link rel="me" href="https://github.com/alice-dev">');

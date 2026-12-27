@@ -25,7 +25,7 @@
 import { filterValidProfileLinks } from "../identity/links.js";
 import { resolveProfileUrl } from "../identity/registry.js";
 import type { SiteIdentity } from "../identity/types.js";
-import type { PublicBylineInput } from "../plugins/types.js";
+import type { BylineInfo } from "../plugins/types.js";
 import type { MediaReference } from "../settings/types.js";
 import { escapeHtmlAttr } from "./metadata.js";
 
@@ -38,21 +38,14 @@ const HTTPS_URL_RE = /^https:\/\//i;
 export interface SiteIdentityInput {
 	favicon?: MediaReference;
 	identity?: Pick<SiteIdentity, "links"> | null;
-	author?: PublicBylineInput | PublicBylineInput[] | null;
-	byline?: PublicBylineInput | PublicBylineInput[] | null;
+	authors?: BylineInfo[];
 }
 
-function collectBylineLinkLists(
-	value: PublicBylineInput | PublicBylineInput[] | null | undefined,
-): unknown[][] {
+function collectBylineLinkLists(value: BylineInfo[] | undefined): unknown[][] {
 	if (!value) return [];
-	const entries = Array.isArray(value) ? value : [value];
 	const linkLists: unknown[][] = [];
-	for (const entry of entries) {
-		if (!entry || typeof entry !== "object") continue;
-		if ("byline" in entry && entry.byline && typeof entry.byline === "object") {
-			if (Array.isArray(entry.byline.profileLinks)) linkLists.push(entry.byline.profileLinks);
-		} else if ("profileLinks" in entry && Array.isArray(entry.profileLinks)) {
+	for (const entry of value) {
+		if (Array.isArray(entry.profileLinks)) {
 			linkLists.push(entry.profileLinks);
 		}
 	}
@@ -77,13 +70,8 @@ function collectRelMeUrls(input: SiteIdentityInput): string[] {
 	if (input.identity) {
 		addLinks(input.identity.links, "site:identity");
 	}
-	if (input.author !== undefined || input.byline !== undefined) {
-		for (const links of collectBylineLinkLists(input.author)) {
-			addLinks(links, "author profile links");
-		}
-		for (const links of collectBylineLinkLists(input.byline)) {
-			addLinks(links, "author profile links");
-		}
+	for (const links of collectBylineLinkLists(input.authors)) {
+		addLinks(links, "author profile links");
 	}
 
 	return urls;

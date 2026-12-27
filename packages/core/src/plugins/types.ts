@@ -726,15 +726,6 @@ export interface BylineInfo {
 	profileLinks?: ProfileLink[];
 }
 
-export type PublicBylineInput =
-	| Partial<BylineInfo>
-	| {
-			byline: Partial<BylineInfo>;
-			sortOrder?: number;
-			roleLabel?: string | null;
-			source?: "explicit" | "inferred";
-	  };
-
 /** A byline credited on a content entry. */
 export interface BylineCreditInfo {
 	byline: BylineInfo;
@@ -1595,14 +1586,8 @@ export interface PublicPageContext {
 		modifiedTime?: string | null;
 		author?: string | null;
 	};
-	/**
-	 * Author or byline for author archive pages.
-	 */
-	author?: PublicBylineInput | PublicBylineInput[] | null;
-	/**
-	 * Byline information for author archive pages.
-	 */
-	byline?: PublicBylineInput | PublicBylineInput[] | null;
+	/** Byline information for author archive pages. */
+	authors?: BylineInfo[];
 	/** Site name for structured data and og:site_name */
 	siteName?: string;
 	/**
