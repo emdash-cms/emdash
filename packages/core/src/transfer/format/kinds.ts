@@ -19,6 +19,7 @@
  * children and the order is still unique and reproducible.
  */
 
+import { PROFILE_LINK_VALUE_MAX_LENGTH } from "@emdash-cms/internal-utils/profile-link-validation";
 import { z } from "zod";
 
 import { compareUtf16 } from "./canonical.js";
@@ -140,7 +141,7 @@ export const profileLinkRecordSchema = z.strictObject({
 	id: shortString.min(1),
 	platform: shortString.min(1),
 	label: shortString.optional(),
-	value: longText.min(1),
+	value: longText.min(1).max(PROFILE_LINK_VALUE_MAX_LENGTH),
 	sameAs: z.boolean(),
 	relMe: z.boolean(),
 });

@@ -250,4 +250,41 @@ describe("validateRecord", () => {
 			}).success,
 		).toBe(true);
 	});
+
+	it("rejects overlong profile-link values in byline and principal records", () => {
+		const profileLink = {
+			id: "l1",
+			platform: "custom",
+			value: "x".repeat(2049),
+			sameAs: true,
+			relMe: false,
+		};
+		expect(
+			validateRecord("byline", {
+				kind: "byline",
+				id: "01J00000000000000000000002",
+				slug: "alice",
+				displayName: "Alice",
+				isGuest: true,
+				profileLinks: [profileLink],
+				locale: "en",
+			}).success,
+		).toBe(false);
+		expect(
+			validateRecord("principal", {
+				kind: "principal",
+				id: "01J00000000000000000000001",
+				displayName: "Alice",
+				profileLinks: [profileLink],
+			}).success,
+		).toBe(false);
+		expect(
+			validateRecord("principal", {
+				kind: "principal",
+				id: "01J00000000000000000000001",
+				displayName: "Alice",
+				profileLinks: [{ ...profileLink, value: "x".repeat(2048) }],
+			}).success,
+		).toBe(true);
+	});
 });

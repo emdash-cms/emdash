@@ -12,6 +12,8 @@ export const PLATFORM_URL_DOMAINS: Record<string, string[]> = {
 	reddit: ["reddit.com"],
 };
 
+export const PROFILE_LINK_VALUE_MAX_LENGTH = 2048;
+
 export type ProfileLinkValueError =
 	| { code: "empty" }
 	| { code: "too-long" }
@@ -61,7 +63,7 @@ export function validateProfileLinkValue(
 	const trimmed = value.trim();
 	if (!trimmed) return { code: "empty" };
 	if (!hasWellFormedUnicode(trimmed)) return { code: "invalid-unicode" };
-	if (trimmed.length > 2048) return { code: "too-long" };
+	if (trimmed.length > PROFILE_LINK_VALUE_MAX_LENGTH) return { code: "too-long" };
 
 	let parsed: URL | null = null;
 	try {
@@ -129,7 +131,7 @@ export function formatProfileLinkValueError(error: ProfileLinkValueError): strin
 		case "empty":
 			return "Value cannot be empty";
 		case "too-long":
-			return "Value exceeds maximum 2048 characters";
+			return `Value exceeds maximum ${PROFILE_LINK_VALUE_MAX_LENGTH} characters`;
 		case "invalid-unicode":
 			return "Value contains invalid Unicode";
 		case "unsupported-scheme":

@@ -1,6 +1,7 @@
 import {
 	formatProfileLinkValueError,
 	PLATFORM_URL_DOMAINS,
+	PROFILE_LINK_VALUE_MAX_LENGTH,
 	validateProfileLinkValue as getProfileLinkValueError,
 } from "@emdash-cms/internal-utils/profile-link-validation";
 import { z } from "zod";
@@ -31,7 +32,10 @@ export const profileLinkValue = z
 		z
 			.string()
 			.min(1, "Value cannot be empty")
-			.max(2048, "Value exceeds maximum 2048 characters")
+			.max(
+				PROFILE_LINK_VALUE_MAX_LENGTH,
+				`Value exceeds maximum ${PROFILE_LINK_VALUE_MAX_LENGTH} characters`,
+			)
 			.refine(
 				(val) => getProfileLinkValueError("custom", val)?.code !== "unsupported-scheme",
 				"URL must use http or https scheme",
