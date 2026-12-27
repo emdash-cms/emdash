@@ -427,13 +427,14 @@ A template can bring a pipeline of its own, such as a GitHub workflow. Its files
 
 - For a template with `cloudflare.config.ts`, add a workflow that builds the project and then runs `cf deploy --prebuilt --no-provision`. With [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/), set that as the deploy command: its default, `npx wrangler deploy`, doesn't read `cloudflare.config.ts`.
 - For a template with a Wrangler config, connect Workers Builds to the repository, or add a workflow that runs `wrangler deploy`.
-- Give a workflow a Cloudflare API token of its own, as the repository secret `CLOUDFLARE_API_TOKEN`. Create it as an [account-owned token](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) with the scope **Specified Workers** for the site's Worker and the role **Editor**. If the workflow runs migrations, add Account: D1: Edit. Set `CLOUDFLARE_ACCOUNT_ID` to the account's ID.
-- Leave `domains` in the committed `cloudflare.config.ts`, or `routes` in the committed Wrangler config, as it is. The workflow's token has no permission on the zone, so it can deploy a Worker that has a custom domain only while the deploy doesn't change that domain.
+- Give a workflow a Cloudflare API token of its own, as the repository secret `CLOUDFLARE_API_TOKEN`. Create it as an [account-owned token](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/) with the scope **Specified Workers** for the site's Worker and the role **Editor**, and add Zone: Workers Routes: Edit for the site's zone. If the workflow runs migrations, add Account: D1: Edit. Set `CLOUDFLARE_ACCOUNT_ID` to the account's ID.
+- Leave `domains` in the committed `cloudflare.config.ts`, or `routes` in the committed Wrangler config, as it is. A deploy sends the site's custom domain along, which is why the token needs the permission on the zone. Without it, `cf deploy` uploads the new version and then fails at the domain.
 
 <Aside type="caution">
 	A token with Account: Workers Scripts: Edit can change every Worker on the account, so limit the
-	workflow's token to the site's Worker. Account: D1: Edit covers every database on the account.
-	Whoever can change the repository's workflows can use that token.
+	workflow's token to the site's Worker. Zone: Workers Routes: Edit covers the whole zone, and
+	Account: D1: Edit covers every database on the account. Whoever can change the repository's
+	workflows can use that token.
 </Aside>
 
 `update` then opens the pull requests for new EmDash versions. See [Update sites that have their own repository](#update-sites-that-have-their-own-repository).

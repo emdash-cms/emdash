@@ -1419,7 +1419,7 @@ describe("the Cloudflare fleet provider", () => {
 			const lines = provider().pipelineSetup!(spec()).join("\n");
 
 			expect(lines).toContain("the scope Specified Workers for emdash-bakery");
-			expect(lines).toContain("while bakery.example.com is attached");
+			expect(lines).toContain("Zone: Workers Routes: Edit on the zone of bakery.example.com");
 			expect(lines).toContain(`CLOUDFLARE_ACCOUNT_ID (${account.accountId})`);
 		});
 
