@@ -5,7 +5,7 @@
 
 Adds taxonomy term filters to the content list, in the admin and over the API.
 
-The admin list shows a term picker for each taxonomy applied to the collection, beside the status and byline filters. It is the entry editor's searchable picker without term creation, and several terms can be picked. A collection with no taxonomy shows nothing new.
+The admin list shows a term picker for each taxonomy applied to the collection, beside the status and byline filters. It is the entry editor's searchable picker without term creation, and several terms can be picked. The selection clears when you switch locale. A collection with no taxonomy shows nothing new.
 
 Over the API, `GET /_emdash/api/content/{collection}` accepts `termFilters`, a JSON object of term slugs keyed by taxonomy name:
 

@@ -1295,12 +1295,13 @@ describe("ContentListPage – numbered pages", () => {
 		]);
 	});
 
-	it("drops a term filter when switching to a collection without that taxonomy", async () => {
+	/** Serves a "Topics" taxonomy on posts, with one variant of its term per locale. */
+	function serveTopics() {
 		const listFetch = globalThis.fetch;
 		globalThis.fetch = async (input, init) => {
 			const href =
 				typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
-			const path = new URL(href, location.origin).pathname;
+			const { pathname: path, searchParams } = new URL(href, location.origin);
 			if (path === "/_emdash/api/taxonomies") {
 				return Response.json({
 					data: {
@@ -1318,18 +1319,19 @@ describe("ContentListPage – numbered pages", () => {
 				});
 			}
 			if (path === "/_emdash/api/taxonomies/topics/terms") {
+				const english = searchParams.get("locale") === "en";
 				return Response.json({
 					data: {
 						terms: [
 							{
-								id: "t_rodeo",
+								id: english ? "t_racing" : "t_course",
 								name: "topics",
-								slug: "rodeo",
-								label: "Rodeo",
+								slug: english ? "racing" : "course",
+								label: english ? "Racing" : "Course",
 								parentId: null,
 								children: [],
-								locale: "fr",
-								translationGroup: "t_rodeo",
+								locale: english ? "en" : "fr",
+								translationGroup: "t_course",
 							},
 						],
 					},
@@ -1337,10 +1339,14 @@ describe("ContentListPage – numbered pages", () => {
 			}
 			return listFetch(input, init);
 		};
+	}
+
+	it("drops a term filter when switching to a collection without that taxonomy", async () => {
+		serveTopics();
 		const { screen, router } = await renderPosts();
 
 		await screen.getByRole("button", { name: "Filter by Topics" }).click();
-		await screen.getByRole("checkbox", { name: "Rodeo" }).click();
+		await screen.getByRole("checkbox", { name: "Course" }).click();
 		await vi.waitFor(() => expect(requests.some((url) => url.includes("termFilters="))).toBe(true));
 
 		await router.navigate({ to: "/content/$collection", params: { collection: "pages" } });
@@ -1354,6 +1360,31 @@ describe("ContentListPage – numbered pages", () => {
 		await expect
 			.element(screen.getByRole("button", { name: "Filter by Topics" }))
 			.toHaveTextContent("All Topics");
+	});
+
+	it("drops a term filter when switching locale", async () => {
+		serveTopics();
+		const { screen, router } = await renderPosts();
+		const trigger = screen.getByRole("button", { name: "Filter by Topics" });
+		await trigger.click();
+		await screen.getByRole("checkbox", { name: "Course" }).click();
+		await expect.element(trigger).toHaveTextContent("Course");
+		await vi.waitFor(() => expect(requests.some((url) => url.includes("termFilters="))).toBe(true));
+
+		await router.navigate({
+			to: "/content/$collection",
+			params: { collection: "posts" },
+			search: { locale: "en" },
+		});
+
+		await expect.element(trigger).toHaveTextContent("All Topics");
+		const isEnglishList = (url: string) =>
+			url.startsWith("/_emdash/api/content/posts?") && url.includes("locale=en");
+		await vi.waitFor(() => expect(requests.some(isEnglishList)).toBe(true));
+		expect(requests.filter(isEnglishList).some((url) => url.includes("termFilters"))).toBe(false);
+
+		await router.navigate({ to: "/content/$collection", params: { collection: "posts" } });
+		await expect.element(trigger).toHaveTextContent("All Topics");
 	});
 
 	it("waits for the manifest before loading the trash", async () => {

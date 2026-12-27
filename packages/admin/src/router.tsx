@@ -667,23 +667,28 @@ function ContentListPage() {
 	const [authorFilter, setAuthorFilter] = React.useState("");
 	const [dateFilter, setDateFilter] = React.useState<ContentDateFilter>(EMPTY_DATE_FILTER);
 	const [bylineFilter, setBylineFilter] = React.useState<BylineFilterState>(EMPTY_BYLINE_FILTER);
-	// Term filters belong to one collection: another collection may not have
-	// the same taxonomies applied, and the API rejects one that is not. The
-	// page stays mounted across collections, so the selection is stored with
-	// its collection and reads as empty anywhere else, from the first render.
-	// It is cleared on a collection change too, as the sort is, so coming back
-	// does not bring an old selection with it.
+	// Term filters belong to one collection and locale. Another collection may
+	// not have the same taxonomies applied, and the API rejects one that is not;
+	// another locale's picker offers different slugs, so it could neither show
+	// nor keep the selection. The page stays mounted across both, so the
+	// selection is stored with its scope and reads as empty anywhere else, from
+	// the first render. It is cleared on a scope change too, as the sort is on a
+	// collection change, so coming back does not bring an old selection with it.
+	const termFilterScope = JSON.stringify([collection, activeLocale]);
 	const [termFilterState, setTermFilterState] = React.useState<{
-		collection: string;
+		scope: string;
 		value: TermFilterState;
-	}>({ collection, value: EMPTY_TERM_FILTER });
+	}>({ scope: termFilterScope, value: EMPTY_TERM_FILTER });
 	const termFilter =
-		termFilterState.collection === collection ? termFilterState.value : EMPTY_TERM_FILTER;
+		termFilterState.scope === termFilterScope ? termFilterState.value : EMPTY_TERM_FILTER;
 	const setTermFilter = React.useCallback(
-		(value: TermFilterState) => setTermFilterState({ collection, value }),
-		[collection],
+		(value: TermFilterState) => setTermFilterState({ scope: termFilterScope, value }),
+		[termFilterScope],
 	);
-	React.useEffect(() => setTermFilterState({ collection, value: EMPTY_TERM_FILTER }), [collection]);
+	React.useEffect(
+		() => setTermFilterState({ scope: termFilterScope, value: EMPTY_TERM_FILTER }),
+		[termFilterScope],
+	);
 
 	// Only a taxonomy with a selection belongs in the query key or the request:
 	// an untouched control filters nothing, and an empty array would filter
