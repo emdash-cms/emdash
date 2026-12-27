@@ -167,13 +167,9 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 
 	const handleDraftPlatformChange = (platform: string) => {
 		setModalError(null);
-		const isWeChat = platform === "wechat";
 		setModalDraft((prev) => ({
 			...prev,
 			platform,
-			label: prev.label,
-			sameAs: isWeChat ? false : prev.sameAs !== false,
-			relMe: isWeChat ? false : prev.relMe === true,
 		}));
 	};
 
@@ -197,8 +193,8 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 			...modalDraft,
 			label: modalDraft.label?.trim() || undefined,
 			value: cleanValue,
-			sameAs: modalDraft.platform === "wechat" ? false : modalDraft.sameAs !== false,
-			relMe: modalDraft.platform === "wechat" ? false : modalDraft.relMe === true,
+			sameAs: modalDraft.sameAs !== false,
+			relMe: modalDraft.relMe === true,
 		};
 
 		if (editingIndex === null) {
@@ -258,7 +254,7 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 								<div className="min-w-0 flex-1">
 									<div className="flex flex-wrap items-center gap-2">
 										<span className="font-medium text-kumo-default">{platformLabel}</span>
-										{link.relMe && (
+										{link.relMe && link.platform !== "wechat" && (
 											<Badge variant="info">
 												<bdi dir="ltr">rel="me"</bdi>
 											</Badge>
@@ -366,55 +362,35 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 								aria-invalid={modalError?.field === "value" || undefined}
 							/>
 							<div className="grid gap-4 border-t border-kumo-line pt-3">
-								<div className="flex items-start gap-3">
+								<div>
 									<Switch
 										id="modal-same-as"
-										checked={modalDraft.platform !== "wechat" && modalDraft.sameAs !== false}
-										disabled={modalDraft.platform === "wechat"}
+										label={t`Include in Schema.org (sameAs)`}
+										checked={modalDraft.sameAs !== false}
 										onCheckedChange={(checked) =>
 											setModalDraft((prev) => ({ ...prev, sameAs: checked }))
 										}
 									/>
-									<div>
-										<label
-											htmlFor="modal-same-as"
-											className={`text-sm font-medium ${
-												modalDraft.platform === "wechat"
-													? "cursor-not-allowed opacity-50"
-													: "cursor-pointer"
-											}`}
-										>
-											{t`Include in Schema.org (sameAs)`}
-										</label>
-										<p className="mt-0.5 text-xs text-kumo-subtle">
-											{t`Save this profile for Schema.org identity data. It is not included in JSON-LD yet.`}
-										</p>
-									</div>
+									<p className="mt-0.5 text-xs text-kumo-subtle">
+										{modalDraft.platform === "wechat"
+											? t`WeChat IDs are handles, not URLs, so this setting has no effect until you use an HTTPS profile URL.`
+											: t`Save this profile for Schema.org identity data. It is not included in JSON-LD yet.`}
+									</p>
 								</div>
-								<div className="flex items-start gap-3">
+								<div>
 									<Switch
 										id="modal-rel-me"
-										checked={modalDraft.platform !== "wechat" && modalDraft.relMe === true}
-										disabled={modalDraft.platform === "wechat"}
+										label={t`Verify identity with rel="me"`}
+										checked={modalDraft.relMe === true}
 										onCheckedChange={(checked) =>
 											setModalDraft((prev) => ({ ...prev, relMe: checked }))
 										}
 									/>
-									<div>
-										<label
-											htmlFor="modal-rel-me"
-											className={`text-sm font-medium ${
-												modalDraft.platform === "wechat"
-													? "cursor-not-allowed opacity-50"
-													: "cursor-pointer"
-											}`}
-										>
-											{t`Verify identity with rel="me"`}
-										</label>
-										<p className="mt-0.5 text-xs text-kumo-subtle">
-											{t`Adds rel="me" attribute for decentralized identity verification on Mastodon, GitHub, etc.`}
-										</p>
-									</div>
+									<p className="mt-0.5 text-xs text-kumo-subtle">
+										{modalDraft.platform === "wechat"
+											? t`WeChat IDs are handles, not URLs, so this setting has no effect until you use an HTTPS profile URL.`
+											: t`Adds rel="me" attribute for decentralized identity verification on Mastodon, GitHub, etc.`}
+									</p>
 								</div>
 							</div>
 						</div>
