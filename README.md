@@ -214,20 +214,27 @@ pnpm format        # format the code
 
 ### Repository structure
 
-| Path                                                                         | Contents                                                        |
-| :--------------------------------------------------------------------------- | :-------------------------------------------------------------- |
-| [`packages/core`](packages/core)                                             | The `emdash` package: Astro integration, runtime, APIs, and CLI |
-| [`packages/admin`](packages/admin)                                           | Admin panel                                                     |
-| [`packages/auth`](packages/auth)                                             | Authentication library                                          |
-| [`packages/blocks`](packages/blocks)                                         | Declarative UI blocks for plugins                               |
-| [`packages/cloudflare`](packages/cloudflare)                                 | Cloudflare adapters: D1, R2, and the Worker Loader sandbox      |
-| [`packages/workerd`](packages/workerd)                                       | Plugin sandbox for Node.js                                      |
-| [`packages/plugins`](packages/plugins)                                       | First-party plugins: forms, embeds, audit log, and more         |
-| [`packages/create-emdash`](packages/create-emdash)                           | The `npm create emdash` scaffolder                              |
-| [`packages/gutenberg-to-portable-text`](packages/gutenberg-to-portable-text) | WordPress block converter                                       |
-| [`templates`](templates)                                                     | Starter templates                                               |
-| [`demos`](demos)                                                             | Development and example sites                                   |
-| [`docs`](docs)                                                               | Documentation site                                              |
+The folders you are most likely to work in:
+
+<pre>
+<a href="packages">packages/</a>
+├── <a href="packages/core">core/</a>                        The emdash package: Astro integration, runtime, APIs, CLI
+├── <a href="packages/admin">admin/</a>                       Admin panel
+├── <a href="packages/auth">auth/</a>                        Passkeys, OAuth, magic links, and roles
+├── <a href="packages/blocks">blocks/</a>                      Block Kit, the declarative UI for plugins
+├── <a href="packages/cloudflare">cloudflare/</a>                  D1, R2, and the plugin sandbox on Workers
+├── <a href="packages/workerd">workerd/</a>                     Plugin sandbox on Node.js
+├── <a href="packages/plugins">plugins/</a>                     First-party plugins: forms, embeds, audit log, and more
+├── <a href="packages/plugin-cli">plugin-cli/</a>                  Create, build, and publish plugins
+├── <a href="packages/create-emdash">create-emdash/</a>               The npm create emdash scaffolder
+└── <a href="packages/gutenberg-to-portable-text">gutenberg-to-portable-text/</a>  WordPress block converter
+<a href="apps">apps/</a>                            Plugin registry services and directory site
+<a href="templates">templates/</a>                       Starter templates
+<a href="demos">demos/</a>                           Development and example sites
+<a href="docs">docs/</a>                            Documentation site
+<a href="skills">skills/</a>                          Agent skills
+<a href="e2e">e2e/</a>                             Playwright browser tests
+</pre>
 
 ## License
 
