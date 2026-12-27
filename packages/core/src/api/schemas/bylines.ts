@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { profileLinkListSchema } from "../../identity/schemas.js";
+import { profileLinkListSchema, profileLinkResponseSchema } from "../../identity/schemas.js";
 import { cursorPaginationQuery, httpUrl, localeCode } from "./common.js";
 
 /** Slug pattern: lowercase letters, digits, and hyphens; must start with a letter */
@@ -30,7 +30,7 @@ export const bylineSummarySchema = z
 		avatarDominantColor: z.string().nullish(),
 		websiteUrl: z.string().nullable(),
 		jobTitle: z.string().nullable().optional(),
-		profileLinks: profileLinkListSchema.optional(),
+		profileLinks: z.array(profileLinkResponseSchema).max(50).nullish(),
 		userId: z.string().nullable(),
 		isGuest: z.boolean(),
 		createdAt: z.string(),

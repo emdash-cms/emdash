@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 
+import { bylineSummarySchema } from "../../../src/api/schemas/bylines.js";
 import {
 	blockFieldDefinitionSchema,
 	contentCreateBody,
@@ -14,6 +15,41 @@ import {
 	mediaUploadUrlBody,
 	DEFAULT_MAX_UPLOAD_SIZE,
 } from "../../../src/api/schemas/index.js";
+
+describe("bylineSummarySchema profileLinks", () => {
+	const summary = {
+		id: "byline-1",
+		slug: "alice",
+		displayName: "Alice",
+		bio: null,
+		avatarMediaId: null,
+		websiteUrl: null,
+		userId: null,
+		isGuest: true,
+		createdAt: "2026-01-01T00:00:00.000Z",
+		updatedAt: "2026-01-01T00:00:00.000Z",
+		locale: "en",
+		translationGroup: "byline-1",
+	};
+
+	it("accepts null profile links and validates response fields without input defaults", () => {
+		expect(bylineSummarySchema.safeParse({ ...summary, profileLinks: null }).success).toBe(true);
+		expect(
+			bylineSummarySchema.safeParse({
+				...summary,
+				profileLinks: [
+					{ id: "gh", platform: "github", value: "alice", sameAs: true, relMe: false },
+				],
+			}).success,
+		).toBe(true);
+		expect(
+			bylineSummarySchema.safeParse({
+				...summary,
+				profileLinks: [{ id: "gh", platform: "github", value: "alice" }],
+			}).success,
+		).toBe(false);
+	});
+});
 
 describe("contentCreateBody schema", () => {
 	it("accepts status 'draft'", () => {
