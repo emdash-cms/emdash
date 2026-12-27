@@ -43,7 +43,7 @@ import type { Database, MenuItemTable, WidgetTable } from "../database/types.js"
 import type { MediaValue } from "../fields/types.js";
 import { getI18nConfig, getLocaleRank, resolveConfiguredLocale } from "../i18n/config.js";
 import { localeMatches, localeOrder } from "../i18n/query.js";
-import { ssrfSafeFetch, validateExternalUrl } from "../import/ssrf.js";
+import { SsrfError, ssrfSafeFetch, validateExternalUrl } from "../import/ssrf.js";
 import { markContentMediaUsageCollectionStaleSafely } from "../media/usage/content-refresh.js";
 import {
 	coalesceObjectCacheWrites,
@@ -2587,14 +2587,7 @@ async function resolveMedia(
 		};
 	}
 
-	// When skipMediaDownload is set, resolve $media to an external URL reference
-	// without downloading or storing anything. Used by playground mode.
-	if (ctx.skipMediaDownload) {
-		if (file !== undefined) {
-			console.warn(`Skipping local $media file (skipMediaDownload is enabled): ${file}`);
-			result.media.skipped++;
-			return null;
-		}
+	const resolveExternal = (): MediaValue => {
 		const defaultCaption = libraryCaption ?? undefined;
 		const mediaValue: MediaValue = {
 			provider: "external",
@@ -2607,6 +2600,17 @@ async function resolveMedia(
 		ctx.mediaCache.set(cacheKey, { ...mediaValue, caption: defaultCaption });
 		result.media.skipped++;
 		return mediaValue;
+	};
+
+	// When skipMediaDownload is set, resolve $media to an external URL reference
+	// without downloading or storing anything. Used by playground mode.
+	if (ctx.skipMediaDownload) {
+		if (file !== undefined) {
+			console.warn(`Skipping local $media file (skipMediaDownload is enabled): ${file}`);
+			result.media.skipped++;
+			return null;
+		}
+		return resolveExternal();
 	}
 
 	// Storage is required for $media resolution
@@ -2657,17 +2661,24 @@ async function resolveMedia(
 			validateExternalUrl(source);
 			console.log(`  📥 Downloading: ${url}`);
 			ctx.budget?.countMediaDownload();
-			const response = await ssrfSafeFetch(source, {
-				headers: { "User-Agent": "EmDash-CMS/1.0" },
-			});
-			if (!response.ok) {
-				console.warn(`  ⚠️ Failed to download ${url}: ${response.status}`);
-				result.media.skipped++;
-				return null;
+			try {
+				const response = await ssrfSafeFetch(source, {
+					headers: { "User-Agent": "EmDash-CMS/1.0" },
+				});
+				if (!response.ok) {
+					throw new Error(`HTTP ${response.status}`);
+				}
+				contentType = response.headers.get("content-type") || "application/octet-stream";
+				ext = getExtensionFromContentType(contentType) || getExtensionFromUrl(source) || ".bin";
+				body = new Uint8Array(await response.arrayBuffer());
+			} catch (error) {
+				if (error instanceof SsrfError) throw error;
+				console.warn(
+					`  ⚠️ Failed to download ${url}; using external reference:`,
+					error instanceof Error ? error.message : error,
+				);
+				return resolveExternal();
 			}
-			contentType = response.headers.get("content-type") || "application/octet-stream";
-			ext = getExtensionFromContentType(contentType) || getExtensionFromUrl(source) || ".bin";
-			body = new Uint8Array(await response.arrayBuffer());
 			sourceFilename = generateFilename(source, ext);
 		}
 
