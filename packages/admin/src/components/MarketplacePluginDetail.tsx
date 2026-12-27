@@ -233,7 +233,7 @@ export function MarketplacePluginDetail({
 						className="flex items-center gap-1 text-kumo-link hover:underline"
 					>
 						<GithubLogo className="h-4 w-4" />
-						{t({ message: "Source", context: "source code" })}
+						{t`Source`}
 					</a>
 				)}
 				{plugin.homepageUrl && isSafeUrl(plugin.homepageUrl) && (
