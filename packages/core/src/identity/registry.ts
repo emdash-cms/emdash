@@ -338,13 +338,6 @@ export function getAllPlatforms(): PlatformDefinition[] {
 }
 
 /**
- * Dynamically register or override a platform definition (e.g. from plugins or themes).
- */
-export function registerPlatform(definition: PlatformDefinition): void {
-	PLATFORMS[definition.key.toLowerCase()] = definition;
-}
-
-/**
  * Resolves a profile link's raw value into an absolute https URL if possible.
  * Returns null if the value is not a URL and cannot be converted to one.
  */
