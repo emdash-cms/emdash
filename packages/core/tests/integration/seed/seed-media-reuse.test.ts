@@ -93,6 +93,11 @@ function makeTestStorage(): Storage & { uploads: Map<string, Uint8Array> } {
 	};
 }
 
+function getRequestUrl(input: Parameters<typeof globalThis.fetch>[0]): string {
+	if (typeof input === "string") return input;
+	return input instanceof URL ? input.href : input.url;
+}
+
 function makeSeed(): SeedFile {
 	return {
 		version: "1",
@@ -188,7 +193,7 @@ describeEachDialect("seed $media idempotency (#3919)", (dialect) => {
 		async (failure) => {
 			const unavailableUrl = "https://example.com/unavailable.png";
 			fetchSpy!.mockImplementation(async (input) => {
-				if (String(input) === unavailableUrl) {
+				if (getRequestUrl(input) === unavailableUrl) {
 					if (failure === "network") throw new TypeError("Network error");
 					if (failure === "http") return new Response(null, { status: 404 });
 					return new Response(
@@ -298,7 +303,7 @@ describeEachDialect("seed $media idempotency (#3919)", (dialect) => {
 		"applies the %s seed when a featured image download fails",
 		async (template) => {
 			fetchSpy!.mockImplementation(async (input) => {
-				if (String(input) === unavailableFeaturedImageUrl) {
+				if (getRequestUrl(input) === unavailableFeaturedImageUrl) {
 					return new Response(null, { status: 404 });
 				}
 				return new Response(tinyPng, { headers: { "content-type": "image/png" } });
@@ -316,7 +321,9 @@ describeEachDialect("seed $media idempotency (#3919)", (dialect) => {
 			expect(result.media.created).toBe(1);
 			expect(result.media.skipped).toBeGreaterThan(0);
 			expect(
-				fetchSpy!.mock.calls.some(([input]) => String(input) === unavailableFeaturedImageUrl),
+				fetchSpy!.mock.calls.some(
+					([input]) => getRequestUrl(input) === unavailableFeaturedImageUrl,
+				),
 			).toBe(true);
 
 			const contentRepo = new ContentRepository(ctx.db);
