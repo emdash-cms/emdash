@@ -1,5 +1,5 @@
 import { FleetProviderError } from "@emdash-cms/fleet";
-import { applyEdits, modify, parse, type JSONPath, type ParseError } from "jsonc-parser";
+import { applyEdits, modify, parse, visit, type JSONPath, type ParseError } from "jsonc-parser";
 
 import {
 	cronExpressions,
@@ -50,6 +50,31 @@ function valueAt(config: unknown, path: JSONPath): unknown {
 	return current;
 }
 
+/** The first key that one object of the text names twice, with its line. */
+function repeatedKey(text: string): { key: string; line: number } | undefined {
+	const objects: Set<string>[] = [];
+	let repeated: { key: string; line: number } | undefined;
+	visit(
+		text,
+		{
+			onObjectBegin: () => {
+				objects.push(new Set());
+			},
+			onObjectEnd: () => {
+				objects.pop();
+			},
+			onObjectProperty: (key, _offset, _length, startLine) => {
+				const keys = objects.at(-1);
+				if (!keys || repeated) return;
+				if (keys.has(key)) repeated = { key, line: startLine + 1 };
+				keys.add(key);
+			},
+		},
+		{ allowTrailingComma: true },
+	);
+	return repeated;
+}
+
 /** Reads a Wrangler config with comments and trailing commas. */
 export function parseRepositoryConfig(text: string, file: string): WranglerConfig {
 	const errors: ParseError[] = [];
@@ -58,6 +83,14 @@ export function parseRepositoryConfig(text: string, file: string): WranglerConfi
 		throw new FleetProviderError(
 			"BUILD_INVALID",
 			`${file} in the site's repository isn't a Wrangler config the tool can read.`,
+		);
+	}
+	// The parsed config holds a repeated key's last value, and an edit changes its first.
+	const repeated = repeatedKey(text);
+	if (repeated) {
+		throw new FleetProviderError(
+			"BUILD_INVALID",
+			`${file}, line ${repeated.line}: The key \`${repeated.key}\` is there twice.`,
 		);
 	}
 	return parsed;
