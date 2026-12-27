@@ -110,13 +110,6 @@ describe("Site Settings", () => {
 				.select("value")
 				.executeTakeFirst();
 			expect(JSON.parse(identityRow?.value || "{}").links).toHaveLength(2);
-
-			const staleLinksRow = await db
-				.selectFrom("options")
-				.where("name", "=", "site:socialLinks")
-				.select("value")
-				.executeTakeFirst();
-			expect(staleLinksRow).toBeUndefined();
 		});
 
 		it("merges legacy social updates into existing identity links without dropping custom links", async () => {

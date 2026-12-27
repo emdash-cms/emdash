@@ -638,7 +638,6 @@ export async function setSiteSettings(
 			if (key === "identity") {
 				deletions.push(`${SETTINGS_PREFIX}social`);
 			}
-			deletions.push(`${SETTINGS_PREFIX}socialLinks`);
 		} else if (key === "identity" && isRecord(value)) {
 			const idInput = value as SiteIdentityInput;
 			const normalizedLinks = normalizeProfileLinks(idInput.links);
@@ -662,7 +661,6 @@ export async function setSiteSettings(
 			};
 			updates[`${SETTINGS_PREFIX}identity`] = cleanIdentity;
 			updates[`${SETTINGS_PREFIX}social`] = profileLinksToLegacySocial(normalizedLinks);
-			deletions.push(`${SETTINGS_PREFIX}socialLinks`);
 		} else if (NESTED_SETTING_KEYS.has(key) && isRecord(value)) {
 			nestedPatches.push([key, value]);
 		} else {
@@ -699,7 +697,7 @@ export async function setSiteSettings(
 							},
 							...(Object.keys(syncedSocial).length > 0 ? { [optionName]: syncedSocial } : {}),
 						};
-						const optionsToDelete = [`${SETTINGS_PREFIX}socialLinks`];
+						const optionsToDelete: string[] = [];
 						if (Object.keys(syncedSocial).length === 0) optionsToDelete.push(optionName);
 						await transactionOptions.writeMany(identityUpdates, optionsToDelete);
 						continue;
