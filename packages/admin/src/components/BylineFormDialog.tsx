@@ -504,6 +504,7 @@ export function BylineFormDialog({
 											...prev,
 											userId,
 											isGuest: userId ? false : prev.isGuest,
+											profileLinks: prev.userId && !userId ? [] : prev.profileLinks,
 										}));
 									}}
 									items={{
@@ -520,6 +521,7 @@ export function BylineFormDialog({
 											...prev,
 											isGuest: checked,
 											userId: checked ? null : prev.userId,
+											profileLinks: checked && prev.userId ? [] : prev.profileLinks,
 										}))
 									}
 								/>

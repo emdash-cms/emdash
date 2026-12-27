@@ -60,11 +60,21 @@ const initialByline: BylineSummary = {
 	customFields: {},
 };
 
+const inheritedProfileLinks = [
+	{
+		id: "user-github",
+		platform: "github",
+		value: "jane-doe",
+		sameAs: true,
+		relMe: true,
+	},
+];
+
 function TestWrapper({ children }: { children: React.ReactNode }) {
 	return <Toast.Provider>{children}</Toast.Provider>;
 }
 
-describe("BylineFormDialog job title", () => {
+describe("BylineFormDialog", () => {
 	it("clears the saved job title and shows it empty when reopened", async () => {
 		let savedByline = initialByline;
 		vi.mocked(fetchByline).mockImplementation(async () => savedByline);
@@ -107,5 +117,37 @@ describe("BylineFormDialog job title", () => {
 
 		await userEvent.click(screen.getByRole("button", { name: "Reopen" }));
 		await expect.element(screen.getByLabelText("Job title")).toHaveValue("");
+	});
+
+	it("does not copy inherited user profile links onto an unlinked byline", async () => {
+		const linkedByline = {
+			...initialByline,
+			userId: "user_01",
+			isGuest: false,
+			profileLinks: inheritedProfileLinks,
+		};
+		vi.mocked(fetchByline).mockResolvedValue(linkedByline);
+		const submit = vi.fn(async () => linkedByline);
+
+		const screen = await render(
+			<BylineFormDialog
+				open
+				onOpenChange={vi.fn()}
+				bylineId={linkedByline.id}
+				byline={linkedByline}
+				onSubmit={submit}
+				onSaved={vi.fn()}
+			/>,
+			{ wrapper: TestWrapper },
+		);
+
+		await userEvent.click(screen.getByRole("switch", { name: "Guest byline" }));
+		await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+		await vi.waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+		expect(submit.mock.calls[0]?.[0]).toMatchObject({
+			userId: null,
+			profileLinks: [],
+		});
 	});
 });

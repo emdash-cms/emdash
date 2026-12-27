@@ -79,7 +79,12 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 			avatarMediaId: body.avatarMediaId ?? source.avatarMediaId,
 			websiteUrl: body.websiteUrl ?? source.websiteUrl,
 			jobTitle: body.jobTitle !== undefined ? body.jobTitle : source.jobTitle,
-			profileLinks: body.profileLinks !== undefined ? body.profileLinks : source.profileLinks,
+			profileLinks:
+				body.profileLinks !== undefined
+					? body.profileLinks
+					: source.userId
+						? undefined
+						: source.profileLinks,
 			isGuest: source.isGuest,
 			locale: body.locale,
 			translationOf: id,

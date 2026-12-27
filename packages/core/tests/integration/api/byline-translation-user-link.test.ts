@@ -22,7 +22,12 @@ import {
 } from "../../utils/test-db.js";
 
 interface BylineJson {
-	data: { id: string; userId: string | null; customFields?: Record<string, unknown> };
+	data: {
+		id: string;
+		userId: string | null;
+		profileLinks?: Array<{ value: string }> | null;
+		customFields?: Record<string, unknown>;
+	};
 	error?: { code: string; message: string };
 }
 
@@ -101,6 +106,37 @@ describeEachDialect("byline translations keep the user link", (dialect) => {
 		expect(credits.get(entry.id)).toMatchObject([
 			{ source: "inferred", byline: { id: translation.id, locale: "fr" } },
 		]);
+	});
+
+	it("does not copy inherited user profile links into a translated byline's own links", async () => {
+		await new UserRepository(db).update(userId, {
+			profileLinks: [
+				{
+					id: "ada-github",
+					platform: "github",
+					value: "ada",
+					sameAs: true,
+					relMe: true,
+				},
+			],
+		});
+		const source = await bylines.create({
+			slug: "ada",
+			displayName: "Ada Lovelace",
+			userId,
+			locale: "en",
+		});
+
+		const res = await translate(source.id, { locale: "fr" });
+		expect(res.status).toBe(201);
+		const translation = ((await res.json()) as BylineJson).data;
+		expect(translation.userId).toBe(userId);
+		expect(translation.profileLinks).toEqual([
+			expect.objectContaining({ id: "ada-github", value: "ada" }),
+		]);
+
+		const unlinked = await bylines.update(translation.id, { userId: null });
+		expect(unlinked?.profileLinks).toBeNull();
 	});
 
 	it("rejects a translation when the user already has another byline in that locale", async () => {
