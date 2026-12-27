@@ -383,6 +383,7 @@ describe("Platform Registry & Identity", () => {
 			expect(validateProfileLinkValue("twitter", "https://youtube.com/jack")).toContain(
 				"URL for twitter",
 			);
+			expect(() => validateProfileLinkValue("constructor", "https://example.com")).not.toThrow();
 		});
 	});
 });

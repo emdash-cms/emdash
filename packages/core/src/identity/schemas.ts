@@ -1,42 +1,11 @@
+import {
+	formatProfileLinkValueError,
+	PLATFORM_URL_DOMAINS,
+	validateProfileLinkValue as getProfileLinkValueError,
+} from "@emdash-cms/internal-utils/profile-link-validation";
 import { z } from "zod";
 
-export const PLATFORM_URL_DOMAINS: Record<string, string[]> = {
-	github: ["github.com"],
-	twitter: ["x.com", "twitter.com"],
-	telegram: ["t.me", "telegram.me"],
-	bluesky: ["bsky.app"],
-	threads: ["threads.net"],
-	instagram: ["instagram.com"],
-	tiktok: ["tiktok.com"],
-	youtube: ["youtube.com", "youtu.be"],
-	linkedin: ["linkedin.com"],
-	facebook: ["facebook.com", "fb.com"],
-	reddit: ["reddit.com"],
-};
-
-const LEADING_WWW_RE = /^www\./;
-const WHITESPACE_RE = /\s/;
-const WECHAT_ID_RE = /^[a-zA-Z0-9_-]{3,32}$/;
-const GITHUB_HANDLE_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
-const TWITTER_HANDLE_RE = /^[a-zA-Z0-9_]{1,15}$/;
-const TELEGRAM_HANDLE_RE = /^[a-zA-Z0-9_]{5,32}$/;
-const BLUESKY_HOST_RE = /^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const BLUESKY_HANDLE_RE = /^[a-zA-Z0-9_]{1,64}$/;
-const MASTODON_HANDLE_RE = /^([^@\s]+)@([^@\s]+\.[a-zA-Z]{2,})$/;
-const LEADING_AT_RE = /^@/;
-
-function parseUrl(value: string): URL | null {
-	try {
-		return new URL(value);
-	} catch {
-		return null;
-	}
-}
-
-function hasUnsupportedScheme(value: string): boolean {
-	const parsed = parseUrl(value);
-	return parsed !== null && parsed.protocol !== "http:" && parsed.protocol !== "https:";
-}
+export { PLATFORM_URL_DOMAINS };
 
 /**
  * Validates a profile link value against the platform rules: trimmed, non-empty,
@@ -47,69 +16,8 @@ export function validateProfileLinkValue(
 	value: string,
 	t: (message: string) => string = (message) => message,
 ): string | null {
-	const trimmed = value.trim();
-	if (!trimmed) return t("Value cannot be empty");
-	if (trimmed.length > 2048) return t("Value exceeds maximum 2048 characters");
-
-	const parsed = parseUrl(trimmed);
-	if (parsed) {
-		if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-			return t("URL must use http or https scheme");
-		}
-		if (platform === "wechat") {
-			return t("WeChat ID must be a handle only, not a URL");
-		}
-		if (platform === "custom") return null;
-		const host = parsed.hostname.toLowerCase().replace(LEADING_WWW_RE, "");
-		const allowedHosts = PLATFORM_URL_DOMAINS[platform];
-		if (allowedHosts && !allowedHosts.some((h) => host === h || host.endsWith(`.${h}`))) {
-			return t(`URL must be a ${allowedHosts[0]} URL for ${platform}`);
-		}
-		return null;
-	}
-
-	if (trimmed.includes("://")) {
-		return t("Invalid URL format");
-	}
-
-	if (platform === "custom") return null;
-
-	if (platform === "wechat") {
-		if (WHITESPACE_RE.test(trimmed)) return t("WeChat ID cannot contain spaces");
-		if (!WECHAT_ID_RE.test(trimmed)) {
-			return t("WeChat ID must be 3-32 letters, numbers, hyphens, or underscores");
-		}
-		return null;
-	}
-
-	if (WHITESPACE_RE.test(trimmed)) return t("Handle cannot contain spaces");
-
-	const cleanHandle = trimmed.replace(LEADING_AT_RE, "");
-	if (platform === "github") {
-		if (!GITHUB_HANDLE_RE.test(cleanHandle)) {
-			return t("GitHub handle must be 1-39 letters, numbers, or hyphens");
-		}
-	} else if (platform === "twitter") {
-		if (!TWITTER_HANDLE_RE.test(cleanHandle)) {
-			return t("X/Twitter handle must be 1-15 letters, numbers, or underscores");
-		}
-	} else if (platform === "telegram") {
-		if (!TELEGRAM_HANDLE_RE.test(cleanHandle)) {
-			return t("Telegram handle must be 5-32 letters, numbers, or underscores");
-		}
-	} else if (platform === "bluesky") {
-		if (!BLUESKY_HOST_RE.test(cleanHandle) && !BLUESKY_HANDLE_RE.test(cleanHandle)) {
-			return t("Bluesky handle must be e.g. user.bsky.social");
-		}
-	} else if (platform === "mastodon") {
-		const match = cleanHandle.match(MASTODON_HANDLE_RE);
-		if (!match) {
-			return t(
-				"Mastodon handle must be @user@instance (e.g. @user@mastodon.social) or a full profile URL",
-			);
-		}
-	}
-	return null;
+	const error = getProfileLinkValueError(platform, value);
+	return error ? t(formatProfileLinkValueError(error)) : null;
 }
 
 /**
@@ -124,7 +32,10 @@ export const profileLinkValue = z
 			.string()
 			.min(1, "Value cannot be empty")
 			.max(2048, "Value exceeds maximum 2048 characters")
-			.refine((val) => !hasUnsupportedScheme(val), "URL must use http or https scheme"),
+			.refine(
+				(val) => getProfileLinkValueError("custom", val)?.code !== "unsupported-scheme",
+				"URL must use http or https scheme",
+			),
 	);
 
 /** Input schema for validating a profile link at API boundaries. */

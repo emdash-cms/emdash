@@ -49,6 +49,10 @@
 		"./api-path": {
 			"types": "./dist/api-path.d.mts",
 			"default": "./dist/api-path.mjs"
+		},
+		"./profile-link-validation": {
+			"types": "./dist/profile-link-validation.d.mts",
+			"default": "./dist/profile-link-validation.mjs"
 		}
 	},
 	"scripts": {

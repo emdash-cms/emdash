@@ -1,10 +1,12 @@
 import { Badge, Button, Input, LayerDialog, Select, Switch } from "@cloudflare/kumo";
+import { validateProfileLinkValue as validateProfileLinkValueIssue } from "@emdash-cms/internal-utils/profile-link-validation";
+import type { ProfileLinkValueError } from "@emdash-cms/internal-utils/profile-link-validation";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { Plus, ShareNetwork, Trash } from "@phosphor-icons/react";
 import * as React from "react";
 
-import { type ProfileLink, validateProfileLinkValue } from "../../lib/api/settings.js";
+import type { ProfileLink } from "../../lib/api/settings.js";
 
 /** Built-in profile link platforms supported by the admin editor. */
 export const BUILTIN_PLATFORMS = [
@@ -29,6 +31,8 @@ export interface ProfileLinksEditorProps {
 	onChange: (links: ProfileLink[]) => void;
 	errors?: Record<number, { platform?: string; value?: string }>;
 }
+
+type ProfileLinkModalError = { field: "label" | "value"; message: string };
 
 function getPlatformPlaceholder(platform: string, t: (...args: any[]) => string): string {
 	switch (platform) {
@@ -80,12 +84,45 @@ function createEmptyDraft(): ProfileLink {
  * `sameAs` / `rel="me"` metadata switches.
  */
 export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps) {
-	const { t, i18n } = useLingui();
+	const { t } = useLingui();
 
 	const [isModalOpen, setIsModalOpen] = React.useState(false);
 	const [editingIndex, setEditingIndex] = React.useState<number | null>(null);
 	const [modalDraft, setModalDraft] = React.useState<ProfileLink>(createEmptyDraft);
-	const [modalError, setModalError] = React.useState<string | null>(null);
+	const [modalError, setModalError] = React.useState<ProfileLinkModalError | null>(null);
+
+	const getProfileLinkErrorMessage = (error: ProfileLinkValueError): string => {
+		switch (error.code) {
+			case "empty":
+				return t`Value cannot be empty`;
+			case "too-long":
+				return t`Value exceeds maximum 2048 characters`;
+			case "unsupported-scheme":
+				return t`URL must use http or https scheme`;
+			case "wechat-url":
+				return t`WeChat ID must be a handle only, not a URL`;
+			case "platform-url":
+				return t`URL must be a ${error.domain} URL for ${error.platform}`;
+			case "invalid-url":
+				return t`Invalid URL format`;
+			case "wechat-spaces":
+				return t`WeChat ID cannot contain spaces`;
+			case "wechat-format":
+				return t`WeChat ID must be 3-32 letters, numbers, hyphens, or underscores`;
+			case "handle-spaces":
+				return t`Handle cannot contain spaces`;
+			case "github-format":
+				return t`GitHub handle must be 1-39 letters, numbers, or hyphens`;
+			case "twitter-format":
+				return t`X/Twitter handle must be 1-15 letters, numbers, or underscores`;
+			case "telegram-format":
+				return t`Telegram handle must be 5-32 letters, numbers, or underscores`;
+			case "bluesky-format":
+				return t`Bluesky handle must be e.g. user.bsky.social`;
+			case "mastodon-format":
+				return t`Mastodon handle must be @user@instance (e.g. @user@mastodon.social) or a full profile URL`;
+		}
+	};
 
 	const handleOpenAdd = () => {
 		setEditingIndex(null);
@@ -142,15 +179,16 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 
 	const handleSaveModal = () => {
 		if (modalDraft.platform === "custom" && !modalDraft.label?.trim()) {
-			setModalError(t`Label is required for custom links`);
+			setModalError({ field: "label", message: t`Label is required for custom links` });
 			return;
 		}
 
-		const error = validateProfileLinkValue(modalDraft.platform, modalDraft.value, (message) =>
-			i18n._(message),
-		);
-		if (error) {
-			setModalError(error);
+		const validationError = validateProfileLinkValueIssue(modalDraft.platform, modalDraft.value);
+		if (validationError) {
+			setModalError({
+				field: "value",
+				message: getProfileLinkErrorMessage(validationError),
+			});
 			return;
 		}
 
@@ -307,8 +345,8 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 										setModalError(null);
 										setModalDraft((prev) => ({ ...prev, label: e.target.value }));
 									}}
-									error={modalError && modalError.includes("Label") ? modalError : undefined}
-									aria-invalid={modalError && modalError.includes("Label") ? true : undefined}
+									error={modalError?.field === "label" ? modalError.message : undefined}
+									aria-invalid={modalError?.field === "label" || undefined}
 								/>
 							)}
 							<Input
@@ -324,8 +362,8 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 								placeholder={getPlatformPlaceholder(modalDraft.platform, t)}
 								value={modalDraft.value}
 								onChange={(e) => handleDraftValueChange(e.target.value)}
-								error={modalError && !modalError.includes("Label") ? modalError : undefined}
-								aria-invalid={modalError && !modalError.includes("Label") ? true : undefined}
+								error={modalError?.field === "value" ? modalError.message : undefined}
+								aria-invalid={modalError?.field === "value" || undefined}
 							/>
 							<div className="grid gap-4 border-t border-kumo-line pt-3">
 								<div className="flex items-start gap-3">
