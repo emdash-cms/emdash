@@ -1032,7 +1032,11 @@ export function createMcpServer(
 					.max(200)
 					.optional()
 					.describe(
-						"Search the collection's title or name, slug, and searchable fields. Case-insensitive; collections with search enabled match word prefixes.",
+						"Search the collection's title or name, slug, and searchable fields. Case-insensitive. " +
+							"Matching depends on the server. On SQLite, when the collection has search enabled and a " +
+							"working search index, each word of q matches the start of a word, or q matches the start " +
+							"of the slug, so 'app' finds 'apple' but not 'happy'. Everywhere else, including " +
+							"PostgreSQL, q matches text anywhere in a field, so 'app' also finds 'happy'.",
 					),
 				markdown: z
 					.boolean()
