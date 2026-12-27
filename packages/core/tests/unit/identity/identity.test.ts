@@ -69,6 +69,10 @@ describe("Platform Registry & Identity", () => {
 			expect(resolveProfileUrl("custom", "data:text/html,test")).toBeNull();
 			expect(resolveProfileUrl("custom", "vbscript:msgbox(1)")).toBeNull();
 		});
+
+		it("returns no URL for profile values with unpaired surrogates", () => {
+			expect(resolveProfileUrl("instagram", "\ud800")).toBeNull();
+		});
 	});
 
 	describe("normalizeProfileLinks", () => {
@@ -321,6 +325,10 @@ describe("Platform Registry & Identity", () => {
 				"http or https scheme",
 			);
 			expect(validateProfileLinkValue("custom", "signal_username.01")).toBeNull();
+			expect(validateProfileLinkValue("instagram", "\ud800")).toContain("invalid Unicode");
+			expect(
+				profileLinkInputSchema.safeParse({ platform: "instagram", value: "\ud800" }).success,
+			).toBe(false);
 			expect(validateProfileLinkValue("custom", "javascript:alert(1)")).toContain(
 				"http or https scheme",
 			);

@@ -1,3 +1,5 @@
+import { hasWellFormedUnicode } from "@emdash-cms/internal-utils/profile-link-validation";
+
 const HTTP_URL_RE = /^https?:\/\//i;
 const LEADING_AT_RE = /^@/;
 const LEADING_WWW_RE = /^www\./;
@@ -349,6 +351,7 @@ export function registerPlatform(definition: PlatformDefinition): void {
 export function resolveProfileUrl(platform: string, value: string): string | null {
 	const trimmed = value.trim();
 	if (!trimmed) return null;
+	if (!hasWellFormedUnicode(trimmed)) return null;
 	const def = getPlatform(platform);
 	if (def?.handleOnly) return null;
 	if (def?.buildProfileUrl) {

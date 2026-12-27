@@ -97,6 +97,8 @@ export function ProfileLinksEditor({ links, onChange }: ProfileLinksEditorProps)
 				return t`Value cannot be empty`;
 			case "too-long":
 				return t`Value exceeds maximum 2048 characters`;
+			case "invalid-unicode":
+				return t`Value contains invalid Unicode`;
 			case "unsupported-scheme":
 				return t`URL must use http or https scheme`;
 			case "wechat-url":

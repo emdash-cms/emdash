@@ -15,6 +15,7 @@ export const PLATFORM_URL_DOMAINS: Record<string, string[]> = {
 export type ProfileLinkValueError =
 	| { code: "empty" }
 	| { code: "too-long" }
+	| { code: "invalid-unicode" }
 	| { code: "unsupported-scheme" }
 	| { code: "wechat-url" }
 	| { code: "platform-url"; platform: string; domain: string }
@@ -39,12 +40,27 @@ const BLUESKY_HANDLE_RE = /^[a-zA-Z0-9_]{1,64}$/;
 const MASTODON_HANDLE_RE = /^([^@\s]+)@([^@\s]+\.[a-zA-Z]{2,})$/;
 const LEADING_AT_RE = /^@/;
 
+export function hasWellFormedUnicode(value: string): boolean {
+	for (let index = 0; index < value.length; index++) {
+		const code = value.charCodeAt(index);
+		if (code >= 0xd800 && code <= 0xdbff) {
+			const next = value.charCodeAt(index + 1);
+			if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+			index++;
+		} else if (code >= 0xdc00 && code <= 0xdfff) {
+			return false;
+		}
+	}
+	return true;
+}
+
 export function validateProfileLinkValue(
 	platform: string,
 	value: string,
 ): ProfileLinkValueError | null {
 	const trimmed = value.trim();
 	if (!trimmed) return { code: "empty" };
+	if (!hasWellFormedUnicode(trimmed)) return { code: "invalid-unicode" };
 	if (trimmed.length > 2048) return { code: "too-long" };
 
 	let parsed: URL | null = null;
@@ -114,6 +130,8 @@ export function formatProfileLinkValueError(error: ProfileLinkValueError): strin
 			return "Value cannot be empty";
 		case "too-long":
 			return "Value exceeds maximum 2048 characters";
+		case "invalid-unicode":
+			return "Value contains invalid Unicode";
 		case "unsupported-scheme":
 			return "URL must use http or https scheme";
 		case "wechat-url":
