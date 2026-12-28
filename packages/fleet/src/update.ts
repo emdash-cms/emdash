@@ -1041,10 +1041,11 @@ export async function update(
 					((milliseconds) => new Promise((done) => setTimeout(done, milliseconds))),
 				now: options.dependencies?.now ?? Date.now,
 				root,
-				codeEnv: repositoryCodeEnvironment(process.env, {
-					...passed,
-					...ownTemporaryVariables(root),
-				}),
+				codeEnv: repositoryCodeEnvironment(
+					process.env,
+					{ ...passed, ...ownTemporaryVariables(root) },
+					credentialVariables(fleet),
+				),
 				...(options.release ? { release: { version: options.release, from: "--release" } } : {}),
 			};
 			const ran = await runWaves(updatable, {

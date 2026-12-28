@@ -90,15 +90,18 @@ function allowed(name: string): boolean {
  * The environment for a process that runs code from a site's repository: an
  * install, its scripts, or `upgrade-emdash`. It starts empty and takes only
  * the listed variables from `source`, each by its whole name, so a credential
- * stays out under every other name. `extra` is added as it is.
+ * stays out under every other name. A listed variable stays out too when its
+ * name is in `withheld`, whatever its case. `extra` is added as it is.
  */
 export function repositoryCodeEnvironment(
 	source: FleetEnv = process.env,
 	extra: Record<string, string> = {},
+	withheld: Iterable<string> = [],
 ): Record<string, string> {
+	const out = new Set(Array.from(withheld, (name) => name.toUpperCase()));
 	const child: Record<string, string> = {};
 	for (const [name, value] of Object.entries(source)) {
-		if (value !== undefined && allowed(name)) child[name] = value;
+		if (value !== undefined && allowed(name) && !out.has(name.toUpperCase())) child[name] = value;
 	}
 	return { ...child, ...extra };
 }

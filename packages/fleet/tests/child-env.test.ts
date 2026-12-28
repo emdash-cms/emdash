@@ -47,6 +47,15 @@ describe("the environment of a repository's code", () => {
 			NPM_TOKEN: "npm",
 		});
 	});
+
+	it("leaves a listed variable out when the caller withholds its name, in any case", () => {
+		expect(repositoryCodeEnvironment(SOURCE, {}, ["LC_ALL", "HTTPS_PROXY"])).toEqual({
+			PATH: "/usr/bin",
+			HOME: "/home/operator",
+			LANG: "de_DE.UTF-8",
+			NODE_EXTRA_CA_CERTS: "/etc/ssl/corp.pem",
+		});
+	});
 });
 
 describe("Git's environment", () => {

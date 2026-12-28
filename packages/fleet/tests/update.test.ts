@@ -1539,6 +1539,36 @@ describe("update: the code of a site's repository", () => {
 		}
 	});
 
+	it("keeps a credential out of their environment when its variable has the name of one that is passed on", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		const test = testFleet(
+			root,
+			{ harbour: {} },
+			{
+				config: {
+					repositoryHosts: [localRepositoryHost({ root, credentialEnv: ["LC_MESSAGES"] })],
+				},
+			},
+		);
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({ postinstall: dumpEnv(join(root, "install-env.json")) }),
+		);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true, env: { LC_MESSAGES: HOST_TOKEN } });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		const installEnv = JSON.parse(await readFile(join(root, "install-env.json"), "utf8"));
+		const calls = await registry.calls();
+		expect(calls.map((call) => call.mode)).toEqual(["plan", "apply"]);
+		for (const env of [installEnv, ...calls.map((call) => call.env)]) {
+			expect(env).not.toHaveProperty("LC_MESSAGES");
+			expect(JSON.stringify(env)).not.toContain(HOST_TOKEN);
+			expect(env.HOME).toBe(process.env.HOME);
+		}
+	});
+
 	it("fails a site whose repository host's token holds a line break, asks the server nothing and names the variable only", async () => {
 		const token = "git-server-token-3f8a1c6e92";
 		const test = testFleet(root, { harbour: {} });
