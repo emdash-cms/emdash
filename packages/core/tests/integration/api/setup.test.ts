@@ -72,7 +72,7 @@ vi.mock("@emdash-cms/auth/passkey", async (importOriginal) => {
 	};
 });
 
-import { runSetup, type SetupInput } from "../../../src/api/setup.js";
+import { applySiteSetup, runSetup, type SetupInput } from "../../../src/api/setup.js";
 import { POST as postAdminVerify } from "../../../src/astro/routes/api/setup/admin-verify.js";
 import { POST as postAdmin } from "../../../src/astro/routes/api/setup/admin.js";
 import { POST as postSite } from "../../../src/astro/routes/api/setup/index.js";
@@ -84,6 +84,7 @@ import { getI18nConfig, setI18nConfig } from "../../../src/i18n/config.js";
 import { applySeed } from "../../../src/seed/apply.js";
 import { claimExplicitSeedOwnership } from "../../../src/seed/ownership.js";
 import type { SeedFile } from "../../../src/seed/types.js";
+import type { Storage } from "../../../src/storage/types.js";
 import { failFirstInsertInto } from "../../utils/query-plugins.js";
 import {
 	describeEachDialect,
@@ -110,6 +111,26 @@ function setupInput(overrides: Partial<SetupInput["site"]> = {}): SetupInput {
 		admin: ADMIN,
 	};
 }
+
+const COVER_PNG =
+	"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+/** A site whose first post has a cover. Only `cover.png` is supplied; another file is read from this directory. */
+function siteWithCover(file: string, upload: Storage["upload"]): Partial<SetupInput["site"]> {
+	const seed = structuredClone(templateSeed) as SeedFile;
+	seed.content!.posts![0]!.data.cover = { $media: { file, alt: "Cover" } };
+	return {
+		seed,
+		mediaFiles: { "cover.png": COVER_PNG },
+		mediaBasePath: import.meta.dirname,
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal stub
+		storage: { upload } as Storage,
+	};
+}
+
+const refuseUpload: Storage["upload"] = async () => {
+	throw new Error("upload refused");
+};
 
 function cookieJar(): AstroCookies {
 	const jar = new Map<string, string>();
@@ -554,6 +575,54 @@ describeEachDialect("runSetup run again", (dialect) => {
 		expect(await ctx.db.selectFrom("_emdash_collections").select("slug").execute()).toEqual([
 			{ slug: "posts" },
 		]);
+	});
+
+	it("stops before the content when a seed file can't be stored, and stores both when run again", async () => {
+		await expect(
+			runSetup(ctx.db, setupInput(siteWithCover("cover.png", refuseUpload))),
+		).rejects.toThrow("upload refused");
+
+		expect(await options.get("emdash:setup_complete")).toBeNull();
+		expect(await users()).toEqual([]);
+		expect((await sql`SELECT slug FROM ec_posts`.execute(ctx.db)).rows).toEqual([]);
+
+		const result = await runSetup(
+			ctx.db,
+			setupInput(siteWithCover("cover.png", async ({ key }) => ({ key, url: `/${key}`, size: 1 }))),
+		);
+
+		expect(result).toMatchObject({
+			status: "complete",
+			seed: { media: { created: 1, skipped: 0 } },
+		});
+		const withCover = await sql`SELECT slug FROM ec_posts WHERE cover IS NOT NULL`.execute(ctx.db);
+		expect(withCover.rows).toEqual([{ slug: "hello" }]);
+	});
+
+	it("skips a seed file that can't be read", async () => {
+		const result = await runSetup(ctx.db, setupInput(siteWithCover("missing.png", refuseUpload)));
+
+		expect(result).toMatchObject({
+			status: "complete",
+			seed: { media: { created: 0, skipped: 1 } },
+		});
+		const withoutCover =
+			await sql`SELECT slug FROM ec_posts WHERE cover IS NULL ORDER BY slug`.execute(ctx.db);
+		expect(withoutCover.rows).toEqual([{ slug: "hello" }, { slug: "second" }]);
+	});
+
+	it.each([
+		{ step: "the wizard's site step, which has a budget", seedBudget: {} },
+		{ step: "a site step without a budget", seedBudget: undefined },
+	])("skips a seed file that can't be stored in $step", async ({ seedBudget }) => {
+		const { site } = setupInput(siteWithCover("cover.png", refuseUpload));
+
+		const result = await applySiteSetup(ctx.db, { ...site, seedBudget });
+
+		expect(result).toMatchObject({
+			status: "applied",
+			seed: { media: { created: 0, skipped: 1 } },
+		});
 	});
 
 	it.each([

@@ -187,7 +187,7 @@
     "tailwindcss": "^4.1.10",
     "tsdown": "catalog:",
     "typescript": "catalog:",
-    "vite": "^7.0.0",
+    "vite": "^7.3.8",
     "vitest": "catalog:",
     "vitest-browser-react": "^2.2.0"
   },
