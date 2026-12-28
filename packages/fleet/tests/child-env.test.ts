@@ -64,6 +64,14 @@ describe("Git's environment", () => {
 		expect(gitEnvironment(SOURCE, {}, { remote: true }).SSH_AUTH_SOCK).toBe("/tmp/agent.sock");
 	});
 
+	it("leaves out the names the caller withholds, also those only Git gets", () => {
+		const env = gitEnvironment(SOURCE, {}, { remote: true, withheld: ["LC_ALL", "ssh_auth_sock"] });
+
+		expect(env).not.toHaveProperty("LC_ALL");
+		expect(env).not.toHaveProperty("SSH_AUTH_SOCK");
+		expect(env.LANG).toBe("de_DE.UTF-8");
+	});
+
 	it("keeps only the absolute entries of PATH, which a repository's code gets whole", () => {
 		const path = ["./node_modules/.bin", "/usr/bin", "", "bin", "/bin"].join(delimiter);
 

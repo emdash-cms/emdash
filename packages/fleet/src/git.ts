@@ -55,6 +55,8 @@ export interface GitCommand {
 export interface GitRunnerOptions {
 	/** The tool's own environment. Default: `process.env`. */
 	env?: FleetEnv;
+	/** Variables of that environment that Git doesn't get, such as those that hold credentials. */
+	withheld?: Iterable<string>;
 	author?: CommitAuthor;
 	timeoutMs?: number;
 }
@@ -105,6 +107,7 @@ function allowedProtocols(remote: GitRemote | undefined): string {
  * directory, so it reads no repository's configuration.
  */
 export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
+	const withheld = [...(options.withheld ?? [])];
 	const identity: Record<string, string> = options.author
 		? {
 				GIT_AUTHOR_NAME: options.author.name,
@@ -172,7 +175,10 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		try {
 			output = await runProcess(program, [...config, ...location, ...args], {
 				cwd: ownDir,
-				env: gitEnvironment(options.env, env, { remote: command.remote !== undefined }),
+				env: gitEnvironment(options.env, env, {
+					remote: command.remote !== undefined,
+					withheld,
+				}),
 				input: command.input,
 				timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 			});

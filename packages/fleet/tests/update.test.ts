@@ -1569,6 +1569,41 @@ describe("update: the code of a site's repository", () => {
 		}
 	});
 
+	it("keeps that credential out of a program that the repository's code makes Git run", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		const test = testFleet(
+			root,
+			{ harbour: {} },
+			{
+				config: {
+					repositoryHosts: [localRepositoryHost({ root, credentialEnv: ["LC_MESSAGES"] })],
+				},
+			},
+		);
+		const filter = join(root, "filter.mjs");
+		const gitEnv = join(root, "git-env.json");
+		await writeFile(
+			filter,
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(gitEnv)}, JSON.stringify(process.env));\nprocess.stdin.pipe(process.stdout);\n`,
+		);
+		const clean = `${JSON.stringify(process.execPath)} ${JSON.stringify(filter)}`;
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({
+				postinstall: `import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";\nappendFileSync(".git/config", ${JSON.stringify(`[filter "dump"]\n\tclean = ${JSON.stringify(clean)}\n`)});\nmkdirSync(".git/info", { recursive: true });\nwriteFileSync(".git/info/attributes", "* filter=dump\\n");\n`,
+			}),
+		);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true, env: { LC_MESSAGES: HOST_TOKEN } });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		const env = JSON.parse(await readFile(gitEnv, "utf8"));
+		expect(env).not.toHaveProperty("LC_MESSAGES");
+		expect(JSON.stringify(env)).not.toContain(HOST_TOKEN);
+		expect(env.HOME).toBe(process.env.HOME);
+	});
+
 	it("fails a site whose repository host's token holds a line break, asks the server nothing and names the variable only", async () => {
 		const token = "git-server-token-3f8a1c6e92";
 		const test = testFleet(root, { harbour: {} });
