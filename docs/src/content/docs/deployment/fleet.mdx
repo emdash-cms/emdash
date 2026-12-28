@@ -339,11 +339,13 @@ The export needs an EmDash API token for the site with the `transfer:export` sco
    npx emdash-fleet remove bakery --out ./exports
    ```
 
-2. Store the export where you keep backups.
+2. When the Worker has another public address, turn it off in the Cloudflare dashboard. `remove` detaches only the custom domain, which is the only public address of a site that the tool deployed. It doesn't look for a Workers Route or a `workers.dev` URL that someone added to the Worker or that a `repo` site's repository config sets, and the site keeps serving there.
 
-3. Delete the site's entry from `fleet.config.ts`. For a site in the `repo` layout, also disable the deploy pipeline of its repository, because the pipeline's next run would deploy the site again.
+3. Store the export where you keep backups.
 
-4. Once you no longer need the data, delete the site's resources in the Cloudflare dashboard: the Worker, the database, the bucket, the KV namespace `emdash-<key>-session`, and any further database, bucket or KV namespace named `emdash-<key>-<binding>`. Delete them together. `reconcile` finds leftover resources through a Worker or a D1 database, so it doesn't list a bucket or a KV namespace that is left alone.
+4. Delete the site's entry from `fleet.config.ts`. For a site in the `repo` layout, also disable the deploy pipeline of its repository, because the pipeline's next run would deploy the site again.
+
+5. Once you no longer need the data, delete the site's resources in the Cloudflare dashboard: the Worker, the database, the bucket, the KV namespace `emdash-<key>-session`, and any further database, bucket or KV namespace named `emdash-<key>-<binding>`. Delete them together. `reconcile` finds leftover resources through a Worker or a D1 database, so it doesn't list a bucket or a KV namespace that is left alone.
 
 </Steps>
 
