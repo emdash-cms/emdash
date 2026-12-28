@@ -21,12 +21,16 @@ function isTextBlock(block: PortableTextBlock): block is PortableTextTextBlock {
 	return block._type === "block" && Array.isArray(block.children);
 }
 
+const WORD_SEGMENTER_KEY = Symbol.for("emdash:template-blog:word-segmenter");
+const g = globalThis as Record<symbol, unknown>;
+
 // Thai, Lao, Khmer and Myanmar put spaces between phrases, if at all, not
 // between words, so finding the words takes a dictionary, which Intl.Segmenter has.
-let wordSegmenter: Intl.Segmenter | undefined;
-
 function countSegmentedWords(text: string): number {
-	wordSegmenter ??= new Intl.Segmenter(undefined, { granularity: "word" });
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton pattern
+	const wordSegmenter = (g[WORD_SEGMENTER_KEY] ??= new Intl.Segmenter(undefined, {
+		granularity: "word",
+	})) as Intl.Segmenter;
 	let words = 0;
 	for (const { isWordLike } of wordSegmenter.segment(text)) {
 		if (isWordLike) words++;

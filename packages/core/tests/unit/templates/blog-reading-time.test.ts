@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { getReadingTime } from "../../../../../templates/blog/src/utils/reading-time";
 
@@ -47,6 +47,23 @@ describe("blog template reading time", () => {
 			// Thai phrases are 50 words and the total is 1.55, or 2 minutes.
 			const text = `${"word ".repeat(100)}${"ฉันกินข้าว ".repeat(50)}${"日".repeat(400)}`;
 			expect(getReadingTime(makeContent(text))).toBe(3);
+		});
+
+		it("reuses one word segmenter across duplicated copies of the module", async () => {
+			const segmenter = vi.spyOn(Intl, "Segmenter");
+			try {
+				vi.resetModules();
+				const first = await import("../../../../../templates/blog/src/utils/reading-time");
+				first.getReadingTime(makeContent("ฉันกินข้าว"));
+				segmenter.mockClear();
+
+				vi.resetModules();
+				const second = await import("../../../../../templates/blog/src/utils/reading-time");
+				second.getReadingTime(makeContent("ฉันกินข้าว"));
+				expect(segmenter).not.toHaveBeenCalled();
+			} finally {
+				segmenter.mockRestore();
+			}
 		});
 
 		it("leaves other text counted by whitespace, even next to Thai", () => {
