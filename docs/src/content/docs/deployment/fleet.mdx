@@ -217,7 +217,7 @@ Cloudflare allows 1,200 API requests per five minutes per user. Creating one sit
 
 When Cloudflare still refuses a request, the command stops, names the wait, and continues from that step on the next run. `reconcile` starts no further site after a refused request.
 
-Setup applies the seed once. When a media file of the seed can't be uploaded, the **setup** step says how many are missing, and you add them in the admin.
+When the upload of one of the seed's media files fails, setup stops there and isn't complete. The next run applies the seed again, which skips what already exists, and uploads the file.
 
 ## Deploy a new build
 
@@ -712,7 +712,7 @@ The site's line names the reason, and `--json` adds an error code:
 
 ## Take a site out of service
 
-`remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
+`remove` stops a site from serving at its custom domain and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
 
 The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
 
@@ -724,11 +724,13 @@ The export needs an EmDash API token for the site with the `transfer:export` sco
    npx emdash-fleet remove bakery --out ./exports
    ```
 
-2. Store the export where you keep backups.
+2. In the Cloudflare dashboard, open the Worker's **Settings** > **Domains & Routes** and disable or delete every address that is still listed there. `remove` detaches only the custom domain, which is the only public address that the tool gives a site. A Workers Route or a `workers.dev` URL keeps serving the site: one that the Worker had before you adopted the site, one that someone added later, or one that a `repo` site's repository config sets.
 
-3. Delete the site's entry from `fleet.config.ts`. For a site in the `repo` layout, also disable the deploy pipeline of its repository, because the pipeline's next run would deploy the site again.
+3. Store the export where you keep backups.
 
-4. Once you no longer need the data, delete the site's resources in the Cloudflare dashboard: the Worker, the database, the bucket, the KV namespace `emdash-<key>-session`, and any further database, bucket or KV namespace named `emdash-<key>-<binding>`. Delete them together. `reconcile` finds leftover resources through a Worker or a D1 database, so it doesn't list a bucket or a KV namespace that is left alone.
+4. Delete the site's entry from `fleet.config.ts`. For a site in the `repo` layout, also disable the deploy pipeline of its repository, because the pipeline's next run would deploy the site again.
+
+5. Once you no longer need the data, delete the site's resources in the Cloudflare dashboard: the Worker, the database, the bucket, the KV namespace `emdash-<key>-session`, and any further database, bucket or KV namespace named `emdash-<key>-<binding>`. Delete them together. `reconcile` finds leftover resources through a Worker or a D1 database, so it doesn't list a bucket or a KV namespace that is left alone.
 
 </Steps>
 
@@ -768,6 +770,8 @@ Build the shared project before you restore a `shared` site. The command takes t
 When the account has no Cron Trigger left, the command stops before it attaches the domain, and the site stays removed. Free a Cron Trigger and run the command again.
 
 When the Worker is bound to another database than the one found by name, the site reports `waiting`, as it does in `deploy` and `remove`. The domain would go to a Worker that serves the other database. Check both databases, then run the command again with `--accept-database <id>` and the ID from the message. The command doesn't restore a site onto a database in which setup never finished, or one that has no user, because the first visitor could claim the site.
+
+The command doesn't check whether a [gradual deployment](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/) splits the Worker's traffic. When the Worker is in one, finish or roll it back in Cloudflare before you restore the site: the two versions can be bound to different databases, and the command checks only one of them.
 
 ## Account limits
 

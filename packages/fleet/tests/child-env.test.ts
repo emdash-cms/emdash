@@ -47,12 +47,29 @@ describe("the environment of a repository's code", () => {
 			NPM_TOKEN: "npm",
 		});
 	});
+
+	it("leaves a listed variable out when the caller withholds its name, in any case", () => {
+		expect(repositoryCodeEnvironment(SOURCE, {}, ["LC_ALL", "HTTPS_PROXY"])).toEqual({
+			PATH: "/usr/bin",
+			HOME: "/home/operator",
+			LANG: "de_DE.UTF-8",
+			NODE_EXTRA_CA_CERTS: "/etc/ssl/corp.pem",
+		});
+	});
 });
 
 describe("Git's environment", () => {
 	it("gets the SSH agent only for a command that talks to a server", () => {
 		expect(gitEnvironment(SOURCE)).not.toHaveProperty("SSH_AUTH_SOCK");
 		expect(gitEnvironment(SOURCE, {}, { remote: true }).SSH_AUTH_SOCK).toBe("/tmp/agent.sock");
+	});
+
+	it("leaves out the names the caller withholds, also those only Git gets", () => {
+		const env = gitEnvironment(SOURCE, {}, { remote: true, withheld: ["LC_ALL", "ssh_auth_sock"] });
+
+		expect(env).not.toHaveProperty("LC_ALL");
+		expect(env).not.toHaveProperty("SSH_AUTH_SOCK");
+		expect(env.LANG).toBe("de_DE.UTF-8");
 	});
 
 	it("keeps only the absolute entries of PATH, which a repository's code gets whole", () => {

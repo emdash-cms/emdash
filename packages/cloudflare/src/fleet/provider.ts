@@ -347,6 +347,8 @@ class CloudflareProvider implements FleetProvider {
 	readonly #formats = new Map<string, ProjectBuild["format"]>();
 	/** Site key to the config file of its repository that the provider wrote the site into. */
 	readonly #repositoryFiles = new Map<string, string>();
+	/** Site key to the bindings that `writeRepositoryConfig` gave one of the site's resources. */
+	readonly #repositoryBindings = new Map<string, StorageBinding[]>();
 
 	constructor(
 		options: CloudflareFleetOptions,
@@ -1008,6 +1010,10 @@ class CloudflareProvider implements FleetProvider {
 				? siteCloudflareConfig(current, input)
 				: siteRepositoryConfig(current, input);
 		this.#repositoryFiles.set(site.key, file);
+		this.#repositoryBindings.set(
+			site.key,
+			declared.filter(({ binding }) => resources.has(binding)),
+		);
 		if (next === current) return { files: [], otherStorage };
 		if (this.#run.dryRun) this.#run.log(`write ${file}\n${next}`);
 		else await writeFile(path, next);
@@ -1025,6 +1031,20 @@ class CloudflareProvider implements FleetProvider {
 		// The file as `writeRepositoryConfig` read it shows no Workflow, queue consumer or jurisdiction.
 		this.#requireCopyable(site, project);
 		const { output } = project;
+		// The comparison below starts from the build's bindings, so it sees neither one that is gone nor one of another type.
+		const built = buildStorageBindings(project);
+		const lost = this.#repositoryBindings
+			.get(site.key)
+			?.find(
+				(written) =>
+					!built.some(({ type, binding }) => type === written.type && binding === written.binding),
+			);
+		if (lost) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: it has no \`${lost.type}\` binding \`env.${lost.binding}\`, and the file binds one to the site's resource. Something in the file or in the build removes or replaces the binding after the tool's edit.`,
+			);
+		}
 		const input = await this.#siteInput(site, project);
 		const difference = workerConfigDifference(
 			output.worker,

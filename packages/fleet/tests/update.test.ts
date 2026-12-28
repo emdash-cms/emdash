@@ -1528,6 +1528,71 @@ describe("update: the code of a site's repository", () => {
 		}
 	});
 
+	it("keeps a credential out of their environment when its variable has the name of one that is passed on", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		const test = testFleet(
+			root,
+			{ harbour: {} },
+			{
+				config: {
+					repositoryHosts: [localRepositoryHost({ root, credentialEnv: ["LC_MESSAGES"] })],
+				},
+			},
+		);
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({ postinstall: dumpEnv(join(root, "install-env.json")) }),
+		);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true, env: { LC_MESSAGES: HOST_TOKEN } });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		const installEnv = JSON.parse(await readFile(join(root, "install-env.json"), "utf8"));
+		const calls = await registry.calls();
+		expect(calls.map((call) => call.mode)).toEqual(["plan", "apply"]);
+		for (const env of [installEnv, ...calls.map((call) => call.env)]) {
+			expect(env).not.toHaveProperty("LC_MESSAGES");
+			expect(JSON.stringify(env)).not.toContain(HOST_TOKEN);
+			expect(env.HOME).toBe(process.env.HOME);
+		}
+	});
+
+	it("keeps that credential out of a program that the repository's code makes Git run", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		const test = testFleet(
+			root,
+			{ harbour: {} },
+			{
+				config: {
+					repositoryHosts: [localRepositoryHost({ root, credentialEnv: ["LC_MESSAGES"] })],
+				},
+			},
+		);
+		const filter = join(root, "filter.mjs");
+		const gitEnv = join(root, "git-env.json");
+		await writeFile(
+			filter,
+			`import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(gitEnv)}, JSON.stringify(process.env));\nprocess.stdin.pipe(process.stdout);\n`,
+		);
+		const clean = `${JSON.stringify(process.execPath)} ${JSON.stringify(filter)}`;
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({
+				postinstall: `import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";\nappendFileSync(".git/config", ${JSON.stringify(`[filter "dump"]\n\tclean = ${JSON.stringify(clean)}\n`)});\nmkdirSync(".git/info", { recursive: true });\nwriteFileSync(".git/info/attributes", "* filter=dump\\n");\n`,
+			}),
+		);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true, env: { LC_MESSAGES: HOST_TOKEN } });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		const env = JSON.parse(await readFile(gitEnv, "utf8"));
+		expect(env).not.toHaveProperty("LC_MESSAGES");
+		expect(JSON.stringify(env)).not.toContain(HOST_TOKEN);
+		expect(env.HOME).toBe(process.env.HOME);
+	});
+
 	it("fails a site whose repository host's token holds a line break, asks the server nothing and names the variable only", async () => {
 		const token = "git-server-token-3f8a1c6e92";
 		const test = testFleet(root, { harbour: {} });
@@ -1652,6 +1717,35 @@ describe("update: the code of a site's repository", () => {
 		} finally {
 			await elsewhere.close();
 		}
+	});
+
+	it("installs nothing from a tag that has the name of the entry's branch", async () => {
+		const marker = join(root, "install-ran");
+		const test = testFleet(root, { harbour: { ref: "production" } });
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({
+				postinstall: `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(marker)}, "");\n`,
+			}),
+		);
+		await localGit([
+			"--git-dir",
+			test.git.directory("agency/harbour"),
+			"tag",
+			"production",
+			"main",
+		]);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true });
+
+		expect(existsSync(marker)).toBe(false);
+		expect(await registry.calls()).toEqual([]);
+		expect(result.sites[0]?.error).toEqual({
+			code: "REPOSITORY_FAILED",
+			message:
+				"the repository has no branch production, only a tag of that name. Name a branch in the entry's `ref`",
+		});
 	});
 
 	it("turns off the frozen lockfile for upgrade-emdash only", async () => {

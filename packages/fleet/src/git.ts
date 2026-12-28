@@ -20,6 +20,7 @@ const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
 // oxlint-disable-next-line no-control-regex -- a credential that holds a line break or NUL would corrupt Git's credential protocol
 const CREDENTIAL_UNSAFE_PATTERN = /[\u0000\n\r]/;
+const PLAIN_HTTP_PATTERN = /^http:/i;
 
 export class GitError extends Error {
 	override readonly name = "GitError";
@@ -54,6 +55,8 @@ export interface GitCommand {
 export interface GitRunnerOptions {
 	/** The tool's own environment. Default: `process.env`. */
 	env?: FleetEnv;
+	/** Variables of that environment that Git doesn't get, such as those that hold credentials. */
+	withheld?: Iterable<string>;
 	author?: CommitAuthor;
 	timeoutMs?: number;
 }
@@ -81,6 +84,16 @@ function credentialOrigin(url: string): string | undefined {
 }
 
 /**
+ * The protocols Git may use for one command. Plain HTTP is among them only
+ * for a remote that is itself an `http` address, so an HTTPS server's
+ * redirect can't lead a fetch onto it.
+ */
+function allowedProtocols(remote: GitRemote | undefined): string {
+	const plain = remote !== undefined && PLAIN_HTTP_PATTERN.test(remote.url);
+	return GIT_PROTOCOLS.filter((protocol) => protocol !== "http" || plain).join(":");
+}
+
+/**
  * Runs Git for the tool. Every command runs with hooks turned off and
  * without the tool's credentials. A command that names a `remote` with
  * credentials gets them through a credential helper that answers only for
@@ -94,6 +107,7 @@ function credentialOrigin(url: string): string | undefined {
  * directory, so it reads no repository's configuration.
  */
 export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
+	const withheld = [...(options.withheld ?? [])];
 	const identity: Record<string, string> = options.author
 		? {
 				GIT_AUTHOR_NAME: options.author.name,
@@ -125,7 +139,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		];
 		const env: Record<string, string> = {
 			GIT_TERMINAL_PROMPT: "0",
-			GIT_ALLOW_PROTOCOL: GIT_PROTOCOLS.join(":"),
+			GIT_ALLOW_PROTOCOL: allowedProtocols(command.remote),
 			GIT_NO_REPLACE_OBJECTS: "1",
 			LC_ALL: "C",
 			...identity,
@@ -161,7 +175,10 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		try {
 			output = await runProcess(program, [...config, ...location, ...args], {
 				cwd: ownDir,
-				env: gitEnvironment(options.env, env, { remote: command.remote !== undefined }),
+				env: gitEnvironment(options.env, env, {
+					remote: command.remote !== undefined,
+					withheld,
+				}),
 				input: command.input,
 				timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 			});

@@ -178,6 +178,16 @@ export async function cloneForUpdate(
 		base: options.base,
 		baseSha: "",
 	};
+	// `git clone --branch` takes a tag of that name when no branch has it.
+	const head = await git.run(["symbolic-ref", "--quiet", "HEAD"], {
+		...local(checkout),
+		allowExitCodes: [1],
+	});
+	if (head.stdout.trim() !== `refs/heads/${options.base}`) {
+		throw new Error(
+			`the repository has no branch ${options.base}, only a tag of that name. Name a branch in the entry's \`ref\``,
+		);
+	}
 	checkout.baseSha = await git.read(["rev-parse", "--verify", "HEAD"], local(checkout));
 	const updateBranch = await readUpdateBranch(git, checkout, options.key);
 	if (updateBranch) checkout.updateBranch = updateBranch;

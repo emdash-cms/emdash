@@ -1,6 +1,7 @@
 import type { KyselyPlugin } from "kysely";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { RedirectRepository } from "../../../../src/database/repositories/redirect.js";
 import { createExport } from "../../../../src/transfer/export/exporter.js";
 import { MANIFEST_PATH } from "../../../../src/transfer/format/paths.js";
 import { TransferStepBudget } from "../../../../src/transfer/ops/budget.js";
@@ -102,6 +103,58 @@ describeEachDialect("site export stepping", (dialect) => {
 			const manifest = await run.reader.manifest();
 			expect(manifest.fence.attempts).toBe(2);
 			expect(manifest.records.redirect?.count).toBe(2);
+		},
+		STEPPED_TIMEOUT,
+	);
+
+	it(
+		"completes in one attempt while redirects receive traffic",
+		async () => {
+			const repository = new RedirectRepository(ctx.db);
+			const redirect = (await repository.findBySource("/old-blog/[...path]"))!;
+			let hits = 0;
+			const run = await runExport(ctx.db, storage, {
+				budget: tinyBudget,
+				beforeStep: async (step) => {
+					if (step < 5) return;
+					await repository.recordHit(redirect.id);
+					hits++;
+				},
+			});
+			expect(hits).toBeGreaterThan(1);
+			expect(run.result.outcome).toBe("complete");
+			expect((await run.reader.manifest()).fence.attempts).toBe(1);
+			expect(await repository.findById(redirect.id)).toMatchObject({
+				hits: redirect.hits + hits,
+				lastHitAt: expect.any(String),
+				updatedAt: redirect.updatedAt,
+			});
+			for await (const { record } of run.reader.records("redirect")) {
+				expect(record).not.toHaveProperty("hits");
+				expect(record).not.toHaveProperty("lastHitAt");
+			}
+		},
+		STEPPED_TIMEOUT,
+	);
+
+	it(
+		"restarts after redirect configuration changes",
+		async () => {
+			const repository = new RedirectRepository(ctx.db);
+			const redirect = (await repository.findBySource("/old-blog/[...path]"))!;
+			const run = await runExport(ctx.db, storage, {
+				budget: tinyBudget,
+				beforeStep: async (step) => {
+					if (step === 5) await repository.update(redirect.id, { destination: "/latest" });
+				},
+			});
+			expect(run.result.outcome).toBe("complete");
+			expect((await run.reader.manifest()).fence.attempts).toBe(2);
+			const destinations: string[] = [];
+			for await (const { record } of run.reader.records("redirect")) {
+				destinations.push(record.destination);
+			}
+			expect(destinations).toEqual(["/latest"]);
 		},
 		STEPPED_TIMEOUT,
 	);

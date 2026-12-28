@@ -163,6 +163,44 @@ describe("remove", () => {
 		},
 	);
 
+	it.for([
+		["a stored token", {}, []],
+		[
+			"a token from the entry's variable",
+			{ tokenEnv: "SITE_TOKEN" },
+			[["EMDASH_TOKEN", EXPORT_TOKEN]],
+		],
+	] as const)(
+		"keeps a token, a URL, headers and the provider's credential of its own environment from the export in any spelling of their names, with %s",
+		async ([, entry, own]) => {
+			const loaded = await provisioned({ bakery: entry });
+			vi.stubEnv("emdash_token", "ec_pat_of_another_site");
+			vi.stubEnv("Emdash_Url", "https://another.example.com");
+			vi.stubEnv("emdash_headers", "CF-Access-Client-Secret: of-another-site");
+			vi.stubEnv("local_platform_token", LOCAL_TOKEN);
+			saveCredentials("https://bakery.example.com", {
+				accessToken: EXPORT_TOKEN,
+				refreshToken: "ec_refresh_1",
+				expiresAt: new Date(Date.now() + 60_000).toISOString(),
+			});
+
+			const result = await remove(loaded, "bakery", removal.options());
+
+			expect(result.sites[0]?.status).toBe("done");
+			const withheld = new Set([
+				"EMDASH_TOKEN",
+				"EMDASH_URL",
+				"EMDASH_HEADERS",
+				"LOCAL_PLATFORM_TOKEN",
+			]);
+			expect(
+				Object.entries(removal.exports[0]?.env ?? {}).filter(([name]) =>
+					withheld.has(name.toUpperCase()),
+				),
+			).toEqual(own);
+		},
+	);
+
 	it("renews a stored token that has expired and saves the new one", async () => {
 		const loaded = await provisioned();
 		saveCredentials("https://bakery.example.com", {

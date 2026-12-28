@@ -288,8 +288,14 @@ function exportEnvironment(
 	token: SiteToken,
 ): Record<string, string> {
 	const child = childEnvironment(fleet, env, []);
-	for (const name of [...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL", "EMDASH_HEADERS"]) {
-		delete child[name];
+	// Windows ignores case in a variable's name.
+	const withheld = new Set(
+		[...provider.credentialEnv, "EMDASH_TOKEN", "EMDASH_URL", "EMDASH_HEADERS"].map((name) =>
+			name.toUpperCase(),
+		),
+	);
+	for (const name of Object.keys(child)) {
+		if (withheld.has(name.toUpperCase())) delete child[name];
 	}
 	if (token.source === "env") {
 		child.EMDASH_TOKEN = token.token;

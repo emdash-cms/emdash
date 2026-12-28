@@ -74,7 +74,8 @@ export async function normalizeMediaValue(
 	// Determine if we need to call the provider
 	const needsDimensions = result.width == null || result.height == null;
 	const needsStorageKey = provider === "local" && !result.meta?.storageKey;
-	const needsFileInfo = !result.mimeType || !result.filename;
+	const needsFileInfo =
+		!result.mimeType || (!result.filename && result.meta?.preserveDescriptions !== true);
 	// LQIP placeholders are immutable facts of the bytes: if an image record is
 	// missing them, the provider may have gained them since (e.g. content saved
 	// before LQIP backfill ran, or the row's blurhash was populated later). Pull
@@ -207,7 +208,8 @@ async function resolveLocalId(
 /**
  * Fill missing media metadata from a provider.
  * Caller captions, including empty strings, take priority over provider captions.
- * Provider alt text fills missing or empty caller alt text.
+ * Provider descriptions and filename fill missing values unless meta.preserveDescriptions is set.
+ * Otherwise provider alt text also fills empty caller alt text.
  */
 function mergeProviderData(existing: MediaValue, item: MediaProviderItem): MediaValue {
 	const result = { ...existing };
@@ -222,18 +224,21 @@ function mergeProviderData(existing: MediaValue, item: MediaProviderItem): Media
 		result.dominantColor = item.dominantColor;
 	}
 
-	// Fill missing file info
-	if (!result.filename && item.filename) result.filename = item.filename;
+	// Imported files may reuse library bytes without sharing their descriptive metadata.
+	const preserveDescriptions = result.meta?.preserveDescriptions === true;
+	if (!preserveDescriptions && !result.filename && item.filename) result.filename = item.filename;
 	if (!result.mimeType && item.mimeType) result.mimeType = item.mimeType;
 
-	// Fill missing alt (provider alt is fallback, not override)
-	if (!result.alt && item.alt) result.alt = item.alt;
-
-	if (result.caption == null && item.caption != null) result.caption = item.caption;
+	if (!preserveDescriptions) {
+		if (!result.alt && item.alt) result.alt = item.alt;
+		if (result.caption == null && item.caption != null) result.caption = item.caption;
+	}
 
 	// Fill missing meta (merge, don't replace)
 	if (item.meta) {
-		result.meta = { ...item.meta, ...result.meta };
+		const providerMeta = { ...item.meta };
+		if (preserveDescriptions) delete providerMeta.caption;
+		result.meta = { ...providerMeta, ...result.meta };
 	}
 
 	return syncMediaCaption(result);

@@ -890,13 +890,14 @@ export async function provisionRepoSite(
 		if (problem) throw new FleetUsageError("OPTION_INVALID", `--template ${problem}.`);
 	}
 	const passed = passedVariables(fleet, env, options.passEnv ?? []);
+	const credentialNames = credentialVariables(fleet);
 	const redact = createRedactor();
-	for (const name of credentialVariables(fleet)) redact.add(env[name]);
+	for (const name of credentialNames) redact.add(env[name]);
 	for (const value of Object.values(passed)) redact.add(value);
 	const hosts = requireRepositoryHosts(fleet, [site], "provision", { env });
 	const { host } = hosts.get(site.key)!;
 
-	const git = createGitRunner({ author: fleet.commitAuthor });
+	const git = createGitRunner({ author: fleet.commitAuthor, withheld: credentialNames });
 	await requireGit(git, fleet, "the commits in the site's repository");
 
 	const root = makeTemporaryDirectory("provision");
@@ -905,7 +906,7 @@ export async function provisionRepoSite(
 		const context = {
 			env,
 			fleetDir: join(root, "fleet"),
-			processEnv: repositoryCodeEnvironment(process.env, temporary),
+			processEnv: repositoryCodeEnvironment(process.env, temporary, credentialNames),
 		};
 		const { provider, credentials } = requireProvider(fleet, "provision", {
 			...context,
@@ -952,11 +953,12 @@ export async function provisionRepoSite(
 			templates: options.dependencies?.templates ?? gigetTemplates(git),
 			template: options.template ?? site.template,
 			namedTemplate: options.template,
-			codeEnv: repositoryCodeEnvironment(process.env, { ...passed, ...temporary }),
-			migrationEnv: repositoryCodeEnvironment(process.env, {
-				...providerCredentials,
-				...temporary,
-			}),
+			codeEnv: repositoryCodeEnvironment(process.env, { ...passed, ...temporary }, credentialNames),
+			migrationEnv: repositoryCodeEnvironment(
+				process.env,
+				{ ...providerCredentials, ...temporary },
+				credentialNames,
+			),
 			root,
 		});
 	} finally {

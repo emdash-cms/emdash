@@ -86,19 +86,26 @@ function allowed(name: string): boolean {
 	return ALLOWED_NAMES.has(name.toUpperCase());
 }
 
+function upperCased(names: Iterable<string>): Set<string> {
+	return new Set(Array.from(names, (name) => name.toUpperCase()));
+}
+
 /**
  * The environment for a process that runs code from a site's repository: an
  * install, its scripts, or `upgrade-emdash`. It starts empty and takes only
  * the listed variables from `source`, each by its whole name, so a credential
- * stays out under every other name. `extra` is added as it is.
+ * stays out under every other name. A listed variable stays out too when its
+ * name is in `withheld`, whatever its case. `extra` is added as it is.
  */
 export function repositoryCodeEnvironment(
 	source: FleetEnv = process.env,
 	extra: Record<string, string> = {},
+	withheld: Iterable<string> = [],
 ): Record<string, string> {
+	const out = upperCased(withheld);
 	const child: Record<string, string> = {};
 	for (const [name, value] of Object.entries(source)) {
-		if (value !== undefined && allowed(name)) child[name] = value;
+		if (value !== undefined && allowed(name) && !out.has(name.toUpperCase())) child[name] = value;
 	}
 	return { ...child, ...extra };
 }
@@ -107,20 +114,23 @@ export function repositoryCodeEnvironment(
  * The environment for Git: the same variables, plus where its configuration is
  * and, for a command that talks to a server, what it needs to reach one over SSH.
  * `PATH` keeps its absolute entries only, so nothing Git starts comes from the
- * directory it runs in.
+ * directory it runs in. The names in `withheld` stay out here too: Git reads a
+ * clone's configuration, which the repository's code can write, and starts the
+ * programs it names.
  */
 export function gitEnvironment(
 	source: FleetEnv = process.env,
 	extra: Record<string, string> = {},
-	options: { remote?: boolean } = {},
+	options: { remote?: boolean; withheld?: Iterable<string> } = {},
 ): Record<string, string> {
-	const child = repositoryCodeEnvironment(source);
+	const out = upperCased(options.withheld ?? []);
+	const child = repositoryCodeEnvironment(source, {}, out);
 	for (const [name, value] of Object.entries(child)) {
 		if (name.toUpperCase() === "PATH") child[name] = absolutePath(value);
 	}
 	for (const name of options.remote ? [...GIT_NAMES, ...GIT_REMOTE_NAMES] : GIT_NAMES) {
 		const value = source[name];
-		if (value !== undefined) child[name] = value;
+		if (value !== undefined && !out.has(name.toUpperCase())) child[name] = value;
 	}
 	return { ...child, ...extra };
 }
