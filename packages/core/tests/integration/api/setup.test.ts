@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { Role } from "@emdash-cms/auth";
 import type { APIContext, AstroCookies } from "astro";
 import { Kysely, SqliteDialect, sql, type KyselyPlugin } from "kysely";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as SqliteDatabase } from "#node-sqlite";
 
@@ -128,8 +128,10 @@ function siteWithCover(file: string, upload: Storage["upload"]): Partial<SetupIn
 	};
 }
 
+const UPLOAD_REFUSED = new Error("upload refused");
+
 const refuseUpload: Storage["upload"] = async () => {
-	throw new Error("upload refused");
+	throw UPLOAD_REFUSED;
 };
 
 function cookieJar(): AstroCookies {
@@ -578,10 +580,18 @@ describeEachDialect("runSetup run again", (dialect) => {
 	});
 
 	it("stops before the content when a seed file can't be stored, and stores both when run again", async () => {
+		const printed: unknown[] = [];
+		const print = vi.spyOn(console, "error").mockImplementation((...args) => {
+			printed.push(...args);
+		});
+		onTestFinished(() => print.mockRestore());
+
 		await expect(
 			runSetup(ctx.db, setupInput(siteWithCover("cover.png", refuseUpload))),
-		).rejects.toThrow("upload refused");
+		).rejects.toBe(UPLOAD_REFUSED);
 
+		expect(printed.join("\n")).toContain("cover.png");
+		expect(printed.join("\n")).not.toContain("upload refused");
 		expect(await options.get("emdash:setup_complete")).toBeNull();
 		expect(await users()).toEqual([]);
 		expect((await sql`SELECT slug FROM ec_posts`.execute(ctx.db)).rows).toEqual([]);
