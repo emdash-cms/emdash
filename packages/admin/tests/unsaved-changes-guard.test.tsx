@@ -818,10 +818,15 @@ describe.each([
 		await expect.element(title).toHaveValue("Edited title");
 	}, 10_000);
 
-	for (const { action, button, item, act, endpoint, landed, notice } of [
+	for (const { action, button, expectOtherActionHeld, item, act, endpoint, landed, notice } of [
 		{
 			action: "Publish",
 			button: /Publish now$/,
+			expectOtherActionHeld: async (screen: Screen) => {
+				await expect
+					.element(screen.getByRole("button", { name: "Schedule", exact: true }))
+					.toBeDisabled();
+			},
 			item: CREATED,
 			act: publishNow,
 			endpoint: "publish",
@@ -831,6 +836,15 @@ describe.each([
 		{
 			action: "Unpublish",
 			button: /Unpublish (Post|Page)$/,
+			expectOtherActionHeld: async (screen: Screen) => {
+				await changePublicationDate(screen);
+				const dialog = screen.getByRole("dialog", { name: "Change publication date" });
+				await expect
+					.element(dialog.getByText("A publishing action is already in progress"))
+					.toBeVisible();
+				dialog.getByRole("button", { name: "Cancel", exact: true }).element().click();
+				await expect.element(dialog).not.toBeInTheDocument();
+			},
 			item: PUBLISHED,
 			act: unpublish,
 			endpoint: "unpublish",
@@ -902,7 +916,7 @@ describe.each([
 			]);
 		});
 
-		it(`keeps ${action} from starting again on an entry reopened while it still runs`, async () => {
+		it(`keeps publishing actions from starting on an entry reopened while its ${action} still runs`, async () => {
 			const saved = { ...landed, data: { title: "Edited title" } };
 			mockFetch
 				.on("GET", ENTRY_PATH, { data: { item, _rev: "rev-1" } })
@@ -920,6 +934,7 @@ describe.each([
 			await openPost(router, CREATED.id);
 			await expect.element(title).toHaveValue("Unsaved title");
 			await expect.element(screen.getByRole("button", { name: button })).toBeDisabled();
+			await expectOtherActionHeld(screen);
 
 			mockFetch.on("GET", ENTRY_PATH, { data: { item: saved, _rev: "rev-3" } });
 			save.release();

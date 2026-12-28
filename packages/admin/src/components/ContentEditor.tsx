@@ -1833,7 +1833,7 @@ export function ContentEditor({
 		const autosaveSent = !autosaveFailed && pendingAutosaveKeyRef.current === saveKey;
 		return autosaveSent || (saveInFlight && sentSaveKeyRef.current === saveKey);
 	}, [flushPendingAutosave, room, currentListSavers]);
-	const isContentOperationPending = Boolean(isSaving || isPublishRunning);
+	const isContentOperationPending = Boolean(isSaving);
 	// Fields that wait for the entry's content still hold the values the page loaded with.
 	const isContentSaveBlocked =
 		isContentOperationPending ||
@@ -2259,7 +2259,6 @@ export function ContentEditor({
 			!item?.id ||
 			hasUnsupportedPortableTextMarks ||
 			isPublishing ||
-			isPublishRunning ||
 			readOnly ||
 			isViewing ||
 			fieldsLoading
@@ -2341,7 +2340,6 @@ export function ContentEditor({
 		referenceState,
 		hasUnsupportedPortableTextMarks,
 		isPublishing,
-		isPublishRunning,
 		readOnly,
 		isViewing,
 		fieldsLoading,
