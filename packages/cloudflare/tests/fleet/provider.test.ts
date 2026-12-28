@@ -28,6 +28,7 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CloudflareApi, DEFAULT_REQUEST_BUDGET } from "../../src/fleet/api.js";
+import { workerConfigPath } from "../../src/fleet/build-output.js";
 import {
 	createCloudflareProvider,
 	defaultDependencies,
@@ -1678,6 +1679,26 @@ describe("the Cloudflare fleet provider", () => {
 			expect(error.code).toBe("BUILD_INVALID");
 			expect(error.message).toContain("`env.SESSION.id` is not set in the build");
 		});
+
+		it.each(["DB", "MEDIA", "SESSION"])(
+			"stops at a build that leaves out %s, which the file binds to the site's resource",
+			async (binding) => {
+				const { site, cloudflare } = await repository();
+				await cloudflare.writeRepositoryConfig!(site, checkout());
+				await buildCheckout();
+				const path = workerConfigPath(checkout());
+				const worker = JSON.parse(readFileSync(path, "utf8"));
+				delete worker.env[binding];
+				writeFileSync(path, JSON.stringify(worker));
+
+				const error = await failureOf(cloudflare.checkRepositoryBuild!(site, checkoutBuild()));
+
+				expect(error.code).toBe("BUILD_INVALID");
+				expect(error.message).toBe(
+					`The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: \`env.${binding}\` is not set in the build, and the file binds it to the site's resource. Something in the file or in the build removes the binding after the tool's edit.`,
+				);
+			},
+		);
 
 		it.each([
 			[

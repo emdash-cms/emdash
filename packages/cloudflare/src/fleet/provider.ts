@@ -346,6 +346,8 @@ class CloudflareProvider implements FleetProvider {
 	readonly #formats = new Map<string, ProjectBuild["format"]>();
 	/** Site key to the config file of its repository that the provider wrote the site into. */
 	readonly #repositoryFiles = new Map<string, string>();
+	/** Site key to the bindings that `writeRepositoryConfig` gave one of the site's resources. */
+	readonly #repositoryBindings = new Map<string, string[]>();
 
 	constructor(
 		options: CloudflareFleetOptions,
@@ -1008,6 +1010,7 @@ class CloudflareProvider implements FleetProvider {
 				? siteCloudflareConfig(current, input)
 				: siteRepositoryConfig(current, input);
 		this.#repositoryFiles.set(site.key, file);
+		this.#repositoryBindings.set(site.key, [...resources.keys()]);
 		if (next === current) return { files: [], otherStorage };
 		if (this.#run.dryRun) this.#run.log(`write ${file}\n${next}`);
 		else await writeFile(path, next);
@@ -1025,6 +1028,17 @@ class CloudflareProvider implements FleetProvider {
 		// The file as `writeRepositoryConfig` read it shows no Workflow, queue consumer or jurisdiction.
 		this.#requireCopyable(site, project);
 		const { output } = project;
+		// The comparison below starts from the build's bindings, so it doesn't see one that is gone.
+		const env = isRecord(output.worker.env) ? output.worker.env : {};
+		const dropped = this.#repositoryBindings
+			.get(site.key)
+			?.find((binding) => !isRecord(env[binding]));
+		if (dropped) {
+			throw new FleetProviderError(
+				"BUILD_INVALID",
+				`The build doesn't deploy the site as the tool wrote it into ${CLOUDFLARE_CONFIG_FILE}: \`env.${dropped}\` is not set in the build, and the file binds it to the site's resource. Something in the file or in the build removes the binding after the tool's edit.`,
+			);
+		}
 		const input = await this.#siteInput(site, project);
 		const difference = workerConfigDifference(
 			output.worker,
