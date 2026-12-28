@@ -271,7 +271,7 @@ What counts as done, and what a later run does:
 - **At the timeout,** failing checks, or a merged pull request that never deployed, count as failed. A pull request that's still open otherwise leaves its site `waiting`. Either way no further wave starts, and a run with waiting sites and no failed one exits with code 3.
 - **Without waiting.** `--no-wait` is for fleets where a person reviews every update pull request. In step 8 the tool then reads the health route and the pull request once and moves on. A site that already reports the run's version is done. Every other site is `waiting`, and its line says what it waits for: review, failing checks, or a merged pull request that isn't deployed yet. Nothing counts as failed for taking too long. A waiting site doesn't hold back the next wave, and the run exits with code 0 unless a site failed. A later run, with or without `--no-wait`, shows which sites have caught up, and so does `status`.
 - **Other update tooling.** A site can keep its own, such as Renovate. `status` works either way, and the tool never touches another tool's branches.
-- **A host without pull requests.** With the plain Git host, the tool pushes the branch and prints where to open the pull request. The wait then reads only the health route.
+- **A host without pull requests.** With the plain Git host, the tool pushes the branch and prints where to open the pull request. The wait then reads only the health route. When the plan doesn't change `emdash` itself, health can't show the result either: the site is reported as waiting at once, and the operator runs `update` again after the merge.
 
 #### Waves
 

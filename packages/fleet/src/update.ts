@@ -829,6 +829,15 @@ async function wait(
 			return;
 		}
 		const detail = `${verdict.detail}${hostNote}`;
+		if (!target.visibleInHealth && !host.pullRequest) {
+			record(
+				"wait",
+				"waiting",
+				`${detail}. Neither the site's health nor ${host.name} can show when this update is merged, because it doesn't change \`emdash\` itself: run update again after the merge`,
+			);
+			result.status = "waiting";
+			return;
+		}
 		if (options.noWait || verdict.settled) {
 			record("wait", "waiting", detail);
 			result.status = "waiting";

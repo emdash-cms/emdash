@@ -217,7 +217,7 @@ Cloudflare allows 1,200 API requests per five minutes per user. Creating one sit
 
 When Cloudflare still refuses a request, the command stops, names the wait, and continues from that step on the next run. `reconcile` starts no further site after a refused request.
 
-When the upload of one of the seed's media files fails, setup stops there and isn't complete. The next run applies the seed again, which skips what already exists, and uploads the file.
+When the upload of one of the seed's media files fails, setup prints the file's name, stops there and isn't complete. The next run applies the seed again, which skips what already exists, and uploads the file.
 
 ## Deploy a new build
 
@@ -693,7 +693,7 @@ export default defineFleet({
 });
 ```
 
-`git()` pushes the `emdash-update` branch and prints where to open the pull request, because it has no API to open one. The command then waits for the site's version alone.
+`git()` pushes the `emdash-update` branch and prints where to open the pull request, because it has no API to open one. The command then waits for the site's version alone. When the update doesn't change the installed `emdash` version, the site's version can't show the merge either: the command reports the site as `waiting` at once, and you run `update` again after the merge.
 
 - `git({ origin, tokenEnv })` handles the repositories of the server at `origin`. Git signs in over HTTPS with the token in that variable, and `username` sets the user name that goes with it. The token goes to no other server.
 - `git()` handles every repository URL that no other host claims. Git signs in the way it does on your machine, for example with an SSH key.

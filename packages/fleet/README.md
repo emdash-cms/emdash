@@ -363,7 +363,7 @@ For each site, the steps are **health**, **repository**, **install**, **plan**, 
 5. It runs `upgrade-emdash`, which updates the EmDash packages, refreshes the project's EmDash agent skills and writes the work order to `.emdash/UPGRADE.md`.
 6. It commits the result with the trailers `Emdash-Fleet: <key>` and `Emdash-Fleet-Tree: <tree>`, and pushes it to the branch `emdash-update`.
 7. It opens the pull request `Update EmDash to <version>`, or updates the open one.
-8. It waits until the site reports the run's version, and says meanwhile whether the pull request waits for review, has failing checks, or is merged and not deployed yet. When the update doesn't change the installed `emdash` version, the site's health can't show it, and the site is done once the pull request is merged.
+8. It waits until the site reports the run's version, and says meanwhile whether the pull request waits for review, has failing checks, or is merged and not deployed yet. When the update doesn't change the installed `emdash` version, the site's health can't show it, and the site is done once the pull request is merged. A host that reads no pull requests, such as `git()`, can't show that merge either: the command then reports the site as `waiting` at once, and you run it again after the merge.
 
 A `shared` site in the selection is skipped, because `deploy` updates it, and so is a `repo` site whose entry names no `repository`.
 

@@ -405,6 +405,17 @@ function requireOwnResources(fleet: LoadedFleet): void {
 	}
 }
 
+// Windows reads a variable whatever the case of its name, so names that differ
+// only in case are one variable.
+function variableKey(name: string): string {
+	return name.toUpperCase();
+}
+
+function namesVariable(names: readonly string[], variable: string): boolean {
+	const key = variableKey(variable);
+	return names.some((name) => variableKey(name) === key);
+}
+
 function formatPath(path: readonly PropertyKey[]): string {
 	let formatted = "";
 	for (const segment of path) {
@@ -455,27 +466,29 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 	const resolved: FleetSite[] = [];
 	const variableOwners = new Map<string, { key: string; holds: string }>();
 	const claim = (variable: string, key: string, field: "tokenEnv" | "encryptionKeyEnv") => {
-		if (provider?.credentialEnv.includes(variable)) {
+		if (provider && namesVariable(provider.credentialEnv, variable)) {
 			throw new FleetConfigError(
 				"CONFIG_INVALID",
 				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the provider "${provider.name}"; name a variable of the site's own`,
 			);
 		}
-		const host = repositoryHosts?.find((candidate) => candidate.credentialEnv.includes(variable));
+		const host = repositoryHosts?.find((candidate) =>
+			namesVariable(candidate.credentialEnv, variable),
+		);
 		if (host) {
 			throw new FleetConfigError(
 				"CONFIG_INVALID",
 				`${configPath}: sites.${key}.${field}: ${variable} is the credential of the repository host "${host.name}"; name a variable of the site's own`,
 			);
 		}
-		const owner = variableOwners.get(variable);
+		const owner = variableOwners.get(variableKey(variable));
 		if (owner) {
 			throw new FleetConfigError(
 				"CONFIG_INVALID",
 				`${configPath}: sites.${key}.${field}: ${variable} is already the ${owner.holds} variable of sites.${owner.key}; each site needs its own`,
 			);
 		}
-		variableOwners.set(variable, {
+		variableOwners.set(variableKey(variable), {
 			key,
 			holds: field === "tokenEnv" ? "token" : "encryption key",
 		});

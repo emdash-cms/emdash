@@ -2774,7 +2774,10 @@ async function resolveMedia(
 		console.log(`  ✅ Uploaded: ${finalFilename}`);
 		return mediaValue;
 	} catch (error) {
-		if (storing && ctx.throwStoreErrors) throw error;
+		if (storing && ctx.throwStoreErrors) {
+			console.error(`  ❌ Failed to store $media ${source}`);
+			throw error;
+		}
 		console.warn(
 			`  ⚠️ Error processing $media ${source}:`,
 			error instanceof Error ? error.message : error,
