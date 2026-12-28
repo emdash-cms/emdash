@@ -80,25 +80,12 @@ function environmentWithoutGitVariables(): NodeJS.ProcessEnv {
 	);
 }
 
-/** Whether Git tracks the file that `file` is, or leads to. */
-export async function gitTracking(
-	file: string,
-	options: { timeoutMs?: number } = {},
-): Promise<Tracking> {
-	// Git is asked about the real path. For a link, that is the file whose text
-	// is read. It also spells the name as the file system stored it, and
-	// `ls-files` matches names case-sensitively even where the file system doesn't.
-	const real = await realpath(file);
-	const directory = dirname(real);
-	if (!insideRepository(directory)) return "untracked";
-	const git = await findOnPath("git");
-	if (!git) return "unchecked";
-	const timeoutMs = options.timeoutMs ?? GIT_TIMEOUT_MS;
+function askGit(git: string, path: string, file: string, timeoutMs: number): Promise<Tracking> {
 	return new Promise((resolveTracking, reject) => {
 		execFile(
 			git,
-			["ls-files", "--error-unmatch", "--", basename(real)],
-			{ cwd: directory, env: environmentWithoutGitVariables(), timeout: timeoutMs },
+			["ls-files", "--error-unmatch", "--", basename(path)],
+			{ cwd: dirname(path), env: environmentWithoutGitVariables(), timeout: timeoutMs },
 			(error, _stdout, stderr) => {
 				if (!error) return resolveTracking("tracked");
 				// `ls-files --error-unmatch` exits with 1 for a path that isn't in the index.
@@ -117,6 +104,27 @@ export async function gitTracking(
 			},
 		);
 	});
+}
+
+/** Whether Git tracks `file`, or the file that it leads to when it is a link. */
+export async function gitTracking(
+	file: string,
+	options: { timeoutMs?: number } = {},
+): Promise<Tracking> {
+	// Git is asked about the file where it lies and about its real path. For a
+	// link, the real path is the file whose text is read. It also spells the
+	// name as the file system stored it, and `ls-files` matches names
+	// case-sensitively even where the file system doesn't.
+	const own = join(await realpath(dirname(file)), basename(file));
+	const real = await realpath(file);
+	const paths = [...new Set([own, real])].filter((path) => insideRepository(dirname(path)));
+	if (paths.length === 0) return "untracked";
+	const git = await findOnPath("git");
+	if (!git) return "unchecked";
+	const timeoutMs = options.timeoutMs ?? GIT_TIMEOUT_MS;
+	const answers = await Promise.all(paths.map((path) => askGit(git, path, file, timeoutMs)));
+	if (answers.includes("tracked")) return "tracked";
+	return answers.includes("unchecked") ? "unchecked" : "untracked";
 }
 
 async function readEnvFile(file: string, named: boolean): Promise<string | undefined> {

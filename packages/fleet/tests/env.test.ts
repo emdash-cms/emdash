@@ -191,6 +191,30 @@ describe("loadFleetEnv", () => {
 			expect(error.code).toBe("ENV_FILE_TRACKED");
 		});
 
+		it("stops at a link that Git tracks, to a file that it doesn't", async () => {
+			await writeFile(join(dir, ".gitignore"), "real.env\n");
+			await writeFile(join(dir, "real.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			await symlink("real.env", join(dir, ".env"));
+			git("add", "--force", ".env");
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
+		it("stops at a link that has replaced a file that Git tracks", async () => {
+			await writeFile(join(dir, ".gitignore"), "real.env\n");
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=committed\n");
+			git("add", "--force", ".env");
+			await rm(join(dir, ".env"));
+			await writeFile(join(dir, "real.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			await symlink("real.env", join(dir, ".env"));
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
 		it.skipIf(process.platform === "win32")("stops when Git doesn't answer in time", async () => {
 			const bin = join(dir, "bin");
 			await mkdir(bin);
