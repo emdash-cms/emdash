@@ -800,7 +800,6 @@ describe("a site's url in the config", () => {
 		"https://bakery.example.com",
 		"http://localhost:4321",
 		"http://127.0.0.1:4321",
-		"http://127.0.0.2:4321",
 		"http://[::1]:4321",
 	])("takes %s", (url) => {
 		expect(load(url).sites[0]!.url).toBe(url);
@@ -813,10 +812,11 @@ describe("a site's url in the config", () => {
 		"http://localhost.example.com",
 		"http://examplelocalhost",
 		"http://127.0.0.1.example.com",
+		"http://127.0.0.2:4321",
 		"http://192.168.1.10",
 		"http://0.0.0.0:4321",
 		"http://[2001:db8::1]",
-	])("refuses %s, where a token would cross a network in clear text", (url) => {
+	])("refuses %s, where a token could leave this machine in clear text", (url) => {
 		expect(() => load(url)).toThrow(
 			`${PATH}: sites.bakery.url: must be an https address, or http on this machine`,
 		);

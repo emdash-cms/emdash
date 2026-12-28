@@ -9,17 +9,14 @@ const MAX_RESPONSE_BYTES = 64 * 1024;
 /** Hosts on this machine: plain HTTP to one of them never crosses a network. */
 export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-const LOOPBACK_IPV4_PATTERN = /^127(?:\.\d{1,3}){3}$/;
-
 /**
  * Whether nobody on the network can read a request to the origin: https, or http
- * on this machine. A name that ends in `.localhost` doesn't count as this
- * machine, because the system's resolver may ask DNS for it.
+ * to one of `LOOPBACK_HOSTS`. A name that ends in `.localhost` isn't one, because
+ * the system's resolver may ask DNS for it. Nor is another loopback address,
+ * because a `NO_PROXY` for this machine often leaves it out.
  */
 export function isSecureOrigin(origin: URL): boolean {
-	if (origin.protocol === "https:") return true;
-	const host = origin.hostname;
-	return host === "localhost" || host === "[::1]" || LOOPBACK_IPV4_PATTERN.test(host);
+	return origin.protocol === "https:" || LOOPBACK_HOSTS.has(origin.hostname);
 }
 
 // A site chooses its own version and deployment ID. One that holds a control

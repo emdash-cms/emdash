@@ -251,7 +251,7 @@ function siteUrlProblem(value: string): string | undefined {
 	if (url.username !== "" || url.password !== "") return "must not hold a user name or a password";
 	return isSecureOrigin(url)
 		? undefined
-		: "must be an https address, or http on this machine: over plain http, the site's token and stored headers can be read on their way to another machine";
+		: "must be an https address, or http on this machine (localhost, 127.0.0.1 or [::1]): over plain http, the site's token and stored headers can be read on their way to another machine";
 }
 
 const layoutSchema = z.enum(["shared", "repo"]);
