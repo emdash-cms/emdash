@@ -245,6 +245,26 @@ describeEachDialect("shared content save", (dialect) => {
 		});
 	});
 
+	it.each([undefined, "api" as const])(
+		"passes the actor's source to the update (source: %s)",
+		async (source) => {
+			const id = await createEntry("note");
+			const update = vi.spyOn(runtime, "handleContentUpdate");
+
+			const result = await saveContent(runtime, {
+				collection: "note",
+				id,
+				user: EDITOR,
+				body: { data: { title: "Edited" } },
+				...(source ? { source } : {}),
+			});
+
+			expect(result.success).toBe(true);
+			const actor = update.mock.calls.at(-1)?.[2]?.actor;
+			expect(actor).toEqual(source ? { ...EDITOR, source } : EDITOR);
+		},
+	);
+
 	describe("site-write fence", () => {
 		it("refuses a fenced save during a site import and writes nothing", async () => {
 			const id = await createEntry();

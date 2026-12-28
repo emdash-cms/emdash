@@ -57,6 +57,23 @@ describe("UserAvatar", () => {
 		expect(letters(screen.container)).toBe("NP");
 	});
 
+	it("shows the fallback picture when the picture fails to load", async () => {
+		const screen = await render(
+			<UserAvatar
+				user={{ ...user, avatarUrl: BROKEN_PICTURE }}
+				fallbackAvatarUrl={PICTURE}
+				size={32}
+			/>,
+		);
+
+		await expect
+			.poll(() => {
+				const picture = screen.container.querySelector("img");
+				return picture && [picture.getAttribute("src"), getComputedStyle(picture).opacity];
+			})
+			.toEqual([PICTURE, "1"]);
+	});
+
 	it("shows the picture again after switching to one that loads", async () => {
 		const screen = await render(
 			<UserAvatar user={{ ...user, avatarUrl: BROKEN_PICTURE }} size={32} />,
