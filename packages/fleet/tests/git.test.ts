@@ -1,5 +1,8 @@
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:https";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 
@@ -13,6 +16,7 @@ import { sharedDirectory } from "./helpers/private-directory.js";
 
 const TOKEN = "git-host-token-5c9e1a7b33";
 const CREDENTIALS = { username: "x-access-token", password: TOKEN };
+const HAS_OPENSSL = spawnSync("openssl", ["version"]).status === 0;
 
 let root: string;
 let host: LocalGitHost;
@@ -311,6 +315,56 @@ describe("the Git runner's hooks and protocols", () => {
 			}),
 		).rejects.toThrow(GitError);
 		expect(existsSync(marker)).toBe(false);
+	});
+
+	it.skipIf(!HAS_OPENSSL)("doesn't follow an HTTPS server's redirect to plain HTTP", async () => {
+		const key = join(root, "key.pem");
+		const certificate = join(root, "certificate.pem");
+		execFileSync(
+			"openssl",
+			[
+				"req",
+				"-x509",
+				"-newkey",
+				"rsa:2048",
+				"-nodes",
+				"-keyout",
+				key,
+				"-out",
+				certificate,
+				"-days",
+				"2",
+				"-subj",
+				"/CN=127.0.0.1",
+			],
+			{ stdio: "ignore" },
+		);
+		const redirecting = createServer(
+			{ key: await readFile(key), cert: await readFile(certificate) },
+			(request, response) => {
+				response.writeHead(302, { Location: `${server.origin}${request.url}` });
+				response.end();
+			},
+		);
+		await new Promise<void>((resolve) => redirecting.listen(0, "127.0.0.1", resolve));
+		try {
+			// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a TCP server's address is an AddressInfo
+			const { port } = redirecting.address() as AddressInfo;
+			const config = join(root, "own-certificate.gitconfig");
+			await writeFile(config, "[http]\n\tsslVerify = false\n");
+			const runner = createGitRunner({ env: { ...process.env, GIT_CONFIG_GLOBAL: config } });
+			const url = `https://127.0.0.1:${port}/harbour.git`;
+
+			await expect(
+				runner.run(["ls-remote", "--", url], { remote: { url, credentials: CREDENTIALS } }),
+			).rejects.toThrow(GitError);
+			expect(server.paths).toEqual([]);
+		} finally {
+			await new Promise<void>((resolve) => {
+				redirecting.close(() => resolve());
+				redirecting.closeAllConnections();
+			});
+		}
 	});
 
 	it("refuses the git protocol, which neither encrypts nor signs in", async () => {

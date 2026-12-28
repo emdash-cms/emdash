@@ -20,6 +20,7 @@ const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
 // oxlint-disable-next-line no-control-regex -- a credential that holds a line break or NUL would corrupt Git's credential protocol
 const CREDENTIAL_UNSAFE_PATTERN = /[\u0000\n\r]/;
+const PLAIN_HTTP_PATTERN = /^http:/i;
 
 export class GitError extends Error {
 	override readonly name = "GitError";
@@ -81,6 +82,16 @@ function credentialOrigin(url: string): string | undefined {
 }
 
 /**
+ * The protocols Git may use for one command. Plain HTTP is among them only
+ * for a remote that is itself an `http` address, so an HTTPS server's
+ * redirect can't lead a fetch onto it.
+ */
+function allowedProtocols(remote: GitRemote | undefined): string {
+	const plain = remote !== undefined && PLAIN_HTTP_PATTERN.test(remote.url);
+	return GIT_PROTOCOLS.filter((protocol) => protocol !== "http" || plain).join(":");
+}
+
+/**
  * Runs Git for the tool. Every command runs with hooks turned off and
  * without the tool's credentials. A command that names a `remote` with
  * credentials gets them through a credential helper that answers only for
@@ -125,7 +136,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		];
 		const env: Record<string, string> = {
 			GIT_TERMINAL_PROMPT: "0",
-			GIT_ALLOW_PROTOCOL: GIT_PROTOCOLS.join(":"),
+			GIT_ALLOW_PROTOCOL: allowedProtocols(command.remote),
 			GIT_NO_REPLACE_OBJECTS: "1",
 			LC_ALL: "C",
 			...identity,
