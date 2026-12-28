@@ -731,7 +731,7 @@ describe.each([
 		mockFetch.restore();
 	});
 
-	/** Opens `item` from `other`, after `prepare` there, edits it, then starts `act` and opens `other` before the save lands. */
+	/** Opens `item` from `other`, after `prepare` there, edits it, then starts `act` and edits `other` before the save lands. */
 	async function actThenSwitch(
 		item: object,
 		act: (screen: Screen) => Promise<void> | void,
@@ -753,6 +753,7 @@ describe.each([
 		await save.requested;
 		await openPost(router, other.id, other.type);
 		await expect.element(title).toHaveValue("Other title");
+		await title.fill("Edited other title");
 		save.release();
 		await save.answered;
 
@@ -818,10 +819,21 @@ describe.each([
 		await expect.element(title).toHaveValue("Edited title");
 	}, 10_000);
 
-	for (const { action, button, expectOtherActionHeld, item, act, endpoint, landed, notice } of [
+	for (const {
+		action,
+		button,
+		landedButton,
+		expectOtherActionHeld,
+		item,
+		act,
+		endpoint,
+		landed,
+		notice,
+	} of [
 		{
 			action: "Publish",
 			button: /Publish now$/,
+			landedButton: /Unpublish (Post|Page)$/,
 			expectOtherActionHeld: async (screen: Screen) => {
 				await expect
 					.element(screen.getByRole("button", { name: "Schedule", exact: true }))
@@ -836,6 +848,7 @@ describe.each([
 		{
 			action: "Unpublish",
 			button: /Unpublish (Post|Page)$/,
+			landedButton: /Publish now$/,
 			expectOtherActionHeld: async (screen: Screen) => {
 				await changePublicationDate(screen);
 				const dialog = screen.getByRole("dialog", { name: "Change publication date" });
@@ -863,9 +876,8 @@ describe.each([
 				});
 			const { screen, title, writes } = await actThenSwitch(item, act);
 			await expect.element(screen.getByText(notice)).toBeVisible();
-			await expect.element(title).toHaveValue("Other title");
+			await expect.element(title).toHaveValue("Edited other title");
 
-			await title.fill("Edited other title");
 			screen.getByRole("button", { name: "Save", exact: true }).element().click();
 
 			await expect.poll(() => writes.length).toBe(3);
@@ -940,6 +952,7 @@ describe.each([
 			save.release();
 
 			await expect.element(title).toHaveValue("Edited title");
+			await expect.element(screen.getByRole("button", { name: landedButton })).toBeEnabled();
 			expect(writes).toHaveLength(2);
 		});
 	}
