@@ -81,7 +81,8 @@ export class CronExecutor {
 		const now = currentTime.toISOString();
 		let processed = 0;
 
-		// Claim overdue tasks atomically
+		// Recheck eligibility on the UPDATE target: PostgreSQL may wait on
+		// another claimant after the subquery has already selected its IDs.
 		const claimed = await sql<{
 			id: string;
 			plugin_id: string;
@@ -101,6 +102,9 @@ export class CronExecutor {
 				ORDER BY next_run_at ASC
 				LIMIT 10
 			)
+			AND status = 'idle'
+			AND next_run_at <= ${now}
+			AND enabled = 1
 			RETURNING id, plugin_id, task_name, schedule, is_oneshot, data, next_run_at
 		`.execute(this.db);
 

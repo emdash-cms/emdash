@@ -17,6 +17,8 @@ Import the narrowest entry point for the runtime doing the verification.
 | `@emdash-cms/registry-verification/fetch`    | Fetch a bounded HTTPS resource with redirect, timeout, size, and network-address controls. |
 | `@emdash-cms/registry-verification/records`  | Inspect profile and release records with a caller-supplied provenance verifier.            |
 
+The `@emdash-cms/registry-verification/repository` entry point exports `canonicalizeRepositoryUrl()` and `repositoryUrlsMatch(left, right)`. The comparison returns `false` for unsafe URLs and ignores owner/repository casing only for `https://github.com/<owner>/<repository>` URLs. Other paths remain case-sensitive. Canonicalization preserves path casing, including in signed package profiles.
+
 ## Release verification
 
 `verifyPackageReleaseRecords()` verifies the complete package relationship:
