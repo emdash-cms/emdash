@@ -206,8 +206,8 @@ export function listingImageUrl(
 			.map(recordScopedCacheEndpoint)
 			.find((endpoint) => endpoint !== undefined);
 		if (serviceEndpoint) {
-			const preset: RecordScopedImagePreset =
-				kind === "icon" ? "avatar" : kind === "banner" ? "banner" : "feed_fullsize";
+			// The page crops covers to 3:1; /img/banner/ URLs trigger generic ad-blocking rules.
+			const preset: RecordScopedImagePreset = kind === "icon" ? "avatar" : "feed_fullsize";
 			const result = recordScopedImageCacheUrl(
 				serviceEndpoint,
 				preset,
