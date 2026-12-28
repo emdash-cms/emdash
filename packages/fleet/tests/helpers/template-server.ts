@@ -3,9 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { LocalGitHost, localGit } from "../../src/conformance/local-repository-host.js";
-import { runHttpBackend } from "./git-http.js";
 
 const TARBALL_PATTERN = /^\/repos\/([^/]+\/[^/]+)\/tarball\/([0-9a-f]{40})$/;
 
@@ -13,8 +13,8 @@ export interface TemplateServer {
 	/** The Git host the template repositories are on, to commit to them and tag them. */
 	git: LocalGitHost;
 	/**
-	 * What a process needs in its environment so that giget and Git reach this
-	 * server where they would reach GitHub.
+	 * What a process needs in its environment so that giget reaches this server,
+	 * and Git the server's repositories, where they would reach GitHub.
 	 */
 	env: Record<string, string>;
 	/** The path of every request, in order. */
@@ -26,9 +26,11 @@ export interface TemplateServer {
 }
 
 /**
- * Stands in for github.com as giget and Git use it for a template: Git's
- * smart HTTP protocol for `git ls-remote`, and the tarball of one commit as
- * GitHub's API serves it. The repositories are bare Git repositories in `root`.
+ * Stands in for github.com as giget and Git use it for a template: the tarball
+ * of one commit as GitHub's API serves it, and the repositories themselves for
+ * `git ls-remote`. They are bare Git repositories in `root`, and Git reads
+ * them from disk: the tool gives Git plain HTTP only for a remote that is an
+ * `http` address, and a template's address is an `https` one.
  */
 export async function serveTemplates(
 	root: string,
@@ -63,16 +65,6 @@ export async function serveTemplates(
 			archive.stdout.pipe(response);
 			return;
 		}
-		if (url.pathname.startsWith("/git/")) {
-			runHttpBackend(
-				repositories,
-				request,
-				response,
-				url.pathname.slice("/git".length),
-				url.search,
-			);
-			return;
-		}
 		response.writeHead(404);
 		response.end();
 	});
@@ -82,7 +74,10 @@ export async function serveTemplates(
 	const origin = `http://127.0.0.1:${port}`;
 	const gitConfig = join(root, "gitconfig");
 	await mkdir(root, { recursive: true });
-	await writeFile(gitConfig, `[url "${origin}/git/"]\n\tinsteadOf = https://github.com/\n`);
+	await writeFile(
+		gitConfig,
+		`[url "${pathToFileURL(repositories).href}/"]\n\tinsteadOf = https://github.com/\n`,
+	);
 
 	return {
 		git,
