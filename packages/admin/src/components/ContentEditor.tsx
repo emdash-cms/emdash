@@ -734,6 +734,8 @@ export interface ContentEditorProps {
 	itemResetToken?: number;
 	/** Whether the latest item reset follows a discard, which replaces unsaved edits too. */
 	itemResetDiscards?: boolean;
+	/** Whether a publish or unpublish of this entry is running, also one started before the entry was reopened. */
+	isPublishRunning?: boolean;
 	/** Called without a payload in a room, where the room saves the edits first. */
 	onPublish?: (payload?: {
 		data: Record<string, unknown>;
@@ -907,6 +909,7 @@ export function ContentEditor({
 	onItemApplied,
 	itemResetToken = 0,
 	itemResetDiscards = false,
+	isPublishRunning,
 	onPublish,
 	onUnpublish,
 	onDiscardDraft,
@@ -1830,7 +1833,7 @@ export function ContentEditor({
 		const autosaveSent = !autosaveFailed && pendingAutosaveKeyRef.current === saveKey;
 		return autosaveSent || (saveInFlight && sentSaveKeyRef.current === saveKey);
 	}, [flushPendingAutosave, room, currentListSavers]);
-	const isContentOperationPending = Boolean(isSaving);
+	const isContentOperationPending = Boolean(isSaving || isPublishRunning);
 	// Fields that wait for the entry's content still hold the values the page loaded with.
 	const isContentSaveBlocked =
 		isContentOperationPending ||
@@ -2256,6 +2259,7 @@ export function ContentEditor({
 			!item?.id ||
 			hasUnsupportedPortableTextMarks ||
 			isPublishing ||
+			isPublishRunning ||
 			readOnly ||
 			isViewing ||
 			fieldsLoading
@@ -2337,6 +2341,7 @@ export function ContentEditor({
 		referenceState,
 		hasUnsupportedPortableTextMarks,
 		isPublishing,
+		isPublishRunning,
 		readOnly,
 		isViewing,
 		fieldsLoading,
@@ -2923,7 +2928,9 @@ export function ContentEditor({
 		hasPendingChanges,
 		scheduledAt: item?.scheduledAt,
 	});
-	const publishingPending = Boolean(isPublishing || isScheduling || isUnscheduling);
+	const publishingPending = Boolean(
+		isPublishing || isPublishRunning || isScheduling || isUnscheduling,
+	);
 	const [scheduleDialogOpen, setScheduleDialogOpen] = React.useState(false);
 	const scheduleEntryKey = `${item?.id ?? "new"}:${item?.locale ?? entryLocale ?? ""}`;
 	const handleOpenSchedule = React.useCallback(() => setScheduleDialogOpen(true), []);

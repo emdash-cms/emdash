@@ -818,9 +818,10 @@ describe.each([
 		await expect.element(title).toHaveValue("Edited title");
 	}, 10_000);
 
-	for (const { action, item, act, endpoint, landed, notice } of [
+	for (const { action, button, item, act, endpoint, landed, notice } of [
 		{
 			action: "Publish",
+			button: /Publish now$/,
 			item: CREATED,
 			act: publishNow,
 			endpoint: "publish",
@@ -829,6 +830,7 @@ describe.each([
 		},
 		{
 			action: "Unpublish",
+			button: /Unpublish (Post|Page)$/,
 			item: PUBLISHED,
 			act: unpublish,
 			endpoint: "unpublish",
@@ -900,11 +902,12 @@ describe.each([
 			]);
 		});
 
-		it(`sends edits made after coming back to an entry whose ${action} still runs`, async () => {
+		it(`keeps ${action} from starting again on an entry reopened while it still runs`, async () => {
+			const saved = { ...landed, data: { title: "Edited title" } };
 			mockFetch
 				.on("GET", ENTRY_PATH, { data: { item, _rev: "rev-1" } })
 				.on("POST", `${ENTRY_PATH}/${endpoint}?locale=en`, {
-					data: { item: landed, _rev: "rev-3" },
+					data: { item: saved, _rev: "rev-3" },
 				});
 			const { router, screen, title } = await renderEditor((start) => openPost(start, CREATED.id));
 			const writes = recordEntryWrites();
@@ -916,16 +919,13 @@ describe.each([
 			await expect.element(title).toHaveValue("Other title");
 			await openPost(router, CREATED.id);
 			await expect.element(title).toHaveValue("Unsaved title");
+			await expect.element(screen.getByRole("button", { name: button })).toBeDisabled();
 
-			await title.fill("Edited again");
-			await act(screen);
+			mockFetch.on("GET", ENTRY_PATH, { data: { item: saved, _rev: "rev-3" } });
 			save.release();
 
-			await expect.poll(() => writes.length).toBe(4);
-			expect(writes.slice(2)).toMatchObject([
-				{ method: "PUT", body: { data: { title: "Edited again" }, _rev: "rev-3" } },
-				{ method: "POST", path: `${ENTRY_PATH}/${endpoint}?locale=en`, body: { _rev: "rev-2" } },
-			]);
+			await expect.element(title).toHaveValue("Edited title");
+			expect(writes).toHaveLength(2);
 		});
 	}
 

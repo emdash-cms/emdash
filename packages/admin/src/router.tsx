@@ -1609,6 +1609,8 @@ function ContentEditPage() {
 		[id, t],
 	);
 	const publishRequestsRef = React.useRef(new Map<string, Promise<void>>());
+	/** The entries with a publish or unpublish request still running. */
+	const [publishingEntries, setPublishingEntries] = React.useState<ReadonlySet<string>>(new Set());
 
 	const handleFieldFocused = React.useCallback(() => {
 		const { field: _, ...preservedSearch } = searchParams;
@@ -2225,7 +2227,14 @@ function ContentEditPage() {
 					}),
 				{ explicitSave: true },
 			),
-		[activeLocale, id, rawItem?.locale, serializeEditorSave, updateMutation.mutateAsync],
+		[
+			activeLocale,
+			collection,
+			id,
+			rawItem?.locale,
+			serializeEditorSave,
+			updateMutation.mutateAsync,
+		],
 	);
 
 	const handleAutosave = React.useCallback(
@@ -2251,7 +2260,14 @@ function ContentEditPage() {
 			void saved.catch(() => undefined);
 			return saved;
 		},
-		[activeLocale, autosaveMutation.mutateAsync, id, rawItem?.locale, serializeEditorSave],
+		[
+			activeLocale,
+			autosaveMutation.mutateAsync,
+			collection,
+			id,
+			rawItem?.locale,
+			serializeEditorSave,
+		],
 	);
 	const saveOutsideValues = React.useCallback(
 		async (
@@ -2319,7 +2335,7 @@ function ContentEditPage() {
 				changes: { authorId },
 			});
 		},
-		[activeLocale, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
+		[activeLocale, collection, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
 	);
 	const handlePublishedAtChange = React.useCallback(
 		async (
@@ -2386,7 +2402,7 @@ function ContentEditPage() {
 			});
 			return undefined;
 		},
-		[activeLocale, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
+		[activeLocale, collection, id, rawItem?.locale, saveOutsideValues, updateMutation.mutate],
 	);
 
 	const handlePublish = React.useCallback(
@@ -2397,11 +2413,9 @@ function ContentEditPage() {
 			references?: Record<string, string[]>;
 		}) => {
 			const running = publishRequestsRef.current.get(id);
-			if (running && !payload) return running;
+			if (running) return running;
 
 			const request = (async () => {
-				// Edits made since reopening the entry aren't in the running request.
-				if (running) await running.catch(() => undefined);
 				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
 					await publishMutation.mutateAsync({
@@ -2432,10 +2446,12 @@ function ContentEditPage() {
 				});
 			})();
 			publishRequestsRef.current.set(id, request);
+			setPublishingEntries((entries) => new Set(entries).add(id));
 			void request
 				.catch(() => undefined)
 				.finally(() => {
-					if (publishRequestsRef.current.get(id) === request) publishRequestsRef.current.delete(id);
+					publishRequestsRef.current.delete(id);
+					setPublishingEntries((entries) => new Set([...entries].filter((entry) => entry !== id)));
 				});
 			return request;
 		},
@@ -2459,11 +2475,9 @@ function ContentEditPage() {
 			bylines?: BylineCreditInput[];
 		}) => {
 			const running = unpublishRequestsRef.current.get(id);
-			if (running && !payload) return running;
+			if (running) return running;
 
 			const request = (async () => {
-				// Edits made since reopening the entry aren't in the running request.
-				if (running) await running.catch(() => undefined);
 				if (roomRef.current) {
 					await prepareRoomOperation().catch(failWithToast(t`Failed to unpublish`));
 					await unpublishMutation.mutateAsync({
@@ -2493,11 +2507,12 @@ function ContentEditPage() {
 				});
 			})();
 			unpublishRequestsRef.current.set(id, request);
+			setPublishingEntries((entries) => new Set(entries).add(id));
 			void request
 				.catch(() => undefined)
 				.finally(() => {
-					if (unpublishRequestsRef.current.get(id) === request)
-						unpublishRequestsRef.current.delete(id);
+					unpublishRequestsRef.current.delete(id);
+					setPublishingEntries((entries) => new Set([...entries].filter((entry) => entry !== id)));
 				});
 			return request;
 		},
@@ -2786,6 +2801,7 @@ function ContentEditPage() {
 			hasAutosaveError={autosaveMutation.isError && autosaveMutation.variables?.targetId === id}
 			hasSaveConflict={conflictedEntryId === id}
 			saveError={editorSaveError?.entryId === id ? editorSaveError : undefined}
+			isPublishRunning={publishingEntries.has(id)}
 			onPublish={canPublish ? handlePublish : undefined}
 			onUnpublish={canPublish ? handleUnpublish : undefined}
 			onDiscardDraft={handleDiscardDraft}
