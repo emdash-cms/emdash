@@ -647,13 +647,25 @@ function PluginCard({
 										</p>
 									</div>
 									{plugin.mcpToolsConsentRequired ? (
-										<Button
-											onClick={() => mcpMutation.mutate(true)}
-											disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
-											loading={mcpMutation.isPending}
-										>
-											{t`Approve updated tools`}
-										</Button>
+										<div className="flex flex-wrap gap-2">
+											<Button
+												data-testid="approve-plugin-mcp-tools"
+												onClick={() => mcpMutation.mutate(true)}
+												disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
+												loading={mcpMutation.isPending && mcpMutation.variables === true}
+											>
+												{t`Approve updated tools`}
+											</Button>
+											<Button
+												data-testid="disable-plugin-mcp-tools"
+												variant="secondary"
+												onClick={() => mcpMutation.mutate(false)}
+												disabled={!canManage || mcpMutation.isPending}
+												loading={mcpMutation.isPending && mcpMutation.variables === false}
+											>
+												{t`Turn off agent access`}
+											</Button>
+										</div>
 									) : (
 										<Switch
 											checked={plugin.mcpToolsEnabled ?? false}

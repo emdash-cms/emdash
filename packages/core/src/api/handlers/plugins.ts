@@ -40,7 +40,7 @@ export interface PluginInfo {
 	/** URL to the plugin icon on the marketplace */
 	iconUrl?: string;
 	mcpToolsEnabled: boolean;
-	/** True when previously approved tools changed and agent access needs approval again. */
+	/** True when previously approved tools changed and agent access needs approval again. Only meaningful when mcpTools is nonempty. */
 	mcpToolsConsentRequired?: boolean;
 	mcpTools: Array<{
 		name: string;

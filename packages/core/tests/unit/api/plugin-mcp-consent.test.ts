@@ -140,6 +140,43 @@ describeEachDialect("plugin MCP consent", (dialect) => {
 		});
 	});
 
+	it("keeps declined tools disabled after a changed tool is restored", async () => {
+		const originalDescription = plugin.mcp!.tools.call.description;
+		const enable = await putMcp(context("PUT", JSON.stringify({ enabled: true })));
+		expect(enable.status).toBe(200);
+		expect(await runtime.getEnabledPluginMcpTools()).toHaveLength(1);
+
+		plugin.mcp!.tools.call.description = "Changed";
+		expect(await runtime.getEnabledPluginMcpTools()).toHaveLength(0);
+		expect(await listInfo()).toMatchObject({
+			mcpToolsEnabled: true,
+			mcpToolsConsentRequired: true,
+		});
+		expect(await getInfo()).toMatchObject({
+			mcpToolsEnabled: true,
+			mcpToolsConsentRequired: true,
+		});
+
+		const decline = await putMcp(context("PUT", JSON.stringify({ enabled: false })));
+		expect(decline.status).toBe(200);
+		expect(await runtime.getEnabledPluginMcpTools()).toHaveLength(0);
+		expect(await listInfo()).toMatchObject({
+			mcpToolsEnabled: false,
+			mcpToolsConsentRequired: false,
+		});
+		expect(await getInfo()).toMatchObject({
+			mcpToolsEnabled: false,
+			mcpToolsConsentRequired: false,
+		});
+
+		plugin.mcp!.tools.call.description = originalDescription;
+		expect(await runtime.getEnabledPluginMcpTools()).toHaveLength(0);
+		expect(await new PluginStateRepository(ctx.db).get(plugin.id)).toMatchObject({
+			mcpToolsEnabled: false,
+			mcpToolsConsent: null,
+		});
+	});
+
 	it("does not require consent when disabled, including with no state", async () => {
 		expect(await listInfo()).toMatchObject({
 			mcpToolsEnabled: false,
