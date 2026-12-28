@@ -342,6 +342,7 @@ export function PasskeyRegistration({
 				setState({ status: "loading", message: t`Waiting for passkey...` });
 
 				// Convert options to the format expected by the browser
+				const hints = selectedPreference ? [selectedPreference] : options.hints;
 				const publicKeyOptions: PublicKeyCredentialCreationOptionsWithHints = {
 					challenge: base64urlToBuffer(options.challenge),
 					rp: options.rp,
@@ -359,7 +360,7 @@ export function PasskeyRegistration({
 						id: base64urlToBuffer(cred.id),
 						transports: cred.transports,
 					})),
-					hints: selectedPreference ? [selectedPreference] : options.hints,
+					...(hints && { hints }),
 				};
 
 				const rawCredential = await navigator.credentials.create({
