@@ -1,6 +1,7 @@
 import { sql, type Insertable, type Kysely, type Selectable } from "kysely";
 import { B32_CHARACTERS, decodeTime, encodeTime, monotonicFactory, ULID_REGEX } from "ulidx";
 
+import { keepKnownFields } from "../../content/known-fields.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { ContentDatetimeNormalizer, type DatetimeContextCache } from "../content-datetime.js";
 import type { Database, RevisionTable } from "../types.js";
@@ -107,15 +108,26 @@ export class RevisionRepository {
 		this.datetimes = new ContentDatetimeNormalizer(db, datetimeContexts);
 	}
 
+	private async dataForStorage(input: CreateRevisionInput): Promise<Record<string, unknown>> {
+		if (input.kind === "recovery") return input.data;
+		if (!input.liveData) return this.datetimes.normalizeData(input.collection, input.data);
+
+		const { data, writableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
+			input.collection,
+			{ ...input.liveData, ...input.data },
+		);
+		// Only restore clears fields left empty at save time. Draft reads inherit missing keys.
+		const empty = [...writableFieldSlugs].filter((slug) => !Object.hasOwn(data, slug));
+		if (empty.length) data._emptyFields = empty;
+		return keepKnownFields(data, writableFieldSlugs);
+	}
+
 	/**
 	 * Create a new revision
 	 */
 	async create(input: CreateRevisionInput): Promise<Revision> {
 		const id = createRevisionId();
-		const data =
-			input.kind === "recovery"
-				? input.data
-				: await this.datetimes.revisionForStorage(input.collection, input.data, input.liveData);
+		const data = await this.dataForStorage(input);
 
 		const row: Insertable<RevisionTable> = {
 			id,
@@ -143,11 +155,7 @@ export class RevisionRepository {
 	 * Write a revision under a given id unless one with that id already exists.
 	 */
 	async createIfMissing(input: CreateRevisionInput & { id: string }): Promise<void> {
-		const data = await this.datetimes.revisionForStorage(
-			input.collection,
-			input.data,
-			input.liveData,
-		);
+		const data = await this.dataForStorage(input);
 		await this.db
 			.insertInto("revisions")
 			.values({
@@ -199,16 +207,32 @@ export class RevisionRepository {
 		if (!row) return null;
 		const revision =
 			options.forRestore && row.kind !== "recovery"
-				? this.rowToRevision(
-						row,
-						await this.datetimes.revisionForRestore(row.collection, JSON.parse(row.data)),
-					)
+				? this.rowToRevision(row, await this.dataForRestore(row.collection, JSON.parse(row.data)))
 				: await this.normalizeRow(row);
 		return {
 			...revision,
 			kind: parseRevisionKind(row.kind),
 			editedBy: parseEditedBy(row.edited_by),
 		};
+	}
+
+	private async dataForRestore(collection: string, snapshot: Record<string, unknown>) {
+		const { data, writableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
+			collection,
+			snapshot,
+		);
+		if (Array.isArray(data._emptyFields)) {
+			for (const slug of data._emptyFields) {
+				if (
+					typeof slug === "string" &&
+					writableFieldSlugs.has(slug) &&
+					!Object.hasOwn(data, slug)
+				) {
+					data[slug] = null;
+				}
+			}
+		}
+		return data;
 	}
 
 	private findRow(id: string) {

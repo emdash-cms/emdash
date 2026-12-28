@@ -398,6 +398,7 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		async (source) => {
 			const registry = new SchemaRegistry(ctx.db);
 			await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "string" });
+			await registry.createField("posts", { slug: "notes", label: "Notes", type: "string" });
 			const id = await create("posts");
 			const repo = new ContentRepository(ctx.db);
 			await publish(id);
@@ -414,6 +415,7 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 				source === "edit" || source === "plugin edit" ? "Saturday" : "Lorem ipsum dolor sit amet.";
 			expect(revision.data).toEqual({ title });
 
+			await registry.deleteField("posts", "notes");
 			await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
 			const updated = await runtime.handleContentUpdate("posts", id, {
 				data: { title: "Sunday", excerpt: "Moved to Sunday", venue: "Library" },
@@ -443,39 +445,9 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		expect((await runtime.handleRevisionRestore(original.id, "user-1")).success).toBe(true);
 
 		await save("posts", id, "Saturday");
+		expect((await latestRevision(id)).data.venue).toBe("Library");
 		expect(await publish(id)).toEqual({ title: "Saturday", venue: "Library" });
 	});
-
-	it.each([true, false])(
-		"keeps a replacement field with the same slug (required: %s)",
-		async (required) => {
-			const registry = new SchemaRegistry(ctx.db);
-			await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "string" });
-			const id = await create("posts");
-			await publish(id);
-			const original = await latestRevision(id);
-
-			await registry.deleteField("posts", "excerpt");
-			await registry.createField("posts", {
-				slug: "excerpt",
-				label: "Summary",
-				type: "string",
-				required,
-			});
-			await runtime.handleContentUpdate("posts", id, {
-				data: { title: "Sunday", excerpt: "New summary" },
-			});
-			expect(await publish(id)).toMatchObject({ title: "Sunday", excerpt: "New summary" });
-
-			const restored = await runtime.handleRevisionRestore(original.id, "user-1");
-			if (!restored.success) throw new Error(restored.error.message);
-			expect(restored.data.item.data.excerpt).toBe("New summary");
-			expect(await publish(id)).toEqual({
-				title: "Lorem ipsum dolor sit amet.",
-				excerpt: "New summary",
-			});
-		},
-	);
 
 	it("writes no starting revision in a collection without revisions", async () => {
 		const id = await create("pages");

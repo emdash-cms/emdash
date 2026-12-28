@@ -27,7 +27,7 @@ interface DatetimeContext {
 	fields: DatetimeFieldDescriptor[];
 	urlFields: UrlFieldDescriptor[];
 	mediaFields: MediaFieldDescriptor[];
-	writableFieldIds: ReadonlyMap<string, string>;
+	writableFieldSlugs: ReadonlySet<string>;
 }
 
 function repeaterSubFieldsOfType(validation: string | null, type: FieldType): string[] {
@@ -88,7 +88,7 @@ export class ContentDatetimeNormalizer {
 			this.db
 				.selectFrom("_emdash_fields as field")
 				.innerJoin("_emdash_collections as collection", "collection.id", "field.collection_id")
-				.select(["field.id", "field.slug", "field.type", "field.validation"])
+				.select(["field.slug", "field.type", "field.validation"])
 				.where("collection.slug", "=", collection)
 				.execute(),
 			this.db
@@ -128,14 +128,14 @@ export class ContentDatetimeNormalizer {
 				if (mediaSubFields.length > 0) mediaFields.push({ slug: row.slug, mediaSubFields });
 			}
 		}
-		const writableFieldIds = new Map(
-			rows.filter((field) => !isStoragelessFieldRow(field)).map((field) => [field.slug, field.id]),
+		const writableFieldSlugs = new Set(
+			rows.filter((field) => !isStoragelessFieldRow(field)).map((field) => field.slug),
 		);
-		return { timezone, fields, urlFields, mediaFields, writableFieldIds };
+		return { timezone, fields, urlFields, mediaFields, writableFieldSlugs };
 	}
 
 	async writableFieldSlugs(collection: string): Promise<ReadonlySet<string>> {
-		return new Set((await this.context(collection)).writableFieldIds.keys());
+		return (await this.context(collection)).writableFieldSlugs;
 	}
 
 	/**
@@ -159,8 +159,15 @@ export class ContentDatetimeNormalizer {
 		collection: string,
 		data: Record<string, unknown>,
 	): Promise<Record<string, unknown>> {
-		const [normalized] = await this.normalizeDataMany(collection, [data]);
-		return normalized ?? data;
+		return (await this.normalizeDataWithFields(collection, data)).data;
+	}
+
+	async normalizeDataWithFields(collection: string, data: Record<string, unknown>) {
+		const context = await this.context(collection);
+		return {
+			data: this.normalizeWithContext(context, [data])[0] ?? data,
+			writableFieldSlugs: context.writableFieldSlugs,
+		};
 	}
 
 	async normalizeDataMany(
@@ -168,41 +175,6 @@ export class ContentDatetimeNormalizer {
 		items: readonly Record<string, unknown>[],
 	): Promise<Record<string, unknown>[]> {
 		return this.normalizeWithContext(await this.context(collection), items);
-	}
-
-	/** A missing field in a partial draft inherits its live value. */
-	async revisionForStorage(
-		collection: string,
-		data: Record<string, unknown>,
-		liveData?: Record<string, unknown>,
-	): Promise<Record<string, unknown>> {
-		if (!liveData) return this.normalizeData(collection, data);
-		const context = await this.context(collection);
-		const snapshot = { ...data };
-		// Keep implicit nulls out of draft overlays. A field recreated under the same slug
-		// has a new ID, so restoring the original empty field won't clear its replacement.
-		const emptyFields: Record<string, null> = {};
-		for (const [slug, id] of context.writableFieldIds) {
-			if (Object.hasOwn(snapshot, slug)) continue;
-			if (Object.hasOwn(liveData, slug)) snapshot[slug] = liveData[slug];
-			else emptyFields[id] = null;
-		}
-		if (Object.keys(emptyFields).length > 0) snapshot._emptyFields = emptyFields;
-		return this.normalizeWithContext(context, [snapshot])[0] ?? snapshot;
-	}
-
-	async revisionForRestore(
-		collection: string,
-		data: Record<string, unknown>,
-	): Promise<Record<string, unknown>> {
-		const context = await this.context(collection);
-		const emptyFields = data._emptyFields;
-		if (isRecord(emptyFields)) {
-			for (const [slug, id] of context.writableFieldIds) {
-				if (emptyFields[id] === null && !Object.hasOwn(data, slug)) data[slug] = null;
-			}
-		}
-		return this.normalizeWithContext(context, [data])[0] ?? data;
 	}
 
 	private normalizeWithContext(
