@@ -5162,7 +5162,7 @@ export class EmDashRuntime {
 					const revision = await revisionRepo.create({
 						collection,
 						entryId: resolvedId,
-						data: mergedData,
+						data: await repo.revisionSnapshot(existing, mergedData),
 						authorId: actor?.id,
 						kind: credit.kind,
 						editedBy: credit.editedBy,

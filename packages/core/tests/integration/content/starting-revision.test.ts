@@ -381,6 +381,45 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		]);
 	});
 
+	it.each(["initial publish", "edit", "plugin edit"])(
+		"restores fields left empty at %s and keeps fields added later",
+		async (source) => {
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "string" });
+			const id = await create("posts");
+			const repo = new ContentRepository(ctx.db);
+			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
+			if (source === "edit") await save("posts", id, "Saturday");
+			if (source === "plugin edit") {
+				await repo.updateDraftAware("posts", id, { data: { title: "Saturday" } });
+			}
+			const revision = await new RevisionRepository(ctx.db).findLatest("posts", id);
+			if (!revision) throw new Error("Missing revision");
+
+			await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
+			const updated = await runtime.handleContentUpdate("posts", id, {
+				data: { title: "Sunday", excerpt: "Moved to Sunday", venue: "Library" },
+			});
+			expect(updated.success).toBe(true);
+			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
+
+			const restored = await runtime.handleRevisionRestore(revision.id, "user-1");
+			if (!restored.success) throw new Error(restored.error.message);
+			expect(restored.data.item.data).toMatchObject({
+				title: revision.data.title,
+				excerpt: null,
+				venue: "Library",
+			});
+			expect((await repo.findById("posts", id))?.data.excerpt).toBe("Moved to Sunday");
+
+			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
+			expect((await repo.findById("posts", id))?.data).toEqual({
+				title: revision.data.title,
+				venue: "Library",
+			});
+		},
+	);
+
 	it("writes no starting revision in a collection without revisions", async () => {
 		const id = await create("pages");
 		await save("pages", id, "Duis aute irure dolor in reprehenderit.");

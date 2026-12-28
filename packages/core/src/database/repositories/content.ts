@@ -1535,7 +1535,7 @@ export class ContentRepository {
 			const revision = await revisionRepo.create({
 				collection: type,
 				entryId: id,
-				data: mergedData,
+				data: await this.revisionSnapshot(existing, mergedData),
 				...(input.revisionAuthorId ? { authorId: input.revisionAuthorId } : {}),
 			});
 
@@ -1563,6 +1563,19 @@ export class ContentRepository {
 
 		if (!existing) throw new Error("Content not found");
 		throw new ContentMutationConflictError();
+	}
+
+	// A missing key inherits the live value on restore. Record which fields were empty
+	// when this revision was saved, leaving fields added later absent.
+	async revisionSnapshot(
+		existing: ContentItem,
+		data: Record<string, unknown> = existing.data,
+	): Promise<Record<string, unknown>> {
+		const snapshot = { ...data };
+		for (const slug of await this.datetimes.writableFieldSlugs(existing.type)) {
+			if (!Object.hasOwn(snapshot, slug)) snapshot[slug] = existing.data[slug] ?? null;
+		}
+		return snapshot;
 	}
 
 	/**
@@ -1594,7 +1607,7 @@ export class ContentRepository {
 			id,
 			collection: type,
 			entryId: existing.id,
-			data: { ...existing.data, ...(await extraData?.()) },
+			data: { ...(await this.revisionSnapshot(existing)), ...(await extraData?.()) },
 			authorId: existing.authorId ?? undefined,
 		});
 		return id;
@@ -2843,7 +2856,7 @@ export class ContentRepository {
 				const revision = await revisionRepo.create({
 					collection: type,
 					entryId: id,
-					data: existing.data,
+					data: await this.revisionSnapshot(existing),
 				});
 				revisionToPublish = revision.id;
 				provisionalRevisionId = revision.id;
@@ -2883,7 +2896,12 @@ export class ContentRepository {
 			for (const [key, value] of Object.entries(revisionData)) {
 				if (SYSTEM_COLUMNS.has(key) || key.startsWith("_")) continue;
 				validateIdentifier(key, "content field name");
-				assignments.push(sql`${sql.ref(key)} = ${serializeValue(value)}`);
+				// Empty fields in a snapshot must not consume D1's bind parameters.
+				assignments.push(
+					value === null
+						? sql`${sql.ref(key)} = NULL`
+						: sql`${sql.ref(key)} = ${serializeValue(value)}`,
+				);
 			}
 			assignments.push(
 				sql`live_revision_id = ${revisionToPublish}`,
