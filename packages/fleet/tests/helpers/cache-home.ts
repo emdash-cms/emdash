@@ -1,15 +1,21 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
 
-import { privateDirectory } from "./private-directory.js";
+import { privateDirectory, sharedDirectory } from "./private-directory.js";
 
 /**
- * Gives the tests a cache directory of their own. Where the temporary
- * directory is one that other users can write, as on Linux, the runs' files
- * go to the cache directory, which would be the developer's own.
+ * Gives the tests a cache directory of their own, and a temporary directory
+ * that other users can write, as on Linux. There the runs' files go to the
+ * cache directory. macOS's own temporary directory is private, so a test that
+ * only works with a private one would fail in CI alone.
  */
 export default function setup(): () => void {
 	const root = privateDirectory();
+	const temporary = sharedDirectory();
 	process.env.XDG_CACHE_HOME = join(root, "cache");
-	return () => rmSync(root, { recursive: true, force: true });
+	process.env.TMPDIR = temporary;
+	return () => {
+		rmSync(root, { recursive: true, force: true });
+		rmSync(temporary, { recursive: true, force: true });
+	};
 }
