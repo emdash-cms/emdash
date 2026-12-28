@@ -2,7 +2,7 @@ import { relative } from "node:path";
 
 import { createMagicLinkUrl } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
-import type { Database, Storage } from "emdash";
+import type { Database } from "emdash";
 import { generateEncryptionKey, parseEncryptionKeys } from "emdash/internal/config/secrets";
 import { resolveSeed } from "emdash/internal/seed/resolve";
 import { runSetup } from "emdash/internal/setup";
@@ -230,26 +230,6 @@ async function chosenAdmin(db: Kysely<Database>, spec: SiteSpec, email: string) 
 /** Whether setup still has work: it isn't complete, or it ended before the Admin existed. */
 function needsSetup(state: SiteDatabaseState | undefined): boolean {
 	return !state?.setupComplete || state.users.length === 0;
-}
-
-/** Passes uploads through and keeps what each failed one threw, which the seed doesn't report. */
-function recordUploadFailures(storage: Storage, failures: unknown[]): Storage {
-	return new Proxy(storage, {
-		get(target, property) {
-			const value: unknown = Reflect.get(target, property, target);
-			if (property !== "upload" || typeof value !== "function") {
-				return typeof value === "function" ? value.bind(target) : value;
-			}
-			return async (...args: unknown[]) => {
-				try {
-					return await Reflect.apply(value, target, args);
-				} catch (error) {
-					failures.push(error);
-					throw error;
-				}
-			};
-		},
-	});
 }
 
 interface HealthTarget {
@@ -634,12 +614,11 @@ export async function deploySite(
 			requireOwnership(spec, { ...state, marker: await readMarker(db) });
 			const seed = resolveSeed(build.projectDir);
 			const title = setup.title ?? seed.seed.settings?.title ?? spec.key;
-			const failedUploads: unknown[] = [];
 			const outcome = await runSetup(db, {
 				site: {
 					seed: seed.seed,
 					mediaBasePath: "mediaBasePath" in seed ? seed.mediaBasePath : undefined,
-					storage: recordUploadFailures(await provider.connectMediaStorage(spec), failedUploads),
+					storage: await provider.connectMediaStorage(spec),
 					siteUrl: new URL(site.url).origin,
 					title,
 					tagline: setup.tagline,
@@ -659,21 +638,6 @@ export async function deploySite(
 			}
 			if (outcome.status === "complete") admin = outcome.admin;
 			else admin = adminOf(await readSiteDatabase(db), adminEmail);
-			const missingMedia =
-				failedUploads.length === 0
-					? ""
-					: `${failedUploads.length} of the seed's media files weren't uploaded, and setup doesn't apply the seed again: add them in the admin`;
-			const refused = failedUploads.find(
-				(failure): failure is FleetProviderError =>
-					failure instanceof FleetProviderError && failure.code === "RATE_LIMITED",
-			);
-			if (refused) {
-				throw new FleetProviderError(
-					"RATE_LIMITED",
-					`${refused.message} Setup is complete, but ${missingMedia}.`,
-					{ retryAfterSeconds: refused.retryAfterSeconds },
-				);
-			}
 			const seeded =
 				seed.source === "default" ? "the default seed" : `the seed from ${seed.source}`;
 			record(
@@ -681,7 +645,7 @@ export async function deploySite(
 				"done",
 				adminOnly
 					? `created the Admin ${adminEmail}, which the earlier setup didn't reach`
-					: `marked for ${fleet.name}, applied ${seeded}, title "${title}", Admin ${adminEmail}, setup complete${missingMedia ? `; ${missingMedia} (${redact(errorMessage(failedUploads[0]))})` : ""}`,
+					: `marked for ${fleet.name}, applied ${seeded}, title "${title}", Admin ${adminEmail}, setup complete`,
 			);
 		}
 	}
