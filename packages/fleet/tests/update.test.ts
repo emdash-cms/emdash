@@ -1490,6 +1490,25 @@ describe("update: a host without pull requests", () => {
 
 		expect(done.sites[0]?.status).toBe("done");
 	});
+
+	it("doesn't wait for an update that neither the site's health nor the host can show", async () => {
+		const test = testFleet(root, { harbour: {} }, { pullRequests: false });
+		await test.git.createRepository("agency/harbour", withOlderCloudflare("1.6.0"));
+		await registry.set({ packages: ["emdash", "@emdash-cms/cloudflare"] });
+		test.running.set("harbour", "1.6.0");
+		let looks = 0;
+
+		const result = await run(test, {}, () => {
+			looks += 1;
+		});
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(statuses(result.sites[0])).toMatchObject({ push: "done", "pull-request": "skipped" });
+		expect(looks).toBe(0);
+		expect(detail(result.sites[0], "wait")).toContain(
+			"it doesn't change `emdash` itself: run update again after the merge",
+		);
+	});
 });
 
 describe("update: the code of a site's repository", () => {
