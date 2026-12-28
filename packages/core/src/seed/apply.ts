@@ -243,6 +243,22 @@ export async function applyExplicitSeed(
 	return result;
 }
 
+/**
+ * `applySeed`, except that a `$media` file that was read or downloaded and then
+ * can't be stored throws the error, before the content that uses the file is
+ * written. `applySeed` skips such a reference.
+ */
+export async function applySeedThrowingMediaStoreErrors(
+	db: Kysely<Database>,
+	seed: SeedFile,
+	options: SeedApplyOptions,
+): Promise<SeedApplyResult> {
+	const { result } = await coalesceObjectCacheWrites(() =>
+		applySeedWrites(db, seed, options, null, undefined, true),
+	);
+	return result;
+}
+
 /** Per-call limits for `applySeedWithinBudget`. A limit that is left out is not checked. */
 export interface SeedApplyBudget {
 	queries?: number;
@@ -322,6 +338,7 @@ async function applySeedWrites(
 	options: SeedApplyOptions,
 	budget: SeedBudget | null,
 	beforeWrites?: () => Promise<void>,
+	throwMediaStoreErrors = false,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
 	const validation = validateSeed(seed, { validateContent: false });
@@ -464,6 +481,7 @@ async function applySeedWrites(
 		mediaFiles: options.mediaFiles,
 		mediaCache: new Map(),
 		budget,
+		throwStoreErrors: throwMediaStoreErrors,
 	};
 
 	// Apply order (critical for foreign keys and references):
@@ -2396,6 +2414,8 @@ interface MediaContext {
 	mediaFiles?: Record<string, string>;
 	mediaCache: Map<string, MediaValue>;
 	budget: SeedBudget | null;
+	/** Throw what fails once a file is read or downloaded, where the default skips the reference. */
+	throwStoreErrors: boolean;
 }
 
 /**
@@ -2616,6 +2636,7 @@ async function resolveMedia(
 		return null;
 	}
 
+	let storing = false;
 	try {
 		let body: Uint8Array;
 		let contentType: string;
@@ -2670,6 +2691,7 @@ async function resolveMedia(
 			body = new Uint8Array(await response.arrayBuffer());
 			sourceFilename = generateFilename(source, ext);
 		}
+		storing = true;
 
 		// Deduplicate by content hash so re-running a seed does not mint a
 		// fresh media row for a file that already exists in the library.
@@ -2752,6 +2774,7 @@ async function resolveMedia(
 		console.log(`  ✅ Uploaded: ${finalFilename}`);
 		return mediaValue;
 	} catch (error) {
+		if (storing && ctx.throwStoreErrors) throw error;
 		console.warn(
 			`  ⚠️ Error processing $media ${source}:`,
 			error instanceof Error ? error.message : error,
