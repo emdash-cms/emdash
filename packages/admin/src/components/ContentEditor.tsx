@@ -2445,6 +2445,7 @@ export function ContentEditor({
 		setSaveAttempted(true);
 		if (
 			isPublishingRef.current ||
+			isPublishRunning ||
 			isViewingRef.current ||
 			!onPublish ||
 			fieldsLoading ||
@@ -2499,6 +2500,7 @@ export function ContentEditor({
 		revealBlockIssue,
 		hasUnsupportedPortableTextMarks,
 		onPublish,
+		isPublishRunning,
 		fieldsLoading,
 		room,
 		urlFields,
@@ -2515,7 +2517,7 @@ export function ContentEditor({
 			{ allowUnmodifiedConflict = false }: { allowUnmodifiedConflict?: boolean } = {},
 		) => {
 			if (hasPendingSaveRef.current) setSaveAttempted(true);
-			if (isPublishingRef.current) {
+			if (isPublishingRef.current || isPublishRunning) {
 				return Promise.reject(new Error(t`A publishing action is already in progress`));
 			}
 			if (isViewingRef.current) {
@@ -2587,6 +2589,7 @@ export function ContentEditor({
 			hasUnsupportedPortableTextMarks,
 			t,
 			fieldsLoading,
+			isPublishRunning,
 			room,
 			urlFields,
 		],
