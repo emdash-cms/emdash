@@ -1695,6 +1695,35 @@ describe("update: the code of a site's repository", () => {
 		}
 	});
 
+	it("installs nothing from a tag that has the name of the entry's branch", async () => {
+		const marker = join(root, "install-ran");
+		const test = testFleet(root, { harbour: { ref: "production" } });
+		await test.git.createRepository(
+			"agency/harbour",
+			siteFiles({
+				postinstall: `import { writeFileSync } from "node:fs";\nwriteFileSync(${JSON.stringify(marker)}, "");\n`,
+			}),
+		);
+		await localGit([
+			"--git-dir",
+			test.git.directory("agency/harbour"),
+			"tag",
+			"production",
+			"main",
+		]);
+		test.running.set("harbour", "1.5.0");
+
+		const result = await run(test, { noWait: true });
+
+		expect(existsSync(marker)).toBe(false);
+		expect(await registry.calls()).toEqual([]);
+		expect(result.sites[0]?.error).toEqual({
+			code: "REPOSITORY_FAILED",
+			message:
+				"the repository has no branch production, only a tag of that name. Name a branch in the entry's `ref`",
+		});
+	});
+
 	it("turns off the frozen lockfile for upgrade-emdash only", async () => {
 		const test = await oneSite({ postinstall: dumpEnv(join(root, "install-env.json")) });
 
