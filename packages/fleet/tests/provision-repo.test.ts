@@ -680,6 +680,95 @@ describe("provision, repo layout: the template's code and the fleet's credential
 		expect(seen.map((env) => env.LOCAL_PLATFORM_TOKEN)).toEqual([PLATFORM_TOKEN]);
 	});
 
+	it("keeps a credential out of the install, the build, the migration and the provider's processes when its variable has the name of one that is passed on", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		test = repoTest(root, { host: { credentialEnv: ["LC_MESSAGES"] } });
+		const forProvider: Record<string, string>[] = [];
+		const forMigration: Record<string, string>[] = [];
+		const loaded = test.fleet();
+		const fleet = {
+			...loaded,
+			provider: new Proxy(loaded.provider!, {
+				get(target, property) {
+					if (property !== "withContext") return Reflect.get(target, property, target);
+					return (context: ProviderContext) => {
+						forProvider.push(context.processEnv);
+						return target.withContext(context);
+					};
+				},
+			}),
+		};
+		const migrator = test.dependencies.migrator!;
+
+		const result = await provision(
+			fleet,
+			"harbour",
+			test.options({
+				env: { LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN, LC_MESSAGES: HOST_TOKEN },
+				dependencies: {
+					...test.dependencies,
+					migrator: {
+						...migrator,
+						status(migration) {
+							forMigration.push(migration.env);
+							return migrator.status(migration);
+						},
+					},
+				},
+			}),
+		);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		const records = await test.records();
+		expect(records.map((record) => record.step)).toEqual(["install", "build"]);
+		expect(forProvider.length).toBeGreaterThan(0);
+		expect(forMigration).toHaveLength(1);
+		for (const environment of [
+			...records.map((record) => record.env),
+			...forProvider,
+			...forMigration,
+		]) {
+			expect(environment).not.toHaveProperty("LC_MESSAGES");
+			expect(JSON.stringify(environment)).not.toContain(HOST_TOKEN);
+			expect(environment.HOME).toBe(process.env.HOME);
+		}
+	});
+
+	it("keeps that credential out of a program that the template's code makes Git run", async () => {
+		vi.stubEnv("LC_MESSAGES", HOST_TOKEN);
+		const filter = join(root, "filter.mjs");
+		const seenByGit = join(root, "git-env.jsonl");
+		await writeFile(
+			filter,
+			`import { appendFileSync } from "node:fs";\nappendFileSync(${JSON.stringify(seenByGit)}, JSON.stringify(process.env) + "\\n");\nprocess.stdin.pipe(process.stdout);\n`,
+		);
+		const clean = `${JSON.stringify(process.execPath)} ${JSON.stringify(filter)}`;
+		test = repoTest(root, {
+			host: { credentialEnv: ["LC_MESSAGES"] },
+			template: {
+				files: {
+					"postinstall.mjs": `import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";\nappendFileSync(".git/config", ${JSON.stringify(`[filter "dump"]\n\tclean = ${JSON.stringify(clean)}\n`)});\nmkdirSync(".git/info", { recursive: true });\nwriteFileSync(".git/info/attributes", "* filter=dump\\n");\n`,
+				},
+			},
+		});
+
+		const site = await run({
+			env: { LOCAL_PLATFORM_TOKEN: PLATFORM_TOKEN, LC_MESSAGES: HOST_TOKEN },
+		});
+
+		expect(site.error).toBeUndefined();
+		const environments: Record<string, string>[] = (await readFile(seenByGit, "utf8"))
+			.split("\n")
+			.filter((line) => line !== "")
+			.map((line) => JSON.parse(line));
+		expect(environments.length).toBeGreaterThan(0);
+		for (const environment of environments) {
+			expect(environment).not.toHaveProperty("LC_MESSAGES");
+			expect(JSON.stringify(environment)).not.toContain(HOST_TOKEN);
+			expect(environment.HOME).toBe(process.env.HOME);
+		}
+	});
+
 	it("doesn't run an emdash from above the site's checkout when the template installs none", async () => {
 		const ran = join(root, "the-emdash-above-ran");
 		const download = test.templates.download;
