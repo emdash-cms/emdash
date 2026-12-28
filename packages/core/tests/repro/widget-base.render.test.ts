@@ -18,6 +18,8 @@ vi.mock("../../src/query.js", () => ({
 	}),
 }));
 
+vi.mock("../../src/settings/index.js", () => ({ getSiteSettings: async () => ({}) }));
+
 import Archives from "../../src/components/widgets/Archives.astro";
 import Categories from "../../src/components/widgets/Categories.astro";
 import RecentPosts from "../../src/components/widgets/RecentPosts.astro";

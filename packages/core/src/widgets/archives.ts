@@ -1,3 +1,5 @@
+import { resolveTimeZone } from "./recent-posts.js";
+
 export type ArchiveGroupType = "monthly" | "yearly";
 
 export interface ArchiveGroup {
@@ -21,47 +23,43 @@ function toPublishedDate(value: unknown): Date | null {
  * Group collection entries by published date for the Archives widget.
  *
  * Accepts `Date` objects, ISO strings, and numeric timestamps; `getEmDashCollection()`
- * returns `publishedAt` as a `Date`.
+ * returns `publishedAt` as a `Date`. Months and years are those of `timezone`,
+ * or of UTC when it is unset or unrecognized.
  */
 export function groupEntriesByPublishedAt(
 	entries: Array<{ data: { publishedAt?: unknown } }>,
-	options: { type?: ArchiveGroupType; limit?: number } = {},
+	options: { type?: ArchiveGroupType; limit?: number; timezone?: string } = {},
 ): ArchiveGroup[] {
 	const type = options.type ?? "monthly";
 	const limit = options.limit ?? 12;
-	const archives = new Map<string, { date: Date; count: number; url: string }>();
+	const timeZone = resolveTimeZone(options.timezone);
+	const monthAndYear = new Intl.DateTimeFormat("en-US", {
+		year: "numeric",
+		month: "2-digit",
+		timeZone,
+	});
+	const archives = new Map<string, { date: Date; year: string; count: number; url: string }>();
 
 	for (const entry of entries) {
 		const date = toPublishedDate(entry.data.publishedAt);
 		if (!date) continue;
 
-		let key: string;
-		let url: string;
-
-		if (type === "yearly") {
-			const year = date.getFullYear();
-			key = `${year}`;
-			url = `/archives/${year}`;
-		} else {
-			const year = date.getFullYear();
-			const month = date.getMonth() + 1;
-			key = `${year}-${month.toString().padStart(2, "0")}`;
-			url = `/archives/${year}/${month.toString().padStart(2, "0")}`;
-		}
+		const [month, year] = monthAndYear.format(date).split("/");
+		const key = type === "yearly" ? year : `${year}/${month}`;
 
 		const existing = archives.get(key);
 		if (existing) {
 			existing.count++;
 		} else {
-			archives.set(key, { date, count: 1, url });
+			archives.set(key, { date, year, count: 1, url: `/archives/${key}` });
 		}
 	}
 
-	return [...archives.values()].slice(0, limit).map(({ date, count, url }) => ({
+	return [...archives.values()].slice(0, limit).map(({ date, year, count, url }) => ({
 		label:
 			type === "yearly"
-				? `${date.getFullYear()}`
-				: date.toLocaleDateString("en-US", { year: "numeric", month: "long" }),
+				? year
+				: date.toLocaleDateString("en-US", { year: "numeric", month: "long", timeZone }),
 		count,
 		url,
 	}));

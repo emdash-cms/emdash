@@ -35,6 +35,14 @@ function isSupportedTimeZone(timeZone: string): boolean {
 }
 
 /**
+ * The timezone widgets show publication dates in: the site's own, or UTC when
+ * it is unset or unrecognized.
+ */
+export function resolveTimeZone(timezone?: string): string {
+	return timezone && isSupportedTimeZone(timezone) ? timezone : FALLBACK_TIMEZONE;
+}
+
+/**
  * Create the long-date formatter for the widget's publication dates.
  *
  * An unsupported locale falls back to English and an unrecognized timezone
@@ -46,7 +54,7 @@ export function createPublishedDateFormatter(
 	const { locale, timezone } = options;
 	return new Intl.DateTimeFormat(locale && isSupportedLocale(locale) ? locale : FALLBACK_LOCALE, {
 		dateStyle: "long",
-		timeZone: timezone && isSupportedTimeZone(timezone) ? timezone : FALLBACK_TIMEZONE,
+		timeZone: resolveTimeZone(timezone),
 	});
 }
 
