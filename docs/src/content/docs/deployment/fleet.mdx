@@ -327,7 +327,7 @@ bakery: {
 
 ## Take a site out of service
 
-`remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
+`remove` stops a site from serving at its custom domain and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
 
 The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing. For a site whose `url` is plain `http` on another machine, it does the same: the token goes to an `https` URL only.
 
