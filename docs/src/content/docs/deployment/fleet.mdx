@@ -531,7 +531,7 @@ The export needs an EmDash API token for the site with the `transfer:export` sco
    npx emdash-fleet remove bakery --out ./exports
    ```
 
-2. When the Worker has another public address, turn it off in the Cloudflare dashboard. `remove` detaches only the custom domain, which is the only public address of a site that the tool deployed. It doesn't look for a Workers Route or a `workers.dev` URL that someone added to the Worker or that a `repo` site's repository config sets, and the site keeps serving there.
+2. In the Cloudflare dashboard, open the Worker's **Settings** > **Domains & Routes** and disable or delete every address that is still listed there. `remove` detaches only the custom domain, which is the only public address that the tool gives a site. A Workers Route or a `workers.dev` URL keeps serving the site: one that the Worker had before you adopted the site, one that someone added later, or one that a `repo` site's repository config sets.
 
 3. Store the export where you keep backups.
 
