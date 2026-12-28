@@ -19,6 +19,8 @@ interface AuditEntry {
 	resourceId: string;
 	resourceType: "content" | "media";
 	userId?: string;
+	/** How the user made the change: the REST API (including the admin), MCP or the visual editor. */
+	source?: "api" | "mcp" | "visual-editor";
 	changes?: {
 		before?: Record<string, unknown>;
 		after?: Record<string, unknown>;
@@ -42,6 +44,11 @@ function stringifyId(value: unknown): string {
 	if (typeof value === "string") return value;
 	if (typeof value === "number" && Number.isFinite(value)) return String(value);
 	return "";
+}
+
+function actorFields(actor: { id: string; source?: AuditEntry["source"] } | undefined) {
+	if (!actor) return {};
+	return { userId: actor.id, ...(actor.source ? { source: actor.source } : {}) };
 }
 
 function isAuditEntry(value: unknown): value is AuditEntry {
@@ -122,7 +129,7 @@ export default {
 					collection: event.collection,
 					resourceId: contentId,
 					resourceType: "content",
-					...(event.actor ? { userId: event.actor.id } : {}),
+					...actorFields(event.actor),
 					changes:
 						beforeRecord || afterRecord ? { before: beforeRecord, after: afterRecord } : undefined,
 					metadata: { slug: event.content.slug, status: event.content.status },
@@ -168,7 +175,7 @@ export default {
 					collection: event.collection,
 					resourceId: event.id,
 					resourceType: "content",
-					...(event.actor ? { userId: event.actor.id } : {}),
+					...actorFields(event.actor),
 					changes: beforeRecord ? { before: beforeRecord } : undefined,
 				};
 
@@ -189,7 +196,7 @@ export default {
 					action: "media:upload",
 					resourceId: event.media.id,
 					resourceType: "media",
-					...(event.actor ? { userId: event.actor.id } : {}),
+					...actorFields(event.actor),
 				};
 
 				try {

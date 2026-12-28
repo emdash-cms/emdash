@@ -25,6 +25,7 @@ import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.
 import type { Database } from "../../../src/database/types.js";
 import { importCommentsFromPlugin, type PluginComment } from "../../../src/import/comments.js";
 import type { NormalizedItem } from "../../../src/import/types.js";
+import { readCreatedEntries } from "../../../src/import/wordpress-rewrite-scope.js";
 import { loadTaxonomyPlanFromDb } from "../../../src/import/wxr-taxonomies.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
@@ -41,10 +42,13 @@ function makeItem(overrides: Partial<NormalizedItem>): NormalizedItem {
 	};
 }
 
+const REWRITE_BATCH_ID = "11111111-1111-4111-8111-111111111111";
+
 function makeConfig(): WpPluginImportConfig {
 	return {
 		postTypeMappings: { post: { collection: "post", enabled: true } },
 		skipExisting: true,
+		rewriteBatchId: REWRITE_BATCH_ID,
 	};
 }
 
@@ -113,17 +117,46 @@ describe("chunked WP plugin import — cross-chunk state", () => {
 		const emdash = makeEmdash(db);
 		const item = makeItem({ sourceId: 7, slug: "resumed" });
 
-		const first = await importContent([item], makeConfig(), emdash, manifest, undefined);
+		const first = await importContent(
+			[item],
+			makeConfig(),
+			emdash,
+			manifest,
+			undefined,
+			undefined,
+			"test-admin",
+		);
 		expect(first.result.imported).toBe(1);
 		const originalId = first.contentIdMap.get(7);
 		expect(originalId).toBeDefined();
+		const tokens = first.result.rewriteTokens ?? [];
+		const verified = await readCreatedEntries(db, "test-admin", tokens, REWRITE_BATCH_ID);
+		expect(verified.rejected).toBe(0);
+		expect(verified.entries).toEqual(new Map([[`post:${originalId}`, 1]]));
+		const badSignature = await readCreatedEntries(
+			db,
+			"test-admin",
+			[`x${tokens[0]}`],
+			REWRITE_BATCH_ID,
+		);
+		expect(badSignature.rejected).toBe(1);
+		expect(badSignature.entries.size).toBe(0);
 
 		// Re-run (e.g. after the tab was closed): skipExisting skips the
 		// insert but must still yield the mapping comments/menus need.
-		const second = await importContent([item], makeConfig(), emdash, manifest, undefined);
+		const second = await importContent(
+			[item],
+			makeConfig(),
+			emdash,
+			manifest,
+			undefined,
+			undefined,
+			"test-admin",
+		);
 		expect(second.result.imported).toBe(0);
 		expect(second.result.skipped).toBe(1);
 		expect(second.contentIdMap.get(7)).toBe(originalId);
+		expect(second.result.rewriteTokens).toEqual([]);
 		expect(second.collectionByWpId.get(7)).toBe("post");
 	});
 

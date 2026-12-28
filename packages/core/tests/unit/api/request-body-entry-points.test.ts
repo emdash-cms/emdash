@@ -80,14 +80,12 @@ const ENTRY_POINTS: EntryPoint[] = [
 		contentType: JSON_TYPE,
 		read: (request) => parseRouteInput(request),
 	},
-	...(["json", "text", "bytes"] as const).map(
-		(body): EntryPoint => ({
-			name: `plugin route declaring a ${body} body`,
-			budget: 4096,
-			contentType: body === "json" ? JSON_TYPE : "application/octet-stream",
-			read: (request) => parseRouteInput(request, { body, maxBytes: 4096 }),
-		}),
-	),
+	...(["json", "text", "bytes"] as const).map((body): EntryPoint => ({
+		name: `plugin route declaring a ${body} body`,
+		budget: 4096,
+		contentType: body === "json" ? JSON_TYPE : "application/octet-stream",
+		read: (request) => parseRouteInput(request, { body, maxBytes: 4096 }),
+	})),
 	{
 		name: "plugin route declaring a form-data body",
 		budget: 4096,

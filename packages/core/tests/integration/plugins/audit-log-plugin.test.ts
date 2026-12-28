@@ -36,6 +36,7 @@ interface AuditEntry {
 	action: string;
 	resourceId: string;
 	userId?: string;
+	source?: string;
 	changes?: { before?: Record<string, unknown>; after?: Record<string, unknown> };
 }
 
@@ -145,7 +146,7 @@ describe("audit-log plugin", () => {
 
 		const updated = await runtime.handleContentUpdate("post", created.data.item.id, {
 			data: { title: "After" },
-			actor: { id: "editor-user", role: Role.EDITOR },
+			actor: { id: "editor-user", role: Role.EDITOR, source: "mcp" },
 		});
 		expect(updated.success).toBe(true);
 		await waitForDeferredTasks();
@@ -154,6 +155,7 @@ describe("audit-log plugin", () => {
 		expect(entry).toBeDefined();
 		expect(entry?.resourceId).toBe(created.data.item.id);
 		expect(entry?.userId).toBe("editor-user");
+		expect(entry?.source).toBe("mcp");
 		expect(entry?.changes?.before).toEqual({ title: "Before" });
 		expect(entry?.changes?.after).toEqual({ title: "After" });
 	});
@@ -180,7 +182,7 @@ describe("audit-log plugin", () => {
 		}
 
 		const entry = (await readEntries()).find((e) => e.action === "delete");
-		expect(entry).toMatchObject({ resourceId: id, userId: actor.id });
+		expect(entry).toMatchObject({ resourceId: id, userId: actor.id, source: "api" });
 	});
 
 	it.each([true, false])(
@@ -200,8 +202,11 @@ describe("audit-log plugin", () => {
 
 			const entry = (await readEntries()).find((e) => e.action === "media:upload");
 			expect(entry).toMatchObject({ action: "media:upload", resourceId: result.data.item.id });
-			if (authenticated) expect(entry?.userId).toBe("uploading-user");
-			else expect(entry).not.toHaveProperty("userId");
+			if (authenticated) expect(entry).toMatchObject({ userId: "uploading-user", source: "api" });
+			else {
+				expect(entry).not.toHaveProperty("userId");
+				expect(entry).not.toHaveProperty("source");
+			}
 		},
 	);
 });
