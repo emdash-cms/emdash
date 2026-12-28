@@ -14,6 +14,7 @@ import { getI18nConfig, setI18nConfig, type I18nConfig } from "../i18n/config.js
 import { activateMediaUsageCapture } from "../media/usage/activation.js";
 import {
 	applySeed,
+	applySeedThrowingMediaStoreErrors,
 	applySeedWithinBudget,
 	type SeedApplyBudget,
 	type SeedApplyProgress,
@@ -46,6 +47,12 @@ export interface SiteSetupInput {
 	externalAuth: boolean;
 	/** Stops the seed once spent, with `seedComplete: false`; the next call continues it. */
 	seedBudget?: SeedApplyBudget;
+	/**
+	 * Fail with `seed_failed` when a seed media file that was read or downloaded
+	 * can't be stored, where the default skips the file. Not applied together
+	 * with `seedBudget`.
+	 */
+	failOnMediaStoreError?: boolean;
 }
 
 export type SiteSetupResult =
@@ -75,7 +82,7 @@ export type AdminSetupResult =
 	| { status: "admin_exists" };
 
 export interface SetupInput {
-	site: Omit<SiteSetupInput, "seedBudget"> & {
+	site: Omit<SiteSetupInput, "seedBudget" | "failOnMediaStoreError"> & {
 		/**
 		 * The project's locales, which a request gets from the site's middleware;
 		 * `null` for a project without any. Set for the whole process while the
@@ -131,11 +138,12 @@ export async function applySiteSetup(
 		mediaFiles: input.mediaFiles,
 		storage: input.storage ?? undefined,
 	};
+	const applyWhole = input.failOnMediaStoreError ? applySeedThrowingMediaStoreErrors : applySeed;
 	let seeded: { result: SeedApplyResult; complete: boolean; progress?: SeedApplyProgress };
 	try {
 		seeded = input.seedBudget
 			? await applySeedWithinBudget(db, seed, seedOptions, input.seedBudget)
-			: { result: await applySeed(db, seed, seedOptions), complete: true };
+			: { result: await applyWhole(db, seed, seedOptions), complete: true };
 	} catch (error) {
 		return { status: "seed_failed", error };
 	}
@@ -243,7 +251,11 @@ async function findRequestedAdmin(
  *
  * Errors from the database are thrown, and so is the seed's own error for
  * content that its collections' fields don't accept. A seed media file that
- * can't be fetched or stored is skipped and counted in `seed.media.skipped`.
+ * was read or downloaded and can't be stored throws that error before the
+ * content that uses the file is written, so a run after the cause is gone
+ * stores both. A file that can't be read or downloaded is skipped and counted
+ * in `seed.media.skipped`, and so is every file when no storage is given; a
+ * later run doesn't add those.
  */
 export async function runSetup(db: Kysely<Database>, input: SetupInput): Promise<SetupResult> {
 	const { i18n } = input.site;
@@ -293,7 +305,7 @@ async function runSetupSteps(db: Kysely<Database>, input: SetupInput): Promise<S
 		}
 		await claimExplicitSeedOwnership(db, input.site.seed);
 
-		const site = await applySiteSetup(db, input.site);
+		const site = await applySiteSetup(db, { ...input.site, failOnMediaStoreError: true });
 		if (site.status === "invalid_seed") return site;
 		if (site.status === "seed_failed") throw site.error;
 		if (site.stateFailure) throw site.stateFailure.error;

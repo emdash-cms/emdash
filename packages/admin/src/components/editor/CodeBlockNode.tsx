@@ -33,6 +33,7 @@ import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer } from "@tiptap
 import dockerfile from "highlight.js/lib/languages/dockerfile";
 import { common, createLowlight } from "lowlight";
 import * as React from "react";
+import { createPortal } from "react-dom";
 
 import {
 	CODE_BLOCK_LANGUAGES,
@@ -274,9 +275,14 @@ function CodeBlockNodeView({ node, updateAttributes }: NodeViewProps) {
 							/>
 						</Toolbar>
 					</TooltipProvider>
-					<span className="sr-only" role="status" aria-live="polite">
-						{copyFailed ? t`Copy failed` : copied ? t`Copied` : ""}
-					</span>
+					{/* Modal accessibility hiding preserves live regions. Keep this outside the
+					    editor so opening a dialog doesn't mutate its editable descendants. */}
+					{createPortal(
+						<span className="sr-only" role="status" aria-live="polite">
+							{copyFailed ? t`Copy failed` : copied ? t`Copied` : ""}
+						</span>,
+						document.body,
+					)}
 					<Popover.Content
 						side="bottom"
 						className="emdash-code-language-popover z-[100] max-h-[var(--available-height)] w-80 max-w-[calc(100vw-1rem)] overflow-hidden p-3"

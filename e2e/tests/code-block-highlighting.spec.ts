@@ -60,7 +60,7 @@ test.describe("Admin code block highlighting", () => {
 		await node.hover();
 		await admin.page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
 		await node.getByRole("button", { name: "Copy code" }).click();
-		await expect(node.getByRole("status")).toHaveText("Copied");
+		await expect(admin.page.getByRole("status").filter({ hasText: /^Copied$/ })).toBeVisible();
 		const clipboardText = await admin.page.evaluate(() => navigator.clipboard.readText());
 		expect(clipboardText).toContain("const greeting");
 		await admin.page.setViewportSize({ width: 200, height: 600 });

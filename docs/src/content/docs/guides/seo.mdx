@@ -143,19 +143,20 @@ Add the sitemap URL to Google Search Console or Bing Webmaster Tools to see its 
 
 ## `robots.txt`
 
-EmDash serves `/robots.txt`. By default it allows all crawlers, disallows `/_emdash/`, and references the sitemap:
+EmDash serves `/robots.txt`. By default it allows crawlers to fetch public pages and uploaded media, disallows admin and other API routes under `/_emdash/`, and references the sitemap:
 
 ```txt title="/robots.txt"
 User-agent: *
 Allow: /
 
-# Disallow admin and API routes
+# Disallow admin and API routes except public media
 Disallow: /_emdash/
+Allow: /_emdash/api/media/file/
 
 Sitemap: https://example.com/sitemap.xml
 ```
 
-To replace the default, enter custom content in **Settings > SEO > robots.txt**. EmDash appends the `Sitemap:` line when the custom content has none.
+To replace the default, enter custom content in **Settings > SEO > robots.txt**. EmDash appends the `Sitemap:` line when the custom content has none. If your custom content disallows `/_emdash/`, include `Allow: /_emdash/api/media/file/` in the same user-agent group so search engines can fetch uploaded media.
 
 ### AI training
 

@@ -1,4 +1,4 @@
-import { test, expect } from "../fixtures";
+import { test, expect, pinSingleEditor } from "../fixtures";
 
 const EXTERNAL_IMAGE_URL = "http://media.example.test/editor-panel.png";
 
@@ -156,3 +156,102 @@ test.describe("Editor image panel", () => {
 		}
 	});
 });
+
+for (const mode of [
+	{ name: "coediting", pin: false },
+	{ name: "single editor", pin: true },
+]) {
+	test(`keeps image dialogs open with a code block (${mode.name})`, async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
+		await admin.devBypassAuth();
+		if (mode.pin) await pinSingleEditor(page.context(), serverInfo.baseUrl);
+
+		const headers = {
+			Authorization: `Bearer ${serverInfo.token}`,
+			"X-EmDash-Request": "1",
+			Origin: serverInfo.baseUrl,
+		};
+		let id: string | undefined;
+		try {
+			const mediaResponse = await page.request.get(
+				`/_emdash/api/media/${serverInfo.mediaIds.testImage}`,
+				{ headers },
+			);
+			expect(mediaResponse.ok(), await mediaResponse.text()).toBe(true);
+			const media = (await mediaResponse.json()) as {
+				data: { item: { storageKey: string } };
+			};
+			const response = await page.request.post("/_emdash/api/content/posts", {
+				headers,
+				data: {
+					slug: `image-code-${Date.now()}`,
+					data: {
+						title: "Image and code",
+						body: [
+							{
+								_type: "block",
+								_key: "intro",
+								style: "normal",
+								children: [{ _type: "span", _key: "text", text: "Intro" }],
+							},
+							{
+								_type: "image",
+								_key: "image",
+								asset: {
+									_ref: serverInfo.mediaIds.testImage,
+									url: `/_emdash/api/media/file/${media.data.item.storageKey}`,
+								},
+								alt: "Request flow",
+								width: 200,
+								height: 100,
+							},
+							{ _type: "code", _key: "code", language: "bash", code: "echo hello" },
+						],
+					},
+				},
+			});
+			expect(response.ok(), await response.text()).toBe(true);
+			id = ((await response.json()) as { data: { item: { id: string } } }).data.item.id;
+
+			await admin.goToEditContent("posts", id);
+			await admin.waitForLoading();
+			await expect(page.locator(".emdash-code-block")).toHaveText("echo hello");
+			await page.getByRole("img", { name: "Request flow" }).click();
+			await page.getByRole("button", { name: "Image settings" }).click();
+			const heading = page.getByRole("heading", {
+				name: "Image settings",
+				exact: true,
+				includeHidden: true,
+			});
+
+			for (const [name, dialogName] of [
+				["Replace", "Replace image"],
+				["Edit asset", "Media details"],
+				["Add dark mode variant", "Select dark mode variant"],
+			]) {
+				for (const keyboard of [false, true]) {
+					const button = page.getByRole("button", { name, exact: true }).last();
+					if (keyboard) {
+						await button.focus();
+						await page.keyboard.press("Enter");
+					} else {
+						await button.click();
+					}
+					const dialog = page.getByRole("dialog", { name: dialogName, exact: true });
+					await expect(dialog).toBeVisible();
+					await expect(heading).toBeAttached();
+					await page.keyboard.press("Escape");
+					await expect(dialog).toBeHidden();
+					await expect(heading).toBeVisible();
+				}
+			}
+		} finally {
+			if (id) {
+				await page.request.delete(`/_emdash/api/content/posts/${id}?locale=en`, { headers });
+			}
+		}
+	});
+}
