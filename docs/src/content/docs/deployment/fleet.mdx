@@ -312,7 +312,7 @@ npx emdash-fleet adopt bakery
 
 `adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
 
-When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `adopt`, `provision`, `deploy` and `update` send them with their health requests.
+When [Cloudflare Access](/guides/authentication/#cloudflare-access) or another proxy protects the site, store the headers it needs once with [`emdash login --header`](/reference/cli/#emdash-login). `status`, `adopt`, `provision`, `deploy`, `update` and `remove` send them with their health requests.
 
 When the site's resources don't have the derived names, name them in the entry:
 
