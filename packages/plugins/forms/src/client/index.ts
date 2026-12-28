@@ -94,8 +94,14 @@ async function handleSubmit(e: Event) {
 	if (!form) return;
 	e.preventDefault();
 
+	// Errors from an earlier attempt may no longer apply; validation below shows the current ones
+	clearAllFieldErrors(form);
+
 	// Validate current (or last) page
-	if (!validateVisibleFields(form)) return;
+	if (!validateVisibleFields(form)) {
+		focusFirstInvalid(form);
+		return;
+	}
 
 	const submitBtn = form.querySelector<HTMLButtonElement>(".ec-form-submit");
 	if (submitBtn) {
@@ -122,14 +128,15 @@ async function handleSubmit(e: Event) {
 					window.location.href = result.redirect;
 				} else {
 					showStatus(form, result.message || "Submitted successfully.", "success");
-					form.reset();
+					resetForm(form);
 				}
 			} else {
 				showStatus(form, result.message || "Submitted successfully.", "success");
-				form.reset();
+				resetForm(form);
 			}
 		} else if (result.errors) {
 			showErrors(form, result.errors);
+			focusFirstInvalid(form);
 		} else {
 			showStatus(form, "Something went wrong. Please try again.", "error");
 		}
@@ -221,6 +228,8 @@ function handleClick(e: Event) {
 				showPage(form, current + 1);
 				saveState(form);
 				history.pushState({ ecFormPage: current + 1, ecFormId: form.dataset.formId }, "");
+			} else {
+				focusFirstInvalid(form);
 			}
 		}
 		return;
@@ -250,8 +259,7 @@ function handleInput(e: Event) {
 	// Clear field error on input
 	const name = (target as HTMLInputElement).name;
 	if (name) {
-		const errorEl = form.querySelector(`[data-error-for="${name}"]`);
-		if (errorEl) errorEl.textContent = "";
+		clearFieldError(form, name);
 	}
 
 	// Debounced save
@@ -400,6 +408,95 @@ function validateVisibleFields(form: HTMLFormElement): boolean {
 function showFieldError(form: HTMLFormElement, fieldName: string, message: string) {
 	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
 	if (errorEl) errorEl.textContent = message;
+	for (const target of invalidTargets(form, fieldName)) {
+		target.setAttribute("aria-invalid", "true");
+	}
+}
+
+function clearFieldError(form: HTMLFormElement, fieldName: string) {
+	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+	if (errorEl) errorEl.textContent = "";
+	for (const target of invalidTargets(form, fieldName)) {
+		target.removeAttribute("aria-invalid");
+	}
+}
+
+/**
+ * Where a field's invalid state goes. ARIA does not support `aria-invalid` on the radio role, so a radio field
+ * marks its radiogroup instead; other fields mark each control.
+ */
+function invalidTargets(form: HTMLFormElement, fieldName: string): Element[] {
+	const controls = fieldControls(form, fieldName);
+	const group = controls[0]?.closest('[role="radiogroup"]');
+	const isRadio = controls[0] instanceof HTMLInputElement && controls[0].type === "radio";
+	return isRadio && group ? [group] : controls;
+}
+
+/**
+ * Every control submitted under a field name: one for most fields, one per option for radios and checkbox groups.
+ * Uses the native `elements` getter: browsers expose named controls as form properties, so a field named
+ * "elements" shadows `form.elements`.
+ */
+function fieldControls(form: HTMLFormElement, fieldName: string): Element[] {
+	const elements = Object.getOwnPropertyDescriptor(
+		HTMLFormElement.prototype,
+		"elements",
+	)?.get?.call(form) as HTMLFormControlsCollection | undefined;
+	const item = elements?.namedItem(fieldName);
+	if (!item) return [];
+	return item instanceof RadioNodeList ? [...item].filter((n) => n instanceof Element) : [item];
+}
+
+function clearAllFieldErrors(form: HTMLFormElement) {
+	form.querySelectorAll("[data-error-for]").forEach((el) => {
+		el.textContent = "";
+	});
+	form.querySelectorAll("[aria-invalid]").forEach((el) => {
+		el.removeAttribute("aria-invalid");
+	});
+}
+
+/** `form.reset()` fires no input events, so the error state is cleared alongside it */
+function resetForm(form: HTMLFormElement) {
+	form.reset();
+	clearAllFieldErrors(form);
+}
+
+const INVALID_CONTROL = '[aria-invalid="true"]:not([type="hidden"]):not(:disabled)';
+
+/**
+ * Focuses the first invalid control, preferring the page the reader is on. A server error can name a field on
+ * another page of a multi-page form; that page is shown first, since a control inside a hidden page cannot take focus.
+ */
+function focusFirstInvalid(form: HTMLFormElement) {
+	const visible = form.querySelector<HTMLElement>(`[data-page]:not([hidden]) ${INVALID_CONTROL}`);
+	if (visible) {
+		focusableControl(visible).focus();
+		return;
+	}
+
+	const invalid = form.querySelector<HTMLElement>(INVALID_CONTROL);
+	if (!invalid) return;
+	const control = focusableControl(invalid);
+
+	const page = control.closest<HTMLElement>("[data-page]");
+	if (page?.hidden) {
+		const index = Number(page.dataset.page);
+		showPage(form, index);
+		saveState(form);
+		history.pushState({ ecFormPage: index, ecFormId: form.dataset.formId }, "");
+	}
+	control.focus();
+}
+
+/** A radiogroup cannot take focus; its checked radio, or else its first, does */
+function focusableControl(invalid: HTMLElement): HTMLElement {
+	if (invalid.getAttribute("role") !== "radiogroup") return invalid;
+	return (
+		invalid.querySelector<HTMLElement>('input[type="radio"]:checked') ??
+		invalid.querySelector<HTMLElement>('input[type="radio"]') ??
+		invalid
+	);
 }
 
 function showErrors(form: HTMLFormElement, errors: Array<{ field: string; message: string }>) {

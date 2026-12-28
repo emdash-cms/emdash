@@ -191,6 +191,55 @@ describe("loadFleetEnv", () => {
 			expect(error.code).toBe("ENV_FILE_TRACKED");
 		});
 
+		it("stops at a link that Git tracks, to a file that it doesn't", async () => {
+			await writeFile(join(dir, ".gitignore"), "real.env\n");
+			await writeFile(join(dir, "real.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			await symlink("real.env", join(dir, ".env"));
+			git("add", "--force", ".env");
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
+		it("stops at a link that has replaced a file that Git tracks", async () => {
+			await writeFile(join(dir, ".gitignore"), "real.env\n");
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=committed\n");
+			git("add", "--force", ".env");
+			await rm(join(dir, ".env"));
+			await writeFile(join(dir, "real.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			await symlink("real.env", join(dir, ".env"));
+
+			const error = await envError(loadFleetEnv(fleet, { env: {} }));
+
+			expect(error.code).toBe("ENV_FILE_TRACKED");
+		});
+
+		// Windows has no file names with a colon.
+		it.skipIf(process.platform === "win32")(
+			"stops at a tracked file whose name starts with a colon",
+			async () => {
+				await writeFile(join(dir, ":local.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+				git("--literal-pathspecs", "add", "--force", ":local.env");
+
+				const error = await envError(
+					loadFleetEnv(fleet, { envFiles: [":local.env"], cwd: dir, env: {} }),
+				);
+
+				expect(error.code).toBe("ENV_FILE_TRACKED");
+			},
+		);
+
+		it("reads an untracked file whose name, read as a pattern, matches a tracked one", async () => {
+			await writeFile(join(dir, "a.env"), "OTHER=1\n");
+			git("add", "--force", "a.env");
+			await writeFile(join(dir, "[a].env"), "EMDASH_TOKEN_BAKERY=secret\n");
+
+			const loaded = await loadFleetEnv(fleet, { envFiles: ["[a].env"], cwd: dir, env: {} });
+
+			expect(loaded.env).toEqual({ EMDASH_TOKEN_BAKERY: "secret" });
+		});
+
 		it.skipIf(process.platform === "win32")("stops when Git doesn't answer in time", async () => {
 			const bin = join(dir, "bin");
 			await mkdir(bin);

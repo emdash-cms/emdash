@@ -1018,7 +1018,10 @@ export async function update(
 	}
 	for (const value of Object.values(passed)) redact.add(value);
 
-	const git = createGitRunner({ author: fleet.commitAuthor });
+	const git = createGitRunner({
+		author: fleet.commitAuthor,
+		withheld: credentialVariables(fleet),
+	});
 	if (updatable.length > 0) await requireGit(git, fleet, "the update commits");
 
 	let waves = 0;
@@ -1041,10 +1044,11 @@ export async function update(
 					((milliseconds) => new Promise((done) => setTimeout(done, milliseconds))),
 				now: options.dependencies?.now ?? Date.now,
 				root,
-				codeEnv: repositoryCodeEnvironment(process.env, {
-					...passed,
-					...ownTemporaryVariables(root),
-				}),
+				codeEnv: repositoryCodeEnvironment(
+					process.env,
+					{ ...passed, ...ownTemporaryVariables(root) },
+					credentialVariables(fleet),
+				),
 				...(options.release ? { release: { version: options.release, from: "--release" } } : {}),
 			};
 			const ran = await runWaves(updatable, {

@@ -764,6 +764,16 @@ describe("the provider of a command run", () => {
 		expect(child).not.toHaveProperty("FROM_ENV_FILE");
 	});
 
+	it("withholds a site's token and encryption key whatever the case of the variable's name", () => {
+		vi.stubEnv("Emdash_Token_Bakery", "site-token-9d2e");
+		vi.stubEnv("bakery_key", "site-key-55aa");
+
+		const names = Object.keys(childEnvironment(fleet(), {}, [])).map((name) => name.toLowerCase());
+
+		expect(names).not.toContain("emdash_token_bakery");
+		expect(names).not.toContain("bakery_key");
+	});
+
 	it("gives a process a credential without the whitespace a request wouldn't send", () => {
 		const child = childEnvironment(fleet(), { LOCAL_PLATFORM_TOKEN: `\t${TOKEN}\r\n` }, [
 			"LOCAL_PLATFORM_TOKEN",

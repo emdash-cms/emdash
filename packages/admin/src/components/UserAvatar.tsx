@@ -11,6 +11,8 @@ import {
 
 export interface UserAvatarProps {
 	user: { id: string; name?: string | null; avatarUrl?: string | null };
+	/** Tried when `user.avatarUrl` fails to load, before the generated avatar. */
+	fallbackAvatarUrl?: string | null;
 	/** Width and height in pixels. */
 	size: number;
 	/** Accessible name. Without one, the avatar is decorative and hidden from screen readers. */
@@ -21,10 +23,13 @@ const RING_COLOR = "light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1))";
 const ID_UNSAFE_CHARS = /[^A-Za-z0-9_-]/g;
 
 /** Styled inline rather than with Tailwind, so the page editor's comments can show it too. */
-export function UserAvatar({ user, size, label }: UserAvatarProps) {
+export function UserAvatar({ user, fallbackAvatarUrl, size, label }: UserAvatarProps) {
 	const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
-	const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
-	const src = user.avatarUrl && user.avatarUrl !== failedSrc ? user.avatarUrl : null;
+	const [failedSrcs, setFailedSrcs] = React.useState<readonly string[]>([]);
+	const src =
+		[user.avatarUrl, fallbackAvatarUrl].find(
+			(url): url is string => !!url && !failedSrcs.includes(url),
+		) ?? null;
 	const loaded = src !== null && src === loadedSrc;
 	const a11y = label
 		? ({ role: "img", "aria-label": label } as const)
@@ -51,7 +56,7 @@ export function UserAvatar({ user, size, label }: UserAvatarProps) {
 					decoding="async"
 					draggable={false}
 					onLoad={() => setLoadedSrc(src)}
-					onError={() => setFailedSrc(src)}
+					onError={() => setFailedSrcs((failed) => [...failed, src])}
 					style={{
 						position: "absolute",
 						inset: 0,

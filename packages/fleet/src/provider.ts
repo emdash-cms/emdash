@@ -323,14 +323,15 @@ export function childEnvironment(
 	env: FleetEnv,
 	needs: readonly string[],
 ): Record<string, string> {
+	// Windows reads a variable whatever the case of its name.
 	const withheld = new Set<string>();
 	for (const site of fleet.sites) {
-		if (site.tokenEnv) withheld.add(site.tokenEnv);
-		if (site.encryptionKeyEnv) withheld.add(site.encryptionKeyEnv);
+		if (site.tokenEnv) withheld.add(site.tokenEnv.toLowerCase());
+		if (site.encryptionKeyEnv) withheld.add(site.encryptionKeyEnv.toLowerCase());
 	}
 	const child: Record<string, string> = {};
 	for (const [name, value] of Object.entries(process.env)) {
-		if (value !== undefined && !withheld.has(name)) child[name] = value;
+		if (value !== undefined && !withheld.has(name.toLowerCase())) child[name] = value;
 	}
 	for (const name of needs) {
 		const value = env[name];
