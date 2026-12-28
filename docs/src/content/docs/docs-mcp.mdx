@@ -29,13 +29,12 @@ https://docs.emdashcms.com/mcp
 
 ### Auto-discovery in EmDash templates
 
-If you started your project from an EmDash template (`npm create emdash`), three config files are already in place and will be picked up automatically:
+If you started your project from an EmDash template (`npm create emdash`), two config files are already in place and will be picked up automatically:
 
-| File                | Used by      |
-| ------------------- | ------------ |
-| `.mcp.json`         | Claude Code  |
-| `.cursor/mcp.json`  | Cursor       |
-| `.vscode/mcp.json`  | VS Code      |
+| File                | Used by                       |
+| ------------------- | ----------------------------- |
+| `.mcp.json`         | Claude Code, Copilot, VS Code |
+| `.cursor/mcp.json`  | Cursor                        |
 
 Open the project and accept the workspace-trust prompt the tool shows on first run. No further setup is required.
 
@@ -82,6 +81,22 @@ Alternatively, commit the same `.mcp.json` file that EmDash templates provide:
 ```
 
 </TabItem>
+<TabItem label="Copilot and VS Code">
+
+Commit the same `.mcp.json` file that EmDash templates provide. For user-level configuration and trust controls, follow [Visual Studio Code's MCP documentation](https://code.visualstudio.com/docs/agent-customization/mcp-servers) and [MCP configuration reference](https://code.visualstudio.com/docs/agents/reference/mcp-configuration):
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "emdash-docs": {
+      "type": "http",
+      "url": "https://docs.emdashcms.com/mcp"
+    }
+  }
+}
+```
+
+</TabItem>
 <TabItem label="OpenCode">
 
 Add the following entry to `opencode.jsonc`:
@@ -105,22 +120,6 @@ Commit a `.cursor/mcp.json` file at the project root with the following contents
 ```json title=".cursor/mcp.json"
 {
   "mcpServers": {
-    "emdash-docs": {
-      "type": "http",
-      "url": "https://docs.emdashcms.com/mcp"
-    }
-  }
-}
-```
-
-</TabItem>
-<TabItem label="VS Code">
-
-Add the following entry to `.vscode/mcp.json` in the project. For user-level configuration and trust controls, follow [Visual Studio Code's MCP documentation](https://code.visualstudio.com/docs/copilot/chat/mcp-servers):
-
-```json title=".vscode/mcp.json"
-{
-  "servers": {
     "emdash-docs": {
       "type": "http",
       "url": "https://docs.emdashcms.com/mcp"

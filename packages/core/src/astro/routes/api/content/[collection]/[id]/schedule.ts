@@ -81,7 +81,7 @@ export const POST: APIRoute = async ({ params, request, locals, url, cache }) =>
 		body.scheduledAt,
 		{
 			_rev: body._rev,
-			actor: { id: user!.id, role: user!.role },
+			actor: { id: user!.id, role: user!.role, source: "api" },
 			origin: { source: "api" },
 		},
 	);

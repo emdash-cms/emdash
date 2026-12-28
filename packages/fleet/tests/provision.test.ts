@@ -189,24 +189,14 @@ describe("provision", () => {
 		);
 	}
 
-	it("says which of the seed's media files weren't uploaded", async () => {
+	it("stops at setup when the platform refuses a seed media upload for its rate, and stores the file and the content on the next run", async () => {
 		await writeSeedWithMedia();
-		// A file where the local platform keeps its media makes every upload fail.
-		await writeFile(join(run.root, "media"), "");
-
-		const result = await provision(run.fleet(), "bakery", commands.options());
-
-		const setup = result.sites[0]?.steps.find((step) => step.name === "setup");
-		expect(setup?.status).toBe("done");
-		expect(setup?.detail).toContain("1 of the seed's media files weren't uploaded");
-	});
-
-	it("stops after setup when the platform refuses a seed media upload for its rate, and doesn't seed again", async () => {
-		await writeSeedWithMedia();
-		const refused = new FleetProviderError("RATE_LIMITED", "The platform refused the upload.", {
-			retryAfterSeconds: 30,
-		});
-		const fleet = resolveFleetConfig(
+		const refused = new FleetProviderError(
+			"RATE_LIMITED",
+			"The platform refused the upload. Run the command again in 30 seconds.",
+			{ retryAfterSeconds: 30 },
+		);
+		const refusing = resolveFleetConfig(
 			{
 				name: "conformance",
 				provider: refusingUploads(run.platform.provider, refused),
@@ -215,21 +205,43 @@ describe("provision", () => {
 			},
 			join(run.root, "fleet.config.ts"),
 		);
+		const hello = () =>
+			withSiteDatabase(
+				async (db) =>
+					(
+						await sql<{
+							featured_image: string | null;
+						}>`SELECT featured_image FROM ec_posts WHERE slug = 'hello'`.execute(db)
+					).rows,
+			);
 
-		const first = await provision(fleet, "bakery", commands.options());
+		const first = await provision(refusing, "bakery", commands.options());
 
-		expect(first.sites[0]?.steps.at(-1)?.name).toBe("setup");
-		expect(first.sites[0]?.error).toMatchObject({
+		expect(first.sites[0]?.steps.at(-1)).toMatchObject({ name: "setup", status: "failed" });
+		expect(first.sites[0]?.error).toEqual({
 			code: "RATE_LIMITED",
-			message: expect.stringContaining(
-				"Setup is complete, but 1 of the seed's media files weren't uploaded",
-			),
+			message: "The platform refused the upload. Run the command again in 30 seconds.",
 		});
-		const second = await provision(fleet, "bakery", commands.options());
-		expect(second.sites[0]?.steps.find((step) => step.name === "setup")?.detail).toBe(
-			"setup is complete",
+		const complete = await withSiteDatabase((db) =>
+			db
+				.selectFrom("options")
+				.select("value")
+				.where("name", "=", "emdash:setup_complete")
+				.executeTakeFirst(),
 		);
-		expect(second.sites[0]?.status).toBe("done");
+		expect(complete?.value === undefined ? undefined : JSON.parse(complete.value)).not.toBe(true);
+		expect(await hello()).toEqual([]);
+
+		const second = await provision(run.fleet(), "bakery", commands.options());
+
+		expect(second.sites[0]?.steps.find((step) => step.name === "setup")).toMatchObject({
+			status: "done",
+			detail: expect.stringContaining("applied the seed"),
+		});
+		const [post] = await hello();
+		expect(JSON.parse(post?.featured_image ?? "null")).toMatchObject({
+			filename: expect.any(String),
+		});
 	});
 
 	it.each([
