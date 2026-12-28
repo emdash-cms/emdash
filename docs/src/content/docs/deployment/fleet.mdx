@@ -217,7 +217,7 @@ Cloudflare allows 1,200 API requests per five minutes per user. Creating one sit
 
 When Cloudflare still refuses a request, the command stops, names the wait, and continues from that step on the next run. `reconcile` starts no further site after a refused request.
 
-When the upload of one of the seed's media files fails, setup stops there and isn't complete. The next run applies the seed again, which skips what already exists, and uploads the file.
+When the upload of one of the seed's media files fails, setup prints the file's name, stops there and isn't complete. The next run applies the seed again, which skips what already exists, and uploads the file.
 
 ## Add a site that already exists
 
