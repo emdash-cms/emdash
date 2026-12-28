@@ -500,7 +500,7 @@ export default defineFleet({
 });
 ```
 
-`git()` pushes the `emdash-update` branch and prints where to open the pull request, because it has no API to open one. The command then waits for the site's version alone.
+`git()` pushes the `emdash-update` branch and prints where to open the pull request, because it has no API to open one. The command then waits for the site's version alone. When the update doesn't change the installed `emdash` version, the site's version can't show the merge either: the command reports the site as `waiting` at once, and you run `update` again after the merge.
 
 - `git({ origin, tokenEnv })` handles the repositories of the server at `origin`. Git signs in over HTTPS with the token in that variable, and `username` sets the user name that goes with it. The token goes to no other server.
 - `git()` handles every repository URL that no other host claims. Git signs in the way it does on your machine, for example with an SSH key.
