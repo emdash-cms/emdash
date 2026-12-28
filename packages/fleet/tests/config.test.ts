@@ -401,6 +401,18 @@ describe("resolveFleetConfig", () => {
 			path: "sites.harbour.tokenEnv: EMDASH_TOKEN_SITE is already the token variable of sites.bakery",
 		},
 		{
+			case: "a token variable that a second site names in another case",
+			config: {
+				name: "agency",
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "EMDASH_TOKEN_SITE" },
+					harbour: { url: "https://harbour.example.com", tokenEnv: "Emdash_Token_Site" },
+				},
+			},
+			path: "sites.harbour.tokenEnv: Emdash_Token_Site is already the token variable of sites.bakery",
+		},
+		{
 			case: "an encryption key variable that a second site names",
 			config: {
 				name: "agency",
@@ -451,6 +463,22 @@ describe("resolveFleetConfig", () => {
 			},
 			path: `sites.bakery.${field}: PLATFORM_API_TOKEN is the credential of the provider "platform"; name a variable of the site's own`,
 		})),
+		{
+			case: "a token variable naming the provider's credential in another case",
+			config: {
+				name: "agency",
+				provider: {
+					name: "platform",
+					credentialEnv: ["PLATFORM_API_TOKEN"],
+					withContext: () => ({}),
+				},
+				defaults: { layout: "shared" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "platform_api_token" },
+				},
+			},
+			path: `sites.bakery.tokenEnv: platform_api_token is the credential of the provider "platform"; name a variable of the site's own`,
+		},
 		{
 			case: "a database that a second site names",
 			config: {
