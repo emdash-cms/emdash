@@ -22,6 +22,7 @@ describe("emdash-fleet provision, repo layout", () => {
 	const fleet = useCliFleet();
 	let git: LocalGitHost;
 	let templates: TemplateServer;
+	let templateHost: string;
 	let tagged: string;
 
 	const run = (args: string[], env: Record<string, string> = {}) =>
@@ -54,7 +55,9 @@ export default defineFleet({
 
 	beforeEach(async () => {
 		git = new LocalGitHost(join(fleet.dir, "git"));
-		templates = await serveTemplates(join(fleet.dir, "template-host"));
+		// The command's cache directory is in here, and holds a run's files when the temporary directory is a shared one.
+		templateHost = privateDirectory();
+		templates = await serveTemplates(templateHost);
 		const files = {
 			...templateFixtureFiles(),
 			"package.json": `${JSON.stringify(
@@ -95,6 +98,7 @@ export default defineFleet({
 
 	afterEach(async () => {
 		await templates.close();
+		await rm(templateHost, { recursive: true, force: true });
 	});
 
 	it("creates the repository from the template's tagged commit and deploys the site", async () => {
