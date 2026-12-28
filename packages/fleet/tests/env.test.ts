@@ -215,6 +215,31 @@ describe("loadFleetEnv", () => {
 			expect(error.code).toBe("ENV_FILE_TRACKED");
 		});
 
+		// Windows has no file names with a colon.
+		it.skipIf(process.platform === "win32")(
+			"stops at a tracked file whose name starts with a colon",
+			async () => {
+				await writeFile(join(dir, ":local.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+				git("--literal-pathspecs", "add", "--force", ":local.env");
+
+				const error = await envError(
+					loadFleetEnv(fleet, { envFiles: [":local.env"], cwd: dir, env: {} }),
+				);
+
+				expect(error.code).toBe("ENV_FILE_TRACKED");
+			},
+		);
+
+		it("reads an untracked file whose name, read as a pattern, matches a tracked one", async () => {
+			await writeFile(join(dir, "a.env"), "OTHER=1\n");
+			git("add", "--force", "a.env");
+			await writeFile(join(dir, "[a].env"), "EMDASH_TOKEN_BAKERY=secret\n");
+
+			const loaded = await loadFleetEnv(fleet, { envFiles: ["[a].env"], cwd: dir, env: {} });
+
+			expect(loaded.env).toEqual({ EMDASH_TOKEN_BAKERY: "secret" });
+		});
+
 		it.skipIf(process.platform === "win32")("stops when Git doesn't answer in time", async () => {
 			const bin = join(dir, "bin");
 			await mkdir(bin);

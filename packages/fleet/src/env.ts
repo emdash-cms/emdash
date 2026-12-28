@@ -84,7 +84,7 @@ function askGit(git: string, path: string, file: string, timeoutMs: number): Pro
 	return new Promise((resolveTracking, reject) => {
 		execFile(
 			git,
-			["ls-files", "--error-unmatch", "--", basename(path)],
+			["--literal-pathspecs", "ls-files", "--error-unmatch", "--", basename(path)],
 			{ cwd: dirname(path), env: environmentWithoutGitVariables(), timeout: timeoutMs },
 			(error, _stdout, stderr) => {
 				if (!error) return resolveTracking("tracked");
