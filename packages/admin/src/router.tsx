@@ -1573,7 +1573,7 @@ function ContentEditPage() {
 		handleEditorItemApplied(rawItem);
 	}, [rawItem?._rev, rawItem?.id, handleEditorItemApplied]);
 	const editorSaveQueueRef = React.useRef<Promise<void>>(Promise.resolve());
-	/** Unpublish and publish requests still running, by entry. */
+	/** Unpublish requests still running, by entry. */
 	const unpublishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 	// Written together with the conflict state rather than on render, so a save
 	// that runs before the next render still sees the conflict.
@@ -1608,6 +1608,7 @@ function ContentEditPage() {
 		},
 		[id, t],
 	);
+	/** Publish requests still running, by entry. */
 	const publishRequestsRef = React.useRef(new Map<string, Promise<void>>());
 	/** The entries with a publish or unpublish request still running. */
 	const [publishingEntries, setPublishingEntries] = React.useState<ReadonlySet<string>>(new Set());
