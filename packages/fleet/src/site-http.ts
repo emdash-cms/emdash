@@ -6,13 +6,13 @@ export const HEALTH_PATH = "/_emdash/api/health";
 
 const MAX_RESPONSE_BYTES = 64 * 1024;
 
-/** Hosts on this machine: plain HTTP to one of them never crosses a network. */
+/** Hosts on this machine: plain HTTP to one of them stays on it, unless a proxy setting covers the host. */
 export const LOOPBACK_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /**
- * Whether nobody on the network can read a request to the origin: https, or http
- * to one of `LOOPBACK_HOSTS`. A name that ends in `.localhost` isn't one, because
- * the system's resolver may ask DNS for it. Nor is another loopback address,
+ * Whether the config takes the origin for a site: https, or http to one of
+ * `LOOPBACK_HOSTS`. A name that ends in `.localhost` isn't one, because the
+ * system's resolver may ask DNS for it. Nor is another loopback address,
  * because a `NO_PROXY` for this machine often leaves it out.
  */
 export function isSecureOrigin(origin: URL): boolean {
@@ -114,9 +114,9 @@ function failureReason(error: unknown, timeoutMs: number): string | undefined {
 
 /**
  * Sends one request to a site. A response is never followed to another URL: a
- * redirect is an answer like any other. `url` comes from a site's `url` in the
- * config, which has to be https or on this machine, so a token or a stored
- * header in `init` doesn't cross a network in clear text.
+ * redirect is an answer like any other. `init` can hold a token or a stored
+ * header, so `url` has to come from a site's `url` in the config, which takes
+ * plain HTTP only to one of `LOOPBACK_HOSTS`.
  */
 export async function send(
 	url: URL,
