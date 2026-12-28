@@ -101,8 +101,11 @@ describeEachDialect("content update schema read failures", (dialect) => {
 			expect(afterRetry.item?.data).toEqual({ title: "Live title" });
 			expect(afterRetry.item?.draftRevisionId).toBeTruthy();
 			expect(afterRetry.revisions).toHaveLength(before.revisions.length + 1);
+			const content = await new SchemaRegistry(ctx.db).getField("post", "content");
+			if (!content) throw new Error("Missing content field");
 			expect(JSON.parse(afterRetry.revisions.at(-1)!.data)).toEqual({
 				title: body.data?.title ?? "Live title",
+				_emptyFields: { [content.id]: null },
 				_slug: "draft-post",
 			});
 		},

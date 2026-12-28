@@ -381,41 +381,98 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		]);
 	});
 
-	it.each(["initial publish", "edit", "plugin edit"])(
+	async function publish(id: string) {
+		const published = await runtime.handleContentPublish("posts", id);
+		if (!published.success) throw new Error(published.error.message);
+		return published.data.item.data;
+	}
+
+	async function latestRevision(id: string) {
+		const revision = await new RevisionRepository(ctx.db).findLatest("posts", id);
+		if (!revision) throw new Error("Missing revision");
+		return revision;
+	}
+
+	it.each(["initial publish", "edit", "plugin edit", "unpublish"])(
 		"restores fields left empty at %s and keeps fields added later",
 		async (source) => {
 			const registry = new SchemaRegistry(ctx.db);
 			await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "string" });
 			const id = await create("posts");
 			const repo = new ContentRepository(ctx.db);
-			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
+			await publish(id);
 			if (source === "edit") await save("posts", id, "Saturday");
 			if (source === "plugin edit") {
 				await repo.updateDraftAware("posts", id, { data: { title: "Saturday" } });
 			}
-			const revision = await new RevisionRepository(ctx.db).findLatest("posts", id);
-			if (!revision) throw new Error("Missing revision");
+			if (source === "unpublish") {
+				const unpublished = await runtime.handleContentUnpublish("posts", id);
+				expect(unpublished.success).toBe(true);
+			}
+			const revision = await latestRevision(id);
+			const title =
+				source === "edit" || source === "plugin edit" ? "Saturday" : "Lorem ipsum dolor sit amet.";
+			expect(revision.data).toEqual({ title });
 
 			await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
 			const updated = await runtime.handleContentUpdate("posts", id, {
 				data: { title: "Sunday", excerpt: "Moved to Sunday", venue: "Library" },
 			});
 			expect(updated.success).toBe(true);
-			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
+			await publish(id);
 
 			const restored = await runtime.handleRevisionRestore(revision.id, "user-1");
 			if (!restored.success) throw new Error(restored.error.message);
-			expect(restored.data.item.data).toMatchObject({
-				title: revision.data.title,
-				excerpt: null,
-				venue: "Library",
-			});
+			expect(restored.data.item.data).toEqual({ title, excerpt: null, venue: "Library" });
 			expect((await repo.findById("posts", id))?.data.excerpt).toBe("Moved to Sunday");
+			expect(await publish(id)).toEqual({ title, venue: "Library" });
+		},
+	);
 
-			expect((await runtime.handleContentPublish("posts", id)).success).toBe(true);
-			expect((await repo.findById("posts", id))?.data).toEqual({
-				title: revision.data.title,
-				venue: "Library",
+	it("keeps an inherited live value when editing a restored draft", async () => {
+		const id = await create("posts");
+		await publish(id);
+		const original = await latestRevision(id);
+		await new SchemaRegistry(ctx.db).createField("posts", {
+			slug: "venue",
+			label: "Venue",
+			type: "string",
+		});
+		await runtime.handleContentUpdate("posts", id, { data: { venue: "Library" } });
+		expect(await publish(id)).toMatchObject({ venue: "Library" });
+		expect((await runtime.handleRevisionRestore(original.id, "user-1")).success).toBe(true);
+
+		await save("posts", id, "Saturday");
+		expect(await publish(id)).toEqual({ title: "Saturday", venue: "Library" });
+	});
+
+	it.each([true, false])(
+		"keeps a replacement field with the same slug (required: %s)",
+		async (required) => {
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createField("posts", { slug: "excerpt", label: "Excerpt", type: "string" });
+			const id = await create("posts");
+			await publish(id);
+			const original = await latestRevision(id);
+
+			await registry.deleteField("posts", "excerpt");
+			await registry.createField("posts", {
+				slug: "excerpt",
+				label: "Summary",
+				type: "string",
+				required,
+			});
+			await runtime.handleContentUpdate("posts", id, {
+				data: { title: "Sunday", excerpt: "New summary" },
+			});
+			expect(await publish(id)).toMatchObject({ title: "Sunday", excerpt: "New summary" });
+
+			const restored = await runtime.handleRevisionRestore(original.id, "user-1");
+			if (!restored.success) throw new Error(restored.error.message);
+			expect(restored.data.item.data.excerpt).toBe("New summary");
+			expect(await publish(id)).toEqual({
+				title: "Lorem ipsum dolor sit amet.",
+				excerpt: "New summary",
 			});
 		},
 	);

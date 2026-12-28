@@ -74,6 +74,8 @@ export interface CreateRevisionInput {
 	collection: string;
 	entryId: string;
 	data: Record<string, unknown>;
+	/** Live values to inherit when saving a full snapshot from a partial draft. */
+	liveData?: Record<string, unknown>;
 	authorId?: string;
 	/** Absent or `null` for a kept revision. */
 	kind?: RevisionKind | null;
@@ -113,7 +115,7 @@ export class RevisionRepository {
 		const data =
 			input.kind === "recovery"
 				? input.data
-				: await this.datetimes.normalizeData(input.collection, input.data);
+				: await this.datetimes.revisionForStorage(input.collection, input.data, input.liveData);
 
 		const row: Insertable<RevisionTable> = {
 			id,
@@ -141,7 +143,11 @@ export class RevisionRepository {
 	 * Write a revision under a given id unless one with that id already exists.
 	 */
 	async createIfMissing(input: CreateRevisionInput & { id: string }): Promise<void> {
-		const data = await this.datetimes.normalizeData(input.collection, input.data);
+		const data = await this.datetimes.revisionForStorage(
+			input.collection,
+			input.data,
+			input.liveData,
+		);
 		await this.db
 			.insertInto("revisions")
 			.values({
@@ -185,11 +191,21 @@ export class RevisionRepository {
 	}
 
 	/** Find a draft revision a save builds on, with what kind of save wrote it and who edited it. */
-	async findDraftBase(id: string): Promise<(Revision & RevisionCredit) | null> {
+	async findDraftBase(
+		id: string,
+		options: { forRestore?: boolean } = {},
+	): Promise<(Revision & RevisionCredit) | null> {
 		const row = await this.findRow(id);
 		if (!row) return null;
+		const revision =
+			options.forRestore && row.kind !== "recovery"
+				? this.rowToRevision(
+						row,
+						await this.datetimes.revisionForRestore(row.collection, JSON.parse(row.data)),
+					)
+				: await this.normalizeRow(row);
 		return {
-			...(await this.normalizeRow(row)),
+			...revision,
 			kind: parseRevisionKind(row.kind),
 			editedBy: parseEditedBy(row.edited_by),
 		};
@@ -572,11 +588,13 @@ export class RevisionRepository {
 			collection: string;
 			entry_id: string;
 			data: string;
+			kind: string | null;
 			author_id: string | null;
 			created_at: string;
 		},
 		data: Record<string, unknown>,
 	): Revision {
+		if (row.kind !== "recovery") delete data._emptyFields;
 		return {
 			id: row.id,
 			collection: row.collection,

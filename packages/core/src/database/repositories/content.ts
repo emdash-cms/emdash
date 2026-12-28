@@ -1535,7 +1535,8 @@ export class ContentRepository {
 			const revision = await revisionRepo.create({
 				collection: type,
 				entryId: id,
-				data: await this.revisionSnapshot(existing, mergedData),
+				data: mergedData,
+				liveData: existing.data,
 				...(input.revisionAuthorId ? { authorId: input.revisionAuthorId } : {}),
 			});
 
@@ -1563,19 +1564,6 @@ export class ContentRepository {
 
 		if (!existing) throw new Error("Content not found");
 		throw new ContentMutationConflictError();
-	}
-
-	// A missing key inherits the live value on restore. Record which fields were empty
-	// when this revision was saved, leaving fields added later absent.
-	async revisionSnapshot(
-		existing: ContentItem,
-		data: Record<string, unknown> = existing.data,
-	): Promise<Record<string, unknown>> {
-		const snapshot = { ...data };
-		for (const slug of await this.datetimes.writableFieldSlugs(existing.type)) {
-			if (!Object.hasOwn(snapshot, slug)) snapshot[slug] = existing.data[slug] ?? null;
-		}
-		return snapshot;
 	}
 
 	/**
@@ -1607,7 +1595,8 @@ export class ContentRepository {
 			id,
 			collection: type,
 			entryId: existing.id,
-			data: { ...(await this.revisionSnapshot(existing)), ...(await extraData?.()) },
+			data: { ...existing.data, ...(await extraData?.()) },
+			liveData: existing.data,
 			authorId: existing.authorId ?? undefined,
 		});
 		return id;
@@ -1804,6 +1793,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: current.id,
 						data: { ...live.data, ...changed },
+						liveData: current.data,
 					});
 					createdRevisionIds.push(revision.id);
 					assignments.push(sql`live_revision_id = ${revision.id}`);
@@ -1824,6 +1814,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: current.id,
 						data: { ...draft.data, ...carried },
+						liveData: current.data,
 					});
 					createdRevisionIds.push(revision.id);
 					assignments.push(sql`draft_revision_id = ${revision.id}`);
@@ -2759,6 +2750,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: id,
 						data: existing.data,
+						liveData: existing.data,
 					});
 					liveRevisionId = revision.id;
 					provisionalRevisionId = revision.id;
@@ -2856,7 +2848,8 @@ export class ContentRepository {
 				const revision = await revisionRepo.create({
 					collection: type,
 					entryId: id,
-					data: await this.revisionSnapshot(existing),
+					data: existing.data,
+					liveData: existing.data,
 				});
 				revisionToPublish = revision.id;
 				provisionalRevisionId = revision.id;
@@ -2896,12 +2889,7 @@ export class ContentRepository {
 			for (const [key, value] of Object.entries(revisionData)) {
 				if (SYSTEM_COLUMNS.has(key) || key.startsWith("_")) continue;
 				validateIdentifier(key, "content field name");
-				// Empty fields in a snapshot must not consume D1's bind parameters.
-				assignments.push(
-					value === null
-						? sql`${sql.ref(key)} = NULL`
-						: sql`${sql.ref(key)} = ${serializeValue(value)}`,
-				);
+				assignments.push(sql`${sql.ref(key)} = ${serializeValue(value)}`);
 			}
 			assignments.push(
 				sql`live_revision_id = ${revisionToPublish}`,
@@ -3035,6 +3023,7 @@ export class ContentRepository {
 						collection: type,
 						entryId: id,
 						data: liveRevision.data,
+						liveData: existing.data,
 					});
 					draftRevisionId = draft.id;
 					provisionalRevisionId = draft.id;
