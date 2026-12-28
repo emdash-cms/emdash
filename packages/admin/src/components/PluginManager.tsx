@@ -639,24 +639,44 @@ function PluginCard({
 
 						{mcpTools.length > 0 && (
 							<div className="space-y-2 border-t pt-3">
-								<div className="flex items-center justify-between gap-4">
+								<div className="flex flex-wrap items-center justify-between gap-4">
 									<div>
 										<h4 className="text-sm font-medium">{t`Agent access`}</h4>
 										<p className="text-xs text-kumo-subtle">
 											{t`Allow MCP tokens with plugin-tool scope to invoke these routes.`}
 										</p>
 									</div>
-									<Switch
-										checked={plugin.mcpToolsEnabled ?? false}
-										onCheckedChange={(enabled) => mcpMutation.mutate(enabled)}
-										disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
-										aria-label={
-											(plugin.mcpToolsEnabled ?? false)
-												? t`Disable plugin MCP tools`
-												: t`Enable plugin MCP tools`
-										}
-									/>
+									{plugin.mcpToolsConsentRequired ? (
+										<Button
+											onClick={() => mcpMutation.mutate(true)}
+											disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
+											loading={mcpMutation.isPending}
+										>
+											{t`Approve updated tools`}
+										</Button>
+									) : (
+										<Switch
+											checked={plugin.mcpToolsEnabled ?? false}
+											onCheckedChange={(enabled) => mcpMutation.mutate(enabled)}
+											disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
+											aria-label={
+												(plugin.mcpToolsEnabled ?? false)
+													? t`Disable plugin MCP tools`
+													: t`Enable plugin MCP tools`
+											}
+										/>
+									)}
 								</div>
+								{plugin.mcpToolsConsentRequired && (
+									<p className="text-sm text-kumo-subtle" role="status">
+										{t`These tools have changed since approval. Agent access is off until you approve the updated tools.`}
+									</p>
+								)}
+								{mcpMutation.error && (
+									<p className="text-sm text-kumo-danger" role="alert">
+										{getMutationError(mcpMutation.error)}
+									</p>
+								)}
 								<ul className="space-y-2">
 									{mcpTools.map((tool) => (
 										<li key={tool.name} className="rounded-md bg-kumo-tint p-2 text-xs">

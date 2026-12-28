@@ -38,6 +38,8 @@ export interface PluginInfo {
 	iconUrl?: string;
 	/** Absent when talking to an older core that predates plugin MCP tools. */
 	mcpToolsEnabled?: boolean;
+	/** True when previously approved tools changed and agent access needs approval again. */
+	mcpToolsConsentRequired?: boolean;
 	mcpTools?: Array<{
 		name: string;
 		mcpName?: string;

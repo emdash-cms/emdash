@@ -27,6 +27,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 		return apiError("INVALID_REQUEST", "Plugin ID required", 400);
 	}
 
+	const tools = await emdash.getPluginMcpTools(id);
 	const result = await handlePluginGet(
 		emdash.db,
 		emdash.configuredPlugins,
@@ -34,9 +35,9 @@ export const GET: APIRoute = async ({ params, locals }) => {
 		id,
 		emdash.config.marketplace,
 		(pluginId) => emdash.getRuntimePluginSettingsSchema(pluginId),
+		(pluginId) => emdash.serializePluginMcpConsent(tools, pluginId),
 	);
 	if (result.success) {
-		const tools = await emdash.getPluginMcpTools(id);
 		result.data.item.mcpTools = tools.map(
 			({ inputSchema: _, outputSchema: __, pluginId: ___, ...tool }) => tool,
 		);

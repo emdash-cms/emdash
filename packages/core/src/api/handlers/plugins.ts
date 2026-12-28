@@ -40,6 +40,8 @@ export interface PluginInfo {
 	/** URL to the plugin icon on the marketplace */
 	iconUrl?: string;
 	mcpToolsEnabled: boolean;
+	/** True when previously approved tools changed and agent access needs approval again. */
+	mcpToolsConsentRequired?: boolean;
 	mcpTools: Array<{
 		name: string;
 		mcpName?: string;
@@ -63,6 +65,18 @@ function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string | 
 	return path === undefined ? undefined : `${marketplaceUrl}${path}`;
 }
 
+function mcpToolsConsentRequired(
+	state: PluginState | null,
+	pluginId: string,
+	currentMcpConsentLookup?: (pluginId: string) => string,
+): boolean {
+	return (
+		!!state?.mcpToolsEnabled &&
+		currentMcpConsentLookup !== undefined &&
+		state.mcpToolsConsent !== currentMcpConsentLookup(pluginId)
+	);
+}
+
 /**
  * Get plugin info from configured plugin and database state
  */
@@ -70,6 +84,7 @@ function buildPluginInfo(
 	plugin: ResolvedPlugin,
 	state: PluginState | null,
 	marketplaceUrl?: string,
+	currentMcpConsentLookup?: (pluginId: string) => string,
 ): PluginInfo {
 	// If no state exists, plugin is considered active (default on first run)
 	const status = state?.status ?? "active";
@@ -99,6 +114,7 @@ function buildPluginInfo(
 		iconUrl:
 			isMarketplace && marketplaceUrl ? marketplaceIconUrl(marketplaceUrl, plugin.id) : undefined,
 		mcpToolsEnabled: state?.mcpToolsEnabled ?? false,
+		mcpToolsConsentRequired: mcpToolsConsentRequired(state, plugin.id, currentMcpConsentLookup),
 		mcpTools: Object.entries(plugin.mcp?.tools ?? {}).flatMap(([name, tool]) => {
 			const permission = plugin.routes[tool.route]?.permission;
 			return permission
@@ -122,6 +138,7 @@ function buildPluginInfo(
 function buildSandboxedPluginInfo(
 	entry: SandboxedPluginEntry,
 	state: PluginState | null,
+	currentMcpConsentLookup?: (pluginId: string) => string,
 ): PluginInfo {
 	const status = state?.status ?? "active";
 	const enabled = status === "active";
@@ -145,6 +162,7 @@ function buildSandboxedPluginInfo(
 		deactivatedAt: state?.deactivatedAt?.toISOString() ?? undefined,
 		description: state?.description ?? entry.description,
 		mcpToolsEnabled: state?.mcpToolsEnabled ?? false,
+		mcpToolsConsentRequired: mcpToolsConsentRequired(state, entry.id, currentMcpConsentLookup),
 		mcpTools: entry.mcp?.tools.map(({ inputSchema: _, outputSchema: __, ...tool }) => tool) ?? [],
 	};
 }
@@ -163,6 +181,7 @@ export async function handlePluginList(
 	 * `EmDashRuntime.getRuntimePluginSettingsSchema`.
 	 */
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	currentMcpConsentLookup?: (pluginId: string) => string,
 ): Promise<ApiResult<PluginListResponse>> {
 	try {
 		const stateRepo = new PluginStateRepository(db);
@@ -173,7 +192,7 @@ export async function handlePluginList(
 
 		const items = configuredPlugins.map((plugin) => {
 			const state = stateMap.get(plugin.id) ?? null;
-			return buildPluginInfo(plugin, state, marketplaceUrl);
+			return buildPluginInfo(plugin, state, marketplaceUrl, currentMcpConsentLookup);
 		});
 
 		// Include statically-sandboxed plugins (registered via `sandboxed: []`
@@ -181,7 +200,9 @@ export async function handlePluginList(
 		for (const entry of sandboxedPluginEntries) {
 			if (configuredIds.has(entry.id)) continue;
 			configuredIds.add(entry.id);
-			items.push(buildSandboxedPluginInfo(entry, stateMap.get(entry.id) ?? null));
+			items.push(
+				buildSandboxedPluginInfo(entry, stateMap.get(entry.id) ?? null, currentMcpConsentLookup),
+			);
 		}
 
 		// Include runtime-installed plugins (marketplace or registry) that
@@ -190,7 +211,14 @@ export async function handlePluginList(
 			if (state.source !== "marketplace" && state.source !== "registry") continue;
 			if (configuredIds.has(state.pluginId)) continue;
 
-			items.push(buildStateOnlyPluginInfo(state, marketplaceUrl, runtimeSettingsSchemaLookup));
+			items.push(
+				buildStateOnlyPluginInfo(
+					state,
+					marketplaceUrl,
+					runtimeSettingsSchemaLookup,
+					currentMcpConsentLookup,
+				),
+			);
 		}
 
 		return {
@@ -218,6 +246,7 @@ export async function handlePluginGet(
 	pluginId: string,
 	marketplaceUrl?: string,
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	currentMcpConsentLookup?: (pluginId: string) => string,
 ): Promise<ApiResult<PluginResponse>> {
 	try {
 		const stateRepo = new PluginStateRepository(db);
@@ -227,7 +256,9 @@ export async function handlePluginGet(
 			const state = await stateRepo.get(pluginId);
 			return {
 				success: true,
-				data: { item: buildPluginInfo(plugin, state, marketplaceUrl) },
+				data: {
+					item: buildPluginInfo(plugin, state, marketplaceUrl, currentMcpConsentLookup),
+				},
 			};
 		}
 
@@ -236,7 +267,9 @@ export async function handlePluginGet(
 			const state = await stateRepo.get(pluginId);
 			return {
 				success: true,
-				data: { item: buildSandboxedPluginInfo(sandboxed, state) },
+				data: {
+					item: buildSandboxedPluginInfo(sandboxed, state, currentMcpConsentLookup),
+				},
 			};
 		}
 
@@ -245,7 +278,12 @@ export async function handlePluginGet(
 			return {
 				success: true,
 				data: {
-					item: buildStateOnlyPluginInfo(state, marketplaceUrl, runtimeSettingsSchemaLookup),
+					item: buildStateOnlyPluginInfo(
+						state,
+						marketplaceUrl,
+						runtimeSettingsSchemaLookup,
+						currentMcpConsentLookup,
+					),
 				},
 			};
 		}
@@ -280,6 +318,7 @@ function buildStateOnlyPluginInfo(
 	state: NonNullable<Awaited<ReturnType<PluginStateRepository["get"]>>>,
 	marketplaceUrl?: string,
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	currentMcpConsentLookup?: (pluginId: string) => string,
 ): PluginInfo {
 	return {
 		id: state.pluginId,
@@ -305,6 +344,11 @@ function buildStateOnlyPluginInfo(
 				? marketplaceIconUrl(marketplaceUrl, state.pluginId)
 				: undefined,
 		mcpToolsEnabled: state.mcpToolsEnabled,
+		mcpToolsConsentRequired: mcpToolsConsentRequired(
+			state,
+			state.pluginId,
+			currentMcpConsentLookup,
+		),
 		mcpTools: [],
 	};
 }
