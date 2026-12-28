@@ -768,6 +768,56 @@ describe.each([
 		});
 	}
 
+	/** Opens the saved entry from `other`, edits it, and holds the autosave that sends the edit. */
+	async function holdAutosave() {
+		mockFetch
+			.on("GET", ENTRY_PATH, { data: { item: CREATED, _rev: "rev-1" } })
+			.on("POST", `${ENTRY_PATH}/publish?locale=en`, { data: { item: PUBLISHED } });
+		const editor = await renderEditor((start, client) => {
+			client.setQueryDefaults(["content"], { gcTime: Infinity });
+			return openPost(start, other.id, other.type);
+		});
+		await openPost(editor.router, CREATED.id);
+		await expect.element(editor.title).toHaveValue("Unsaved title");
+		const autosave = holdPuts();
+		const writes = recordEntryWrites();
+		await editor.title.fill("Edited title");
+		await expect.poll(() => writes.length, { timeout: 5000 }).toBe(1);
+		return { ...editor, autosave, writes };
+	}
+
+	it("publishes the entry Publish was clicked on when its save waited for an autosave", async () => {
+		const { router, screen, title, autosave, writes } = await holdAutosave();
+		await title.fill("Edited again");
+		await publishNow(screen);
+		await openPost(router, other.id, other.type);
+		await expect.element(title).toHaveValue("Other title");
+		autosave.release();
+
+		await expect.poll(() => writes.length).toBe(3);
+		expect(writes.slice(1)).toMatchObject([
+			{
+				method: "PUT",
+				path: `${ENTRY_PATH}?locale=en`,
+				body: { data: { title: "Edited again" }, _rev: "rev-2" },
+			},
+			{ method: "POST", path: `${ENTRY_PATH}/publish?locale=en`, body: { _rev: "rev-2" } },
+		]);
+	}, 10_000);
+
+	it("shows what an autosave saved when its entry is opened again before it is read", async () => {
+		const { queryClient, router, title, autosave } = await holdAutosave();
+		await openPost(router, other.id, other.type);
+		await expect.element(title).toHaveValue("Other title");
+		autosave.release();
+		await expect.poll(() => queryClient.isMutating()).toBe(0);
+
+		holdEntryReads();
+		await openPost(router, CREATED.id);
+
+		await expect.element(title).toHaveValue("Edited title");
+	}, 10_000);
+
 	for (const { action, item, act, endpoint, landed, notice } of [
 		{
 			action: "Publish",

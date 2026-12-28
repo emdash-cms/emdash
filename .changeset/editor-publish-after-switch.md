@@ -2,7 +2,7 @@
 "@emdash-cms/admin": patch
 ---
 
-Fixes **Publish**, **Unpublish**, **Schedule**, **Remove schedule** and **Change publication date** in the content editor when you open another entry before your unsaved edits finish saving. The action was sent for the entry you had moved to: Publish and Unpublish failed there, while a schedule or a publication date could change that other entry. Each action now applies to the entry you started it on.
+Fixes **Publish**, **Unpublish**, **Schedule**, **Remove schedule** and **Change publication date** in the content editor when you open another entry before your unsaved edits finish saving. The action was sent for the entry you had moved to: Publish and Unpublish failed there, while a schedule or a publication date could change that other entry. If your edits were still waiting for an autosave and the other entry was in another collection, they were sent to that collection and failed to save. Each action, and the save before it, now applies to the entry you started it on.
 
 Fixes **Publish** and **Unpublish** doing nothing when you switch entries while the same action is still running, both on the entry you open and on the first one when you go back to it. Edits made there counted as saved but were never sent.
 

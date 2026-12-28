@@ -217,9 +217,13 @@ interface ContentUpdateChanges {
 	_rev?: string;
 }
 
-interface ContentUpdateMutationInput {
+interface EntryMutationTarget {
+	targetCollection: string;
 	targetId: string;
 	targetLocale?: string;
+}
+
+interface ContentUpdateMutationInput extends EntryMutationTarget {
 	/** `outside`: a value outside a room's document, saved at once without `_rev`. */
 	source: "editor" | "auxiliary" | "outside";
 	changes: ContentUpdateChanges;
@@ -234,19 +238,11 @@ type OutsideValueChanges = Pick<
 /** How many times a list change is rebased on a fresh read before its failure shows. */
 const LIST_SAVE_ATTEMPTS = 3;
 
-interface AutosaveMutationInput {
-	targetId: string;
-	targetLocale?: string;
+interface AutosaveMutationInput extends EntryMutationTarget {
 	changes: Pick<ContentUpdateChanges, "data" | "slug" | "bylines" | "references" | "_rev">;
 	referenceRows?: Record<string, ReferenceEntryRow[]>;
 	/** Keep the draft revision this autosave replaces, as a manual save does. */
 	keepReplacedRevision?: boolean;
-}
-
-interface EntryMutationTarget {
-	targetCollection: string;
-	targetId: string;
-	targetLocale?: string;
 }
 
 interface PublishMutationInput extends EntryMutationTarget {
@@ -1850,9 +1846,15 @@ function ContentEditPage() {
 	);
 
 	const updateMutation = useMutation({
-		mutationFn: async ({ targetId, targetLocale, source, changes }: ContentUpdateMutationInput) => {
+		mutationFn: async ({
+			targetCollection,
+			targetId,
+			targetLocale,
+			source,
+			changes,
+		}: ContentUpdateMutationInput) => {
 			const savedItem = await updateContent(
-				collection,
+				targetCollection,
 				targetId,
 				{
 					...changes,
@@ -1879,7 +1881,7 @@ function ContentEditPage() {
 				if (autosaveMutation.isError && autosaveMutation.variables?.targetId === variables.targetId)
 					autosaveMutation.reset();
 			}
-			void handleContentUpdateSuccess(variables.targetId).then(() => {
+			void handleContentUpdateSuccess(variables.targetId, variables.targetCollection).then(() => {
 				if (variables.source === "editor") resetEditorItem(variables.targetId);
 				return undefined;
 			});
@@ -1931,27 +1933,28 @@ function ContentEditPage() {
 	const autosaveMutation = useMutation({
 		// Read when the autosave starts, after any autosave queued before it has landed. The cached
 		// entry can lag behind the token while a save's read of it is still on its way.
-		onMutate: ({ targetId }: AutosaveMutationInput) => {
+		onMutate: ({ targetCollection, targetId }: AutosaveMutationInput) => {
 			const tokenDrafts = tokenDraftRevisionsRef.current;
 			return {
 				previousDraftId: tokenDrafts.has(targetId)
 					? (tokenDrafts.get(targetId) ?? null)
 					: (queryClient.getQueryData<ContentItem>([
 							"content",
-							collection,
+							targetCollection,
 							targetId,
 							{ locale: activeLocale },
 						])?.draftRevisionId ?? null),
 			};
 		},
 		mutationFn: async ({
+			targetCollection,
 			targetId,
 			targetLocale,
 			changes,
 			keepReplacedRevision,
 		}: AutosaveMutationInput) => {
 			const savedItem = await updateContent(
-				collection,
+				targetCollection,
 				targetId,
 				{
 					...changes,
@@ -1968,7 +1971,7 @@ function ContentEditPage() {
 			setConflictedEntryId((current) => (current === variables.targetId ? "" : current));
 			recordAutosaveCompletion(variables.targetId);
 			patchAutosaveQueries(queryClient, {
-				collection,
+				collection: variables.targetCollection,
 				id: variables.targetId,
 				savedItem,
 				payload: {
@@ -1976,13 +1979,17 @@ function ContentEditPage() {
 					slug: variables.changes.slug,
 				},
 				referenceRows: variables.referenceRows,
-				fields: collectionFields,
+				fields: manifest?.collections[variables.targetCollection]?.fields ?? EMPTY_FIELDS,
 				previousDraftId: started?.previousDraftId ?? null,
 				keepPreviousDraft: Boolean(variables.keepReplacedRevision),
 			});
 			// Keep the cache fresh without refetching older server state back into the form
 			// while the user is still typing.
-			void invalidateContentViews(queryClient, { collection, id: variables.targetId }, "none");
+			void invalidateContentViews(
+				queryClient,
+				{ collection: variables.targetCollection, id: variables.targetId },
+				"none",
+			);
 		},
 		onError: async (err, variables) => {
 			if (await recoverInEditor(err, variables.targetId)) return;
@@ -2210,6 +2217,7 @@ function ContentEditPage() {
 			serializeEditorSave(
 				() =>
 					updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2232,6 +2240,7 @@ function ContentEditPage() {
 			const { referenceRows, keepReplacedRevision, ...changes } = payload;
 			const saved = serializeEditorSave(() =>
 				autosaveMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					changes,
@@ -2270,6 +2279,7 @@ function ContentEditPage() {
 				try {
 					// oxlint-disable-next-line no-await-in-loop -- one attempt at a time
 					return await updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "outside",
@@ -2302,6 +2312,7 @@ function ContentEditPage() {
 				return;
 			}
 			updateMutation.mutate({
+				targetCollection: collection,
 				targetId: id,
 				targetLocale: rawItem?.locale ?? activeLocale,
 				source: "auxiliary",
@@ -2324,6 +2335,7 @@ function ContentEditPage() {
 				async () => {
 					if (!payload) return;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2366,6 +2378,7 @@ function ContentEditPage() {
 				);
 			}
 			updateMutation.mutate({
+				targetCollection: collection,
 				targetId: id,
 				targetLocale: rawItem?.locale ?? activeLocale,
 				source: "auxiliary",
@@ -2403,6 +2416,7 @@ function ContentEditPage() {
 				const savedItem = await serializeEditorSave(async () => {
 					if (!payload) return;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2463,6 +2477,7 @@ function ContentEditPage() {
 				const savedItem = await serializeEditorSave(async () => {
 					if (!payload) return;
 					return updateMutation.mutateAsync({
+						targetCollection: collection,
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
@@ -2536,6 +2551,7 @@ function ContentEditPage() {
 			const savedItem = await serializeEditorSave(async () => {
 				if (!payload) return;
 				return updateMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					source: "editor",
@@ -2584,6 +2600,7 @@ function ContentEditPage() {
 			const savedItem = await serializeEditorSave(async () => {
 				if (!payload) return;
 				return updateMutation.mutateAsync({
+					targetCollection: collection,
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					source: "editor",
