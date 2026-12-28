@@ -505,6 +505,26 @@ describe("resolveFleetConfig", () => {
 			path: `sites.bakery.${field}: FORGE_TOKEN is the credential of the repository host "forge"; name a variable of the site's own`,
 		})),
 		{
+			case: "a token variable naming a repository host's credential in another case",
+			config: {
+				name: "agency",
+				repositoryHosts: [
+					{
+						name: "forge",
+						origin: "https://git.example.com",
+						credentialEnv: ["FORGE_TOKEN"],
+						withContext: () => ({}),
+						findRepository: async () => undefined,
+					},
+				],
+				defaults: { layout: "repo" },
+				sites: {
+					bakery: { url: "https://bakery.example.com", tokenEnv: "forge_token" },
+				},
+			},
+			path: `sites.bakery.tokenEnv: forge_token is the credential of the repository host "forge"; name a variable of the site's own`,
+		},
+		{
 			case: "a token variable naming the provider's credential in another case",
 			config: {
 				name: "agency",
