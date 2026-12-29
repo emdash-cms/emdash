@@ -22,12 +22,15 @@ export const GET: APIRoute = async ({ locals }) => {
 	const denied = requirePerm(user, "plugins:read");
 	if (denied) return denied;
 
+	await emdash.refreshPluginState?.();
+
 	const result = await handlePluginList(
 		emdash.db,
 		emdash.configuredPlugins,
 		emdash.sandboxedPluginEntries,
 		emdash.config.marketplace,
 		(pluginId) => emdash.getRuntimePluginSettingsSchema(pluginId),
+		(pluginId) => emdash.getRuntimePluginManifestInfo?.(pluginId) ?? null,
 	);
 	if (result.success) {
 		const tools = await emdash.getPluginMcpTools();

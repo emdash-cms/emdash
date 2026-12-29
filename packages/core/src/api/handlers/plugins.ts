@@ -58,6 +58,39 @@ export interface PluginResponse {
 	item: PluginInfo;
 }
 
+/**
+ * Manifest-derived metadata for a runtime-installed (marketplace or registry)
+ * plugin once its bundle has been loaded into the host's manifest cache.
+ */
+export interface RuntimePluginManifestInfo {
+	capabilities: string[];
+	hasAdminPages: boolean;
+	hasDashboardWidgets: boolean;
+	hasHooks: boolean;
+	settingsSchema?: Record<string, unknown>;
+}
+
+/**
+ * Overlay loaded bundle manifest metadata onto a state-row `PluginInfo`.
+ */
+export function applyRuntimePluginManifestInfo(
+	item: PluginInfo,
+	manifestInfo: RuntimePluginManifestInfo | null | undefined,
+): PluginInfo {
+	if (!manifestInfo) return item;
+	return {
+		...item,
+		capabilities: [...manifestInfo.capabilities],
+		hasAdminPages: manifestInfo.hasAdminPages,
+		hasDashboardWidgets: manifestInfo.hasDashboardWidgets,
+		hasHooks: manifestInfo.hasHooks,
+		hasSettings:
+			manifestInfo.settingsSchema !== undefined
+				? Object.keys(manifestInfo.settingsSchema).length > 0
+				: item.hasSettings,
+	};
+}
+
 function marketplaceIconUrl(marketplaceUrl: string, pluginId: string): string | undefined {
 	const path = tryPath(() => upstreamPath`/api/v1/plugins/${pluginId}/icon`);
 	return path === undefined ? undefined : `${marketplaceUrl}${path}`;
@@ -163,6 +196,7 @@ export async function handlePluginList(
 	 * `EmDashRuntime.getRuntimePluginSettingsSchema`.
 	 */
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	runtimeManifestLookup?: (pluginId: string) => RuntimePluginManifestInfo | null,
 ): Promise<ApiResult<PluginListResponse>> {
 	try {
 		const stateRepo = new PluginStateRepository(db);
@@ -190,7 +224,14 @@ export async function handlePluginList(
 			if (state.source !== "marketplace" && state.source !== "registry") continue;
 			if (configuredIds.has(state.pluginId)) continue;
 
-			items.push(buildStateOnlyPluginInfo(state, marketplaceUrl, runtimeSettingsSchemaLookup));
+			items.push(
+				buildStateOnlyPluginInfo(
+					state,
+					marketplaceUrl,
+					runtimeSettingsSchemaLookup,
+					runtimeManifestLookup,
+				),
+			);
 		}
 
 		return {
@@ -218,6 +259,7 @@ export async function handlePluginGet(
 	pluginId: string,
 	marketplaceUrl?: string,
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	runtimeManifestLookup?: (pluginId: string) => RuntimePluginManifestInfo | null,
 ): Promise<ApiResult<PluginResponse>> {
 	try {
 		const stateRepo = new PluginStateRepository(db);
@@ -245,7 +287,12 @@ export async function handlePluginGet(
 			return {
 				success: true,
 				data: {
-					item: buildStateOnlyPluginInfo(state, marketplaceUrl, runtimeSettingsSchemaLookup),
+					item: buildStateOnlyPluginInfo(
+						state,
+						marketplaceUrl,
+						runtimeSettingsSchemaLookup,
+						runtimeManifestLookup,
+					),
 				},
 			};
 		}
@@ -280,33 +327,42 @@ function buildStateOnlyPluginInfo(
 	state: NonNullable<Awaited<ReturnType<PluginStateRepository["get"]>>>,
 	marketplaceUrl?: string,
 	runtimeSettingsSchemaLookup?: (pluginId: string) => Record<string, unknown> | null,
+	runtimeManifestLookup?: (pluginId: string) => RuntimePluginManifestInfo | null,
 ): PluginInfo {
-	return {
-		id: state.pluginId,
-		name: state.displayName || state.pluginId,
-		version: state.marketplaceVersion ?? state.version,
-		enabled: state.status === "active",
-		status: state.status,
-		source: state.source,
-		marketplaceVersion: state.marketplaceVersion ?? undefined,
-		registryPublisherDid: state.registryPublisherDid ?? undefined,
-		registrySlug: state.registrySlug ?? undefined,
-		capabilities: [],
-		hasAdminPages: false,
-		hasDashboardWidgets: false,
-		hasHooks: false,
-		hasSettings: Object.keys(runtimeSettingsSchemaLookup?.(state.pluginId) ?? {}).length > 0,
-		installedAt: state.installedAt?.toISOString(),
-		activatedAt: state.activatedAt?.toISOString() ?? undefined,
-		deactivatedAt: state.deactivatedAt?.toISOString() ?? undefined,
-		description: state.description ?? undefined,
-		iconUrl:
-			state.source === "marketplace" && marketplaceUrl
-				? marketplaceIconUrl(marketplaceUrl, state.pluginId)
-				: undefined,
-		mcpToolsEnabled: state.mcpToolsEnabled,
-		mcpTools: [],
-	};
+	const manifestInfo = runtimeManifestLookup?.(state.pluginId);
+	const settingsSchema =
+		manifestInfo?.settingsSchema !== undefined
+			? manifestInfo.settingsSchema
+			: runtimeSettingsSchemaLookup?.(state.pluginId);
+	return applyRuntimePluginManifestInfo(
+		{
+			id: state.pluginId,
+			name: state.displayName || state.pluginId,
+			version: state.marketplaceVersion ?? state.version,
+			enabled: state.status === "active",
+			status: state.status,
+			source: state.source,
+			marketplaceVersion: state.marketplaceVersion ?? undefined,
+			registryPublisherDid: state.registryPublisherDid ?? undefined,
+			registrySlug: state.registrySlug ?? undefined,
+			capabilities: [],
+			hasAdminPages: false,
+			hasDashboardWidgets: false,
+			hasHooks: false,
+			hasSettings: Object.keys(settingsSchema ?? {}).length > 0,
+			installedAt: state.installedAt?.toISOString(),
+			activatedAt: state.activatedAt?.toISOString() ?? undefined,
+			deactivatedAt: state.deactivatedAt?.toISOString() ?? undefined,
+			description: state.description ?? undefined,
+			iconUrl:
+				state.source === "marketplace" && marketplaceUrl
+					? marketplaceIconUrl(marketplaceUrl, state.pluginId)
+					: undefined,
+			mcpToolsEnabled: state.mcpToolsEnabled,
+			mcpTools: [],
+		},
+		manifestInfo,
+	);
 }
 
 /**

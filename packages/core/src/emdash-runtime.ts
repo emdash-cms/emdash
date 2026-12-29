@@ -1010,6 +1010,7 @@ const marketplaceManifestCache = new Map<
 			editorActions?: PluginManifest["admin"]["editorActions"];
 		};
 		mcp?: PluginMcpManifestConfig;
+		hooks?: PluginManifest["hooks"];
 		storage?: PluginManifest["storage"];
 		allowedHosts?: string[];
 		capabilities?: PluginCapability[];
@@ -2185,6 +2186,18 @@ export class EmDashRuntime {
 		await this.refreshPluginState(pluginId);
 	}
 
+	/**
+	 * Refresh plugin state against the live database generation, tolerating
+	 * pre-setup databases where the options or plugin-state tables do not exist yet.
+	 */
+	async refreshPluginStateIfReady(): Promise<void> {
+		try {
+			await this.refreshPluginState();
+		} catch (error) {
+			if (!isMissingTableError(error)) throw error;
+		}
+	}
+
 	/** Apply newer generation-tagged snapshots; callers choose their freshness boundary. */
 	async refreshPluginState(requestedPluginId?: string): Promise<void> {
 		const repo = new PluginStateRepository(this.db);
@@ -2421,6 +2434,7 @@ export class EmDashRuntime {
 					version: bundle.manifest.version,
 					admin: bundle.manifest.admin,
 					mcp: bundle.manifest.mcp,
+					hooks: bundle.manifest.hooks,
 					storage: bundle.manifest.storage,
 					allowedHosts: bundle.manifest.allowedHosts,
 					capabilities: bundle.manifest.capabilities,
@@ -2531,6 +2545,7 @@ export class EmDashRuntime {
 					version: bundle.manifest.version,
 					admin: bundle.manifest.admin,
 					mcp: bundle.manifest.mcp,
+					hooks: bundle.manifest.hooks,
 					storage: bundle.manifest.storage,
 					allowedHosts: bundle.manifest.allowedHosts,
 					capabilities: bundle.manifest.capabilities,
@@ -3883,6 +3898,7 @@ export class EmDashRuntime {
 					version: bundle.manifest.version,
 					admin: bundle.manifest.admin,
 					mcp: bundle.manifest.mcp,
+					hooks: bundle.manifest.hooks,
 					storage: bundle.manifest.storage,
 					allowedHosts: bundle.manifest.allowedHosts,
 					capabilities: bundle.manifest.capabilities,
@@ -3952,6 +3968,7 @@ export class EmDashRuntime {
 					version: bundle.manifest.version,
 					admin: bundle.manifest.admin,
 					mcp: bundle.manifest.mcp,
+					hooks: bundle.manifest.hooks,
 					storage: bundle.manifest.storage,
 					allowedHosts: bundle.manifest.allowedHosts,
 					capabilities: bundle.manifest.capabilities,
@@ -4105,6 +4122,12 @@ export class EmDashRuntime {
 	 * is two queries in practice; never N+1.
 	 */
 	private async _buildManifest(): Promise<EmDashManifest> {
+		// Synchronize runtime-installed (marketplace/registry) and toggled plugin
+		// state before reading `this.pluginStates` or `marketplaceManifestCache`,
+		// so warm Worker isolates immediately reflect installs/updates committed
+		// on other isolates.
+		await this.refreshPluginStateIfReady();
+
 		// Build collections from the live database.
 		// Use this.db (ALS-aware getter) so playground mode picks up the
 		// per-session DO database instead of the hardcoded singleton.
@@ -7319,6 +7342,24 @@ export class EmDashRuntime {
 		return meta.admin?.settingsSchema ?? {};
 	}
 
+	/**
+	 * Resolve manifest-derived capabilities and admin feature flags for a
+	 * runtime-installed (marketplace or registry) plugin from its cached manifest.
+	 */
+	getRuntimePluginManifestInfo(
+		pluginId: string,
+	): import("./api/handlers/plugins.js").RuntimePluginManifestInfo | null {
+		const meta = marketplaceManifestCache.get(pluginId);
+		if (!meta) return null;
+		return {
+			capabilities: [...(meta.capabilities ?? [])],
+			hasAdminPages: (meta.admin?.pages?.length ?? 0) > 0,
+			hasDashboardWidgets: (meta.admin?.widgets?.length ?? 0) > 0,
+			hasHooks: (meta.hooks?.length ?? 0) > 0,
+			settingsSchema: meta.admin?.settingsSchema ?? {},
+		};
+	}
+
 	async handlePluginApiRoute(
 		pluginId: string,
 		method: string,
@@ -7473,6 +7514,7 @@ export class EmDashRuntime {
 	}
 
 	async getPluginMcpTools(pluginId?: string) {
+		await this.refreshPluginStateIfReady();
 		const tools: Array<{
 			pluginId: string;
 			name: string;

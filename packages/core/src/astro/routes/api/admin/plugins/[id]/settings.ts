@@ -38,6 +38,8 @@ export const GET: APIRoute = async ({ params, locals }) => {
 		return apiError("INVALID_REQUEST", "Plugin ID required", 400);
 	}
 
+	await emdash.refreshPluginState?.();
+
 	const schema =
 		getPluginSettingsSchema(emdash.configuredPlugins, emdash.sandboxedPluginEntries, id) ??
 		emdash.getRuntimePluginSettingsSchema(id);
@@ -63,6 +65,8 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	if (!id) {
 		return apiError("INVALID_REQUEST", "Plugin ID required", 400);
 	}
+
+	await emdash.refreshPluginState?.();
 
 	const schema =
 		getPluginSettingsSchema(emdash.configuredPlugins, emdash.sandboxedPluginEntries, id) ??

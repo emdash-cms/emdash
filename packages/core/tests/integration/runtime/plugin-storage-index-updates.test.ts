@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { Role } from "@emdash-cms/auth";
 import { sql, SqliteDialect } from "kysely";
 import type { KyselyPlugin } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,9 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
 import { handleMarketplaceUninstall } from "../../../src/api/handlers/marketplace.js";
 import { handleRegistryUninstall } from "../../../src/api/handlers/registry.js";
+import { GET as getAdminPlugin } from "../../../src/astro/routes/api/admin/plugins/[id]/index.js";
+import { GET as getAdminPluginSettings } from "../../../src/astro/routes/api/admin/plugins/[id]/settings.js";
+import { GET as listAdminPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
 import { PluginStorageRepository } from "../../../src/database/repositories/plugin-storage.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { CronAccessImpl } from "../../../src/plugins/cron.js";
@@ -1527,6 +1531,154 @@ describe.each(["registry", "marketplace"] as const)(
 			expect(indexesSeenByRoute).toContain(
 				generateIndexName(pluginId, "records", ["externalId"], { unique: true }),
 			);
+		});
+
+		it("refreshes warm-isolate admin manifest and plugin metadata after external installs and toggles", async () => {
+			const storage = new MemoryStorage();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+
+			const adminManifest = {
+				id: pluginId,
+				version: "1.0.0",
+				capabilities: ["content:read", "media:read"],
+				allowedHosts: [],
+				storage: {},
+				hooks: ["content:afterPublish"],
+				routes: [
+					"admin",
+					{
+						name: "export-report",
+						public: false,
+						methods: ["POST"],
+						permission: "plugins:manage",
+					},
+				],
+				mcp: {
+					tools: [
+						{
+							name: "export_report",
+							description: "Export plugin report",
+							route: "export-report",
+							permission: "plugins:manage",
+							destructive: false,
+							inputSchema: { type: "object", properties: {} },
+						},
+					],
+				},
+				admin: {
+					pages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+					widgets: [{ id: "recent-reviews", title: "Recent reviews", size: "half" }],
+					settingsSchema: {
+						apiKey: { type: "secret", label: "API Key" },
+					},
+				},
+			};
+			storage.putText(`${source}/${pluginId}/1.0.0/manifest.json`, JSON.stringify(adminManifest));
+			storage.putText(`${source}/${pluginId}/1.0.0/backend.js`, "export default {};");
+
+			// Simulate an install committed on another Worker isolate: D1 and R2
+			// hold the new active plugin, while this warm runtime has not called sync*Plugins().
+			const states = new PluginStateRepository(runtime.db);
+			await states.upsert(pluginId, "1.0.0", "active", stateOptions(source, "1.0.0"));
+
+			const builtManifest = await runtime.getManifest();
+			expect(builtManifest.plugins[pluginId]).toMatchObject({
+				version: "1.0.0",
+				enabled: true,
+				sandboxed: true,
+				adminMode: "blocks",
+				adminPages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+				dashboardWidgets: [{ id: "recent-reviews", title: "Recent reviews", size: "half" }],
+			});
+
+			// When generation has not advanced, getManifest() checks generation once
+			// without re-reading _plugin_state or R2 bundles.
+			const counts = { generation: 0, snapshot: 0 };
+			const countedDb = countingDb(runtime.db, counts);
+			const downloadsBefore = storage.downloadCount;
+			await runWithContext({ db: countedDb, editMode: false }, () => runtime!.getManifest());
+			expect(counts.generation).toBe(1);
+			expect(counts.snapshot).toBe(0);
+			expect(storage.downloadCount).toBe(downloadsBefore);
+
+			// Reset to a fresh warm runtime that has NOT called getManifest() yet,
+			// then verify `/_emdash/api/admin/plugins`, `/:id`, and `/:id/settings`
+			// refresh from D1 + R2 and surface manifest-derived capabilities and flags.
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			const freshStates = new PluginStateRepository(runtime.db);
+			await freshStates.upsert(pluginId, "1.0.0", "active", stateOptions(source, "1.0.0"));
+
+			const makeAdminContext = (params: Record<string, string> = {}) =>
+				({
+					params,
+					locals: {
+						user: { id: "admin-1", role: Role.ADMIN },
+						emdash: {
+							db: runtime!.db,
+							config: runtime!.config,
+							configuredPlugins: runtime!.configuredPlugins,
+							sandboxedPluginEntries: runtime!.sandboxedPluginEntries,
+							refreshPluginState: runtime!.refreshPluginStateIfReady.bind(runtime!),
+							getRuntimePluginSettingsSchema: runtime!.getRuntimePluginSettingsSchema.bind(
+								runtime!,
+							),
+							getRuntimePluginManifestInfo: runtime!.getRuntimePluginManifestInfo.bind(runtime!),
+							getPluginMcpTools: runtime!.getPluginMcpTools.bind(runtime!),
+						},
+					},
+				}) as never;
+
+			const settingsRes = await getAdminPluginSettings(makeAdminContext({ id: pluginId }));
+			expect(settingsRes.status).toBe(200);
+
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(
+				pluginId,
+				"1.0.0",
+				"active",
+				stateOptions(source, "1.0.0"),
+			);
+
+			const listRes = await listAdminPlugins(makeAdminContext());
+			expect(listRes.status).toBe(200);
+			const listBody = (await listRes.json()) as {
+				data: { items: Array<Record<string, unknown>> };
+			};
+			const expectedItem = {
+				id: pluginId,
+				enabled: true,
+				source,
+				capabilities: ["content:read", "media:read"],
+				hasAdminPages: true,
+				hasDashboardWidgets: true,
+				hasHooks: true,
+				hasSettings: true,
+				mcpTools: [
+					expect.objectContaining({
+						name: "export_report",
+						route: "export-report",
+						permission: "plugins:manage",
+					}),
+				],
+			};
+			expect(listBody.data.items).toEqual([expect.objectContaining(expectedItem)]);
+
+			const getRes = await getAdminPlugin(makeAdminContext({ id: pluginId }));
+			expect(getRes.status).toBe(200);
+			const getBody = (await getRes.json()) as { data: { item: Record<string, unknown> } };
+			expect(getBody.data.item).toMatchObject(expectedItem);
+
+			// Disabling and re-enabling returns manifest-derived flags directly on enable.
+			await expect(disableRuntimePlugin(runtime, pluginId)).resolves.toMatchObject({
+				success: true,
+			});
+			const enabled = await enableRuntimePlugin(runtime, pluginId);
+			expect(enabled).toMatchObject({
+				success: true,
+				data: { item: expectedItem },
+			});
 		});
 	},
 );
