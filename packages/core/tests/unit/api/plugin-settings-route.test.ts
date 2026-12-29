@@ -67,7 +67,7 @@ describe("plugin settings route", () => {
 			configuredPlugins: [PLUGIN],
 			sandboxedPluginEntries: [],
 			getRuntimePluginSettingsSchema: () => null,
-			refreshPluginState: async () => undefined,
+			refreshPluginStateIfReady: async () => undefined,
 		},
 		user,
 	});
@@ -123,7 +123,7 @@ describe("plugin settings route", () => {
 				configuredPlugins: [],
 				sandboxedPluginEntries: [],
 				getRuntimePluginSettingsSchema: (id: string) => (id === "emdash-forms" ? SCHEMA : null),
-				refreshPluginState: async () => undefined,
+				refreshPluginStateIfReady: async () => undefined,
 			},
 			user: { id: "u1", role: Role.ADMIN },
 		};
@@ -184,7 +184,7 @@ describe("plugin settings route", () => {
 					configuredPlugins: [PLUGIN],
 					sandboxedPluginEntries: [],
 					getRuntimePluginSettingsSchema: () => null,
-					refreshPluginState: async () => {
+					refreshPluginStateIfReady: async () => {
 						throw new Error("refresh exploded");
 					},
 				},

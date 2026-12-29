@@ -21,7 +21,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	if (parsed instanceof Response) return parsed;
 
 	try {
-		await emdash.refreshPluginState();
+		await emdash.refreshPluginStateIfReady();
 		const tools = await emdash.getPluginMcpTools(params.id);
 		if (parsed.enabled && tools.length === 0) {
 			return apiError("NO_MCP_TOOLS", "Plugin does not declare MCP tools", 400);

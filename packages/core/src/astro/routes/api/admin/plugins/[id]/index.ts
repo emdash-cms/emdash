@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	}
 
 	try {
-		await emdash.refreshPluginState();
+		await emdash.refreshPluginStateIfReady();
 
 		const result = await handlePluginGet(
 			emdash.db,

@@ -23,7 +23,7 @@ export const GET: APIRoute = async ({ locals }) => {
 	if (denied) return denied;
 
 	try {
-		await emdash.refreshPluginState();
+		await emdash.refreshPluginStateIfReady();
 
 		const result = await handlePluginList(
 			emdash.db,

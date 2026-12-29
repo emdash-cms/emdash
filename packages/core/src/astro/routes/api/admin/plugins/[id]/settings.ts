@@ -39,7 +39,7 @@ export const GET: APIRoute = async ({ params, locals }) => {
 	}
 
 	try {
-		await emdash.refreshPluginState();
+		await emdash.refreshPluginStateIfReady();
 
 		const schema =
 			getPluginSettingsSchema(emdash.configuredPlugins, emdash.sandboxedPluginEntries, id) ??
@@ -75,7 +75,7 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	}
 
 	try {
-		await emdash.refreshPluginState();
+		await emdash.refreshPluginStateIfReady();
 
 		const schema =
 			getPluginSettingsSchema(emdash.configuredPlugins, emdash.sandboxedPluginEntries, id) ??

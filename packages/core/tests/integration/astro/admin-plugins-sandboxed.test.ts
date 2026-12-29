@@ -96,6 +96,9 @@ function facade(runtime: EmDashRuntime) {
 		config: runtime.config,
 		setPluginStatus: runtime.setPluginStatus.bind(runtime),
 		getPluginMcpTools: runtime.getPluginMcpTools.bind(runtime),
+		getRuntimePluginSettingsSchema: runtime.getRuntimePluginSettingsSchema.bind(runtime),
+		getRuntimePluginManifestInfo: runtime.getRuntimePluginManifestInfo.bind(runtime),
+		refreshPluginStateIfReady: runtime.refreshPluginStateIfReady.bind(runtime),
 	};
 }
 

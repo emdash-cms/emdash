@@ -251,7 +251,7 @@ export function handlersFromRuntime(runtime: EmDashRuntime): EmDashHandlers {
 		runPluginUninstallLifecycle: runtime.runPluginUninstallLifecycle.bind(runtime),
 		getRuntimePluginSettingsSchema: runtime.getRuntimePluginSettingsSchema.bind(runtime),
 		getRuntimePluginManifestInfo: runtime.getRuntimePluginManifestInfo.bind(runtime),
-		refreshPluginState: runtime.refreshPluginStateIfReady.bind(runtime),
+		refreshPluginStateIfReady: runtime.refreshPluginStateIfReady.bind(runtime),
 		setPluginStatus: runtime.setPluginStatus.bind(runtime),
 		collectPageMetadata: runtime.collectPageMetadata.bind(runtime),
 		collectPageFragments: runtime.collectPageFragments.bind(runtime),

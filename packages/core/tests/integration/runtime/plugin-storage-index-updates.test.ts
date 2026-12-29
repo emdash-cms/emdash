@@ -1622,7 +1622,7 @@ describe.each(["registry", "marketplace"] as const)(
 							config: runtime!.config,
 							configuredPlugins: runtime!.configuredPlugins,
 							sandboxedPluginEntries: runtime!.sandboxedPluginEntries,
-							refreshPluginState: runtime!.refreshPluginStateIfReady.bind(runtime!),
+							refreshPluginStateIfReady: runtime!.refreshPluginStateIfReady.bind(runtime!),
 							getRuntimePluginSettingsSchema: runtime!.getRuntimePluginSettingsSchema.bind(
 								runtime!,
 							),
@@ -1728,7 +1728,7 @@ describe.each(["registry", "marketplace"] as const)(
 					throw new Error("unexpected refresh rejection");
 				};
 				const failedList = await listAdminPlugins(
-					makeAdminContext({}, { refreshPluginState: failingRefresh }),
+					makeAdminContext({}, { refreshPluginStateIfReady: failingRefresh }),
 				);
 				expect(failedList.status).toBe(500);
 				expect(await failedList.json()).toEqual({
@@ -1737,7 +1737,7 @@ describe.each(["registry", "marketplace"] as const)(
 				});
 
 				const failedGet = await getAdminPlugin(
-					makeAdminContext({ id: pluginId }, { refreshPluginState: failingRefresh }),
+					makeAdminContext({ id: pluginId }, { refreshPluginStateIfReady: failingRefresh }),
 				);
 				expect(failedGet.status).toBe(500);
 				expect(await failedGet.json()).toEqual({
