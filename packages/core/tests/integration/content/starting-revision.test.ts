@@ -431,7 +431,7 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		},
 	);
 
-	it("keeps an inherited live value when editing a restored draft", async () => {
+	it("continues to inherit a later field when a title-only edit is restored", async () => {
 		const id = await create("posts");
 		await publish(id);
 		const original = await latestRevision(id);
@@ -445,8 +445,14 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		expect((await runtime.handleRevisionRestore(original.id, "user-1")).success).toBe(true);
 
 		await save("posts", id, "Saturday");
-		expect((await latestRevision(id)).data.venue).toBe("Library");
+		const edited = await latestRevision(id);
 		expect(await publish(id)).toEqual({ title: "Saturday", venue: "Library" });
+
+		await runtime.handleContentUpdate("posts", id, { data: { title: "Sunday", venue: "Park" } });
+		expect(await publish(id)).toMatchObject({ venue: "Park" });
+		const restored = await runtime.handleRevisionRestore(edited.id, "user-1");
+		if (!restored.success) throw new Error(restored.error.message);
+		expect(restored.data.item.data).toEqual({ title: "Saturday", venue: "Park" });
 	});
 
 	it("writes no starting revision in a collection without revisions", async () => {

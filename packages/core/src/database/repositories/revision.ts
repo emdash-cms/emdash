@@ -1,7 +1,6 @@
 import { sql, type Insertable, type Kysely, type Selectable } from "kysely";
 import { B32_CHARACTERS, decodeTime, encodeTime, monotonicFactory, ULID_REGEX } from "ulidx";
 
-import { keepKnownFields } from "../../content/known-fields.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { ContentDatetimeNormalizer, type DatetimeContextCache } from "../content-datetime.js";
 import type { Database, RevisionTable } from "../types.js";
@@ -75,7 +74,7 @@ export interface CreateRevisionInput {
 	collection: string;
 	entryId: string;
 	data: Record<string, unknown>;
-	/** Live values to inherit when saving a full snapshot from a partial draft. */
+	/** Distinguishes fields inherited from the live entry from fields left empty. */
 	liveData?: Record<string, unknown>;
 	authorId?: string;
 	/** Absent or `null` for a kept revision. */
@@ -110,16 +109,18 @@ export class RevisionRepository {
 
 	private async dataForStorage(input: CreateRevisionInput): Promise<Record<string, unknown>> {
 		if (input.kind === "recovery") return input.data;
-		if (!input.liveData) return this.datetimes.normalizeData(input.collection, input.data);
+		const { liveData } = input;
+		if (!liveData) return this.datetimes.normalizeData(input.collection, input.data);
 
 		const { data, writableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
 			input.collection,
-			{ ...input.liveData, ...input.data },
+			input.data,
 		);
-		// Only restore clears fields left empty at save time. Draft reads inherit missing keys.
-		const empty = [...writableFieldSlugs].filter((slug) => !Object.hasOwn(data, slug));
-		if (empty.length) data._emptyFields = empty;
-		return keepKnownFields(data, writableFieldSlugs);
+		// Copying inherited values into the draft would pin them across later live updates.
+		const empty = [...writableFieldSlugs].filter(
+			(slug) => !Object.hasOwn(data, slug) && !Object.hasOwn(liveData, slug),
+		);
+		return empty.length ? { ...data, _emptyFields: empty } : data;
 	}
 
 	/**
