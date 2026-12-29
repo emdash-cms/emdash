@@ -381,10 +381,18 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		]);
 	});
 
-	async function publish(id: string) {
+	async function publish(id: string, data?: Record<string, string>) {
+		if (data) expect((await runtime.handleContentUpdate("posts", id, { data })).success).toBe(true);
 		const published = await runtime.handleContentPublish("posts", id);
 		if (!published.success) throw new Error(published.error.message);
+		if (data) expect(published.data.item.data).toMatchObject(data);
 		return published.data.item.data;
+	}
+
+	async function restore(revisionId: string) {
+		const restored = await runtime.handleRevisionRestore(revisionId, "user-1");
+		if (!restored.success) throw new Error(restored.error.message);
+		return restored.data.item.data;
 	}
 
 	async function latestRevision(id: string) {
@@ -407,8 +415,7 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 				await repo.updateDraftAware("posts", id, { data: { title: "Saturday" } });
 			}
 			if (source === "unpublish") {
-				const unpublished = await runtime.handleContentUnpublish("posts", id);
-				expect(unpublished.success).toBe(true);
+				expect((await runtime.handleContentUnpublish("posts", id)).success).toBe(true);
 			}
 			const revision = await latestRevision(id);
 			const title =
@@ -417,15 +424,9 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 
 			await registry.deleteField("posts", "notes");
 			await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
-			const updated = await runtime.handleContentUpdate("posts", id, {
-				data: { title: "Sunday", excerpt: "Moved to Sunday", venue: "Library" },
-			});
-			expect(updated.success).toBe(true);
-			await publish(id);
+			await publish(id, { title: "Sunday", excerpt: "Moved to Sunday", venue: "Library" });
 
-			const restored = await runtime.handleRevisionRestore(revision.id, "user-1");
-			if (!restored.success) throw new Error(restored.error.message);
-			expect(restored.data.item.data).toEqual({ title, excerpt: null, venue: "Library" });
+			expect(await restore(revision.id)).toEqual({ title, excerpt: null, venue: "Library" });
 			expect((await repo.findById("posts", id))?.data.excerpt).toBe("Moved to Sunday");
 			expect(await publish(id)).toEqual({ title, venue: "Library" });
 		},
@@ -435,24 +436,17 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		const id = await create("posts");
 		await publish(id);
 		const original = await latestRevision(id);
-		await new SchemaRegistry(ctx.db).createField("posts", {
-			slug: "venue",
-			label: "Venue",
-			type: "string",
-		});
-		await runtime.handleContentUpdate("posts", id, { data: { venue: "Library" } });
-		expect(await publish(id)).toMatchObject({ venue: "Library" });
-		expect((await runtime.handleRevisionRestore(original.id, "user-1")).success).toBe(true);
+		const registry = new SchemaRegistry(ctx.db);
+		await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
+		await publish(id, { venue: "Library" });
+		expect(await restore(original.id)).toMatchObject({ venue: "Library" });
 
 		await save("posts", id, "Saturday");
 		const edited = await latestRevision(id);
 		expect(await publish(id)).toEqual({ title: "Saturday", venue: "Library" });
 
-		await runtime.handleContentUpdate("posts", id, { data: { title: "Sunday", venue: "Park" } });
-		expect(await publish(id)).toMatchObject({ venue: "Park" });
-		const restored = await runtime.handleRevisionRestore(edited.id, "user-1");
-		if (!restored.success) throw new Error(restored.error.message);
-		expect(restored.data.item.data).toEqual({ title: "Saturday", venue: "Park" });
+		await publish(id, { title: "Sunday", venue: "Park" });
+		expect(await restore(edited.id)).toEqual({ title: "Saturday", venue: "Park" });
 	});
 
 	it("writes no starting revision in a collection without revisions", async () => {

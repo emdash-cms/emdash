@@ -161,7 +161,7 @@ describeEachDialect("non-translatable field sync", (dialect) => {
 
 		it("keeps a restored draft in sync when a shared field was added after that revision", async () => {
 			const { enId, deId } = await createPublishedPair();
-			const original = ok(await runtime.handleRevisionList("posts", enId)).items[0];
+			const [original] = ok(await runtime.handleRevisionList("posts", enId)).items;
 			await new SchemaRegistry(ctx.db).createField("posts", {
 				slug: "price",
 				label: "Price",
@@ -173,10 +173,8 @@ describeEachDialect("non-translatable field sync", (dialect) => {
 			expect((await read("posts", enId, "en")).item.data.price).toBe("100");
 
 			await saveAndPublish(deId, "de", { sku: "SKU-2", price: "200" });
-			expect((await read("posts", enId, "en")).item.data).toMatchObject({
-				sku: "SKU-2",
-				price: "200",
-			});
+			const draft = await read("posts", enId, "en");
+			expect(draft.item.data).toMatchObject({ sku: "SKU-2", price: "200" });
 			ok(await runtime.handleContentPublish("posts", enId));
 			expect((await read("posts", deId, "de")).item.data.price).toBe("200");
 		});

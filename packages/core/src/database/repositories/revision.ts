@@ -109,18 +109,15 @@ export class RevisionRepository {
 
 	private async dataForStorage(input: CreateRevisionInput): Promise<Record<string, unknown>> {
 		if (input.kind === "recovery") return input.data;
-		const { liveData } = input;
-		if (!liveData) return this.datetimes.normalizeData(input.collection, input.data);
+		const { collection, data, liveData } = input;
+		const snapshot = await this.datetimes.normalizeDataWithFields(collection, data);
+		if (!liveData) return snapshot.data;
 
-		const { data, writableFieldSlugs } = await this.datetimes.normalizeDataWithFields(
-			input.collection,
-			input.data,
-		);
 		// Copying inherited values into the draft would pin them across later live updates.
-		const empty = [...writableFieldSlugs].filter(
-			(slug) => !Object.hasOwn(data, slug) && !Object.hasOwn(liveData, slug),
+		const empty = [...snapshot.writableFieldSlugs].filter(
+			(slug) => !Object.hasOwn(snapshot.data, slug) && !Object.hasOwn(liveData, slug),
 		);
-		return empty.length ? { ...data, _emptyFields: empty } : data;
+		return empty.length ? { ...snapshot.data, _emptyFields: empty } : snapshot.data;
 	}
 
 	/**
@@ -222,16 +219,10 @@ export class RevisionRepository {
 			collection,
 			snapshot,
 		);
-		if (Array.isArray(data._emptyFields)) {
-			for (const slug of data._emptyFields) {
-				if (
-					typeof slug === "string" &&
-					writableFieldSlugs.has(slug) &&
-					!Object.hasOwn(data, slug)
-				) {
-					data[slug] = null;
-				}
-			}
+		if (!Array.isArray(data._emptyFields)) return data;
+		for (const slug of data._emptyFields) {
+			if (typeof slug !== "string" || !writableFieldSlugs.has(slug)) continue;
+			if (!Object.hasOwn(data, slug)) data[slug] = null;
 		}
 		return data;
 	}
