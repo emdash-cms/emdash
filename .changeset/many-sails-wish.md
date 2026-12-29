@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Fixes a bug where restoring a revision kept values added later to fields that were originally empty. The fix applies to revisions saved after upgrading.
+Fixes a bug where restoring a revision kept later values in fields that were empty when the revision was saved. The fix applies to revisions saved after upgrading.
