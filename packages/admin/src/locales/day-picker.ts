@@ -1,4 +1,5 @@
-import { DateLib, type labelGridcell } from "react-day-picker";
+import { format } from "date-fns";
+import type { labelGridcell } from "react-day-picker";
 import type { DayPickerLocale } from "react-day-picker/locale";
 import { enUS } from "react-day-picker/locale/en-US";
 
@@ -31,8 +32,7 @@ const periods = {
 };
 
 const labelDay: typeof labelGridcell = (date, modifiers, options, dateLib) => {
-	const lib = dateLib ?? new DateLib({ ...options, locale: ne });
-	const day = lib.format(date, "PPPP");
+	const day = dateLib?.format(date, "PPPP") ?? format(date, "PPPP", { ...options, locale: ne });
 	return modifiers?.today ? `आज, ${day}` : day;
 };
 
