@@ -777,11 +777,11 @@ export interface EmDashHandlers {
 		pluginId: string,
 	) => Record<string, import("../plugins/types.js").SettingField> | null;
 	// Read manifest-derived admin/capability metadata for runtime-installed plugins.
-	getRuntimePluginManifestInfo?: (
+	getRuntimePluginManifestInfo: (
 		pluginId: string,
 	) => import("../api/handlers/plugins.js").RuntimePluginManifestInfo | null;
 	// Synchronize runtime plugin state against the database generation before admin reads.
-	refreshPluginState?: () => Promise<void>;
+	refreshPluginState: () => Promise<void>;
 
 	// Update plugin enabled/disabled status and rebuild hook pipeline
 	setPluginStatus: (

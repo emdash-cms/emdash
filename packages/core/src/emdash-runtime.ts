@@ -2187,14 +2187,16 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Refresh plugin state against the live database generation, tolerating
-	 * pre-setup databases where the options or plugin-state tables do not exist yet.
+	 * Refresh plugin state against the live database generation. Missing-table
+	 * errors on pre-setup databases are ignored, and transient sync failures are
+	 * logged so read endpoints continue serving the current in-memory state.
 	 */
 	async refreshPluginStateIfReady(): Promise<void> {
 		try {
 			await this.refreshPluginState();
 		} catch (error) {
-			if (!isMissingTableError(error)) throw error;
+			if (isMissingTableError(error)) return;
+			console.error("EmDash: Failed to refresh plugin state:", error);
 		}
 	}
 
@@ -7514,7 +7516,6 @@ export class EmDashRuntime {
 	}
 
 	async getPluginMcpTools(pluginId?: string) {
-		await this.refreshPluginStateIfReady();
 		const tools: Array<{
 			pluginId: string;
 			name: string;
@@ -7600,6 +7601,7 @@ export class EmDashRuntime {
 	}
 
 	async getEnabledPluginMcpTools() {
+		await this.refreshPluginStateIfReady();
 		const [tools, states] = await Promise.all([
 			this.getPluginMcpTools(),
 			new PluginStateRepository(this.db).getAll(),

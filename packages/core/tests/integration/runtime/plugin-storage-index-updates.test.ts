@@ -1609,7 +1609,10 @@ describe.each(["registry", "marketplace"] as const)(
 			const freshStates = new PluginStateRepository(runtime.db);
 			await freshStates.upsert(pluginId, "1.0.0", "active", stateOptions(source, "1.0.0"));
 
-			const makeAdminContext = (params: Record<string, string> = {}) =>
+			const makeAdminContext = (
+				params: Record<string, string> = {},
+				overrides: Record<string, unknown> = {},
+			) =>
 				({
 					params,
 					locals: {
@@ -1625,6 +1628,7 @@ describe.each(["registry", "marketplace"] as const)(
 							),
 							getRuntimePluginManifestInfo: runtime!.getRuntimePluginManifestInfo.bind(runtime!),
 							getPluginMcpTools: runtime!.getPluginMcpTools.bind(runtime!),
+							...overrides,
 						},
 					},
 				}) as never;
@@ -1669,6 +1673,80 @@ describe.each(["registry", "marketplace"] as const)(
 			expect(getRes.status).toBe(200);
 			const getBody = (await getRes.json()) as { data: { item: Record<string, unknown> } };
 			expect(getBody.data.item).toMatchObject(expectedItem);
+
+			// Each full route handler (including getPluginMcpTools()) reads the generation
+			// key once per request when state is unchanged, and queries _plugin_state only
+			// once for the handler's own getAll()/get() read (zero refresh snapshot reads).
+			const listCounts = { generation: 0, snapshot: 0 };
+			const listCountedDb = countingDb(runtime.db, listCounts);
+			const listAgain = await runWithContext({ db: listCountedDb, editMode: false }, () =>
+				listAdminPlugins(makeAdminContext({}, { db: listCountedDb })),
+			);
+			expect(listAgain.status).toBe(200);
+			expect(listCounts.generation).toBe(1);
+			expect(listCounts.snapshot).toBe(1);
+
+			const getCounts = { generation: 0, snapshot: 0 };
+			const getCountedDb = countingDb(runtime.db, getCounts);
+			const getAgain = await runWithContext({ db: getCountedDb, editMode: false }, () =>
+				getAdminPlugin(makeAdminContext({ id: pluginId }, { db: getCountedDb })),
+			);
+			expect(getAgain.status).toBe(200);
+			expect(getCounts.generation).toBe(1);
+			expect(getCounts.snapshot).toBe(1);
+
+			// A transient sync failure during getManifest() logs and continues serving
+			// the current in-memory plugin state instead of failing the manifest build.
+			const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+			try {
+				const brokenGenerationDb = runtime.db.withPlugin({
+					transformQuery: ({ node }) => {
+						const q = runtime!.db.getExecutor().compileQuery(node);
+						if (q.parameters.includes(PLUGIN_STATE_GENERATION_OPTION)) {
+							throw new Error("transient generation read failure");
+						}
+						return node;
+					},
+					transformResult: async ({ result }) => result,
+				} satisfies KyselyPlugin);
+				const degradedManifest = await runWithContext(
+					{ db: brokenGenerationDb, editMode: false },
+					() => runtime!.getManifest(),
+				);
+				expect(degradedManifest.plugins[pluginId]).toMatchObject({
+					version: "1.0.0",
+					enabled: true,
+					adminPages: [{ path: "/reviews", label: "Reviews", icon: "star" }],
+				});
+				expect(errorSpy).toHaveBeenCalledWith(
+					"EmDash: Failed to refresh plugin state:",
+					expect.any(Error),
+				);
+
+				// Unexpected rejections at the route boundary return standard JSON envelopes.
+				const failingRefresh = async () => {
+					throw new Error("unexpected refresh rejection");
+				};
+				const failedList = await listAdminPlugins(
+					makeAdminContext({}, { refreshPluginState: failingRefresh }),
+				);
+				expect(failedList.status).toBe(500);
+				expect(await failedList.json()).toEqual({
+					success: false,
+					error: { code: "PLUGIN_LIST_ERROR", message: "Failed to list plugins" },
+				});
+
+				const failedGet = await getAdminPlugin(
+					makeAdminContext({ id: pluginId }, { refreshPluginState: failingRefresh }),
+				);
+				expect(failedGet.status).toBe(500);
+				expect(await failedGet.json()).toEqual({
+					success: false,
+					error: { code: "PLUGIN_GET_ERROR", message: "Failed to get plugin" },
+				});
+			} finally {
+				errorSpy.mockRestore();
+			}
 
 			// Disabling and re-enabling returns manifest-derived flags directly on enable.
 			await expect(disableRuntimePlugin(runtime, pluginId)).resolves.toMatchObject({

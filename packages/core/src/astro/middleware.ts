@@ -1367,16 +1367,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					runPluginActivateLifecycle: runtime.runPluginActivateLifecycle.bind(runtime),
 					runPluginUninstallLifecycle: runtime.runPluginUninstallLifecycle.bind(runtime),
 					getRuntimePluginSettingsSchema: runtime.getRuntimePluginSettingsSchema.bind(runtime),
-					...(runtime.getRuntimePluginManifestInfo
-						? {
-								getRuntimePluginManifestInfo: runtime.getRuntimePluginManifestInfo.bind(runtime),
-							}
-						: {}),
-					...(runtime.refreshPluginStateIfReady
-						? {
-								refreshPluginState: runtime.refreshPluginStateIfReady.bind(runtime),
-							}
-						: {}),
+					getRuntimePluginManifestInfo: runtime.getRuntimePluginManifestInfo.bind(runtime),
+					refreshPluginState: runtime.refreshPluginStateIfReady.bind(runtime),
 
 					// Update plugin enabled/disabled status and rebuild hook pipeline
 					setPluginStatus: runtime.setPluginStatus.bind(runtime),
