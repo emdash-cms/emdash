@@ -432,6 +432,23 @@ describeEachDialect("an entry's starting content in Revisions", (dialect) => {
 		},
 	);
 
+	it("ignores caller-supplied _emptyFields when restoring a revision", async () => {
+		const id = await create("posts", "published");
+		const saved = await runtime.handleContentUpdate("posts", id, {
+			data: { title: "Saturday", _emptyFields: ["venue"] },
+		});
+		expect(saved.success).toBe(true);
+		const revision = await latestRevision(id);
+		await publish(id);
+
+		const registry = new SchemaRegistry(ctx.db);
+		await registry.createField("posts", { slug: "venue", label: "Venue", type: "string" });
+		await publish(id, { title: "Sunday", venue: "Library" });
+
+		expect(await restore(revision.id)).toEqual({ title: "Saturday", venue: "Library" });
+		expect(await publish(id)).toEqual({ title: "Saturday", venue: "Library" });
+	});
+
 	it("continues to inherit a later field when a title-only edit is restored", async () => {
 		const id = await create("posts");
 		await publish(id);

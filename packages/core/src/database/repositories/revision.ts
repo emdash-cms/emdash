@@ -109,15 +109,17 @@ export class RevisionRepository {
 
 	private async dataForStorage(input: CreateRevisionInput): Promise<Record<string, unknown>> {
 		if (input.kind === "recovery") return input.data;
-		const { collection, data, liveData } = input;
-		const snapshot = await this.datetimes.normalizeDataWithFields(collection, data);
-		if (!liveData) return snapshot.data;
+		const { collection, liveData } = input;
+		const snapshot = await this.datetimes.normalizeDataWithFields(collection, input.data);
+		const { _emptyFields: _ignored, ...data } = snapshot.data;
+		if (!liveData) return data;
 
 		// Copying inherited values into the draft would pin them across later live updates.
 		const empty = [...snapshot.writableFieldSlugs].filter(
-			(slug) => !Object.hasOwn(snapshot.data, slug) && !Object.hasOwn(liveData, slug),
+			(slug) => !Object.hasOwn(data, slug) && !Object.hasOwn(liveData, slug),
 		);
-		return empty.length ? { ...snapshot.data, _emptyFields: empty } : snapshot.data;
+		if (empty.length) data._emptyFields = empty;
+		return data;
 	}
 
 	/**
