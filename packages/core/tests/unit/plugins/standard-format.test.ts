@@ -241,6 +241,73 @@ describe("generatePluginsModule() for a built standard plugin", () => {
 		expect(plugins()).toBe(plugins());
 	});
 
+	it("fills native admin pages and widgets from the descriptor when the definition omits them", async () => {
+		const bare = join(dir, "bare.mjs");
+		const both = join(dir, "both.mjs");
+		await writeFile(
+			bare,
+			`export function createPlugin() { return { id: "bare", version: "1.0.0", hooks: {} }; }`,
+		);
+		await writeFile(
+			both,
+			`export function createPlugin() {
+  return {
+    id: "both",
+    version: "1.0.0",
+    hooks: {},
+    admin: { entry: "own/admin", pages: [{ path: "/own", label: "Own" }], settingsSchema: { a: { type: "string", label: "A" } } },
+  };
+}`,
+		);
+		const module = join(dir, "descriptor-admin.mjs");
+		await writeFile(
+			module,
+			generatePluginsModule([
+				{
+					id: "bare",
+					version: "1.0.0",
+					entrypoint: bare,
+					adminEntry: "bare/admin",
+					adminPages: [{ path: "/setup", label: "Setup", icon: "plug" }],
+					adminWidgets: [{ id: "status", title: "Status" }],
+				},
+				{
+					id: "both",
+					version: "1.0.0",
+					entrypoint: both,
+					adminEntry: "descriptor/admin",
+					adminPages: [{ path: "/descriptor", label: "Descriptor" }],
+				},
+			]),
+		);
+
+		const { plugins } = (await import(module)) as { plugins: () => ResolvedPlugin[] };
+		const [bareResolved, bothResolved] = plugins();
+
+		// Descriptor-only declarations reach the runtime manifest (sidebar, Plugins list).
+		expect(bareResolved!.admin).toEqual({
+			pages: [{ path: "/setup", label: "Setup", icon: "plug" }],
+			widgets: [{ id: "status", title: "Status" }],
+		});
+		// The runtime definition still wins where it declares a value.
+		expect(bothResolved!.admin).toMatchObject({
+			entry: "own/admin",
+			pages: [{ path: "/own", label: "Own" }],
+			settingsSchema: { a: { type: "string", label: "A" } },
+		});
+	});
+
+	it("leaves native plugins without descriptor pages or widgets untouched", () => {
+		const plain = { id: "plain", version: "1.0.0", entrypoint: "@my/plain", options: {} };
+		const before = `import { createPlugin as createPlugin0 } from "@my/plain";`;
+		const code = generatePluginsModule([plain]);
+		expect(code).toContain(before);
+		expect(code).toContain(`({ ...createPlugin0({}), ...{} })`);
+		expect(code).not.toContain("withDescriptorAdmin");
+		// adminEntry alone does not wrap the plugin: admin.entry stays the definition's call.
+		expect(generatePluginsModule([{ ...plain, adminEntry: "@my/plain/admin" }])).toBe(code);
+	});
+
 	it("defers standard adaptation and native creation until first use, then shares instances", async () => {
 		const standard = join(dir, "standard.mjs");
 		const native = join(dir, "native.mjs");
