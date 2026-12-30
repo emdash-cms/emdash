@@ -14,6 +14,6 @@ async function fetchAllUsers(): Promise<UserListItem[]> {
 }
 
 /** Every user on this site, for mapping authors and naming approval requesters. */
-export function useTransferUsers() {
-	return useQuery({ queryKey: ["users", "transfer"], queryFn: fetchAllUsers });
+export function useTransferUsers(enabled = true) {
+	return useQuery({ queryKey: ["users", "transfer"], queryFn: fetchAllUsers, enabled });
 }

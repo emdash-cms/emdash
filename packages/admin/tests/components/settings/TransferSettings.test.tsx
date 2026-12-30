@@ -154,6 +154,25 @@ function setup(options: {
 	});
 }
 
+function approval(id: string, userId: string, action: "export" | "import") {
+	return {
+		id,
+		status: "pending",
+		action,
+		userId,
+		requestedByTokenId: null,
+		approvedBy: null,
+		operationId: null,
+		paramsDigest: null,
+		packageDigest: null,
+		planDigest: null,
+		expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+		createdAt: new Date().toISOString(),
+		decidedAt: null,
+		consumedAt: null,
+	} satisfies TransferApproval;
+}
+
 describe("TransferSettings", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -180,6 +199,36 @@ describe("TransferSettings", () => {
 		const screen = await render(<TransferSettings />);
 		await expect.element(screen.getByText("Access denied")).toBeVisible();
 		expect(api.fetchTransferCapabilities).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["transfer:export", ["transfer:export"], "Export site", "Choose package file"],
+		["transfer:import", ["transfer:import", "users:read"], "Choose package file", "Export site"],
+	])("shows only the section that %s allows", async (_name, permissions, shown, hidden) => {
+		currentUserMock.mockReturnValue({
+			data: { id: "u1", email: "u1@example.com", role: 50, permissions },
+			isLoading: false,
+		});
+		setup({});
+		const screen = await render(<TransferSettings />);
+		await expect.element(screen.getByRole("button", { name: shown })).toBeVisible();
+		expect(screen.getByRole("button", { name: hidden }).query()).toBeNull();
+	});
+
+	it("leaves Import out for a user who can't read the user list its review maps authors to", async () => {
+		currentUserMock.mockReturnValue({
+			data: {
+				id: "u1",
+				email: "u1@example.com",
+				role: 50,
+				permissions: ["transfer:export", "transfer:import"],
+			},
+			isLoading: false,
+		});
+		setup({});
+		const screen = await render(<TransferSettings />);
+		await expect.element(screen.getByRole("button", { name: "Export site" })).toBeVisible();
+		expect(screen.getByRole("button", { name: "Choose package file" }).query()).toBeNull();
 	});
 
 	it("offers a package file on an empty site", async () => {
@@ -667,25 +716,42 @@ describe("TransferSettings", () => {
 		await expect.element(screen.getByText("9 records written")).toBeVisible();
 	});
 
+	it("offers Approve and Deny only on requests the user may decide", async () => {
+		currentUserMock.mockReturnValue({
+			data: {
+				id: "u1",
+				email: "u1@example.com",
+				role: 50,
+				permissions: ["transfer:export", "users:read"],
+			},
+			isLoading: false,
+		});
+		setup({});
+		api.fetchTransferApprovals.mockResolvedValue({
+			items: [approval("ap1", "u-ada", "export"), approval("ap2", "u-admin", "import")],
+		});
+		const screen = await render(<TransferSettings />);
+
+		await expect.element(screen.getByText("Import requested by Admin")).toBeVisible();
+		expect(screen.getByRole("button", { name: "Approve" }).elements()).toHaveLength(1);
+		expect(screen.getByRole("button", { name: "Deny" }).elements()).toHaveLength(1);
+	});
+
+	it("names approval requesters by user ID without requesting the user list it may not read", async () => {
+		currentUserMock.mockReturnValue({
+			data: { id: "u1", email: "u1@example.com", role: 50, permissions: ["transfer:export"] },
+			isLoading: false,
+		});
+		setup({});
+		api.fetchTransferApprovals.mockResolvedValue({ items: [approval("ap1", "u-ada", "export")] });
+		const screen = await render(<TransferSettings />);
+
+		await expect.element(screen.getByText("Export requested by u-ada")).toBeVisible();
+		expect(fetchUsersMock).not.toHaveBeenCalled();
+	});
+
 	it("loads further pages of pending approval requests", async () => {
 		setup({});
-		const approval = (id: string, userId: string, action: "export" | "import") =>
-			({
-				id,
-				status: "pending",
-				action,
-				userId,
-				requestedByTokenId: null,
-				approvedBy: null,
-				operationId: null,
-				paramsDigest: null,
-				packageDigest: null,
-				planDigest: null,
-				expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
-				createdAt: new Date().toISOString(),
-				decidedAt: null,
-				consumedAt: null,
-			}) satisfies TransferApproval;
 		api.fetchTransferApprovals.mockImplementation(async ({ cursor }: { cursor?: string }) =>
 			cursor === "page2"
 				? { items: [approval("ap2", "u-admin", "import")] }

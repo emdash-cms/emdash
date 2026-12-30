@@ -63,7 +63,7 @@ type Availability =
 const AVAILABILITY: Record<BuiltInEditorSectionId, Availability> = {
 	publish: { site: () => true },
 	"url-language": { site: () => true },
-	ownership: { site: ({ can }) => can("content:edit_any") },
+	ownership: { site: ({ can }) => can("content:edit_any") && can("users:read") },
 	bylines: { site: ({ can }) => can("bylines:manage") },
 	translations: { site: ({ manifest }) => manifest.i18n != null },
 	taxonomies: {

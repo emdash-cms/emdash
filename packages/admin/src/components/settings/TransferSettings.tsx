@@ -27,7 +27,9 @@ export function TransferSettings({ focusImport = false }: { focusImport?: boolea
 	const importRef = React.useRef<HTMLDivElement>(null);
 	const { isLoading: userLoading } = useCurrentUser();
 	const { can } = useCan();
-	const canTransfer = can("transfer:export") || can("transfer:import");
+	const canExport = can("transfer:export");
+	const canImport = can("transfer:import") && can("users:read");
+	const canTransfer = canExport || can("transfer:import");
 	const capabilitiesQuery = useQuery({
 		queryKey: TRANSFER_CAPABILITIES_QUERY_KEY,
 		queryFn: fetchTransferCapabilities,
@@ -93,10 +95,12 @@ export function TransferSettings({ focusImport = false }: { focusImport?: boolea
 	return (
 		<SettingsFrame title={title} description={description}>
 			<div className="grid gap-8">
-				<ExportSection />
-				<div ref={importRef} tabIndex={-1} className="scroll-mt-6 outline-none">
-					<ImportSection capabilities={capabilitiesQuery.data} />
-				</div>
+				{canExport && <ExportSection />}
+				{canImport && (
+					<div ref={importRef} tabIndex={-1} className="scroll-mt-6 outline-none">
+						<ImportSection capabilities={capabilitiesQuery.data} />
+					</div>
+				)}
 				<ApprovalsSection />
 			</div>
 		</SettingsFrame>
