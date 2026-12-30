@@ -73,12 +73,26 @@ interface SendEmailBinding {
 	send(message: {
 		to: string | string[];
 		cc?: string[];
-		from: { email: string; name?: string };
+		from: string | { email: string; name: string };
 		subject: string;
 		text?: string;
 		html?: string;
 		replyTo?: string;
 	}): Promise<{ messageId?: string }>;
+}
+
+/**
+ * Normalize `config.from` to the `string | { email: string; name: string }`
+ * union accepted by Cloudflare's deployed `send_email` binding, which throws
+ * a `TypeError` if given an `{ email }` object without a `name` string.
+ */
+function resolveFrom(
+	from: CloudflareEmailConfig["from"],
+): string | { email: string; name: string } {
+	if (typeof from === "string") {
+		return from;
+	}
+	return from.name?.trim() ? { email: from.email, name: from.name } : from.email;
 }
 
 /**
@@ -121,7 +135,7 @@ export function createCloudflareEmailDeliver(
 	loadEnv: () => Promise<Record<string, unknown>> = loadWorkerEnv,
 ): (event: EmailDeliverEvent, ctx: PluginContext) => Promise<void> {
 	const bindingName = config.binding ?? "EMAIL";
-	const from = typeof config.from === "string" ? { email: config.from } : config.from;
+	const from = resolveFrom(config.from);
 
 	return async (event, ctx) => {
 		const { message } = event;
