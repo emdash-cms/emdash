@@ -143,6 +143,7 @@ const result = await provision(fleet, "bakery", {
 - Adding sites to an existing `fleet.config.ts`. The file is the operator's code and can compute its sites, so the tool doesn't edit it.
 - Creating tokens or CI secrets. The wizard links to a pre-filled form, and a person creates the token.
 - An OAuth client, a token store or a keychain integration of the tool's own.
+- A wizard for other providers. For now, `init` writes configs for Cloudflare only.
 - Sign-ins for GitLab, Gitea and Forgejo. Their hosts keep reading a variable.
 - A Workers for Platforms provider, which stays the planned path that the fleet RFC describes.
 
@@ -153,9 +154,9 @@ const result = await provision(fleet, "bakery", {
 `emdash-fleet init` has four steps. It asks everything first and writes the config once, at the end, so cancelling at any prompt leaves no file behind.
 
 1. **Fleet:** the fleet's name, the first site's key and URL, whether it is already running, and its layout. The prompt calls the key a short name and says where it is used. Before the site's questions, the wizard says that it asks for one site only and where the others go, and the next steps repeat it. A `shared` site then needs its project directory, a `repo` site its repository's URL. The prompts apply the rules that the config itself has.
-2. **Cloudflare:** looks for a credential in the order under [Where a credential comes from](#where-a-credential-comes-from) and says which one it found. Without one, the operator chooses between signing in with Wrangler, creating an API token, and doing it later. Then the wizard sets the account. When the credential reaches more than one account, the operator always chooses.
+2. **Cloudflare:** looks for a credential in the order under [Where a credential comes from](#where-a-credential-comes-from) and says which one it found. Without one, the operator chooses between signing in with Wrangler, creating an API token, and doing it later. Then the wizard sets the account. When the credential reaches more than one account, the operator always chooses. The sign-in comes from `@emdash-cms/cloudflare`. When that package isn't installed for the config's directory, this step asks only for the account ID.
 3. **GitHub:** the same for the GitHub CLI, only when the site has its own repository.
-4. **Done:** writes the config, prints the next command, and, when the operator used a sign-in, offers Cloudflare's form for an account API token for CI, with the account and the permissions filled in. It reminds the operator to limit the token to the sites' domains and to set an expiry, because the form starts with all domains and no expiry. For a new site the next command is `provision`, and the wizard says so when the project directory doesn't exist yet. For a running site it is `adopt`, which changes nothing, with a note to name the Worker and database under `resources` when they don't have the derived names. The answer isn't written to the config, so there is no flag for it. When the packages that the config imports aren't installed for its directory, the next steps start with the install command.
+4. **Done:** writes the config, prints the next command, and, when the operator used a sign-in, offers Cloudflare's form for an account API token for CI, with the account and the permissions filled in. It reminds the operator to limit the token to the sites' domains and to set an expiry, because the form starts with all domains and no expiry. For a new site the next command is `provision`, and the wizard says so when the project directory doesn't exist yet. A new `repo` site also needs a template, so the next steps say to add `template` to its entry first. For a running site it is `adopt`, which changes nothing, with a note to name the Worker and database under `resources` when they don't have the derived names. The answer isn't written to the config, so there is no flag for it. When the packages that the config imports aren't installed for its directory, the next steps start with the install command.
 
 For the API token, the wizard offers Cloudflare's [pre-filled form](https://developers.cloudflare.com/fundamentals/api/how-to/account-owned-token-template/): the operator opens it in the default browser, or copies the link for a different browser or profile. It prints the long link only when opening or copying fails. Then it prints the line for the `.env` file, waits, and looks again. The operator pastes the token into the file, never into the wizard.
 
@@ -184,7 +185,7 @@ Without prompts, `init` needs all the flags for its layout, writes the file, and
 For the Cloudflare token and the GitHub token, the CLI looks in this order and takes the first it finds:
 
 1. The process environment.
-2. The env files, as today: `.env`, then `.env.local`, or the files that `--env-file` names.
+2. The env files, as today: `.env` and `.env.local` beside the config, or the files that `--env-file` names. A later file wins over an earlier one, so `.env.local` wins over `.env`.
 3. The sign-in of the vendor's CLI, but only when stdin and stderr are a terminal, `CI` isn't set, and `--json` wasn't passed.
 
 A variable that is set but empty stops the command, as it does today. It never falls through to the sign-in, because an empty variable is what a CI job gets for a secret it can't read.
@@ -198,8 +199,8 @@ Only the CLI looks for a sign-in. The library's functions read `options.env`, as
 The provider runs `wrangler auth token --json`, which Cloudflare [documents](https://developers.cloudflare.com/workers/wrangler/commands/general/#auth-token) "for use with other tools and scripts".
 
 - **Which Wrangler:** the one installed for the config's directory. The tool never downloads one. Without it, the wizard doesn't offer the sign-in and names the package to install.
-- **Which sign-in:** an [authentication profile](https://developers.cloudflare.com/workers/wrangler/profiles/) of the fleet's own, never the operator's default `wrangler login`. Its name derives from the fleet's name, such as `emdash-fleet-example-agency`, and the tool names it in the call with `--profile`. An agency with a Cloudflare account per customer has one config and one profile for each.
-- **Which scopes:** `init` creates the profile with `wrangler auth create <profile> --scopes`, and Cloudflare's page asks the operator to accept only these: `account:read`, `user:read`, `workers:write`, `workers_scripts:write`, `workers_routes:write`, `workers_kv:write`, `d1:write` and `zone:read`. Wrangler's list names no scope for R2, but in a test a sign-in with these scopes could also create and delete a bucket and its objects.
+- **Which sign-in:** an [authentication profile](https://developers.cloudflare.com/workers/wrangler/profiles/) of the fleet's own, never the operator's default `wrangler login`. Its name derives from the fleet's name, such as `emdash-fleet-example-agency`, and the tool names it in the call with `--profile`. Cloudflare's profiles page says that the `auth` commands don't support that flag. Wrangler 4.177.0 lists it in the help of `auth token` and used it in tests: it returned the named profile's token, and nothing when only the default sign-in existed. An agency with a Cloudflare account per customer has one config and one profile for each.
+- **Which scopes:** `init` creates the profile with `wrangler auth create <profile> --scopes`, and Cloudflare's page asks the operator to accept them: `account:read`, `user:read`, `workers:write`, `workers_scripts:write`, `workers_routes:write`, `workers_kv:write`, `d1:write` and `zone:read`. Wrangler adds `offline_access`, which it needs to renew the sign-in. Its list names no scope for R2, but in a test a sign-in with these scopes could also create and delete a bucket and its objects.
 - **What the operator sees:** Wrangler's output is visible while the operator signs in, without its banner and notices (`WRANGLER_HIDE_BANNER`). Afterwards the wizard says that the `wrangler auth activate` step that Wrangler suggests isn't needed.
 - **What counts:** only an answer of the type `oauth`. Wrangler also returns an API token or a global API key that it finds in the environment, so the tool starts it without those variables and ignores such an answer.
 - **How it's used:** in memory for one run, and handed to Wrangler, the Cloudflare CLI and `emdash migrate` as `CLOUDFLARE_API_TOKEN`, as a token from a variable is.
@@ -225,11 +226,13 @@ Every token the tool has held in a run is redacted from its output, not only the
 
 The GitHub host runs `gh auth token --hostname github.com`, without `GH_TOKEN` and `GITHUB_TOKEN` in its environment, because the GitHub CLI prints those before its own sign-in. The token goes to the GitHub API and to Git's credential helper, as `GITHUB_TOKEN` does today.
 
+Since [version 2.108.0](https://github.com/cli/cli/releases/tag/v2.108.0), the GitHub CLI by default signs people in with a token that expires, and `gh auth token` renews it when needed. So the tool asks for this token again at the same points as for Cloudflare's, also after an HTTP 401. It lets a `gh auth token` that it started finish, because the GitHub CLI warns that an interrupted renewal can lose the sign-in.
+
 A template that contains workflow files needs the `workflow` scope, which a GitHub CLI sign-in can lack. The wizard reads the token's scopes from GitHub's response. When `workflow` is missing, it prints `gh auth refresh --scopes workflow`.
 
 ### Interfaces
 
-A provider and a repository host can each offer a sign-in. Both fields are optional, so existing providers and hosts stay valid.
+A provider and a repository host can each offer a sign-in. Both fields are optional, so existing providers and hosts stay valid. Listing the accounts, checking the access and building the token link are part of the wizard itself, which supports only Cloudflare for now. The provider contract doesn't grow for them.
 
 ```ts
 interface VendorLogin {
@@ -272,17 +275,23 @@ The library needs nothing new for this. The guide gains a section with the examp
 
 ## Compatibility and migration
 
-Everything is additive, and no config or CI job changes. A command that has a token in a variable or an env file behaves as before.
+Everything is additive, and no config or CI job changes. A command that has its tokens in variables or env files behaves as before, apart from the line on stderr that names the source.
 
-One case changes: at a terminal, a command without a token used to stop with `CREDENTIAL_MISSING`. It now runs when the operator signed in to Cloudflare for this fleet through `init`, or is signed in to the GitHub CLI. The line on stderr says so.
+Two cases change, both at a terminal, when the operator signed in to Cloudflare for this fleet through `init` or is signed in to the GitHub CLI:
+
+- A command that needs a token and has none used to stop with `CREDENTIAL_MISSING`. It now runs.
+- A command that works without a token but does more with one, such as `status`, now does the part that needs it.
+
+The line on stderr says so in both cases.
 
 This proposal follows the first release of `@emdash-cms/fleet`.
 
-In [fleet-tooling.md](fleet-tooling.md), this pull request changes the sentences about writing the config, the sources of a credential, and where the Cloudflare token stays.
+In [fleet-tooling.md](fleet-tooling.md), this pull request changes the sentences about writing the config, the sources of a credential, where the Cloudflare token stays, what `status` and `update` do without a token, and what the output redacts.
 
 ## Security and privacy
 
 - **A sign-in reaches more than a token.** The fleet's profile leaves out most of what `wrangler login` asks for by default, billing included. But it can't be limited to single Workers or zones, and it acts as the person, in every account they allowed. A token made for the fleet can be limited to one account, its products and its zones, so the guide recommends one for regular work and for every job.
+- **The GitHub CLI's sign-in can't be narrowed.** A sign-in through the browser always has the `repo` scope, so its token reaches every repository that the person can change. The fine-grained token that the fleet RFC describes can be limited to the sites' repositories.
 - **The tool copies no token to disk.** Wrangler stores its sign-in in a plain text file by default, and encrypts it with a key from the system's keychain after `wrangler auth keyring enable`. The wizard mentions that option.
 - **Code on the same machine can use the sign-in.** `update` runs the install scripts of each site's repository as the operator. They don't get the tool's tokens, but they can read the operator's files and start Wrangler themselves. This is already so for anyone who is signed in, and the fleet RFC names the same limit. An operator who updates repositories that others can push to runs `update` in CI, without a sign-in on that machine.
 - **No unattended use.** The terminal and `CI` checks, and the rule for empty variables, keep a job from acting as a person.
@@ -303,10 +312,10 @@ Requests with a sign-in count toward the person's own API limit, which the Cloud
 
 ## Verification
 
-- Wizard tests in a pseudo-terminal with a stub Wrangler, a stub GitHub CLI and a local API: both layouts, one and several accounts, a refused product, an existing config that is kept and one that is replaced, and cancelling at each prompt, which leaves no file.
+- Wizard tests in a pseudo-terminal with a stub Wrangler, a stub GitHub CLI and a local API: both layouts, one and several accounts, a refused product, an existing config that is kept and one that is replaced, a missing Cloudflare package, and cancelling at each prompt, which leaves no file.
 - Tests without a terminal: complete flags write a config that `loadFleetConfig` accepts, a missing flag and an existing config stop with exit code 2, and no process is started.
 - Credential tests: the order of the sources, a default Wrangler sign-in without the fleet's profile, which isn't used, a variable that is set but empty, `CI`, `--json` and piped stdin with a sign-in present, an answer that isn't `oauth`, and notices before Wrangler's JSON.
-- Renewal tests against a local API that refuses the first token: the request is repeated once with the new token, a second refusal stops the command, two sites share one lookup, and neither token appears in the output.
+- Renewal tests, for Cloudflare and for GitHub, against a local API that refuses the first token: the request is repeated once with the new token, a second refusal stops the command, two sites share one lookup, and neither token appears in the output.
 - The provider conformance suite with and without a `login`.
 - By hand against a Cloudflare account: `init`, `provision`, `deploy` and `remove` with a sign-in only, and the same with an account API token.
 
@@ -345,7 +354,7 @@ The wizard alone would still change the fleet RFC's sentence about never writing
 - The tool depends on the output of two other CLIs. The notices that some Wrangler versions print before the JSON are an example of what can change.
 - Cloudflare recommends `cf` over Wrangler, and EmDash's Cloudflare templates deploy with `cf`. An operator who never uses Wrangler has to sign in to it only for this.
 - The easiest way to start still reaches more than a token made for the fleet. The wizard and the guide point to a limited token, and an operator can ignore that.
-- Wrangler's profiles are experimental. If Cloudflare changes them, the sign-in stops working until the tool follows. Tokens from variables aren't affected.
+- Wrangler's profiles are experimental, and Cloudflare's docs don't cover `--profile` with `wrangler auth token`. If Cloudflare changes either, the sign-in stops working until the tool follows. Tokens from variables aren't affected.
 
 ## Open questions
 

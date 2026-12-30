@@ -221,9 +221,9 @@ For each selected site, or every site when nothing is selected:
 
 - The running version and deployment from `/_emdash/api/health`, which needs no token.
 - The newest available version from `GET /_emdash/api/admin/core-update`, when the site has a token. That route needs a token with the `admin` scope.
-- For a `repo` site, an open update pull request with its state and checks, when the repository host's token is set.
+- For a `repo` site, an open update pull request with its state and checks, when the tool has a [token](#credentials) for the repository host.
 - Reachable or not, and the HTTP status.
-- Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and `CLOUDFLARE_API_TOKEN` is set. Otherwise those columns are left out, and a removed site shows as unreachable. The tool reads both through the provider's database connection: the marker, and the names in core's migrations table, which it compares with the migrations of the project's build. It starts no process for this, and without a build of the project the migrations column stays empty.
+- Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and the tool has a [Cloudflare token](#credentials). Otherwise those columns are left out, and a removed site shows as unreachable. The tool reads both through the provider's database connection: the marker, and the names in core's migrations table, which it compares with the migrations of the project's build. It starts no process for this, and without a build of the project the migrations column stays empty.
 
 `status` changes nothing, apart from refreshing a stored token that has expired.
 
@@ -245,7 +245,7 @@ For each site, the documented "build, migrate, deploy, check" steps run against 
 
 Opens an update pull request in each selected `repo` site's repository, then waits until `/_emdash/api/health` reports the new version, for at most `--timeout` (default 60 minutes). With `--no-wait` it opens the pull requests and doesn't wait. `shared` sites in the selection are skipped and reported. The site's own pipeline builds, migrates and deploys the merged pull request, as it does for any other change. The site needs no trigger and no secret for this, and its repository needs no update workflow.
 
-Before the first site, the run stops with exit code 2 in three cases: a selected site's repository has no repository host in the config, or that host's token isn't set; Git has no author for the tool's commits, neither `commitAuthor` nor a configured identity, because the tool doesn't invent one; or two selected sites name the same repository, which has only one update branch. In the last case the operator updates one site, merges, and runs the other. A `repo` site whose entry names no `repository` is skipped and reported.
+Before the first site, the run stops with exit code 2 in three cases: a selected site's repository has no repository host in the config, or the tool has no [token](#credentials) for that host; Git has no author for the tool's commits, neither `commitAuthor` nor a configured identity, because the tool doesn't invent one; or two selected sites name the same repository, which has only one update branch. In the last case the operator updates one site, merges, and runs the other. A `repo` site whose entry names no `repository` is skipped and reported.
 
 Each site has one update branch, `emdash-update`, and at most one open update pull request. For each site:
 
@@ -769,7 +769,7 @@ This RFC doesn't depend on #4577. `update` uses `upgrade-emdash` as it ships tod
 - **The sign-in link** signs in as the Admin. It works once, expires after 1 hour by default, and is printed only on an interactive terminal unless `--print-sign-in-link` is passed, because anyone who reads the terminal output or CI log can use it until then.
 - **The site list** holds hostnames, repository names and an account ID, and no secret or resource ID. Those identifiers aren't credentials, but they tell a reader which customers an agency has, so operators keep the file in a private repository. Because it's a TypeScript module, loading it runs its code with the operator's environment, including the Cloudflare token; it's the operator's own code, like `astro.config.mjs`.
 - **A supplied encryption key** is handled like a token. The tool keeps every variable named in an `encryptionKeyEnv` out of the installs, builds and `upgrade-emdash` runs it starts.
-- **Dry runs:** `--dry-run` output and every error message redact the provider's credentials (the variables in its `credentialEnv`), the repository host's token, the sign-in link and every site's encryption key, generated or supplied.
+- **Dry runs:** `--dry-run` output and every error message redact the provider's credentials (the variables in its `credentialEnv`, or the token of a sign-in used instead), the repository host's token, the sign-in link and every site's encryption key, generated or supplied.
 - **Untrusted input:** responses from sites are parsed as data. A site that reports an unexpected version or JSON shape fails its step, and nothing from a response is used as a URL or a command.
 - **Privacy:** each site's users and content stay in that site's database. The tool reads only version, deployment and update state, the site's marker and, during provisioning, whether the users table has a row and whether the Admin has a passkey. `remove` writes an export file that holds personal data, and the guide page for running many sites says to treat it like a backup.
 
@@ -777,7 +777,7 @@ This RFC doesn't depend on #4577. `update` uses `upgrade-emdash` as it ships tod
 
 Page requests don't change. The logged-out routes run the same queries, and the query-count snapshot stays the same. Health reads the deployment ID from a binding or an environment variable, without a query.
 
-The tool's own cost is outbound requests from the operator's machine or CI: one health request per site for `status`, plus one admin request when a token is present. With `CLOUDFLARE_API_TOKEN` set, `status` also sends two D1 API requests per `shared` site to read its pending migrations. Looking resources up by name adds a few reads per site to each command. In the prototype, `status` over three local sites took 385–411 ms, of which about 200 ms is loading the CLI.
+The tool's own cost is outbound requests from the operator's machine or CI: one health request per site for `status`, plus one admin request when a token is present. With a Cloudflare token, `status` also sends two D1 API requests per `shared` site to read its pending migrations. Looking resources up by name adds a few reads per site to each command. In the prototype, `status` over three local sites took 385–411 ms, of which about 200 ms is loading the CLI.
 
 `update` costs one clone and two installs for each `repo` site it updates, on the machine that runs it, and, while it waits, up to three Git host API requests per poll and site on GitHub: the pull request, its commit statuses and its check runs.
 
