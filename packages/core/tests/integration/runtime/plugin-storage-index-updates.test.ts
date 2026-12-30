@@ -10,6 +10,7 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 import { handleMarketplaceUninstall } from "../../../src/api/handlers/marketplace.js";
 import { handleRegistryUninstall } from "../../../src/api/handlers/registry.js";
 import { GET as getAdminPlugin } from "../../../src/astro/routes/api/admin/plugins/[id]/index.js";
+import { PUT as putAdminPluginMcp } from "../../../src/astro/routes/api/admin/plugins/[id]/mcp.js";
 import { GET as getAdminPluginSettings } from "../../../src/astro/routes/api/admin/plugins/[id]/settings.js";
 import { GET as listAdminPlugins } from "../../../src/astro/routes/api/admin/plugins/index.js";
 import { PluginStorageRepository } from "../../../src/database/repositories/plugin-storage.js";
@@ -1612,9 +1613,11 @@ describe.each(["registry", "marketplace"] as const)(
 			const makeAdminContext = (
 				params: Record<string, string> = {},
 				overrides: Record<string, unknown> = {},
+				request?: Request,
 			) =>
 				({
 					params,
+					request,
 					locals: {
 						user: { id: "admin-1", role: Role.ADMIN },
 						emdash: {
@@ -1628,6 +1631,7 @@ describe.each(["registry", "marketplace"] as const)(
 							),
 							getRuntimePluginManifestInfo: runtime!.getRuntimePluginManifestInfo.bind(runtime!),
 							getPluginMcpTools: runtime!.getPluginMcpTools.bind(runtime!),
+							serializePluginMcpConsent: runtime!.serializePluginMcpConsent.bind(runtime!),
 							...overrides,
 						},
 					},
@@ -1635,6 +1639,67 @@ describe.each(["registry", "marketplace"] as const)(
 
 			const settingsRes = await getAdminPluginSettings(makeAdminContext({ id: pluginId }));
 			expect(settingsRes.status).toBe(200);
+
+			// Fresh warm isolate: PUT /_emdash/api/admin/plugins/:id/mcp must refresh
+			// before checking declared MCP tools so an external install does not 400 with NO_MCP_TOOLS.
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(
+				pluginId,
+				"1.0.0",
+				"active",
+				stateOptions(source, "1.0.0"),
+			);
+
+			const makeMcpPutRequest = (enabled: boolean) =>
+				new Request(`http://localhost/_emdash/api/admin/plugins/${pluginId}/mcp`, {
+					method: "PUT",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ enabled }),
+				});
+
+			const mcpEnableRes = await putAdminPluginMcp(
+				makeAdminContext({ id: pluginId }, {}, makeMcpPutRequest(true)),
+			);
+			expect(mcpEnableRes.status).toBe(200);
+			expect(await mcpEnableRes.json()).toEqual({
+				success: true,
+				data: {
+					enabled: true,
+					tools: [
+						expect.objectContaining({
+							pluginId,
+							name: "export_report",
+							route: "export-report",
+							permission: "plugins:manage",
+						}),
+					],
+				},
+			});
+
+			const consentedState = await new PluginStateRepository(runtime.db).get(pluginId);
+			expect(consentedState?.mcpToolsEnabled).toBe(true);
+			expect(consentedState?.mcpToolsConsent).toEqual(expect.any(String));
+
+			// Fresh warm isolate: getEnabledPluginMcpTools() must refresh from D1 + R2 on its
+			// own before reading marketplaceManifestCache or isPluginEnabled().
+			await runtime.shutdown();
+			runtime = await EmDashRuntime.create(createDeps(storage, source));
+			await new PluginStateRepository(runtime.db).upsert(pluginId, "1.0.0", "active", {
+				...stateOptions(source, "1.0.0"),
+				mcpToolsEnabled: true,
+				mcpToolsConsent: consentedState?.mcpToolsConsent ?? null,
+			});
+
+			const enabledMcpTools = await runtime.getEnabledPluginMcpTools();
+			expect(enabledMcpTools).toEqual([
+				expect.objectContaining({
+					pluginId,
+					name: "export_report",
+					route: "export-report",
+					permission: "plugins:manage",
+				}),
+			]);
 
 			await runtime.shutdown();
 			runtime = await EmDashRuntime.create(createDeps(storage, source));
@@ -1743,6 +1808,22 @@ describe.each(["registry", "marketplace"] as const)(
 				expect(await failedGet.json()).toEqual({
 					success: false,
 					error: { code: "PLUGIN_GET_ERROR", message: "Failed to get plugin" },
+				});
+
+				const failedMcpPut = await putAdminPluginMcp(
+					makeAdminContext(
+						{ id: pluginId },
+						{ refreshPluginStateIfReady: failingRefresh },
+						makeMcpPutRequest(true),
+					),
+				);
+				expect(failedMcpPut.status).toBe(500);
+				expect(await failedMcpPut.json()).toEqual({
+					success: false,
+					error: {
+						code: "PLUGIN_MCP_UPDATE_ERROR",
+						message: "Failed to update plugin MCP tools",
+					},
 				});
 			} finally {
 				errorSpy.mockRestore();
