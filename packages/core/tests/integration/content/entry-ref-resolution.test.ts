@@ -122,8 +122,8 @@ function expected(
 ): string | null {
 	const visible = rows.filter((row) => options.includeTrashed || !row.trashed);
 	const byId = visible.find((row) => row.id === identifier);
-	if (byId) return byId.id;
-	if (options.access === "write" && ENTRY_ID.test(identifier)) return null;
+	if (options.access === "write" && ENTRY_ID.test(identifier)) return byId?.id ?? null;
+	if (byId && !options.locale) return byId.id;
 
 	const trashedFirst = (a: Row, b: Row) =>
 		options.includeTrashed ? Number(b.trashed) - Number(a.trashed) : 0;
@@ -131,12 +131,13 @@ function expected(
 
 	if (options.locale) {
 		const candidates = model.candidates(model.canonical(options.locale));
+		if (byId && candidates.includes(byId.locale)) return byId.id;
 		const rank = (row: Row) =>
 			candidates.findIndex((code) => code.toLowerCase() === row.locale.toLowerCase());
 		const matches = slugRows
 			.filter((row) => candidates.includes(row.locale))
 			.toSorted((a, b) => trashedFirst(a, b) || rank(a) - rank(b) || compareText(a.id, b.id));
-		return matches[0]?.id ?? null;
+		return matches[0]?.id ?? byId?.id ?? null;
 	}
 
 	const defaults = model.candidates(model.defaultLocale());

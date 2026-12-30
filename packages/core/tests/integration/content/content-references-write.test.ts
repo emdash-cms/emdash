@@ -1215,3 +1215,54 @@ describeEachDialect("setReferenceSelection by slug", (dialect) => {
 		}
 	});
 });
+
+describeEachDialect("setReferenceSelection by a slug that translations share", (dialect) => {
+	it("stores one edge to the translated entry", async () => {
+		const ctx = await setupForDialect(dialect);
+		try {
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createCollection({ slug: "posts", label: "Posts", labelSingular: "Post" });
+			await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
+			const relation = await new RelationRepository(ctx.db).create({
+				slug: "related_posts",
+				parentCollection: "posts",
+				childCollection: "posts",
+				parentLabel: "Related posts",
+				childLabel: "Related to",
+			});
+			await registry.createField("posts", {
+				slug: "related",
+				label: "Related",
+				type: "reference",
+				validation: { relation: relation.slug, relationSide: "parent", targetCollection: "posts" },
+			});
+			const create = async (body: Parameters<typeof handleContentCreate>[2]) => {
+				const result = await handleContentCreate(ctx.db, "posts", body);
+				if (!result.success) throw new Error(result.error.message);
+				return result.data.item;
+			};
+			const en = await create({ data: { title: "en" }, slug: "together", locale: "en" });
+			await create({
+				data: { title: "fr" },
+				slug: "together",
+				locale: "fr",
+				translationOf: en.id,
+			});
+			await create({ data: { title: "parent" }, slug: "parent", locale: "en" });
+
+			const result = await setReferenceSelection(ctx.db, "posts", "parent", "related", [
+				"together",
+			]);
+
+			expect(result.success).toBe(true);
+			if (!result.success) return;
+			const page = await new RelationRepository(ctx.db).getChildrenPage(
+				result.data.relationId,
+				result.data.entryGroup,
+			);
+			expect(page.items.map((item) => item.childGroup)).toEqual([en.translationGroup]);
+		} finally {
+			await teardownForDialect(ctx);
+		}
+	});
+});

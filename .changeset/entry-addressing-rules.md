@@ -18,7 +18,7 @@ A write given a slug without a locale must name exactly one entry. When the slug
 
 These writes used to pick the default locale's entry, and now refuse instead:
 
-- Reference fields: both the entry being saved and the entries it points at.
+- Reference fields: the entry being saved. An entry it points at is refused only when the slug names more than one entry; a slug that translations of one entry share links to that entry.
 - Joining an entry's co-editing room, and saving a recovery revision.
 - Editorial comment threads: create, reply, resolve, delete.
 - The plugin `content.publish`, `content.unpublish`, `content.schedule`, `content.unschedule` and `content.restore` actions. `content.getVersioned` and `content.getTrashedVersioned` now throw an error with code `AMBIGUOUS_LOCALE` instead of returning an entry. `content.getTrashedVersioned` and `content.restore` look only at trashed entries.
@@ -27,9 +27,11 @@ These writes used to pick the default locale's entry, and now refuse instead:
 
 Restore and permanent delete still look among trashed entries first. When any trashed entry has the slug, only trashed entries count.
 
-#### IDs win over slugs
+#### How IDs and slugs are matched
 
-A value that matches an entry ID always names that entry, including IDs that are not ULIDs, such as those a seed file assigns. Reads and writes, including `ContentRepository.findByIdOrSlug()`, used to prefer a slug match for such IDs.
+Without a locale, a value that matches an entry ID names that entry, including IDs that are not ULIDs, such as those a seed file assigns. Reads and writes, including `ContentRepository.findByIdOrSlug()`, used to prefer a slug match for such IDs.
+
+With a locale, the order is: the entry with that ID in that locale, then the entry with that slug in that locale, then the entry with that ID in another locale. So `DELETE /_emdash/api/content/posts/home?locale=fr` acts on the French entry with the slug `home`, not on an English entry whose ID is `home`.
 
 A write given a value with the form of an entry ID (26 digits and capital letters) matches it as an ID only. Before, it fell back to an entry with that slug.
 

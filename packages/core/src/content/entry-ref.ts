@@ -86,12 +86,14 @@ export function resolveEntry(
  * Resolve many identifiers for a write, in a constant number of queries.
  * Returns a map from each identifier to its entry; identifiers that name no
  * entry are absent. Throws `ContentAmbiguousLocaleError` as {@link resolveEntry}
- * does.
+ * does; with `sameEntryAcrossLocales`, a slug whose rows are translations of one
+ * entry resolves instead, and only rows from several entries throw.
  */
 export function resolveEntriesForWrite(
 	repo: ContentRepository,
 	collection: string,
 	identifiers: readonly string[],
+	options: { sameEntryAcrossLocales?: boolean } = {},
 ): Promise<Map<string, ContentItem>> {
 	return repo.findManyByEntryRefs(
 		collection,
@@ -99,7 +101,10 @@ export function resolveEntriesForWrite(
 			identifier,
 			ref: parseEntryRef(identifier, { access: "write" }),
 		})),
-		{ refuseAmbiguousLocale: true },
+		{
+			refuseAmbiguousLocale: true,
+			ambiguousAcross: options.sameEntryAcrossLocales ? "translationGroups" : "locales",
+		},
 	);
 }
 

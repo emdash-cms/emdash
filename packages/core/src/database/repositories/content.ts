@@ -65,6 +65,11 @@ function entrySlugKey(locale: string | null, slug: string): string {
 	return JSON.stringify([locale, slug]);
 }
 
+/** Whether a row stored under `stored` is in `locale`, as `localeMatches` compares in SQL. */
+function storedInLocale(stored: string | null, locale: string): boolean {
+	return stored !== null && getLocaleCandidates(locale).includes(stored);
+}
+
 function readyToPublishCondition(now: string): RawBuilder<unknown> {
 	return sql`scheduled_at IS NOT NULL AND scheduled_at <= ${now} AND deleted_at IS NULL`;
 }
@@ -896,9 +901,11 @@ export class ContentRepository {
 	/**
 	 * The one entry an {@link EntryRef} names, or `null`.
 	 *
-	 * An ID match always wins. A slug match is limited to `ref.locale`; a `null`
-	 * locale falls back to the default locale, then locale code, then ID. With
-	 * `includeTrashed`, trashed slug matches come before live ones.
+	 * With a `null` locale, an ID match wins, then a slug match in the default
+	 * locale, then by locale code, then ID. With a locale, the order is: the row
+	 * whose ID matches and is stored in that locale, then the slug match in that
+	 * locale, then the ID match in any other locale. With `includeTrashed`,
+	 * trashed matches come before live ones within each of those steps.
 	 * `onlyTrashed` limits every match to trashed rows.
 	 *
 	 * With `refuseAmbiguousLocale`, a `null` locale must match one locale's row:
@@ -938,7 +945,11 @@ export class ContentRepository {
 			const result = await sql<Record<string, unknown>>`
 				SELECT * FROM ${sql.ref(tableName)}
 				WHERE (id = ${slug} OR (slug = ${slug} ${locale === null ? sql`` : sql`AND ${localeMatches("locale", locale)}`})) ${scope}
-				ORDER BY CASE WHEN id = ${slug} THEN 0 ELSE 1 END,
+				ORDER BY ${
+					locale === null
+						? sql`CASE WHEN id = ${slug} THEN 0 ELSE 1 END`
+						: sql`CASE WHEN id = ${slug} AND ${localeMatches("locale", locale)} THEN 0 WHEN slug = ${slug} AND ${localeMatches("locale", locale)} THEN 1 ELSE 2 END`
+				},
 					${includeTrashed ? sql`CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END,` : sql``}
 					${locale === null ? sql`${defaultLocaleFirst("locale")}, locale ASC` : localeOrder("locale", locale)},
 					id ASC
@@ -975,14 +986,19 @@ export class ContentRepository {
 	 * constant number of queries. Returns a map keyed by each `identifier`;
 	 * references that name no entry are absent. With `refuseAmbiguousLocale`, a slug
 	 * reference with no locale whose rows span several locales throws
-	 * {@link ContentAmbiguousLocaleError}.
+	 * {@link ContentAmbiguousLocaleError}. With `ambiguousAcross: "translationGroups"`,
+	 * it throws only when those rows belong to more than one translation group.
 	 *
 	 * @internal
 	 */
 	async findManyByEntryRefs(
 		type: string,
 		refs: ReadonlyArray<{ identifier: string; ref: EntryRef }>,
-		options: { includeTrashed?: boolean; refuseAmbiguousLocale?: boolean } = {},
+		options: {
+			includeTrashed?: boolean;
+			refuseAmbiguousLocale?: boolean;
+			ambiguousAcross?: "locales" | "translationGroups";
+		} = {},
 	): Promise<Map<string, ContentItem>> {
 		const resolved = new Map<string, ContentItem>();
 		if (refs.length === 0) return resolved;
@@ -1001,6 +1017,7 @@ export class ContentRepository {
 		const byId = new Map<string, ContentItem>();
 		const bySlug = new Map<string, ContentItem>();
 		const bareSlugLocales = new Map<string, Set<string>>();
+		const bareSlugGroups = new Map<string, Set<string>>();
 		try {
 			for (const chunk of chunks(ids, SQL_BATCH_SIZE)) {
 				const rows = await sql<Record<string, unknown>>`
@@ -1028,6 +1045,9 @@ export class ContentRepository {
 							const locales = bareSlugLocales.get(item.slug) ?? new Set<string>();
 							locales.add(resolveConfiguredLocale(item.locale ?? ""));
 							bareSlugLocales.set(item.slug, locales);
+							const groups = bareSlugGroups.get(item.slug) ?? new Set<string>();
+							groups.add(item.translationGroup ?? item.id);
+							bareSlugGroups.set(item.slug, groups);
 						}
 						if (item.slug !== null && !bySlug.has(key)) bySlug.set(key, item);
 					}
@@ -1042,17 +1062,26 @@ export class ContentRepository {
 			for (const { ref } of refs) {
 				if ("id" in ref || ref.locale !== null || byId.has(ref.slug)) continue;
 				const locales = bareSlugLocales.get(ref.slug);
-				if (locales && locales.size > 1) {
+				const spread =
+					options.ambiguousAcross === "translationGroups" ? bareSlugGroups.get(ref.slug) : locales;
+				if (locales && spread && spread.size > 1) {
 					throw new ContentAmbiguousLocaleError(ref.slug, [...locales].toSorted());
 				}
 			}
 		}
 
 		for (const { identifier, ref } of refs) {
+			if ("id" in ref) {
+				const item = byId.get(ref.id);
+				if (item) resolved.set(identifier, item);
+				continue;
+			}
+			const idMatch = byId.get(ref.slug);
+			const slugMatch = bySlug.get(entrySlugKey(ref.locale, ref.slug));
 			const item =
-				"id" in ref
-					? byId.get(ref.id)
-					: (byId.get(ref.slug) ?? bySlug.get(entrySlugKey(ref.locale, ref.slug)));
+				ref.locale === null || (idMatch && storedInLocale(idMatch.locale, ref.locale))
+					? (idMatch ?? slugMatch)
+					: (slugMatch ?? idMatch);
 			if (item) resolved.set(identifier, item);
 		}
 		return resolved;

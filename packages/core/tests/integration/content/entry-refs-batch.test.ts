@@ -92,3 +92,82 @@ describeEachDialect("resolving many entry references at once", (dialect) => {
 		});
 	});
 });
+
+describeEachDialect("resolving many entry references with a locale", (dialect) => {
+	let ctx: DialectTestContext;
+	let repo: ContentRepository;
+
+	beforeEach(async () => {
+		ctx = await setupForDialectWithCollections(dialect);
+		repo = new ContentRepository(ctx.db);
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+	});
+
+	async function entry(slug: string, locale: string, id?: string, translationGroup?: string) {
+		const item = await repo.create({
+			type: "post",
+			id,
+			slug: `fixture-${slug}-${locale}-${id ?? "auto"}`,
+			locale,
+			data: { title: slug },
+		});
+		await sql`
+			UPDATE ec_post SET slug = ${slug}, translation_group = ${translationGroup ?? item.id}
+			WHERE id = ${item.id}
+		`.execute(ctx.db);
+		return item.id;
+	}
+
+	async function resolve(value: string, locale: string) {
+		const found = await repo.findManyByEntryRefs("post", [
+			{ identifier: value, ref: { slug: value, locale } },
+		]);
+		return found.get(value)?.id;
+	}
+
+	it("takes the given locale's slug over an ID in another locale", async () => {
+		await entry("accueil", "en", "home");
+		const fr = await entry("home", "fr");
+
+		expect(await resolve("home", "fr")).toBe(fr);
+	});
+
+	it("takes an ID in the given locale over a slug in that locale", async () => {
+		await entry("start", "en", "home-page");
+		await entry("home-page", "en");
+
+		expect(await resolve("home-page", "en")).toBe("home-page");
+	});
+
+	it("falls back to an ID in another locale", async () => {
+		await entry("accueil", "en", "home");
+
+		expect(await resolve("home", "fr")).toBe("home");
+	});
+
+	it("resolves a reference target by a slug that translations of one entry share", async () => {
+		const en = await entry("shared", "en");
+		const fr = await entry("shared", "fr", undefined, en);
+
+		const found = await resolveEntriesForWrite(repo, "post", ["shared"], {
+			sameEntryAcrossLocales: true,
+		});
+
+		expect([en, fr]).toContain(found.get("shared")?.id);
+		await expect(resolveEntriesForWrite(repo, "post", ["shared"])).rejects.toBeInstanceOf(
+			ContentAmbiguousLocaleError,
+		);
+	});
+
+	it("refuses a reference target by a slug that separate entries share", async () => {
+		await entry("shared", "en");
+		await entry("shared", "fr");
+
+		await expect(
+			resolveEntriesForWrite(repo, "post", ["shared"], { sameEntryAcrossLocales: true }),
+		).rejects.toBeInstanceOf(ContentAmbiguousLocaleError);
+	});
+});

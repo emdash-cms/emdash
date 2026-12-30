@@ -682,7 +682,9 @@ async function resolveReferenceTargets(
 	// order is preserved by iterating the caller's ids.
 	let resolved: Map<string, ContentItem>;
 	try {
-		resolved = await resolveEntriesForWrite(content, otherCollection, selectedIds);
+		resolved = await resolveEntriesForWrite(content, otherCollection, selectedIds, {
+			sameEntryAcrossLocales: true,
+		});
 	} catch (error) {
 		return ambiguousLocaleOrThrow(error);
 	}

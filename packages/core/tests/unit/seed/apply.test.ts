@@ -725,6 +725,41 @@ describe("applySeed", () => {
 			);
 			expect(parents.items).toHaveLength(1);
 		});
+
+		it("links a reference given as a slug that an entry's translations share", async () => {
+			const seed = seedWithRelation();
+			seed.collections![0]!.fields.push({
+				slug: "author",
+				label: "Author",
+				type: "reference",
+				validation: { relation: "post_authors" },
+			});
+			seed.content = {
+				authors: [
+					{ id: "author-en", slug: "ada", locale: "en", data: { name: "Ada" } },
+					{
+						id: "author-fr",
+						slug: "ada",
+						locale: "fr",
+						translationOf: "author-en",
+						data: { name: "Ada" },
+					},
+				],
+				posts: [{ id: "post-1", slug: "hello", data: { title: "Hello", author: "ada" } }],
+			};
+
+			const result = await applySeed(db, seed, { includeContent: true });
+
+			expect(result.content.created).toBe(3);
+			const relation = await new RelationRepository(db).findBySlug("post_authors");
+			const post = await new ContentRepository(db).findBySlug("posts", "hello");
+			const author = await new ContentRepository(db).findBySlug("authors", "ada", "en");
+			const children = await new RelationRepository(db).getChildrenPage(
+				relation!.id,
+				post!.translationGroup!,
+			);
+			expect(children.items.map((item) => item.childGroup)).toEqual([author!.translationGroup]);
+		});
 	});
 
 	describe("taxonomies", () => {
