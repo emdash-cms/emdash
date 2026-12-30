@@ -22,15 +22,16 @@ export const GET: APIRoute = async ({ locals }) => {
 	const denied = requirePerm(user, "plugins:read");
 	if (denied) return denied;
 
+	const tools = await emdash.getPluginMcpTools();
 	const result = await handlePluginList(
 		emdash.db,
 		emdash.configuredPlugins,
 		emdash.sandboxedPluginEntries,
 		emdash.config.marketplace,
 		(pluginId) => emdash.getRuntimePluginSettingsSchema(pluginId),
+		(pluginId) => emdash.serializePluginMcpConsent(tools, pluginId),
 	);
 	if (result.success) {
-		const tools = await emdash.getPluginMcpTools();
 		for (const item of result.data.items) {
 			item.mcpTools = tools
 				.filter((tool) => tool.pluginId === item.id)
