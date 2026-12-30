@@ -578,8 +578,11 @@ describe("Dashboard", () => {
 				.not.toBeInTheDocument();
 		});
 
-		it("doesn't check import eligibility for non-admins", async () => {
-			mockUseCurrentUser.mockReturnValue({ data: { role: 40, permissions: permissionsFor(40) } });
+		it.each([
+			["non-admins", permissionsFor(40)],
+			["a user who can't read the user list the import review needs", ["transfer:import"]],
+		])("doesn't check import eligibility for %s", async (_name, permissions) => {
+			mockUseCurrentUser.mockReturnValue({ data: { role: 40, permissions } });
 			mockFetchDashboardStats.mockResolvedValue(emptyStats());
 			mockFetchTransferCapabilities.mockResolvedValue(transferCapabilities(true));
 

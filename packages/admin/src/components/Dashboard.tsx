@@ -84,7 +84,9 @@ export function Dashboard({ manifest }: DashboardProps) {
 
 			{isError && <DashboardDataError />}
 
-			{showDashboardData && stats && can("transfer:import") && <SiteImportHint stats={stats} />}
+			{showDashboardData && stats && can("transfer:import") && can("users:read") && (
+				<SiteImportHint stats={stats} />
+			)}
 			{showDashboardData && stats && (
 				<SchedulerWarning stats={stats} canDismissPolicy={can("content:publish_any")} />
 			)}
