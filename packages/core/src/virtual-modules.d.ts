@@ -23,6 +23,7 @@ declare module "virtual:emdash/config" {
 		i18n?: I18nConfig | null;
 		toolbar?: "server" | "client" | false;
 		generator?: boolean;
+		mcp?: boolean;
 		notFoundLog?: boolean;
 		/** Whether an object-cache adapter was configured at build time. */
 		objectCacheEnabled?: boolean;
@@ -86,6 +87,8 @@ declare module "virtual:emdash/dialect" {
 		 */
 		endedAuthenticated?: () => boolean;
 		isWrite: boolean;
+		/** Bypass read replicas and query caches for current authorization state. */
+		requirePrimary?: boolean;
 		/** Whether core routing allows this request to use an anonymous public-read cache. */
 		canUseCachedBinding?: boolean;
 		cookies: {

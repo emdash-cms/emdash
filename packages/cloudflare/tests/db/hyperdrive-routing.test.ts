@@ -284,6 +284,21 @@ describe("createRequestScopedDb binding routing", () => {
 		expect(poolCalls[0]!.connectionString).toBe("postgres://replica/cached");
 	});
 
+	it("bypasses the cached binding when primary is required", () => {
+		poolCalls.length = 0;
+		const scoped = createRequestScopedDb({
+			config: { binding: "HYPERDRIVE", cachedBinding: "HYPERDRIVE_CACHED" },
+			isAuthenticated: false,
+			isWrite: false,
+			canUseCachedBinding: true,
+			requirePrimary: true,
+			cookies,
+			url: publicUrl,
+		});
+		expect(scoped).not.toBeNull();
+		expect(poolCalls[0]!.connectionString).toBe("postgres://primary/uncached");
+	});
+
 	it("builds the pool from the primary binding when lastContentWriteAt is recent", () => {
 		poolCalls.length = 0;
 		createRequestScopedDb({

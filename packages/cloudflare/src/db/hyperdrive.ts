@@ -153,6 +153,8 @@ export interface RequestScopedDbOpts {
 	isAuthenticated: boolean;
 	isWrite: boolean;
 	canUseCachedBinding?: boolean;
+	/** Always use the primary binding, even when this request is cache-eligible. */
+	requirePrimary?: boolean;
 	cookies: CookieJar;
 	url: URL;
 	/** ms-epoch of last content-namespace invalidation; from core object-cache. */
@@ -194,6 +196,7 @@ export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedD
 		isAuthenticated: opts.isAuthenticated,
 		isWrite: opts.isWrite,
 		canUseCachedBinding: opts.canUseCachedBinding,
+		requirePrimary: opts.requirePrimary,
 		url: opts.url,
 		lastContentWriteAt: opts.lastContentWriteAt,
 		now: opts.now ?? Date.now(),
@@ -294,6 +297,7 @@ export function selectBindingName(
 		isAuthenticated: boolean;
 		isWrite: boolean;
 		canUseCachedBinding?: boolean;
+		requirePrimary?: boolean;
 		url: URL;
 		lastContentWriteAt?: number;
 		now?: number;
@@ -301,6 +305,7 @@ export function selectBindingName(
 ): string {
 	if (
 		config.cachedBinding &&
+		!opts.requirePrimary &&
 		(opts.canUseCachedBinding ??
 			(!opts.isAuthenticated && !opts.isWrite && !isEmDashInternalPath(opts.url)))
 	) {

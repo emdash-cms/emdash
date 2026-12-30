@@ -109,6 +109,47 @@ describe("DO SQL request scoping", () => {
 		expect(cookies.set).not.toHaveBeenCalled();
 	});
 
+	it.each(["auto", "disabled"] as const)(
+		"routes an anonymous primary-required GET to the primary when sessions are %s",
+		async (session) => {
+			const cookies = { get: vi.fn(), set: vi.fn() };
+			const scoped = createRequestScopedDb({
+				config: { binding: "DB_DO", session },
+				isAuthenticated: false,
+				isWrite: false,
+				requirePrimary: true,
+				cookies,
+				url: new URL("https://example.com/.well-known/oauth-authorization-server"),
+			});
+
+			expect(scoped).not.toBeNull();
+			await sql`SELECT 1`.execute(scoped!.db);
+			expect(mocks.query).toHaveBeenCalledWith("SELECT 1", [], { primary: true });
+		},
+	);
+
+	it("keeps a required primary route primary when an authenticated bookmark is present", async () => {
+		const cookies = {
+			get: vi.fn(() => ({ value: "replica-bookmark" })),
+			set: vi.fn(),
+		};
+		const scoped = createRequestScopedDb({
+			config: { binding: "DB_DO", session: "auto" },
+			isAuthenticated: true,
+			isWrite: false,
+			requirePrimary: true,
+			cookies,
+			url: new URL("https://example.com/.well-known/oauth-authorization-server"),
+		});
+
+		expect(scoped).not.toBeNull();
+		await sql`SELECT 1`.execute(scoped!.db);
+		expect(mocks.query).toHaveBeenCalledWith("SELECT 1", [], {
+			bookmark: "replica-bookmark",
+			primary: true,
+		});
+	});
+
 	it("keeps anonymous reads on the singleton when replica sessions are disabled", () => {
 		expect(
 			createRequestScopedDb({

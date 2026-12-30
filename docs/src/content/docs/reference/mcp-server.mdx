@@ -393,6 +393,10 @@ GET /.well-known/oauth-authorization-server/_emdash
 
 That document supplies the current authorization, token, registration, and device-authorization endpoints, supported scopes, grant types, and the `S256` PKCE method. Use the discovered values instead of hard-coding the OAuth protocol routes.
 
+When MCP is enabled, both documents advertise `mcp:tools:<pluginId>` scopes for active plugins with enabled, consented MCP tools. For a per-plugin grant, the plugin ID must start with a lowercase letter and contain only lowercase letters, digits, underscores, or hyphens; scoped plugin IDs such as `@acme/calendar` cannot receive per-plugin grants.
+
+If an existing connector lacks a plugin scope after its tools are enabled, remove and re-add the connector so it can register with the updated scope list.
+
 An unauthenticated MCP request returns a `401` response with the discovery URL:
 
 ```http

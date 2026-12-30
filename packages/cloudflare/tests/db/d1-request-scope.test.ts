@@ -104,6 +104,36 @@ describe("D1 request scoping bookmark persistence", () => {
 	});
 });
 
+describe("D1 request scoping primary routing", () => {
+	it("routes an anonymous request to the primary when required", () => {
+		const cookies = { get: vi.fn(), set: vi.fn() };
+		createRequestScopedDb({
+			config,
+			isAuthenticated: false,
+			isWrite: false,
+			requirePrimary: true,
+			cookies,
+			url: new URL("https://example.com/public"),
+		});
+
+		expect(mocks.binding.withSession).toHaveBeenCalledWith("first-primary");
+	});
+
+	it("ignores an authenticated request bookmark when primary is required", () => {
+		const cookies = { get: vi.fn(() => ({ value: "d1-bookmark-1" })), set: vi.fn() };
+		createRequestScopedDb({
+			config,
+			isAuthenticated: true,
+			isWrite: false,
+			requirePrimary: true,
+			cookies,
+			url: new URL("https://example.com/public"),
+		});
+
+		expect(mocks.binding.withSession).toHaveBeenCalledWith("first-primary");
+	});
+});
+
 describe("D1 request scoping query concurrency", () => {
 	/** Statements the session received in its first round trip, while that trip is still pending. */
 	async function firstRoundTrip(coalesce: boolean) {

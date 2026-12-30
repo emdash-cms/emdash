@@ -13,14 +13,15 @@ import type { APIRoute } from "astro";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
+import { getOAuthDiscoveryScopes } from "#api/oauth-discovery-scopes.js";
 import { getSiteOrigin } from "#api/site-origin.js";
-import { VALID_SCOPES } from "#auth/api-tokens.js";
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ url, locals }) => {
 	// Same fallback as oauth-protected-resource.ts (#2016).
-	const origin = getSiteOrigin(url, locals.emdash?.config ?? virtualConfig);
+	const config = locals.emdash?.config ?? virtualConfig;
+	const origin = getSiteOrigin(url, config);
 	const issuer = `${origin}/_emdash`;
 
 	return Response.json(
@@ -28,7 +29,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 			issuer,
 			authorization_endpoint: `${origin}/_emdash/oauth/authorize`,
 			token_endpoint: `${origin}/_emdash/api/oauth/token`,
-			scopes_supported: [...VALID_SCOPES],
+			scopes_supported: await getOAuthDiscoveryScopes(locals.emdash, config?.mcp !== false),
 			response_types_supported: ["code"],
 			grant_types_supported: [
 				"authorization_code",
@@ -42,7 +43,7 @@ export const GET: APIRoute = async ({ url, locals }) => {
 		},
 		{
 			headers: {
-				"Cache-Control": "public, max-age=3600",
+				"Cache-Control": "private, no-store",
 				"Access-Control-Allow-Origin": "*",
 			},
 		},

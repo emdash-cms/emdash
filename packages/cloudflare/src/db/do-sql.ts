@@ -191,6 +191,8 @@ export interface RequestScopedDbOpts {
 	 * replica.
 	 */
 	isWrite: boolean;
+	/** Route the request to the primary, ignoring any bookmark. */
+	requirePrimary?: boolean;
 	cookies: CookieJar;
 	url: URL;
 }
@@ -202,7 +204,7 @@ export interface RequestScopedDb {
 
 export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedDb | null {
 	const sessionEnabled = opts.config?.session === "auto";
-	if (!sessionEnabled && !opts.isWrite) return null;
+	if (!sessionEnabled && !opts.isWrite && !opts.requirePrimary) return null;
 	const ns = getNamespace(opts.config);
 	if (!ns) return null;
 
@@ -244,7 +246,7 @@ export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedD
 		readBookmark,
 		bookmarkSink,
 		onRpc: recordRpc,
-		forcePrimary: opts.isWrite,
+		forcePrimary: opts.requirePrimary || opts.isWrite,
 	};
 	const db = new Kysely<any>({
 		dialect: sessionEnabled
