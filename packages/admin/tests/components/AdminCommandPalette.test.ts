@@ -2,6 +2,12 @@ import { Browser, ClockCounterClockwise, Download, Files, Newspaper } from "@pho
 import { describe, expect, it } from "vitest";
 
 import { buildNavItems } from "../../src/components/AdminCommandPalette";
+import { permissionsFor } from "../utils/permissions.js";
+
+function canAs(role: number) {
+	const held = permissionsFor(role);
+	return (permission: string) => held.includes(permission);
+}
 
 describe("buildNavItems", () => {
 	it("uses collection overrides and the default collection icon", () => {
@@ -14,7 +20,7 @@ describe("buildNavItems", () => {
 				},
 				plugins: {},
 			},
-			50,
+			canAs(50),
 			(id) => id,
 		);
 
@@ -28,23 +34,63 @@ describe("buildNavItems", () => {
 		const manifest = { collections: {}, plugins: {} };
 
 		expect(
-			buildNavItems(manifest, 20, (id) => id).find((item) => item.id === "calendar"),
+			buildNavItems(manifest, canAs(20), (id) => id).find((item) => item.id === "calendar"),
 		).toMatchObject({
 			to: "/calendar",
 		});
-		expect(buildNavItems(manifest, 10, (id) => id).some((item) => item.id === "calendar")).toBe(
-			false,
-		);
+		expect(
+			buildNavItems(manifest, canAs(10), (id) => id).some((item) => item.id === "calendar"),
+		).toBe(false);
+	});
+
+	it("offers each built-in role the destinations for its level", () => {
+		const manifest = { collections: {}, plugins: {} };
+		const ids = (role: number) =>
+			buildNavItems(manifest, canAs(role), (id) => id).map((item) => item.id);
+
+		const subscriber = ["dashboard", "media"];
+		const contributor = ["dashboard", "calendar", "media"];
+		const editor = [
+			"dashboard",
+			"calendar",
+			"media",
+			"menus",
+			"widgets",
+			"sections",
+			"categories",
+			"tags",
+		];
+		expect(ids(10)).toEqual(subscriber);
+		expect(ids(20)).toEqual(contributor);
+		expect(ids(30)).toEqual(contributor);
+		expect(ids(40)).toEqual(editor);
+		expect(ids(50)).toEqual([
+			"dashboard",
+			"calendar",
+			"media",
+			"menus",
+			"widgets",
+			"sections",
+			"content-types",
+			"categories",
+			"tags",
+			"users",
+			"plugins",
+			"import",
+			"settings",
+			"transfer",
+			"security",
+		]);
 	});
 
 	it("leaves built-in areas hidden by the site config out of the results", () => {
 		const builtIn = ["calendar", "media", "menus", "widgets", "sections", "import"];
 		const manifest = { collections: {}, plugins: {} };
 
-		const shown = buildNavItems(manifest, 50, (id) => id).map((item) => item.id);
+		const shown = buildNavItems(manifest, canAs(50), (id) => id).map((item) => item.id);
 		const hidden = buildNavItems(
 			{ ...manifest, admin: { hiddenNavItems: builtIn } },
-			50,
+			canAs(50),
 			(id) => id,
 		).map((item) => item.id);
 
@@ -62,7 +108,7 @@ describe("buildNavItems", () => {
 				},
 				plugins: {},
 			},
-			50,
+			canAs(50),
 			(id) => id,
 		);
 
@@ -81,7 +127,7 @@ describe("buildNavItems", () => {
 					},
 				},
 			},
-			50,
+			canAs(50),
 			(id) => id,
 		);
 
@@ -101,7 +147,7 @@ describe("buildNavItems", () => {
 					},
 				},
 			},
-			50,
+			canAs(50),
 			(id) => id,
 		);
 
@@ -121,7 +167,7 @@ describe("buildNavItems", () => {
 					},
 				},
 			},
-			50,
+			canAs(50),
 			(id) => id,
 		);
 

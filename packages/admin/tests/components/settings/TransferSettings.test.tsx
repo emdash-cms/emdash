@@ -13,6 +13,7 @@ import type {
 	TransferCapabilities,
 	TransferOperation,
 } from "../../../src/lib/api/transfer.js";
+import { permissionsFor } from "../../utils/permissions.js";
 import { render } from "../../utils/render.js";
 
 const api = vi.hoisted(() => ({
@@ -157,7 +158,7 @@ describe("TransferSettings", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		currentUserMock.mockReturnValue({
-			data: { id: "admin", email: "admin@example.com", role: 50 },
+			data: { id: "admin", email: "admin@example.com", role: 50, permissions: permissionsFor(50) },
 			isLoading: false,
 		});
 		fetchUsersMock.mockResolvedValue({
@@ -172,7 +173,7 @@ describe("TransferSettings", () => {
 
 	it("denies non-admins", async () => {
 		currentUserMock.mockReturnValue({
-			data: { id: "editor", email: "e@example.com", role: 40 },
+			data: { id: "editor", email: "e@example.com", role: 40, permissions: permissionsFor(40) },
 			isLoading: false,
 		});
 		setup({});

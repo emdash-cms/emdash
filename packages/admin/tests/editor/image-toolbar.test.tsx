@@ -17,6 +17,7 @@ import {
 } from "../../src/components/PortableTextEditor";
 import type { MediaItem } from "../../src/lib/api";
 import { fetchMediaItem, type LocalMediaItem } from "../../src/lib/api/media.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 const REPLACEMENT: MediaItem = {
@@ -76,7 +77,7 @@ vi.mock("../../src/components/editor/DragHandleWrapper", () => ({
 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "editor-1", role: 40 } }),
+	useCurrentUser: () => ({ data: { id: "editor-1", role: 40, permissions: permissionsFor(40) } }),
 }));
 
 function imageBlock(fields: Record<string, unknown> = {}): PortableTextBlock {

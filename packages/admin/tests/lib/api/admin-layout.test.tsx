@@ -17,6 +17,7 @@ import {
 	type AdminLayoutEditor,
 } from "../../../src/lib/api/admin-layout";
 import { currentUserQueryKey, type CurrentUser } from "../../../src/lib/api/current-user";
+import { permissionsFor } from "../../utils/permissions.js";
 
 const layoutNamed = (hidden: string): AdminLayout => ({
 	version: 1,
@@ -109,7 +110,12 @@ const NAV: LayoutNavGroup<{ id: string }>[] = [
 const EDITOR = [{ id: "publish" }, { id: "url-language" }, { id: "seo" }];
 const INPUT = { navGroups: NAV, editorSections: EDITOR };
 
-const USER: CurrentUser = { id: "u1", email: "editor@example.com", role: 40 };
+const USER: CurrentUser = {
+	id: "u1",
+	email: "editor@example.com",
+	role: 40,
+	permissions: permissionsFor(40),
+};
 
 interface PostedBody {
 	action: string;

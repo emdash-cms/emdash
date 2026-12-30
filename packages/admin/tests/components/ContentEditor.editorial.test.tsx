@@ -23,6 +23,7 @@ import {
 	replyToEditorialThread,
 	type EditorialThread,
 } from "../../src/lib/api/editorial-threads.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 vi.mock("@tanstack/react-router", async () => {
@@ -160,7 +161,7 @@ async function renderEntry({
 			isNew={false}
 			item={item}
 			onSave={onSave}
-			currentUser={{ id: "u-1", role: 50 }}
+			currentUser={{ id: "u-1", role: 50, permissions: permissionsFor(50) }}
 			{...props}
 			{...extra}
 		/>
@@ -448,7 +449,7 @@ describe("editorial comments without edit access", () => {
 			fields,
 			data,
 			readOnly: true,
-			currentUser: { id: "u-3", role: 20 },
+			currentUser: { id: "u-3", role: 20, permissions: permissionsFor(20) },
 		});
 		const { editor, dom } = editorFor("Content");
 

@@ -5,6 +5,8 @@ import { render } from "vitest-browser-react";
 
 import { apiFetch } from "../../src/lib/api/client";
 import { refetchCurrentUserOnForbidden, useCurrentUser } from "../../src/lib/api/current-user";
+import { can } from "../../src/lib/permissions";
+import { permissionsFor } from "../utils/permissions";
 import { createMockFetch, createTestQueryClient } from "../utils/test-helpers";
 
 const ROLE_EDITOR = 40;
@@ -13,7 +15,7 @@ const ROLE_ADMIN = 50;
 function UsersNavItem() {
 	const { data: user } = useCurrentUser();
 	if (!user) return null;
-	return <span data-testid="users-nav">{user.role >= ROLE_ADMIN ? "shown" : "hidden"}</span>;
+	return <span data-testid="users-nav">{can(user, "users:read") ? "shown" : "hidden"}</span>;
 }
 
 describe("current user role after a role change on the server", () => {
@@ -23,7 +25,7 @@ describe("current user role after a role change on the server", () => {
 
 	function setServerRole(role: number) {
 		mockFetch.on("GET", "/_emdash/api/auth/me", {
-			data: { id: "user_01", email: "bob@example.com", role },
+			data: { id: "user_01", email: "bob@example.com", role, permissions: permissionsFor(role) },
 		});
 	}
 

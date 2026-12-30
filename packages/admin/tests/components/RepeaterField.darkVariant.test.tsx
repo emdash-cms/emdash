@@ -2,6 +2,7 @@ import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { RepeaterField } from "../../src/components/RepeaterField";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 vi.mock("../../src/components/MediaPickerModal", () => ({
@@ -30,7 +31,7 @@ vi.mock("../../src/components/MediaPickerModal", () => ({
 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "editor-1", role: 40 } }),
+	useCurrentUser: () => ({ data: { id: "editor-1", role: 40, permissions: permissionsFor(40) } }),
 }));
 
 const light = {

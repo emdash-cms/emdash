@@ -27,7 +27,6 @@ import * as React from "react";
 
 import { apiPath, tryPath } from "../api-path.js";
 import { ApiResponseError, fetchManifest } from "../lib/api/client.js";
-import { useCurrentUser } from "../lib/api/current-user.js";
 import {
 	PluginMcpConsentRequiredError,
 	type PluginMcpConsentTool,
@@ -56,6 +55,7 @@ import {
 	type SectionKey,
 } from "../lib/api/registry.js";
 import { renderMarkdown } from "../lib/markdown.js";
+import { useCan } from "../lib/permissions.js";
 import { registryIdentity } from "../lib/registry-identity.js";
 import { formatDate } from "../lib/utils.js";
 import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";
@@ -63,8 +63,6 @@ import { CapabilityConsentDialog } from "./CapabilityConsentDialog.js";
 import { getMutationError } from "./DialogError.js";
 import { PublisherIdentity } from "./PublisherHandle.js";
 import { RegistryPluginIdentity } from "./RegistryPluginIdentity.js";
-
-const ROLE_ADMIN = 50;
 
 export interface RegistryPluginDetailProps {
 	/** `${handle}/${slug}` -- the pluginId param from the route. */
@@ -80,8 +78,8 @@ export function RegistryPluginDetail({ pluginId, config }: RegistryPluginDetailP
 	const [mcpConsentTools, setMcpConsentTools] = React.useState<PluginMcpConsentTool[]>([]);
 	const [verificationPreview, setVerificationPreview] =
 		React.useState<RegistryInstallResult | null>(null);
-	const { data: currentUser } = useCurrentUser();
-	const canInstall = (currentUser?.role ?? 0) >= ROLE_ADMIN;
+	const { can } = useCan();
+	const canInstall = can("plugins:manage");
 
 	// Plugins list — used to compute whether this package is already
 	// installed. Same query key as elsewhere so the install mutation's

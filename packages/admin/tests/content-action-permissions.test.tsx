@@ -9,13 +9,14 @@ import { userEvent } from "vitest/browser";
 import { ThemeProvider } from "../src/components/ThemeProvider";
 import type { AdminManifest } from "../src/lib/api";
 import { createAdminRouter } from "../src/router";
+import { permissionsFor } from "./utils/permissions.js";
 import { render } from "./utils/render.tsx";
 import { createTestQueryClient } from "./utils/test-helpers";
 
-const SUBSCRIBER = { id: "user_subscriber", role: 10 };
-const CONTRIBUTOR = { id: "user_contributor", role: 20 };
-const AUTHOR = { id: "user_author", role: 30 };
-const EDITOR = { id: "user_editor", role: 40 };
+const SUBSCRIBER = { id: "user_subscriber", role: 10, permissions: permissionsFor(10) };
+const CONTRIBUTOR = { id: "user_contributor", role: 20, permissions: permissionsFor(20) };
+const AUTHOR = { id: "user_author", role: 30, permissions: permissionsFor(30) };
+const EDITOR = { id: "user_editor", role: 40, permissions: permissionsFor(40) };
 
 const MANIFEST: AdminManifest = {
 	version: "1.0.0",
@@ -68,7 +69,7 @@ function contentItem({ id, title, status, authorId }: Entry) {
 let requests: string[];
 let restoreFetch: () => void;
 
-function serve(user: { id: string; role: number }, entries: Entry[]) {
+function serve(user: { id: string; role: number; permissions: string[] }, entries: Entry[]) {
 	const originalFetch = globalThis.fetch;
 	globalThis.fetch = async (input, init) => {
 		const href = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;

@@ -16,6 +16,7 @@ import { LocaleDirectionProvider } from "../src/locales/index.js";
 import { KumoTranslationsProvider } from "../src/locales/KumoTranslationsProvider";
 import { loadMessages } from "../src/locales/loadMessages";
 import { createAdminRouter } from "../src/router";
+import { permissionsFor } from "./utils/permissions.js";
 import { render } from "./utils/render.tsx";
 import { createTestQueryClient } from "./utils/test-helpers";
 
@@ -150,7 +151,15 @@ beforeEach(() => {
 		const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
 		if (url === "/_emdash/api/manifest") return json({ data: manifest });
 		if (url === "/_emdash/api/auth/me") {
-			return json({ data: { id: "user_1", email: "ada@example.com", name: "Ada", role } });
+			return json({
+				data: {
+					id: "user_1",
+					email: "ada@example.com",
+					name: "Ada",
+					role,
+					permissions: permissionsFor(role),
+				},
+			});
 		}
 		const handler = handlers.get(url) ?? handlers.get(url.split("?")[0]!);
 		return handler ? handler() : notFound();

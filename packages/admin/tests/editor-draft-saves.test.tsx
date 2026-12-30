@@ -27,6 +27,7 @@ import type {
 } from "../src/lib/content-editor-panels";
 import { PluginAdminProvider, type PluginAdmins } from "../src/lib/plugin-context";
 import { createAdminRouter } from "../src/router";
+import { permissionsFor } from "./utils/permissions.js";
 import { render } from "./utils/render.tsx";
 import { createTestQueryClient } from "./utils/test-helpers.tsx";
 
@@ -189,7 +190,7 @@ function createMockServer({
 			return jsonResponse({ data: manifest(plugins, hasSeo) });
 		}
 		if (method === "GET" && url === "/_emdash/api/auth/me") {
-			return jsonResponse({ data: { id: "user_1", role: 40 } });
+			return jsonResponse({ data: { id: "user_1", role: 40, permissions: permissionsFor(40) } });
 		}
 		if (method === "GET" && url.startsWith("/_emdash/api/bylines")) {
 			return jsonResponse({ data: { items: [] } });

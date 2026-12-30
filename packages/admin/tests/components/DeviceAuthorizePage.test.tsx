@@ -1,6 +1,7 @@
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 
 const mockApiFetch = vi.fn();
@@ -15,7 +16,13 @@ vi.mock("../../src/lib/api/client", async () => {
 
 const { DeviceAuthorizePage } = await import("../../src/components/DeviceAuthorizePage");
 
-const editor = { id: "user-1", email: "editor@example.com", name: "Editor", role: 40 };
+const editor = {
+	id: "user-1",
+	email: "editor@example.com",
+	name: "Editor",
+	role: 40,
+	permissions: permissionsFor(40),
+};
 
 function respondWith(lookup: Response) {
 	mockApiFetch.mockImplementation((input: string) => {

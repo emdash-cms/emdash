@@ -5,6 +5,7 @@ import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
 import type { PluginInfo } from "../../src/lib/api/index.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 
 const mockFetchPlugins = vi.fn<() => Promise<PluginInfo[]>>();
@@ -24,7 +25,7 @@ vi.mock("../../src/lib/api/index.js", async () => ({
 }));
 
 vi.mock("../../src/lib/api/current-user.js", () => ({
-	useCurrentUser: () => ({ data: { id: "admin", role: 50 } }),
+	useCurrentUser: () => ({ data: { id: "admin", role: 50, permissions: permissionsFor(50) } }),
 }));
 
 const { PluginManager } = await import("../../src/components/PluginManager.js");

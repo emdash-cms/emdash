@@ -12,6 +12,7 @@ import { ThemeProvider } from "../src/components/ThemeProvider.js";
 import type { AdminManifest } from "../src/lib/api/index.js";
 import type { BlockType } from "../src/lib/api/schema.js";
 import { createAdminRouter } from "../src/router.js";
+import { permissionsFor } from "./utils/permissions.js";
 import { render } from "./utils/render.js";
 import { createMockFetch, createTestQueryClient } from "./utils/test-helpers.js";
 
@@ -143,7 +144,9 @@ describe("ContentEditPage opened from a field link on the site", () => {
 		mockFetch = createMockFetch();
 		mockFetch
 			.on("GET", "/_emdash/api/manifest", { data: MANIFEST })
-			.on("GET", "/_emdash/api/auth/me", { data: { id: "user_01", role: 50 } })
+			.on("GET", "/_emdash/api/auth/me", {
+				data: { id: "user_01", role: 50, permissions: permissionsFor(50) },
+			})
 			.on("GET", "/_emdash/api/content/pages/page_1", { data: { item: PAGE } })
 			.on("GET", "/_emdash/api/admin/users", { data: { items: [] } })
 			.on("GET", "/_emdash/api/admin/bylines", { data: { items: [] } });

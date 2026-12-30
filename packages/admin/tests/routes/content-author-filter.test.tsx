@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AdminManifest } from "../../src/lib/api.js";
 import { createAdminRouter } from "../../src/router.js";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.js";
 import { createTestQueryClient } from "../utils/test-helpers.js";
 
@@ -79,7 +80,9 @@ function serve({
 		if (path === "/_emdash/api/auth/me") {
 			authRequests.push(path);
 			if (authResponse) return Response.json(await authResponse);
-			return Response.json({ data: { id: `user_${role}`, role } });
+			return Response.json({
+				data: { id: `user_${role}`, role, permissions: permissionsFor(role) },
+			});
 		}
 		if (path === "/_emdash/api/content/posts/authors") {
 			authRequests.push(path);
@@ -147,7 +150,7 @@ describe("content author filter permissions", () => {
 		expect(screen.getByText("First post").query()).toBeNull();
 		expect(requests).not.toContain("/_emdash/api/content/posts/authors");
 
-		user.resolve({ data: { id: "user_contributor", role: 20 } });
+		user.resolve({ data: { id: "user_contributor", role: 20, permissions: permissionsFor(20) } });
 		const authorFilter = screen.getByRole("combobox", { name: "Filter by author" });
 		await expect.element(authorFilter).toBeDisabled();
 		expect(requests).toContain("/_emdash/api/content/posts/authors");

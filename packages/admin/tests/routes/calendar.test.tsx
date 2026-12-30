@@ -8,6 +8,7 @@ import "../../dist/styles.css";
 import { calendarQueryOptions, type CalendarEntry } from "../../src/lib/api/calendar";
 import { fetchRange, monthGridDays } from "../../src/lib/calendar";
 import { CalendarPage } from "../../src/routes/calendar";
+import { permissionsFor } from "../utils/permissions.js";
 import { render } from "../utils/render.tsx";
 import { swipeDown, tap } from "../utils/touch.ts";
 
@@ -43,7 +44,9 @@ vi.mock("../../src/lib/api/client.js", async () => ({
 
 vi.mock("../../src/lib/api/current-user.js", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../src/lib/api/current-user.js")>()),
-	useCurrentUser: () => ({ data: { id: "editor", email: "editor@example.com", role: 40 } }),
+	useCurrentUser: () => ({
+		data: { id: "editor", email: "editor@example.com", role: 40, permissions: permissionsFor(40) },
+	}),
 }));
 
 const originalFetch = globalThis.fetch;

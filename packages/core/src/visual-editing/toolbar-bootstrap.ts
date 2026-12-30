@@ -107,7 +107,11 @@ export const TOOLBAR_BOOTSTRAP_SCRIPT = `
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(body) {
       var user = body && body.data;
-      if (user && user.role >= 30) {
+      var permissions = (user && user.permissions) || [];
+      if (
+        permissions.indexOf("content:edit_own") !== -1 &&
+        permissions.indexOf("content:read_drafts") !== -1
+      ) {
         var u = new URL(location.href);
         u.searchParams.set("${EDIT_PARAM}", "1");
         location.href = u.toString();
