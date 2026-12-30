@@ -46,7 +46,6 @@ const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/admin/src/routes/bylines.tsx", 1],
 	["packages/admin/src/routes/users.tsx", 1],
 	["packages/auth/src/signup.ts", 1],
-	["packages/core/src/astro/middleware/request-context.ts", 1],
 	["packages/core/src/astro/routes/api/admin/allowed-domains/[domain].ts", 2],
 	["packages/core/src/astro/routes/api/admin/allowed-domains/index.ts", 2],
 	["packages/core/src/astro/routes/api/admin/api-tokens/[id].ts", 1],
@@ -60,7 +59,6 @@ const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/core/src/astro/routes/api/admin/users/index.ts", 1],
 	["packages/core/src/astro/routes/api/auth/invite/index.ts", 1],
 	["packages/core/src/editorial/mentions.ts", 1],
-	["packages/core/src/mcp/server.ts", 55],
 	["packages/plugins/forms/src/handlers/forms.ts", 1],
 	["packages/plugins/forms/src/handlers/submissions.ts", 2],
 ]);

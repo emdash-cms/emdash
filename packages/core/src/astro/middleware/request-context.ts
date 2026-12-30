@@ -14,6 +14,7 @@
  *   renders; the backend verifies the `_edit` param and redirects non-editors
  */
 
+import { hasPermission } from "@emdash-cms/auth";
 import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
@@ -250,9 +251,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return next();
 	}
 
-	// Check for authenticated editor (role >= 30)
+	// Edit mode renders drafts of every collection, so it needs draft access as
+	// well as edit access.
 	const { user } = context.locals;
-	const isEditor = !!user && user.role >= 30;
+	const isEditor =
+		hasPermission(user, "content:edit_own") && hasPermission(user, "content:read_drafts");
 
 	// Playground mode: the playground middleware (from @emdash-cms/cloudflare) stashes
 	// the per-session DO database on locals.__playgroundDb. We set it via ALS here
